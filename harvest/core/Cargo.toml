@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Offline knowledge-pack engine: signed packs, hybrid retrieval, grounded answers, support checking, audit log, records and sync."
 authors = ["Corpora Inc"]
 edition = "2024"
-license = "Apache-2.0"
+license = "BUSL-1.1"
 publish = false
 
 
