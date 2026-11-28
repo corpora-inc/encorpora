@@ -39,7 +39,7 @@ export function TaskList({ variant, groups }: TaskListProps) {
             <div key={g.packId} className="flex flex-col gap-4">
               {groups.length > 1 && <h2 className="manual-text text-h3">{g.title}</h2>}
               {[...new Set(g.tasks.map((t) => t.kind))].map((k) => (
-                <List key={k} label={KIND[k] ?? k}>
+                <List key={k} label={KIND[k] ?? k.charAt(0).toUpperCase() + k.slice(1)}>
                   {g.tasks
                     .filter((t) => t.kind === k)
                     .map((t) => (
