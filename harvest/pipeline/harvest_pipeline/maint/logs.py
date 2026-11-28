@@ -117,6 +117,9 @@ class Record:
     out: dict = field(default_factory=dict)
     date_fmt: str | None = None
     unit_alt: str | None = None
+    make_raw: str | None = None          # the equipment's make and model as the record writes them
+    model_raw: str | None = None
+    fields: dict = field(default_factory=dict)   # the record's own fields (delimited and structured sources)
     ev: dict = field(default_factory=dict)
     corrections: dict = field(default_factory=dict)
     decision: str = "accept"
@@ -217,6 +220,7 @@ def parse_sources(base: Path, sources: list[dict], ocr_lang: str = "eng", fleet=
                              tech_raw=get("tech"))
                 rec.date_fmt = cm.get("date_format")
                 rec.unit_alt = get("unit_alt")
+                rec.make_raw, rec.model_raw, rec.fields = get("make"), get("model"), r
                 if "text" in cm:
                     body = get("text") or ""
                     sym, _, act = body.partition(";")
@@ -246,6 +250,7 @@ def parse_sources(base: Path, sources: list[dict], ocr_lang: str = "eng", fleet=
                              part_raw=get("part"), tech_raw=get("tech"))
                 rec.date_fmt = None if ld else cm.get("date_format")
                 rec.unit_alt = get("unit_alt")
+                rec.make_raw, rec.model_raw, rec.fields = get("make"), get("model"), r
                 rec.symptom_text, rec.action_text = get("symptom") or "", get("action") or ""
                 out.append(rec)
             continue
