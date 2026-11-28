@@ -18,7 +18,7 @@ backends:
   # (a) on-device-class open model with no retrieval, served from an OpenAI-compatible endpoint.
   - name: open-weight-alone
     kind: openai
-    endpoint: http://spark-lan:8080/v1
+    endpoint: http://localhost:8080/v1
     model: served-model-id          # set to the id the server reports at /v1/models
     max_tokens: 800
     timeout_s: 300
