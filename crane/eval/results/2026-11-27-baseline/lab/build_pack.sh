@@ -2,9 +2,9 @@
 # Build the crane pack from an exported tree, with the embedder as a separate llama-server whose
 # log goes to a file (the pipeline's own embedder start stalls: its llama-server stderr is a pipe
 # nobody reads, and the server blocks once the pipe fills).
-#   LAB=~/crane-eval LLAMA_SERVER=<llama.cpp>/build-cuda/bin/llama-server build_pack.sh <tree> <tag>
+#   LAB=<lab dir> LLAMA_SERVER=<llama.cpp>/build-cuda/bin/llama-server build_pack.sh <tree> <tag>
 set -euo pipefail
-SRC=$1; TAG=$2; LAB=${LAB:-$HOME/crane-eval}
+SRC=$1; TAG=$2; LAB=${LAB:?set LAB to the lab working directory}
 export HARVEST_HOME=$LAB/home HARVEST_SIGNING_KEY_FILE=$LAB/keys/eval.pem
 PORT=${PORT:-18096}
 "${LLAMA_SERVER:?}" -m $HARVEST_HOME/models/embeddinggemma-2-Q8_0.gguf --embedding --port $PORT \

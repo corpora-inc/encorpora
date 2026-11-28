@@ -170,7 +170,7 @@ profiles:
   open-weight:
     # gpt-oss-120b on the lab machine through llama-server (OpenAI-compatible, JSON-schema
     # constrained decoding). The judge stays a frontier model so both bakes are scored alike.
-    author: {backend: openai-compatible, model: gpt-oss-120b, base_url: "http://spark-lan:8091/v1", mode: json_schema, timeout: 3600}
+    author: {backend: openai-compatible, model: gpt-oss-120b, base_url: "http://localhost:8091/v1", mode: json_schema, timeout: 3600}
     judge: {backend: claude-cli, model: opus, max_week_pct: 60}
     cache_dir: cache/open-weight
     concurrency: 2

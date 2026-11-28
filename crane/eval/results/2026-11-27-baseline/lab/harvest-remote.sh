@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stands in for `harvest` on the Mac: runs the aarch64 Linux build on the lab machine over ssh,
-# mapping the local pack mirror path to the lab path. Host alias: $HARVEST_HOST (default spark-lan).
+# mapping the local pack mirror path to the lab path. Host alias: $HARVEST_HOST (required).
 set -euo pipefail
 LOCAL_PREFIX="${HARVEST_LOCAL_PACKS:?}"
 REMOTE_PREFIX="${HARVEST_REMOTE_PACKS:?}"
@@ -13,4 +13,4 @@ for a in "$@"; do
   args+=("$a")
 done
 exec ssh -o ControlMaster=auto -o ControlPath="$HOME/.ssh/cm-crane-eval-%r@%h" -o ControlPersist=900 \
-  "${HARVEST_HOST:-spark-lan}" "$(printf '%q ' "$REMOTE_BIN" "${args[@]}" --pubkey "${HARVEST_REMOTE_PUBKEY:?}")"
+  "${HARVEST_HOST:?set HARVEST_HOST to the ssh host of the lab machine}" "$(printf '%q ' "$REMOTE_BIN" "${args[@]}" --pubkey "${HARVEST_REMOTE_PUBKEY:?}")"
