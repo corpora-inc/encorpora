@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
+import { Camera, Check } from "lucide-react";
 import type { Applicability, Outcome, StepRecord, TaskView } from "../engine/types.ts";
 import { Button, cx, inputClass } from "./kit.tsx";
 import { Guards, markOnly } from "./manual.tsx";
@@ -10,6 +10,8 @@ export interface TaskStepsProps {
   records: StepRecord[] | null;
   busy?: boolean;
   onRecord?(ord: number, outcome: Outcome, value?: string): void;
+  /** A photo step's picture (the run records it as the step's outcome). */
+  onPhoto?(ord: number, file: File): void;
   /** Experienced levels may fold blocks the pack does not mark must_show. */
   collapsible?: boolean;
   /** The in-place answer for a step or block whose applicability is not determined. */
@@ -20,7 +22,7 @@ export interface TaskStepsProps {
  * A task's steps in the manual's words, each with its guards before it, and
  * the control its check calls for: pass or fail, or a recorded value.
  */
-export function TaskSteps({ task, records, busy = false, onRecord, collapsible = false, renderAnswer }: TaskStepsProps) {
+export function TaskSteps({ task, records, busy = false, onRecord, onPhoto, collapsible = false, renderAnswer }: TaskStepsProps) {
   return (
     <>
       {task.applicability?.status === "unknown" && <div className="border-t border-line px-4 py-4 sm:px-5">{(renderAnswer ?? markOnly)(task.applicability)}</div>}
@@ -44,7 +46,7 @@ export function TaskSteps({ task, records, busy = false, onRecord, collapsible =
                   {!s.applies && !unknown && <span className="ml-2 font-sans text-meta text-ink-3">Not for this variant</span>}
                 </p>
               </div>
-              {records && onRecord && (s.applies || unknown) && <StepControl kind={s.check_kind} rec={rec} busy={busy} onRecord={(o, v) => onRecord(s.ord, o, v)} />}
+              {records && onRecord && (s.applies || unknown) && <StepControl kind={s.check_kind} rec={rec} busy={busy} onRecord={(o, v) => onRecord(s.ord, o, v)} onPhoto={onPhoto && ((f) => onPhoto(s.ord, f))} />}
             </li>
           );
         })}
@@ -53,8 +55,52 @@ export function TaskSteps({ task, records, busy = false, onRecord, collapsible =
   );
 }
 
-function StepControl({ kind, rec, busy, onRecord }: { kind: string; rec: StepRecord | null; busy: boolean; onRecord(o: Outcome, v?: string): void }) {
+function StepControl({ kind, rec, busy, onRecord, onPhoto }: { kind: string; rec: StepRecord | null; busy: boolean; onRecord(o: Outcome, v?: string): void; onPhoto?(f: File): void }) {
   const [value, setValue] = useState(rec?.value ?? rec?.note ?? "");
+  const file = useRef<HTMLInputElement>(null);
+  if (kind === "photo")
+    return (
+      <div className="flex gap-2 pl-10 font-sans">
+        <button
+          type="button"
+          aria-pressed={rec?.outcome === "photo"}
+          disabled={busy || !onPhoto}
+          onClick={() => file.current?.click()}
+          className={cx(
+            "flex min-h-tap flex-1 items-center justify-center gap-2 rounded-control border-2 px-4 text-small font-semibold",
+            rec?.outcome === "photo" ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink",
+          )}
+        >
+          {rec?.outcome === "photo" ? <Check aria-hidden size={20} /> : <Camera aria-hidden size={20} />}
+          {rec?.outcome === "photo" ? `Photo (${rec.photos.length})` : "Photo"}
+        </button>
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) onPhoto?.(f);
+          }}
+        />
+        <button
+          type="button"
+          aria-pressed={rec?.outcome === "na"}
+          disabled={busy}
+          onClick={() => onRecord("na")}
+          className={cx(
+            "flex min-h-tap flex-1 items-center justify-center gap-2 rounded-control border-2 px-4 text-small font-semibold",
+            rec?.outcome === "na" ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink",
+          )}
+        >
+          {rec?.outcome === "na" && <Check aria-hidden size={20} />}
+          Not applicable
+        </button>
+      </div>
+    );
   if (kind === "note" || kind === "value")
     return (
       <form

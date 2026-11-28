@@ -66,7 +66,9 @@ export interface TaskPageProps {
   /** No unit chosen: a run can still start, recorded against no unit. */
   unitName: string | null;
   onStart(): void;
-  onRecord(ord: number, outcome: "pass" | "fail" | "note" | "value", value?: string): void;
+  onRecord(ord: number, outcome: "pass" | "fail" | "note" | "value" | "na", value?: string): void;
+  /** A photo step's picture. */
+  onPhoto?(ord: number, file: File): void;
   onFinish(): void;
   onAbandon(): void;
   /** The in-place answer for a step whose applicability is not determined. */
@@ -93,7 +95,7 @@ export function TaskPage(p: TaskPageProps) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           <section className="sheet" aria-label="Steps">
-            <TaskSteps task={t} records={p.run ? p.run.steps : null} busy={p.busy} onRecord={p.onRecord} renderAnswer={p.renderAnswer} />
+            <TaskSteps task={t} records={p.run ? p.run.steps : null} busy={p.busy} onRecord={p.onRecord} onPhoto={p.onPhoto} renderAnswer={p.renderAnswer} />
           </section>
           {p.guidance && (
             <section className="rounded-panel border-2 border-ink bg-surface p-4" aria-label="After a failed step">

@@ -76,6 +76,7 @@ export function TaskRoute() {
       unitName={equip && unit ? unitName(unit) : null}
       onStart={() => void runs.start(packId, taskId, equip && unit ? unit.asset_id : null, equip, info.levels.find((l) => l.id === level)?.id ?? info.levels[0]?.id ?? "")}
       onRecord={(ord, outcome, value) => void runs.record(key, ord, outcome, value)}
+      onPhoto={(ord, file) => void runs.recordPhoto(key, ord, file)}
       onFinish={() => void runs.end(key, "finish")}
       onAbandon={() => void runs.end(key, "abandon")}
       renderAnswer={renderAnswer}
