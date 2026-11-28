@@ -149,6 +149,12 @@ impl Running {
 }
 
 /// Bind and serve on a background thread.
+/// Methods only the device itself may call over HTTP (`vehicle.*`: they
+/// open addresses and read files of the device), whatever the server binds.
+fn device_only_allowed(method: &str, remote: Option<std::net::IpAddr>) -> bool {
+    !method.starts_with("vehicle.") || remote.is_some_and(|ip| ip.is_loopback())
+}
+
 pub fn start(host: Arc<Host>, cfg: ServeConfig) -> Result<Running> {
     let server = Arc::new(
         Server::http(cfg.bind).map_err(|e| Error::Invalid(format!("bind {}: {e}", cfg.bind)))?,
@@ -328,6 +334,18 @@ fn handle(
                     }
                 }
             };
+            // A vehicle link reads addresses and files of the device: only a
+            // caller on the device itself may open one, whatever the bind.
+            let remote = req.remote_addr().map(|a| a.ip());
+            let call = |method: &str, params: serde_json::Value| {
+                if !device_only_allowed(method, remote) {
+                    return Err(super::ApiError {
+                        code: "forbidden".into(),
+                        message: "a vehicle link is opened only from the device itself".into(),
+                    });
+                }
+                super::call_as(host, who.as_ref(), method, params)
+            };
             let out = if p == "/api" {
                 match serde_json::from_str::<serde_json::Value>(&body) {
                     Ok(v) => {
@@ -337,7 +355,7 @@ fn handle(
                             .unwrap_or("")
                             .to_string();
                         let params = v.get("params").cloned().unwrap_or(serde_json::Value::Null);
-                        envelope(super::call_as(host, who.as_ref(), &method, params))
+                        envelope(call(&method, params))
                     }
                     Err(e) => envelope(Err(super::bad_params("request", e))),
                 }
@@ -348,7 +366,7 @@ fn handle(
                 } else {
                     serde_json::from_str(&body).map_err(|e| super::bad_params(method, e))
                 };
-                envelope(params.and_then(|v| super::call_as(host, who.as_ref(), method, v)))
+                envelope(params.and_then(|v| call(method, v)))
             };
             req.respond(cors(json_response(200, &public(out))))
         }
@@ -671,5 +689,22 @@ mod tests {
         assert!(static_file(&dir, "/jobs/123").is_some());
         assert!(static_file(&dir, "/../secret.txt").is_none());
         assert!(static_file(&dir, "/missing.js").is_none());
+    }
+}
+
+#[cfg(test)]
+mod device_only_tests {
+    use super::device_only_allowed;
+
+    #[test]
+    fn vehicle_methods_are_the_devices_own() {
+        let lan = Some("192.168.1.20".parse().unwrap());
+        let lo4 = Some("127.0.0.1".parse().unwrap());
+        let lo6 = Some("::1".parse().unwrap());
+        assert!(!device_only_allowed("vehicle.connect", lan));
+        assert!(!device_only_allowed("vehicle.status", None));
+        assert!(device_only_allowed("vehicle.connect", lo4));
+        assert!(device_only_allowed("vehicle.disconnect", lo6));
+        assert!(device_only_allowed("pack.info", lan));
     }
 }
