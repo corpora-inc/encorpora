@@ -12,6 +12,14 @@ under that license keep their notices. Package manifests that still say
 license does NOT cover. A file or directory that carries its own license notice
 is governed by that notice, not by this repository's LICENSE.
 
+As of 2026-11-28 the package manifests under harvest/ and crane/ state this
+repository's license: harvest/core/Cargo.toml, harvest/pipeline/pyproject.toml
+and crane/app/src-tauri/Cargo.toml say "BUSL-1.1", and
+harvest/practice/package.json and crane/app/package.json say "SEE LICENSE IN
+LICENSE", where that package's LICENSE file points to this repository's
+LICENSE. Before that date these five manifests said "Apache-2.0". This changes
+nothing about the terms under which earlier versions were made available.
+
 
 1. Trademarks
 -------------
