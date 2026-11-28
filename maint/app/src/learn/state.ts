@@ -6,6 +6,13 @@
 import { answer, createRng, indexBank, newPractice, nextPick, skillReport, type IndexedBank, type Item, type PracticeState, type SkillReport } from "../../../../harvest/practice/src/index.ts";
 import type { PracticeAttempt, PracticeItems } from "../engine/types.ts";
 
+/**
+ * The questions the practice screen can put to a person: multiple choice. A pack may also
+ * carry free-text and numeric items; until the screen has an input for them they are left
+ * out, never shown as a question that cannot be answered.
+ */
+export const presentable = (items: PracticeItems): PracticeItems => ({ ...items, questions: items.questions.filter((q) => q.kind === "mc" && q.choices.length > 1) });
+
 export function toBank(items: PracticeItems) {
   const skills = items.skills.map((s) => ({ id: s.skill_id, topicId: s.topic_id, prereqs: s.prereqs }));
   const questions: Item[] = items.questions.map((q) => ({ id: q.q_id, skillId: q.skill_id, variantOf: q.variant_of, kind: q.kind === "mc" ? "mc" : "free_text", choiceCount: q.choices.length, answer: q.answer, difficulty: q.difficulty }));

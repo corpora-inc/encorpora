@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { grade } from "../../../../harvest/practice/src/index.ts";
-import { pickNext, rebuild, reportOf, toBank } from "./state.ts";
+import { pickNext, presentable, rebuild, reportOf, toBank } from "./state.ts";
 import type { PracticeAttempt, PracticeItems } from "../engine/types.ts";
 
 const items = JSON.parse(readFileSync(fileURLToPath(new URL("../design/practice.json", import.meta.url)), "utf8")) as PracticeItems;
@@ -41,4 +41,12 @@ test("state is rebuilt from the recorded attempts: same history, same mastery; m
   // Unknown questions in the history (a pack update dropped them) are skipped, not fatal.
   assert.equal(rebuild(ix, [...attempts, { ...attempts[0]!, attempt_id: "gone", q_id: "q:gone" }]).step, attempts.length);
   assert.ok(pickNext(ix, a, t0 + 3_600_000), "there is always a next question while the pack has any");
+});
+
+test("only questions the screen can answer are practised: a free-text item is left out, not shown without choices", () => {
+  const mc = items.questions[0]!;
+  const free = { ...mc, q_id: "q.free", kind: "free_text", choices: [], rationales: [], rationale_citations: [], answer: '{"points":[]}' };
+  const shown = presentable({ ...items, questions: [mc, free] });
+  assert.deepEqual(shown.questions.map((q) => q.q_id), [mc.q_id]);
+  assert.equal(shown.skills, items.skills);
 });

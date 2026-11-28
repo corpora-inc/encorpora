@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { reportError } from "@appkit/toast.ts";
 // harvest/practice has no dependencies: imported by path, as crane does.
 import { answer, grade, type IndexedBank, type Pick, type PracticeState } from "../../../../harvest/practice/src/index.ts";
-import { pickNext, rebuild, toBank } from "../learn/state.ts";
+import { pickNext, presentable, rebuild, toBank } from "../learn/state.ts";
 import { EngineError } from "../engine/client.ts";
 import { call } from "../engine/client.ts";
 import type { PracticeItems, PracticeQuestion } from "../engine/types.ts";
@@ -45,7 +45,8 @@ export const usePractice = create<PracticeStore>()((set, get) => {
     async load(packId, assetId = null) {
       set({ forAsset: { ...get().forAsset, [packId]: assetId } });
       try {
-        const [items, history] = await Promise.all([call("practice.items", { pack_id: packId, asset_id: assetId }), call("practice.history", { pack_id: packId })]);
+        const [all, history] = await Promise.all([call("practice.items", { pack_id: packId, asset_id: assetId }), call("practice.history", { pack_id: packId })]);
+        const items = presentable(all);
         if (items.questions.length === 0) return put(packId, false);
         const ix = toBank(items);
         const state = rebuild(ix, history);
