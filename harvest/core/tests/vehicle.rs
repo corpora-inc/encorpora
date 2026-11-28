@@ -41,17 +41,25 @@ fn ok(h: &Host, method: &str, params: Value) -> Value {
     }
 }
 
-/// Poll `vehicle.status` until `done` holds (or fail after `secs`).
+/// Poll `vehicle.status` until `done` holds (or fail after `secs`). The
+/// returned `attrs_written` is every attribute any of the polls wrote (an
+/// early poll may write the identity before `done` holds).
 fn wait(h: &Host, secs: u64, done: impl Fn(&Value) -> bool) -> Value {
     let t0 = Instant::now();
+    let mut written: Vec<Value> = Vec::new();
     loop {
         let t = Instant::now();
-        let s = ok(h, "vehicle.status", json!({}));
+        let mut s = ok(h, "vehicle.status", json!({}));
         assert!(
             t.elapsed() < Duration::from_secs(1),
             "a status read never waits on the vehicle"
         );
+        for a in s["attrs_written"].as_array().cloned().unwrap_or_default() {
+            assert!(!written.contains(&a), "{a} written twice");
+            written.push(a);
+        }
         if done(&s) {
+            s["attrs_written"] = Value::Array(written);
             return s;
         }
         assert!(
