@@ -948,15 +948,18 @@ for the shapes; this section states the rules.
 ### Vehicle link
 
 A device reads a vehicle live over MAVLink (`harvest_core::vehicle`). No
-link opens and nothing touches the network until `vehicle.connect`; a hub,
-or any caller the host identifies (a remote principal), is refused
-(`forbidden`): an address or a file path is the device's own business.
+link opens and nothing touches the network until `vehicle.connect`. An
+address or a file path is the device's own business, so these methods are
+refused (`forbidden`) on a hub, for any caller the host identifies, and over
+HTTP from any peer that is not loopback, whatever `serve` binds.
 
 - `vehicle.connect {address, pack_id?, asset_id?}`: `address` is
   `tcp:HOST:PORT` (a simulator serves `tcp:127.0.0.1:5760`),
-  `udp:HOST:PORT` (listen; answer whoever sends, e.g.
-  `udp:0.0.0.0:14550`), or `file:PATH` (a `.tlog`, else raw frames),
-  replayed through the same frame path. A bad address, pack or asset is
+  `udp:HOST:PORT` (listen; answer the sender until the vehicle's first
+  autopilot heartbeat, then that sender only, e.g. `udp:0.0.0.0:14550`), or
+  `file:PATH` (a regular file up to 512 MiB: a `.tlog`, else raw frames),
+  replayed through the same frame path and read as of its end (its
+  failures do not expire). A bad address, pack or asset is
   refused before anything opens. It returns at once: the reader thread
   opens the address itself, so a link that cannot open shows as `failed`
   with the error. One link at a time; a second connect replaces the first.
@@ -976,10 +979,15 @@ or any caller the host identifies (a remote principal), is refused
   `system_status`, `unhealthy` sensors, `battery_voltage`, the last 100
   status `texts` with arrival times, the active `prearm` failures, the
   `observations`, and `prearm_ttl_ms`.
+- The vehicle is the first system whose autopilot (component 1) sends a
+  heartbeat; its identity, health and version are that system's, and a
+  companion computer's heartbeat (`MAV_AUTOPILOT_INVALID`) never replaces
+  the autopilot's.
 - A `PreArm:` text is active from its first report until it has not been
   reported for **75 s** (`expires_at`; the autopilot repeats them every
   30 s while disarmed), or at once when `SYS_STATUS` reports the pre-arm
-  check present, enabled and healthy.
+  check present, enabled and healthy. At most 64 distinct failures are
+  kept (the oldest report drops first).
 - `observations` (what `signal.match` reads): the active pre-arm texts and
   the other status texts of the last minute (`mavlink.statustext`), and the
   unhealthy sensors (`mavlink.sensor_unhealthy`). `matched` is
@@ -990,8 +998,9 @@ or any caller the host identifies (a remote principal), is refused
   `board_version`, `vendor_id`, `product_id`, `vehicle_type`,
   `autopilot`). `attrs_written` names what this call wrote;
   `attrs_undeclared` names what the vehicle reported that the pack does
-  not declare. A failed write is `attrs_error` (logged); the link and the
-  match are still returned.
+  not declare. A failed write, or an asset record that cannot be read, is
+  `attrs_error` (logged); the link and the match (unscoped, if the asset
+  could not be read) are still returned.
 - `vehicle.disconnect` stops the reader and returns the last snapshot
   (`closed`); `link` is `null` when no link was opened.
 - A simulated boat for development (ArduPilot Rover software-in-the-loop,

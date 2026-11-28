@@ -180,6 +180,10 @@ fn a_tcp_vehicle_gives_identity_prearm_failures_and_a_match() {
             let _ = s.write_all(&[0x00, 0x55]);
             send(&mut s, 30, &[0u8; 28]);
             send(&mut s, 0, &heartbeat());
+            // A companion computer on the same system: never the identity.
+            let mut c = 0u32.to_le_bytes().to_vec();
+            c.extend_from_slice(&[18, 8, 0, 4, 3]);
+            let _ = s.write_all(&mavlink::encode_v2(0, 1, 240, 0, &c));
             let ok = hl.load(Ordering::SeqCst);
             send(&mut s, 1, &sys_status(ok));
             if hv.asked_version.load(Ordering::SeqCst) {
@@ -215,6 +219,7 @@ fn a_tcp_vehicle_gives_identity_prearm_failures_and_a_match() {
     });
     let link = &s["link"];
     assert_eq!(link["identity"]["firmware_type"], "official");
+    assert_eq!(link["identity"]["vehicle_type"], "surface_boat");
     assert_eq!(link["identity"]["firmware_hash"], "d9c5097c");
     assert_eq!(link["identity"]["vendor_id"], 0x1209);
     assert_eq!(link["identity"]["autopilot"], "ardupilotmega");
@@ -401,6 +406,15 @@ fn a_link_that_cannot_open_says_so() {
     ] {
         assert!(api::call(&h, "vehicle.connect", bad).is_err());
     }
+    // A recording must be a regular file.
+    ok(&h, "vehicle.connect", json!({"address": "file:/dev/zero"}));
+    let s = wait(&h, 5, |s| s["link"]["state"] == "failed");
+    assert!(
+        s["link"]["error"]
+            .as_str()
+            .unwrap()
+            .contains("not a recording")
+    );
     // The failed link is still the one reported.
     assert_eq!(
         ok(&h, "vehicle.status", json!({}))["link"]["state"],

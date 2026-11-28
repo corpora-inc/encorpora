@@ -79,6 +79,7 @@ def start() -> None:
             break
         time.sleep(0.1)
     else:
+        stop()
         sys.exit("the simulator did not open its port; see " + str(WORK / "sitl.log"))
     # The simulator waits for its first connection on serial 0 before it runs.
     # Hold one briefly so it boots; the app connects on the same port later.
@@ -98,16 +99,19 @@ def stop() -> None:
     pid = int(PID.read_text())
     if _alive(pid):
         os.killpg(pid, signal.SIGTERM)
-    PID.unlink()
+    PID.unlink(missing_ok=True)
     print("stopped")
 
 
 def _alive(pid: int) -> bool:
+    """The pid is running and is still this tool's simulator wrapper (a pid
+    file can outlive a reboot, and the number be reused)."""
     try:
-        os.kill(pid, 0)
-        return True
+        cmd = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True,
+                             text=True, check=False).stdout
     except OSError:
         return False
+    return str(BIN) in cmd
 
 
 def link():

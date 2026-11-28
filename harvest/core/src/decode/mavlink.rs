@@ -512,9 +512,22 @@ pub fn decode(bytes: &[u8], tlog: bool) -> Decoded {
 /// Chunked STATUSTEXT: (sysid, id) → (severity, chunks so far).
 type Chunks = BTreeMap<(u8, u16), (u8, Vec<(u8, String)>)>;
 
+/// Chunk runs held open at once (a run that never ends is dropped, oldest
+/// first).
+const OPEN_CHUNK_RUNS: usize = 32;
+/// Parameter names kept (a peer cannot grow the map without limit).
+const PARAMS_KEPT: usize = 4096;
+/// `MAV_AUTOPILOT_INVALID`: a ground station or a companion computer.
+const AUTOPILOT_INVALID: u8 = 8;
+
 /// Decodes frames one at a time (a live link) or a whole stream.
 #[derive(Debug, Default)]
 pub struct Decoder {
+    /// A live link: completed status texts are returned, not kept.
+    live: bool,
+    /// Systems whose autopilot has sent a heartbeat: another component's
+    /// (a companion computer's) no longer replaces it.
+    autopilots: std::collections::BTreeSet<u8>,
     chunks: Chunks,
     heartbeats: BTreeMap<u8, Heartbeat>,
     sys: BTreeMap<u8, SysStatus>,
@@ -525,12 +538,33 @@ pub struct Decoder {
 }
 
 impl Decoder {
+    /// A decoder for a live link: bounded however long it runs.
+    pub fn live() -> Self {
+        Self {
+            live: true,
+            ..Self::default()
+        }
+    }
+
+    fn keep_text(&mut self, t: &StatusText) {
+        if !self.live {
+            self.status_texts.push(t.clone());
+        }
+    }
+
     /// Take one frame; returns the status text it completed, if any.
     pub fn push(&mut self, f: &Frame) -> Option<StatusText> {
         let p = &f.payload;
         match f.msgid {
             0 => {
                 let base = p[6];
+                if p[5] == AUTOPILOT_INVALID {
+                    if self.autopilots.contains(&f.sysid) {
+                        return None;
+                    }
+                } else {
+                    self.autopilots.insert(f.sysid);
+                }
                 self.heartbeats.insert(
                     f.sysid,
                     Heartbeat {
@@ -567,7 +601,9 @@ impl Decoder {
             22 => {
                 let v = f32::from_le_bytes([p[0], p[1], p[2], p[3]]) as f64;
                 let name = cstr(&p[8..24]);
-                if !name.is_empty() {
+                if !name.is_empty()
+                    && (self.params.len() < PARAMS_KEPT || self.params.contains_key(&name))
+                {
                     self.params.insert(name, (v * 1e6).round() / 1e6);
                 }
             }
@@ -628,15 +664,22 @@ impl Decoder {
                         severity: severity(sev),
                         text: piece.trim_end().to_string(),
                     };
-                    self.status_texts.push(t.clone());
+                    self.keep_text(&t);
                     return Some(t);
                 }
                 let full = p[1..51].iter().all(|&b| b != 0);
+                if !self.chunks.contains_key(&(f.sysid, id)) && self.chunks.len() >= OPEN_CHUNK_RUNS
+                {
+                    self.chunks.pop_first();
+                }
                 let e = self
                     .chunks
                     .entry((f.sysid, id))
                     .or_insert((sev, Vec::new()));
-                e.1.push((seq, piece));
+                // A run is at most 16 chunks (800 characters).
+                if e.1.len() < 16 {
+                    e.1.push((seq, piece));
+                }
                 // The last chunk is the one shorter than 50 characters.
                 if !full {
                     let (sev, mut parts) = self.chunks.remove(&(f.sysid, id)).expect("present");
@@ -652,7 +695,7 @@ impl Decoder {
                             .trim_end()
                             .to_string(),
                     };
-                    self.status_texts.push(t.clone());
+                    self.keep_text(&t);
                     return Some(t);
                 }
             }
@@ -661,7 +704,19 @@ impl Decoder {
         None
     }
 
-    /// The newest heartbeat, system status and version (any system).
+    /// One system's heartbeat (its autopilot's when it has sent one),
+    /// system status and version.
+    pub fn heartbeat_of(&self, sysid: u8) -> Option<&Heartbeat> {
+        self.heartbeats.get(&sysid)
+    }
+    pub fn sys_status_of(&self, sysid: u8) -> Option<&SysStatus> {
+        self.sys.get(&sysid)
+    }
+    pub fn version_of(&self, sysid: u8) -> Option<&AutopilotVersion> {
+        self.versions.get(&sysid)
+    }
+
+    /// The heartbeat, system status and version of the lowest system id.
     pub fn heartbeat(&self) -> Option<&Heartbeat> {
         self.heartbeats.values().next()
     }

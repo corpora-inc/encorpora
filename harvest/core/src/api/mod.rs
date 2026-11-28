@@ -74,7 +74,11 @@ struct VehicleSession {
     asset_id: Option<String>,
     /// The identity last written to the asset.
     written: Option<crate::vehicle::Identity>,
+    /// Which connect this is (a status read writes back only to its own).
+    generation: u64,
 }
+
+static VEHICLE_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// The last model call, as `llm.status` reports it.
 #[derive(Debug, Clone, Serialize, JsonSchema)]
@@ -1653,6 +1657,7 @@ fn vehicle_connect(h: &Host, who: Option<&Principal>, p: VehicleConnectParams) -
             pack_id: nz(&p.pack_id).map(str::to_string),
             asset_id: nz(&p.asset_id).map(str::to_string),
             written: None,
+            generation: VEHICLE_GENERATION.fetch_add(1, std::sync::atomic::Ordering::SeqCst),
         });
     // The old reader stops off the caller's lock.
     drop(old);
@@ -1694,7 +1699,7 @@ fn vehicle_disconnect(h: &Host, who: Option<&Principal>, _: NoParams) -> R<Vehic
 /// observations. The vehicle lock is held only to copy the snapshot.
 fn vehicle_read(h: &Host, pack_override: Option<&str>) -> R<VehicleStatus> {
     use crate::maint::applic::AttrSource;
-    let (snap, pack_id, asset_id, written) = {
+    let (snap, pack_id, asset_id, written, generation) = {
         let g = h.vehicle.lock().unwrap_or_else(|p| p.into_inner());
         match g.as_ref() {
             None => {
@@ -1715,6 +1720,7 @@ fn vehicle_read(h: &Host, pack_override: Option<&str>) -> R<VehicleStatus> {
                     .or_else(|| s.pack_id.clone()),
                 s.asset_id.clone(),
                 s.written.clone(),
+                s.generation,
             ),
         }
     };
@@ -1741,33 +1747,37 @@ fn vehicle_read(h: &Host, pack_override: Option<&str>) -> R<VehicleStatus> {
         && written.as_ref() != Some(&snap.identity)
     {
         let values = crate::records::plate_values(&defs, &plate, AttrSource::Vehicle);
-        let rec = h.records();
-        let current: BTreeMap<String, String> = rec
-            .asset_attrs(asset)?
-            .into_iter()
-            .map(|v| (v.attr, v.value))
-            .collect();
-        let changed: BTreeMap<String, Option<String>> = values
-            .into_iter()
-            .filter(|(k, v)| current.get(k) != Some(v))
-            .map(|(k, v)| (k, Some(v)))
-            .collect();
-        let result = if changed.is_empty() {
-            Ok(())
-        } else {
-            rec.set_asset_attrs(
-                asset,
-                &changed,
-                crate::records::ValueSource::Vehicle,
-                Some(&defs),
-            )
-            .map(|_| ())
+        let result = {
+            let rec = h.records();
+            rec.asset_attrs(asset).and_then(|current| {
+                let current: BTreeMap<String, String> =
+                    current.into_iter().map(|v| (v.attr, v.value)).collect();
+                let changed: BTreeMap<String, Option<String>> = values
+                    .into_iter()
+                    .filter(|(k, v)| current.get(k) != Some(v))
+                    .map(|(k, v)| (k, Some(v)))
+                    .collect();
+                if !changed.is_empty() {
+                    rec.set_asset_attrs(
+                        asset,
+                        &changed,
+                        crate::records::ValueSource::Vehicle,
+                        Some(&defs),
+                    )?;
+                }
+                Ok(changed.into_keys().collect::<Vec<_>>())
+            })
         };
-        drop(rec);
         match result {
-            Ok(()) => {
-                attrs_written = changed.into_keys().collect();
-                if let Some(s) = h.vehicle.lock().unwrap_or_else(|p| p.into_inner()).as_mut() {
+            Ok(keys) => {
+                attrs_written = keys;
+                if let Some(s) = h
+                    .vehicle
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .as_mut()
+                    .filter(|s| s.generation == generation)
+                {
                     s.written = Some(snap.identity.clone());
                 }
             }
@@ -1777,8 +1787,24 @@ fn vehicle_read(h: &Host, pack_override: Option<&str>) -> R<VehicleStatus> {
             }
         }
     }
-    let equip = equip_for(h, &None, &asset_id)?;
-    let values = h.records().attr_values(asset_id.as_deref())?;
+    // The asset scopes the match; if its record cannot be read, the match
+    // runs unscoped and says why.
+    let scoped = equip_for(h, &None, &asset_id).and_then(|e| {
+        Ok((
+            e,
+            h.records()
+                .attr_values(asset_id.as_deref())
+                .map_err(ApiError::from)?,
+        ))
+    });
+    let (equip, values) = match scoped {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("vehicle: reading the asset: {}", e.message);
+            attrs_error.get_or_insert(e.message);
+            (None, Default::default())
+        }
+    };
     let matched = search::signal_match_with(&pack, &snap.observations, equip.as_deref(), &values)?;
     Ok(VehicleStatus {
         link: Some(snap),

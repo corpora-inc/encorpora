@@ -30,6 +30,10 @@ pub const PREARM_TTL_MS: u64 = 75_000;
 pub const HEARTBEAT_TIMEOUT_MS: u64 = 5_000;
 /// Status texts kept.
 const TEXTS_KEPT: usize = 100;
+/// Distinct pre-arm failures kept (the oldest report drops first).
+const PREARM_KEPT: usize = 64;
+/// The largest recording replayed.
+const FILE_MAX: u64 = 512 << 20;
 /// Our identity on the link: a ground station.
 const GCS_SYSID: u8 = 255;
 const GCS_COMPID: u8 = 190;
@@ -198,6 +202,16 @@ struct Shared {
 impl Shared {
     fn take_text(&mut self, at: u64, t: StatusText) {
         if t.text.starts_with("PreArm:") {
+            if !self.prearm.contains_key(&t.text) && self.prearm.len() >= PREARM_KEPT {
+                let oldest = self
+                    .prearm
+                    .iter()
+                    .min_by_key(|(_, (_, last))| *last)
+                    .map(|(k, _)| k.clone());
+                if let Some(k) = oldest {
+                    self.prearm.remove(&k);
+                }
+            }
             let e = self.prearm.entry(t.text.clone()).or_insert((at, at));
             e.1 = at;
         }
@@ -208,8 +222,11 @@ impl Shared {
     }
 
     fn expire(&mut self, now: u64) {
-        self.prearm
-            .retain(|_, (_, last)| now.saturating_sub(*last) <= PREARM_TTL_MS);
+        // A recording keeps what it reported: it is read as of its end.
+        if self.state != LinkState::Finished {
+            self.prearm
+                .retain(|_, (_, last)| now.saturating_sub(*last) <= PREARM_TTL_MS);
+        }
         // The autopilot says the checks pass: nothing is failing.
         if let Some(s) = &self.sys
             && s.present.iter().any(|p| p == "prearm_check")
@@ -273,7 +290,8 @@ impl Shared {
             push("mavlink.statustext", &p.text);
         }
         for (at, t) in &self.texts {
-            if now.saturating_sub(*at) <= 60_000 && !t.text.starts_with("PreArm:") {
+            let recent = self.state == LinkState::Finished || now.saturating_sub(*at) <= 60_000;
+            if recent && !t.text.starts_with("PreArm:") {
                 push("mavlink.statustext", &t.text);
             }
         }
@@ -319,7 +337,9 @@ pub struct VehicleLink {
 /// The ways the reader gets bytes and sends requests.
 enum Conn {
     Tcp(std::net::TcpStream),
-    Udp(std::net::UdpSocket, Option<std::net::SocketAddr>),
+    /// The socket, who to answer, and whether that is settled (the sender
+    /// of the vehicle's first autopilot heartbeat).
+    Udp(std::net::UdpSocket, Option<std::net::SocketAddr>, bool),
     /// A recording, read whole: a `.tlog` (timestamped frames) or a raw
     /// capture.
     File(Vec<u8>, bool),
@@ -344,9 +364,11 @@ impl Conn {
                 }
                 Err(e) => Err(e),
             },
-            Conn::Udp(s, peer) => match s.recv_from(buf) {
+            Conn::Udp(s, peer, settled) => match s.recv_from(buf) {
                 Ok((n, from)) => {
-                    *peer = Some(from);
+                    if !*settled {
+                        *peer = Some(from);
+                    }
                     Ok(Some(n))
                 }
                 Err(e)
@@ -366,7 +388,7 @@ impl Conn {
     fn send(&mut self, frame: &[u8]) {
         let _ = match self {
             Conn::Tcp(s) => s.write_all(frame).map(|_| ()),
-            Conn::Udp(s, Some(peer)) => s.send_to(frame, *peer).map(|_| ()),
+            Conn::Udp(s, Some(peer), _) => s.send_to(frame, *peer).map(|_| ()),
             _ => Ok(()),
         };
     }
@@ -443,12 +465,22 @@ fn open(target: &Target) -> Result<Conn> {
                 std::net::ToSocketAddrs::to_socket_addrs(addr.as_str())
                     .map_err(|e| Error::Invalid(format!("tcp:{addr}: {e}")))?
                     .collect();
-            let first = addrs
-                .first()
-                .ok_or_else(|| Error::Invalid(format!("tcp:{addr}: no address")))?;
-            let s = std::net::TcpStream::connect_timeout(first, Duration::from_secs(5))
-                .map_err(|e| Error::Sync(format!("tcp:{addr}: {e}")))?;
+            let mut last = Error::Invalid(format!("tcp:{addr}: no address"));
+            let mut stream = None;
+            for a in &addrs {
+                match std::net::TcpStream::connect_timeout(a, Duration::from_secs(3)) {
+                    Ok(s) => {
+                        stream = Some(s);
+                        break;
+                    }
+                    Err(e) => last = Error::Sync(format!("tcp:{addr}: {e}")),
+                }
+            }
+            let s = stream.ok_or(last)?;
             s.set_read_timeout(Some(Duration::from_millis(200)))?;
+            // A vehicle that stops reading cannot hold the reader (or a
+            // disconnect waiting on it).
+            s.set_write_timeout(Some(Duration::from_secs(1)))?;
             s.set_nodelay(true)?;
             Ok(Conn::Tcp(s))
         }
@@ -456,9 +488,18 @@ fn open(target: &Target) -> Result<Conn> {
             let s = std::net::UdpSocket::bind(addr.as_str())
                 .map_err(|e| Error::Sync(format!("udp:{addr}: {e}")))?;
             s.set_read_timeout(Some(Duration::from_millis(200)))?;
-            Ok(Conn::Udp(s, None))
+            Ok(Conn::Udp(s, None, false))
         }
         Target::File(path) => {
+            let meta = std::fs::metadata(path)
+                .map_err(|e| Error::Invalid(format!("file:{}: {e}", path.display())))?;
+            if !meta.is_file() || meta.len() > FILE_MAX {
+                return Err(Error::Invalid(format!(
+                    "file:{}: not a recording (a regular file up to {} MiB)",
+                    path.display(),
+                    FILE_MAX >> 20
+                )));
+            }
             let bytes = std::fs::read(path)
                 .map_err(|e| Error::Invalid(format!("file:{}: {e}", path.display())))?;
             let tlog = path
@@ -556,23 +597,30 @@ fn take_frame(
     if let Some(t) = dec.push(f) {
         s.take_text(now, t);
     }
-    s.heartbeat = dec.heartbeat().cloned();
-    s.sys = dec.sys_status().cloned();
-    s.version = dec.version().cloned();
+    if let Some((sysid, _)) = *target {
+        s.heartbeat = dec.heartbeat_of(sysid).cloned();
+        s.sys = dec.sys_status_of(sysid).cloned();
+        s.version = dec.version_of(sysid).cloned();
+    }
 }
 
 fn reader(mut conn: Conn, shared: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
-    let mut dec = Decoder::default();
+    let mut dec = Decoder::live();
     let mut target: Option<(u8, u8)> = None;
     // A recording goes through the same frame path, all at once.
     if let Conn::File(bytes, tlog) = &conn {
         let (frames, _) = mavlink::frames(bytes, *tlog);
-        let now = now_ms();
+        // The lock is taken per frame: a status read never waits on a replay.
+        for f in &frames {
+            if stop.load(Ordering::SeqCst) {
+                return;
+            }
+            let mut s = shared.lock().unwrap_or_else(|p| p.into_inner());
+            s.bytes += f.payload.len() as u64;
+            take_frame(&mut s, &mut dec, &mut target, f, now_ms());
+        }
         let mut s = shared.lock().unwrap_or_else(|p| p.into_inner());
         s.bytes = bytes.len() as u64;
-        for f in &frames {
-            take_frame(&mut s, &mut dec, &mut target, f, now);
-        }
         s.state = LinkState::Finished;
         return;
     }
@@ -615,6 +663,9 @@ fn reader(mut conn: Conn, shared: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                 Next::Frame(f, used) => {
                     buf.drain(..used);
                     take_frame(&mut s, &mut dec, &mut target, &f, now);
+                    if let (Some(_), Conn::Udp(_, _, settled)) = (target, &mut conn) {
+                        *settled = true;
+                    }
                 }
             }
         }
@@ -692,6 +743,23 @@ mod tests {
         assert_eq!(snap.state, LinkState::Lost);
         let later = s.snapshot(31_001 + PREARM_TTL_MS);
         assert!(later.prearm.is_empty());
+    }
+
+    #[test]
+    fn the_prearm_list_is_bounded() {
+        let mut s = shared();
+        for i in 0..(PREARM_KEPT as u64 + 10) {
+            s.take_text(1_000 + i, text(&format!("PreArm: noise {i}")));
+        }
+        let snap = s.snapshot(2_000);
+        assert_eq!(snap.prearm.len(), PREARM_KEPT);
+        // The oldest reports went first.
+        assert!(!snap.prearm.iter().any(|p| p.text == "PreArm: noise 0"));
+        assert!(snap.prearm.iter().any(|p| p.text == "PreArm: noise 73"));
+        for i in 0..TEXTS_KEPT as u64 {
+            s.take_text(3_000 + i, text("EKF3 IMU0 is using GPS"));
+        }
+        assert_eq!(s.snapshot(4_000).texts.len(), TEXTS_KEPT);
     }
 
     #[test]
