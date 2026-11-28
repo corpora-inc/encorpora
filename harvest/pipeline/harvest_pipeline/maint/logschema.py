@@ -234,8 +234,9 @@ def _column_stats(cells: list[str], total: int) -> dict:
     widths = collections.Counter(len(c.replace(",", "").split(".")[0].rstrip("h")) for c in nums)
     numeric = len(nums) >= 20 and len(nums) >= 0.9 * nf
     fixed = numeric and widths.most_common(1)[0][1] >= 0.9 * len(nums)
-    code = numeric and ((fixed and len(set(nums)) <= 0.05 * len(nums))
-                        or sum(1 for c in nums if len(c) > 1 and c.startswith("0") and "." not in c) >= 0.1 * len(nums))
+    padded = numeric and sum(1 for c in nums if len(c) > 1 and c.startswith("0") and "." not in c) >= 0.1 * len(nums)
+    # a code repeats its few values; a meter written with leading zeros ("00300") does not
+    code = numeric and ((fixed and len(set(nums)) <= 0.05 * len(nums)) or (padded and len(set(nums)) <= 0.5 * len(nums)))
     clock = bool(nums) and all(re.fullmatch(r"[0-2]\d[0-5]\d", c) for c in nums)     # "2345": a time of day
     big = bool(nums) and max(float(c.replace(",", "").rstrip("h")) for c in nums) >= 50
     meter = bool(nums) and not clock and not code and big
@@ -248,8 +249,10 @@ def _column_stats(cells: list[str], total: int) -> dict:
             "meter_column": meter and len(nums) >= 0.9 * nf,
             "id": len(ids) / total, "id_digits": (sum(1 for c in ids if c.isdigit()) / len(ids)) if ids else 0.0,
             "pn": len(pns) / total,
-            "label": nf >= 0.3 * total and len(lettered) >= 0.5 * nf and lens[len(lens) // 2] <= 40 and
-            (nf < 20 or distinct <= 0.2 * nf),
+            # a label (who, where, what kind) is written on a fair share of records, is short, and recurs
+            # (single letters, "L" or "R", are flags)
+            "label": nf >= 0.1 * total and 2 <= lens[len(lens) // 2] <= 40 and (nf < 20 or distinct <= 0.5 * nf),
+            "lettered": len(lettered) >= 0.5 * nf if nf else False,
             "len": sum(len(c) for c in filled) / (nf or 1)}
 
 
@@ -351,15 +354,12 @@ def induce_columns(header: list[str], rows: list[dict], fleet, min_parse: float 
         return min((h for h in c if key(h) >= top - tie), key=lambda h: order.get(h, 0))   # a tie: the earlier column
 
     cmap, rep, used = {}, {}, set()
-    # date: the best-parsing column; of several that parse as well, the event's (the earliest)
+    # date: the best-parsing column (settled below, once the unit is known, when several parse as well)
     b = best_of("date")
+    ties = []
     if b:
         ties = [h for h in rate if h not in used and raw(h, "date") >= min_parse
                 and score(h, "date") >= score(b, "date") - 0.02]
-        if len(ties) > 1:
-            b2 = _earlier(rows, ties, {h: rate[h]["date"][1] for h in ties})
-            rep["date_entered"] = {"columns": [h for h in ties if h != b2], "by": "parses as well; later than the event"}
-            b = b2
         rep["date"] = {"column": b, "parse_rate": round(raw(b, "date"), 3)}
         if raw(b, "date") >= min_parse:
             cmap["date"], cmap["date_format"] = b, rate[b]["date"][1]
@@ -414,8 +414,30 @@ def induce_columns(header: list[str], rows: list[dict], fleet, min_parse: float 
             if a and raw(a, "unit") >= min_parse:
                 cmap["unit_alt"] = a
                 used.add(a)
-    # part: catalog part numbers; with no catalog, the column the header calls a part number, part-number shaped
-    if pidx:
+    # date, when several columns parse as well: a date the unit's records all share (in service, purchased) is
+    # the unit's, not the event's; of the others, the event's is the earliest (a report or entry follows it)
+    if len(ties) > 1 and "date" in cmap:
+        u = cmap.get("unit")
+        vs = {h: _varies_per_unit(rows, u, h) for h in ties} if u else {}
+        # unless the records show which dates change within a unit, the best-parsing column stands
+        per_event = [] if not vs or any(v is None for v in vs.values()) else [h for h in ties if vs[h] >= 0.3]
+        if len(per_event) > 1:
+            b2 = _earlier(rows, per_event, {h: rate[h]["date"][1] for h in per_event})
+        elif per_event:
+            b2 = per_event[0]
+        else:
+            b2 = cmap["date"]
+        if b2 != cmap["date"]:
+            used.discard(cmap["date"])
+            used.add(b2)
+            cmap["date"], cmap["date_format"] = b2, rate[b2]["date"][1]
+            rep["date"] = {"column": b2, "parse_rate": round(raw(b2, "date"), 3)}
+        later = [h for h in per_event if h != b2]
+        if later:
+            rep["date_entered"] = {"columns": later, "by": "parses as well; later than the event"}
+    # part: catalog part numbers; with no catalog and no registry (an open fleet), the column the header calls a
+    # part number, part-number shaped
+    if pidx or uidx:
         b = best_of("part")
         rep["part"] = {"column": b, "parse_rate": round(raw(b, "part"), 3) if b else 0.0}
         if b and raw(b, "part") >= 0.05:
@@ -448,7 +470,7 @@ def induce_columns(header: list[str], rows: list[dict], fleet, min_parse: float 
         label = role in LABEL_ROLES
         hit = [h for h in header if h not in used and header_has(h, words)
                and not _first_word_is(h, ROLE_WORDS["part"] + SERIAL_WORDS)
-               and (not label or rate[h]["label"])]
+               and (not label or (rate[h]["label"] and (role == "tech" or rate[h]["lettered"])))]
         if hit:
             if label:
                 pick = max(hit, key=lambda h: rate[h]["filled"])        # the label most records carry

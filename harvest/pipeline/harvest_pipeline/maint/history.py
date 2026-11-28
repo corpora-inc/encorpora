@@ -263,7 +263,8 @@ def read_sources(cfg: dict, files: list[tuple[dict, Path]], log=sys.stderr) -> d
             if in_fam:
                 fam.append(_report(cfg, r, spec["id"], rid, norm, des[norm], entered_col))
             else:
-                reg, ser = (r.unit_raw or "").strip().upper(), norm_serial(r.unit_alt or "")
+                reg = "" if is_null(r.unit_raw) else (r.unit_raw or "").strip().upper()
+                ser = "" if is_null(r.unit_alt) else norm_serial(r.unit_alt or "")
                 if reg and ser:
                     others[rid] = (reg, ser)
     # one map across every file, or the files are not one source
@@ -295,7 +296,8 @@ def _report(cfg, r, source, rid, norm, series, entered_col) -> Report:
             hours = None
     ent = parse_date(f.get(entered_col), None) if entered_col else None
     return Report(rid=rid, source=source, date=parse_date(r.date_raw, r.date_fmt), entered=ent,
-                  reg=(r.unit_raw or "").strip().upper(), serial=(r.unit_alt or "").strip().upper(),
+                  reg="" if is_null(r.unit_raw) else (r.unit_raw or "").strip().upper(),
+                  serial="" if is_null(r.unit_alt) else (r.unit_alt or "").strip().upper(),
                   make=(r.make_raw or "").strip().upper(), model_written=(r.model_raw or "").strip().upper(),
                   designator=norm, series=series, equip_id=f"{series}.{slug(norm.lower(), 24)}" if sid else None,
                   hours=hours, hours_raw=hr, system=_field(f, _coded(cfg, "system")),
@@ -322,20 +324,33 @@ def family_prefixes(st: dict, fleet_cfg: dict) -> dict[str, dict]:
     return out
 
 
-def assign_units(reports: list[Report], others: dict, prefixes: dict, cfg: dict) -> dict:
-    """Units from registration and serial together: a registration's serial is the one most of its reports
-    give; registrations that share that serial are one aircraft (re-registered); a report with no valid
-    registration finds its unit by serial. Reports of other models that name a unit's registration and
-    serial are rescued as this fleet's (their model coding is wrong). Returns the unit table."""
-    rx = re.compile(cfg["fleet"].get("registration_pattern", _REG.pattern))
+def _primaries(reports: list[Report], rx: re.Pattern) -> dict[str, str]:
+    """Each valid registration's serial: the one most of its reports give (a placeholder is no serial)."""
     by_reg: dict = collections.defaultdict(collections.Counter)
     for r in reports:
         if valid_registration(r.reg, rx) and norm_serial(r.serial):
             by_reg[r.reg][norm_serial(r.serial)] += 1
-    primary = {}
-    for reg, c in by_reg.items():
-        top = c.most_common()
-        primary[reg] = top[0][0]
+    return {reg: c.most_common(1)[0][0] for reg, c in by_reg.items()}
+
+
+def rescue_candidates(reports: list[Report], others: dict, prefixes: dict, cfg: dict) -> list[str]:
+    """Reports of other models that name one of the fleet's registrations with its serial, the serial's prefix
+    being this fleet's in the data: the fleet's reports with a wrong model code."""
+    primary = _primaries(reports, re.compile(cfg["fleet"].get("registration_pattern", _REG.pattern)))
+    out = []
+    for rid, (reg, ser) in others.items():
+        info = prefixes.get(serial_prefix(ser))
+        if reg in primary and ser and primary[reg] == ser and info and info["fleet_reports"] >= 3:
+            out.append(rid)
+    return out
+
+
+def assign_units(reports: list[Report], prefixes: dict, cfg: dict) -> dict:
+    """Units from registration and serial together: a registration's serial is the one most of its reports
+    give; registrations that share that serial are one aircraft (re-registered); a report with no valid
+    registration finds its unit by serial. Returns the unit table."""
+    rx = re.compile(cfg["fleet"].get("registration_pattern", _REG.pattern))
+    primary = _primaries(reports, rx)
     # union of registrations through a shared primary serial
     parent: dict = {}
 
@@ -352,12 +367,6 @@ def assign_units(reports: list[Report], others: dict, prefixes: dict, cfg: dict)
     ser_unit = {}
     for reg, ser in primary.items():
         ser_unit[ser] = find("S:" + ser)
-    # rescue: another model's report naming a unit's registration and its serial
-    rescued = []
-    for rid, (reg, ser) in others.items():
-        info = prefixes.get(serial_prefix(ser))
-        if reg in primary and ser and primary[reg] == ser and info and info["fleet_reports"] >= 3:
-            rescued.append(rid)          # the serial's prefix is this fleet's in the data, not only the report's
     for r in reports:
         reg_ok = valid_registration(r.reg, rx)
         ser = norm_serial(r.serial)
@@ -415,7 +424,7 @@ def assign_units(reports: list[Report], others: dict, prefixes: dict, cfg: dict)
     for r in reports:
         if r.unit:
             r.unit = units[r.unit]["asset_id"]
-    return {"units": units, "rescued": rescued}
+    return {"units": units}
 
 
 def check(reports: list[Report], cfg: dict, retrieved: dt.date) -> None:
@@ -435,27 +444,25 @@ def check(reports: list[Report], cfg: dict, retrieved: dt.date) -> None:
             r.flags.add("hours_invalid")
         if not r.system or not re.fullmatch(r"\d{4}", r.system):
             r.flags.add("system_invalid")
-        if r.serial and is_null(r.serial):
-            r.flags.add("serial_missing")
+        if not norm_serial(r.serial):
+            r.flags.add("serial_missing")             # empty, or a placeholder ("UNKNOWN", "NA")
     by_unit = collections.defaultdict(list)
     for r in reports:
         if r.unit and r.date and r.hours and r.hours > 0:
             by_unit[r.unit].append(r)
     for u, rs in by_unit.items():
-        rs.sort(key=lambda r: (r.date, r.hours))
-        for i, r in enumerate(rs):
-            prev = [o for o in rs[:i] if (r.date - o.date).days > 0]
-            nxt = [o for o in rs[i + 1:] if (o.date - r.date).days > 0]
-            hi_before = max((o.hours for o in prev), default=None)
-            lo_after = min((o.hours for o in nxt), default=None)
-            back = hi_before is not None and r.hours < hi_before - 1.0
-            fwd = lo_after is not None and r.hours > lo_after + 1.0
-            # the odd one out: below an earlier reading and above a later one, or out of line on one side
-            # while the neighbours agree with each other
-            if (back and (lo_after is None or lo_after >= hi_before)) or (fwd and (hi_before is None or hi_before <= lo_after)):
+        for r in rs:
+            # a meter only rises: an earlier report above this reading, or a later one below it, disagrees with
+            # it. A reading most of the unit's other readings (on other days) disagree with is off the line; one
+            # wild reading does not put the good ones off it. With one other reading, nothing says which is wrong.
+            others_ = [o for o in rs if o is not r and o.date != r.date]
+            bad = [o for o in others_ if (o.date < r.date and o.hours > r.hours + 1.0) or
+                   (o.date > r.date and o.hours < r.hours - 1.0)]
+            if len(others_) >= 2 and len(bad) > len(others_) / 2:
                 r.flags.add("hours_off_line")
-                r.notes.append(f"{r.hours:g} h does not fit the unit's other readings "
-                               f"(earlier up to {hi_before}, later from {lo_after})")
+                r.notes.append(f"{r.hours:g} h disagrees with {len(bad)} of the unit's {len(others_)} other readings")
+            elif len(others_) == 1 and bad:
+                r.flags.add("hours_conflict")
 
 
 def decide(reports: list[Report]) -> None:
@@ -972,10 +979,10 @@ def run(cfg_path: Path, sources_dir: Path, log=sys.stderr) -> dict:
         if ctl:
             r.fields["_control"] = (r.fields.get(ctl[0]) or "").strip()
     prefixes = family_prefixes(st, cfg["fleet"])
-    unit_info = assign_units(reports, others, prefixes, cfg)
+    rescued = rescue_candidates(reports, others, prefixes, cfg)
     # rescued reports: the same unit under another model's code; kept, flagged
     want = collections.defaultdict(set)
-    for rid in unit_info["rescued"]:
+    for rid in rescued:
         src, row = rid.rsplit(":", 1)
         want[src].add(int(row))
     recs = []
@@ -997,7 +1004,7 @@ def run(cfg_path: Path, sources_dir: Path, log=sys.stderr) -> dict:
         if ctl:
             rr.fields["_control"] = (rr.fields.get(ctl[0]) or "").strip()
         reports.append(rr)
-    unit_info = assign_units(reports, {}, prefixes, cfg)
+    unit_info = assign_units(reports, prefixes, cfg)
     retrieved = max(dt.date.fromisoformat(s["retrieved_at"][:10]) for s, _ in files)
     check(reports, cfg, retrieved)
     decide(reports)

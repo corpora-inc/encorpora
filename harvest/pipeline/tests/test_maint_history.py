@@ -8,6 +8,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import os
 import random
 import sqlite3
 from pathlib import Path
@@ -74,6 +75,14 @@ def _export(tmp: Path) -> tuple[Path, list[dict]]:
     fleet(dt.date(2024, 5, 5), "903QA", "Z100", "ZA103", 3000, "5410", "RH MLG support bracket cracked, replaced")
     fleet(dt.date(2025, 8, 8), "904QA", "Z100", "ZA103", 3600, "2120", "duct clamp loose, re-secured", cond="LOOSE")
     fleet(dt.date(2025, 8, 8), "904QA", "Z100", "ZA103", 3600, "2120", "duct clamp loose, re-secured", cond="LOOSE")
+    # placeholder serials: two aircraft, not one; and a report with no registration and no serial names no unit
+    fleet(dt.date(2024, 10, 1), "905QA", "Z100", "UNKNOWN", 7000, "2810", "fuel quantity gauge erratic, replaced")
+    fleet(dt.date(2024, 10, 2), "906QA", "Z100", "UNKNOWN", 7100, "2810", "fuel quantity probe wet, replaced")
+    fleet(dt.date(2024, 10, 3), "OPXB", "Z100", "NA", 7200, "2810", "fuel vent check valve stuck, replaced")
+    # one wild hour reading among good ones: only it is off the unit's line
+    for k, (d, h) in enumerate([(dt.date(2025, 1, 5), 1000), (dt.date(2025, 2, 5), 9989946),
+                                (dt.date(2025, 3, 5), 1100), (dt.date(2025, 4, 5), 1200)]):
+        fleet(d, "907QA", "Z100", "ZA107", h, "3010", f"wing deice boot torn, patched, report {k}")
     # a fleet-coded report whose serial is the other make's: not this fleet
     fleet(dt.date(2024, 7, 7), "530QB", "Z100", "RJ130", 11000, "3400", "ahrs fail, replaced computer")
     paths = []
@@ -130,13 +139,19 @@ def test_history_from_an_export_units_rescue_duplicates_repeats(tmp_path):
     assert "repeat_30d" in by["gear actuator cracked again, replaced"].flags
     assert "repeat_25h" not in by["gear actuator cracked again, replaced"].flags          # 30 h apart
     assert "repeat_50h" in by["gear actuator cracked again, replaced"].flags
-    assert s["repeats"]["system"]["30d"]["repeats"] == 1    # the gear actuator; LH and RH the same day are not
+    assert s["repeats"]["system"]["30d"]["repeats"] == 2    # gear actuator, de-ice boot; LH and RH the same day not
     assert s["repeats"]["same_day_same_system_reports"] == 2
     fm = {(m["equip_id"], m["system"]): m for m in res["modes"]}
     assert fm[("z-100", "3230")]["count"] == 2 and fm[("z-100", "3230")]["title"].startswith("JASC 3230: ACTUATOR")
     q = res["quality"]
     assert q["part_number_coded_vs_narrative_fleet"]["printed_other_format"] == 1
     assert q["missing_all"]["PartNumber"]["placeholder"] > 0.5
+    fuel = {r.text.split(",")[0]: r for r in res["reports"] if r.system == "2810"}
+    assert fuel["fuel quantity gauge erratic"].unit != fuel["fuel quantity probe wet"].unit   # UNKNOWN is no serial
+    assert fuel["fuel vent check valve stuck"].decision == "reject"
+    wild = sorted((r.hours, "hours_off_line" in r.flags) for r in res["reports"] if r.system == "3010")
+    assert wild == [(1000, False), (1100, False), (1200, False), (9989946, True)]
+    assert all(len(r.notes) == len(set(r.notes)) for r in res["reports"])          # each note once
     reg = {x["asset_id"]: x for x in res["registry"]["assets"]}
     assert reg["N901QA"]["hours"] == 5800 and len(reg["N901QA"]["events"]) == 4
 
@@ -175,3 +190,32 @@ def test_designators_registrations_and_part_number_formats():
     import collections
     f = part_number_formats(collections.Counter({"101-120122-15": 2, "10112012215": 3, "ABC1234": 1}))
     assert f["numbers_written_several_ways"] == 1 and f["reports_carrying_them"] == 5
+
+
+@pytest.mark.skipif(not os.environ.get("HARVEST_BIN") or not os.path.exists(os.environ.get("HARVEST_BIN", "")),
+                    reason="needs HARVEST_BIN")
+def test_history_pack_verifies_and_reads_in_the_core(tmp_path, monkeypatch):
+    """The core's own validation of the pack (reference tables verbatim, history and failure modes) and a read."""
+    import base64
+    import subprocess
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from harvest_pipeline.maint.history import build_pack, run
+    from harvest_pipeline.sign import public_raw
+    key = Ed25519PrivateKey.generate()
+    kf = tmp_path / "k.pem"
+    kf.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                     serialization.NoEncryption()))
+    monkeypatch.setenv("HARVEST_SIGNING_KEY_FILE", str(kf))
+    pub = tmp_path / "k.pub"
+    pub.write_text(base64.b64encode(public_raw(key.public_key())).decode())
+    src, paths = _export(tmp_path / "src")
+    res = run(_corpus(tmp_path, paths), src, log=None)
+    out = tmp_path / "pack"
+    built = build_pack(res["cfg"], res["files"], res["stats"], res["reports"], res["history"], res["modes"], out,
+                       harvest=os.environ["HARVEST_BIN"], pubkey=str(pub), log=None)
+    assert built["verify"]["ok"] and not built["verify"]["graph"]["violations"]
+    assert built["verify"]["graph"]["counts"]["tables"] == 2
+    r = subprocess.run([os.environ["HARVEST_BIN"], "verify", str(out), "--pubkey", str(pub)], capture_output=True,
+                       text=True)
+    assert r.returncode == 0, r.stderr

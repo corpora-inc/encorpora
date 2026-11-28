@@ -145,3 +145,22 @@ def test_header_words_are_words_and_placeholders_are_missing():
     assert not header_has("ReceivingDistrictOffice", ("rect",))
     assert all(is_null(x) for x in ("UNKNOWN", "N/A", "none", "NOT REPORTED", "NSN", "", "  "))
     assert not any(is_null(x) for x in ("0", "NA-1234", "UNKNOWN VALVE"))
+
+
+def test_registry_callers_keep_their_dates_technicians_and_padded_meters():
+    """Review findings: an in-service date every record of a unit repeats is not the event's date; a
+    technician column of many names, or one most records leave empty, is still the technician; an hour meter
+    written with leading zeros is a meter, not a code."""
+    from harvest_pipeline.maint.logschema import induce_columns
+    units = [f"SV-{200 + u}" for u in range(8)]
+    fleet = SimpleNamespace(assets={u: {} for u in units}, parts={})
+    rows = []
+    for k in range(100):
+        u = units[k % 8]
+        rows.append({"Date": f"{1 + k % 12}/{1 + k % 27}/24", "Unit": u, "InServiceDate": f"1/{1 + k % 8}/19",
+                     "Complaint": f"note {k}", "Technician": f"Tech Name{k % 30}" if k % 4 == 0 or k < 60 else "",
+                     "Hrs": f"{300 + 13 * k:05d}"})
+    cmap, rep = induce_columns(list(rows[0]), rows, fleet)
+    assert cmap["date"] == "Date"                          # InServiceDate is constant per unit
+    assert cmap["tech"] == "Technician"
+    assert cmap["hours"] == "Hrs"                          # "00300": a meter with leading zeros
