@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "harvest-pipeline"
 version = "0.1.0"
 description = "Harvest ingest pipeline: any corpus in, a verified, signed SQLite knowledge pack out."
-license = "Apache-2.0"
+license = "BUSL-1.1"
 requires-python = ">=3.12"
 # Every dependency is permissively licensed (MIT, BSD, Apache-2.0, HPND).
 dependencies = [
