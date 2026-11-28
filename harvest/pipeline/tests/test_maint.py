@@ -28,6 +28,7 @@ from harvest_pipeline.pack import write_pack  # noqa: E402
 from harvest_pipeline.stage import Stage  # noqa: E402
 
 W, H = letter
+QUALIFIED = [{"reader": "scripted:x", "set": "test-fixture", "date": "2026-11-28"}]
 
 
 def _box(c, x, top, w, h, lines, bold_first=False):
@@ -166,7 +167,7 @@ def _assemble(models, out, tmp_path, forced=None):
     stage = Stage(tmp_path / "stage.sqlite")
     stage.add_source({"source_id": "lamp", "title": "Lamp manual", "publisher": "test", "url": "x", "edition": "1",
                       "retrieved_at": "2026-01-01", "sha256": "0", "media_type": "application/pdf", "license": "test"})
-    asm = Assembly(stage, "lamp", models, "lamp", "", {"forced": forced or {}})
+    asm = Assembly(stage, "lamp", models, "lamp", "", {"forced": forced or {}, "qualified_readers": QUALIFIED})
     ctx = Ctx(stage, {}, "lamp", "lamp", "scripted:x", {"backend": "scripted", "model_id": "x", "input_sha256": "i",
                                                          "prompt_version": "1", "created_at": ""}, "lamp@2-7", "p")
     asm.add_unit(ctx, [0], out)
@@ -356,3 +357,28 @@ def test_nothing_unprinted_ships_as_a_branch_label(models, tmp_path):
     rows = {json.loads(n)["row"]: v for n, v in stage.conn.execute("SELECT notes, verdict FROM provenance")}
     assert rows["fault_node:t-table-2-1.q1"] == "fail"
     assert rows["fault_tree:t-table-2-1"] == "fail"
+
+
+def test_structure_from_an_unqualified_reader_is_held(models, tmp_path):
+    stage = Stage(tmp_path / "stage.sqlite")
+    stage.add_source({"source_id": "lamp", "title": "Lamp manual", "publisher": "test", "url": "x", "edition": "1",
+                      "retrieved_at": "2026-01-01", "sha256": "0", "media_type": "application/pdf", "license": "test"})
+    asm = Assembly(stage, "lamp", models, "lamp", "", {"qualified_readers": QUALIFIED})
+    ctx = Ctx(stage, {}, "lamp", "lamp", "openai-compatible:unqualified", {"backend": "openai-compatible",
+              "model_id": "m", "input_sha256": "i", "prompt_version": "1", "created_at": ""}, "lamp@2-7", "p")
+    asm.add_unit(ctx, [0], _output(models[0]))
+    asm.finish_trees()
+    asm.standalone_procedures()
+    tables = {}
+    for pr in asm.provs.values():
+        n = json.loads(pr["notes"])
+        t = n["row"].split(":")[0]
+        tables.setdefault(t, set()).add(pr["verdict"])
+        assert n["reader"] == "openai-compatible:unqualified" and n["qualified"] is None
+    for t in ("fault_tree", "fault_node", "procedure", "proc_step", "xref"):
+        assert tables.get(t) and tables[t] <= {"needs_review", "fail"}, (t, tables.get(t))
+    # a qualified reader's rows say which set qualified it
+    (tmp_path / "q").mkdir()
+    st = _assemble(models, _output(models[0]), tmp_path / "q")
+    notes = [json.loads(r[0]) for r in st.conn.execute("SELECT notes FROM provenance")]
+    assert notes and all(n["qualified"] == {"set": "test-fixture", "date": "2026-11-28"} for n in notes)

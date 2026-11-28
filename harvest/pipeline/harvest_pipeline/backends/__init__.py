@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from .base import Backend, BackendError, Request, Response, Runner, Usage, UsageLimitReached
+from .base import (HANDLING, Backend, BackendError, HandlingRefused, Request, Response, Runner, Usage,
+                   UsageLimitReached, handling_scope)
 
 __all__ = ["Backend", "BackendError", "Request", "Response", "Runner", "Usage", "UsageLimitReached",
-           "make_backend", "BACKENDS"]
+           "make_backend", "BACKENDS", "HANDLING", "HandlingRefused", "handling_scope"]
 
 BACKENDS = ("claude-cli", "anthropic", "openai-compatible", "codex", "deterministic", "scripted")
 
@@ -16,6 +17,15 @@ def make_backend(cfg: dict) -> Backend:
     model = cfg.pop("model", None)
     for k in ("concurrency", "min_interval", "retries"):
         cfg.pop(k, None)
+    on_prem = bool(cfg.pop("on_premises", False))
+    if on_prem and kind in ("claude-cli", "anthropic", "codex"):
+        raise SystemExit(f"backend {kind!r} is a hosted service: it cannot be marked on_premises")
+    b = _make(kind, model, cfg)
+    b.on_premises = on_prem or kind in ("deterministic", "scripted")   # no network: nothing leaves the machine
+    return b
+
+
+def _make(kind: str, model, cfg: dict) -> Backend:
     if kind == "claude-cli":
         from .claude_cli import ClaudeCliBackend
         return ClaudeCliBackend(model or "sonnet", **cfg)

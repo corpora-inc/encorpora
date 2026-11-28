@@ -216,7 +216,7 @@ class Arm:
 
     # options that change only how a call is made, never what the model returns
     TRANSPORT = {"backend", "model", "timeout", "max_week_pct", "concurrency", "min_interval", "retries", "base_url",
-                 "api_key_env", "binary", "workdir", "rate_limits_file"}
+                 "api_key_env", "binary", "workdir", "rate_limits_file", "on_premises"}
 
     @property
     def spec(self) -> str:

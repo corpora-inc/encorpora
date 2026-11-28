@@ -163,7 +163,7 @@ lab/serve.sh gemma4-e4b <gguf> 18101 10800                # one model at a time
 ```
 
 On the Mac (the judge needs Claude Code), with the lab's ports tunnelled and
-`HARVEST_LOCAL_PACKS`, `HARVEST_REMOTE_PACKS`, `HARVEST_REMOTE_BIN` and
+`HARVEST_HOST`, `HARVEST_LOCAL_PACKS`, `HARVEST_REMOTE_PACKS`, `HARVEST_REMOTE_BIN` and
 `HARVEST_REMOTE_PUBKEY` set for `lab/harvest-remote.sh`:
 
 ```sh

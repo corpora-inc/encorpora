@@ -14,12 +14,19 @@ sources:
     url: https://example.invalid/model-40
     license: fictional-test-content
     distribution: none printed (fictional proof document)
+    handling: public                    # a fictional proof document
     edition: Revision C, Change 1
     parser: maint-pdf
     parser_options: {id_prefix: m40, citation_prefix: ""}
     fetch: {kind: file, path: pump40-manual.pdf}
 
 maint:
+  # readers whose structure may ship unreviewed: each passed a keyed qualification set (set id, date).
+  # Structure from any other reader is held for review; its found blocks and tables still ship.
+  qualified_readers:
+    - {reader: "claude-cli:sonnet+img", set: maint-proof-pump40 (this proof's answer key), date: 2026-11-28}
+    - {reader: "rules:default", set: maint-proof-pump40 (this proof's answer key), date: 2026-11-28}
+    - {reader: "s1000d-map:v1", set: maint-proof-pump40-s1000d (this proof's answer key), date: 2026-11-28}
   release_arm: sonnet-img
   expected: pump40-expected.json            # the answer key: `maint score` and build-pack.sh use it
   cache_dir: cache

@@ -1,5 +1,5 @@
 # Baseline run, 2026-11-27. Paths are relative to this file.
-# harvest runs on the lab machine (DGX Spark, aarch64) through lab/harvest-remote.sh;
+# harvest runs on the lab machine (aarch64 Linux) through lab/harvest-remote.sh;
 # the open-weight baselines are llama-server on the same machine; the judge runs on the Mac.
 set: ../../heldout-v1.jsonl
 reference_sections: ../../sources/sections-2026-11-24.jsonl
@@ -32,7 +32,7 @@ backends:
       regulations instead of guessing.
 
   # On-device-class US open-weight models alone, no retrieval: llama-server (llama.cpp
-  # build-cuda, GB10) on the lab machine, reached through an ssh tunnel. Thinking off.
+  # build-cuda) on the lab machine, reached through an ssh tunnel. Thinking off.
   - name: gemma4-e4b-alone
     kind: openai
     endpoint: http://127.0.0.1:18101/v1

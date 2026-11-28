@@ -17,6 +17,8 @@ sources: []
 #    url: "<where it was downloaded from>"
 #    edition: "<date and change number as printed>"
 #    distribution: "<distribution statement as printed>"
+#    handling: controlled             # public | controlled (required): controlled never goes to a hosted model;
+#                                     # its arms must run on our own hardware (`on_premises: true`)
 #    license: "<public domain, or the terms that allow this use>"
 #    parser: maint-pdf
 #    parser_options: {id_prefix: vol1, citation_prefix: "Vol. 1", pages: "1-2400"}
