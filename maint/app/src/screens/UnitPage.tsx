@@ -23,12 +23,16 @@ export interface UnitPageProps {
   onAttr(attr: string, value: string | null): void;
   /** The unit's manual's reference tables, when it has any. */
   referenceTo: string | null;
+  /** The unit's pack has troubleshooting tables (false: no Troubleshoot). */
+  troubleshoot?: boolean;
+  /** The unit's pack maps signals read from the machine (false: no codes panel unless codes were read). */
+  signals?: boolean;
 }
 
 export const RESOLUTION: Record<string, string> = { fixed: "Fixed", escalated: "Referred", abandoned: "Abandoned", redirected: "Redirected", unresolved: "Not resolved" };
 
 /** One unit: what it is, what it has been through, and the two ways to start work. */
-export function UnitPage({ unit, variant, history, openJob, codes, attrs, attrsSaving, attrsRefused, onAttr, referenceTo }: UnitPageProps) {
+export function UnitPage({ unit, variant, history, openJob, codes, attrs, attrsSaving, attrsRefused, onAttr, referenceTo, troubleshoot = true, signals = true }: UnitPageProps) {
   const location = typeof unit.attrs.location === "string" ? unit.attrs.location : null;
   return (
     <Page title={<span className="code">{unitName(unit)}</span>} kicker={variant} wide>
@@ -52,40 +56,44 @@ export function UnitPage({ unit, variant, history, openJob, codes, attrs, attrsS
         </Link>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <ButtonLink to={describePath(unit.asset_id)} variant="primary" size="lg" className="w-full">
-          <Search aria-hidden size={24} />
-          Troubleshoot
-        </ButtonLink>
-        <ButtonLink to={proceduresPath()} size="lg" className="w-full">
+      <div className={troubleshoot ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
+        {troubleshoot && (
+          <ButtonLink to={describePath(unit.asset_id)} variant="primary" size="lg" className="w-full">
+            <Search aria-hidden size={24} />
+            Troubleshoot
+          </ButtonLink>
+        )}
+        <ButtonLink to={proceduresPath()} variant={troubleshoot ? undefined : "primary"} size="lg" className="w-full">
           <ClipboardList aria-hidden size={24} />
           Maintenance tasks
         </ButtonLink>
       </div>
 
-      <section className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-4 sm:flex-row sm:items-center sm:p-5" aria-labelledby="codes">
-        <div className="min-w-0 flex-1">
-          <h2 id="codes" className="mb-1 text-small font-bold text-ink-2">
-            Active codes
-          </h2>
-          {codes.length === 0 ? (
-            <p className="text-body text-ink-3">None read.</p>
-          ) : (
-            <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-              {codes.map((c) => (
-                <li key={c.value} className="inline-flex min-h-10 items-center gap-2 rounded-plate border-2 border-ink px-2.5">
-                  <span className="code text-small font-semibold">{c.value}</span>
-                  <span className="text-meta text-ink-2">{c.title ?? "Not in this manual"}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <ButtonLink to={connectPath(unit.asset_id)} className="shrink-0">
-          <Cable aria-hidden size={20} />
-          Connect to vehicle
-        </ButtonLink>
-      </section>
+      {(signals || codes.length > 0) && (
+        <section className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-4 sm:flex-row sm:items-center sm:p-5" aria-labelledby="codes">
+          <div className="min-w-0 flex-1">
+            <h2 id="codes" className="mb-1 text-small font-bold text-ink-2">
+              Active codes
+            </h2>
+            {codes.length === 0 ? (
+              <p className="text-body text-ink-3">None read.</p>
+            ) : (
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {codes.map((c) => (
+                  <li key={c.value} className="inline-flex min-h-10 items-center gap-2 rounded-plate border-2 border-ink px-2.5">
+                    <span className="code text-small font-semibold">{c.value}</span>
+                    <span className="text-meta text-ink-2">{c.title ?? "Not in this manual"}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <ButtonLink to={connectPath(unit.asset_id)} className="shrink-0">
+            <Cable aria-hidden size={20} />
+            Connect to vehicle
+          </ButtonLink>
+        </section>
+      )}
 
       {(attrs === null || attrs.declared.length > 0) && (
         <section className="rounded-panel border border-line bg-surface px-4 pt-3 pb-1 sm:px-5" aria-labelledby="attrs">

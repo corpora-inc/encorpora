@@ -134,6 +134,8 @@ export function UnitRoute() {
       attrsRefused={attrsRefused}
       onAttr={(attr, value) => void useAttrs.getState().set(unit.asset_id, { [attr]: value }, unitPack?.info.pack_id)}
       referenceTo={unitPack && unitPack.tables.length > 0 ? referencePath(unitPack.info.pack_id) : null}
+      troubleshoot={unitPack ? unitPack.info.has_fault_trees : true}
+      signals={unitPack ? unitPack.info.signal_kinds.length > 0 : true}
     />
   );
 }
