@@ -7,9 +7,131 @@
    "title": "Messages and their causes",
    "summary": "What each message means and what to do.",
    "lang": "en"
+  },
+  {
+   "topic_id": "topic:tasks",
+   "parent_id": null,
+   "ord": 2,
+   "title": "Maintenance tasks",
+   "summary": "The order and the safety of the manual's tasks.",
+   "lang": "en"
   }
  ],
  "skills": [
+  {
+   "skill_id": "skill:msg-inadequate",
+   "topic_id": "topic:messages",
+   "title": "Inadequate messages",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p055d63-to-calibrate-the-voltage-reading",
+   "topic_id": "topic:tasks",
+   "title": "To calibrate the voltage reading",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p0d9212-natural-and-artificial-magnetic-anomalie",
+   "topic_id": "topic:tasks",
+   "title": "Natural and Artificial Magnetic Anomalies Warning",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p1b355f-operation",
+   "topic_id": "topic:tasks",
+   "title": "Operation",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p48fb75-recognising-which-pre-arm-check-has-fail",
+   "topic_id": "topic:tasks",
+   "title": "Recognising which Pre-Arm Check has failed using the GCS",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p5ce1b6-for-dataflash-logs-with-a-bin-or-log-ext",
+   "topic_id": "topic:tasks",
+   "title": "For DataFlash logs, with a .bin or .log extension",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p8346dd-spektrum-dx8-alternate-method",
+   "topic_id": "topic:tasks",
+   "title": "Spektrum DX8 (alternate method)",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p91b80f-hardware-changes-to-reduce-magnetic-inte",
+   "topic_id": "topic:tasks",
+   "title": "Hardware changes to reduce magnetic interference on the compass",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:p94cf89-some-escs-support-three-running-models",
+   "topic_id": "topic:tasks",
+   "title": "Some ESCs support three “Running Models”",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pa09863-mixing-esc-protocols",
+   "topic_id": "topic:tasks",
+   "title": "Mixing ESC Protocols",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pa9d88c-mixing-esc-protocols",
+   "topic_id": "topic:tasks",
+   "title": "Mixing ESC Protocols",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pc5727c-upload-the-firmware-to-autopilot",
+   "topic_id": "topic:tasks",
+   "title": "Upload the firmware to autopilot",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pdafb2b-what-to-do-if-you-have-an-issue",
+   "topic_id": "topic:tasks",
+   "title": "What to do if you have an issue",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pe70278-using-mission-planner",
+   "topic_id": "topic:tasks",
+   "title": "Using Mission Planner",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pedeee3-the-ekfs-glitch-protection-works-as-foll",
+   "topic_id": "topic:tasks",
+   "title": "The EKF’s glitch protection works as follows",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pf49c9e-analog-monitor-calibration",
+   "topic_id": "topic:tasks",
+   "title": "Analog Monitor Calibration",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:pfadd33-there-are-3-things-to-get-from-this-draw",
+   "topic_id": "topic:tasks",
+   "title": "There are 3 things to get from this drawing and the equation for the magnetic field B as you move away from a current loop along the Z axis",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:msg-check",
+   "topic_id": "topic:messages",
+   "title": "Check messages",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:msg-ek3",
+   "topic_id": "topic:messages",
+   "title": "EK3 messages",
+   "lang": "en"
+  },
   {
    "skill_id": "skill:msg-3d",
    "topic_id": "topic:messages",
@@ -26,6 +148,18 @@
    "skill_id": "skill:msg-ahrs",
    "topic_id": "topic:messages",
    "title": "AHRS messages",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:msg-ekf3x",
+   "topic_id": "topic:messages",
+   "title": "EKF3x messages",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:msg-ekf3",
+   "topic_id": "topic:messages",
+   "title": "EKF3 messages",
    "lang": "en"
   },
   {
@@ -95,15 +229,15 @@
    "lang": "en"
   },
   {
-   "skill_id": "skill:msg-check",
-   "topic_id": "topic:messages",
-   "title": "Check messages",
-   "lang": "en"
-  },
-  {
    "skill_id": "skill:msg-chute",
    "topic_id": "topic:messages",
    "title": "Chute messages",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:msg-fence-margin",
+   "topic_id": "topic:messages",
+   "title": "FENCE_MARGIN messages",
    "lang": "en"
   },
   {
@@ -155,33 +289,9 @@
    "lang": "en"
   },
   {
-   "skill_id": "skill:msg-ek3",
-   "topic_id": "topic:messages",
-   "title": "EK3 messages",
-   "lang": "en"
-  },
-  {
-   "skill_id": "skill:msg-ekf3",
-   "topic_id": "topic:messages",
-   "title": "EKF3 messages",
-   "lang": "en"
-  },
-  {
-   "skill_id": "skill:msg-ekf3x",
-   "topic_id": "topic:messages",
-   "title": "EKF3x messages",
-   "lang": "en"
-  },
-  {
    "skill_id": "skill:msg-fence-alt-max",
    "topic_id": "topic:messages",
    "title": "FENCE_ALT_MAX messages",
-   "lang": "en"
-  },
-  {
-   "skill_id": "skill:msg-fence-margin",
-   "topic_id": "topic:messages",
-   "title": "FENCE_MARGIN messages",
    "lang": "en"
   },
   {
@@ -281,12 +391,6 @@
    "lang": "en"
   },
   {
-   "skill_id": "skill:msg-margin",
-   "topic_id": "topic:messages",
-   "title": "Margin messages",
-   "lang": "en"
-  },
-  {
    "skill_id": "skill:msg-missing",
    "topic_id": "topic:messages",
    "title": "Missing messages",
@@ -368,6 +472,12 @@
    "skill_id": "skill:msg-pitch",
    "topic_id": "topic:messages",
    "title": "Pitch messages",
+   "lang": "en"
+  },
+  {
+   "skill_id": "skill:msg-margin",
+   "topic_id": "topic:messages",
+   "title": "Margin messages",
    "lang": "en"
   },
   {
