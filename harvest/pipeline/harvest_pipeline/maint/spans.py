@@ -17,6 +17,7 @@ was checked, with the similarity recorded; a born-digital page never takes this 
 from __future__ import annotations
 
 import difflib
+import re
 
 from dataclasses import dataclass
 
@@ -36,6 +37,27 @@ class Located:
 
 
 OCR_MIN_SIMILARITY = 0.85
+
+# what must agree exactly between a scanned page's recognised words and the reading that ships
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+_PART = re.compile(r"\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*-)[A-Z0-9]+(?:-[A-Z0-9]+)+\b")
+_UNIT = re.compile(r"(?i)\d\s*(v(?:ac|dc)?|a|ma|ohms?|Ω|k?pa|psi|bar|n[·.]?m|lb[- ]?(?:in|ft)\.?|ft[- ]?lb|in[- ]?lb|"
+                   r"°\s*[cf]|deg\s*[cf]|mm|cm|in\.?|rpm|hz|kg|lb|gal|qt|l|%)(?![a-z])")
+_NEGATION = re.compile(r"(?i)\b(not|no|never|none|without|cannot|can't|don't|doesn't|isn't|won't|must not|do not)\b")
+
+
+def critical_differences(recognised: str, reading: str) -> list[str]:
+    """What differs between a scanned page's recognised words and a reading of them, in the classes a
+    technician acts on: a number, a unit, a part number, a negation. Empty when they agree."""
+    from collections import Counter
+    out = []
+    for name, rx, norm in (("number", _NUMBER, lambda m: m.group(0).replace(",", ".")),
+                           ("unit", _UNIT, lambda m: re.sub(r"[\s.·-]", "", m.group(1).lower())),
+                           ("part number", _PART, lambda m: m.group(0).upper()),
+                           ("negation", _NEGATION, lambda m: m.group(1).lower().replace("'", ""))):
+        if Counter(norm(m) for m in rx.finditer(recognised)) != Counter(norm(m) for m in rx.finditer(reading)):
+            out.append(name)
+    return out
 
 
 def _fuzzy_in(pm: PageModel, reg: Region, want: str) -> tuple[float, list[int]] | None:

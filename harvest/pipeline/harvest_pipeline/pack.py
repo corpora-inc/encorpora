@@ -156,6 +156,8 @@ def _maint_filter(table: str, release: bool) -> str | None:
         return "section_id IN (SELECT section_id FROM section)"
     if not release:
         return None
+    if table == "history":
+        return "event_id IN (SELECT event_id FROM temp._hist_pass)"
     return {
         "fault_tree": _PASS,
         "fault_node": f"{_PASS} AND tree_id IN (SELECT tree_id FROM fault_tree)",
@@ -240,6 +242,12 @@ def write_pack(stage: Stage, out_dir: Path, pack_id: str, version: str, corpus_i
         dst.execute("CREATE TEMP TABLE _pass (prov_id TEXT PRIMARY KEY)")
         dst.executemany("INSERT INTO temp._pass VALUES (?)",
                         src.execute("SELECT prov_id FROM provenance WHERE verdict='pass'").fetchall())
+        # history rows carry their provenance in the stage side table (the pack's history has no prov_id)
+        dst.execute("CREATE TEMP TABLE _hist_pass (event_id TEXT PRIMARY KEY)")
+        if schema.has_table(src, "_row_prov"):
+            dst.executemany("INSERT OR IGNORE INTO temp._hist_pass VALUES (?)", src.execute(
+                "SELECT json_extract(rp.row_key, '$[0]') FROM _row_prov rp JOIN provenance p ON p.prov_id = rp.prov_id "
+                "WHERE rp.tbl = 'history' AND p.verdict = 'pass'").fetchall())
         for t in MAINT_ORDER:
             if not schema.has_table(src, t) or not schema.has_table(dst, t):
                 continue        # a table this core's schema does not have yet
@@ -262,7 +270,7 @@ def write_pack(stage: Stage, out_dir: Path, pack_id: str, version: str, corpus_i
     if release:
         used.update(r[0] for r in src.execute(
             "SELECT rp.prov_id FROM _row_prov rp JOIN provenance p ON p.prov_id=rp.prov_id "
-            "WHERE rp.tbl IN ('applies_to', 'xref') AND p.verdict='pass'"))
+            "WHERE rp.tbl IN ('applies_to', 'xref', 'history') AND p.verdict='pass'"))
         prov_rows = [tuple(r) for r in src.execute("SELECT * FROM provenance ORDER BY prov_id") if r[0] in used]
     else:
         prov_rows = [tuple(r) for r in src.execute("SELECT * FROM provenance ORDER BY prov_id")]

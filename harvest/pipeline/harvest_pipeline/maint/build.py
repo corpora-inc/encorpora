@@ -28,7 +28,7 @@ maint:
     numbering: true           # a step whose printed number disagrees with its place
     orphans: true             # orphan test procedures, repeats, free-standing steps on troubleshooting pages
     question_boxes: {min_present: 3, min_rate: 0.5}   # a unit is held below this share attached
-    warnings: {min_present: 3, min_rate: 0.5}
+    warnings: {min_present: 3, min_rate: 0.25}
 ```
 """
 
@@ -41,6 +41,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+from ..backends import HANDLING, handling_scope
 from ..corpus import Corpus, harvest_home
 from ..embed import make_embedder
 from ..fetch import load_lock, read_raw
@@ -52,7 +53,8 @@ from .assets import DEFAULT_PX, file_row, render_pages
 from .extract import FACETS, PROMPT_VERSION, SCHEMA, SYSTEM, Arm, Ledger, run, units
 from .layout import PageModel, load_models, page_models, save_models
 
-LAYOUT_VERSION = "4"
+LAYOUT_VERSION = "5"
+LABEL_VERSION = "2"           # the printed-label index (layout.label_index); bump when its reading changes
 DEFAULT_FACET_LABELS = {"test_option": "Test options", "reason": "Reason for question", "known": "Known info",
                         "possible": "Possible problems"}
 DEFAULT_LEVELS = [
@@ -98,6 +100,9 @@ def sources(corpus: Corpus, log=sys.stderr) -> list[tuple[dict, list[PageModel],
     for spec in corpus.sources:
         if spec.parser not in ("maint-pdf", "maint-s1000d"):
             continue
+        if spec.handling not in HANDLING:
+            raise SystemExit(f"source {spec.id}: `handling` must be one of {', '.join(HANDLING)} "
+                             f"(got {spec.handling!r}); a controlled manual never goes to a hosted model")
         if spec.optional and spec.id not in lock:
             if log:
                 print(f"[maint] {spec.id}: not fetched (optional); skipped", file=log)
@@ -127,7 +132,7 @@ def sources(corpus: Corpus, log=sys.stderr) -> list[tuple[dict, list[PageModel],
         pages = _pages(opts, data)
         if opts.get("label_pages"):        # a pilot names pages as printed ("2-1474..2-1477")
             from .layout import label_index, resolve_labels
-            lcache = work(corpus) / f"{spec.id}-{rec['sha256'][:16]}.labels.json"
+            lcache = work(corpus) / f"{spec.id}-{rec['sha256'][:16]}-l{LABEL_VERSION}.labels.json"
             idx = json.loads(lcache.read_text()) if lcache.exists() else label_index(data, opts)
             lcache.write_text(json.dumps(idx))
             pages, missing = resolve_labels(opts["label_pages"], idx)
@@ -193,11 +198,22 @@ def extract(corpus: Corpus, arm_name: str | None, offline: bool, only_units: set
         us = units(models, {**(m.get("units") or {}), **opts})
         if only_units:
             us = [u for u in us if u.key in only_units]
-        o, rep = run(us, pages, a, cache_dir(corpus, a), offline, ledger(corpus),
-                     concurrency=int(m.get("concurrency", 2)), log=log)
+        with handling_scope(source_handling(corpus, rec["source_id"])):
+            o, rep = run(us, pages, a, cache_dir(corpus, a), offline, ledger(corpus),
+                         concurrency=int(m.get("concurrency", 2)), log=log)
         outs[rec["source_id"]] = (o, us)
         reps[rec["source_id"]] = asdict(rep)
     return outs, reps, srcs
+
+
+def source_handling(corpus: Corpus, source_id: str) -> str:
+    return next((s.handling for s in corpus.sources if s.id == source_id), None) or "controlled"
+
+
+def corpus_handling(corpus: Corpus) -> str:
+    """The strictest handling of a corpus's manuals: what anything derived from all of them carries."""
+    hs = {s.handling for s in corpus.sources if s.parser in ("maint-pdf", "maint-s1000d")}
+    return "controlled" if ("controlled" in hs or None in hs) else "public"
 
 
 def targets_cfg(corpus: Corpus, name: str | None = None) -> tuple[str | None, dict | None, Path | None]:
@@ -226,7 +242,7 @@ def assemble(corpus: Corpus, a: Arm, outs: dict, srcs: list, stage_path: Path,
         stage.add_source(rec)
         sid = rec["source_id"]
         asm = Assembly(stage, sid, models, opts.get("id_prefix", sid), opts.get("citation_prefix", ""),
-                       {**m, "forced": forced or {}, "review": review or {},
+                       {**m, "forced": forced or {}, "review": review or {}, "reader": a.spec,
                         "plausibility": "_s1000d" not in opts})     # no page geometry in a data module
         asm.forced = forced or {}
         for e in corpus.equipment:           # declared variants: applicability statements resolve against them
@@ -276,6 +292,12 @@ def assemble(corpus: Corpus, a: Arm, outs: dict, srcs: list, stage_path: Path,
 
 def pack_meta(corpus: Corpus, assemblies: list[Assembly], stage: Stage) -> dict[str, str]:
     m = cfg(corpus)
+    scans = {"sections": {}, "rows": {}}
+    for asm in assemblies:
+        scans["sections"].update(getattr(asm, "transcribed_sections", {}))
+        scans["rows"].update(asm.transcribed)
+    scan_meta = {"scan_transcriptions": json.dumps(scans, ensure_ascii=False)} if (scans["sections"] or scans["rows"]) \
+        else {}
     used = {r[0] for r in stage.conn.execute("SELECT DISTINCT facet FROM fault_facet")}
     labels = {}
     for asm in assemblies:
@@ -310,6 +332,7 @@ def pack_meta(corpus: Corpus, assemblies: list[Assembly], stage: Stage) -> dict[
         out["attributes"] = json.dumps(attribute_decls(used))
     if _needs_reader_2(stage):
         out["min_reader"] = "2"
+    out.update(scan_meta)
     return out
 
 
@@ -473,8 +496,9 @@ def ask_targets(corpus: Corpus, arm_name: str | None, targets: str | None = None
     if targets_cfg(corpus, targets)[1] is None:
         raise SystemExit("guard_targets: no resolver configured (maint.guard_targets.use or --resolver)")
     outs, _, srcs = extract(corpus, a.name, offline=True, log=log)
-    stage, asms, _ = assemble(corpus, a, outs, srcs, work(corpus) / f"stage-{a.name}-targets.sqlite",
-                              targets=targets, call=True, log=log)
+    with handling_scope(corpus_handling(corpus)):
+        stage, asms, _ = assemble(corpus, a, outs, srcs, work(corpus) / f"stage-{a.name}-targets.sqlite",
+                                  targets=targets, call=True, log=log)
     stage.conn.close()
     return [x.report.get("targets") for x in asms]
 
@@ -526,8 +550,18 @@ def build(corpus: Corpus, arm_name: str | None, out_dir: Path | None, harvest: s
         lr = run_logs((corpus.dir / h["config"]).resolve(), h.get("arm", "rules"), call=False, harvest=harvest,
                       log=log, pack_db=str(next(out_dir.glob("*.sqlite"))))
         for row in lr["_out"]["history"]:
-            stage.conn.execute("INSERT OR REPLACE INTO history VALUES (:event_id,:equip_id,:system,:date,:text,"
-                               ":source_id,:attrs)", row)
+            # a history row is generated like any other: its provenance says how the log line was read
+            pid = sha256_text(f"history|{row['event_id']}")[:20]
+            stage.add_provenance({
+                "prov_id": pid, "backend": "deterministic", "model": f"maint-logs:{h.get('arm', 'rules')}",
+                "prompt_id": "maint.logs", "prompt_version": "1", "prompt_sha256": "",
+                "input_sha256": sha256_text(f"{row.get('source_id')}|{row['event_id']}"),
+                "output_sha256": sha256_json(row), "created_at": "",
+                "verifier": "maint-logs: induced columns, unit, date and hours checks", "verdict": "pass",
+                "notes": json.dumps({"row": f"history:{row['event_id']}", "source": row.get("source_id")},
+                                    ensure_ascii=False)})
+            stage.insert("history", {k: row[k] for k in ("event_id", "equip_id", "system", "date", "text", "source_id",
+                                                         "attrs")}, prov_id=pid, replace=True)
         for row in lr["_out"]["failure_modes"]:
             stage.conn.execute("INSERT OR REPLACE INTO failure_mode VALUES (:mode_id,:equip_id,:system,:title,:count,"
                                ":share,:tree_id,:examples)", row)

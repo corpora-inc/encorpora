@@ -37,7 +37,8 @@ def _assemble(tmp_path, pm, procedures, opts=None, second_unit=None):
     stage = Stage(tmp_path / "stage.sqlite")
     stage.add_source({"source_id": "s", "title": "t", "publisher": "p", "url": "x", "edition": "1",
                       "retrieved_at": "2026-01-01", "sha256": "0", "media_type": "application/pdf", "license": "test"})
-    asm = Assembly(stage, "s", [pm], "s", "", opts or {})
+    asm = Assembly(stage, "s", [pm], "s", "", {"qualified_readers": [{"reader": "scripted:x", "set": "test-fixture",
+                                                                        "date": "2026-11-28"}], **(opts or {})})
     for unit, procs in [("s@1-1", procedures)] + ([("s@1-2", second_unit)] if second_unit else []):
         ctx = Ctx(stage, {}, "s", "s", "scripted:x", {"backend": "scripted", "model_id": "x", "input_sha256": "i",
                                                        "prompt_version": "1", "created_at": ""}, unit, "p")
