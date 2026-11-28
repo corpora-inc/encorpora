@@ -8,6 +8,9 @@ per-run accounting of calls, tokens and cost.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
+import functools
 import threading
 import time
 from dataclasses import dataclass, field
@@ -27,6 +30,34 @@ class UsageLimitReached(RuntimeError):
     """The usage guard says stop: no further calls this run."""
 
 
+HANDLING = ("public", "controlled")
+_scope: contextvars.ContextVar[str] = contextvars.ContextVar("handling", default="public")
+
+
+class HandlingRefused(BackendError):
+    """Content of a `controlled` source was about to leave for a backend that is not on premises."""
+
+    def __init__(self, msg: str):
+        super().__init__(msg, retryable=False)
+
+
+def _stricter(a: str, b: str) -> str:
+    for h in (a, b):
+        if h not in HANDLING:
+            raise ValueError(f"handling {h!r}: must be one of {', '.join(HANDLING)}")
+    return "controlled" if "controlled" in (a, b) else "public"
+
+
+@contextlib.contextmanager
+def handling_scope(handling: str):
+    """Everything sent inside this block carries at least this handling (a corpus or source being worked)."""
+    token = _scope.set(_stricter(_scope.get(), handling))
+    try:
+        yield
+    finally:
+        _scope.reset(token)
+
+
 @dataclass
 class Request:
     system: str
@@ -35,6 +66,7 @@ class Request:
     name: str = "output"          # schema name for APIs that want one
     max_tokens: int = 16000
     images: list = field(default_factory=list)   # [(media_type, bytes)], shown before the prompt
+    handling: str = "public"      # the handling of the source this content comes from (corpus `handling`)
 
 
 @dataclass
@@ -46,9 +78,25 @@ class Response:
 
 
 class Backend:
-    """Subclasses set `name` and implement `complete`."""
+    """Subclasses set `name` and implement `complete`. Every `complete` refuses `controlled` content
+    (the request's own handling, or the current `handling_scope`) unless the backend is on premises."""
 
     name = "base"
+    on_premises = False           # set from the backend config (`on_premises: true`); never for a hosted API
+
+    def __init_subclass__(cls, **kw):
+        super().__init_subclass__(**kw)
+        if "complete" in cls.__dict__:
+            inner = cls.__dict__["complete"]
+
+            @functools.wraps(inner)
+            def complete(self, req, _inner=inner):
+                h = _stricter(getattr(req, "handling", "public"), _scope.get())
+                if h == "controlled" and not self.on_premises:
+                    raise HandlingRefused(f"refused: content of a controlled source may only go to an on-premises "
+                                          f"backend; {self.spec} is not marked on_premises")
+                return _inner(self, req)
+            cls.complete = complete
 
     def __init__(self, model: str, **options):
         self.model = model

@@ -120,6 +120,13 @@ def main(argv: list[str]) -> int:
         print(json.dumps(res, indent=1, default=str))
         return 0
     c = load_corpus(a.corpus)
+    from ..backends import handling_scope
+    from .build import corpus_handling
+    with handling_scope(corpus_handling(c)):      # nothing derived from a controlled manual leaves for a hosted model
+        return _run(a, c)
+
+
+def _run(a, c) -> int:
 
     if a.cmd == "pages":
         from .build import cfg, sources

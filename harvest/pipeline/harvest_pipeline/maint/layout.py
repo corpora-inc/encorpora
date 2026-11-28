@@ -605,10 +605,14 @@ def page_models(data: bytes, source_id: str, options: dict | None = None,
             else:
                 img = render_page(data, i, int(o.get("ocr_px", 2550)))
                 pm = ocr_page(source_id, i, img, float(page.width), float(page.height), o.get("ocr_lang", "eng"))
+            better = page_band_label(pm, o)
+            if better and (pm.label is None or ("-" in better and "-" not in pm.label)):
+                pm.label = better
             edge_label(pm, o)
             if pm.ocr:
                 regroup_paragraphs(pm)
             out.append(pm)
+            page.close()
     return out
 
 
@@ -640,12 +644,10 @@ def label_index(data: bytes, options: dict | None = None) -> dict[str, list[int]
                 except Exception as e:
                     print(f"[layout] page {i}: label scan failed: {e!r}")
                     continue
-                for wd in sorted(words, key=lambda x: abs((x["x0"] + x["x1"]) / 2 - w / 2)):
-                    if rx.match(wd["text"]):
-                        found = wd["text"]
-                        break
+                found = band_label(words, w, rx)
                 if found:
                     break
+            page.close()                  # a 1,400-page volume otherwise keeps every page's objects
             if found:
                 out.setdefault(found, []).append(i)
             seen.append(found)
@@ -661,6 +663,33 @@ def label_index(data: bytes, options: dict | None = None) -> dict[str, list[int]
                     seen[i] = guess
                     out.setdefault(guess, []).append(i)
     return out
+
+
+def band_label(words: list[dict], width: float, rx) -> str | None:
+    """The page label among a header or footer band's words, nearest the centre first. A text layer
+    that doubles hyphens ("H--25") is read as printed; a label with a hyphen ("2-1475") wins over a bare
+    number, and the number of a change notice ("Change 1") is never the label."""
+    cands = []
+    ordered = sorted(words, key=lambda x: (round(x["top"]), x["x0"]))
+    for k, wd in enumerate(ordered):
+        t = re.sub(r"-{2,}", "-", wd["text"])
+        if not rx.match(t):
+            continue
+        if t.isdigit() and k > 0 and ordered[k - 1]["text"].lower().rstrip(".:") in ("change", "ch", "c"):
+            continue
+        cands.append((0 if "-" in t else 1, abs((wd["x0"] + wd["x1"]) / 2 - width / 2), t))
+    return min(cands)[2] if cands else None
+
+
+def page_band_label(pm: PageModel, options: dict | None = None) -> str | None:
+    """`band_label` over a page model's footer words, else its header words."""
+    rx = re.compile((options or {}).get("page_label_regex", LABEL_RX))
+    for band in ("footer", "header"):
+        ws = [pm.words[i] for r in pm.regions if r.kind == band for i in r.words]
+        lab = band_label([{"text": w.text, "x0": w.x0, "x1": w.x1, "top": w.top} for w in ws], pm.width, rx)
+        if lab:
+            return lab
+    return None
 
 
 def resolve_labels(spec: list[str], index: dict[str, list[int]]) -> tuple[list[int], list[str]]:

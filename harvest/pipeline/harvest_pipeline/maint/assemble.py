@@ -25,7 +25,7 @@ from ..model import Node as SecNode, ParsedDoc
 from ..stage import Stage
 from ..textutil import canonical_json, numbers_in, sha256_text, slug
 from .layout import PageModel, Region
-from .spans import Located, locate
+from .spans import critical_differences, Located, locate
 
 VERIFIER = "maint-spans:v1"
 PROMPT_ID = "harvest.maint.extract"
@@ -100,9 +100,11 @@ def split_by_symptom(trees: list[dict]) -> list[dict]:
 
 @dataclass
 class Prov:
-    """What one generated row rests on."""
+    """What one generated row rests on. `held`: reasons a person must look before it ships (verdict
+    needs_review), such as a scanned page whose recognised text and the reading differ in a number."""
     problems: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    held: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -119,6 +121,12 @@ class Ctx:
     entry: dict                                   # the cache entry of this unit
     unit_key: str
     prompt_sha: str
+
+
+# rows that are the reading's structure: from an unqualified reader they never ship unreviewed. A tree's
+# requirements, symptoms and signals ship only with their tree or procedure, so they follow; the found
+# blocks themselves, reference tables (page geometry) and closed-question answers are not gated here.
+STRUCTURE = {"fault_tree", "fault_node", "procedure", "proc_step", "xref"}
 
 
 class Assembly:
@@ -154,6 +162,8 @@ class Assembly:
         self.guard_recs: list = []
         self.guard_info: list = []       # each placed guard: its section, xref row and unit (targets.py)
         self.items: dict = {}            # each step and question: its span, section, row (targets.py)
+        self.reader = (options or {}).get("reader", "unknown")   # the arm's reader (build.assemble)
+        self.transcribed: dict = {}      # row field -> how a scanned page's text was transcribed
         self.edge_recs: list = []
         self.node_recs: list = []
         self.plausibility_on = bool(self.o.get("plausibility", True))
@@ -172,7 +182,7 @@ class Assembly:
                 loc, _ = locate(self.models, idx, None, sp.get("text", ""))
                 if loc:
                     prov.notes.append(f"{what}: region {rid!r} unknown; found on page {idx}")
-                    return loc
+                    return self._scanned(loc, prov, what)
             prov.problems.append(f"{what}: region {rid!r} is not on these pages")
             return None
         loc, problem = locate(self.models, page, rid, sp.get("text", ""))
@@ -181,6 +191,24 @@ class Assembly:
             return None
         if loc.moved_from:
             prov.notes.append(f"{what}: found in {loc.region}, not the cited {loc.moved_from}")
+        return self._scanned(loc, prov, what)
+
+    def _scanned(self, loc: Located, prov: Prov, what: str) -> Located:
+        """A span on a scanned page ships the reading checked against the recognised words: it is marked a
+        transcription, and held for review when the two differ in a number, unit, part number or negation."""
+        pm = self.models[loc.page]
+        if not pm.ocr:
+            return loc
+        if loc.ocr_similarity is None:
+            prov.notes.append(f"{what}: transcribed from a scanned page (the recogniser's words)")
+            return loc
+        seen = " ".join(pm.words[i].text for i in loc.words)
+        prov.notes.append(f"{what}: transcribed from a scanned page (similarity {loc.ocr_similarity}, "
+                          f"reading by {self.reader})")
+        diff = critical_differences(seen, loc.text)
+        if diff:
+            prov.held.append(f"{what}: scanned page: the recognised text and the reading differ in "
+                             f"{' and '.join(diff)} ({seen[:60]!r} / {loc.text[:60]!r})")
         return loc
 
     # ---- sections -----------------------------------------------------------------------------
@@ -246,6 +274,10 @@ class Assembly:
             problems = problems + [self.forced[("unit", ctx.unit_key)]]
         verdict = "fail" if problems else "pass"
         review = [self.review_of[(table, key)]] if (table, key) in self.review_of else []
+        review += [h for h in p.held if h not in review]
+        reader, qual = self.reader_of(ctx)
+        if table in STRUCTURE and qual is None:
+            review.append(f"structure read by {reader}, a reader not qualified on a keyed set: held for review")
         if review and verdict == "pass":
             verdict = "needs_review"
         pid = sha256_text(f"{ctx.arm_spec}|{ctx.unit_key}|{table}|{key}")[:20]
@@ -257,9 +289,18 @@ class Assembly:
             "output_sha256": out_sha, "created_at": ctx.entry.get("created_at", ""), "verifier": VERIFIER,
             "verdict": verdict,
             "notes": json.dumps({"unit": ctx.unit_key, "row": f"{table}:{key}", "problems": problems + review,
-                                 "notes": p.notes}, ensure_ascii=False),
+                                 "notes": p.notes, "reader": reader, "qualified": qual}, ensure_ascii=False),
         }
         return pid
+
+    def reader_of(self, ctx: Ctx) -> tuple[str, dict | None]:
+        """Who produced a unit's structure (the arm's reader, or a deterministic mapping such as S1000D's),
+        and its qualification from `maint.qualified_readers` ({reader, set, date}), else None."""
+        reader = ctx.entry.get("model_id") if ctx.entry.get("backend") == "deterministic" else ctx.arm_spec
+        for q in self.o.get("qualified_readers") or []:
+            if q.get("reader") == reader and q.get("set") and q.get("date"):
+                return reader, {"set": q["set"], "date": str(q["date"])}
+        return reader, None
 
     def review(self, pid: str, reason: str) -> None:
         """A keyless signal says a human should look: pass becomes needs_review (fail stays fail)."""
@@ -400,6 +441,13 @@ class Assembly:
 
     def loc(self, ref_kind: str, ref_id: str, fld: str, l: Located) -> None:
         pm = self.models[l.page]
+        if pm.ocr:          # text that ships from a scanned page is a transcription, whoever's words it is
+            self.transcribed[f"{ref_kind}:{ref_id}/{fld}"] = {
+                "page_index": pm.index + 1, "page_label": pm.label,
+                "similarity": l.ocr_similarity if l.ocr_similarity is not None else 1.0,
+                # the recogniser's words ship as they are, or the reading checked against them
+                "reader": self.reader if l.ocr_similarity is not None else "ocr",
+                "recognised": " ".join(pm.words[i].text for i in l.words)}
         self.text_locs.append({"ref_kind": ref_kind, "ref_id": ref_id, "field": fld, "source_id": self.source_id,
                                "page_index": l.page, "page_label": pm.label, "region_id": l.region,
                                "bbox": json.dumps(pm.norm_box(l.bbox))})
@@ -1873,8 +1921,16 @@ class Assembly:
                 roots.append(nodes[rid])
         doc = ParsedDoc(self.source_id, roots)
         st.add_doc(doc)
+        self.transcribed_sections = {}
         for rid, s in real.items():
             pm = s["pm"]
+            if pm.ocr:
+                # a scanned page's text is the recogniser's transcription: flagged, and its page image ships
+                if assets is not None and pm.index not in assets:
+                    raise SystemExit(f"{self.source_id} page {pm.label or pm.index + 1} is scanned but has no "
+                                     "page image to ship beside its transcription")
+                self.transcribed_sections[s["sid"]] = {"page_index": pm.index + 1, "page_label": pm.label,
+                                                       "reader": "ocr", "asset_id": (assets or {}).get(pm.index)}
             fig = None
             if s["kind"] == "figure":
                 m = re.match(r"^((?:Figure|FIGURE)\s+[A-Z0-9][\w.\-]*?)\.?(?:\s|$)", s["text"])
