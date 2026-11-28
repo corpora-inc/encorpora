@@ -100,7 +100,7 @@ def _corpus(tmp: Path, paths: list[Path]) -> Path:
     srcs = []
     for p in paths:
         b = p.read_bytes()
-        srcs.append({"id": f"sdr-{p.stem[-4:]}", "file": p.name, "title": p.stem, "url": f"https://example.test/{p.name}",
+        srcs.append({"id": f"sdr-{p.stem[-4:]}", "file": p.name, "handling": "public", "title": p.stem, "url": f"https://example.test/{p.name}",
                      "retrieved_at": "2026-11-28T00:00:00Z", "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()})
     cfg = {"corpus_id": "hist-test", "pack_id": "hist-test", "version": "2026.11.28-1", "publisher": "test",
            "license": "public-domain-us-gov", "license_basis": "test", "attribution": "test", "sources": srcs,

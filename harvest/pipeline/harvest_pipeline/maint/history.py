@@ -48,7 +48,7 @@ from pathlib import Path
 import yaml
 
 from ..corpus import harvest_home
-from ..textutil import sha256_json, slug
+from ..textutil import sha256_json, sha256_text, slug
 from .logschema import header_tokens, is_null, norm_label, parse_date
 
 # ---- configuration and sources ------------------------------------------------------------------------
@@ -823,7 +823,16 @@ def build_pack(cfg: dict, files, st: dict, reports: list[Report], hist: list[dic
                                "(?,?,?,?,?,?)", (t["table_id"], k, json.dumps(row, ensure_ascii=False),
                                                  f"{derived['id']}/{t['table_id']}", "en", "history-rules"))
     for row in hist:
-        stage.conn.execute("INSERT INTO history VALUES (:event_id,:equip_id,:system,:date,:text,:source_id,:attrs)", row)
+        # a history row ships with a passing provenance (CONTRACT "Maintenance tables"): how the report was read
+        pid = sha256_text(f"history|{row['event_id']}")[:20]
+        stage.add_provenance({
+            "prov_id": pid, "backend": "deterministic", "model": "maint-history:rules", "prompt_id": "maint.history",
+            "prompt_version": "1", "prompt_sha256": "", "input_sha256": sha256_text(f"{row['source_id']}|{row['event_id']}"),
+            "output_sha256": sha256_json(row), "created_at": "",
+            "verifier": "maint-history: induced columns, units by registration and serial, date and hours checks",
+            "verdict": "pass", "notes": json.dumps({"row": f"history:{row['event_id']}", "source": row["source_id"]},
+                                                   ensure_ascii=False)})
+        stage.insert("history", row, prov_id=pid, replace=True)
     for m in modes:
         stage.conn.execute("INSERT INTO failure_mode VALUES (:mode_id,:equip_id,:system,:title,:count,:share,"
                            ":tree_id,:examples)", m)
@@ -1078,14 +1087,22 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(out, indent=1, default=str))
         return 0
     n = cfg["narrative"]
+    from ..backends import HANDLING, handling_scope
+    handling = "public"
+    for s_ in cfg["sources"]:
+        h = s_.get("handling") or "controlled"
+        if h not in HANDLING:
+            raise SystemExit(f"source {s_['id']}: `handling` must be one of {', '.join(HANDLING)} (got {h!r})")
+        handling = "controlled" if h == "controlled" else handling
     sample = sample_reports(res["reports"], int(n["sample"]), int(n["seed"]))
     conds = narrative_conditions(res["reports"])
     read = make_reader(n["author"], work_dir(cfg) / "narrative-cache", offline=not getattr(a, "call", False),
                        ledger_path=work_dir(cfg) / "narrative-ledger.jsonl")
     readings: dict = {}
     b = int(n.get("batch", 10))
-    for i in range(0, len(sample), b):
-        readings.update(read(sample[i:i + b], conds))
+    with handling_scope(handling):           # a controlled source's narratives never leave for a hosted model
+        for i in range(0, len(sample), b):
+            readings.update(read(sample[i:i + b], conds))
     cmp = compare(sample, readings)
     (work_dir(cfg) / "narrative-compare.json").write_text(json.dumps(cmp, indent=1, ensure_ascii=False))
     print(json.dumps({"sample": len(sample), "read": len(readings), "stats": read.stats,

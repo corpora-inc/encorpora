@@ -5,7 +5,8 @@
 #       --sources DIR [--pack-out OUT --harvest BIN --pubkey PUB]
 #   python -m harvest_pipeline.maint.history narrate maint/content/history-public/corpus.yaml --sources DIR [--call]
 #
-# DIR holds the downloaded files under the names below; they stay outside the repository. Each file is
+# Every source is `handling: public` (a US Government work, published for download): its narratives may go to
+# a hosted model in `narrate`. DIR holds the downloaded files under the names below; they stay outside the repository. Each file is
 # refused unless its bytes and SHA-256 are the ones recorded here. COLUMNS.md says what each column holds
 # and the evidence for that reading.
 corpus_id: maint-history-public
@@ -18,25 +19,25 @@ license_basis: >-
   for public download, and they are not subject to copyright in the United States.
 attribution: Service Difficulty Reports, US Federal Aviation Administration
 sources:
-  - {id: sdr-2020, file: SDR-2020.csv, title: Service Difficulty Reports 2020,
+  - {id: sdr-2020, file: SDR-2020.csv, handling: public, title: Service Difficulty Reports 2020,
      url: "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2020.csv", retrieved_at: "2026-11-28T21:19:09Z",
      bytes: 25013725, sha256: 2c0714d4bf88ed0fec9706f5f960b55096c29ce251be91c7871155242caed3c5}
-  - {id: sdr-2021, file: SDR-2021.csv, title: Service Difficulty Reports 2021,
+  - {id: sdr-2021, file: SDR-2021.csv, handling: public, title: Service Difficulty Reports 2021,
      url: "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2021.csv", retrieved_at: "2026-11-28T21:19:10Z",
      bytes: 33663016, sha256: 8a9cbcaf614778609db4dc25f4f798caf165e8d0edc1a1823d3954bf62628631}
-  - {id: sdr-2022, file: SDR-2022.csv, title: Service Difficulty Reports 2022,
+  - {id: sdr-2022, file: SDR-2022.csv, handling: public, title: Service Difficulty Reports 2022,
      url: "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2022.csv", retrieved_at: "2026-11-28T21:19:12Z",
      bytes: 32750013, sha256: 8725d1d1ae8efbcb8ae39e1ed9b9430ae1504aef160e9b03c29de4a420aec341}
-  - {id: sdr-2023, file: SDR-2023.csv, title: Service Difficulty Reports 2023,
+  - {id: sdr-2023, file: SDR-2023.csv, handling: public, title: Service Difficulty Reports 2023,
      url: "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2023.csv", retrieved_at: "2026-11-28T21:19:12Z",
      bytes: 32897484, sha256: c69fb743a24512fa08d568fb9e88a998a8a13387735fd4f761ed32d1067404ef}
-  - {id: sdr-2024, file: SDR-2024.csv, title: Service Difficulty Reports 2024,
+  - {id: sdr-2024, file: SDR-2024.csv, handling: public, title: Service Difficulty Reports 2024,
      url: "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2024.csv", retrieved_at: "2026-11-28T21:19:15Z",
      bytes: 33748500, sha256: fb8dbc3c7c71de386baefea231c86ab3da76dbf2b296dfb184409526057b9cc3}
-  - {id: sdr-2025, file: SDR-2025.csv, title: Service Difficulty Reports 2025,
+  - {id: sdr-2025, file: SDR-2025.csv, handling: public, title: Service Difficulty Reports 2025,
      url: "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2025.csv", retrieved_at: "2026-11-28T21:19:19Z",
      bytes: 33188316, sha256: 1b2ca9bc234fb978a2e3494386621897d5bd0ecb4e5fff62da494e015adba7e7}
-  - {id: sdr-2026, file: SDR-2026.csv, title: Service Difficulty Reports 2026 (to the retrieval date),
+  - {id: sdr-2026, file: SDR-2026.csv, handling: public, title: Service Difficulty Reports 2026 (to the retrieval date),
      url: "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2026.csv", retrieved_at: "2026-11-28T21:19:18Z",
      bytes: 25422945, sha256: 3f3cb589a00536f0707483411c0c3f0c534e58d5b2c4c2ecd7e9d7c224dc85a5}
 # the pack's own tables (system codes, designators as written) are counted from the files above
