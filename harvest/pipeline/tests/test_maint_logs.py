@@ -74,3 +74,93 @@ def test_role_induction_counts_every_record():
     cmap, _ = induce_columns(list(rows[0]), rows, fleet)
     assert cmap["date"] == "raised"            # a column most records leave empty does not read as the date
     assert cmap["hours"] == "hrs"              # "2345" in every record is a time of day, not a meter reading
+
+
+# ---- a public multi-fleet export (the shape of a national defect-report file; all values synthetic) ----
+def _export_rows(n_units: int = 40, per_unit: int = 6) -> list[dict]:
+    """Rows shaped like a national defect-report export: a registration and a serial per aircraft (the serial
+    mostly a bare number, constant per aircraft), an event date and a later submission stamp with
+    fractional seconds, total hours (varying width) and cycles, a four-digit system code and a zero-padded
+    office number (codes, not meters), part numbers with placeholders, a part location and an L/R flag."""
+    import random
+    rnd = random.Random(7)
+    rows = []
+    for u in range(n_units):
+        reg = f"{100 + u * 7}{'ABCDEFGHJK'[u % 10]}{'XYZ'[u % 3]}"
+        serial = str(rnd.choice([4, 5]) and rnd.randint(300, 99999)) if u % 4 else f"ZZ-{u + 10}"
+        hours = rnd.randint(800, 60000)
+        for k in range(per_unit):
+            hours += rnd.randint(20, 400)
+            day = dt.date(2024, 1, 1) + dt.timedelta(days=rnd.randint(0, 360))
+            rows.append({
+                "ControlNo": f"OPX{2024}{u:03d}{k:03d}{rnd.randint(0, 9999):04d}",
+                "EventDate": day.strftime("%m/%d/%Y"),
+                "SubmittedAt": (day + dt.timedelta(days=rnd.randint(1, 40))).strftime("%Y-%m-%dT%H:%M:%S.123-05:00"),
+                "OfficeNo": f"{rnd.choice([3, 6, 9, 21, 27, 29]):02d}",
+                "SystemCode": rnd.choice(["3230", "3260", "5610", "2120", "7200", "2435"]),
+                "RegistryNNumber": reg, "AircraftMake": ["ACME", "ZEPHYR"][u % 2],
+                "AircraftModel": ["Z100", "Z200A", "ZX9"][u % 3], "AircraftSerialNumber": serial,
+                "AircraftTotalTime": str(hours), "AircraftTotalCycles": str(hours // 2 + k),
+                "PartName": rnd.choice(["ACTUATOR", "SKIN", "VALVE", "UNKNOWN"]),
+                "PartNumber": rnd.choice(["UNKNOWN", "NA", f"10-{rnd.randint(1000, 9999)}-{k}", f"{rnd.randint(100000, 999999)}"]),
+                "PartSerialNumber": rnd.choice(["", "NSN", f"S{rnd.randint(100, 999)}"]),
+                "PartLocation": rnd.choice(["ZONE 200", "LH WING", "CABIN", "NOSE GEAR"]),
+                "WingStationFromSide": rnd.choice(["", "", "", "", "", "", "", "", "", "L", "R"]),
+                "Discrepancy": f"during inspection found the part cracked near station {rnd.randint(1, 900)}; "
+                               f"replaced it and the ops check was good, report {k}"})
+    return rows
+
+
+def test_open_fleet_export_roles_induced_from_shape_and_unit_consistency():
+    from harvest_pipeline.maint.logschema import induce_columns
+    rows = _export_rows()
+    cmap, rep = induce_columns(list(rows[0]), rows, SimpleNamespace(assets={}, parts={}))
+    assert cmap["date"] == "EventDate" and cmap["date_format"] == "%m/%d/%Y"
+    assert rep["date_entered"]["columns"] == ["SubmittedAt"]          # parses as well, comes after the event
+    assert cmap["unit"] == "RegistryNNumber"                          # lettered ids beat bare-number serials
+    assert cmap["unit_alt"] == "AircraftSerialNumber"                 # constant per unit
+    assert cmap["hours"] == "AircraftTotalTime"                       # not the system code, office or cycles
+    assert cmap["part"] == "PartNumber"                               # not PartSerialNumber, not PartTotalTime
+    assert cmap["make"] == "AircraftMake" and cmap["model"] == "AircraftModel"
+    assert cmap["symptom"] == "Discrepancy"
+    assert "station" not in cmap                                      # PartLocation is the part's; L/R is a flag
+
+
+def test_registry_covering_few_records_of_a_mixed_file_is_confirmed_not_refused():
+    from harvest_pipeline.maint.logschema import SourceNotUnderstood, induce_columns
+    rows = _export_rows()
+    mine = {f"N{r['RegistryNNumber']}": {"serial": r["AircraftSerialNumber"]} for r in rows[:30:6]}   # 5 of 40 units
+    cmap, rep = induce_columns(list(rows[0]), rows, SimpleNamespace(assets=mine, parts={}))
+    assert cmap["unit"] == "RegistryNNumber" and "registry names" in rep["unit"]["by"]
+    with pytest.raises(SourceNotUnderstood):            # a registry naming none of the records' units: refused
+        induce_columns(list(rows[0]), rows, SimpleNamespace(assets={"QQ-1": {}, "QQ-2": {}}, parts={}))
+
+
+def test_header_words_are_words_and_placeholders_are_missing():
+    from harvest_pipeline.maint.logschema import header_has, header_tokens, is_null
+    assert header_tokens("RegistryNNumber") == ["registry", "n", "number"]
+    assert header_tokens("JASCCode") == ["jasc", "code"]
+    assert not header_has("Standby", ("by",)) and header_has("Done By", ("by",))
+    assert header_has("ENGHOURS", ("hours",)) and header_has("Part P/N", ("p/n",))
+    assert not header_has("ReceivingDistrictOffice", ("rect",))
+    assert all(is_null(x) for x in ("UNKNOWN", "N/A", "none", "NOT REPORTED", "NSN", "", "  "))
+    assert not any(is_null(x) for x in ("0", "NA-1234", "UNKNOWN VALVE"))
+
+
+def test_registry_callers_keep_their_dates_technicians_and_padded_meters():
+    """Review findings: an in-service date every record of a unit repeats is not the event's date; a
+    technician column of many names, or one most records leave empty, is still the technician; an hour meter
+    written with leading zeros is a meter, not a code."""
+    from harvest_pipeline.maint.logschema import induce_columns
+    units = [f"SV-{200 + u}" for u in range(8)]
+    fleet = SimpleNamespace(assets={u: {} for u in units}, parts={})
+    rows = []
+    for k in range(100):
+        u = units[k % 8]
+        rows.append({"Date": f"{1 + k % 12}/{1 + k % 27}/24", "Unit": u, "InServiceDate": f"1/{1 + k % 8}/19",
+                     "Complaint": f"note {k}", "Technician": f"Tech Name{k % 30}" if k % 4 == 0 or k < 60 else "",
+                     "Hrs": f"{300 + 13 * k:05d}"})
+    cmap, rep = induce_columns(list(rows[0]), rows, fleet)
+    assert cmap["date"] == "Date"                          # InServiceDate is constant per unit
+    assert cmap["tech"] == "Technician"
+    assert cmap["hours"] == "Hrs"                          # "00300": a meter with leading zeros
