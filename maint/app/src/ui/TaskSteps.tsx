@@ -40,7 +40,7 @@ export function TaskSteps({ task, records, busy = false, onRecord, onPhoto, coll
               <Guards guards={s.guards} collapsible={collapsible} answer={renderAnswer} />
               {unknown && (renderAnswer ?? markOnly)(s.applicability!)}
               <div className="flex items-start gap-3">
-                <span className="w-7 shrink-0 pt-0.5 font-sans text-body font-bold tabular">{s.ord}.</span>
+                <span className="min-w-7 shrink-0 pt-0.5 font-sans text-body font-bold whitespace-nowrap tabular">{s.ord}.</span>
                 <p className="min-w-0 flex-1 text-body">
                   {s.text}
                   {!s.applies && !unknown && <span className="ml-2 font-sans text-meta text-ink-3">Not for this variant</span>}
