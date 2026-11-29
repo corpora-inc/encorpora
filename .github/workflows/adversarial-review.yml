@@ -10,20 +10,17 @@ name: adversarial-review
 # failure, or an uncovered diff all exit non-zero. Do not "fix" a red gate by
 # relaxing that; fix the cause.
 #
-# Cost: one model call per lens PER CHUNK. Large diffs are chunked rather than
-# truncated, so a 4x-budget PR costs 4x the calls.
+# The complete first-pass plan must fit 24 transport attempts and 1,000,000
+# serialized input bytes before any provider call. Retries and confirmations
+# spend from that same shared budget. Exhaustion fails closed; no file is
+# silently excluded. These aggregate limits live in the script and changing
+# them requires a reviewed code change.
 #
-# MAX_CHUNK_CHARS RAISES COST AS IT GOES DOWN — it is a chunk SIZE, not a spend
-# cap. Lowering it makes more, smaller chunks and multiplies both the bill and
-# the wall clock. Measured over PR #521's diff (804,610 chars, `git diff
-# 1115c6135..1028ccf2c`), at 3 lenses per chunk:
-#
-#   budget=200000    5 chunks     15 calls
-#   budget= 50000   18 chunks     54 calls
-#   budget=  4000  319 chunks    957 calls   <- can outlive the 20-minute budget
-#
-# To cut spend, RAISE it. Lower it only to fit a model's context window, and
-# never below the script's MIN_CHUNK_CHARS floor of 4000, which it rejects.
+# MAX_CHUNK_CHARS controls chunk SIZE, not total spend. Lowering it creates
+# more calls and repeats more instructions; it cannot raise the run limits.
+# Output is bounded per call (OpenAI: 4,000 tokens; Anthropic: 32,000 including
+# thinking). These are work bounds, not a provider billing cap; prices,
+# server-side fallbacks and concurrent workflow runs also affect spend.
 #
 # ADVERSARIAL_MODEL IS NOT A SPEND KNOB — do not reach for it. The script pins
 # the review model to ALLOWED_MODELS in `.github/scripts/adversarial_review.py`,
@@ -36,10 +33,9 @@ name: adversarial-review
 # naming the rejected value, and every successful run prints the resolved
 # provider and model id in its audit line.
 #
-# The mid-incident levers are MAX_CHUNK_CHARS and ADVERSARIAL_WORKERS, which the
-# script accepts as given. ADVERSARIAL_WORKERS is the throttle for a rate-limit
-# incident: it lowers concurrency without changing the number of calls. That is
-# the knob to reach for mid-incident, not MAX_CHUNK_CHARS.
+# ADVERSARIAL_WORKERS reduces concurrency during rate-limit incidents without
+# changing total planned work. Authentication, permission and billing-quota
+# failures stop unsent work; already-dispatched calls may finish.
 #
 # A false positive that blocks the queue is a detrimental process — fix the
 # prompt fast rather than routing around the gate.
@@ -114,10 +110,11 @@ jobs:
 
       - name: Run adversarial review
         env:
-          # Reuses the existing OPENAI_KEY (same secret pr-agent uses). Prefers
-          # Claude automatically if ANTHROPIC_API_KEY is ever added to secrets.
+          # A dedicated review credential; legacy/general OPENAI_KEY is not used.
+          # Provision OPENAI_REVIEW_KEY before enabling this provider. Prefers
+          # Claude automatically if ANTHROPIC_API_KEY is set.
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
+          OPENAI_KEY: ${{ secrets.OPENAI_REVIEW_KEY }}
           # Selects FROM the script's ALLOWED_MODELS; it cannot introduce a new
           # value. An unrecognized id is a hard error that reds this required
           # check repo-wide, so leave it unset unless you mean to pick another

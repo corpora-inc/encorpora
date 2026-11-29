@@ -137,26 +137,32 @@ their output — the PR body needs them.
   `corpan/corpan-app/public/locales/`. `npm run check:i18n` runs inside `npm run
   build` and fails the build on any missing key.
 
-## 6. Diff size — there is no cap; do not split for one
+## 6. Complete review within a bounded run
 
-**A PR is never too large for the gate.** `adversarial-review` splits the diff
-on `diff --git` boundaries into budget-sized chunks, runs every lens over every
-chunk, unions the findings, and asserts `"".join(chunks) == diff` **before it
-makes a single model call**. A file bigger than one chunk is split, not
-truncated and not rejected. `MAX_CHUNK_CHARS` (default 200 000) is a per-chunk
-budget, not a limit on your PR.
+`adversarial-review` splits the full diff into chunks and checks exact coverage.
+Before calling a provider, the complete first-pass plan must fit both limits:
+24 transport attempts and 1,000,000 serialized request bytes, including system
+instructions and schemas. Retries and confirmation calls consume the same
+shared limits. A request that would exceed either limit is not sent, and an
+incomplete review cannot pass.
 
-Observed: a 281 638-char diff reviewed as "2 chunk(s) of <= 200000; every lens
-read 100% of that diff, 0 chars dropped".
+`MAX_CHUNK_CHARS` (default 200,000 characters) changes the size of one chunk;
+it does not raise the aggregate budget. Smaller chunks repeat instructions
+and require more calls. Each response also has an output limit: 4,000 tokens
+for OpenAI, or 32,000 tokens including thinking for Anthropic. Truncated
+responses fail closed.
 
-This section used to say the opposite, and the old advice is what the sticky
-review comment now disproves on every large PR. The behaviour it warned about
-was real — the gate once truncated at 200 000 bytes and still reported
-`success`; PR #521 was 850 261 bytes across 186 files and the model saw 67 of
-them — but that hole was closed by chunking, not by asking authors to split.
-`MAX_DIFF_BYTES` no longer exists in the script.
+Split an oversized change into coherent PRs, or propose a reviewed change to
+the script's limits with its impact stated. Never truncate a diff or skip
+files to obtain a green check. The `Review usage` log records attempts,
+reserved request bytes and provider-reported token totals. Missing responses
+may still have been billed, so reported tokens are not a complete billing
+ledger. Limits apply per workflow run, not across simultaneous runs.
 
-Split a PR when it does more than one thing, never to hit a byte count.
+The workflow uses the dedicated `OPENAI_REVIEW_KEY` repository secret for
+OpenAI. It does not fall back to the general `OPENAI_KEY` secret. Credential
+values and account-specific provisioning records belong in platform secret
+storage and the private infrastructure runbook.
 
 `hygiene` also fails any added non-LFS file over 5 MiB.
 

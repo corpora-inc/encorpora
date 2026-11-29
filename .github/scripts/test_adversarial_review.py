@@ -25,6 +25,7 @@ import subprocess
 import urllib.error
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -32,6 +33,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import adversarial_review as ar  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def reset_work_budget(monkeypatch):
+    # main() owns a budget for one invocation; direct transport tests install
+    # their own. Never carry an earlier run's counters into another test.
+    monkeypatch.setattr(ar, "_WORK_BUDGET", None)
 
 
 # --------------------------------------------------------------------- chunking
@@ -469,12 +477,154 @@ def test_call_model_openai_payload_shape(monkeypatch):
     assert out == '{"findings": []}'
     sent = _sent(seen)
     assert sent["model"] == "gpt-4.1"
+    assert sent["max_tokens"] == ar.OPENAI_MAX_TOKENS
     assert sent["response_format"] == {"type": "json_object"}
     assert sent["messages"] == [
         {"role": "system", "content": "sys"},
         {"role": "user", "content": "user text"},
     ]
     assert seen["requests"][0].headers["Authorization"] == "Bearer k"
+
+
+# ---------------------------------------------------------- aggregate work cap
+
+
+@pytest.mark.parametrize("limit, value", [
+    ("MAX_REVIEW_REQUESTS", 2),
+    ("MAX_REVIEW_INPUT_BYTES", 1),
+])
+def test_oversized_plan_fails_before_any_provider_call(gate, monkeypatch, capsys, limit, value):
+    monkeypatch.setattr(ar, limit, value)
+    seen = _stub_urlopen(monkeypatch, [b"{}"])
+    assert ar.main() == 1
+    assert seen["n"] == 0
+    assert ar._WORK_BUDGET.requests == 0
+    assert "No provider requests were sent" in capsys.readouterr().out
+
+
+def test_preflight_counts_full_serialized_prompts(monkeypatch):
+    # Non-ASCII text, instructions, continuation context and JSON escaping all
+    # cost bytes. Checking only raw diff length would wrongly accept this plan.
+    chunks = [ar.Chunk("+été\\n\n", "continuation context\n")]
+    bodies = [ar.encoded_payload(ar.model_payload(
+        "openai", "gpt-4.1", ar.REVIEW_SYSTEM,
+        ar.review_prompt(instruction, chunks[0], 1, 1),
+    )) for instruction in ar.LENSES.values()]
+    total = sum(map(len, bodies))
+    assert total > len(chunks[0].text) * 3
+    budget = ar.WorkBudget(max_input_bytes=total - 1)
+    monkeypatch.setattr(ar, "_WORK_BUDGET", budget)
+    with pytest.raises(ar.ReviewError, match="plan exceeds"):
+        ar.check_review_plan("openai", "gpt-4.1", chunks)
+    budget.max_input_bytes = total
+    ar.check_review_plan("openai", "gpt-4.1", chunks)
+    seen = _stub_urlopen(monkeypatch, [json.dumps({
+        "choices": [{"message": {"content": '{"findings": []}'}}],
+    }).encode()])
+    _, errors, calls = ar.review("openai", "k", "gpt-4.1", chunks, workers=3)
+    assert (errors, calls, seen["n"]) == (0, 3, 3)
+    assert budget.input_bytes == total
+
+
+def test_retries_reserve_input_and_attempts_again(monkeypatch):
+    body = {"messages": [{"content": "review"}]}
+    size = len(ar.encoded_payload(body))
+    budget = ar.WorkBudget(max_requests=20, max_input_bytes=2 * size)
+    monkeypatch.setattr(ar, "_WORK_BUDGET", budget)
+    monkeypatch.setattr(ar.time, "sleep", lambda _: None)
+    seen = _stub_urlopen(monkeypatch, [_http(503)])
+    with pytest.raises(ar.ReviewError, match="budget exhausted"):
+        ar._post("https://example/v1", {}, body)
+    assert seen["n"] == budget.requests == 2
+    assert budget.input_bytes == 2 * size
+
+
+def test_attempt_budget_is_atomic_across_workers(monkeypatch):
+    budget = ar.WorkBudget(max_requests=5)
+    monkeypatch.setattr(ar, "_WORK_BUDGET", budget)
+    seen = _stub_urlopen(monkeypatch, [b"{}"])
+
+    def attempt(_):
+        try:
+            ar._post("https://example/v1", {}, {})
+            return True
+        except ar.ReviewError:
+            return False
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(pool.map(attempt, range(50)))
+    assert sum(results) == seen["n"] == budget.requests == 5
+
+
+def test_confirmations_share_the_first_pass_budget(gate, monkeypatch, capsys):
+    monkeypatch.setattr(ar, "MAX_REVIEW_REQUESTS", 3)
+    body = json.dumps({"choices": [{"message": {"content": _high()}}]})
+    seen = _stub_urlopen(monkeypatch, [body.encode()])
+    assert ar.main() == 1
+    assert seen["n"] == 3
+    output = capsys.readouterr().out
+    assert "confirmation call failed" in output
+    assert "budget exhausted" in output
+
+
+@pytest.mark.parametrize("status, error", [
+    (401, {"message": "do not log this credential fragment"}),
+    (403, {"message": "do not log this credential fragment"}),
+    (429, {"code": "insufficient_quota", "message": "do not log this credential fragment"}),
+])
+def test_fatal_error_stops_unsent_lenses_without_retries(monkeypatch, capsys, status, error):
+    budget = ar.WorkBudget()
+    monkeypatch.setattr(ar, "_WORK_BUDGET", budget)
+    response = urllib.error.HTTPError("https://example/v1", status, "err", {},
+                                      io.BytesIO(json.dumps({"error": error}).encode()))
+    seen = _stub_urlopen(monkeypatch, [response])
+    chunks = [ar.Chunk("+change\n")] * 4
+    _, errors, calls = ar.review("openai", "k", "gpt-4.1", chunks, workers=1)
+    assert seen["n"] == budget.requests == 1
+    assert errors == calls == 12
+    assert "do not log" not in capsys.readouterr().out
+
+
+def test_usage_counters_include_successes_but_not_invented_tokens(monkeypatch):
+    budget = ar.WorkBudget()
+    monkeypatch.setattr(ar, "_WORK_BUDGET", budget)
+    body = {
+        "choices": [{"message": {"content": '{"findings": []}'}}],
+        "usage": {"prompt_tokens": 50, "completion_tokens": 5},
+    }
+    _stub_urlopen(monkeypatch, [json.dumps(body).encode()])
+    ar.call_model("openai", "k", "gpt-4.1", "sys", "user")
+    budget.record_usage(None, "openai")
+    budget.record_usage({"prompt_tokens": 20}, "openai")
+    budget.record_usage({"prompt_tokens": -1, "completion_tokens": 2}, "openai")
+    audit = budget.audit()
+    assert audit["responses_with_usage"] == 1
+    assert (audit["reported_input_tokens"], audit["reported_output_tokens"]) == (50, 5)
+
+
+def test_anthropic_usage_deltas_are_cumulative(monkeypatch):
+    budget = ar.WorkBudget()
+    monkeypatch.setattr(ar, "_WORK_BUDGET", budget)
+    events = [
+        {"type": "message_start", "message": {"usage": {
+            "input_tokens": 10, "cache_read_input_tokens": 20, "output_tokens": 0}}},
+        {"type": "message_delta", "usage": {"output_tokens": 3}},
+        {"type": "message_delta", "usage": {"output_tokens": 8}},
+    ]
+    body = "".join(f"data: {json.dumps(event)}\n\n" for event in events)
+    ar.read_anthropic_stream(io.BytesIO(body.encode()))
+    assert (budget.reported_input_tokens, budget.reported_output_tokens) == (30, 8)
+
+
+def test_review_workflow_uses_only_the_dedicated_openai_secret():
+    import yaml
+
+    workflow = yaml.safe_load((Path(__file__).parent.parent / "workflows" /
+                               "adversarial-review.yml").read_text())
+    step = next(step for step in workflow["jobs"]["adversarial-review"]["steps"]
+                if step.get("name") == "Run adversarial review")
+    assert step["env"]["OPENAI_KEY"] == "${{ secrets.OPENAI_REVIEW_KEY }}"
+    assert "OPENAI_API_KEY" not in step["env"]
 
 
 @pytest.mark.parametrize(
