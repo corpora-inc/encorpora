@@ -458,6 +458,13 @@ maint:
       signal_prefix: ["PreArm: ", "Arm: "]      # the firmware tags pre-arm failures PreArm:, and Arm: on an arming attempt
   firmware:                    # what the vehicle sends, read from the firmware source (firmware.py extract)
     messages: firmware/rover-4.7.3-arming-messages.json
+  attributes:       # what a connected vehicle reports about itself (AUTOPILOT_VERSION, HEARTBEAT); written to the unit
+    - {id: firmware, label: "Firmware version", type: version, source: vehicle}
+    - {id: firmware_hash, label: "Firmware git hash", type: text, source: vehicle}
+    - {id: firmware_type, label: "Firmware release type", type: text, source: vehicle}
+    - {id: vehicle_type, label: "Vehicle type", type: text, source: vehicle}
+    - {id: autopilot, label: "Autopilot", type: text, source: vehicle}
+    - {id: board_version, label: "Board version", type: number, source: vehicle}
   escalate: {source: common-when-problems-arise, text: "seek help on the Discuss Forum section appropriate to your vehicle or ground station"}
   presentations:    # how each symptom shows up, for search from a technician's own words (maint presentations)
     cache_dir: cache/presentations

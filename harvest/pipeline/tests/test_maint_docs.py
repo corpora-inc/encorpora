@@ -284,6 +284,8 @@ def test_ardupilot_corpus_stages_offline(tmp_path, monkeypatch):
     assert fv["before"]["exactly_one"] < fv["after"]["exactly_one"] and fv["after"]["several"] == 0
     assert fv["after"]["exactly_one_rate"] >= 0.6 and fv["after"]["doc_rows_stale"] <= 12
     assert json.loads(meta["signal_pattern_basis"])["verified_against_firmware"] is True
+    attrs = {a["id"]: (a["type"], a["source"]) for a in json.loads(meta["attributes"])}
+    assert attrs["firmware"] == ("version", "vehicle") and attrs["vehicle_type"] == ("text", "vehicle")
     kinds = {g["id"] for g in json.loads(meta["guard_classes"])}
     assert {"warning", "note", "tip"} <= kinds
     # a troubleshooting row that names a parameter is linked to that parameter's row

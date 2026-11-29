@@ -218,8 +218,26 @@ def _alt(s: str) -> str:
     return "".join(out)
 
 
+# British and American spellings of one word ("initialised" / "initialized", "analyse" / "analyze",
+# "colour" / "color"): the documentation and the firmware do not always agree
+_ISE = re.compile(r"^([A-Za-z]{2,}[iy])[sz](e|ed|es|ing|ation|ations|er|ers)$")
+_OUR = re.compile(r"^(col|behavi|fav|neighb|hon|harb|lab|arm)our(s|ed|ing)?$", re.I)
+
+
+def _spell(word: str) -> str:
+    """A word with its British and American spellings as one class; anything else as printed."""
+    m = _ISE.match(word)
+    if m:
+        return f"{m.group(1)}[sz]{m.group(2)}"
+    m = _OUR.match(word)
+    if m:
+        return f"{m.group(1)}o(?:u)?r{m.group(2) or ''}"
+    return _esc(word)
+
+
 def _lit(s: str) -> str:
-    """Literal text: whitespace flexible, and : , ; optional with any spacing ("Airspeed: 1" ~ "Airspeed 1")."""
+    """Literal text: whitespace flexible, : , ; optional with any spacing ("Airspeed: 1" ~ "Airspeed 1"), and
+    British and American spellings alike."""
     out = []
     for part in re.split(r"(\s*[:,;]\s*|\s+)", s):
         if not part:
@@ -229,7 +247,7 @@ def _lit(s: str) -> str:
         elif part.isspace():
             out.append(r"\s+")
         else:
-            out.append(_esc(part))
+            out.append("".join(_spell(w) if w.isalpha() else _esc(w) for w in re.split(r"([A-Za-z]+)", part) if w))
     return "".join(out)
 
 

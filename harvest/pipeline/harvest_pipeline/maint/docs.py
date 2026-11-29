@@ -915,9 +915,15 @@ def stage_docs(corpus: Corpus, stage_path: Path, log=sys.stderr) -> tuple[Stage,
         if not engine_supports("guard.tone"):
             classes = [{k: v for k, v in c.items() if k != "tone"} for c in classes]
         meta["guard_classes"] = json.dumps(classes)
-    if b.attrs_used:
-        from .applic import attribute_decls
-        meta["attributes"] = json.dumps(attribute_decls(b.attrs_used))
+    # the attributes the pack declares: those its statements use, and those the corpus declares so a connected
+    # vehicle's identity (firmware, hash, vehicle type, board) is written to the unit (`maint.attributes`)
+    from .applic import attribute_decls
+    decls = attribute_decls(b.attrs_used)
+    for a in m.get("attributes") or []:
+        if a["id"] not in {d["id"] for d in decls}:
+            decls.append({k: a[k] for k in ("id", "label", "type", "source") if k in a})
+    if decls:
+        meta["attributes"] = json.dumps(decls)
     meta["min_reader"] = "2"
     for k in ("attribution", "license", "license_url"):
         if m.get(k):

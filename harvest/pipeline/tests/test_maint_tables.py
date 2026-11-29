@@ -93,3 +93,16 @@ def test_table_pack(tmp_path):
     g = db.execute("SELECT s.kind, s.text FROM xref x JOIN section s ON s.section_id = x.from_id "
                    "WHERE x.kind='guards'").fetchone()
     assert g == ("warning", "Never disable the checks.")
+
+
+def test_placeholder_letters_and_spellings_are_classes():
+    """Every instance the documentation writes as a letter takes the vehicle's number or name, and British and
+    American spellings match each other (what a live vehicle sent: "GPS 1: Bad fix", "System not initialised")."""
+    cases = {"GPS x: Bad fix": "PreArm: GPS 1: Bad fix", "GPS x: not healthy": "Arm: GPS 2: not healthy",
+             "System not Initialized": "PreArm: System not initialised",
+             "DroneCAN: Node x unhealthy!": "PreArm: DroneCAN: Node 12 unhealthy!",
+             "FETtec: x of y ESCs are not running": "PreArm: FETtec: 2 of 4 ESCs are not running",
+             "Can’t check rally without position": "Arm: Can't check rally without position"}
+    for msg, sent in cases.items():
+        assert re.match(pattern_for(msg, ["PreArm: ", "Arm: "])[3:], sent, re.I), (msg, sent)
+    assert "\\(z\\s+diff" in message_regex("Check mag field (z diff:x>875)")      # an axis name stays literal
