@@ -183,10 +183,10 @@ def message_regex(msg: str, instance_nouns: list[str] | None = None) -> str:
     tokens = re.finditer(
         r"(?P<idx>(?:(?<=[A-Z]{2})|(?<=_))[xyz](?=_|\b|[A-Z]|$))"     # SERVOx_MAX, RCx, BTN_PINx, EK3_SRCx_
         r"|(?P<unit>\b[xyXY](?=(?:Hz|v|V|%|m|s|deg)\b))"             # xHz, yHz, Xv
-        r"|(?P<ph>(?:\bX\b|(?:(?<=[:=<>])|(?<=: )|(?<=\bmax )|(?<=\bmin ))[xyz]\b))"   # Compass X; a value after : = < > max min (not an axis name like "(z diff")
+        r"|(?P<ph>(?:\b[XYZ]\b|(?:(?<=[:=<>])|(?<=: )|(?<=\bmax )|(?<=\bmin ))[xyz]\b|(?<![\w.(])[xyz]\b(?!\s+diff)(?![-\']\w)))"   # Compass X, GPS x:, x of y; a value after : = < > max min (not an axis name like "(z diff")
         r"|(?P<num>(?<![A-Za-z0-9_.])-?\d+(?:\.\d+)?(?![A-Z_]|\.\d))", msg)  # 875, 4.3-5.8v (not 3D, EK3)
     for m in tokens:
-        out.append(_lit(msg[pos:m.start()]))
+        out.append(_alt(msg[pos:m.start()]))
         if m.group("idx"):
             out.append(r"\d+")
         elif m.group("unit"):
@@ -196,16 +196,48 @@ def message_regex(msg: str, instance_nouns: list[str] | None = None) -> str:
         else:
             out.append(NUM)
         pos = m.end()
-    out.append(_lit(msg[pos:].rstrip(".")))      # a closing period may be absent (pattern_for allows one)
+    out.append(_alt(msg[pos:].rstrip(".")))      # a closing period may be absent (pattern_for allows one)
     body = "".join(out)
+    # a typeset quote (’ “ ”) in the documentation is a plain quote on the wire
+    body = body.replace("’", "['’]").replace("‘", "['‘]").replace("“", "[\"“]").replace("”", "[\"”]")
     if inst:
         head = _esc(first.group(1))
         body = head + r"(?:\s*\d+)?" + body[len(head):]
     return body
 
 
+def _alt(s: str) -> str:
+    """Literal text, where a run of three or more capitalised names joined by slashes ("POSXY/VELXY/POSZ/VELZ/YAW")
+    is the documentation's shorthand for one message per name: any one of them."""
+    out, pos = [], 0
+    for m in re.finditer(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]*(?:/[A-Z][A-Z0-9]*){2,}(?![A-Za-z0-9])", s):
+        out.append(_lit(s[pos:m.start()]))
+        out.append("(?:" + "|".join(_esc(p) for p in m.group(0).split("/")) + ")")
+        pos = m.end()
+    out.append(_lit(s[pos:]))
+    return "".join(out)
+
+
+# British and American spellings of one word ("initialised" / "initialized", "analyse" / "analyze",
+# "colour" / "color"): the documentation and the firmware do not always agree
+_ISE = re.compile(r"^([A-Za-z]{2,}[iy])[sz](e|ed|es|ing|ation|ations|er|ers)$")
+_OUR = re.compile(r"^(col|behavi|fav|neighb|hon|harb|lab|arm)our(s|ed|ing)?$", re.I)
+
+
+def _spell(word: str) -> str:
+    """A word with its British and American spellings as one class; anything else as printed."""
+    m = _ISE.match(word)
+    if m:
+        return f"{m.group(1)}[sz]{m.group(2)}"
+    m = _OUR.match(word)
+    if m:
+        return f"{m.group(1)}o(?:u)?r{m.group(2) or ''}"
+    return _esc(word)
+
+
 def _lit(s: str) -> str:
-    """Literal text: whitespace flexible, and : , ; optional with any spacing ("Airspeed: 1" ~ "Airspeed 1")."""
+    """Literal text: whitespace flexible, : , ; optional with any spacing ("Airspeed: 1" ~ "Airspeed 1"), and
+    British and American spellings alike."""
     out = []
     for part in re.split(r"(\s*[:,;]\s*|\s+)", s):
         if not part:
@@ -215,18 +247,41 @@ def _lit(s: str) -> str:
         elif part.isspace():
             out.append(r"\s+")
         else:
-            out.append(_esc(part))
+            out.append("".join(_spell(w) if w.isalpha() else _esc(w) for w in re.split(r"([A-Za-z]+)", part) if w))
     return "".join(out)
 
 
-def pattern_for(msg: str, prefix: str, instance_nouns: list[str] | None = None) -> str:
-    pre = f"(?:{_esc(prefix.strip().rstrip(':'))}\\s*:?\\s*)?" if prefix else ""
-    return f"re:^\\s*{pre}{message_regex(msg, instance_nouns)}\\s*\\.?\\s*$"
+def prefix_regex(prefix: str | list | tuple) -> str:
+    """An optional tag in front of the message ("PreArm: ", or any of several: "PreArm: " and "Arm: ")."""
+    tags = [prefix] if isinstance(prefix, str) else list(prefix or [])
+    tags = [t.strip().rstrip(":") for t in tags if t and t.strip()]
+    if not tags:
+        return ""
+    alt = tags[0] if len(tags) == 1 else "(?:" + "|".join(_esc(t) for t in tags) + ")"
+    return f"(?:{_esc(alt) if len(tags) == 1 else alt}\\s*:?\\s*)?"
 
 
-def examples_for(msg: str, prefix: str, instance_nouns: list[str] | None = None) -> list[str]:
+def pattern_from_format(fmt: str, prefix: str | list | tuple) -> str:
+    """A signal pattern from the firmware's own format string (firmware.py), with the same optional tag and
+    closing period as a pattern from the documentation."""
+    from .firmware import format_body
+    return f"re:^\\s*{prefix_regex(prefix)}{format_body(fmt)}\\s*\\.?\\s*$"
+
+
+def pattern_for(msg: str, prefix: str | list | tuple, instance_nouns: list[str] | None = None) -> str:
+    return f"re:^\\s*{prefix_regex(prefix)}{message_regex(msg, instance_nouns)}\\s*\\.?\\s*$"
+
+
+def _first(prefix: str | list | tuple) -> str:
+    return prefix if isinstance(prefix, str) else (list(prefix) or [""])[0]
+
+
+def examples_for(msg: str, prefix: str | list | tuple, instance_nouns: list[str] | None = None) -> list[str]:
     """The table's form, and the device's form with an instance number after a component noun."""
     ex = [example_for(msg, prefix)]
+    if not isinstance(prefix, str):
+        ex += [example_for(msg, p) for p in list(prefix)[1:]]
+    prefix = _first(prefix)
     nouns = {n.lower() for n in (instance_nouns if instance_nouns is not None else INSTANCE_NOUNS)}
     m = re.match(r"^([A-Za-z][A-Za-z0-9]*)(?=[\s:,]|$)", msg)
     if m and m.group(1).lower() in nouns and not re.match(r"^\S+\s+(?:\d|[xX]\b)", msg):
@@ -234,11 +289,16 @@ def examples_for(msg: str, prefix: str, instance_nouns: list[str] | None = None)
     return ex
 
 
-def example_for(msg: str, prefix: str) -> str:
-    """What a device might send: placeholders filled with plausible values."""
+def example_for(msg: str, prefix: str | list | tuple) -> str:
+    """What a device might send: placeholders filled with plausible values, typeset quotes as plain ones."""
+    prefix = _first(prefix)
     s = re.sub(r"(?:(?<=[A-Z]{2})|(?<=_))[xyz](?=_|\b|[A-Z]|$)", "2", msg)
     s = re.sub(r"\b[xyXY](?=(?:Hz|v|V|%|m|s|deg)\b)", "4.9", s)
-    s = re.sub(r"(?:\bX\b|(?:(?<=[:=<>])|(?<=: )|(?<=\bmax )|(?<=\bmin ))[xyz]\b)", "3", s)
+    s = re.sub(r"(?:\b[XYZ]\b|(?:(?<=[:=<>])|(?<=: )|(?<=\bmax )|(?<=\bmin ))[xyz]\b|(?<![\w.(])[xyz]\b(?!\s+diff)(?![-\']\w))",
+               "3", s)
+    s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    # one message of a slash list the documentation prints for several ("POSXY/VELXY/POSZ" -> "POSXY")
+    s = re.sub(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*)(?:/[A-Z][A-Z0-9]*){2,}(?![A-Za-z0-9])", r"\1", s)
     s = re.sub(r"(?<![A-Za-z0-9_.])(\d+)(?![A-Z_]|\.\d|\d)", lambda m: str(int(m.group(1)) + 1), s)
     return f"{prefix}{s}" if prefix else s
 
@@ -327,32 +387,12 @@ def build_table_pack(stage: Stage, rec: dict, data: bytes, o: dict, synonyms: di
                 if table_node is not None:
                     table_node.own_text = norm_ws(table_node.own_text + " " + " | ".join(header))
                 continue
-            tb.report["rows"] += 1
-            k = tb.report["rows"]
-            msg = b.cells[cols["message"]] if len(b.cells) > cols["message"] else ""
-            row_node = SecNode(uid(f"{prefix}:msg/{slug(msg, 56)}"), "section", f"{cite} message: {msg}".strip(),
-                               heading=msg, own_text=msg)
-            (table_node or host).add(row_node)
-            rows.append((row_node, b.cells, k))
+            rows.append(message_row(tb, b.cells, cols, header, table_node or host, uid))
             continue
         pcount[host.section_id] = pcount.get(host.section_id, 0) + 1
         host.add(SecNode(uid(f"{host.section_id}-p{pcount[host.section_id]}"), "paragraph",
                          f"{host.citation} ¶{pcount[host.section_id]}", own_text=b.text))
-    # rows: cause and solution sections under the row (so node and facet text is verbatim in them)
-    by_msg: dict[str, list] = {}
-    for row_node, cells, k in rows:
-        cause = cells[cols["cause"]] if len(cells) > cols["cause"] else ""
-        sol = cells[cols["solution"]] if len(cells) > cols["solution"] else ""
-        cs = ss = None
-        if cause:
-            cs = SecNode(uid(f"{row_node.section_id}/cause"), "paragraph", f"{row_node.citation}, Cause",
-                         heading=header[cols["cause"]] if header else "Cause", own_text=cause)
-            row_node.add(cs)
-        if sol:
-            ss = SecNode(uid(f"{row_node.section_id}/solution"), "step", f"{row_node.citation}, Solution",
-                         heading=header[cols["solution"]] if header else "Solution", own_text=sol)
-            row_node.add(ss)
-        by_msg.setdefault(norm_ws(row_node.heading or "").lower(), []).append((row_node, cells, k, cause, sol, cs, ss))
+    by_msg = group_rows(rows)
     stage.add_doc(ParsedDoc(sid_, roots))
     for g, host in guards:
         stage.conn.execute("INSERT OR IGNORE INTO xref VALUES (?,?,'guards')", (g, host))
@@ -360,12 +400,48 @@ def build_table_pack(stage: Stage, rec: dict, data: bytes, o: dict, synonyms: di
                     ["an admonition guards the section it is printed in"])
         stage.conn.execute("INSERT OR IGNORE INTO _row_prov VALUES ('xref', ?, ?)",
                            (json.dumps([g, host, "guards"], separators=(",", ":")), pid))
+    finish(tb, by_msg, synonyms)
+    return tb.report
+
+
+def message_row(tb: TableBuild, cells: list[str], cols: dict, header: list[str] | None, parent: SecNode, uid) -> tuple:
+    """One table row as a section under `parent`, with its cause and solution as sections under it (so node and
+    facet text is verbatim in them). Returns the row's entry for `group_rows`."""
+    tb.report["rows"] += 1
+    k = tb.report["rows"]
+    msg = cells[cols["message"]] if len(cells) > cols["message"] else ""
+    row_node = SecNode(uid(f"{tb.prefix}:msg/{slug(msg, 56)}"), "section", f"{tb.cite} message: {msg}".strip(),
+                       heading=msg, own_text=msg)
+    parent.add(row_node)
+    cause = cells[cols["cause"]] if len(cells) > cols["cause"] else ""
+    sol = cells[cols["solution"]] if len(cells) > cols["solution"] else ""
+    cs = ss = None
+    if cause:
+        cs = SecNode(uid(f"{row_node.section_id}/cause"), "paragraph", f"{row_node.citation}, Cause",
+                     heading=header[cols["cause"]] if header else "Cause", own_text=cause)
+        row_node.add(cs)
+    if sol:
+        ss = SecNode(uid(f"{row_node.section_id}/solution"), "step", f"{row_node.citation}, Solution",
+                     heading=header[cols["solution"]] if header else "Solution", own_text=sol)
+        row_node.add(ss)
+    return (row_node, cells, k, cause, sol, cs, ss)
+
+
+def group_rows(rows: list[tuple]) -> dict[str, list]:
+    """Rows by message as printed (case folded): a message printed on several rows is one tree."""
+    by_msg: dict[str, list] = {}
+    for r in rows:
+        by_msg.setdefault(norm_ws(r[0].heading or "").lower(), []).append(r)
+    return by_msg
+
+
+def finish(tb: TableBuild, by_msg: dict, synonyms: dict[int, dict] | None) -> None:
+    """Trees, symptoms and signals for staged rows (their sections already in the stage); patterns checked."""
     _trees(tb, by_msg, synonyms or {})
     _check_patterns(tb)
     for pr in tb.provs.values():
-        stage.add_provenance(pr)
-    stage.commit()
-    return tb.report
+        tb.stage.add_provenance(pr)
+    tb.stage.commit()
 
 
 def _prov(tb: TableBuild, table: str, key: str, item, problems: list[str], backend: str, model: str,
@@ -558,16 +634,20 @@ SYN_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["row
                                  "synonyms": {"type": "array", "items": {"type": "string"}}}}}}}
 
 
-def synonym_requests(data: bytes, cols: dict, batch: int = 25) -> list[tuple[list[int], str]]:
-    rows = []
-    header = None
-    for b in html_blocks(data):
-        if b.kind != "row":
-            continue
-        if header is None:
-            header = b.cells
-            continue
-        rows.append(b.cells)
+def synonym_requests(data: bytes | list, cols: dict, batch: int = 25) -> list[tuple[list[int], str]]:
+    """The model requests for a table's rows: from a page (HTML bytes) or from the rows themselves."""
+    if isinstance(data, (bytes, bytearray)):
+        rows = []
+        header = None
+        for b in html_blocks(data):
+            if b.kind != "row":
+                continue
+            if header is None:
+                header = b.cells
+                continue
+            rows.append(b.cells)
+    else:
+        rows = list(data)
     out = []
     for i in range(0, len(rows), batch):
         chunk = list(enumerate(rows[i:i + batch], i + 1))
@@ -577,7 +657,7 @@ def synonym_requests(data: bytes, cols: dict, batch: int = 25) -> list[tuple[lis
     return out
 
 
-def run_synonyms(data: bytes, cols: dict, author: dict | None, cache_dir, offline: bool, ledger=None,
+def run_synonyms(data: bytes | list, cols: dict, author: dict | None, cache_dir, offline: bool, ledger=None,
                  log=sys.stderr) -> tuple[dict[int, dict], dict]:
     from ..backends import BackendError, Request, Runner, UsageLimitReached, make_backend
     from ..cache import ResponseCache

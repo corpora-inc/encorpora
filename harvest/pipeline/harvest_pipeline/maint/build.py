@@ -640,6 +640,9 @@ def table_sources(corpus: Corpus) -> list[tuple[dict, bytes, dict]]:
 def synonyms(corpus: Corpus, offline: bool, log=sys.stderr) -> tuple[dict, dict]:
     from .tables import run_synonyms
     m = cfg(corpus)
+    if m.get("kind") == "docs":         # documentation pages (docs.py): the message tables inside them
+        from .docs import synonyms as doc_synonyms
+        return doc_synonyms(corpus, offline, log)
     by, reps = {}, {}
     for rec, data, opts in table_sources(corpus):
         cols = opts.get("columns") or {"message": 0, "cause": 1, "solution": 2}
@@ -654,6 +657,9 @@ def build_table(corpus: Corpus, out_dir: Path | None, harvest: str, pubkey: str 
     """A table corpus -> stage -> signed pack -> `harvest verify`. No model call (synonyms from the cache)."""
     from .tables import build_table_pack
     m = cfg(corpus)
+    if m.get("kind") == "docs":         # documentation pages and parameter definitions (docs.py)
+        from .docs import build_docs
+        return build_docs(corpus, out_dir, harvest, pubkey, embedder_cfg, log)
     syn, syn_rep = synonyms(corpus, offline=True, log=log)
     out_dir = out_dir or harvest_home() / "packs" / corpus.pack_id / "table"
     stage = Stage(work(corpus) / "stage-table.sqlite")
