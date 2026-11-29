@@ -170,7 +170,7 @@ class Assembly:
         self._unit_pages: list[int] = []
 
     # ---- spans --------------------------------------------------------------------------------
-    def span(self, sp: dict | None, prov: Prov, what: str) -> Located | None:
+    def span(self, sp: dict | None, prov: Prov, what: str, after: int | None = None) -> Located | None:
         if not sp:
             return None
         rid = sp.get("region") or ""
@@ -185,7 +185,7 @@ class Assembly:
                     return self._scanned(loc, prov, what)
             prov.problems.append(f"{what}: region {rid!r} is not on these pages")
             return None
-        loc, problem = locate(self.models, page, rid, sp.get("text", ""))
+        loc, problem = locate(self.models, page, rid, sp.get("text", ""), after)
         if problem:
             prov.problems.append(f"{what}: {problem}")
             return None
@@ -640,9 +640,12 @@ class Assembly:
         else:
             title_sec = None
         step_ids = []
+        prev_end = None                    # steps are printed in order: identical step texts are located in turn
         for sk, s in enumerate(pr.get("steps") or [], 1):
             sp = Prov()
-            sloc = self.span(s.get("text"), sp, f"step {sk}")
+            sloc = self.span(s.get("text"), sp, f"step {sk}", after=prev_end)
+            if sloc and sloc.words:
+                prev_end = sloc.words[-1]
             if s.get("check_kind") not in ("pass_fail", "value", "note", "photo"):
                 sp.problems.append(f"unknown check_kind {s.get('check_kind')!r}")
             if title_sec is None:
@@ -702,6 +705,56 @@ class Assembly:
         return best
 
     # ---- trees ----------------------------------------------------------------------------------
+    def _join_seams(self, tr: dict) -> None:
+        """A long troubleshooting task is read in several units; the arrow that leaves the last question of
+        one unit's pages ("YES" off the bottom of the page) reaches a question the reading never saw. When a
+        question numbered n lacks one of its YES / NO branches, the next unit's reading opens with question
+        n + 1, and the outcome word is printed on question n's page, that branch goes to question n + 1 with
+        the printed word as its label (checked like any label). Nothing is added otherwise."""
+        parts = tr["parts"]
+        if len(parts) < 2:
+            return
+        def num(n):
+            return (n.get("number") or "").strip().rstrip(".")
+        for k, part in enumerate(parts[:-1]):
+            nxt = parts[k + 1]["raw"].get("nodes") or []
+            nxt_nums = [num(n) for n in nxt if n.get("kind") == "check" and num(n)]
+            for n in part["raw"].get("nodes") or []:
+                if n.get("kind") != "check" or not num(n).isdigit():
+                    continue
+                outs = {(b.get("outcome") or "").lower() for b in n.get("branches") or []}
+                missing = [o for o in ("yes", "no") if o not in outs]
+                if len(missing) != 1 or len(outs & {"yes", "no"}) != 1:
+                    continue
+                target = str(int(num(n)) + 1)
+                if not nxt_nums or nxt_nums[0] != target:
+                    continue
+                label = self._printed_outcome(n, missing[0].upper())
+                if label is None:
+                    continue
+                n.setdefault("branches", []).append({
+                    "outcome": missing[0], "to": f"{tr['ref'] or tr['key']}#{target}", "label": label, "cond": None,
+                    "retry": False, "_ev": [f"continued across units: {missing[0].upper()} printed under question "
+                                            f"{num(n)}, question {target} opens the next unit"]})
+
+    def _printed_outcome(self, node: dict, word: str) -> dict | None:
+        """The region printing just `word` ("YES") nearest below a node's text on its page, as a span."""
+        sp = node.get("text") or {}
+        m = re.match(r"p(\d+)\.r\d+$", sp.get("region") or "")
+        if not m or int(m.group(1)) not in self.models:
+            return None
+        pm = self.models[int(m.group(1))]
+        reg = pm.region(sp["region"])
+        if reg is None:
+            return None
+        cands = [r for r in pm.regions if r.words and pm.region_text(r).strip().upper() == word
+                 and r.bbox[1] >= reg.bbox[1]]
+        if not cands:
+            return None
+        best = min(cands, key=lambda r: (r.bbox[1] - reg.bbox[3]) ** 2 + ((r.bbox[0] + r.bbox[2]) / 2
+                                                                         - (reg.bbox[0] + reg.bbox[2]) / 2) ** 2)
+        return {"region": best.id, "text": pm.region_text(best).strip()}
+
     def tree(self, ctx: Ctx, t: dict, tk: int, procs: dict[str, dict]) -> None:
         key = ref_key(t.get("ref")) or f"{ctx.unit_key}#tree{tk}"
         tr = self.trees.get(key)
@@ -800,6 +853,7 @@ class Assembly:
         nodes: dict[str, dict] = {}       # global node key -> node record
         by_number: dict[str, str] = {}
         ctx0 = tr["parts"][0]["ctx"]
+        self._join_seams(tr)
         # pass 1: title, setup, nodes and their sections
         for part_no, part in enumerate(tr["parts"]):
             ctx, t = part["ctx"], part["raw"]
@@ -1302,6 +1356,10 @@ class Assembly:
         onward arrow, or a retry loop): it carries no text of its own, and the app shows it as such."""
         k = (expect or {}).get("kind")
         printed = lab.text if lab else None
+        if printed is None and not self.plausibility_on and outcome in ("yes", "no"):
+            # a data module (S1000D) states the answer as a schema element (yesNoAnswer), not printed text
+            p.notes.append(f"branch {bk}: the data module's {outcome!r} answer element")
+            return outcome
         if printed is None and not (k == "ack" or retry):
             p.problems.append(f"branch {bk}: its label {outcome!r} is not a printed span on the page; held")
             return outcome or "?"

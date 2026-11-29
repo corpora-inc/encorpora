@@ -2324,7 +2324,8 @@ jobs:
   # The maintenance proof packs (maint/content/proof): built from the committed extraction cache
   # with no model call, fault trees validated by harvest-core (`harvest verify`), coverage of
   # warnings and cautions checked, and precision/recall scored against the proof's answer key.
-  # Variant 2 builds from the rules arm and runs one scanned page through OCR. An input to `ci-gate`.
+  # Variant 2 builds from the rules arm and runs one scanned page through OCR; the S1000D data-module proof
+  # builds by its schema mapping. An input to `ci-gate`.
   maint-pack:
     name: maint-pack
     needs: changes
