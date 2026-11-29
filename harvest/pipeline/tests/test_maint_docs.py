@@ -291,3 +291,13 @@ def test_ardupilot_corpus_stages_offline(tmp_path, monkeypatch):
     # a troubleshooting row that names a parameter is linked to that parameter's row
     req = stage.conn.execute("SELECT ident FROM requirement WHERE text='BATT_ARM_VOLT'").fetchone()
     assert req and stage.conn.execute("SELECT 1 FROM ref_row WHERE table_id || '#' || ord = ?", req).fetchone()
+
+
+def test_edge_inputs_do_not_crash():
+    # a table directive with no table in it, a header-rows option that is not a number
+    blocks, _ = rst.parse(".. table:: X\n\n   just text\n   more text\n\n.. list-table:: Y\n   :header-rows: one\n\n"
+                          "   * - a\n     - b\n", {})
+    assert [b.kind for b in blocks] == ["table"] and blocks[0].rows == [["a", "b"]]
+    # a preprocessor conjunction one of whose terms is another vehicle is decided; malformed ones are not
+    assert fw._vehicle_cond(" defined(X) && APM_BUILD_TYPE(APM_BUILD_ArduPlane)", "Rover") is False
+    assert fw._vehicle_cond(" APM_BUILD_TYPE(APM_BUILD_Rover) || defined(X)", "Rover") is None
