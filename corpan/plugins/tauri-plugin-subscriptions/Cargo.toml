@@ -2,7 +2,7 @@
 name = "tauri-plugin-subscriptions"
 version = "0.1.0"
 edition = "2021"
-license = "Apache-2.0"
+license = "BUSL-1.1"
 links = "tauri-plugin-subscriptions"
 
 [dependencies]
