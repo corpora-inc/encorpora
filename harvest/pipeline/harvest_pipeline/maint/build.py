@@ -53,8 +53,8 @@ from .assets import DEFAULT_PX, file_row, render_pages
 from .extract import FACETS, PROMPT_VERSION, SCHEMA, SYSTEM, Arm, Ledger, run, units
 from .layout import PageModel, load_models, page_models, save_models
 
-LAYOUT_VERSION = "5"
-LABEL_VERSION = "2"           # the printed-label index (layout.label_index); bump when its reading changes
+LAYOUT_VERSION = "10"
+LABEL_VERSION = "3"           # the printed-label index (layout.label_index); bump when its reading changes
 DEFAULT_FACET_LABELS = {"test_option": "Test options", "reason": "Reason for question", "known": "Known info",
                         "possible": "Possible problems"}
 DEFAULT_LEVELS = [
@@ -313,7 +313,12 @@ def pack_meta(corpus: Corpus, assemblies: list[Assembly], stage: Stage) -> dict[
         out["signal_kinds"] = json.dumps(sk)
     from .blocks import engine_supports
     if engine_supports("guard_classes"):
-        classes = list(next((a._classes for a in assemblies if getattr(a, "_classes", None)), None) or [])
+        # one list for the pack from every source's classes (a volume may print only NOTEs), most severe first
+        classes: list[dict] = []
+        for asm in assemblies:
+            for c in getattr(asm, "_classes", None) or []:
+                if c["id"] not in {x["id"] for x in classes}:
+                    classes.append(dict(c))
         # every kind a shipped guard uses is declared (a class the manual prints but never defines)
         kinds = [r[0] for r in stage.conn.execute(
             "SELECT DISTINCT s.kind FROM section s JOIN xref x ON x.from_id = s.section_id WHERE x.kind='guards'")]
@@ -322,6 +327,12 @@ def pack_meta(corpus: Corpus, assemblies: list[Assembly], stage: Stage) -> dict[
             if k not in {c["id"] for c in classes}:
                 classes.append({"id": k, "label": k.upper(), "rank": len(classes) + 1, "must_show": k != "note",
                                 "tone": tone_of(k, None, k != "note")})
+        severity = {"danger": 0, "warning": 1, "caution": 2, "notice": 3, "note": 4}
+        first = {c["id"]: i for i, c in enumerate(classes)}
+        classes.sort(key=lambda c: (severity.get(c.get("tone") or tone_of(c["id"], c.get("definition"), c["must_show"]), 4),
+                                    first[c["id"]]))
+        for i, c in enumerate(classes, 1):
+            c["rank"] = i
         keys = ("id", "label", "rank", "must_show") + (("tone",) if engine_supports("guard.tone") else ())
         if classes:
             out["guard_classes"] = json.dumps([{k: c[k] for k in keys if k in c} for c in classes])
@@ -330,7 +341,7 @@ def pack_meta(corpus: Corpus, assemblies: list[Assembly], stage: Stage) -> dict[
     from ..schema import has_table
     if used and has_table(stage.conn, "applic"):
         out["attributes"] = json.dumps(attribute_decls(used))
-    if _needs_reader_2(stage):
+    if "guard_classes" in out or _needs_reader_2(stage):     # the core counts any guard-class list as level 2
         out["min_reader"] = "2"
     out.update(scan_meta)
     return out

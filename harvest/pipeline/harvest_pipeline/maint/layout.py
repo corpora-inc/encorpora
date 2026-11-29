@@ -373,6 +373,8 @@ def _dedupe(boxes):
 def _connectors(pm: PageModel, segs, heads, tol: float = 2.0) -> list[Connector]:
     """Chain segments that share endpoints into polylines; find the regions at each end and the
     label beside them."""
+    if not heads:
+        return []                  # every connector ends in an arrowhead: none drawn, none to find
     n = len(segs)
     parent = list(range(n))
 
@@ -385,10 +387,18 @@ def _connectors(pm: PageModel, segs, heads, tol: float = 2.0) -> list[Connector]
     def near(p, q):
         return abs(p[0] - q[0]) <= tol and abs(p[1] - q[1]) <= tol
 
+    # endpoints within `tol` of each other join their segments; a grid of `tol` cells finds them without
+    # comparing every pair (a ruled page can draw thousands of short strokes)
+    grid: dict[tuple[int, int], list[tuple[int, tuple]]] = {}
     for a in range(n):
-        for b in range(a + 1, n):
-            if any(near(p, q) for p in segs[a][:2] for q in segs[b][:2]):
-                parent[find(a)] = find(b)
+        for p in segs[a][:2]:
+            gx, gy = int(p[0] // tol), int(p[1] // tol)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for b, q in grid.get((gx + dx, gy + dy), ()):
+                        if b != a and near(p, q):
+                            parent[find(a)] = find(b)
+            grid.setdefault((gx, gy), []).append((a, p))
     groups: dict[int, list[int]] = {}
     for a in range(n):
         groups.setdefault(find(a), []).append(a)
@@ -596,19 +606,25 @@ def page_models(data: bytes, source_id: str, options: dict | None = None,
     import pdfplumber
     o = options or {}
     out = []
-    with pdfplumber.open(io.BytesIO(data)) as pdf:
-        idxs = pages if pages is not None else list(range(len(pdf.pages)))
+    # a 1,400-page volume: open only the pages asked for (pdfplumber otherwise builds every page first)
+    sel = sorted(set(pages)) if pages is not None else None
+    with pdfplumber.open(io.BytesIO(data), pages=[i + 1 for i in sel] if sel is not None else None) as pdf:
+        by_index = {p.page_number - 1: p for p in pdf.pages}
+        idxs = pages if pages is not None else sorted(by_index)
         for i in idxs:
-            page = pdf.pages[i]
+            page = by_index[i]
             if page.chars and not o.get("force_ocr"):
                 pm = build_page(source_id, i, page, o)
             else:
                 img = render_page(data, i, int(o.get("ocr_px", 2550)))
                 pm = ocr_page(source_id, i, img, float(page.width), float(page.height), o.get("ocr_lang", "eng"))
-            better = page_band_label(pm, o)
-            if better and (pm.label is None or ("-" in better and "-" not in pm.label)):
-                pm.label = better
             edge_label(pm, o)
+            # a label the footer reading missed or misread ("Change 1  2-1475" read as "1"): the page's own
+            # hyphenated label on its last or first line
+            if pm.label is None or "-" not in pm.label:
+                better = page_band_label(pm, o)
+                if better:
+                    pm.label = better
             if pm.ocr:
                 regroup_paragraphs(pm)
             out.append(pm)
@@ -638,7 +654,7 @@ def label_index(data: bytes, options: dict | None = None) -> dict[str, list[int]
         for i, page in enumerate(pdf.pages):
             h, w = float(page.height), float(page.width)
             found = None
-            for band in ((0, 0.92 * h, w, h), (0, 0, w, 0.07 * h)):
+            for band in ((0, LABEL_BANDS[0] * h, w, h), (0, 0, w, LABEL_BANDS[1] * h)):
                 try:
                     words = page.crop(band).extract_words()
                 except Exception as e:
@@ -672,7 +688,14 @@ def band_label(words: list[dict], width: float, rx) -> str | None:
     cands = []
     ordered = sorted(words, key=lambda x: (round(x["top"]), x["x0"]))
     for k, wd in enumerate(ordered):
-        t = re.sub(r"-{2,}", "-", wd["text"])
+        t = re.sub(r"-{2,}", "-", re.sub(r"[\u2010-\u2015\u2212]", "-", wd["text"]))   # dashes as printed
+        # a page printed together with its blank side ("8-20.1/(8-20.2 Blank)", "(2-1361 Blank)/2-1362"):
+        # the label in parentheses names the blank; the page's own label is the other one
+        if t.startswith("("):
+            continue
+        if "/" in t:
+            sides = [x for x in t.split("/") if x and not x.startswith("(") and "blank" not in x.lower()]
+            t = sides[0] if sides else ""
         if not rx.match(t):
             continue
         if t.isdigit() and k > 0 and ordered[k - 1]["text"].lower().rstrip(".:") in ("change", "ch", "c"):
@@ -681,13 +704,25 @@ def band_label(words: list[dict], width: float, rx) -> str | None:
     return min(cands)[2] if cands else None
 
 
+LABEL_BANDS = (0.88, 0.10)    # where a printed page label sits: the bottom 12% of the page, else the top 10%
+
+
 def page_band_label(pm: PageModel, options: dict | None = None) -> str | None:
-    """`band_label` over a page model's footer words, else its header words."""
+    """A printed page label the footer reading missed: `band_label` over the page's last text line, else
+    its first, and only a label with a hyphen ("2-1475", "H-121", "8-20.1"). A bare number there may be a
+    revision, a sheet or a bulletin number, so it never becomes a page label here."""
     rx = re.compile((options or {}).get("page_label_regex", LABEL_RX))
-    for band in ("footer", "header"):
-        ws = [pm.words[i] for r in pm.regions if r.kind == band for i in r.words]
+    if not pm.words:
+        return None
+    lines: dict[int, list] = {}
+    for w in pm.words:
+        lines.setdefault(round((w.top + w.bottom) / 2 / 4), []).append(w)
+    keys = sorted(lines)
+    for key, inside in ((keys[-1], lambda w: w.bottom >= LABEL_BANDS[0] * pm.height),
+                        (keys[0], lambda w: w.top <= LABEL_BANDS[1] * pm.height)):
+        ws = [w for w in lines[key] if inside(w)]
         lab = band_label([{"text": w.text, "x0": w.x0, "x1": w.x1, "top": w.top} for w in ws], pm.width, rx)
-        if lab:
+        if lab and "-" in lab:
             return lab
     return None
 

@@ -57,6 +57,9 @@ c = json.load(open(sys.argv[1])); need = float(sys.argv[2])
 wc = c["warnings_cautions"]
 print(f"build-pack: warnings+cautions attached {wc['attached']}/{wc['present']}, "
       f"question boxes {c['questions']['attached']}/{c['questions']['present']}")
+if c.get("applicable") is False:
+    print(f"build-pack: coverage not applicable ({c.get('reason')})")
+    sys.exit(0)
 if c.get("sanity"):
     sys.exit("build-pack: coverage is not measurable: " + "; ".join(c["sanity"]))
 if wc["rate"] is None:

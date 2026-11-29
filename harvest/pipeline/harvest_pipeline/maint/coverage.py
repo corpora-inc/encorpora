@@ -37,10 +37,16 @@ def _only_word(pm, r) -> bool:
 QUESTION = re.compile(r"^\s*(?:STEP\s+)?\d+[.)]\s+.*\?\s*$", re.S)
 
 
+# a pointer tab beside a question ("Read WARNING and CAUTION on following page") names blocks printed
+# elsewhere; it is not a block itself
+POINTER = re.compile(r"(?i)\bread\s+(?:the\s+)?(?:warnings?|cautions?|notes?)\b.*\b(?:on|in)\s+(?:the\s+)?"
+                     r"(?:following|next|preceding|previous|facing|opposite)\s+page")
+
+
 def guard_blocks(pm) -> list[tuple[str, object, int | None, str]]:
     """The WARNING, CAUTION, NOTE ... blocks printed on a page, from the page model alone:
     (class, region, k, text) where k is the k-th block opened inside a longer region (None: the
-    region is the block)."""
+    region is the block). Pointer tabs are not blocks."""
     out = []
     heading_only = {r.id for r in pm.regions if r.words and pm.region_text(r).strip().rstrip(":").upper() in
                     ("WARNING", "CAUTION", "NOTE", "DANGER", "WARNINGS", "CAUTIONS", "NOTES")}
@@ -55,7 +61,7 @@ def guard_blocks(pm) -> list[tuple[str, object, int | None, str]]:
         for k, ln in enumerate(inner):
             out.append((canon(pm.words[ln[0]].text).lower(), r, k, " ".join(pm.words[i].text for i in ln)))
         cw = None if (_only_word(pm, r) or _DEFINES.match(first)) else class_of_block(pm, r)
-        if cw and len(pm.region_text(r).split()) >= 3:
+        if cw and len(pm.region_text(r).split()) >= 3 and not POINTER.search(" ".join(lines)):
             out.append((cw["word"].lower(), r, None, f"{cw['printed']} {pm.region_text(r)}"))
     return out
 
@@ -97,7 +103,16 @@ def coverage(corpus: Corpus, pack_dir: Path) -> dict:
     node_secs = {r[0]: r[1] for r in c.execute("SELECT section_id, kind FROM fault_node")} if has("fault_node") else {}
     out = {"guards": {}, "questions": {"present": 0, "attached": 0, "missing": []}, "pages": 0}
     nonguard = ("paragraph", "step", "section", "chapter", "table", "figure")
-    for rec, models, _ in srcs:
+    if srcs and all("_s1000d" in opts for _, _, opts in srcs):
+        # data modules carry their warnings as schema elements, not printed blocks: nothing to count here
+        out.update({"applicable": False, "reason": "data modules (S1000D): no printed pages",
+                    "warnings_cautions": {"present": 0, "attached": 0, "rate": None}, "sanity": [],
+                    "all_guards": {"present": 0, "attached": 0}})
+        out["questions"]["rate"] = None
+        return out
+    for rec, models, opts in srcs:
+        if "_s1000d" in opts:
+            continue
         sid_ = rec["source_id"]
         for pm in models:
             out["pages"] += 1

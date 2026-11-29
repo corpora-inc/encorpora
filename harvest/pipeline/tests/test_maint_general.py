@@ -255,3 +255,41 @@ def test_guard_class_tone_from_the_manuals_definition():
     assert tone_of("WARNING", None, True) == "warning"
     assert tone_of("TIP", None, False) == "note"
     assert tone_of("ALERT", None, True) == "notice"
+
+
+def test_identical_step_texts_are_located_in_order():
+    from harvest_pipeline.maint.spans import locate
+    pm = PageModel("s", 0, 612, 792, label="1")
+    lines = ["(1) Connect probe to pin A.", "(2) Note reading on meter.", "(3) Connect probe to pin B.",
+             "(4) Note reading on meter."]
+    ids = []
+    line_ids = []
+    for k, t in enumerate(lines):
+        ln = []
+        for x, w in enumerate(t.split()):
+            i = len(pm.words)
+            pm.words.append(Word(i, w, 50 + 30 * x, 100 + 12 * k, 78 + 30 * x, 110 + 12 * k))
+            ln.append(i)
+        ids += ln
+        line_ids.append(ln)
+    pm.regions.append(Region("p0.r1", "text", (50, 100, 560, 160), ids, lines=line_ids))
+    first, _ = locate({0: pm}, 0, "p0.r1", "Note reading on meter.")
+    second, _ = locate({0: pm}, 0, "p0.r1", "Note reading on meter.", after=first.words[-1])
+    assert first.words[0] < second.words[0]                   # the second step is the second printing
+    assert pm.words[second.words[0] - 1].text == "(4)"
+    again, _ = locate({0: pm}, 0, "p0.r1", "Note reading on meter.", after=second.words[-1])
+    assert again.words == first.words                         # no later printing: the first stands
+
+
+def test_a_reading_that_copied_the_line_separator_still_locates():
+    from harvest_pipeline.maint.spans import locate
+    pm = _page([("p0.r1", "Press and hold MODE button approximately three seconds.", (50, 100, 500, 110))])
+    loc, problem = locate({0: pm}, 0, "p0.r1", "Press and hold MODE button approximately three | seconds.")
+    assert problem is None and loc.text == "Press and hold MODE button approximately three seconds."
+
+
+def test_a_pointer_tab_is_not_a_block():
+    from harvest_pipeline.maint.coverage import POINTER
+    assert POINTER.search("WARNING CAUTION Read WARNING and CAUTION on following page.")
+    assert POINTER.search("WARNING Read WARNING on following page.")
+    assert not POINTER.search("WARNING Remove rings, bracelets and watches before working on the vehicle.")

@@ -79,11 +79,21 @@ def _fuzzy_in(pm: PageModel, reg: Region, want: str) -> tuple[float, list[int]] 
 _PUNCT = set(".,;:!?)]}\"'”’")
 
 
-def _match_in(pm: PageModel, reg: Region, text: str) -> tuple[list[int], str] | None:
-    """Word indices and exact text of `text` inside region `reg`, or None."""
+def _match_in(pm: PageModel, reg: Region, text: str, after: int | None = None) -> tuple[list[int], str] | None:
+    """Word indices and exact text of `text` inside region `reg`, or None. With `after` (a word of this
+    region), the first match that starts after it: steps printed with identical text ("Connect negative
+    probe ... note reading") are located in order, not all on the first one. Else the first match."""
     want = norm_ws(text)
     if not want or not reg.words:
         return None
+    if after is not None and after in reg.words:
+        k_after = reg.words.index(after)
+        m = _match_in(pm, reg, text)
+        if m is None:
+            return None
+        hits = _all_matches(pm, reg, want)
+        later = [h for h in hits if reg.words.index(h[0][0]) > k_after]
+        return later[0] if later else m
     toks = [pm.words[i].text for i in reg.words]
     joined = " ".join(toks)
     starts = []
@@ -105,6 +115,32 @@ def _match_in(pm: PageModel, reg: Region, text: str) -> tuple[list[int], str] | 
                     return reg.words[k0:k1 + 1], joined[at:end]
             at = hay.find(needle, at + 1)
     return _match_dehyphenated(pm, reg, want)
+
+
+def _all_matches(pm: PageModel, reg: Region, want: str) -> list[tuple[list[int], str]]:
+    """Every exact occurrence of `want` in the region, in reading order (as `_match_in` accepts them)."""
+    toks = [pm.words[i].text for i in reg.words]
+    joined = " ".join(toks)
+    starts, pos = [], 0
+    for t in toks:
+        starts.append(pos)
+        pos += len(t) + 1
+    out = []
+    for folded in (False, True):
+        hay = joined.translate(_QUOTE_FOLD) if folded else joined
+        needle = want.translate(_QUOTE_FOLD) if folded else want
+        at = hay.find(needle)
+        while at >= 0:
+            end = at + len(needle)
+            if at in starts:
+                k0 = starts.index(at)
+                k1 = max(k for k, s_ in enumerate(starts) if s_ < end)
+                if all(ch in _PUNCT for ch in joined[end:starts[k1] + len(toks[k1])]):
+                    out.append((reg.words[k0:k1 + 1], joined[at:end]))
+            at = hay.find(needle, at + 1)
+        if out:
+            break
+    return out
 
 
 def _match_dehyphenated(pm: PageModel, reg: Region, want: str) -> tuple[list[int], str] | None:
@@ -139,8 +175,10 @@ def _match_dehyphenated(pm: PageModel, reg: Region, want: str) -> tuple[list[int
     return None
 
 
-def locate(pages: dict[int, PageModel], page: int, region: str | None, text: str) -> tuple[Located | None, str | None]:
-    """Find `text` on `page`, preferring `region`. Returns (Located, None) or (None, problem)."""
+def locate(pages: dict[int, PageModel], page: int, region: str | None, text: str,
+           after: int | None = None) -> tuple[Located | None, str | None]:
+    """Find `text` on `page`, preferring `region`. Returns (Located, None) or (None, problem). `after`: a
+    word the text follows (the previous step), for text printed more than once in one region."""
     pm = pages.get(page)
     if pm is None:
         return None, f"page {page} is not in this input"
@@ -150,11 +188,14 @@ def locate(pages: dict[int, PageModel], page: int, region: str | None, text: str
     order = ([cited] if cited else []) + [r for r in pm.text_regions() if r is not cited]
     hits = []
     for reg in order:
-        m = _match_in(pm, reg, text)
+        m = _match_in(pm, reg, text, after)
         if m:
             hits.append((reg, m))
             if reg is cited:
                 break
+    if not hits and " | " in (text or ""):
+        # the page rendering separates lines with " | "; a reading that copied it means the same words
+        return locate(pages, page, region, text.replace(" | ", " "), after)
     if not hits and pm.ocr:
         want = norm_ws((text or "").replace(" | ", " "))     # the page rendering's line separators are not text
         scored = sorted(((f, reg) for reg in order if (f := _fuzzy_in(pm, reg, want))), key=lambda x: -x[0][0])
