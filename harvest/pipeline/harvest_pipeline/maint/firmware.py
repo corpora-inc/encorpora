@@ -49,12 +49,16 @@ def _vehicle_cond(expr: str, vehicle: str) -> bool | None:
     e = re.sub(r"\bAPM_BUILD_COPTER_OR_HELI\b", "1" if vehicle in ("ArduCopter", "Heli") else "0", e)
     e = re.sub(r"CONFIG_HAL_BOARD\s*==\s*HAL_BOARD_SITL", "0", e)
     e = re.sub(r"CONFIG_HAL_BOARD\s*!=\s*HAL_BOARD_SITL", "1", e)
+    if "||" not in e and "&&" in e and "(" not in e.replace("defined(", "").replace("APM_BUILD", ""):
+        # a conjunction one of whose terms is decided false is false ("defined(X) && <another vehicle>")
+        if any(t.strip() == "0" for t in e.split("&&")):
+            return False
     e = e.replace("&&", " and ").replace("||", " or ")
     e = re.sub(r"!(?!=)", " not ", e)
     if re.fullmatch(r"[\s01()]*(?:(?:and|or|not)[\s01()]*)*", e) and re.search(r"[01]", e):
         try:
             return bool(eval(e, {"__builtins__": {}}, {}))   # only 0, 1, and, or, not, parentheses
-        except SyntaxError:
+        except Exception:
             return None
     return None
 

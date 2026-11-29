@@ -170,6 +170,13 @@ def smart_quotes(s: str) -> str:
 
 
 # ---- block parser ------------------------------------------------------------------------------
+def _int(v) -> int:
+    try:
+        return int(v or 0)
+    except ValueError:
+        return 0
+
+
 def _is_rule(line: str) -> bool:
     t = line.rstrip()
     return len(t) >= 3 and len(set(t)) == 1 and t[0] in _PUNCT
@@ -358,11 +365,11 @@ class _Parser:
             t = [x for x in content if x[1].strip()]
             if t and t[0][1].strip().startswith("+"):
                 self._grid([x for _, x in content if x.strip()], content[0][0], ctx, cap)
-            elif t:
+            elif t and re.match(r"^\s*=+( +=+)+\s*$", t[0][1]):
                 self._simple(content, next(q for q, x in enumerate(content) if x[1].strip()), ctx, cap)
             return j
         if name == "list-table":
-            self._list_table(content, ctx, inline(arg, self.labels) if arg else None, int(opts.get("header-rows", 0) or 0))
+            self._list_table(content, ctx, inline(arg, self.labels) if arg else None, _int(opts.get("header-rows")))
             return j
         if name == "csv-table":
             self._csv_table(content, opts, ctx, inline(arg, self.labels) if arg else None)
@@ -539,7 +546,7 @@ class _Parser:
         text = "\n".join(t for _, t in content)
         rows = [r for r in csv.reader(io.StringIO(text), skipinitialspace=True) if r]
         hdr = [next(csv.reader(io.StringIO(opts["header"]), skipinitialspace=True))] if opts.get("header") else []
-        self._table(hdr + rows, len(hdr) or int(opts.get("header-rows", 0) or 0), cap, content[0][0] if content else 0,
+        self._table(hdr + rows, len(hdr) or _int(opts.get("header-rows")), cap, content[0][0] if content else 0,
                     ctx)
 
 

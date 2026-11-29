@@ -450,7 +450,9 @@ def ordered_checks(b: Build, texts: dict, escalate: tuple[str, str] | None) -> N
                                       "why": "printed causes with no printed remedy list" if not rem else "no escalation"})
             continue
         title = host.heading or host.citation
-        tid = "tc" + sha256_text(host.section_id)[:6]
+        tid = "tc" + sha256_text(node.section_id)[:6]          # the cause list's own lead-in: one tree per list
+        while b.stage.conn.execute("SELECT 1 FROM fault_tree WHERE tree_id=?", (tid,)).fetchone():
+            tid += "x"
         nodes = [(f"{tid}.sy", "symptom", host.own_text, host.section_id, {"kind": "ack"})]
         edges = []
         facets = [(f"{tid}.sy", "possible", n + 1, c.own_text, c.section_id) for n, c in enumerate(causes)]
@@ -727,7 +729,9 @@ def firmware_fix(b: Build, tb: tables.TableBuild, messages: list[dict], status: 
         cands.sort(reverse=True)
         if cands and (len(cands) == 1 or cands[1][0] < cands[0][0]):
             fmt = cands[0][1]
-            pat = tables.pattern_from_format(fmt, prefixes)
+            # the firmware's form beside the documentation's own (an older firmware may still send that one)
+            pat = (f"re:^\\s*{tables.prefix_regex(prefixes)}(?:{tables.message_regex(title, tb.instance_nouns)}|"
+                   f"{fw.format_body(fmt)})\\s*\\.?\\s*$")
             old = st.conn.execute("SELECT pattern, prov_id FROM signal_map WHERE signal_kind=? AND title=?",
                                   (tb.signal_kind, title)).fetchone()
             if old is None:
