@@ -82,8 +82,8 @@ def edit_job(text, job, old, new):
 
 def test_a_job_that_needs_another_gated_job_selects_both_areas():
     # A skipped dependency skips its dependents, so both must run.
-    edited = edit_job(WORKFLOW, 'crane-native', '    needs: changes\n', '    needs: [changes, crane-app]\n')
-    assert affected(WORKFLOW, edited) == ({'crane_native', 'crane_app'}, False)
+    edited = edit_job(WORKFLOW, 'dja', '    needs: changes\n', '    needs: [changes, lambda]\n')
+    assert affected(WORKFLOW, edited) == ({'dja', 'lambda'}, False)
 
 
 def test_removing_a_planner_output_keeps_amp_policy():

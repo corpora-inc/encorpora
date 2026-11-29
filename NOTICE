@@ -7,21 +7,13 @@ personal, non-commercial and non-profit educational use. Each version converts
 to the Apache License, Version 2.0 four years after it is published. Versions
 published before this change were released under the Apache License, Version
 2.0 and remain available under it (LICENSES/Apache-2.0.txt); contributions made
-under that license keep their notices. Package manifests that still say
-"Apache-2.0" are being updated; LICENSE governs. This NOTICE states what the
+under that license keep their notices. Every first-party package manifest
+states this license (below); LICENSE governs. This NOTICE states what the
 license does NOT cover. A file or directory that carries its own license notice
 is governed by that notice, not by this repository's LICENSE.
 
-As of 2026-11-28 the package manifests under harvest/ and crane/ state this
-repository's license: harvest/core/Cargo.toml, harvest/pipeline/pyproject.toml
-and crane/app/src-tauri/Cargo.toml say "BUSL-1.1", and
-harvest/practice/package.json and crane/app/package.json say "SEE LICENSE IN
-LICENSE", where that package's LICENSE file points to this repository's
-LICENSE. Before that date these five manifests said "Apache-2.0". This changes
-nothing about the terms under which earlier versions were made available.
-
-As of 2026-11-28 the remaining first-party package manifests state this
-repository's license too: every Cargo.toml says "BUSL-1.1", and every
+As of 2026-11-28 the first-party package manifests state this repository's
+license: every Cargo.toml says "BUSL-1.1", and every
 package.json says "SEE LICENSE IN LICENSE", where that package's LICENSE file
 points to this repository's LICENSE (the root package.json resolves to the root
 LICENSE itself). Before that date these 90 manifests said "Apache-2.0". The
