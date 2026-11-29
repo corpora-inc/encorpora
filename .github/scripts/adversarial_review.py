@@ -43,7 +43,10 @@ reading unrelated pre-existing code — and stays blocking.
 
 Only a positive "not a blocking problem" verdict clears a HIGH; a confirmed
 HIGH, an errored confirmation, an unparseable verdict, an off-diff file, an
-unreadable file and over-budget context all still block. Cleared HIGHs are NOT
+unreadable file and over-budget context (of a file that still exists) all still
+block. A file the branch deletes is judged by what remains: the confirmer gets
+every line at head that names it (`git grep`), and a deleted file too large for
+the budget is shown as a size note and a sample. Cleared HIGHs are NOT
 hidden — they are listed in the sticky comment and logged, so an over-eager
 clear is visible. Confirmation costs one call per DISTINCT finding (all three
 lenses reporting one defect share a single call) and nothing on a clean diff.
@@ -1396,7 +1399,54 @@ def file_at(head, path):
     return None
 
 
-def build_confirm_prompt(finding, lenses, source, diff, deleted=False):
+# A deleted file's dependents are decidable only from the rest of the tree, which the
+# confirmer cannot see. Give it ground truth from git instead of anyone's assertion: every line
+# at head that names the deleted path, its file name or its directory. Bounded.
+REFERENCE_LINES = 60
+DELETED_SAMPLE_CHARS = 20000
+
+
+def references_at_head(head, path):
+    """Lines at `head` that name `path`, its file name or its directory (`git grep -F`).
+
+    Returns (lines, truncated). An error returns a single line saying so, which the
+    confirmer must read as "unknown", never as "nothing refers to it".
+    """
+    name = path.rsplit("/", 1)[-1]
+    parent = path.rsplit("/", 1)[0] + "/" if "/" in path else ""
+    needles = [path] + ([name] if name and name != path else []) + ([parent] if parent else [])
+    args = ["git", "grep", "-n", "-I", "-F"]
+    for needle in needles:
+        args += ["-e", needle]
+    rc, out, err = run(args + [head, "--"])
+    if rc == 1:          # git grep: no match
+        return [], False
+    if rc != 0:
+        return [f"(git grep failed: {err.strip()[:200]}; treat references as UNKNOWN)"], False
+    lines = [l[len(head) + 1:] if l.startswith(head + ":") else l for l in out.splitlines()]
+    return lines[:REFERENCE_LINES], len(lines) > REFERENCE_LINES
+
+
+def deleted_summary(text, diff):
+    """For a deleted file over the confirmation budget: a size note and a sample instead of the
+    whole body, and the diff's header without its body (a deletion's diff is the same text
+    again, each line prefixed with `-`)."""
+    lines = text.count("\n") + (0 if text.endswith("\n") else 1)
+    sample = text[:DELETED_SAMPLE_CHARS]
+    source = (
+        f"(the whole file is deleted: {lines} lines, {len(text)} characters, over the "
+        f"{CONFIRM_MAX_CONTEXT_CHARS}-character confirmation budget; its first "
+        f"{len(sample)} characters follow)\n{sample}"
+    )
+    header = []
+    for line in diff.splitlines():
+        header.append(line)
+        if line.startswith("@@"):
+            break
+    return source, "\n".join(header) + "\n(the rest of this diff removes every line shown above)"
+
+
+def build_confirm_prompt(finding, lenses, source, diff, deleted=False, references=None):
     """The single-finding question put to the second pass.
 
     Carries BOTH halves of the context the first pass lacked: the change this
@@ -1427,14 +1477,24 @@ def build_confirm_prompt(finding, lenses, source, diff, deleted=False):
             "head, so the contents below are its LAST VERSION AT THE BASE. "
             "This overrides any statement above about reading the file at "
             "head. You can see ONLY this file and its deletion, NOT the rest "
-            "of the tree. Answer false only when the finding is purely about "
+            "of the tree, except REFERENCES AT HEAD below: every line at head "
+            "that names this file's path, its file name or its directory, from "
+            "`git grep`. Answer false only when the finding is purely about "
             "the removed code itself and the deletion plainly leaves nothing "
-            "behind that matters. If the finding claims remaining code "
-            "depends on this file, or that its logic moved elsewhere without "
-            "some property (a check, a guard, a compat path), you cannot "
-            "verify that from here: it is undecidable, so answer true. Never "
-            "clear a finding merely because the file is gone.\n\n"
+            "behind that matters. A claim that remaining code depends on this "
+            "file BY NAME is decidable from that list: if no listed line loads, "
+            "imports, lists or builds from this file, nothing remaining names "
+            "it. If a listed line may load it, if the list is marked UNKNOWN or "
+            "truncated, or if the claim is about logic that moved elsewhere "
+            "without some property (a check, a guard, a compat path), or about "
+            "a dependency no name search can show, it is undecidable, so answer "
+            "true. Never clear a finding merely because the file is gone.\n\n"
         )
+        refs, truncated = references if references is not None else ([], False)
+        listing = "\n".join(refs) if refs else "(none: nothing at head names this path, file name or directory)"
+        if truncated:
+            listing += f"\n(truncated after {REFERENCE_LINES} lines)"
+        note += f"REFERENCES AT HEAD:\n```\n{listing}\n```\n\n"
         contents = (
             f"COMPLETE CONTENTS OF `{path}` AT THE BASE (deleted by this "
             f"branch):\n"
@@ -1456,7 +1516,7 @@ def build_confirm_prompt(finding, lenses, source, diff, deleted=False):
     )
 
 
-def _confirm_one(provider, key, model, finding, lenses, source, diff, deleted=False):
+def _confirm_one(provider, key, model, finding, lenses, source, diff, deleted=False, references=None):
     """Second-pass verdict on one finding. Returns (state, reason)."""
     label = f"confirmation of {'/'.join(lenses)} finding in {finding.get('file')}"
     try:
@@ -1465,7 +1525,7 @@ def _confirm_one(provider, key, model, finding, lenses, source, diff, deleted=Fa
             key,
             model,
             CONFIRM_SYSTEM,
-            build_confirm_prompt(finding, lenses, source, diff, deleted),
+            build_confirm_prompt(finding, lenses, source, diff, deleted, references),
             schema=CONFIRM_SCHEMA,
         )
     except Exception as e:  # noqa: BLE001
@@ -1501,8 +1561,11 @@ def confirm_findings(
 
     A path the branch DELETES cannot resolve at head, so it is confirmed
     against the BASE version plus the deletion diff instead (`deleted` is the
-    set of outright-deleted paths). It is not auto-cleared: the model still
-    has to say it is not a real problem. A path that is unreadable at head AND
+    set of outright-deleted paths), with REFERENCES AT HEAD (every line at
+    head naming its path, file name or directory); one too large for the budget
+    is summarized rather than skipped, since what decides a deletion is what
+    remains. It is not auto-cleared: the model still has to say it is not a
+    real problem. A path that is unreadable at head AND
     not a deletion (invented, binary, a rename's old name) still skips.
 
     THREE things must hold before a HIGH is re-asked at all; each failure is a
@@ -1580,7 +1643,17 @@ def confirm_findings(
             )
             continue
         diff = file_diff(rng.spec, at_head.path)
-        if len(at_head.text) + len(diff) > CONFIRM_MAX_CONTEXT_CHARS:
+        source = at_head.text
+        references = None
+        summarized = False
+        if is_deleted:
+            references = references_at_head(rng.head, at_head.path)
+            if len(source) + len(diff) > CONFIRM_MAX_CONTEXT_CHARS:
+                # The body is gone either way; what decides a deletion is what remains.
+                # The summary is bounded (DELETED_SAMPLE_CHARS and the diff header).
+                source, diff = deleted_summary(source, diff)
+                summarized = True
+        if not summarized and len(source) + len(diff) > CONFIRM_MAX_CONTEXT_CHARS:
             _mark(
                 group,
                 CONFIRM_SKIPPED,
@@ -1589,7 +1662,7 @@ def confirm_findings(
             )
             continue
         lenses = list(dict.fromkeys(str(f.get("lens") or "") for f in group))
-        jobs.append((group, lenses, at_head.text, diff, is_deleted))
+        jobs.append((group, lenses, source, diff, is_deleted, references))
 
     # The lens pass has already spent from the same wall clock. Say so rather
     # than letting every remaining call fail one at a time and reporting it as
@@ -1608,7 +1681,7 @@ def confirm_findings(
             results = list(
                 pool.map(
                     lambda job: _confirm_one(
-                        provider, key, model, job[0][0], job[1], job[2], job[3], job[4]
+                        provider, key, model, job[0][0], job[1], job[2], job[3], job[4], job[5]
                     ),
                     jobs,
                 )

@@ -1448,6 +1448,52 @@ def test_unreadable_file_is_still_skipped_and_blocking(del_repo, monkeypatch, pa
     assert ar.is_blocking(f) is True
 
 
+def test_deleted_file_prompt_lists_references_at_head(del_repo, monkeypatch):
+    f, prompts = _run_confirm(monkeypatch, del_repo, "gone.txt")
+    assert "REFERENCES AT HEAD" in prompts[0]
+    assert "(none: nothing at head names this path" in prompts[0]
+
+
+def test_a_remaining_reference_to_a_deleted_file_is_shown(del_repo, monkeypatch, tmp_path):
+    subprocess.run(["git", "-C", str(tmp_path), "checkout", "-q", "feature"], check=True)
+    (tmp_path / "loader.py").write_text('open("gone.txt")\n')
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "a loader still names it"], check=True)
+    head = subprocess.run(["git", "-C", str(tmp_path), "rev-parse", "HEAD"], check=True,
+                          capture_output=True, text=True).stdout.strip()
+    rng = ar.DiffRange(del_repo.base, head, del_repo.base)
+    f, prompts = _run_confirm(monkeypatch, rng, "gone.txt", verdict=True)
+    assert 'loader.py:1:open("gone.txt")' in prompts[0]
+    assert f["confirmation"] == ar.CONFIRM_UPHELD
+    assert ar.is_blocking(f) is True
+
+
+def test_deleted_file_over_budget_is_summarized_not_skipped(del_repo, monkeypatch):
+    monkeypatch.setattr(ar, "CONFIRM_MAX_CONTEXT_CHARS", 60)
+    monkeypatch.setattr(ar, "DELETED_SAMPLE_CHARS", 22)
+    f, prompts = _run_confirm(monkeypatch, del_repo, "gone.txt", verdict=False)
+    assert len(prompts) == 1
+    assert "the whole file is deleted: 5 lines" in prompts[0]
+    assert prompts[0].count("DELETED_FILE_SENTINEL") == 1  # one sample line, not the body twice
+    assert "the rest of this diff removes every line shown above" in prompts[0]
+    assert f["confirmation"] == ar.CONFIRM_CLEARED
+
+
+def test_deleted_file_over_budget_upheld_still_blocks(del_repo, monkeypatch):
+    monkeypatch.setattr(ar, "CONFIRM_MAX_CONTEXT_CHARS", 60)
+    f, _ = _run_confirm(monkeypatch, del_repo, "gone.txt", verdict=True)
+    assert f["confirmation"] == ar.CONFIRM_UPHELD
+    assert ar.is_blocking(f) is True
+
+
+def test_existing_file_over_budget_is_still_skipped(del_repo, monkeypatch):
+    monkeypatch.setattr(ar, "CONFIRM_MAX_CONTEXT_CHARS", 10)
+    f, prompts = _run_confirm(monkeypatch, del_repo, "new.txt")
+    assert prompts == []
+    assert f["confirmation"] == ar.CONFIRM_SKIPPED
+    assert ar.is_blocking(f) is True
+
+
 def test_deleted_path_missing_from_deleted_set_is_skipped(del_repo, monkeypatch):
     """Readable at base but not positively a deletion: never confirmed."""
     monkeypatch.setattr(ar, "call_model", lambda *a, **k: pytest.fail("called"))
