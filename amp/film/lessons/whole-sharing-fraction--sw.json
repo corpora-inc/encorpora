@@ -1,0 +1,8421 @@
+{
+  "id": "whole-sharing-fraction--sw",
+  "title": "A fraction as division",
+  "teaches": [
+    "fraction-division-expression"
+  ],
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.1,
+          10,
+          9
+        ],
+        "points": {
+          "plate0P": [
+            3,
+            4.7
+          ],
+          "friend0P": [
+            3,
+            2.95
+          ],
+          "plate1P": [
+            7,
+            4.7
+          ],
+          "friend1P": [
+            7,
+            2.95
+          ],
+          "plate2P": [
+            3,
+            1.0999999999999999
+          ],
+          "friend2P": [
+            3,
+            -0.6500000000000001
+          ],
+          "plate3P": [
+            7,
+            1.0999999999999999
+          ],
+          "friend3P": [
+            7,
+            -0.6500000000000001
+          ],
+          "pizza0a": [
+            1.1,
+            6.3
+          ],
+          "pizza0b": [
+            2.9000000000000004,
+            6.3
+          ],
+          "pizza0c": [
+            2.9000000000000004,
+            8.1
+          ],
+          "pizza0d": [
+            1.1,
+            8.1
+          ],
+          "piece00Cheesea": [
+            1.1,
+            6.3
+          ],
+          "piece00Cheeseb": [
+            2,
+            6.3
+          ],
+          "piece00Cheesec": [
+            2,
+            7.2
+          ],
+          "piece00Cheesed": [
+            1.1,
+            7.2
+          ],
+          "piece00ToppingP": [
+            1.586,
+            6.768
+          ],
+          "piece01Cheesea": [
+            2,
+            6.3
+          ],
+          "piece01Cheeseb": [
+            2.9,
+            6.3
+          ],
+          "piece01Cheesec": [
+            2.9,
+            7.2
+          ],
+          "piece01Cheesed": [
+            2,
+            7.2
+          ],
+          "piece01ToppingP": [
+            2.486,
+            6.768
+          ],
+          "piece02Cheesea": [
+            1.1,
+            7.2
+          ],
+          "piece02Cheeseb": [
+            2,
+            7.2
+          ],
+          "piece02Cheesec": [
+            2,
+            8.1
+          ],
+          "piece02Cheesed": [
+            1.1,
+            8.1
+          ],
+          "piece02ToppingP": [
+            1.586,
+            7.668
+          ],
+          "piece03Cheesea": [
+            2,
+            7.2
+          ],
+          "piece03Cheeseb": [
+            2.9,
+            7.2
+          ],
+          "piece03Cheesec": [
+            2.9,
+            8.1
+          ],
+          "piece03Cheesed": [
+            2,
+            8.1
+          ],
+          "piece03ToppingP": [
+            2.486,
+            7.668
+          ],
+          "cutV0a": [
+            2,
+            6.3
+          ],
+          "cutV0b": [
+            2,
+            8.1
+          ],
+          "cutH0a": [
+            1.1,
+            7.2
+          ],
+          "cutH0b": [
+            2.9,
+            7.2
+          ],
+          "pizza1a": [
+            4.1,
+            6.3
+          ],
+          "pizza1b": [
+            5.8999999999999995,
+            6.3
+          ],
+          "pizza1c": [
+            5.8999999999999995,
+            8.1
+          ],
+          "pizza1d": [
+            4.1,
+            8.1
+          ],
+          "piece10Cheesea": [
+            4.1,
+            6.3
+          ],
+          "piece10Cheeseb": [
+            5,
+            6.3
+          ],
+          "piece10Cheesec": [
+            5,
+            7.2
+          ],
+          "piece10Cheesed": [
+            4.1,
+            7.2
+          ],
+          "piece10ToppingP": [
+            4.585999999999999,
+            6.768
+          ],
+          "piece11Cheesea": [
+            5,
+            6.3
+          ],
+          "piece11Cheeseb": [
+            5.9,
+            6.3
+          ],
+          "piece11Cheesec": [
+            5.9,
+            7.2
+          ],
+          "piece11Cheesed": [
+            5,
+            7.2
+          ],
+          "piece11ToppingP": [
+            5.486,
+            6.768
+          ],
+          "piece12Cheesea": [
+            4.1,
+            7.2
+          ],
+          "piece12Cheeseb": [
+            5,
+            7.2
+          ],
+          "piece12Cheesec": [
+            5,
+            8.1
+          ],
+          "piece12Cheesed": [
+            4.1,
+            8.1
+          ],
+          "piece12ToppingP": [
+            4.585999999999999,
+            7.668
+          ],
+          "piece13Cheesea": [
+            5,
+            7.2
+          ],
+          "piece13Cheeseb": [
+            5.9,
+            7.2
+          ],
+          "piece13Cheesec": [
+            5.9,
+            8.1
+          ],
+          "piece13Cheesed": [
+            5,
+            8.1
+          ],
+          "piece13ToppingP": [
+            5.486,
+            7.668
+          ],
+          "cutV1a": [
+            5,
+            6.3
+          ],
+          "cutV1b": [
+            5,
+            8.1
+          ],
+          "cutH1a": [
+            4.1,
+            7.2
+          ],
+          "cutH1b": [
+            5.9,
+            7.2
+          ],
+          "pizza2a": [
+            7.1,
+            6.3
+          ],
+          "pizza2b": [
+            8.9,
+            6.3
+          ],
+          "pizza2c": [
+            8.9,
+            8.1
+          ],
+          "pizza2d": [
+            7.1,
+            8.1
+          ],
+          "piece20Cheesea": [
+            7.1,
+            6.3
+          ],
+          "piece20Cheeseb": [
+            8,
+            6.3
+          ],
+          "piece20Cheesec": [
+            8,
+            7.2
+          ],
+          "piece20Cheesed": [
+            7.1,
+            7.2
+          ],
+          "piece20ToppingP": [
+            7.585999999999999,
+            6.768
+          ],
+          "piece21Cheesea": [
+            8,
+            6.3
+          ],
+          "piece21Cheeseb": [
+            8.9,
+            6.3
+          ],
+          "piece21Cheesec": [
+            8.9,
+            7.2
+          ],
+          "piece21Cheesed": [
+            8,
+            7.2
+          ],
+          "piece21ToppingP": [
+            8.486,
+            6.768
+          ],
+          "piece22Cheesea": [
+            7.1,
+            7.2
+          ],
+          "piece22Cheeseb": [
+            8,
+            7.2
+          ],
+          "piece22Cheesec": [
+            8,
+            8.1
+          ],
+          "piece22Cheesed": [
+            7.1,
+            8.1
+          ],
+          "piece22ToppingP": [
+            7.585999999999999,
+            7.668
+          ],
+          "piece23Cheesea": [
+            8,
+            7.2
+          ],
+          "piece23Cheeseb": [
+            8.9,
+            7.2
+          ],
+          "piece23Cheesec": [
+            8.9,
+            8.1
+          ],
+          "piece23Cheesed": [
+            8,
+            8.1
+          ],
+          "piece23ToppingP": [
+            8.486,
+            7.668
+          ],
+          "cutV2a": [
+            8,
+            6.3
+          ],
+          "cutV2b": [
+            8,
+            8.1
+          ],
+          "cutH2a": [
+            7.1,
+            7.2
+          ],
+          "cutH2b": [
+            8.9,
+            7.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "plate0",
+            "circle": "plate0P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend0",
+            "label": "\\text{Champ}",
+            "at": "friend0P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate1",
+            "circle": "plate1P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend1",
+            "label": "\\text{Friend 2}",
+            "at": "friend1P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate2",
+            "circle": "plate2P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend2",
+            "label": "\\text{Friend 3}",
+            "at": "friend2P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate3",
+            "circle": "plate3P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend3",
+            "label": "\\text{Friend 4}",
+            "at": "friend3P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "pizza0",
+            "poly": [
+              "pizza0a",
+              "pizza0b",
+              "pizza0c",
+              "pizza0d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "piece00Cheese",
+            "poly": [
+              "piece00Cheesea",
+              "piece00Cheeseb",
+              "piece00Cheesec",
+              "piece00Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece00",
+            "solid": true
+          },
+          {
+            "id": "piece00Topping",
+            "circle": "piece00ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece00"
+          },
+          {
+            "id": "piece01Cheese",
+            "poly": [
+              "piece01Cheesea",
+              "piece01Cheeseb",
+              "piece01Cheesec",
+              "piece01Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece01",
+            "solid": true
+          },
+          {
+            "id": "piece01Topping",
+            "circle": "piece01ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece01"
+          },
+          {
+            "id": "piece02Cheese",
+            "poly": [
+              "piece02Cheesea",
+              "piece02Cheeseb",
+              "piece02Cheesec",
+              "piece02Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece02",
+            "solid": true
+          },
+          {
+            "id": "piece02Topping",
+            "circle": "piece02ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece02"
+          },
+          {
+            "id": "piece03Cheese",
+            "poly": [
+              "piece03Cheesea",
+              "piece03Cheeseb",
+              "piece03Cheesec",
+              "piece03Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece03",
+            "solid": true
+          },
+          {
+            "id": "piece03Topping",
+            "circle": "piece03ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece03"
+          },
+          {
+            "id": "cutV0",
+            "seg": [
+              "cutV0a",
+              "cutV0b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH0",
+            "seg": [
+              "cutH0a",
+              "cutH0b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "pizza1",
+            "poly": [
+              "pizza1a",
+              "pizza1b",
+              "pizza1c",
+              "pizza1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "piece10Cheese",
+            "poly": [
+              "piece10Cheesea",
+              "piece10Cheeseb",
+              "piece10Cheesec",
+              "piece10Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece10",
+            "solid": true
+          },
+          {
+            "id": "piece10Topping",
+            "circle": "piece10ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece10"
+          },
+          {
+            "id": "piece11Cheese",
+            "poly": [
+              "piece11Cheesea",
+              "piece11Cheeseb",
+              "piece11Cheesec",
+              "piece11Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece11",
+            "solid": true
+          },
+          {
+            "id": "piece11Topping",
+            "circle": "piece11ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece11"
+          },
+          {
+            "id": "piece12Cheese",
+            "poly": [
+              "piece12Cheesea",
+              "piece12Cheeseb",
+              "piece12Cheesec",
+              "piece12Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece12",
+            "solid": true
+          },
+          {
+            "id": "piece12Topping",
+            "circle": "piece12ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece12"
+          },
+          {
+            "id": "piece13Cheese",
+            "poly": [
+              "piece13Cheesea",
+              "piece13Cheeseb",
+              "piece13Cheesec",
+              "piece13Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece13",
+            "solid": true
+          },
+          {
+            "id": "piece13Topping",
+            "circle": "piece13ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece13"
+          },
+          {
+            "id": "cutV1",
+            "seg": [
+              "cutV1a",
+              "cutV1b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH1",
+            "seg": [
+              "cutH1a",
+              "cutH1b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "pizza2",
+            "poly": [
+              "pizza2a",
+              "pizza2b",
+              "pizza2c",
+              "pizza2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "piece20Cheese",
+            "poly": [
+              "piece20Cheesea",
+              "piece20Cheeseb",
+              "piece20Cheesec",
+              "piece20Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece20",
+            "solid": true
+          },
+          {
+            "id": "piece20Topping",
+            "circle": "piece20ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece20"
+          },
+          {
+            "id": "piece21Cheese",
+            "poly": [
+              "piece21Cheesea",
+              "piece21Cheeseb",
+              "piece21Cheesec",
+              "piece21Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece21",
+            "solid": true
+          },
+          {
+            "id": "piece21Topping",
+            "circle": "piece21ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece21"
+          },
+          {
+            "id": "piece22Cheese",
+            "poly": [
+              "piece22Cheesea",
+              "piece22Cheeseb",
+              "piece22Cheesec",
+              "piece22Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece22",
+            "solid": true
+          },
+          {
+            "id": "piece22Topping",
+            "circle": "piece22ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece22"
+          },
+          {
+            "id": "piece23Cheese",
+            "poly": [
+              "piece23Cheesea",
+              "piece23Cheeseb",
+              "piece23Cheesec",
+              "piece23Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "piece23",
+            "solid": true
+          },
+          {
+            "id": "piece23Topping",
+            "circle": "piece23ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece23"
+          },
+          {
+            "id": "cutV2",
+            "seg": [
+              "cutV2a",
+              "cutV2b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH2",
+            "seg": [
+              "cutH2a",
+              "cutH2b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three same-size square pizzas. Four friends. How much pizza can each friend get?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "header",
+              "text": "Share equally"
+            },
+            {
+              "do": "problem",
+              "text": "3 pizzas shared by 4 friends."
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "You can't do three divided by four. Four doesn't go into three!",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\div4=\\,?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The friends are hungry. Let's share the pizzas anyway. A share can be smaller than one whole.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "text",
+              "text": "One whole = one pizza.",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plate0",
+                "plate1",
+                "plate2",
+                "plate3"
+              ],
+              "at": "hungry",
+              "until": "Let's"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut each pizza into four equal slices. Each slice is one fourth of a pizza.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "cutV0",
+                "cutH0",
+                "cutV1",
+                "cutH1",
+                "cutV2",
+                "cutH2"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "clear",
+              "at": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{One slice}=\\frac14",
+              "at": "fourth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the first pizza, each friend gets one fourth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "pizza0",
+                "cutV0",
+                "cutH0"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": [
+                "piece00",
+                "piece01",
+                "piece02",
+                "piece03"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "slide",
+              "target": "piece00",
+              "by": [
+                1,
+                -2.4999999999999996
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece01",
+              "by": [
+                4.1,
+                -2.4999999999999996
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece02",
+              "by": [
+                1,
+                -7.0
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece03",
+              "by": [
+                4.1,
+                -7.0
+              ],
+              "at": "each"
+            },
+            {
+              "do": "clear",
+              "at": "gets"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Each: }\\frac14",
+              "at": "gets"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the second pizza, each friend gets another fourth. Two fourths each.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "pizza1",
+                "cutV1",
+                "cutH1"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": [
+                "piece10",
+                "piece11",
+                "piece12",
+                "piece13"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "slide",
+              "target": "piece10",
+              "by": [
+                -1.0999999999999996,
+                -2.4999999999999996
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece11",
+              "by": [
+                2,
+                -2.4999999999999996
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece12",
+              "by": [
+                -1.0999999999999996,
+                -7.0
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece13",
+              "by": [
+                2,
+                -7.0
+              ],
+              "at": "each"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Each: }\\frac24",
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the third pizza, each friend gets one more fourth. Three fourths each.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "pizza2",
+                "cutV2",
+                "cutH2"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "show",
+              "target": [
+                "piece20",
+                "piece21",
+                "piece22",
+                "piece23"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "slide",
+              "target": "piece20",
+              "by": [
+                -5,
+                -1.5999999999999994
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece21",
+              "by": [
+                -1.9000000000000004,
+                -1.5999999999999994
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece22",
+              "by": [
+                -5,
+                -6.1
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "piece23",
+              "by": [
+                -1.9000000000000004,
+                -6.1
+              ],
+              "at": "each"
+            },
+            {
+              "do": "clear",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Each: }\\frac34",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Every plate has three slices. And the pizzas are all shared!",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\div4=\\frac34",
+              "fresh": true,
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "piece00",
+                "piece01",
+                "piece02",
+                "piece03",
+                "piece10",
+                "piece11",
+                "piece12",
+                "piece13",
+                "piece20",
+                "piece21",
+                "piece22",
+                "piece23"
+              ],
+              "at": "three",
+              "until": "And"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.1,
+          10,
+          8.8
+        ],
+        "points": {
+          "plateP": [
+            5,
+            4
+          ],
+          "wholeGuidea": [
+            3,
+            2
+          ],
+          "wholeGuideb": [
+            7,
+            2
+          ],
+          "wholeGuidec": [
+            7,
+            6
+          ],
+          "wholeGuided": [
+            3,
+            6
+          ],
+          "firstCheesea": [
+            2.55,
+            1.55
+          ],
+          "firstCheeseb": [
+            4.55,
+            1.55
+          ],
+          "firstCheesec": [
+            4.55,
+            3.55
+          ],
+          "firstCheesed": [
+            2.55,
+            3.55
+          ],
+          "firstToppingP": [
+            3.63,
+            2.59
+          ],
+          "secondCheesea": [
+            5.45,
+            1.55
+          ],
+          "secondCheeseb": [
+            7.45,
+            1.55
+          ],
+          "secondCheesec": [
+            7.45,
+            3.55
+          ],
+          "secondCheesed": [
+            5.45,
+            3.55
+          ],
+          "secondToppingP": [
+            6.53,
+            2.59
+          ],
+          "thirdCheesea": [
+            2.55,
+            4.45
+          ],
+          "thirdCheeseb": [
+            4.55,
+            4.45
+          ],
+          "thirdCheesec": [
+            4.55,
+            6.45
+          ],
+          "thirdCheesed": [
+            2.55,
+            6.45
+          ],
+          "thirdToppingP": [
+            3.63,
+            5.49
+          ],
+          "nameP": [
+            5,
+            8.3
+          ],
+          "quarterP": [
+            6,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "plate",
+            "circle": "plateP",
+            "r": 3.65,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "wholeGuide",
+            "poly": [
+              "wholeGuidea",
+              "wholeGuideb",
+              "wholeGuidec",
+              "wholeGuided"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "firstCheese",
+            "poly": [
+              "firstCheesea",
+              "firstCheeseb",
+              "firstCheesec",
+              "firstCheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "first",
+            "solid": true
+          },
+          {
+            "id": "firstTopping",
+            "circle": "firstToppingP",
+            "r": 0.24,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "first"
+          },
+          {
+            "id": "secondCheese",
+            "poly": [
+              "secondCheesea",
+              "secondCheeseb",
+              "secondCheesec",
+              "secondCheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "second",
+            "solid": true
+          },
+          {
+            "id": "secondTopping",
+            "circle": "secondToppingP",
+            "r": 0.24,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "second"
+          },
+          {
+            "id": "thirdCheese",
+            "poly": [
+              "thirdCheesea",
+              "thirdCheeseb",
+              "thirdCheesec",
+              "thirdCheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "third",
+            "solid": true
+          },
+          {
+            "id": "thirdTopping",
+            "circle": "thirdToppingP",
+            "r": 0.24,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third"
+          },
+          {
+            "id": "name",
+            "label": "\\text{Champ's share}",
+            "at": "nameP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "quarter",
+            "label": "\\frac14",
+            "at": "quarterP",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Look closely at Champ's plate. Each slice is one fourth of the same-size whole.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One person's share"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "first",
+                "second",
+                "third"
+              ],
+              "at": "one",
+              "until": "same-size"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac14+\\frac14+\\frac14"
+            },
+            {
+              "do": "highlight",
+              "target": "wholeGuide",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the three slices together.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "first",
+              "by": [
+                0.45,
+                0.45
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "second",
+              "by": [
+                -0.45,
+                0.45
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "third",
+              "by": [
+                0.45,
+                -0.45
+              ],
+              "at": "Slide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three of the four equal parts of one pizza. Three fourths.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac14+\\frac14+\\frac14=\\frac34",
+              "at": "fourths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "first",
+                "second",
+                "third"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So three divided by four does have an answer. Three fourths of a pizza!",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "3\\div4=\\frac34",
+              "at": "answer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.1,
+          10,
+          9
+        ],
+        "points": {
+          "plate0P": [
+            3,
+            4.7
+          ],
+          "friend0P": [
+            3,
+            2.95
+          ],
+          "plate1P": [
+            7,
+            4.7
+          ],
+          "friend1P": [
+            7,
+            2.95
+          ],
+          "plate2P": [
+            3,
+            1.0999999999999999
+          ],
+          "friend2P": [
+            3,
+            -0.6500000000000001
+          ],
+          "plate3P": [
+            7,
+            1.0999999999999999
+          ],
+          "friend3P": [
+            7,
+            -0.6500000000000001
+          ],
+          "pizza0a": [
+            1.1,
+            6.3
+          ],
+          "pizza0b": [
+            2.9000000000000004,
+            6.3
+          ],
+          "pizza0c": [
+            2.9000000000000004,
+            8.1
+          ],
+          "pizza0d": [
+            1.1,
+            8.1
+          ],
+          "piece00Cheesea": [
+            2.1,
+            3.8000000000000003
+          ],
+          "piece00Cheeseb": [
+            3,
+            3.8000000000000003
+          ],
+          "piece00Cheesec": [
+            3,
+            4.7
+          ],
+          "piece00Cheesed": [
+            2.1,
+            4.7
+          ],
+          "piece00ToppingP": [
+            2.5860000000000003,
+            4.268000000000001
+          ],
+          "piece01Cheesea": [
+            6.1,
+            3.8000000000000003
+          ],
+          "piece01Cheeseb": [
+            7,
+            3.8000000000000003
+          ],
+          "piece01Cheesec": [
+            7,
+            4.7
+          ],
+          "piece01Cheesed": [
+            6.1,
+            4.7
+          ],
+          "piece01ToppingP": [
+            6.585999999999999,
+            4.268000000000001
+          ],
+          "piece02Cheesea": [
+            2.1,
+            0.1999999999999999
+          ],
+          "piece02Cheeseb": [
+            3,
+            0.1999999999999999
+          ],
+          "piece02Cheesec": [
+            3,
+            1.0999999999999999
+          ],
+          "piece02Cheesed": [
+            2.1,
+            1.0999999999999999
+          ],
+          "piece02ToppingP": [
+            2.5860000000000003,
+            0.6679999999999999
+          ],
+          "piece03Cheesea": [
+            6.1,
+            0.1999999999999999
+          ],
+          "piece03Cheeseb": [
+            7,
+            0.1999999999999999
+          ],
+          "piece03Cheesec": [
+            7,
+            1.0999999999999999
+          ],
+          "piece03Cheesed": [
+            6.1,
+            1.0999999999999999
+          ],
+          "piece03ToppingP": [
+            6.585999999999999,
+            0.6679999999999999
+          ],
+          "cutV0a": [
+            2,
+            6.3
+          ],
+          "cutV0b": [
+            2,
+            8.1
+          ],
+          "cutH0a": [
+            1.1,
+            7.2
+          ],
+          "cutH0b": [
+            2.9,
+            7.2
+          ],
+          "pizza1a": [
+            4.1,
+            6.3
+          ],
+          "pizza1b": [
+            5.8999999999999995,
+            6.3
+          ],
+          "pizza1c": [
+            5.8999999999999995,
+            8.1
+          ],
+          "pizza1d": [
+            4.1,
+            8.1
+          ],
+          "piece10Cheesea": [
+            3,
+            3.8000000000000003
+          ],
+          "piece10Cheeseb": [
+            3.9,
+            3.8000000000000003
+          ],
+          "piece10Cheesec": [
+            3.9,
+            4.7
+          ],
+          "piece10Cheesed": [
+            3,
+            4.7
+          ],
+          "piece10ToppingP": [
+            3.486,
+            4.268000000000001
+          ],
+          "piece11Cheesea": [
+            7,
+            3.8000000000000003
+          ],
+          "piece11Cheeseb": [
+            7.9,
+            3.8000000000000003
+          ],
+          "piece11Cheesec": [
+            7.9,
+            4.7
+          ],
+          "piece11Cheesed": [
+            7,
+            4.7
+          ],
+          "piece11ToppingP": [
+            7.486,
+            4.268000000000001
+          ],
+          "piece12Cheesea": [
+            3,
+            0.1999999999999999
+          ],
+          "piece12Cheeseb": [
+            3.9,
+            0.1999999999999999
+          ],
+          "piece12Cheesec": [
+            3.9,
+            1.0999999999999999
+          ],
+          "piece12Cheesed": [
+            3,
+            1.0999999999999999
+          ],
+          "piece12ToppingP": [
+            3.486,
+            0.6679999999999999
+          ],
+          "piece13Cheesea": [
+            7,
+            0.1999999999999999
+          ],
+          "piece13Cheeseb": [
+            7.9,
+            0.1999999999999999
+          ],
+          "piece13Cheesec": [
+            7.9,
+            1.0999999999999999
+          ],
+          "piece13Cheesed": [
+            7,
+            1.0999999999999999
+          ],
+          "piece13ToppingP": [
+            7.486,
+            0.6679999999999999
+          ],
+          "cutV1a": [
+            5,
+            6.3
+          ],
+          "cutV1b": [
+            5,
+            8.1
+          ],
+          "cutH1a": [
+            4.1,
+            7.2
+          ],
+          "cutH1b": [
+            5.9,
+            7.2
+          ],
+          "pizza2a": [
+            7.1,
+            6.3
+          ],
+          "pizza2b": [
+            8.9,
+            6.3
+          ],
+          "pizza2c": [
+            8.9,
+            8.1
+          ],
+          "pizza2d": [
+            7.1,
+            8.1
+          ],
+          "piece20Cheesea": [
+            2.1,
+            4.7
+          ],
+          "piece20Cheeseb": [
+            3,
+            4.7
+          ],
+          "piece20Cheesec": [
+            3,
+            5.6000000000000005
+          ],
+          "piece20Cheesed": [
+            2.1,
+            5.6000000000000005
+          ],
+          "piece20ToppingP": [
+            2.5860000000000003,
+            5.168
+          ],
+          "piece21Cheesea": [
+            6.1,
+            4.7
+          ],
+          "piece21Cheeseb": [
+            7,
+            4.7
+          ],
+          "piece21Cheesec": [
+            7,
+            5.6000000000000005
+          ],
+          "piece21Cheesed": [
+            6.1,
+            5.6000000000000005
+          ],
+          "piece21ToppingP": [
+            6.585999999999999,
+            5.168
+          ],
+          "piece22Cheesea": [
+            2.1,
+            1.0999999999999999
+          ],
+          "piece22Cheeseb": [
+            3,
+            1.0999999999999999
+          ],
+          "piece22Cheesec": [
+            3,
+            1.9999999999999998
+          ],
+          "piece22Cheesed": [
+            2.1,
+            1.9999999999999998
+          ],
+          "piece22ToppingP": [
+            2.5860000000000003,
+            1.5679999999999998
+          ],
+          "piece23Cheesea": [
+            6.1,
+            1.0999999999999999
+          ],
+          "piece23Cheeseb": [
+            7,
+            1.0999999999999999
+          ],
+          "piece23Cheesec": [
+            7,
+            1.9999999999999998
+          ],
+          "piece23Cheesed": [
+            6.1,
+            1.9999999999999998
+          ],
+          "piece23ToppingP": [
+            6.585999999999999,
+            1.5679999999999998
+          ],
+          "cutV2a": [
+            8,
+            6.3
+          ],
+          "cutV2b": [
+            8,
+            8.1
+          ],
+          "cutH2a": [
+            7.1,
+            7.2
+          ],
+          "cutH2b": [
+            8.9,
+            7.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "plate0",
+            "circle": "plate0P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend0",
+            "label": "\\text{Champ}",
+            "at": "friend0P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate1",
+            "circle": "plate1P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend1",
+            "label": "\\text{Friend 2}",
+            "at": "friend1P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate2",
+            "circle": "plate2P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend2",
+            "label": "\\text{Friend 3}",
+            "at": "friend2P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate3",
+            "circle": "plate3P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend3",
+            "label": "\\text{Friend 4}",
+            "at": "friend3P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "pizza0",
+            "poly": [
+              "pizza0a",
+              "pizza0b",
+              "pizza0c",
+              "pizza0d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "piece00Cheese",
+            "poly": [
+              "piece00Cheesea",
+              "piece00Cheeseb",
+              "piece00Cheesec",
+              "piece00Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece00",
+            "solid": true
+          },
+          {
+            "id": "piece00Topping",
+            "circle": "piece00ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece00"
+          },
+          {
+            "id": "piece01Cheese",
+            "poly": [
+              "piece01Cheesea",
+              "piece01Cheeseb",
+              "piece01Cheesec",
+              "piece01Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece01",
+            "solid": true
+          },
+          {
+            "id": "piece01Topping",
+            "circle": "piece01ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece01"
+          },
+          {
+            "id": "piece02Cheese",
+            "poly": [
+              "piece02Cheesea",
+              "piece02Cheeseb",
+              "piece02Cheesec",
+              "piece02Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece02",
+            "solid": true
+          },
+          {
+            "id": "piece02Topping",
+            "circle": "piece02ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece02"
+          },
+          {
+            "id": "piece03Cheese",
+            "poly": [
+              "piece03Cheesea",
+              "piece03Cheeseb",
+              "piece03Cheesec",
+              "piece03Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece03",
+            "solid": true
+          },
+          {
+            "id": "piece03Topping",
+            "circle": "piece03ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece03"
+          },
+          {
+            "id": "cutV0",
+            "seg": [
+              "cutV0a",
+              "cutV0b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH0",
+            "seg": [
+              "cutH0a",
+              "cutH0b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "pizza1",
+            "poly": [
+              "pizza1a",
+              "pizza1b",
+              "pizza1c",
+              "pizza1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "piece10Cheese",
+            "poly": [
+              "piece10Cheesea",
+              "piece10Cheeseb",
+              "piece10Cheesec",
+              "piece10Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece10",
+            "solid": true
+          },
+          {
+            "id": "piece10Topping",
+            "circle": "piece10ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece10"
+          },
+          {
+            "id": "piece11Cheese",
+            "poly": [
+              "piece11Cheesea",
+              "piece11Cheeseb",
+              "piece11Cheesec",
+              "piece11Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece11",
+            "solid": true
+          },
+          {
+            "id": "piece11Topping",
+            "circle": "piece11ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece11"
+          },
+          {
+            "id": "piece12Cheese",
+            "poly": [
+              "piece12Cheesea",
+              "piece12Cheeseb",
+              "piece12Cheesec",
+              "piece12Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece12",
+            "solid": true
+          },
+          {
+            "id": "piece12Topping",
+            "circle": "piece12ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece12"
+          },
+          {
+            "id": "piece13Cheese",
+            "poly": [
+              "piece13Cheesea",
+              "piece13Cheeseb",
+              "piece13Cheesec",
+              "piece13Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece13",
+            "solid": true
+          },
+          {
+            "id": "piece13Topping",
+            "circle": "piece13ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece13"
+          },
+          {
+            "id": "cutV1",
+            "seg": [
+              "cutV1a",
+              "cutV1b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH1",
+            "seg": [
+              "cutH1a",
+              "cutH1b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "pizza2",
+            "poly": [
+              "pizza2a",
+              "pizza2b",
+              "pizza2c",
+              "pizza2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "piece20Cheese",
+            "poly": [
+              "piece20Cheesea",
+              "piece20Cheeseb",
+              "piece20Cheesec",
+              "piece20Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece20",
+            "solid": true
+          },
+          {
+            "id": "piece20Topping",
+            "circle": "piece20ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece20"
+          },
+          {
+            "id": "piece21Cheese",
+            "poly": [
+              "piece21Cheesea",
+              "piece21Cheeseb",
+              "piece21Cheesec",
+              "piece21Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece21",
+            "solid": true
+          },
+          {
+            "id": "piece21Topping",
+            "circle": "piece21ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece21"
+          },
+          {
+            "id": "piece22Cheese",
+            "poly": [
+              "piece22Cheesea",
+              "piece22Cheeseb",
+              "piece22Cheesec",
+              "piece22Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece22",
+            "solid": true
+          },
+          {
+            "id": "piece22Topping",
+            "circle": "piece22ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece22"
+          },
+          {
+            "id": "piece23Cheese",
+            "poly": [
+              "piece23Cheesea",
+              "piece23Cheeseb",
+              "piece23Cheesec",
+              "piece23Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece23",
+            "solid": true
+          },
+          {
+            "id": "piece23Topping",
+            "circle": "piece23ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece23"
+          },
+          {
+            "id": "cutV2",
+            "seg": [
+              "cutV2a",
+              "cutV2b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH2",
+            "seg": [
+              "cutH2a",
+              "cutH2b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Check by putting all four equal shares back together.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Four shares make the total"
+            },
+            {
+              "do": "text",
+              "text": "Each share: $3\\div4=\\frac34$",
+              "at": "putting"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times\\frac34",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four plates, three fourths each. That's twelve fourths altogether.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "plate0",
+                "plate1",
+                "plate2",
+                "plate3"
+              ],
+              "at": "Four",
+              "until": "That's"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times\\frac34=\\frac{12}{4}",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four fourths make one pizza. The twelve fourths rebuild all three pizzas.",
+          "pause": 0.74,
+          "do": [
+            {
+              "do": "slide",
+              "target": "piece00",
+              "by": [
+                -1,
+                2.4999999999999996
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece01",
+              "by": [
+                -4.1,
+                2.4999999999999996
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece02",
+              "by": [
+                -1,
+                7.0
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece03",
+              "by": [
+                -4.1,
+                7.0
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece10",
+              "by": [
+                1.0999999999999996,
+                2.4999999999999996
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece11",
+              "by": [
+                -2,
+                2.4999999999999996
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece12",
+              "by": [
+                1.0999999999999996,
+                7.0
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece13",
+              "by": [
+                -2,
+                7.0
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece20",
+              "by": [
+                5,
+                1.5999999999999994
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece21",
+              "by": [
+                1.9000000000000004,
+                1.5999999999999994
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece22",
+              "by": [
+                5,
+                6.1
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "slide",
+              "target": "piece23",
+              "by": [
+                1.9000000000000004,
+                6.1
+              ],
+              "at": "rebuild"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{12}{4}=3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Nothing missing, and everybody got the same amount.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "4\\times\\frac34=3"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So three divided by four is three fourths. The fraction is the division.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\div4=\\frac34",
+              "fresh": true,
+              "at": "fourths"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          8
+        ],
+        "points": {
+          "topP": [
+            2.5,
+            4
+          ],
+          "divideP": [
+            5,
+            4
+          ],
+          "bottomP": [
+            7.5,
+            4
+          ],
+          "fractionBara": [
+            4,
+            4
+          ],
+          "fractionBarb": [
+            6,
+            4
+          ],
+          "topNameP": [
+            5,
+            7
+          ],
+          "bottomNameP": [
+            5,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "top",
+            "label": "3",
+            "at": "topP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "divide",
+            "label": "\\div",
+            "at": "divideP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "bottom",
+            "label": "4",
+            "at": "bottomP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fractionBar",
+            "seg": [
+              "fractionBara",
+              "fractionBarb"
+            ],
+            "ink": "ink",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "topName",
+            "label": "\\text{pizzas to share}",
+            "at": "topNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "bottomName",
+            "label": "\\text{people sharing}",
+            "at": "bottomNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The fraction bar means divided by. Watch the same two numbers change position.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The bar means divide"
+            },
+            {
+              "do": "hide",
+              "target": "divide",
+              "at": "Watch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "topP": [
+                  5,
+                  5.4
+                ],
+                "bottomP": [
+                  5,
+                  2.6
+                ]
+              },
+              "at": "Watch"
+            },
+            {
+              "do": "draw",
+              "target": "fractionBar",
+              "at": "Watch"
+            },
+            {
+              "do": "text",
+              "text": "Two ways to write the same division.",
+              "at": "bar"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top number, the numerator, is the amount being shared: three pizzas.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "show",
+              "target": "topName",
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Numerator: the amount shared."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom number, the denominator, is how many equal shares: four people.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "show",
+              "target": "bottomName",
+              "at": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "bottom",
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Denominator: the number of shares."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read from top to bottom: three divided by four. The denominator cannot be zero.",
+          "pause": 1.59,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "fractionBar",
+              "at": "divided",
+              "until": "The"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34=3\\div4",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "The denominator is not zero.",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          11.3,
+          7.7
+        ],
+        "points": {
+          "whole0a": [
+            1.05,
+            5.5
+          ],
+          "whole0b": [
+            2.55,
+            5.5
+          ],
+          "whole0c": [
+            2.55,
+            7
+          ],
+          "whole0d": [
+            1.05,
+            7
+          ],
+          "third00Cheesea": [
+            1.05,
+            5.5
+          ],
+          "third00Cheeseb": [
+            1.5499999999999998,
+            5.5
+          ],
+          "third00Cheesec": [
+            1.5499999999999998,
+            7
+          ],
+          "third00Cheesed": [
+            1.05,
+            7
+          ],
+          "third00ToppingP": [
+            1.3199999999999998,
+            6.28
+          ],
+          "third01Cheesea": [
+            1.5499999999999998,
+            5.5
+          ],
+          "third01Cheeseb": [
+            2.05,
+            5.5
+          ],
+          "third01Cheesec": [
+            2.05,
+            7
+          ],
+          "third01Cheesed": [
+            1.5499999999999998,
+            7
+          ],
+          "third01ToppingP": [
+            1.8199999999999998,
+            6.28
+          ],
+          "third02Cheesea": [
+            2.05,
+            5.5
+          ],
+          "third02Cheeseb": [
+            2.55,
+            5.5
+          ],
+          "third02Cheesec": [
+            2.55,
+            7
+          ],
+          "third02Cheesed": [
+            2.05,
+            7
+          ],
+          "third02ToppingP": [
+            2.32,
+            6.28
+          ],
+          "cut01a": [
+            1.5499999999999998,
+            5.5
+          ],
+          "cut01b": [
+            1.5499999999999998,
+            7
+          ],
+          "cut02a": [
+            2.05,
+            5.5
+          ],
+          "cut02b": [
+            2.05,
+            7
+          ],
+          "whole1a": [
+            2.9000000000000004,
+            5.5
+          ],
+          "whole1b": [
+            4.4,
+            5.5
+          ],
+          "whole1c": [
+            4.4,
+            7
+          ],
+          "whole1d": [
+            2.9000000000000004,
+            7
+          ],
+          "third10Cheesea": [
+            2.9000000000000004,
+            5.5
+          ],
+          "third10Cheeseb": [
+            3.4000000000000004,
+            5.5
+          ],
+          "third10Cheesec": [
+            3.4000000000000004,
+            7
+          ],
+          "third10Cheesed": [
+            2.9000000000000004,
+            7
+          ],
+          "third10ToppingP": [
+            3.1700000000000004,
+            6.28
+          ],
+          "third11Cheesea": [
+            3.4000000000000004,
+            5.5
+          ],
+          "third11Cheeseb": [
+            3.9000000000000004,
+            5.5
+          ],
+          "third11Cheesec": [
+            3.9000000000000004,
+            7
+          ],
+          "third11Cheesed": [
+            3.4000000000000004,
+            7
+          ],
+          "third11ToppingP": [
+            3.6700000000000004,
+            6.28
+          ],
+          "third12Cheesea": [
+            3.9000000000000004,
+            5.5
+          ],
+          "third12Cheeseb": [
+            4.4,
+            5.5
+          ],
+          "third12Cheesec": [
+            4.4,
+            7
+          ],
+          "third12Cheesed": [
+            3.9000000000000004,
+            7
+          ],
+          "third12ToppingP": [
+            4.17,
+            6.28
+          ],
+          "cut11a": [
+            3.4000000000000004,
+            5.5
+          ],
+          "cut11b": [
+            3.4000000000000004,
+            7
+          ],
+          "cut12a": [
+            3.9000000000000004,
+            5.5
+          ],
+          "cut12b": [
+            3.9000000000000004,
+            7
+          ],
+          "whole2a": [
+            4.75,
+            5.5
+          ],
+          "whole2b": [
+            6.25,
+            5.5
+          ],
+          "whole2c": [
+            6.25,
+            7
+          ],
+          "whole2d": [
+            4.75,
+            7
+          ],
+          "third20Cheesea": [
+            4.75,
+            5.5
+          ],
+          "third20Cheeseb": [
+            5.25,
+            5.5
+          ],
+          "third20Cheesec": [
+            5.25,
+            7
+          ],
+          "third20Cheesed": [
+            4.75,
+            7
+          ],
+          "third20ToppingP": [
+            5.02,
+            6.28
+          ],
+          "third21Cheesea": [
+            5.25,
+            5.5
+          ],
+          "third21Cheeseb": [
+            5.75,
+            5.5
+          ],
+          "third21Cheesec": [
+            5.75,
+            7
+          ],
+          "third21Cheesed": [
+            5.25,
+            7
+          ],
+          "third21ToppingP": [
+            5.52,
+            6.28
+          ],
+          "third22Cheesea": [
+            5.75,
+            5.5
+          ],
+          "third22Cheeseb": [
+            6.25,
+            5.5
+          ],
+          "third22Cheesec": [
+            6.25,
+            7
+          ],
+          "third22Cheesed": [
+            5.75,
+            7
+          ],
+          "third22ToppingP": [
+            6.02,
+            6.28
+          ],
+          "cut21a": [
+            5.25,
+            5.5
+          ],
+          "cut21b": [
+            5.25,
+            7
+          ],
+          "cut22a": [
+            5.75,
+            5.5
+          ],
+          "cut22b": [
+            5.75,
+            7
+          ],
+          "whole3a": [
+            6.6000000000000005,
+            5.5
+          ],
+          "whole3b": [
+            8.100000000000001,
+            5.5
+          ],
+          "whole3c": [
+            8.100000000000001,
+            7
+          ],
+          "whole3d": [
+            6.6000000000000005,
+            7
+          ],
+          "third30Cheesea": [
+            6.6000000000000005,
+            5.5
+          ],
+          "third30Cheeseb": [
+            7.1000000000000005,
+            5.5
+          ],
+          "third30Cheesec": [
+            7.1000000000000005,
+            7
+          ],
+          "third30Cheesed": [
+            6.6000000000000005,
+            7
+          ],
+          "third30ToppingP": [
+            6.870000000000001,
+            6.28
+          ],
+          "third31Cheesea": [
+            7.1000000000000005,
+            5.5
+          ],
+          "third31Cheeseb": [
+            7.6000000000000005,
+            5.5
+          ],
+          "third31Cheesec": [
+            7.6000000000000005,
+            7
+          ],
+          "third31Cheesed": [
+            7.1000000000000005,
+            7
+          ],
+          "third31ToppingP": [
+            7.370000000000001,
+            6.28
+          ],
+          "third32Cheesea": [
+            7.6000000000000005,
+            5.5
+          ],
+          "third32Cheeseb": [
+            8.100000000000001,
+            5.5
+          ],
+          "third32Cheesec": [
+            8.100000000000001,
+            7
+          ],
+          "third32Cheesed": [
+            7.6000000000000005,
+            7
+          ],
+          "third32ToppingP": [
+            7.870000000000001,
+            6.28
+          ],
+          "cut31a": [
+            7.1000000000000005,
+            5.5
+          ],
+          "cut31b": [
+            7.1000000000000005,
+            7
+          ],
+          "cut32a": [
+            7.6000000000000005,
+            5.5
+          ],
+          "cut32b": [
+            7.6000000000000005,
+            7
+          ],
+          "whole4a": [
+            8.450000000000001,
+            5.5
+          ],
+          "whole4b": [
+            9.950000000000001,
+            5.5
+          ],
+          "whole4c": [
+            9.950000000000001,
+            7
+          ],
+          "whole4d": [
+            8.450000000000001,
+            7
+          ],
+          "third40Cheesea": [
+            8.450000000000001,
+            5.5
+          ],
+          "third40Cheeseb": [
+            8.950000000000001,
+            5.5
+          ],
+          "third40Cheesec": [
+            8.950000000000001,
+            7
+          ],
+          "third40Cheesed": [
+            8.450000000000001,
+            7
+          ],
+          "third40ToppingP": [
+            8.72,
+            6.28
+          ],
+          "third41Cheesea": [
+            8.950000000000001,
+            5.5
+          ],
+          "third41Cheeseb": [
+            9.450000000000001,
+            5.5
+          ],
+          "third41Cheesec": [
+            9.450000000000001,
+            7
+          ],
+          "third41Cheesed": [
+            8.950000000000001,
+            7
+          ],
+          "third41ToppingP": [
+            9.22,
+            6.28
+          ],
+          "third42Cheesea": [
+            9.450000000000001,
+            5.5
+          ],
+          "third42Cheeseb": [
+            9.950000000000001,
+            5.5
+          ],
+          "third42Cheesec": [
+            9.950000000000001,
+            7
+          ],
+          "third42Cheesed": [
+            9.450000000000001,
+            7
+          ],
+          "third42ToppingP": [
+            9.72,
+            6.28
+          ],
+          "cut41a": [
+            8.950000000000001,
+            5.5
+          ],
+          "cut41b": [
+            8.950000000000001,
+            7
+          ],
+          "cut42a": [
+            9.450000000000001,
+            5.5
+          ],
+          "cut42b": [
+            9.450000000000001,
+            7
+          ],
+          "tray0a": [
+            0.24999999999999997,
+            0.9
+          ],
+          "tray0b": [
+            3.45,
+            0.9
+          ],
+          "tray0c": [
+            3.45,
+            3.1
+          ],
+          "tray0d": [
+            0.24999999999999997,
+            3.1
+          ],
+          "unit0aa": [
+            0.35,
+            1.3
+          ],
+          "unit0ab": [
+            1.85,
+            1.3
+          ],
+          "unit0ac": [
+            1.85,
+            2.8
+          ],
+          "unit0ad": [
+            0.35,
+            2.8
+          ],
+          "unit0ba": [
+            1.9500000000000002,
+            1.3
+          ],
+          "unit0bb": [
+            3.45,
+            1.3
+          ],
+          "unit0bc": [
+            3.45,
+            2.8
+          ],
+          "unit0bd": [
+            1.9500000000000002,
+            2.8
+          ],
+          "person0P": [
+            1.9,
+            0.45
+          ],
+          "tray1a": [
+            3.5,
+            0.9
+          ],
+          "tray1b": [
+            6.7,
+            0.9
+          ],
+          "tray1c": [
+            6.7,
+            3.1
+          ],
+          "tray1d": [
+            3.5,
+            3.1
+          ],
+          "unit1aa": [
+            4,
+            1.3
+          ],
+          "unit1ab": [
+            5.5,
+            1.3
+          ],
+          "unit1ac": [
+            5.5,
+            2.8
+          ],
+          "unit1ad": [
+            4,
+            2.8
+          ],
+          "unit1ba": [
+            5.6000000000000005,
+            1.3
+          ],
+          "unit1bb": [
+            7.1000000000000005,
+            1.3
+          ],
+          "unit1bc": [
+            7.1000000000000005,
+            2.8
+          ],
+          "unit1bd": [
+            5.6000000000000005,
+            2.8
+          ],
+          "person1P": [
+            5.550000000000001,
+            0.45
+          ],
+          "tray2a": [
+            6.75,
+            0.9
+          ],
+          "tray2b": [
+            9.95,
+            0.9
+          ],
+          "tray2c": [
+            9.95,
+            3.1
+          ],
+          "tray2d": [
+            6.75,
+            3.1
+          ],
+          "unit2aa": [
+            7.6499999999999995,
+            1.3
+          ],
+          "unit2ab": [
+            9.15,
+            1.3
+          ],
+          "unit2ac": [
+            9.15,
+            2.8
+          ],
+          "unit2ad": [
+            7.6499999999999995,
+            2.8
+          ],
+          "unit2ba": [
+            9.25,
+            1.3
+          ],
+          "unit2bb": [
+            10.75,
+            1.3
+          ],
+          "unit2bc": [
+            10.75,
+            2.8
+          ],
+          "unit2bd": [
+            9.25,
+            2.8
+          ],
+          "person2P": [
+            9.200000000000001,
+            0.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "unit0a",
+            "poly": [
+              "unit0aa",
+              "unit0ab",
+              "unit0ac",
+              "unit0ad"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "unit0b",
+            "poly": [
+              "unit0ba",
+              "unit0bb",
+              "unit0bc",
+              "unit0bd"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "unit1a",
+            "poly": [
+              "unit1aa",
+              "unit1ab",
+              "unit1ac",
+              "unit1ad"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "unit1b",
+            "poly": [
+              "unit1ba",
+              "unit1bb",
+              "unit1bc",
+              "unit1bd"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "unit2a",
+            "poly": [
+              "unit2aa",
+              "unit2ab",
+              "unit2ac",
+              "unit2ad"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "unit2b",
+            "poly": [
+              "unit2ba",
+              "unit2bb",
+              "unit2bc",
+              "unit2bd"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "whole0",
+            "poly": [
+              "whole0a",
+              "whole0b",
+              "whole0c",
+              "whole0d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "third00Cheese",
+            "poly": [
+              "third00Cheesea",
+              "third00Cheeseb",
+              "third00Cheesec",
+              "third00Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third00",
+            "solid": true
+          },
+          {
+            "id": "third00Topping",
+            "circle": "third00ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third00"
+          },
+          {
+            "id": "third01Cheese",
+            "poly": [
+              "third01Cheesea",
+              "third01Cheeseb",
+              "third01Cheesec",
+              "third01Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third01",
+            "solid": true
+          },
+          {
+            "id": "third01Topping",
+            "circle": "third01ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third01"
+          },
+          {
+            "id": "third02Cheese",
+            "poly": [
+              "third02Cheesea",
+              "third02Cheeseb",
+              "third02Cheesec",
+              "third02Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third02",
+            "solid": true
+          },
+          {
+            "id": "third02Topping",
+            "circle": "third02ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third02"
+          },
+          {
+            "id": "cut01",
+            "seg": [
+              "cut01a",
+              "cut01b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cut02",
+            "seg": [
+              "cut02a",
+              "cut02b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "whole1",
+            "poly": [
+              "whole1a",
+              "whole1b",
+              "whole1c",
+              "whole1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "third10Cheese",
+            "poly": [
+              "third10Cheesea",
+              "third10Cheeseb",
+              "third10Cheesec",
+              "third10Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third10",
+            "solid": true
+          },
+          {
+            "id": "third10Topping",
+            "circle": "third10ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third10"
+          },
+          {
+            "id": "third11Cheese",
+            "poly": [
+              "third11Cheesea",
+              "third11Cheeseb",
+              "third11Cheesec",
+              "third11Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third11",
+            "solid": true
+          },
+          {
+            "id": "third11Topping",
+            "circle": "third11ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third11"
+          },
+          {
+            "id": "third12Cheese",
+            "poly": [
+              "third12Cheesea",
+              "third12Cheeseb",
+              "third12Cheesec",
+              "third12Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third12",
+            "solid": true
+          },
+          {
+            "id": "third12Topping",
+            "circle": "third12ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third12"
+          },
+          {
+            "id": "cut11",
+            "seg": [
+              "cut11a",
+              "cut11b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cut12",
+            "seg": [
+              "cut12a",
+              "cut12b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "whole2",
+            "poly": [
+              "whole2a",
+              "whole2b",
+              "whole2c",
+              "whole2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "third20Cheese",
+            "poly": [
+              "third20Cheesea",
+              "third20Cheeseb",
+              "third20Cheesec",
+              "third20Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third20",
+            "solid": true
+          },
+          {
+            "id": "third20Topping",
+            "circle": "third20ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third20"
+          },
+          {
+            "id": "third21Cheese",
+            "poly": [
+              "third21Cheesea",
+              "third21Cheeseb",
+              "third21Cheesec",
+              "third21Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third21",
+            "solid": true
+          },
+          {
+            "id": "third21Topping",
+            "circle": "third21ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third21"
+          },
+          {
+            "id": "third22Cheese",
+            "poly": [
+              "third22Cheesea",
+              "third22Cheeseb",
+              "third22Cheesec",
+              "third22Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third22",
+            "solid": true
+          },
+          {
+            "id": "third22Topping",
+            "circle": "third22ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third22"
+          },
+          {
+            "id": "cut21",
+            "seg": [
+              "cut21a",
+              "cut21b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cut22",
+            "seg": [
+              "cut22a",
+              "cut22b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "whole3",
+            "poly": [
+              "whole3a",
+              "whole3b",
+              "whole3c",
+              "whole3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "third30Cheese",
+            "poly": [
+              "third30Cheesea",
+              "third30Cheeseb",
+              "third30Cheesec",
+              "third30Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third30",
+            "solid": true
+          },
+          {
+            "id": "third30Topping",
+            "circle": "third30ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third30"
+          },
+          {
+            "id": "third31Cheese",
+            "poly": [
+              "third31Cheesea",
+              "third31Cheeseb",
+              "third31Cheesec",
+              "third31Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third31",
+            "solid": true
+          },
+          {
+            "id": "third31Topping",
+            "circle": "third31ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third31"
+          },
+          {
+            "id": "third32Cheese",
+            "poly": [
+              "third32Cheesea",
+              "third32Cheeseb",
+              "third32Cheesec",
+              "third32Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third32",
+            "solid": true
+          },
+          {
+            "id": "third32Topping",
+            "circle": "third32ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third32"
+          },
+          {
+            "id": "cut31",
+            "seg": [
+              "cut31a",
+              "cut31b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cut32",
+            "seg": [
+              "cut32a",
+              "cut32b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "whole4",
+            "poly": [
+              "whole4a",
+              "whole4b",
+              "whole4c",
+              "whole4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "solid": true
+          },
+          {
+            "id": "third40Cheese",
+            "poly": [
+              "third40Cheesea",
+              "third40Cheeseb",
+              "third40Cheesec",
+              "third40Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third40",
+            "solid": true
+          },
+          {
+            "id": "third40Topping",
+            "circle": "third40ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third40"
+          },
+          {
+            "id": "third41Cheese",
+            "poly": [
+              "third41Cheesea",
+              "third41Cheeseb",
+              "third41Cheesec",
+              "third41Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third41",
+            "solid": true
+          },
+          {
+            "id": "third41Topping",
+            "circle": "third41ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third41"
+          },
+          {
+            "id": "third42Cheese",
+            "poly": [
+              "third42Cheesea",
+              "third42Cheeseb",
+              "third42Cheesec",
+              "third42Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "group": "third42",
+            "solid": true
+          },
+          {
+            "id": "third42Topping",
+            "circle": "third42ToppingP",
+            "r": 0.06,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "third42"
+          },
+          {
+            "id": "cut41",
+            "seg": [
+              "cut41a",
+              "cut41b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cut42",
+            "seg": [
+              "cut42a",
+              "cut42b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "person0",
+            "label": "\\text{Champ}",
+            "at": "person0P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "person1",
+            "label": "\\text{Friend 2}",
+            "at": "person1P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "person2",
+            "label": "\\text{Friend 3}",
+            "at": "person2P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if five pizzas are shared by three friends?",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "More than one whole each"
+            },
+            {
+              "do": "problem",
+              "text": "5 pizzas shared by 3 friends."
+            },
+            {
+              "do": "write",
+              "tex": "5\\div3"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut every pizza into thirds. Each friend takes one third from every pizza.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "cut01",
+                "cut02",
+                "cut11",
+                "cut12",
+                "cut21",
+                "cut22",
+                "cut31",
+                "cut32",
+                "cut41",
+                "cut42"
+              ],
+              "at": "Cut"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first pizza: share one third each.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "whole0",
+                "cut01",
+                "cut02"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": [
+                "third00",
+                "third01",
+                "third02"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "slide",
+              "target": "third00",
+              "by": [
+                -0.7,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third01",
+              "by": [
+                2.45,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third02",
+              "by": [
+                5.6,
+                -4.2
+              ],
+              "at": "share"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second: share another third.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "whole1",
+                "cut11",
+                "cut12"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": [
+                "third10",
+                "third11",
+                "third12"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "slide",
+              "target": "third10",
+              "by": [
+                -2.0500000000000003,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third11",
+              "by": [
+                1.0999999999999994,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third12",
+              "by": [
+                4.249999999999999,
+                -4.2
+              ],
+              "at": "share"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third: share again. Three thirds make one whole.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "whole2",
+                "cut21",
+                "cut22"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "show",
+              "target": [
+                "third20",
+                "third21",
+                "third22"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "slide",
+              "target": "third20",
+              "by": [
+                -3.4000000000000004,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third21",
+              "by": [
+                -0.25000000000000067,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third22",
+              "by": [
+                2.8999999999999995,
+                -4.2
+              ],
+              "at": "share"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fourth: share another third, beyond one whole.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "whole3",
+                "cut31",
+                "cut32"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "show",
+              "target": [
+                "third30",
+                "third31",
+                "third32"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "slide",
+              "target": "third30",
+              "by": [
+                -4.65,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third31",
+              "by": [
+                -1.5000000000000007,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third32",
+              "by": [
+                1.6499999999999986,
+                -4.2
+              ],
+              "at": "share"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fifth: share one more. Five thirds each.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "whole4",
+                "cut41",
+                "cut42"
+              ],
+              "at": "fifth"
+            },
+            {
+              "do": "show",
+              "target": [
+                "third40",
+                "third41",
+                "third42"
+              ],
+              "at": "fifth"
+            },
+            {
+              "do": "slide",
+              "target": "third40",
+              "by": [
+                -6,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third41",
+              "by": [
+                -2.8500000000000014,
+                -4.2
+              ],
+              "at": "share"
+            },
+            {
+              "do": "slide",
+              "target": "third42",
+              "by": [
+                0.29999999999999793,
+                -4.2
+              ],
+              "at": "share"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Five thirds is more than one pizza!",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5\\div3=\\frac53"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          6.8
+        ],
+        "points": {
+          "oneGuidea": [
+            0.7,
+            1.9
+          ],
+          "oneGuideb": [
+            4.3,
+            1.9
+          ],
+          "oneGuidec": [
+            4.3,
+            5.5
+          ],
+          "oneGuided": [
+            0.7,
+            5.5
+          ],
+          "twoGuidea": [
+            5.3,
+            1.9
+          ],
+          "twoGuideb": [
+            8.9,
+            1.9
+          ],
+          "twoGuidec": [
+            8.9,
+            5.5
+          ],
+          "twoGuided": [
+            5.3,
+            5.5
+          ],
+          "slice0Cheesea": [
+            0.7,
+            1.9
+          ],
+          "slice0Cheeseb": [
+            1.9,
+            1.9
+          ],
+          "slice0Cheesec": [
+            1.9,
+            5.5
+          ],
+          "slice0Cheesed": [
+            0.7,
+            5.5
+          ],
+          "slice0ToppingP": [
+            1.3479999999999999,
+            3.7720000000000002
+          ],
+          "slice1Cheesea": [
+            1.9,
+            1.9
+          ],
+          "slice1Cheeseb": [
+            3.0999999999999996,
+            1.9
+          ],
+          "slice1Cheesec": [
+            3.0999999999999996,
+            5.5
+          ],
+          "slice1Cheesed": [
+            1.9,
+            5.5
+          ],
+          "slice1ToppingP": [
+            2.548,
+            3.7720000000000002
+          ],
+          "slice2Cheesea": [
+            3.0999999999999996,
+            1.9
+          ],
+          "slice2Cheeseb": [
+            4.3,
+            1.9
+          ],
+          "slice2Cheesec": [
+            4.3,
+            5.5
+          ],
+          "slice2Cheesed": [
+            3.0999999999999996,
+            5.5
+          ],
+          "slice2ToppingP": [
+            3.7479999999999998,
+            3.7720000000000002
+          ],
+          "slice3Cheesea": [
+            5.3,
+            1.9
+          ],
+          "slice3Cheeseb": [
+            6.5,
+            1.9
+          ],
+          "slice3Cheesec": [
+            6.5,
+            5.5
+          ],
+          "slice3Cheesed": [
+            5.3,
+            5.5
+          ],
+          "slice3ToppingP": [
+            5.9479999999999995,
+            3.7720000000000002
+          ],
+          "slice4Cheesea": [
+            6.5,
+            1.9
+          ],
+          "slice4Cheeseb": [
+            7.7,
+            1.9
+          ],
+          "slice4Cheesec": [
+            7.7,
+            5.5
+          ],
+          "slice4Cheesed": [
+            6.5,
+            5.5
+          ],
+          "slice4ToppingP": [
+            7.148,
+            3.7720000000000002
+          ],
+          "wholeLabelP": [
+            2.5,
+            0.5
+          ],
+          "twoLabelP": [
+            7.1,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "oneGuide",
+            "poly": [
+              "oneGuidea",
+              "oneGuideb",
+              "oneGuidec",
+              "oneGuided"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "twoGuide",
+            "poly": [
+              "twoGuidea",
+              "twoGuideb",
+              "twoGuidec",
+              "twoGuided"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "slice0Cheese",
+            "poly": [
+              "slice0Cheesea",
+              "slice0Cheeseb",
+              "slice0Cheesec",
+              "slice0Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "slice0",
+            "solid": true
+          },
+          {
+            "id": "slice0Topping",
+            "circle": "slice0ToppingP",
+            "r": 0.144,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "slice0"
+          },
+          {
+            "id": "slice1Cheese",
+            "poly": [
+              "slice1Cheesea",
+              "slice1Cheeseb",
+              "slice1Cheesec",
+              "slice1Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "slice1",
+            "solid": true
+          },
+          {
+            "id": "slice1Topping",
+            "circle": "slice1ToppingP",
+            "r": 0.144,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "slice1"
+          },
+          {
+            "id": "slice2Cheese",
+            "poly": [
+              "slice2Cheesea",
+              "slice2Cheeseb",
+              "slice2Cheesec",
+              "slice2Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "slice2",
+            "solid": true
+          },
+          {
+            "id": "slice2Topping",
+            "circle": "slice2ToppingP",
+            "r": 0.144,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "slice2"
+          },
+          {
+            "id": "slice3Cheese",
+            "poly": [
+              "slice3Cheesea",
+              "slice3Cheeseb",
+              "slice3Cheesec",
+              "slice3Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "slice3",
+            "solid": true
+          },
+          {
+            "id": "slice3Topping",
+            "circle": "slice3ToppingP",
+            "r": 0.144,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "slice3"
+          },
+          {
+            "id": "slice4Cheese",
+            "poly": [
+              "slice4Cheesea",
+              "slice4Cheeseb",
+              "slice4Cheesec",
+              "slice4Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "slice4",
+            "solid": true
+          },
+          {
+            "id": "slice4Topping",
+            "circle": "slice4ToppingP",
+            "r": 0.144,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "slice4"
+          },
+          {
+            "id": "wholeLabel",
+            "label": "1",
+            "at": "wholeLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "twoLabel",
+            "label": "\\frac23",
+            "at": "twoLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here's one person's share. Three thirds make a whole pizza, with two thirds beside it.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Five thirds"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "slice0",
+                "slice1",
+                "slice2"
+              ],
+              "at": "Three",
+              "until": "with"
+            },
+            {
+              "do": "show",
+              "target": "wholeLabel",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "slice3",
+                "slice4"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "twoLabel",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac53=\\frac33+\\frac23",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One and two thirds. A mixed number writes the whole number and the fraction together.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac53=1\\frac23",
+              "at": "One"
+            },
+            {
+              "do": "text",
+              "text": "Mixed number: a whole number and a fraction.",
+              "at": "mixed"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So a fraction can be more than one.",
+          "pause": 1.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac53=1\\frac23"
+            },
+            {
+              "do": "answer",
+              "tex": "5\\div3=1\\frac23"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          7.3
+        ],
+        "points": {
+          "leftEqP": [
+            2.3,
+            6.5
+          ],
+          "rightEqP": [
+            7.5,
+            6.5
+          ],
+          "leftWholea": [
+            0.7,
+            2.7
+          ],
+          "leftWholeb": [
+            3.7,
+            2.7
+          ],
+          "leftWholec": [
+            3.7,
+            5.7
+          ],
+          "leftWholed": [
+            0.7,
+            5.7
+          ],
+          "left0Cheesea": [
+            0.7,
+            2.7
+          ],
+          "left0Cheeseb": [
+            2.2,
+            2.7
+          ],
+          "left0Cheesec": [
+            2.2,
+            4.2
+          ],
+          "left0Cheesed": [
+            0.7,
+            4.2
+          ],
+          "left0ToppingP": [
+            1.51,
+            3.4800000000000004
+          ],
+          "left1Cheesea": [
+            2.2,
+            2.7
+          ],
+          "left1Cheeseb": [
+            3.7,
+            2.7
+          ],
+          "left1Cheesec": [
+            3.7,
+            4.2
+          ],
+          "left1Cheesed": [
+            2.2,
+            4.2
+          ],
+          "left1ToppingP": [
+            3.0100000000000002,
+            3.4800000000000004
+          ],
+          "left2Cheesea": [
+            0.7,
+            4.2
+          ],
+          "left2Cheeseb": [
+            2.2,
+            4.2
+          ],
+          "left2Cheesec": [
+            2.2,
+            5.7
+          ],
+          "left2Cheesed": [
+            0.7,
+            5.7
+          ],
+          "left2ToppingP": [
+            1.51,
+            4.98
+          ],
+          "rightWholea": [
+            5.6,
+            2.7
+          ],
+          "rightWholeb": [
+            8.6,
+            2.7
+          ],
+          "rightWholec": [
+            8.6,
+            5.7
+          ],
+          "rightWholed": [
+            5.6,
+            5.7
+          ],
+          "rightFullCheesea": [
+            5.6,
+            2.7
+          ],
+          "rightFullCheeseb": [
+            8.6,
+            2.7
+          ],
+          "rightFullCheesec": [
+            8.6,
+            5.7
+          ],
+          "rightFullCheesed": [
+            5.6,
+            5.7
+          ],
+          "rightFullToppingP": [
+            7.22,
+            4.26
+          ],
+          "rightExtraCheesea": [
+            8.85,
+            2.7
+          ],
+          "rightExtraCheeseb": [
+            9.85,
+            2.7
+          ],
+          "rightExtraCheesec": [
+            9.85,
+            5.7
+          ],
+          "rightExtraCheesed": [
+            8.85,
+            5.7
+          ],
+          "rightExtraToppingP": [
+            9.39,
+            4.26
+          ],
+          "leftAmtP": [
+            2.2,
+            1.3
+          ],
+          "rightAmtP": [
+            7.5,
+            1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "leftEq",
+            "label": "3\\div4",
+            "at": "leftEqP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "rightEq",
+            "label": "4\\div3",
+            "at": "rightEqP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "leftWhole",
+            "poly": [
+              "leftWholea",
+              "leftWholeb",
+              "leftWholec",
+              "leftWholed"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "left0Cheese",
+            "poly": [
+              "left0Cheesea",
+              "left0Cheeseb",
+              "left0Cheesec",
+              "left0Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "left0",
+            "solid": true
+          },
+          {
+            "id": "left0Topping",
+            "circle": "left0ToppingP",
+            "r": 0.18,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "left0"
+          },
+          {
+            "id": "left1Cheese",
+            "poly": [
+              "left1Cheesea",
+              "left1Cheeseb",
+              "left1Cheesec",
+              "left1Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "left1",
+            "solid": true
+          },
+          {
+            "id": "left1Topping",
+            "circle": "left1ToppingP",
+            "r": 0.18,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "left1"
+          },
+          {
+            "id": "left2Cheese",
+            "poly": [
+              "left2Cheesea",
+              "left2Cheeseb",
+              "left2Cheesec",
+              "left2Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "left2",
+            "solid": true
+          },
+          {
+            "id": "left2Topping",
+            "circle": "left2ToppingP",
+            "r": 0.18,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "left2"
+          },
+          {
+            "id": "rightWhole",
+            "poly": [
+              "rightWholea",
+              "rightWholeb",
+              "rightWholec",
+              "rightWholed"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "rightFullCheese",
+            "poly": [
+              "rightFullCheesea",
+              "rightFullCheeseb",
+              "rightFullCheesec",
+              "rightFullCheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "rightFull",
+            "solid": true
+          },
+          {
+            "id": "rightFullTopping",
+            "circle": "rightFullToppingP",
+            "r": 0.36,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "rightFull"
+          },
+          {
+            "id": "rightExtraCheese",
+            "poly": [
+              "rightExtraCheesea",
+              "rightExtraCheeseb",
+              "rightExtraCheesec",
+              "rightExtraCheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "rightExtra",
+            "solid": true
+          },
+          {
+            "id": "rightExtraTopping",
+            "circle": "rightExtraToppingP",
+            "r": 0.12,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "rightExtra"
+          },
+          {
+            "id": "leftAmt",
+            "label": "\\frac34<1",
+            "at": "leftAmtP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "rightAmt",
+            "label": "\\frac43=1\\frac13",
+            "at": "rightAmtP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Does reversing the numbers give the same share? Compare these plates.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Keep the order"
+            },
+            {
+              "do": "problem",
+              "text": "$3\\div4$ or $4\\div3$?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three pizzas for four friends gives less than one each. Three fourths.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "left0",
+                "left1",
+                "left2"
+              ],
+              "at": "less"
+            },
+            {
+              "do": "show",
+              "target": "leftAmt",
+              "at": "fourths"
+            },
+            {
+              "do": "write",
+              "tex": "3\\div4=\\frac34"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four pizzas for three friends gives one whole each, then a third of the fourth pizza. One and one third.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rightFull",
+              "at": "whole",
+              "until": "then"
+            },
+            {
+              "do": "highlight",
+              "target": "rightExtra",
+              "at": "third",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "rightAmt",
+              "at": "One",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "4\\div3=\\frac43=1\\frac13",
+              "at": "One",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "The amount to share comes first. The number of people comes second.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear",
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "Total ÷ number of people.",
+              "at": "first"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          7
+        ],
+        "points": {
+          "litreTitleP": [
+            5,
+            6.5
+          ],
+          "measurea": [
+            0.8,
+            2
+          ],
+          "measureb": [
+            9.200000000000001,
+            2
+          ],
+          "measurec": [
+            9.200000000000001,
+            5
+          ],
+          "measured": [
+            0.8,
+            5
+          ],
+          "sixth0a": [
+            0.8,
+            2
+          ],
+          "sixth0b": [
+            2.2,
+            2
+          ],
+          "sixth0c": [
+            2.2,
+            5
+          ],
+          "sixth0d": [
+            0.8,
+            5
+          ],
+          "sixth1a": [
+            2.2,
+            2
+          ],
+          "sixth1b": [
+            3.6,
+            2
+          ],
+          "sixth1c": [
+            3.6,
+            5
+          ],
+          "sixth1d": [
+            2.2,
+            5
+          ],
+          "sixth2a": [
+            3.5999999999999996,
+            2
+          ],
+          "sixth2b": [
+            5,
+            2
+          ],
+          "sixth2c": [
+            5,
+            5
+          ],
+          "sixth2d": [
+            3.5999999999999996,
+            5
+          ],
+          "sixth3a": [
+            4.999999999999999,
+            2
+          ],
+          "sixth3b": [
+            6.399999999999999,
+            2
+          ],
+          "sixth3c": [
+            6.399999999999999,
+            5
+          ],
+          "sixth3d": [
+            4.999999999999999,
+            5
+          ],
+          "sixth4a": [
+            6.3999999999999995,
+            2
+          ],
+          "sixth4b": [
+            7.799999999999999,
+            2
+          ],
+          "sixth4c": [
+            7.799999999999999,
+            5
+          ],
+          "sixth4d": [
+            6.3999999999999995,
+            5
+          ],
+          "sixth5a": [
+            7.8,
+            2
+          ],
+          "sixth5b": [
+            9.2,
+            2
+          ],
+          "sixth5c": [
+            9.2,
+            5
+          ],
+          "sixth5d": [
+            7.8,
+            5
+          ],
+          "zeroP": [
+            0.8,
+            0.65
+          ],
+          "oneP": [
+            9.2,
+            0.65
+          ],
+          "halfP": [
+            5,
+            0.65
+          ],
+          "halfLinea": [
+            5,
+            2
+          ],
+          "halfLineb": [
+            5,
+            5
+          ],
+          "emptyCut1a": [
+            2.2,
+            2
+          ],
+          "emptyCut1b": [
+            2.2,
+            5
+          ],
+          "emptyCut2a": [
+            3.5999999999999996,
+            2
+          ],
+          "emptyCut2b": [
+            3.5999999999999996,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "litreTitle",
+            "label": "\\text{One person's liter measure}",
+            "at": "litreTitleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "measure",
+            "poly": [
+              "measurea",
+              "measureb",
+              "measurec",
+              "measured"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "halfLine",
+            "seg": [
+              "halfLinea",
+              "halfLineb"
+            ],
+            "ink": "blue",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "emptyCut1",
+            "seg": [
+              "emptyCut1a",
+              "emptyCut1b"
+            ],
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "emptyCut2",
+            "seg": [
+              "emptyCut2a",
+              "emptyCut2b"
+            ],
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "sixth0",
+            "poly": [
+              "sixth0a",
+              "sixth0b",
+              "sixth0c",
+              "sixth0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "sixth1",
+            "poly": [
+              "sixth1a",
+              "sixth1b",
+              "sixth1c",
+              "sixth1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "sixth2",
+            "poly": [
+              "sixth2a",
+              "sixth2b",
+              "sixth2c",
+              "sixth2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "sixth3",
+            "poly": [
+              "sixth3a",
+              "sixth3b",
+              "sixth3c",
+              "sixth3d"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "sixth4",
+            "poly": [
+              "sixth4a",
+              "sixth4b",
+              "sixth4c",
+              "sixth4d"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "sixth5",
+            "poly": [
+              "sixth5a",
+              "sixth5b",
+              "sixth5c",
+              "sixth5d"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "zero",
+            "label": "0",
+            "at": "zeroP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "one",
+            "label": "1\\text{ L}",
+            "at": "oneP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "half",
+            "label": "\\frac12\\text{ L}",
+            "at": "halfP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three liters of juice, shared equally by six people. How much does each person get?",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A share that simplifies"
+            },
+            {
+              "do": "problem",
+              "text": "3 liters shared by 6 people."
+            },
+            {
+              "do": "write",
+              "tex": "3\\div6=\\frac36",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Split each liter into six equal parts. One person's measure gets one sixth from the first liter.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "show",
+              "target": "sixth0",
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "Each piece is $\\frac16$ liter.",
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Another sixth from the second liter. Another from the third.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "show",
+              "target": "sixth1",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "sixth2",
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three sixths fills exactly half a liter.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "half",
+                "halfLine"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sixth0",
+                "sixth1",
+                "sixth2"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac36=\\frac12",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So simplifying changes the name, but keeps the amount.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\frac12\\text{ liter each}"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: six half-liters make three liters.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6\\times\\frac12=3",
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1,
+          10,
+          9.2
+        ],
+        "points": {
+          "base0a": [
+            0.5,
+            0
+          ],
+          "base0b": [
+            1.5,
+            0
+          ],
+          "base0c": [
+            1.5,
+            5
+          ],
+          "base0d": [
+            0.5,
+            5
+          ],
+          "rem0a": [
+            0.5,
+            7
+          ],
+          "rem0b": [
+            1.5,
+            7
+          ],
+          "rem0c": [
+            1.5,
+            7.555555555555555
+          ],
+          "rem0d": [
+            0.5,
+            7.555555555555555
+          ],
+          "base1a": [
+            1.5,
+            0
+          ],
+          "base1b": [
+            2.5,
+            0
+          ],
+          "base1c": [
+            2.5,
+            5
+          ],
+          "base1d": [
+            1.5,
+            5
+          ],
+          "rem1a": [
+            1.5,
+            7
+          ],
+          "rem1b": [
+            2.5,
+            7
+          ],
+          "rem1c": [
+            2.5,
+            7.555555555555555
+          ],
+          "rem1d": [
+            1.5,
+            7.555555555555555
+          ],
+          "base2a": [
+            2.5,
+            0
+          ],
+          "base2b": [
+            3.5,
+            0
+          ],
+          "base2c": [
+            3.5,
+            5
+          ],
+          "base2d": [
+            2.5,
+            5
+          ],
+          "rem2a": [
+            2.5,
+            7
+          ],
+          "rem2b": [
+            3.5,
+            7
+          ],
+          "rem2c": [
+            3.5,
+            7.555555555555555
+          ],
+          "rem2d": [
+            2.5,
+            7.555555555555555
+          ],
+          "base3a": [
+            3.5,
+            0
+          ],
+          "base3b": [
+            4.5,
+            0
+          ],
+          "base3c": [
+            4.5,
+            5
+          ],
+          "base3d": [
+            3.5,
+            5
+          ],
+          "rem3a": [
+            3.5,
+            7
+          ],
+          "rem3b": [
+            4.5,
+            7
+          ],
+          "rem3c": [
+            4.5,
+            7.555555555555555
+          ],
+          "rem3d": [
+            3.5,
+            7.555555555555555
+          ],
+          "base4a": [
+            4.5,
+            0
+          ],
+          "base4b": [
+            5.5,
+            0
+          ],
+          "base4c": [
+            5.5,
+            5
+          ],
+          "base4d": [
+            4.5,
+            5
+          ],
+          "rem4a": [
+            4.5,
+            7
+          ],
+          "rem4b": [
+            5.5,
+            7
+          ],
+          "rem4c": [
+            5.5,
+            7.555555555555555
+          ],
+          "rem4d": [
+            4.5,
+            7.555555555555555
+          ],
+          "base5a": [
+            5.5,
+            0
+          ],
+          "base5b": [
+            6.5,
+            0
+          ],
+          "base5c": [
+            6.5,
+            5
+          ],
+          "base5d": [
+            5.5,
+            5
+          ],
+          "rem5a": [
+            5.5,
+            7
+          ],
+          "rem5b": [
+            6.5,
+            7
+          ],
+          "rem5c": [
+            6.5,
+            7.555555555555555
+          ],
+          "rem5d": [
+            5.5,
+            7.555555555555555
+          ],
+          "base6a": [
+            6.5,
+            0
+          ],
+          "base6b": [
+            7.5,
+            0
+          ],
+          "base6c": [
+            7.5,
+            5
+          ],
+          "base6d": [
+            6.5,
+            5
+          ],
+          "rem6a": [
+            6.5,
+            7
+          ],
+          "rem6b": [
+            7.5,
+            7
+          ],
+          "rem6c": [
+            7.5,
+            7.555555555555555
+          ],
+          "rem6d": [
+            6.5,
+            7.555555555555555
+          ],
+          "base7a": [
+            7.5,
+            0
+          ],
+          "base7b": [
+            8.5,
+            0
+          ],
+          "base7c": [
+            8.5,
+            5
+          ],
+          "base7d": [
+            7.5,
+            5
+          ],
+          "rem7a": [
+            7.5,
+            7
+          ],
+          "rem7b": [
+            8.5,
+            7
+          ],
+          "rem7c": [
+            8.5,
+            7.555555555555555
+          ],
+          "rem7d": [
+            7.5,
+            7.555555555555555
+          ],
+          "base8a": [
+            8.5,
+            0
+          ],
+          "base8b": [
+            9.5,
+            0
+          ],
+          "base8c": [
+            9.5,
+            5
+          ],
+          "base8d": [
+            8.5,
+            5
+          ],
+          "rem8a": [
+            8.5,
+            7
+          ],
+          "rem8b": [
+            9.5,
+            7
+          ],
+          "rem8c": [
+            9.5,
+            7.555555555555555
+          ],
+          "rem8d": [
+            8.5,
+            7.555555555555555
+          ],
+          "leftovera": [
+            0.5,
+            7
+          ],
+          "leftoverb": [
+            9.5,
+            7
+          ],
+          "leftoverc": [
+            9.5,
+            7.555555555555555
+          ],
+          "leftoverd": [
+            0.5,
+            7.555555555555555
+          ],
+          "fiveEachP": [
+            5,
+            -0.7
+          ],
+          "remainLabelP": [
+            5,
+            8.4
+          ],
+          "ninthCut1a": [
+            1.5,
+            7
+          ],
+          "ninthCut1b": [
+            1.5,
+            7.555555555555555
+          ],
+          "ninthCut2a": [
+            2.5,
+            7
+          ],
+          "ninthCut2b": [
+            2.5,
+            7.555555555555555
+          ],
+          "ninthCut3a": [
+            3.5,
+            7
+          ],
+          "ninthCut3b": [
+            3.5,
+            7.555555555555555
+          ],
+          "ninthCut4a": [
+            4.5,
+            7
+          ],
+          "ninthCut4b": [
+            4.5,
+            7.555555555555555
+          ],
+          "ninthCut5a": [
+            5.5,
+            7
+          ],
+          "ninthCut5b": [
+            5.5,
+            7.555555555555555
+          ],
+          "ninthCut6a": [
+            6.5,
+            7
+          ],
+          "ninthCut6b": [
+            6.5,
+            7.555555555555555
+          ],
+          "ninthCut7a": [
+            7.5,
+            7
+          ],
+          "ninthCut7b": [
+            7.5,
+            7.555555555555555
+          ],
+          "ninthCut8a": [
+            8.5,
+            7
+          ],
+          "ninthCut8b": [
+            8.5,
+            7.555555555555555
+          ],
+          "finalWeightP": [
+            5,
+            -0.7
+          ],
+          "bagP0": [
+            3.5,
+            6.5
+          ],
+          "bagP1": [
+            6.5,
+            6.5
+          ],
+          "bagP2": [
+            6,
+            5.5
+          ],
+          "bagP3": [
+            7.3,
+            4
+          ],
+          "bagP4": [
+            7.2,
+            1.6
+          ],
+          "bagP5": [
+            2.8,
+            1.6
+          ],
+          "bagP6": [
+            2.7,
+            4
+          ],
+          "bagP7": [
+            4,
+            5.5
+          ],
+          "riceNameP": [
+            5,
+            4.2
+          ],
+          "bagWeightP": [
+            5,
+            3.1
+          ],
+          "tieA": [
+            3.7,
+            5.5
+          ],
+          "tieB": [
+            6.3,
+            5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "base0",
+            "poly": [
+              "base0a",
+              "base0b",
+              "base0c",
+              "base0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem0",
+            "poly": [
+              "rem0a",
+              "rem0b",
+              "rem0c",
+              "rem0d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base1",
+            "poly": [
+              "base1a",
+              "base1b",
+              "base1c",
+              "base1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem1",
+            "poly": [
+              "rem1a",
+              "rem1b",
+              "rem1c",
+              "rem1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base2",
+            "poly": [
+              "base2a",
+              "base2b",
+              "base2c",
+              "base2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem2",
+            "poly": [
+              "rem2a",
+              "rem2b",
+              "rem2c",
+              "rem2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base3",
+            "poly": [
+              "base3a",
+              "base3b",
+              "base3c",
+              "base3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem3",
+            "poly": [
+              "rem3a",
+              "rem3b",
+              "rem3c",
+              "rem3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base4",
+            "poly": [
+              "base4a",
+              "base4b",
+              "base4c",
+              "base4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem4",
+            "poly": [
+              "rem4a",
+              "rem4b",
+              "rem4c",
+              "rem4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base5",
+            "poly": [
+              "base5a",
+              "base5b",
+              "base5c",
+              "base5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem5",
+            "poly": [
+              "rem5a",
+              "rem5b",
+              "rem5c",
+              "rem5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base6",
+            "poly": [
+              "base6a",
+              "base6b",
+              "base6c",
+              "base6d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem6",
+            "poly": [
+              "rem6a",
+              "rem6b",
+              "rem6c",
+              "rem6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base7",
+            "poly": [
+              "base7a",
+              "base7b",
+              "base7c",
+              "base7d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem7",
+            "poly": [
+              "rem7a",
+              "rem7b",
+              "rem7c",
+              "rem7d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "base8",
+            "poly": [
+              "base8a",
+              "base8b",
+              "base8c",
+              "base8d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "rem8",
+            "poly": [
+              "rem8a",
+              "rem8b",
+              "rem8c",
+              "rem8d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "leftover",
+            "poly": [
+              "leftovera",
+              "leftoverb",
+              "leftoverc",
+              "leftoverd"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "fiveEach",
+            "label": "\\text{5 lb per person}",
+            "at": "fiveEachP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "remainLabel",
+            "label": "\\text{5 lb left to share}",
+            "at": "remainLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "ninthCut1",
+            "seg": [
+              "ninthCut1a",
+              "ninthCut1b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "ninthCut2",
+            "seg": [
+              "ninthCut2a",
+              "ninthCut2b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "ninthCut3",
+            "seg": [
+              "ninthCut3a",
+              "ninthCut3b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "ninthCut4",
+            "seg": [
+              "ninthCut4a",
+              "ninthCut4b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "ninthCut5",
+            "seg": [
+              "ninthCut5a",
+              "ninthCut5b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "ninthCut6",
+            "seg": [
+              "ninthCut6a",
+              "ninthCut6b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "ninthCut7",
+            "seg": [
+              "ninthCut7a",
+              "ninthCut7b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "ninthCut8",
+            "seg": [
+              "ninthCut8a",
+              "ninthCut8b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "finalWeight",
+            "label": "\\text{9 equal shares}",
+            "at": "finalWeightP",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "sack",
+            "group": "bag",
+            "poly": [
+              "bagP0",
+              "bagP1",
+              "bagP2",
+              "bagP3",
+              "bagP4",
+              "bagP5",
+              "bagP6",
+              "bagP7"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "riceName",
+            "group": "bag",
+            "label": "\\text{Rice}",
+            "at": "riceNameP",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "bagWeight",
+            "group": "bag",
+            "label": "50\\text{ lb}",
+            "at": "bagWeightP",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tie",
+            "group": "bag",
+            "seg": [
+              "tieA",
+              "tieB"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Nine people share a fifty-pound sack of rice equally by weight. How many pounds each?",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Share the whole sack"
+            },
+            {
+              "do": "problem",
+              "text": "50 pounds shared by 9 people."
+            },
+            {
+              "do": "write",
+              "tex": "50\\div9=\\frac{50}{9}"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five pounds each uses forty-five pounds. These nine columns show the nine shares.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "hide",
+              "target": "bag",
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "base0",
+                "base1",
+                "base2",
+                "base3",
+                "base4",
+                "base5",
+                "base6",
+                "base7",
+                "base8"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": "fiveEach",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times5=45",
+              "at": "forty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves five pounds. The sharing isn't finished.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "leftover",
+                "remainLabel"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "50-45=5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Share those five pounds into nine equal parts. Each extra share is five ninths of a pound.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "ninthCut1",
+                "ninthCut2",
+                "ninthCut3",
+                "ninthCut4",
+                "ninthCut5",
+                "ninthCut6",
+                "ninthCut7",
+                "ninthCut8"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "clear",
+              "at": "ninths"
+            },
+            {
+              "do": "write",
+              "tex": "5\\div9=\\frac59",
+              "at": "ninths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Give one extra share to each person. Everyone gets five whole pounds and five ninths more.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "leftover",
+                "remainLabel",
+                "ninthCut1",
+                "ninthCut2",
+                "ninthCut3",
+                "ninthCut4",
+                "ninthCut5",
+                "ninthCut6",
+                "ninthCut7",
+                "ninthCut8"
+              ],
+              "at": "Give"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rem0",
+                "rem1",
+                "rem2",
+                "rem3",
+                "rem4",
+                "rem5",
+                "rem6",
+                "rem7",
+                "rem8"
+              ],
+              "at": "Give"
+            },
+            {
+              "do": "slide",
+              "target": "rem0",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem1",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem2",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem3",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem4",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem5",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem6",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem7",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "slide",
+              "target": "rem8",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "each"
+            },
+            {
+              "do": "answer",
+              "tex": "5\\frac59\\text{ lb each}",
+              "at": "Everyone"
+            },
+            {
+              "do": "hide",
+              "target": "fiveEach",
+              "at": "Everyone"
+            },
+            {
+              "do": "show",
+              "target": "finalWeight",
+              "at": "Everyone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          6.5
+        ],
+        "points": {
+          "numberlinea": [
+            0.8,
+            3
+          ],
+          "numberlineb": [
+            9.2,
+            3
+          ],
+          "tick0a": [
+            0.8,
+            2.8
+          ],
+          "tick0b": [
+            0.8,
+            3.2
+          ],
+          "tick1a": [
+            1.7333333333333334,
+            2.8
+          ],
+          "tick1b": [
+            1.7333333333333334,
+            3.2
+          ],
+          "tick2a": [
+            2.666666666666667,
+            2.8
+          ],
+          "tick2b": [
+            2.666666666666667,
+            3.2
+          ],
+          "tick3a": [
+            3.6000000000000005,
+            2.8
+          ],
+          "tick3b": [
+            3.6000000000000005,
+            3.2
+          ],
+          "tick4a": [
+            4.533333333333333,
+            2.8
+          ],
+          "tick4b": [
+            4.533333333333333,
+            3.2
+          ],
+          "tick5a": [
+            5.466666666666667,
+            2.8
+          ],
+          "tick5b": [
+            5.466666666666667,
+            3.2
+          ],
+          "tick6a": [
+            6.4,
+            2.8
+          ],
+          "tick6b": [
+            6.4,
+            3.2
+          ],
+          "tick7a": [
+            7.333333333333334,
+            2.8
+          ],
+          "tick7b": [
+            7.333333333333334,
+            3.2
+          ],
+          "tick8a": [
+            8.266666666666667,
+            2.8
+          ],
+          "tick8b": [
+            8.266666666666667,
+            3.2
+          ],
+          "tick9a": [
+            9.200000000000001,
+            2.8
+          ],
+          "tick9b": [
+            9.200000000000001,
+            3.2
+          ],
+          "fiveP": [
+            0.8,
+            2
+          ],
+          "sixP": [
+            9.2,
+            2
+          ],
+          "shareP": [
+            0.8,
+            3
+          ],
+          "shareLabelP": [
+            5.466666666666667,
+            4.65
+          ],
+          "unitP": [
+            5,
+            0.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "numberline",
+            "seg": [
+              "numberlinea",
+              "numberlineb"
+            ],
+            "ink": "ink",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "tick0a",
+              "tick0b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "tick1a",
+              "tick1b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "tick2a",
+              "tick2b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tick3a",
+              "tick3b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tick4a",
+              "tick4b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tick5a",
+              "tick5b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "tick6a",
+              "tick6b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "tick7a",
+              "tick7b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "tick8a",
+              "tick8b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "tick9a",
+              "tick9b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "fiveP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "six",
+            "label": "6",
+            "at": "sixP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "shareDot",
+            "dot": "shareP",
+            "ink": "warm",
+            "r": 7
+          },
+          {
+            "id": "shareLabel",
+            "label": "5\\frac59",
+            "at": "shareLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "unit",
+            "label": "\\text{pounds per person}",
+            "at": "unitP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Between which two whole numbers does that share lie?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Locate and check the share"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{50}{9}=5\\frac59"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Between five and six. Start at five, then go five ninths of the way to six.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "show",
+              "target": "shareDot",
+              "at": "Start"
+            },
+            {
+              "do": "move",
+              "points": {
+                "shareP": [
+                  5.466666666666667,
+                  3
+                ]
+              },
+              "at": "go"
+            },
+            {
+              "do": "show",
+              "target": "shareLabel",
+              "at": "way"
+            },
+            {
+              "do": "write",
+              "tex": "5<5\\frac59<6",
+              "at": "Between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five pounds each needs forty-five pounds. Six each needs fifty-four. Our fifty-pound sack is between those totals.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times5=45"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times6=54",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "45<50<54",
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check the exact share. Nine lots of five pounds makes forty-five. Nine lots of five ninths makes five more. Fifty pounds, all shared.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Nine"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times5\\frac59",
+              "at": "Nine"
+            },
+            {
+              "do": "write",
+              "tex": "=45+5",
+              "at": "more"
+            },
+            {
+              "do": "answer",
+              "tex": "=50\\text{ lb}",
+              "at": "Fifty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Read these both ways. Two fourths is which division?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The bar means divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac24=\\,?"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Two divided by four. Keep the top number first.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac24=2\\div4",
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven divided by eight becomes what fraction?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "7\\div8=\\,?"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Seven eighths.",
+          "pause": 0.34,
+          "do": [
+            {
+              "do": "write",
+              "tex": "7\\div8=\\frac78"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And twelve divided by five?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "12\\div5=\\,?"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Twelve fifths. The fraction is already the exact answer.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12\\div5=\\frac{12}{5}"
+            },
+            {
+              "do": "text",
+              "text": "An exact answer.",
+              "at": "exact"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. If you want a mixed number, ten fifths make two wholes, with two fifths left.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{12}{5}=2\\frac25",
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1.1,
+          10,
+          9
+        ],
+        "points": {
+          "plate0P": [
+            3,
+            4.7
+          ],
+          "friend0P": [
+            3,
+            2.95
+          ],
+          "plate1P": [
+            7,
+            4.7
+          ],
+          "friend1P": [
+            7,
+            2.95
+          ],
+          "plate2P": [
+            3,
+            1.0999999999999999
+          ],
+          "friend2P": [
+            3,
+            -0.6500000000000001
+          ],
+          "plate3P": [
+            7,
+            1.0999999999999999
+          ],
+          "friend3P": [
+            7,
+            -0.6500000000000001
+          ],
+          "pizza0a": [
+            1.1,
+            6.3
+          ],
+          "pizza0b": [
+            2.9000000000000004,
+            6.3
+          ],
+          "pizza0c": [
+            2.9000000000000004,
+            8.1
+          ],
+          "pizza0d": [
+            1.1,
+            8.1
+          ],
+          "piece00Cheesea": [
+            2.1,
+            3.8000000000000003
+          ],
+          "piece00Cheeseb": [
+            3,
+            3.8000000000000003
+          ],
+          "piece00Cheesec": [
+            3,
+            4.7
+          ],
+          "piece00Cheesed": [
+            2.1,
+            4.7
+          ],
+          "piece00ToppingP": [
+            2.5860000000000003,
+            4.268000000000001
+          ],
+          "piece01Cheesea": [
+            6.1,
+            3.8000000000000003
+          ],
+          "piece01Cheeseb": [
+            7,
+            3.8000000000000003
+          ],
+          "piece01Cheesec": [
+            7,
+            4.7
+          ],
+          "piece01Cheesed": [
+            6.1,
+            4.7
+          ],
+          "piece01ToppingP": [
+            6.585999999999999,
+            4.268000000000001
+          ],
+          "piece02Cheesea": [
+            2.1,
+            0.1999999999999999
+          ],
+          "piece02Cheeseb": [
+            3,
+            0.1999999999999999
+          ],
+          "piece02Cheesec": [
+            3,
+            1.0999999999999999
+          ],
+          "piece02Cheesed": [
+            2.1,
+            1.0999999999999999
+          ],
+          "piece02ToppingP": [
+            2.5860000000000003,
+            0.6679999999999999
+          ],
+          "piece03Cheesea": [
+            6.1,
+            0.1999999999999999
+          ],
+          "piece03Cheeseb": [
+            7,
+            0.1999999999999999
+          ],
+          "piece03Cheesec": [
+            7,
+            1.0999999999999999
+          ],
+          "piece03Cheesed": [
+            6.1,
+            1.0999999999999999
+          ],
+          "piece03ToppingP": [
+            6.585999999999999,
+            0.6679999999999999
+          ],
+          "cutV0a": [
+            2,
+            6.3
+          ],
+          "cutV0b": [
+            2,
+            8.1
+          ],
+          "cutH0a": [
+            1.1,
+            7.2
+          ],
+          "cutH0b": [
+            2.9,
+            7.2
+          ],
+          "pizza1a": [
+            4.1,
+            6.3
+          ],
+          "pizza1b": [
+            5.8999999999999995,
+            6.3
+          ],
+          "pizza1c": [
+            5.8999999999999995,
+            8.1
+          ],
+          "pizza1d": [
+            4.1,
+            8.1
+          ],
+          "piece10Cheesea": [
+            3,
+            3.8000000000000003
+          ],
+          "piece10Cheeseb": [
+            3.9,
+            3.8000000000000003
+          ],
+          "piece10Cheesec": [
+            3.9,
+            4.7
+          ],
+          "piece10Cheesed": [
+            3,
+            4.7
+          ],
+          "piece10ToppingP": [
+            3.486,
+            4.268000000000001
+          ],
+          "piece11Cheesea": [
+            7,
+            3.8000000000000003
+          ],
+          "piece11Cheeseb": [
+            7.9,
+            3.8000000000000003
+          ],
+          "piece11Cheesec": [
+            7.9,
+            4.7
+          ],
+          "piece11Cheesed": [
+            7,
+            4.7
+          ],
+          "piece11ToppingP": [
+            7.486,
+            4.268000000000001
+          ],
+          "piece12Cheesea": [
+            3,
+            0.1999999999999999
+          ],
+          "piece12Cheeseb": [
+            3.9,
+            0.1999999999999999
+          ],
+          "piece12Cheesec": [
+            3.9,
+            1.0999999999999999
+          ],
+          "piece12Cheesed": [
+            3,
+            1.0999999999999999
+          ],
+          "piece12ToppingP": [
+            3.486,
+            0.6679999999999999
+          ],
+          "piece13Cheesea": [
+            7,
+            0.1999999999999999
+          ],
+          "piece13Cheeseb": [
+            7.9,
+            0.1999999999999999
+          ],
+          "piece13Cheesec": [
+            7.9,
+            1.0999999999999999
+          ],
+          "piece13Cheesed": [
+            7,
+            1.0999999999999999
+          ],
+          "piece13ToppingP": [
+            7.486,
+            0.6679999999999999
+          ],
+          "cutV1a": [
+            5,
+            6.3
+          ],
+          "cutV1b": [
+            5,
+            8.1
+          ],
+          "cutH1a": [
+            4.1,
+            7.2
+          ],
+          "cutH1b": [
+            5.9,
+            7.2
+          ],
+          "pizza2a": [
+            7.1,
+            6.3
+          ],
+          "pizza2b": [
+            8.9,
+            6.3
+          ],
+          "pizza2c": [
+            8.9,
+            8.1
+          ],
+          "pizza2d": [
+            7.1,
+            8.1
+          ],
+          "piece20Cheesea": [
+            2.1,
+            4.7
+          ],
+          "piece20Cheeseb": [
+            3,
+            4.7
+          ],
+          "piece20Cheesec": [
+            3,
+            5.6000000000000005
+          ],
+          "piece20Cheesed": [
+            2.1,
+            5.6000000000000005
+          ],
+          "piece20ToppingP": [
+            2.5860000000000003,
+            5.168
+          ],
+          "piece21Cheesea": [
+            6.1,
+            4.7
+          ],
+          "piece21Cheeseb": [
+            7,
+            4.7
+          ],
+          "piece21Cheesec": [
+            7,
+            5.6000000000000005
+          ],
+          "piece21Cheesed": [
+            6.1,
+            5.6000000000000005
+          ],
+          "piece21ToppingP": [
+            6.585999999999999,
+            5.168
+          ],
+          "piece22Cheesea": [
+            2.1,
+            1.0999999999999999
+          ],
+          "piece22Cheeseb": [
+            3,
+            1.0999999999999999
+          ],
+          "piece22Cheesec": [
+            3,
+            1.9999999999999998
+          ],
+          "piece22Cheesed": [
+            2.1,
+            1.9999999999999998
+          ],
+          "piece22ToppingP": [
+            2.5860000000000003,
+            1.5679999999999998
+          ],
+          "piece23Cheesea": [
+            6.1,
+            1.0999999999999999
+          ],
+          "piece23Cheeseb": [
+            7,
+            1.0999999999999999
+          ],
+          "piece23Cheesec": [
+            7,
+            1.9999999999999998
+          ],
+          "piece23Cheesed": [
+            6.1,
+            1.9999999999999998
+          ],
+          "piece23ToppingP": [
+            6.585999999999999,
+            1.5679999999999998
+          ],
+          "cutV2a": [
+            8,
+            6.3
+          ],
+          "cutV2b": [
+            8,
+            8.1
+          ],
+          "cutH2a": [
+            7.1,
+            7.2
+          ],
+          "cutH2b": [
+            8.9,
+            7.2
+          ],
+          "memory0a": [
+            1.1,
+            6.3
+          ],
+          "memory0b": [
+            2.9000000000000004,
+            6.3
+          ],
+          "memory0c": [
+            2.9000000000000004,
+            8.1
+          ],
+          "memory0d": [
+            1.1,
+            8.1
+          ],
+          "memoryV0a": [
+            2,
+            6.3
+          ],
+          "memoryV0b": [
+            2,
+            8.1
+          ],
+          "memoryH0a": [
+            1.1,
+            7.2
+          ],
+          "memoryH0b": [
+            2.9,
+            7.2
+          ],
+          "memory1a": [
+            4.1,
+            6.3
+          ],
+          "memory1b": [
+            5.8999999999999995,
+            6.3
+          ],
+          "memory1c": [
+            5.8999999999999995,
+            8.1
+          ],
+          "memory1d": [
+            4.1,
+            8.1
+          ],
+          "memoryV1a": [
+            5,
+            6.3
+          ],
+          "memoryV1b": [
+            5,
+            8.1
+          ],
+          "memoryH1a": [
+            4.1,
+            7.2
+          ],
+          "memoryH1b": [
+            5.9,
+            7.2
+          ],
+          "memory2a": [
+            7.1,
+            6.3
+          ],
+          "memory2b": [
+            8.9,
+            6.3
+          ],
+          "memory2c": [
+            8.9,
+            8.1
+          ],
+          "memory2d": [
+            7.1,
+            8.1
+          ],
+          "memoryV2a": [
+            8,
+            6.3
+          ],
+          "memoryV2b": [
+            8,
+            8.1
+          ],
+          "memoryH2a": [
+            7.1,
+            7.2
+          ],
+          "memoryH2b": [
+            8.9,
+            7.2
+          ],
+          "fromLabelP": [
+            5,
+            8.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "plate0",
+            "circle": "plate0P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend0",
+            "label": "\\text{Champ}",
+            "at": "friend0P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate1",
+            "circle": "plate1P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend1",
+            "label": "\\text{Friend 2}",
+            "at": "friend1P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate2",
+            "circle": "plate2P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend2",
+            "label": "\\text{Friend 3}",
+            "at": "friend2P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "plate3",
+            "circle": "plate3P",
+            "r": 1.4,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "friend3",
+            "label": "\\text{Friend 4}",
+            "at": "friend3P",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "pizza0",
+            "poly": [
+              "pizza0a",
+              "pizza0b",
+              "pizza0c",
+              "pizza0d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "piece00Cheese",
+            "poly": [
+              "piece00Cheesea",
+              "piece00Cheeseb",
+              "piece00Cheesec",
+              "piece00Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece00",
+            "solid": true
+          },
+          {
+            "id": "piece00Topping",
+            "circle": "piece00ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece00"
+          },
+          {
+            "id": "piece01Cheese",
+            "poly": [
+              "piece01Cheesea",
+              "piece01Cheeseb",
+              "piece01Cheesec",
+              "piece01Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece01",
+            "solid": true
+          },
+          {
+            "id": "piece01Topping",
+            "circle": "piece01ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece01"
+          },
+          {
+            "id": "piece02Cheese",
+            "poly": [
+              "piece02Cheesea",
+              "piece02Cheeseb",
+              "piece02Cheesec",
+              "piece02Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece02",
+            "solid": true
+          },
+          {
+            "id": "piece02Topping",
+            "circle": "piece02ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece02"
+          },
+          {
+            "id": "piece03Cheese",
+            "poly": [
+              "piece03Cheesea",
+              "piece03Cheeseb",
+              "piece03Cheesec",
+              "piece03Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece03",
+            "solid": true
+          },
+          {
+            "id": "piece03Topping",
+            "circle": "piece03ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece03"
+          },
+          {
+            "id": "cutV0",
+            "seg": [
+              "cutV0a",
+              "cutV0b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH0",
+            "seg": [
+              "cutH0a",
+              "cutH0b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "pizza1",
+            "poly": [
+              "pizza1a",
+              "pizza1b",
+              "pizza1c",
+              "pizza1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "piece10Cheese",
+            "poly": [
+              "piece10Cheesea",
+              "piece10Cheeseb",
+              "piece10Cheesec",
+              "piece10Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece10",
+            "solid": true
+          },
+          {
+            "id": "piece10Topping",
+            "circle": "piece10ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece10"
+          },
+          {
+            "id": "piece11Cheese",
+            "poly": [
+              "piece11Cheesea",
+              "piece11Cheeseb",
+              "piece11Cheesec",
+              "piece11Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece11",
+            "solid": true
+          },
+          {
+            "id": "piece11Topping",
+            "circle": "piece11ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece11"
+          },
+          {
+            "id": "piece12Cheese",
+            "poly": [
+              "piece12Cheesea",
+              "piece12Cheeseb",
+              "piece12Cheesec",
+              "piece12Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece12",
+            "solid": true
+          },
+          {
+            "id": "piece12Topping",
+            "circle": "piece12ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece12"
+          },
+          {
+            "id": "piece13Cheese",
+            "poly": [
+              "piece13Cheesea",
+              "piece13Cheeseb",
+              "piece13Cheesec",
+              "piece13Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece13",
+            "solid": true
+          },
+          {
+            "id": "piece13Topping",
+            "circle": "piece13ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece13"
+          },
+          {
+            "id": "cutV1",
+            "seg": [
+              "cutV1a",
+              "cutV1b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH1",
+            "seg": [
+              "cutH1a",
+              "cutH1b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "pizza2",
+            "poly": [
+              "pizza2a",
+              "pizza2b",
+              "pizza2c",
+              "pizza2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": false,
+            "solid": true
+          },
+          {
+            "id": "piece20Cheese",
+            "poly": [
+              "piece20Cheesea",
+              "piece20Cheeseb",
+              "piece20Cheesec",
+              "piece20Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece20",
+            "solid": true
+          },
+          {
+            "id": "piece20Topping",
+            "circle": "piece20ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece20"
+          },
+          {
+            "id": "piece21Cheese",
+            "poly": [
+              "piece21Cheesea",
+              "piece21Cheeseb",
+              "piece21Cheesec",
+              "piece21Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece21",
+            "solid": true
+          },
+          {
+            "id": "piece21Topping",
+            "circle": "piece21ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece21"
+          },
+          {
+            "id": "piece22Cheese",
+            "poly": [
+              "piece22Cheesea",
+              "piece22Cheeseb",
+              "piece22Cheesec",
+              "piece22Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece22",
+            "solid": true
+          },
+          {
+            "id": "piece22Topping",
+            "circle": "piece22ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece22"
+          },
+          {
+            "id": "piece23Cheese",
+            "poly": [
+              "piece23Cheesea",
+              "piece23Cheeseb",
+              "piece23Cheesec",
+              "piece23Cheesed"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "w": 1.8,
+            "start": true,
+            "group": "piece23",
+            "solid": true
+          },
+          {
+            "id": "piece23Topping",
+            "circle": "piece23ToppingP",
+            "r": 0.108,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1.5,
+            "start": true,
+            "group": "piece23"
+          },
+          {
+            "id": "cutV2",
+            "seg": [
+              "cutV2a",
+              "cutV2b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "cutH2",
+            "seg": [
+              "cutH2a",
+              "cutH2b"
+            ],
+            "ink": "warm",
+            "w": 1.5,
+            "start": false
+          },
+          {
+            "id": "memory0",
+            "poly": [
+              "memory0a",
+              "memory0b",
+              "memory0c",
+              "memory0d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "memoryV0",
+            "seg": [
+              "memoryV0a",
+              "memoryV0b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "memoryH0",
+            "seg": [
+              "memoryH0a",
+              "memoryH0b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "memory1",
+            "poly": [
+              "memory1a",
+              "memory1b",
+              "memory1c",
+              "memory1d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "memoryV1",
+            "seg": [
+              "memoryV1a",
+              "memoryV1b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "memoryH1",
+            "seg": [
+              "memoryH1a",
+              "memoryH1b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "memory2",
+            "poly": [
+              "memory2a",
+              "memory2b",
+              "memory2c",
+              "memory2d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "solid": false
+          },
+          {
+            "id": "memoryV2",
+            "seg": [
+              "memoryV2a",
+              "memoryV2b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "memoryH2",
+            "seg": [
+              "memoryH2a",
+              "memoryH2b"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "fromLabel",
+            "label": "\\text{3 pizzas shared}",
+            "at": "fromLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three pizzas shared by four friends. Each plate holds three fourths of one pizza.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A fraction is a division"
+            },
+            {
+              "do": "answer",
+              "tex": "3\\div4=\\frac34"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "memory0",
+                "memory1",
+                "memory2"
+              ],
+              "at": "Three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plate0",
+                "plate1",
+                "plate2",
+                "plate3"
+              ],
+              "at": "four",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "piece00",
+                "piece01",
+                "piece02",
+                "piece03",
+                "piece10",
+                "piece11",
+                "piece12",
+                "piece13",
+                "piece20",
+                "piece21",
+                "piece22",
+                "piece23"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top is what you share. The bottom is how many share it.",
+          "pause": 0.45,
+          "do": [
+            {
+              "do": "text",
+              "text": "Top: amount to share.",
+              "at": "top"
+            },
+            {
+              "do": "text",
+              "text": "Bottom: number of equal shares.",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every fraction is a division, already answered.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "plate0",
+                "plate1",
+                "plate2",
+                "plate3"
+              ],
+              "at": "answered"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
