@@ -195,16 +195,16 @@ reviewer cannot reconstruct from the diff.
 ## 9. Self-review, then fix
 
 Run the `adversarial-reviewer` agent over `origin/main...HEAD` before you ask
-for the merge. It mirrors CI's three lenses (correctness, security,
-pack-compat). Only HIGH severity blocks; the gate **fails closed** if the lenses
-cannot run, so a green check means the review really happened.
+for the merge, or `scripts/local-review.sh <pr> grok|codex|claude --post` for a
+review by another model that lands on the PR as a comment. Both use the three
+lenses (correctness, security, pack-compat). Since 2026-11-30 this review is
+optional: it is not a required check and does not run in CI.
 
-Fix findings on the branch and push again. The sticky review comment updates in
-place.
+Fix HIGH findings on the branch and push again.
 
 ## 10. Merge on green
 
-Required checks on `main`: **`ci-gate`**, **`adversarial-review`**, **`hygiene`**.
+Required checks on `main`: **`ci-gate`** and **`hygiene`**.
 The branch must be up to date with `main` (strict), and history is linear —
 merges land as **squash** commits titled `Subject (#NNN)`. Never
 `gh pr merge --merge`.
