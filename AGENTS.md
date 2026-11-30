@@ -139,16 +139,28 @@ feedback touches many screens faster than separate PRs can land, run a
 
 ## The gates (what green means)
 
-Every PR to `main` must pass, as required status checks:
+Every PR to `main` must pass two required status checks, `ci-gate` and `hygiene`:
 
 - **`ci-gate`** — aggregates the path-filtered build/test/typecheck jobs
   (corpan-app, lambda, web/io, changed packs, terraform). Skipped sub-jobs are fine;
   any failure fails the gate.
-- **`adversarial-review`** — headless adversarial agents (correctness / security /
-  pack-compat lenses) read your diff and post inline findings. Pass = no unresolved
-  **high-severity** findings. This is the gate that replaces the human gatekeeper.
 - **`hygiene`** — secret scan (gitleaks) + big-file guard. No secrets, no large
   non-LFS blobs.
+
+**Adversarial review is optional and runs locally (since 2026-11-30).** It is no
+longer a required check and no longer runs in CI on every PR: reviews use CLI
+subscriptions (Grok, Codex, Claude), not a paid API key. Run one from a machine
+that has the CLI and the PR's worktree:
+
+```bash
+scripts/local-review.sh <pr> grok --post     # or codex, or claude
+```
+
+It reads the diff through the correctness / security / pack-compat lenses and,
+with `--post`, puts its findings on the PR as a comment. A **HIGH** finding should
+be fixed or answered before merging. The CI workflow
+`.github/workflows/adversarial-review.yml` still exists for a manual run
+(`workflow_dispatch`) if an API key is ever configured again.
 
 Branches must be **up to date with `main`** before merge (the queue enforces this).
 
@@ -160,7 +172,7 @@ changes nothing.
 
 | What | Where it lives | How to read it |
 |---|---|---|
-| Required status checks (`ci-gate`, `adversarial-review`, `hygiene`) + strict up-to-date + linear history | **Classic branch protection** | `gh api repos/corpora-inc/encorpora/branches/main/protection` |
+| Required status checks (`ci-gate`, `hygiene`) + strict up-to-date + linear history | **Classic branch protection** | `gh api repos/corpora-inc/encorpora/branches/main/protection` |
 | Block deletion, block force-push | **Ruleset `11721169`** (`main`) | `gh api repos/corpora-inc/encorpora/rulesets/11721169` |
 | Merge queue (squash, ALLGREEN grouping) | **Ruleset `18008260`** (`main merge queue`) | `gh api repos/corpora-inc/encorpora/rulesets/18008260` |
 

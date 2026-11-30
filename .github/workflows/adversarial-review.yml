@@ -43,10 +43,13 @@ name: adversarial-review
 # The script's own unit tests run in `ci.yml` (job `ci-scripts`), which is
 # aggregated by the required `ci-gate` context.
 
+# OPTIONAL AND MANUAL since 2026-11-30. This workflow no longer runs on
+# pull_request or merge_group and `adversarial-review` is no longer a required
+# status check: the repository has no review API key, and reviews now run from a
+# maintainer's machine on CLI subscriptions (`scripts/local-review.sh`). Do not
+# re-add the pull_request or merge_group trigger without a key in place: with no
+# key the script fails closed and every PR shows a red check.
 on:
-  pull_request:
-    branches: ["main"]
-  merge_group:
   workflow_dispatch: {}
 
 permissions:

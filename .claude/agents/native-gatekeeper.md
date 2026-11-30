@@ -134,8 +134,7 @@ below.
 
 ## What CI actually runs (read before you assume the checklist below is the gate)
 
-The three **required** checks on `main` are `ci-gate`, `adversarial-review`, and
-`hygiene`. **None of them compiles Rust.** `ci-gate` has no native job at all —
+The two **required** checks on `main` are `ci-gate` and `hygiene`. **None of them compiles Rust.** `ci-gate` has no native job at all —
 `.github/workflows/ci.yml` sets a `native` filter output, but nothing consumes it
 yet, so `native/`, `*/src-tauri/` and `corpan/plugins/` changes pass `ci-gate`
 without being built.
