@@ -54,6 +54,10 @@ case $who in
   *) echo "reviewer must be grok, codex or claude"; exit 2 ;;
 esac
 [ -s "$out/review.md" ] || { echo "the reviewer wrote nothing; see $out/err.log"; exit 1; }
+# A CLI may print progress notes before its final message: keep the report from its last "## Verdict" heading on.
+start=$(grep -n '^## Verdict' "$out/review.md" | tail -1 | cut -d: -f1)
+[ -n "$start" ] || { echo "no verdict in $out/review.md"; exit 1; }
+[ "$start" -gt 1 ] && { cp "$out/review.md" "$out/raw.md"; tail -n +$start "$out/raw.md" > "$out/review.md"; }
 [ -n "$(git -C "$WT" status --porcelain)" ] && echo "WARNING: the reviewer left changes in $WT; inspect before trusting the review"
 { echo "### Local adversarial review: $who (subscription CLI, run from a maintainer's machine)"; echo "Head \`$sha\`, diff against \`${base:0:9}\`."; echo; cat "$out/review.md"; } > "$out/comment.md"
 [ -n "$post" ] && gh pr comment $pr --repo $GH --body-file "$out/comment.md"
