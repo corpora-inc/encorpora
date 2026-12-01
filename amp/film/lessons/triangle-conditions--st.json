@@ -1,0 +1,6411 @@
+{
+  "id": "triangle-conditions--st",
+  "title": "Build it: one triangle, many, or none",
+  "skill": "triangle-construction",
+  "teaches": [
+    "triangle-side-test",
+    "triangle-third-side",
+    "rg-triangle-third-side-test"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.4,
+          7.5,
+          4.7
+        ],
+        "points": {
+          "S1": [
+            0,
+            0
+          ],
+          "S2": [
+            6.5,
+            0.2
+          ],
+          "S3": [
+            2.4,
+            3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "sk1",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "sk2",
+            "seg": [
+              "S2",
+              "S3"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "sk3",
+            "seg": [
+              "S3",
+              "S1"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "g1",
+            "angle": [
+              "S2",
+              "S1",
+              "S3"
+            ],
+            "r": 70
+          },
+          {
+            "id": "g2",
+            "angle": [
+              "S3",
+              "S2",
+              "S1"
+            ],
+            "r": 70
+          },
+          {
+            "id": "g3",
+            "angle": [
+              "S1",
+              "S3",
+              "S2"
+            ],
+            "r": 70
+          },
+          {
+            "id": "v1",
+            "dot": "S1",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "v2",
+            "dot": "S2",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "v3",
+            "dot": "S3",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "n8",
+            "label": "8\\text{ cm}",
+            "at": "sk1",
+            "dir": "s"
+          },
+          {
+            "id": "n5",
+            "label": "5\\text{ cm}",
+            "at": "sk2",
+            "dir": "ne"
+          },
+          {
+            "id": "n3",
+            "label": "3\\text{ cm}",
+            "at": "sk3",
+            "dir": "nw"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a triangle, sketched by hand. I can write any lengths on its sides: three centimeters, five centimeters and eight centimeters.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Measurements are building instructions"
+            },
+            {
+              "do": "draw",
+              "target": "sk1",
+              "at": "triangle",
+              "dur": 0.7
+            },
+            {
+              "do": "draw",
+              "target": "sk2",
+              "at": "sketched",
+              "dur": 0.7
+            },
+            {
+              "do": "draw",
+              "target": "sk3",
+              "at": "hand",
+              "dur": 0.7
+            },
+            {
+              "do": "problem",
+              "text": "Can a triangle have sides of 3 cm, 5 cm and 8 cm?",
+              "at": "write"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "n5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "n8",
+              "at": "eight"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "It looks fine. But can a triangle with exactly these lengths be built?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sk1",
+                "sk2",
+                "sk3"
+              ],
+              "at": "looks",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n3",
+                "n5",
+                "n8"
+              ],
+              "at": "these",
+              "until": "be"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, three words. The straight edges are sides. The corners are vertices. The opening between two sides is an angle, measured in degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sk1",
+                "sk2",
+                "sk3"
+              ],
+              "at": "edges",
+              "until": "The",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Sides: the straight edges.",
+              "at": "sides"
+            },
+            {
+              "do": "show",
+              "target": [
+                "v1",
+                "v2",
+                "v3"
+              ],
+              "at": "corners"
+            },
+            {
+              "do": "text",
+              "text": "Vertices: the corners.",
+              "at": "vertices"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2",
+                "g3"
+              ],
+              "at": "opening"
+            },
+            {
+              "do": "text",
+              "text": "Angles: the openings, in degrees.",
+              "at": "angle"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Measurements are building instructions. So let us follow them exactly.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "n3",
+                "n5",
+                "n8"
+              ],
+              "at": "Measurements",
+              "until": "So"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "g1",
+                "g2",
+                "g3"
+              ],
+              "at": "follow"
+            }
+          ],
+          "pause": 0.3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.35,
+          -4.75,
+          8.55,
+          4.75
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            8,
+            0
+          ],
+          "P": {
+            "on": "ta",
+            "deg": 90
+          },
+          "Q": {
+            "on": "tb",
+            "deg": 120
+          },
+          "q0": {
+            "on": "tb",
+            "deg": 120
+          },
+          "q1": {
+            "on": "tb",
+            "deg": 135
+          },
+          "q2": {
+            "on": "tb",
+            "deg": 150
+          },
+          "q3": {
+            "on": "tb",
+            "deg": 165
+          },
+          "q4": {
+            "on": "tb",
+            "deg": 180
+          },
+          "q5": {
+            "on": "tb",
+            "deg": 195
+          },
+          "q6": {
+            "on": "tb",
+            "deg": 210
+          },
+          "q7": {
+            "on": "tb",
+            "deg": 225
+          },
+          "q8": {
+            "on": "tb",
+            "deg": 240
+          },
+          "T8": [
+            3,
+            0
+          ],
+          "B6": [
+            6,
+            0
+          ],
+          "Cl": [
+            1.6667,
+            -2.4944
+          ],
+          "pAv": [
+            -1.25,
+            1.5
+          ],
+          "pA8": [
+            1.5,
+            0.55
+          ],
+          "pA6": [
+            -0.45,
+            1.6
+          ],
+          "pAl": [
+            -1.5,
+            0.55
+          ],
+          "pA4": [
+            1.15,
+            0.9
+          ],
+          "pB0": [
+            5.6,
+            1.9
+          ],
+          "pB8": [
+            5.5,
+            0.55
+          ],
+          "pB6": [
+            4.75,
+            1.9
+          ],
+          "pB2": [
+            -0.5,
+            -0.6
+          ],
+          "pB1": [
+            -1.5,
+            -0.6
+          ],
+          "pB4": [
+            3.5,
+            1.9
+          ],
+          "p8": [
+            4,
+            -0.6
+          ],
+          "p6": [
+            4.4,
+            -0.6
+          ],
+          "p2": [
+            1,
+            0.55
+          ],
+          "p1": [
+            0.5,
+            0.55
+          ],
+          "p4": [
+            1.75,
+            -0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "triU",
+            "poly": [
+              "A",
+              "B",
+              "P"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "triL",
+            "poly": [
+              "A",
+              "B6",
+              "Cl"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "sheer": true,
+            "solid": true
+          },
+          {
+            "id": "tb",
+            "circle": "B",
+            "r": 5
+          },
+          {
+            "id": "ta",
+            "circle": "A",
+            "r": 3,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "trb",
+            "curve": [
+              "q0",
+              "q1",
+              "q2",
+              "q3",
+              "q4",
+              "q5",
+              "q6",
+              "q7",
+              "q8"
+            ],
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "bq",
+            "seg": [
+              "B",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 13
+          },
+          {
+            "id": "bp",
+            "seg": [
+              "B",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 13
+          },
+          {
+            "id": "a",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "base",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dT",
+            "dot": "T8",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "dL",
+            "dot": "Cl",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "tQ",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "tP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "cP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lAv",
+            "label": "3\\text{ cm}",
+            "at": "pAv",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "lA8",
+            "label": "3\\text{ cm}",
+            "at": "pA8",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "lA6",
+            "label": "3\\text{ cm}",
+            "at": "pA6",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "lAl",
+            "label": "3\\text{ cm}",
+            "at": "pAl",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "lA4",
+            "label": "3\\text{ cm}",
+            "at": "pA4",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "lB0",
+            "label": "5\\text{ cm}",
+            "at": "pB0",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "lB8",
+            "label": "5\\text{ cm}",
+            "at": "pB8",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "lB6",
+            "label": "5\\text{ cm}",
+            "at": "pB6",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "lB2",
+            "label": "5\\text{ cm}",
+            "at": "pB2",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "lB1",
+            "label": "5\\text{ cm}",
+            "at": "pB1",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "lB4",
+            "label": "5\\text{ cm}",
+            "at": "pB4",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "l8",
+            "label": "8\\text{ cm}",
+            "at": "p8",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "l6",
+            "label": "6\\text{ cm}",
+            "at": "p6",
+            "dir": "c"
+          },
+          {
+            "id": "l4",
+            "label": "4\\text{ cm}",
+            "at": "p4",
+            "dir": "c"
+          },
+          {
+            "id": "l2",
+            "label": "2\\text{ cm}",
+            "at": "p2",
+            "dir": "c"
+          },
+          {
+            "id": "l1",
+            "label": "1\\text{ cm}",
+            "at": "p1",
+            "dir": "c"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Lay the eight centimeter side as a base. Hinge the three centimeter side at one end and the five centimeter side at the other.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sides 3 cm, 5 cm and 8 cm"
+            },
+            {
+              "do": "text",
+              "text": "Build with exact lengths."
+            },
+            {
+              "do": "draw",
+              "target": "a",
+              "at": "three",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "lAv",
+                "tP"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "bq",
+              "at": "five",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "lB0",
+                "tQ"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swing each side on its hinge. Its free end leaves a trail: every place that end can reach.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lAv",
+                "lB0"
+              ],
+              "at": "Swing",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -270,
+              "at": "Swing",
+              "dur": 3.4
+            },
+            {
+              "do": "draw",
+              "target": "ta",
+              "at": "Swing",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 240,
+              "at": "Swing",
+              "dur": 3.4
+            },
+            {
+              "do": "draw",
+              "target": "trb",
+              "at": "Swing",
+              "dur": 3.4
+            },
+            {
+              "do": "text",
+              "text": "Trail: where a free end can go.",
+              "at": "trail"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "To close the triangle, the free ends must meet. But these trails touch at only one point, on the base.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "close",
+              "until": "free"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tP",
+                "tQ"
+              ],
+              "at": "ends",
+              "until": "But"
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "one"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring both ends there. Three plus five is exactly eight, so the sides lie flat: no corner, no space inside. A straight line is not a triangle.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -360,
+              "at": "Bring",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 180,
+              "at": "Bring",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "3+5=8",
+              "at": "exactly"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA8",
+                "lB8"
+              ],
+              "at": "exactly"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No triangle}",
+              "at": "flat"
+            },
+            {
+              "do": "show",
+              "target": "bp",
+              "at": "space",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "bq",
+                "tQ"
+              ],
+              "at": "inside",
+              "dur": 0.2
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "straight",
+              "until": "not"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now shorten only the base, from eight centimeters to six. A corner rises out of the flat line.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -303.749,
+              "dur": 3.0
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sides 3 cm, 5 cm and 6 cm"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lA8",
+                "lB8",
+                "l8"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": "dT",
+              "dur": 0.3
+            },
+            {
+              "do": "text",
+              "text": "Shorten only the base."
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  6,
+                  0
+                ]
+              },
+              "dur": 2.4
+            },
+            {
+              "do": "view",
+              "to": [
+                -4.35,
+                -4.75,
+                7.55,
+                4.75
+              ],
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "six",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "cP",
+                "lA6",
+                "lB6"
+              ],
+              "at": "corner"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three plus five is more than six. The sides have length to spare, so their trails cross: above the base and below.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 150.074,
+              "at": "Three",
+              "dur": 0.2
+            },
+            {
+              "do": "write",
+              "tex": "3+5>6",
+              "at": "more"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "bp"
+              ],
+              "at": "spare",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "cP",
+              "at": "above",
+              "until": "and"
+            },
+            {
+              "do": "show",
+              "target": "dL",
+              "at": "below"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join the sides at the upper crossing: a corner, with space inside. A real triangle.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cP",
+              "at": "upper",
+              "until": "a"
+            },
+            {
+              "do": "show",
+              "target": "triU",
+              "at": "space"
+            },
+            {
+              "do": "text",
+              "text": "Trails cross: a real triangle.",
+              "at": "real"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can the corner go anywhere else? Slide it along one trail and it leaves the other. Three fixed lengths hold it still.",
+          "do": [
+            {
+              "do": "show",
+              "target": "bq",
+              "at": "Can",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": "bp",
+              "at": "corner",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "tQ",
+              "at": "corner",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "triU",
+                "cP",
+                "lA6"
+              ],
+              "at": "Slide",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -262,
+              "at": "Slide",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tP",
+                "tQ"
+              ],
+              "at": "leaves",
+              "until": "Three"
+            },
+            {
+              "do": "text",
+              "text": "It cannot slide off this crossing.",
+              "at": "other"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -303.749,
+              "at": "Three",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "triU",
+                "cP",
+                "lA6"
+              ],
+              "at": "still",
+              "dur": 0.3
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "The lower crossing gives a second triangle. Flip it over the base and it lands exactly on the first. Same size and shape: congruent triangles count as one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A second triangle, below?"
+            },
+            {
+              "do": "show",
+              "target": "bp",
+              "at": "The",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "bq",
+                "tQ"
+              ],
+              "at": "lower",
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 180,
+              "at": "crossing",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "triL",
+              "at": "second"
+            },
+            {
+              "do": "hide",
+              "target": "dL",
+              "at": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": "triL",
+              "over": [
+                "A",
+                "B6"
+              ],
+              "at": "Flip",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "cP",
+              "at": "lands",
+              "until": "Same"
+            },
+            {
+              "do": "text",
+              "text": "Same size, same shape.",
+              "at": "Same"
+            },
+            {
+              "do": "term",
+              "word": "congruent",
+              "meaning": "Exactly the same size and shape.",
+              "at": "congruent"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Exactly one triangle}",
+              "at": "one"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep shortening the base. The corner climbs over the top of its trail, and at two centimeters it sinks onto the line.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sides 3 cm, 5 cm and 2 cm"
+            },
+            {
+              "do": "text",
+              "text": "Shorten the base again."
+            },
+            {
+              "do": "hide",
+              "target": "triL",
+              "at": "Keep",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l6",
+                "lA6",
+                "lB6"
+              ],
+              "at": "Keep",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -180,
+              "at": "Keep",
+              "dur": 4.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  2,
+                  0
+                ]
+              },
+              "at": "Keep",
+              "dur": 3.3
+            },
+            {
+              "do": "view",
+              "to": [
+                -6.35,
+                -4.75,
+                5.55,
+                4.75
+              ],
+              "at": "Keep",
+              "dur": 3.3
+            },
+            {
+              "do": "highlight",
+              "target": "cP",
+              "at": "climbs",
+              "until": "and"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l2",
+                "lAl",
+                "lB2"
+              ],
+              "at": "two",
+              "dur": 0.3
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flat again: three plus two is exactly five. Still not a triangle.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "triU",
+                "cP"
+              ],
+              "at": "Flat",
+              "dur": 0.3
+            },
+            {
+              "do": "write",
+              "tex": "3+2=5",
+              "at": "exactly"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No triangle}",
+              "at": "not"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one centimeter, three plus one is only four. The ends cannot meet at all: the trails never touch.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sides 3 cm, 5 cm and 1 cm"
+            },
+            {
+              "do": "text",
+              "text": "Shorter still: a base of 1 cm."
+            },
+            {
+              "do": "show",
+              "target": "bq",
+              "at": "At",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": "bp",
+              "at": "one",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "tQ",
+              "at": "one",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  1,
+                  0
+                ]
+              },
+              "at": "centimeter",
+              "dur": 1.2
+            },
+            {
+              "do": "view",
+              "to": [
+                -6.85,
+                -4.75,
+                5.05,
+                4.75
+              ],
+              "at": "centimeter",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l2",
+                "lB2"
+              ],
+              "at": "centimeter",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "l1",
+                "lB1"
+              ],
+              "at": "only",
+              "dur": 0.3
+            },
+            {
+              "do": "write",
+              "tex": "3+1<5",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tP",
+                "tQ"
+              ],
+              "at": "ends",
+              "until": "trails"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No triangle}",
+              "at": "never"
+            }
+          ],
+          "pause": 1.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lengthen the base again. At two centimeters the ends just touch.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  2,
+                  0
+                ]
+              },
+              "at": "Lengthen",
+              "dur": 1.2
+            },
+            {
+              "do": "view",
+              "to": [
+                -6.35,
+                -4.75,
+                5.55,
+                4.75
+              ],
+              "at": "Lengthen",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l1",
+                "lB1"
+              ],
+              "at": "Lengthen",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "l2",
+                "lB2"
+              ],
+              "at": "two",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "bp",
+              "at": "ends",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "bq",
+                "tQ"
+              ],
+              "at": "touch",
+              "dur": 0.2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A little more, and the corner is back.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -270,
+              "dur": 2.0
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The third side has two limits"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l2",
+                "lB2",
+                "lAl"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "text",
+              "text": "In between, a corner stands."
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  4,
+                  0
+                ]
+              },
+              "dur": 1.5
+            },
+            {
+              "do": "view",
+              "to": [
+                -5.35,
+                -4.75,
+                6.55,
+                4.75
+              ],
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": [
+                "triU",
+                "cP",
+                "l4",
+                "lA4",
+                "lB4"
+              ],
+              "at": "back"
+            }
+          ],
+          "pause": 0.9
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the third side has two limits: longer than two, the difference of five and three; and shorter than eight, their sum.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "third",
+              "until": "limits"
+            },
+            {
+              "do": "write",
+              "tex": "5-3=2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "5+3=8",
+              "at": "eight",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{difference}<\\text{third side}<\\text{sum}",
+              "at": "sum"
+            }
+          ],
+          "pause": 2.29
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.5,
+          9.9,
+          4.3
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            9,
+            0
+          ],
+          "P": {
+            "on": "ta",
+            "deg": 50
+          },
+          "Q": {
+            "on": "tb",
+            "deg": 140
+          },
+          "G1": [
+            3,
+            0
+          ],
+          "G2": [
+            4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ta",
+            "circle": "A",
+            "r": 3
+          },
+          {
+            "id": "tb",
+            "circle": "B",
+            "r": 5
+          },
+          {
+            "id": "bq",
+            "seg": [
+              "B",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "a",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "base",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tQ",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "tP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "dim": [
+              "G1",
+              "G2"
+            ],
+            "side": "n",
+            "tex": "\\text{gap}",
+            "ink": "gold"
+          },
+          {
+            "id": "la",
+            "label": "3\\text{ cm}",
+            "at": "a",
+            "dir": "nw",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "5\\text{ cm}",
+            "at": "bq",
+            "dir": "ne",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l9",
+            "label": "9\\text{ cm}",
+            "at": "base",
+            "dir": "s",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the quick test. Find the longest side. The other two must add up to more than it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{shorter}+\\text{shorter}>\\text{longest}",
+              "label": "The reach test"
+            },
+            {
+              "do": "problem",
+              "text": "Sides 3 cm, 5 cm, 9 cm: a triangle?",
+              "at": "quick"
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "longest",
+              "until": "The",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "bq"
+              ],
+              "at": "other",
+              "until": "more"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try three, five and nine. Three plus five is eight, and eight is less than nine.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "l9",
+              "at": "nine",
+              "until": "Three",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "3+5=8",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "8<9",
+              "at": "less",
+              "fresh": true
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The shorter sides cannot reach each other: a gap. No triangle.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 0,
+              "at": "shorter",
+              "dur": 1.5
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 180,
+              "at": "shorter",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "gap"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No triangle}",
+              "at": "No"
+            }
+          ],
+          "pause": 1.3
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The lengths can come in any order. Which set makes a triangle?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which set makes a triangle?",
+              "choices": [
+                "5 cm, 14 cm, 7 cm",
+                "8 cm, 3 cm, 11 cm",
+                "6 cm, 17 cm, 16 cm"
+              ]
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five, fourteen, seven: five plus seven is twelve, less than fourteen. No.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "base1",
+              "at": "fourteen",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "l14",
+              "at": "fourteen"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s1a",
+                "s1b"
+              ],
+              "at": "plus",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "l5",
+                "l7"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "5+7=12<14",
+              "note": "\\text{no}",
+              "id": "s1",
+              "at": "less"
+            },
+            {
+              "do": "show",
+              "target": "gap1",
+              "at": "less"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight, three, eleven: eight plus three is exactly eleven. Flat, so no.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "base2",
+              "at": "eleven",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "l11",
+              "at": "eleven"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s2a",
+                "s2b"
+              ],
+              "at": "plus",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "l8",
+                "l3"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "8+3=11",
+              "note": "\\text{no}",
+              "id": "s2",
+              "fresh": true,
+              "at": "exactly"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm2",
+                "lflat"
+              ],
+              "at": "Flat"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six, seventeen, sixteen: six plus sixteen is twenty two, more than seventeen. Yes.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "base3",
+              "at": "seventeen",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "l17",
+              "at": "seventeen"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s3a",
+                "s3b"
+              ],
+              "at": "plus",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "l6",
+                "l16",
+                "dc3"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "6+16=22>17",
+              "note": "\\text{yes}",
+              "fresh": true,
+              "at": "more"
+            },
+            {
+              "do": "show",
+              "target": "t3",
+              "at": "Yes"
+            },
+            {
+              "do": "answer",
+              "tex": "6\\text{ cm}, 17\\text{ cm}, 16\\text{ cm}",
+              "at": "Yes"
+            }
+          ],
+          "pause": 2.07
+        },
+        {
+          "speaker": "teacher",
+          "say": "To remember the test: a straight side is the shortest distance between two corners, so a detour through the third corner is always longer.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "remember"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{shorter}+\\text{shorter}>\\text{longest}",
+              "label": "The reach test",
+              "at": "remember"
+            },
+            {
+              "do": "text",
+              "text": "Remember: a straight side is the shortest distance between two corners.",
+              "at": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": "base3",
+              "at": "straight",
+              "until": "so"
+            },
+            {
+              "do": "text",
+              "text": "A detour through the third corner is longer.",
+              "at": "detour"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s3a",
+                "s3b"
+              ],
+              "at": "detour",
+              "until": "longer"
+            }
+          ],
+          "pause": 0.8
+        }
+      ],
+      "figure": {
+        "view": [
+          -1.2,
+          -1.6,
+          18.2,
+          15.8
+        ],
+        "points": {
+          "a1": [
+            0,
+            14
+          ],
+          "g1": [
+            5,
+            14
+          ],
+          "h1": [
+            7,
+            14
+          ],
+          "b1": [
+            14,
+            14
+          ],
+          "a2": [
+            0,
+            10
+          ],
+          "m2": [
+            8,
+            10
+          ],
+          "b2": [
+            11,
+            10
+          ],
+          "a3": [
+            0,
+            0
+          ],
+          "b3": [
+            17,
+            0
+          ],
+          "c3": [
+            2.0294,
+            5.6464
+          ],
+          "L14": [
+            16.0,
+            14
+          ],
+          "L11": [
+            13.0,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "t3",
+            "poly": [
+              "a3",
+              "b3",
+              "c3"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "base1",
+            "seg": [
+              "a1",
+              "b1"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "s1a",
+            "seg": [
+              "a1",
+              "g1"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "s1b",
+            "seg": [
+              "h1",
+              "b1"
+            ],
+            "ink": "warm",
+            "w": 13
+          },
+          {
+            "id": "gap1",
+            "dim": [
+              "g1",
+              "h1"
+            ],
+            "side": "n",
+            "tex": "\\text{gap}",
+            "ink": "gold"
+          },
+          {
+            "id": "base2",
+            "seg": [
+              "a2",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "s2a",
+            "seg": [
+              "a2",
+              "m2"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "s2b",
+            "seg": [
+              "m2",
+              "b2"
+            ],
+            "ink": "warm",
+            "w": 13
+          },
+          {
+            "id": "base3",
+            "seg": [
+              "a3",
+              "b3"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "s3a",
+            "seg": [
+              "a3",
+              "c3"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "s3b",
+            "seg": [
+              "c3",
+              "b3"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "dm2",
+            "dot": "m2",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "dc3",
+            "dot": "c3",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "l14",
+            "label": "14\\text{ cm}",
+            "at": "L14",
+            "dir": "c"
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "s1a",
+            "dir": "n",
+            "ink": "accent"
+          },
+          {
+            "id": "l7",
+            "label": "7",
+            "at": "s1b",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "l11",
+            "label": "11\\text{ cm}",
+            "at": "L11",
+            "dir": "c"
+          },
+          {
+            "id": "l8",
+            "label": "8",
+            "at": "s2a",
+            "dir": "n",
+            "ink": "accent"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "s2b",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "lflat",
+            "label": "\\text{flat}",
+            "at": "m2",
+            "dir": "s",
+            "far": 0.9,
+            "ink": "gold"
+          },
+          {
+            "id": "l17",
+            "label": "17\\text{ cm}",
+            "at": "base3",
+            "dir": "s"
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "s3a",
+            "dir": "nw",
+            "ink": "accent"
+          },
+          {
+            "id": "l16",
+            "label": "16",
+            "at": "s3b",
+            "dir": "ne",
+            "ink": "warm"
+          }
+        ]
+      }
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.9,
+          10.8,
+          2.3
+        ],
+        "points": {
+          "N2": [
+            2,
+            0
+          ],
+          "N8": [
+            8,
+            0
+          ],
+          "W3": [
+            3,
+            0
+          ],
+          "W4": [
+            4,
+            0
+          ],
+          "W5": [
+            5,
+            0
+          ],
+          "W6": [
+            6,
+            0
+          ],
+          "W7": [
+            7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              0,
+              10
+            ],
+            "start": true
+          },
+          {
+            "id": "band",
+            "seg": [
+              "N2",
+              "N8"
+            ],
+            "ink": "accent",
+            "w": 12
+          },
+          {
+            "id": "e2",
+            "circle": "N2",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "e8",
+            "circle": "N8",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "d3",
+            "dot": "W3",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "d4",
+            "dot": "W4",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "d5",
+            "dot": "W5",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "d6",
+            "dot": "W6",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "d7",
+            "dot": "W7",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lf2",
+            "label": "\\text{flat}",
+            "at": "N2",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "lf8",
+            "label": "\\text{flat}",
+            "at": "N8",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "lt",
+            "label": "\\text{a corner stands}",
+            "at": "W5",
+            "dir": "n",
+            "far": 2.4,
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Fix two sides, three and five centimeters, and call the third side *x*. A corner stood only when *x* was more than two and less than eight.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{difference}<x<\\text{sum}",
+              "label": "The third side"
+            },
+            {
+              "do": "text",
+              "text": "Sides 3 cm, 5 cm and $x$ cm."
+            },
+            {
+              "do": "write",
+              "tex": "5-3<x<5+3",
+              "at": "third"
+            },
+            {
+              "do": "draw",
+              "target": "band",
+              "at": "more",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "lt",
+              "at": "stood"
+            },
+            {
+              "do": "show",
+              "target": "e2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "e8",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "2<x<8",
+              "at": "less"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and eight themselves are out: there the triangle is flat. So the whole number choices are three, four, five, six and seven.",
+          "do": [
+            {
+              "do": "show",
+              "target": "lf2",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "lf8",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e2",
+                "e8"
+              ],
+              "at": "flat",
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "d4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "d5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "d6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "d7",
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "Whole numbers: 3, 4, 5, 6, 7",
+              "at": "seven"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Least: three. Greatest: seven. How many? Seven minus three, plus one: five.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "three",
+              "until": "Greatest"
+            },
+            {
+              "do": "highlight",
+              "target": "d7",
+              "at": "seven",
+              "until": "How"
+            },
+            {
+              "do": "text",
+              "text": "Least 3. Greatest 7.",
+              "at": "Greatest"
+            },
+            {
+              "do": "write",
+              "tex": "7-3+1=5",
+              "at": "minus",
+              "fresh": true,
+              "note": "\\text{+1: count both ends}"
+            },
+            {
+              "do": "text",
+              "text": "Five choices.",
+              "at": "five"
+            }
+          ],
+          "pause": 1.55
+        },
+        {
+          "speaker": "teacher",
+          "say": "So read the question. Could the third side be four? Yes: four is between two and eight. Could it be eight? No: eight is flat.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "read"
+            },
+            {
+              "do": "problem",
+              "text": "Sides 3 and 5. Could the third side be 4? Could it be 8?",
+              "at": "Could"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "four",
+              "until": "Could",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "2<4<8",
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": "e8",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "8 is the sum: flat. No.",
+              "at": "No"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -1.6,
+          7.1,
+          6.1
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            5,
+            0
+          ],
+          "C": [
+            1.5,
+            2.598
+          ],
+          "R1": [
+            -0.5,
+            0
+          ],
+          "R2": [
+            6.5,
+            0
+          ],
+          "R3": [
+            6.5,
+            -0.85
+          ],
+          "R4": [
+            -0.5,
+            -0.85
+          ],
+          "ru0": [
+            0,
+            0
+          ],
+          "ru1": [
+            1,
+            0
+          ],
+          "ru2": [
+            2,
+            0
+          ],
+          "ru3": [
+            3,
+            0
+          ],
+          "ru4": [
+            4,
+            0
+          ],
+          "ru5": [
+            5,
+            0
+          ],
+          "ru6": [
+            6,
+            0
+          ],
+          "rd0": [
+            0,
+            -0.3
+          ],
+          "rd1": [
+            1,
+            -0.3
+          ],
+          "rd2": [
+            2,
+            -0.3
+          ],
+          "rd3": [
+            3,
+            -0.3
+          ],
+          "rd4": [
+            4,
+            -0.3
+          ],
+          "rd5": [
+            5,
+            -0.3
+          ],
+          "rd6": [
+            6,
+            -0.3
+          ],
+          "rn0": [
+            0,
+            -0.58
+          ],
+          "rn1": [
+            1,
+            -0.58
+          ],
+          "rn2": [
+            2,
+            -0.58
+          ],
+          "rn3": [
+            3,
+            -0.58
+          ],
+          "rn4": [
+            4,
+            -0.58
+          ],
+          "rn5": [
+            5,
+            -0.58
+          ],
+          "rn6": [
+            6,
+            -0.58
+          ],
+          "po0": {
+            "on": "pc1",
+            "deg": 0
+          },
+          "po1": {
+            "on": "pc1",
+            "deg": 10
+          },
+          "po2": {
+            "on": "pc1",
+            "deg": 20
+          },
+          "po3": {
+            "on": "pc1",
+            "deg": 30
+          },
+          "po4": {
+            "on": "pc1",
+            "deg": 40
+          },
+          "po5": {
+            "on": "pc1",
+            "deg": 50
+          },
+          "po6": {
+            "on": "pc1",
+            "deg": 60
+          },
+          "po7": {
+            "on": "pc1",
+            "deg": 70
+          },
+          "po8": {
+            "on": "pc1",
+            "deg": 80
+          },
+          "po9": {
+            "on": "pc1",
+            "deg": 90
+          },
+          "po10": {
+            "on": "pc1",
+            "deg": 100
+          },
+          "po11": {
+            "on": "pc1",
+            "deg": 110
+          },
+          "po12": {
+            "on": "pc1",
+            "deg": 120
+          },
+          "po13": {
+            "on": "pc1",
+            "deg": 130
+          },
+          "po14": {
+            "on": "pc1",
+            "deg": 140
+          },
+          "po15": {
+            "on": "pc1",
+            "deg": 150
+          },
+          "po16": {
+            "on": "pc1",
+            "deg": 160
+          },
+          "po17": {
+            "on": "pc1",
+            "deg": 170
+          },
+          "po18": {
+            "on": "pc1",
+            "deg": 180
+          },
+          "pi0": {
+            "on": "pc2",
+            "deg": 0
+          },
+          "pi1": {
+            "on": "pc2",
+            "deg": 10
+          },
+          "pi2": {
+            "on": "pc2",
+            "deg": 20
+          },
+          "pi3": {
+            "on": "pc2",
+            "deg": 30
+          },
+          "pi4": {
+            "on": "pc2",
+            "deg": 40
+          },
+          "pi5": {
+            "on": "pc2",
+            "deg": 50
+          },
+          "pi6": {
+            "on": "pc2",
+            "deg": 60
+          },
+          "pi7": {
+            "on": "pc2",
+            "deg": 70
+          },
+          "pi8": {
+            "on": "pc2",
+            "deg": 80
+          },
+          "pi9": {
+            "on": "pc2",
+            "deg": 90
+          },
+          "pi10": {
+            "on": "pc2",
+            "deg": 100
+          },
+          "pi11": {
+            "on": "pc2",
+            "deg": 110
+          },
+          "pi12": {
+            "on": "pc2",
+            "deg": 120
+          },
+          "pi13": {
+            "on": "pc2",
+            "deg": 130
+          },
+          "pi14": {
+            "on": "pc2",
+            "deg": 140
+          },
+          "pi15": {
+            "on": "pc2",
+            "deg": 150
+          },
+          "pi16": {
+            "on": "pc2",
+            "deg": 160
+          },
+          "pi17": {
+            "on": "pc2",
+            "deg": 170
+          },
+          "pi18": {
+            "on": "pc2",
+            "deg": 180
+          },
+          "pn0": {
+            "on": "pc3",
+            "deg": 12
+          },
+          "pn3": {
+            "on": "pc3",
+            "deg": 30
+          },
+          "pn6": {
+            "on": "pc3",
+            "deg": 60
+          },
+          "pn9": {
+            "on": "pc3",
+            "deg": 90
+          },
+          "pn12": {
+            "on": "pc3",
+            "deg": 120
+          },
+          "pn15": {
+            "on": "pc3",
+            "deg": 150
+          },
+          "pn18": {
+            "on": "pc3",
+            "deg": 168
+          },
+          "M": {
+            "on": "pc4",
+            "deg": 60
+          },
+          "L60": [
+            1.5,
+            0.78
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "rbody",
+            "poly": [
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rt0",
+            "seg": [
+              "ru0",
+              "rd0"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rt1",
+            "seg": [
+              "ru1",
+              "rd1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rt2",
+            "seg": [
+              "ru2",
+              "rd2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rt3",
+            "seg": [
+              "ru3",
+              "rd3"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rt4",
+            "seg": [
+              "ru4",
+              "rd4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rt5",
+            "seg": [
+              "ru5",
+              "rd5"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rt6",
+            "seg": [
+              "ru6",
+              "rd6"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rl0",
+            "label": "0",
+            "at": "rn0",
+            "dir": "c",
+            "size": "s",
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rl1",
+            "label": "1",
+            "at": "rn1",
+            "dir": "c",
+            "size": "s",
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rl2",
+            "label": "2",
+            "at": "rn2",
+            "dir": "c",
+            "size": "s",
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rl3",
+            "label": "3",
+            "at": "rn3",
+            "dir": "c",
+            "size": "s",
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rl4",
+            "label": "4",
+            "at": "rn4",
+            "dir": "c",
+            "size": "s",
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rl5",
+            "label": "5",
+            "at": "rn5",
+            "dir": "c",
+            "size": "s",
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "rl6",
+            "label": "6",
+            "at": "rn6",
+            "dir": "c",
+            "size": "s",
+            "group": "ruler",
+            "start": true
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "r": 95
+          },
+          {
+            "id": "pc1",
+            "circle": "A",
+            "r": 2.3
+          },
+          {
+            "id": "pc2",
+            "circle": "A",
+            "r": 2.05
+          },
+          {
+            "id": "pc3",
+            "circle": "A",
+            "r": 1.62
+          },
+          {
+            "id": "pc4",
+            "circle": "A",
+            "r": 2.62
+          },
+          {
+            "id": "pbody",
+            "poly": [
+              "po0",
+              "po1",
+              "po2",
+              "po3",
+              "po4",
+              "po5",
+              "po6",
+              "po7",
+              "po8",
+              "po9",
+              "po10",
+              "po11",
+              "po12",
+              "po13",
+              "po14",
+              "po15",
+              "po16",
+              "po17",
+              "po18"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "sheer": true,
+            "group": "pro"
+          },
+          {
+            "id": "pt0",
+            "seg": [
+              "pi0",
+              "po0"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt1",
+            "seg": [
+              "pi1",
+              "po1"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt2",
+            "seg": [
+              "pi2",
+              "po2"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt3",
+            "seg": [
+              "pi3",
+              "po3"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt4",
+            "seg": [
+              "pi4",
+              "po4"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt5",
+            "seg": [
+              "pi5",
+              "po5"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt6",
+            "seg": [
+              "pi6",
+              "po6"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt7",
+            "seg": [
+              "pi7",
+              "po7"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt8",
+            "seg": [
+              "pi8",
+              "po8"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt9",
+            "seg": [
+              "pi9",
+              "po9"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt10",
+            "seg": [
+              "pi10",
+              "po10"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt11",
+            "seg": [
+              "pi11",
+              "po11"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt12",
+            "seg": [
+              "pi12",
+              "po12"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt13",
+            "seg": [
+              "pi13",
+              "po13"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt14",
+            "seg": [
+              "pi14",
+              "po14"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt15",
+            "seg": [
+              "pi15",
+              "po15"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt16",
+            "seg": [
+              "pi16",
+              "po16"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt17",
+            "seg": [
+              "pi17",
+              "po17"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pt18",
+            "seg": [
+              "pi18",
+              "po18"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "pro"
+          },
+          {
+            "id": "pl0",
+            "label": "0",
+            "at": "pn0",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "group": "pro"
+          },
+          {
+            "id": "pl3",
+            "label": "30",
+            "at": "pn3",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "group": "pro"
+          },
+          {
+            "id": "pl6",
+            "label": "60",
+            "at": "pn6",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "group": "pro"
+          },
+          {
+            "id": "pl9",
+            "label": "90",
+            "at": "pn9",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "group": "pro"
+          },
+          {
+            "id": "pl12",
+            "label": "120",
+            "at": "pn12",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "group": "pro"
+          },
+          {
+            "id": "pl15",
+            "label": "150",
+            "at": "pn15",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "group": "pro"
+          },
+          {
+            "id": "pl18",
+            "label": "180",
+            "at": "pn18",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "group": "pro"
+          },
+          {
+            "id": "mk",
+            "dot": "M",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "l5",
+            "label": "5\\text{ cm}",
+            "at": "s1",
+            "dir": "s"
+          },
+          {
+            "id": "l3",
+            "label": "3\\text{ cm}",
+            "at": "s2",
+            "dir": "nw"
+          },
+          {
+            "id": "l60",
+            "label": "60^\\circ",
+            "at": "L60",
+            "dir": "c",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a different instruction: sides of five and three centimeters, with sixty degrees between them.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "5 cm and 3 cm, with 60° between them"
+            },
+            {
+              "do": "text",
+              "text": "Two sides and the angle between them."
+            },
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "three"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take a ruler, and rule the five centimeter side.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "ruler"
+            },
+            {
+              "do": "text",
+              "text": "1. Rule the 5 cm side.",
+              "at": "ruler"
+            },
+            {
+              "do": "draw",
+              "target": "s1",
+              "at": "five",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "side"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Center a protractor on the corner where the sides will meet, zero line along the first side, and mark sixty degrees.",
+          "do": [
+            {
+              "do": "show",
+              "target": "pro",
+              "at": "protractor",
+              "dur": 0.5
+            },
+            {
+              "do": "text",
+              "text": "2. Center the protractor on the corner, zero line along the side.",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "mk",
+              "at": "mark"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pt6",
+                "pl6"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "text",
+              "text": "3. Mark 60°.",
+              "at": "sixty"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn the ruler to the mark and rule three centimeters.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "pro",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "ruler",
+              "about": "A",
+              "deg": 60,
+              "at": "Turn",
+              "dur": 2.0
+            },
+            {
+              "do": "text",
+              "text": "4. Rule 3 cm through the mark.",
+              "at": "rule"
+            },
+            {
+              "do": "draw",
+              "target": "s2",
+              "at": "three",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "l3",
+                "dC"
+              ],
+              "at": "centimeters"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both free ends are fixed now, so only one side can join them.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ruler",
+                "mk"
+              ],
+              "at": "Both"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l5",
+                "ang",
+                "l60"
+              ],
+              "at": "free"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "dC"
+              ],
+              "at": "ends",
+              "until": "so"
+            },
+            {
+              "do": "draw",
+              "target": "s3",
+              "at": "join",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "tri",
+              "at": "join"
+            },
+            {
+              "do": "text",
+              "text": "5. Join the free ends.",
+              "at": "join"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The angle between the two given sides is called the included angle. Two sides and their included angle fix exactly one triangle.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ang",
+              "at": "between",
+              "until": "is"
+            },
+            {
+              "do": "clear",
+              "at": "included"
+            },
+            {
+              "do": "term",
+              "word": "included angle",
+              "meaning": "The angle between the two given sides.",
+              "at": "included"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Exactly one triangle}",
+              "at": "exactly"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side, angle, side: *S* *A* *S*. And three sides that close: *S* *S* *S*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Side"
+            },
+            {
+              "do": "text",
+              "text": "SAS: side, angle, side.",
+              "at": "Side"
+            },
+            {
+              "do": "highlight",
+              "target": "ang",
+              "at": "angle",
+              "until": "And"
+            },
+            {
+              "do": "text",
+              "text": "SSS: three sides that close.",
+              "at": "three"
+            }
+          ],
+          "pause": 0.9
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.0,
+          -2.9,
+          7.1,
+          5.6
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            3.554,
+            4.236
+          ],
+          "G": {
+            "on": "ra",
+            "deg": 0
+          },
+          "H": {
+            "on": "rb",
+            "deg": 180
+          },
+          "a0": {
+            "on": "wa",
+            "deg": 0
+          },
+          "a1": {
+            "on": "wa",
+            "deg": 10
+          },
+          "a2": {
+            "on": "wa",
+            "deg": 20
+          },
+          "a3": {
+            "on": "wa",
+            "deg": 30
+          },
+          "a4": {
+            "on": "wa",
+            "deg": 40
+          },
+          "a5": {
+            "on": "wa",
+            "deg": 50
+          },
+          "b0": {
+            "on": "wb",
+            "deg": 120
+          },
+          "b1": {
+            "on": "wb",
+            "deg": 130
+          },
+          "b2": {
+            "on": "wb",
+            "deg": 140
+          },
+          "b3": {
+            "on": "wb",
+            "deg": 150
+          },
+          "b4": {
+            "on": "wb",
+            "deg": 160
+          },
+          "b5": {
+            "on": "wb",
+            "deg": 170
+          },
+          "b6": {
+            "on": "wb",
+            "deg": 180
+          },
+          "c0": {
+            "on": "wc",
+            "deg": 230
+          },
+          "c1": {
+            "on": "wc",
+            "deg": 240
+          },
+          "c2": {
+            "on": "wc",
+            "deg": 250
+          },
+          "c3": {
+            "on": "wc",
+            "deg": 260
+          },
+          "c4": {
+            "on": "wc",
+            "deg": 270
+          },
+          "c5": {
+            "on": "wc",
+            "deg": 280
+          },
+          "c6": {
+            "on": "wc",
+            "deg": 290
+          },
+          "c7": {
+            "on": "wc",
+            "deg": 300
+          },
+          "O": [
+            3,
+            -1.95
+          ],
+          "O1": [
+            1.2,
+            -1.95
+          ],
+          "O2": [
+            4.8,
+            -1.95
+          ],
+          "LA": [
+            1.42,
+            0.68
+          ],
+          "LB": [
+            4.62,
+            0.68
+          ],
+          "LC": [
+            3.44,
+            2.86
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "ra",
+            "circle": "A",
+            "r": 6.5
+          },
+          {
+            "id": "rb",
+            "circle": "B",
+            "r": 5.9
+          },
+          {
+            "id": "wa",
+            "circle": "A",
+            "r": 1.3
+          },
+          {
+            "id": "wb",
+            "circle": "B",
+            "r": 1.3
+          },
+          {
+            "id": "wc",
+            "circle": "C",
+            "r": 1.3
+          },
+          {
+            "id": "rayA",
+            "seg": [
+              "A",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rayB",
+            "seg": [
+              "B",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "base",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "B",
+              "A",
+              "G"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 95
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "A",
+              "B",
+              "H"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 95
+          },
+          {
+            "id": "angC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 95
+          },
+          {
+            "id": "line",
+            "seg": [
+              "O1",
+              "O2"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "wA",
+            "poly": [
+              "A",
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "wB",
+            "poly": [
+              "B",
+              "b0",
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "b6"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "wC",
+            "poly": [
+              "C",
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "c6",
+              "c7"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "l6",
+            "label": "6\\text{ cm}",
+            "at": "base",
+            "dir": "s",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "la5",
+            "label": "50^\\circ",
+            "at": "LA",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "lb6",
+            "label": "60^\\circ",
+            "at": "LB",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "lc7",
+            "label": "70^\\circ",
+            "at": "LC",
+            "dir": "c",
+            "ink": "blue"
+          },
+          {
+            "id": "l180",
+            "label": "180^\\circ",
+            "at": "O",
+            "dir": "s",
+            "far": 0.6
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "far": 0.5,
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "far": 0.5,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "far": 0.5
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next: one side, with an angle at each end. On a six centimeter base, aim a ray at fifty degrees from the left end, and a ray at sixty degrees from the right end.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A 6 cm side with 50° and 60° at its ends"
+            },
+            {
+              "do": "text",
+              "text": "One side, and the angle at each end."
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "six",
+              "until": "aim"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rayA",
+                "angA"
+              ],
+              "at": "aim",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "deg": 50,
+              "at": "fifty",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "la5",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rayB",
+                "angB"
+              ],
+              "at": "and",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "H",
+              "deg": 120,
+              "at": "sixty",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lb6",
+              "at": "right"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A protractor on paper, or a digital tool, does the same job. The rays meet at one point only: exactly one triangle. Angle, side, angle: *A* *S* *A*.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Paper or digital: the same steps.",
+              "at": "digital"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "nC"
+              ],
+              "at": "meet"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAC",
+                "sBC",
+                "tri"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Exactly one triangle}",
+              "at": "exactly"
+            },
+            {
+              "do": "text",
+              "text": "ASA: angle, side, angle.",
+              "at": "Angle"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is the top angle? Copy the three corners and set them side by side. They fill a straight angle: one hundred eighty degrees.",
+          "do": [
+            {
+              "do": "show",
+              "target": "angC",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wA",
+                "wB",
+                "wC"
+              ],
+              "at": "Copy",
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": "l6",
+              "at": "Copy"
+            },
+            {
+              "do": "show",
+              "target": "line",
+              "at": "set"
+            },
+            {
+              "do": "slide",
+              "target": "wA",
+              "by": [
+                3,
+                -1.95
+              ],
+              "at": "set",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "wB",
+              "by": [
+                -3,
+                -1.95
+              ],
+              "at": "them",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "wC",
+              "about": "C",
+              "deg": 180,
+              "at": "side",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "wC",
+              "by": [
+                -0.554,
+                -6.186
+              ],
+              "at": "side",
+              "dur": 1.8
+            },
+            {
+              "do": "clear",
+              "at": "fill"
+            },
+            {
+              "do": "text",
+              "text": "Three corners fill a straight angle.",
+              "at": "fill"
+            },
+            {
+              "do": "show",
+              "target": "l180",
+              "at": "hundred"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is true in every triangle. So the top angle is one hundred eighty, minus fifty, minus sixty: seventy.",
+          "do": [
+            {
+              "do": "text",
+              "text": "In every triangle, the angles total 180°.",
+              "at": "every"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-50^\\circ-60^\\circ=70^\\circ",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "lc7",
+              "at": "seventy"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "If the given side is not between the given angles, find the missing angle first. With fifty and seventy, it is sixty. Then build as before, each measure at its named corner.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "If"
+            },
+            {
+              "do": "header",
+              "text": "Given: 50° at A, 70° at C, and AB = 6 cm",
+              "at": "If"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wA",
+                "wB",
+                "wC",
+                "line",
+                "l180"
+              ],
+              "at": "If",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "If",
+              "dur": 0.3
+            },
+            {
+              "do": "text",
+              "text": "A side that is not between the given angles?",
+              "at": "side"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "l6"
+              ],
+              "at": "side",
+              "until": "angles"
+            },
+            {
+              "do": "hide",
+              "target": "lb6",
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angA",
+                "la5",
+                "angC",
+                "lc7"
+              ],
+              "at": "angles",
+              "until": "find"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angA",
+                "la5"
+              ],
+              "at": "fifty",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angC",
+                "lc7"
+              ],
+              "at": "seventy",
+              "until": "it"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ-50^\\circ-70^\\circ=60^\\circ",
+              "at": "is",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "lb6",
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angB",
+                "lb6"
+              ],
+              "at": "sixty",
+              "until": "Then"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sAC",
+                "sBC",
+                "tri"
+              ],
+              "at": "Then",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "build",
+              "dur": 0.5
+            },
+            {
+              "do": "text",
+              "text": "Now AB has 50° and 60° at its ends: build as ASA.",
+              "at": "build"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAC",
+                "sBC",
+                "tri"
+              ],
+              "at": "corner",
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "corner",
+              "dur": 0.4
+            }
+          ],
+          "pause": 3.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -1.7,
+          13.3,
+          9.7
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            3.554,
+            4.236
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "start": true
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 80,
+            "start": true
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 80,
+            "start": true
+          },
+          {
+            "id": "angC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 80,
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "50^\\circ",
+            "at": "A",
+            "dir": "w",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "60^\\circ",
+            "at": "B",
+            "dir": "e",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lc",
+            "label": "70^\\circ",
+            "at": "C",
+            "dir": "n",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "l6",
+            "label": "6\\text{ cm}",
+            "at": "sAB",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12\\text{ cm}",
+            "at": "sAB",
+            "dir": "s"
+          },
+          {
+            "id": "l9",
+            "label": "9\\text{ cm}",
+            "at": "sAB",
+            "dir": "s"
+          },
+          {
+            "id": "l4",
+            "label": "4\\text{ cm}",
+            "at": "sAB",
+            "dir": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now keep only the angles, fifty, sixty and seventy degrees, and let go of the six centimeter side.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Only the angles: 50°, 60° and 70°"
+            },
+            {
+              "do": "text",
+              "text": "No side length is given."
+            },
+            {
+              "do": "highlight",
+              "target": "angA",
+              "at": "fifty",
+              "until": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": "angB",
+              "at": "sixty",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "seventy",
+              "until": "and",
+              "untilNth": 2
+            },
+            {
+              "do": "hide",
+              "target": "l6",
+              "at": "let"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The triangle grows, and every opening stays the same. Twelve centimeters works.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  12,
+                  0
+                ],
+                "C": [
+                  7.108,
+                  8.472
+                ]
+              },
+              "at": "grows",
+              "dur": 2.8
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "Twelve"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So does four. So does nine. Angles fix the shape, not the size: three angles that fit give many triangles, never just one.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "l12",
+              "at": "four",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  4,
+                  0
+                ],
+                "C": [
+                  2.369,
+                  2.824
+                ]
+              },
+              "at": "four",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "l4",
+              "at": "nine",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "l9",
+              "at": "nine",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  9,
+                  0
+                ],
+                "C": [
+                  5.331,
+                  6.354
+                ]
+              },
+              "at": "nine",
+              "dur": 1.5
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{More than one triangle}",
+              "at": "many"
+            },
+            {
+              "do": "watch",
+              "text": "Three angles that total 180° give many triangles, not one.",
+              "at": "never"
+            }
+          ],
+          "pause": 2.37
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -1.6,
+          4.2,
+          3.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "L1": [
+            -3.6,
+            0
+          ],
+          "L2": [
+            3.6,
+            0
+          ],
+          "h0": {
+            "on": "hc",
+            "deg": 0
+          },
+          "h1": {
+            "on": "hc",
+            "deg": 10
+          },
+          "h2": {
+            "on": "hc",
+            "deg": 20
+          },
+          "h3": {
+            "on": "hc",
+            "deg": 30
+          },
+          "h4": {
+            "on": "hc",
+            "deg": 40
+          },
+          "h5": {
+            "on": "hc",
+            "deg": 50
+          },
+          "h6": {
+            "on": "hc",
+            "deg": 60
+          },
+          "h7": {
+            "on": "hc",
+            "deg": 70
+          },
+          "h8": {
+            "on": "hc",
+            "deg": 80
+          },
+          "h9": {
+            "on": "hc",
+            "deg": 90
+          },
+          "h10": {
+            "on": "hc",
+            "deg": 100
+          },
+          "h11": {
+            "on": "hc",
+            "deg": 110
+          },
+          "h12": {
+            "on": "hc",
+            "deg": 120
+          },
+          "h13": {
+            "on": "hc",
+            "deg": 130
+          },
+          "h14": {
+            "on": "hc",
+            "deg": 140
+          },
+          "h15": {
+            "on": "hc",
+            "deg": 150
+          },
+          "h16": {
+            "on": "hc",
+            "deg": 160
+          },
+          "h17": {
+            "on": "hc",
+            "deg": 170
+          },
+          "h18": {
+            "on": "hc",
+            "deg": 180
+          },
+          "h19": {
+            "on": "hc",
+            "deg": 190
+          },
+          "m5": {
+            "on": "hl",
+            "deg": 25
+          },
+          "m6": {
+            "on": "hl",
+            "deg": 80
+          },
+          "m8": {
+            "on": "hl",
+            "deg": 146
+          },
+          "m9": {
+            "on": "hl",
+            "deg": 140
+          },
+          "LO": [
+            -2.2,
+            -1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "hc",
+            "circle": "O",
+            "r": 3
+          },
+          {
+            "id": "hl",
+            "circle": "O",
+            "r": 1.95
+          },
+          {
+            "id": "w50",
+            "poly": [
+              "O",
+              "h0",
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "w60",
+            "poly": [
+              "O",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "w70",
+            "poly": [
+              "O",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "w70f",
+            "poly": [
+              "O",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "w60b",
+            "poly": [
+              "O",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "gapw",
+            "poly": [
+              "O",
+              "h17",
+              "h18"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "w80",
+            "poly": [
+              "O",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18",
+              "h19"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "over",
+            "poly": [
+              "O",
+              "h18",
+              "h19"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "line",
+            "seg": [
+              "L1",
+              "L2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "l50",
+            "label": "50^\\circ",
+            "at": "m5",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "l60",
+            "label": "60^\\circ",
+            "at": "m6",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "l70",
+            "label": "70^\\circ\\text{ left}",
+            "at": "m8",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "l80",
+            "label": "80^\\circ",
+            "at": "m8",
+            "dir": "c",
+            "ink": "blue"
+          },
+          {
+            "id": "l60b",
+            "label": "60^\\circ",
+            "at": "m9",
+            "dir": "c",
+            "ink": "blue"
+          },
+          {
+            "id": "l70f",
+            "label": "70^\\circ",
+            "at": "m8",
+            "dir": "c",
+            "ink": "blue"
+          },
+          {
+            "id": "lover",
+            "label": "10^\\circ\\text{ too much}",
+            "at": "LO",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "lgap",
+            "label": "10^\\circ\\text{ gap}",
+            "at": "LO",
+            "dir": "c",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can the angles be fifty, sixty and eighty degrees? Set them on a straight line: fifty and sixty leave room for exactly seventy.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Angles of 50°, 60° and 80°"
+            },
+            {
+              "do": "problem",
+              "text": "Can a triangle have angles of 50°, 60° and 80°?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "w50",
+                "l50"
+              ],
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "w60",
+                "l60"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "straight",
+              "until": "fifty",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "w70",
+                "l70"
+              ],
+              "at": "room"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighty pushes past the line: the total is one hundred ninety, not one hundred eighty. No triangle.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "w70",
+                "l70"
+              ],
+              "at": "Eighty",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "w80",
+                "l80"
+              ],
+              "at": "Eighty",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "over",
+                "lover"
+              ],
+              "at": "past"
+            },
+            {
+              "do": "write",
+              "tex": "50^\\circ+60^\\circ+80^\\circ=190^\\circ",
+              "at": "total"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No triangle}",
+              "at": "No"
+            }
+          ],
+          "pause": 1.91
+        },
+        {
+          "speaker": "teacher",
+          "say": "A third angle of sixty, in place of eighty, would leave a gap. Only seventy closes the triangle: three angles must total exactly one hundred eighty.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "sixty"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "w80",
+                "l80",
+                "over",
+                "lover"
+              ],
+              "at": "sixty",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "w60b",
+                "l60b"
+              ],
+              "at": "sixty",
+              "dur": 0.3
+            },
+            {
+              "do": "text",
+              "text": "A third angle of 60° instead of 80° leaves a gap.",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gapw",
+                "lgap"
+              ],
+              "at": "gap"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "w60b",
+                "l60b",
+                "gapw",
+                "lgap"
+              ],
+              "at": "seventy",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "w70f",
+                "l70f"
+              ],
+              "at": "seventy",
+              "dur": 0.3
+            },
+            {
+              "do": "write",
+              "tex": "50^\\circ+60^\\circ+70^\\circ=180^\\circ",
+              "at": "closes"
+            },
+            {
+              "do": "text",
+              "text": "Three angles must total exactly 180°.",
+              "at": "exactly"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.1,
+          5.4,
+          5.3
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            0
+          ],
+          "G": {
+            "on": "ra",
+            "deg": 0
+          },
+          "H": {
+            "on": "rb",
+            "deg": 180
+          },
+          "LA": [
+            0.85,
+            0.95
+          ],
+          "LB": [
+            3.15,
+            0.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "ra",
+            "circle": "A",
+            "r": 4.6
+          },
+          {
+            "id": "rb",
+            "circle": "B",
+            "r": 4.6
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "B",
+              "A",
+              "G"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 90
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "A",
+              "B",
+              "H"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 90
+          },
+          {
+            "id": "base",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rayA",
+            "seg": [
+              "A",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "rayB",
+            "seg": [
+              "B",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "l100",
+            "label": "100^\\circ",
+            "at": "LA",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "l90",
+            "label": "90^\\circ",
+            "at": "LB",
+            "dir": "c",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two angles can already be too much. Ask for one hundred degrees at one end of a side and ninety at the other.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Angles of 100° and 90° on one side"
+            },
+            {
+              "do": "text",
+              "text": "Two angles: 100° and 90°."
+            },
+            {
+              "do": "show",
+              "target": [
+                "rayA",
+                "angA"
+              ],
+              "at": "Ask",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "deg": 100,
+              "at": "hundred",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "l100",
+              "at": "degrees"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rayB",
+                "angB"
+              ],
+              "at": "ninety",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "H",
+              "deg": 90,
+              "at": "ninety",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "l90",
+              "at": "other"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is one hundred ninety. Nothing is left for a third angle: the rays lean apart and never meet. Two angles must total less than one hundred eighty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "100^\\circ+90^\\circ=190^\\circ",
+              "at": "hundred"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "rays",
+              "until": "Two"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No triangle}",
+              "at": "never"
+            },
+            {
+              "do": "text",
+              "text": "Two angles must total less than 180°.",
+              "at": "less"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -2.7,
+          13.5,
+          5.5
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "X": [
+            12.9,
+            0
+          ],
+          "Y": [
+            8.227,
+            4.75
+          ],
+          "C": [
+            6.928,
+            4
+          ],
+          "S": {
+            "on": "sc",
+            "deg": 345
+          },
+          "ka0": {
+            "on": "sc",
+            "deg": 345
+          },
+          "ka1": {
+            "on": "sc",
+            "deg": 336
+          },
+          "ka2": {
+            "on": "sc",
+            "deg": 327
+          },
+          "ka3": {
+            "on": "sc",
+            "deg": 318.19
+          },
+          "kb0": {
+            "on": "sc",
+            "deg": 318.19
+          },
+          "kb1": {
+            "on": "sc",
+            "deg": 306
+          },
+          "kb2": {
+            "on": "sc",
+            "deg": 294
+          },
+          "kb3": {
+            "on": "sc",
+            "deg": 282
+          },
+          "kb4": {
+            "on": "sc",
+            "deg": 270
+          },
+          "kb5": {
+            "on": "sc",
+            "deg": 258
+          },
+          "kb6": {
+            "on": "sc",
+            "deg": 246
+          },
+          "kb7": {
+            "on": "sc",
+            "deg": 234
+          },
+          "kb8": {
+            "on": "sc",
+            "deg": 221.81
+          },
+          "B1": [
+            2.456,
+            0
+          ],
+          "B2": [
+            11.4,
+            0
+          ],
+          "F": [
+            6.928,
+            0
+          ],
+          "L30": [
+            1.1,
+            1.6
+          ],
+          "L6c": [
+            5.2,
+            1.3
+          ],
+          "L4": [
+            8.2,
+            1.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "sc",
+            "circle": "C",
+            "r": 6
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "A",
+              "B2",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "sheer": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "A",
+              "B1",
+              "C"
+            ],
+            "fill": "accent-fill"
+          },
+          {
+            "id": "ang30",
+            "angle": [
+              "X",
+              "A",
+              "Y"
+            ],
+            "r": 130,
+            "start": true
+          },
+          {
+            "id": "ray1",
+            "seg": [
+              "A",
+              "X"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "ray2",
+            "seg": [
+              "A",
+              "Y"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "arcA",
+            "curve": [
+              "ka0",
+              "ka1",
+              "ka2",
+              "ka3"
+            ],
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "arcB",
+            "curve": [
+              "kb0",
+              "kb1",
+              "kb2",
+              "kb3",
+              "kb4",
+              "kb5",
+              "kb6",
+              "kb7",
+              "kb8"
+            ],
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "ab2",
+            "seg": [
+              "A",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "ab1",
+            "seg": [
+              "A",
+              "B1"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "cb2",
+            "seg": [
+              "C",
+              "B2"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "cb1",
+            "seg": [
+              "C",
+              "B1"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "swing",
+            "seg": [
+              "C",
+              "S"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "ink",
+            "r": 10
+          },
+          {
+            "id": "dB2",
+            "dot": "B2",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "dB1",
+            "dot": "B1",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "tS",
+            "dot": "S",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "far": 0.6
+          },
+          {
+            "id": "l30",
+            "label": "30^\\circ",
+            "at": "L30",
+            "dir": "c",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "l8",
+            "label": "8\\text{ cm}",
+            "at": "sAC",
+            "dir": "nw",
+            "far": 0.7
+          },
+          {
+            "id": "l6",
+            "label": "6\\text{ cm}",
+            "at": "swing",
+            "dir": "ne",
+            "far": 0.7,
+            "ink": "warm"
+          },
+          {
+            "id": "l6b",
+            "label": "6\\text{ cm}",
+            "at": "cb2",
+            "dir": "ne",
+            "far": 0.7,
+            "ink": "warm"
+          },
+          {
+            "id": "l6c",
+            "label": "6\\text{ cm}",
+            "at": "L6c",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "l4",
+            "label": "4\\text{ cm}",
+            "at": "L4",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "C",
+              "F",
+              "A"
+            ],
+            "right": true,
+            "r": 28
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, move the angle. Draw thirty degrees at *A*. Each arm is a ray: a straight path that starts at *A* and goes on forever in one direction.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "30° at A, then sides of 8 cm and 6 cm"
+            },
+            {
+              "do": "text",
+              "text": "One angle and two sides, arranged a new way."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang30",
+                "l30"
+              ],
+              "at": "thirty",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ray1",
+                "ray2"
+              ],
+              "at": "ray",
+              "until": "forever"
+            },
+            {
+              "do": "term",
+              "word": "ray",
+              "meaning": "A straight path that starts at a point and goes on forever in one direction.",
+              "at": "ray"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mark *C* eight centimeters along one ray, and swing a six centimeter side from *C* down to the other ray.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "sAC",
+              "at": "eight",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC",
+                "l8"
+              ],
+              "at": "centimeters"
+            },
+            {
+              "do": "show",
+              "target": [
+                "swing",
+                "tS",
+                "l6"
+              ],
+              "at": "six",
+              "dur": 0.4
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 318.19,
+              "at": "down",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "arcA",
+              "at": "down",
+              "dur": 1.8
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "It lands here. Keep swinging: it dips below, and lands a second time.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dB2",
+                "cb2",
+                "t2"
+              ],
+              "at": "here",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "l6b",
+              "at": "Keep",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": "l6",
+              "at": "Keep",
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 221.81,
+              "at": "Keep",
+              "dur": 3.0
+            },
+            {
+              "do": "draw",
+              "target": "arcB",
+              "at": "Keep",
+              "dur": 3.0
+            },
+            {
+              "do": "show",
+              "target": [
+                "dB1",
+                "cb1",
+                "t1",
+                "l6c"
+              ],
+              "at": "second"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two landings make two different triangles: one has a long base, the other a short one.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "different"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Two different triangles}",
+              "at": "different"
+            },
+            {
+              "do": "show",
+              "target": "ab2",
+              "at": "long"
+            },
+            {
+              "do": "show",
+              "target": "ab1",
+              "at": "short"
+            },
+            {
+              "do": "hide",
+              "target": "t1",
+              "at": "long",
+              "dur": 0.3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t2",
+                "sAC",
+                "cb2"
+              ],
+              "at": "long",
+              "until": "the"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "short",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": "t2",
+              "at": "short",
+              "dur": 0.3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "sAC",
+                "cb1"
+              ],
+              "at": "short"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "*C* is four centimeters from that ray. Six is more than four, so the side can reach the ray. Six is also less than eight, the side from *A*, so it lands on the ray twice.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "four",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "l4",
+                "rt"
+              ],
+              "at": "centimeters"
+            },
+            {
+              "do": "text",
+              "text": "6 cm > 4 cm: the side reaches the ray.",
+              "at": "reach"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAC",
+                "l8"
+              ],
+              "at": "eight",
+              "until": "so",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "6 cm < 8 cm: both landings are on the ray.",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cb1",
+                "cb2"
+              ],
+              "at": "twice"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "This angle is not between the given sides. It is opposite one. With two sides and one angle, check where the angle sits: only an included angle is sure to fix one triangle.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "This"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang30",
+                "l30"
+              ],
+              "at": "angle",
+              "until": "It"
+            },
+            {
+              "do": "text",
+              "text": "This angle is opposite a given side, not between the sides.",
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": "cb1",
+              "at": "opposite",
+              "until": "With"
+            },
+            {
+              "do": "watch",
+              "text": "Two sides and one angle: only an included angle is sure to fix one triangle.",
+              "at": "sits"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.25,
+          -1.3,
+          8.25,
+          4.7
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            8,
+            0
+          ],
+          "P": {
+            "on": "ta",
+            "deg": 0
+          },
+          "B2": [
+            6,
+            0
+          ],
+          "C2": [
+            1.6667,
+            2.4944
+          ]
+        },
+        "parts": [
+          {
+            "id": "ta",
+            "circle": "A",
+            "r": 3
+          },
+          {
+            "id": "triU",
+            "poly": [
+              "A",
+              "B",
+              "P"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "tri2",
+            "poly": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "fill": "gold-fill"
+          },
+          {
+            "id": "ang2A",
+            "angle": [
+              "B2",
+              "A",
+              "C2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 70
+          },
+          {
+            "id": "ang2B",
+            "angle": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 70
+          },
+          {
+            "id": "ang2C",
+            "angle": [
+              "A",
+              "C2",
+              "B2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 70
+          },
+          {
+            "id": "bp",
+            "seg": [
+              "B",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 13,
+            "start": true
+          },
+          {
+            "id": "a",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "base",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "s2b",
+            "seg": [
+              "B2",
+              "C2"
+            ],
+            "ink": "warm",
+            "w": 13
+          },
+          {
+            "id": "s2c",
+            "seg": [
+              "A",
+              "C2"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "s2a",
+            "seg": [
+              "A",
+              "B2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "cP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "d2B",
+            "dot": "B2",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "d2C",
+            "dot": "C2",
+            "ink": "gold",
+            "r": 13
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, for any measurements, ask two questions. First: can they close a triangle at all?",
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 56.251,
+              "dur": 2.5
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two questions to ask"
+            },
+            {
+              "do": "text",
+              "text": "1. Can they close a triangle?"
+            },
+            {
+              "do": "show",
+              "target": "cP",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  6,
+                  0
+                ]
+              },
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "triU",
+              "at": "close"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sides must reach: shorter plus shorter is more than the longest. Three angles must total exactly one hundred eighty, so two given angles must total less.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Sides: shorter + shorter > longest.",
+              "at": "reach"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "bp"
+              ],
+              "at": "shorter",
+              "until": "is"
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "longest",
+              "until": "Three"
+            },
+            {
+              "do": "text",
+              "text": "Angles: three total exactly 180°; two total less than 180°.",
+              "at": "Three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then: do they fix its size and shape? Three sides do. So do two sides with their included angle, and two angles with a side, when we know where the side goes: between the two angles, or opposite a named one.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Then"
+            },
+            {
+              "do": "text",
+              "text": "2. Do they fix its size and shape?",
+              "at": "fix"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "bp",
+                "base"
+              ],
+              "at": "Three",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Exactly one: SSS, SAS, and two angles with a side in a stated place: between them, or opposite a named one.",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "ang2A",
+              "at": "included"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ang2B",
+                "ang2C"
+              ],
+              "at": "angles"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "dA",
+                "dB"
+              ],
+              "at": "between",
+              "until": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "bp",
+              "at": "opposite"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angles alone do not: the size is free.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tri2",
+                "s2a",
+                "s2b",
+                "s2c",
+                "d2B",
+                "d2C"
+              ],
+              "at": "Angles",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "triU",
+                "a",
+                "bp",
+                "base",
+                "cP",
+                "dB"
+              ],
+              "at": "alone",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  -1.5,
+                  0
+                ],
+                "B2": [
+                  7.5,
+                  0
+                ],
+                "C2": [
+                  1.0,
+                  3.7417
+                ]
+              },
+              "at": "size",
+              "dur": 2.2
+            },
+            {
+              "do": "text",
+              "text": "Angles alone: one shape, many sizes.",
+              "at": "size"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, can the measurements close a triangle? Then, do they fix its size and shape?",
+          "do": [
+            {
+              "do": "clear",
+              "at": "First"
+            },
+            {
+              "do": "text",
+              "text": "1. Can the measures close a triangle?",
+              "at": "can"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  0,
+                  0
+                ],
+                "B2": [
+                  6,
+                  0
+                ],
+                "C2": [
+                  1.6667,
+                  2.4944
+                ]
+              },
+              "at": "Then",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "2. Do they fix its size and shape?",
+              "at": "do"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}
