@@ -1,0 +1,1368 @@
+{
+  "id": "function-evaluation--sf",
+  "title": "Evaluating a function",
+  "skill": "function-evaluation",
+  "teaches": [
+    "sat-entry-fn-linear-notation",
+    "radical-function-value"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A function assigns exactly one output to each allowed input. Evaluating means finding that output.",
+          "do": [
+            {
+              "do": "header",
+              "tex": "f(x)=2x^2+3x+5"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{input }{-3}\\;\\longrightarrow\\;\\text{output }f(-3)",
+              "at": "Evaluating"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The letter *f* names the function. Read *f* of negative three: the output for input negative three, not multiplication.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "f(-3)\\ \\text{is not}\\ f\\times(-3)",
+              "fresh": true,
+              "at": "Read"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The domain is the set of allowed inputs. This rule accepts every real number, including negative three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{Domain: allowed inputs}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Here: all real numbers}",
+              "fresh": true,
+              "at": "every"
+            },
+            {
+              "do": "overview",
+              "at": "three"
+            }
+          ],
+          "pause": 0.7
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Before substituting a negative input, notice what parentheses do. They make the entire negative three the number being squared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{What is being squared?}"
+            },
+            {
+              "do": "write",
+              "tex": "(-3)^2",
+              "id": "paren"
+            },
+            {
+              "do": "write",
+              "tex": "=(-3)(-3)",
+              "at": "entire"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative three times negative three is positive nine. Without parentheses, square the three first, then take its negative.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=9",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "-3^2=-(3^2)",
+              "at": "Without",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=-9",
+              "at": "take",
+              "fresh": true
+            },
+            {
+              "do": "overview",
+              "at": "take"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Evaluate *f* of negative three. Replace every *x* with negative three in parentheses.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=2x^2+3x+5"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cb{(-3)}^2+3\\cb{(-3)}+5",
+              "at": "parentheses",
+              "id": "sub"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Square before multiplying: negative three squared is nine.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-3)^2=9",
+              "at": "nine",
+              "id": "power"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply two by nine to get eighteen. Three times negative three gives negative nine.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2\\times9=18",
+              "at": "eighteen",
+              "id": "times"
+            },
+            {
+              "do": "write",
+              "tex": "3(-3)=-9",
+              "at": "gives"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Combine the terms: eighteen minus nine plus the unchanged five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{18}\\cw{-9}+\\cg{5}",
+              "at": "eighteen"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen minus nine is nine. Then nine plus five is fourteen, working from left to right.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "18-9=9",
+              "at": "Eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "9+5=14",
+              "at": "fourteen"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *f* of negative three equals fourteen. They are two names for the same output.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "f(-3)=14",
+              "id": "evalAnswer"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Will positive three give the same output as negative three? Compare the two inputs.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=2x^2+3x+5"
+            },
+            {
+              "do": "problem",
+              "text": "Find $f(3)$.",
+              "id": "positive"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0",
+                "t.col.1"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.0.1",
+                "t.cell.0.2"
+              ],
+              "at": "Compare"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute positive three. Three squared is nine; two times nine is eighteen again.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2(3)^2+3(3)+5",
+              "at": "Substitute"
+            },
+            {
+              "do": "write",
+              "tex": "2(3)^2=18",
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "again"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three times positive three is positive nine. The middle term changes sign; the five is unchanged.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "3(3)=9"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "middle",
+              "until": "five"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.3.2",
+              "at": "five",
+              "dur": 0.2
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.3",
+              "at": "five"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen plus nine is twenty-seven. Add five to get thirty-two.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "18+9=27",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "27+5=32",
+              "at": "thirty-two"
+            },
+            {
+              "do": "answer",
+              "tex": "f(3)=32",
+              "at": "thirty-two"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.4.2",
+              "at": "thirty-two"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The squared terms match. But changing negative nine to positive nine raises the output by eighteen, from fourteen to thirty-two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "squared",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "negative",
+              "until": "raises"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.4",
+              "at": "output"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{-9}\\to\\cw{+9}",
+              "fresh": true,
+              "at": "changing"
+            },
+            {
+              "do": "write",
+              "tex": "14+18=32",
+              "fresh": true,
+              "at": "fourteen"
+            }
+          ],
+          "pause": 2
+        }
+      ],
+      "figure": {
+        "view": [
+          -0.8,
+          -0.8,
+          9.8,
+          10.8
+        ],
+        "points": {
+          "T": [
+            0,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Term",
+            "head": [
+              "$x=-3$",
+              "$x=3$"
+            ],
+            "rows": [
+              {
+                "label": "$2x^2$",
+                "cells": [
+                  "18",
+                  "18"
+                ]
+              },
+              {
+                "label": "$3x$",
+                "cells": [
+                  "−9",
+                  "9"
+                ]
+              },
+              {
+                "label": "$5$",
+                "cells": [
+                  "5",
+                  "5"
+                ]
+              },
+              {
+                "label": "Output",
+                "cells": [
+                  "14",
+                  "32"
+                ]
+              }
+            ],
+            "cell": [
+              3,
+              2
+            ],
+            "labelW": 3,
+            "totals": false,
+            "size": "m"
+          }
+        ]
+      }
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Bicycle rental costs an eight-dollar fee plus six dollars per hour, with partial hours charged proportionally. Here, *h* is hours and *C* of *h* is dollars.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "C(h)=8+6h"
+            },
+            {
+              "do": "highlight",
+              "target": "fee",
+              "at": "fee",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "rate",
+              "at": "six",
+              "until": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{h}:\\text{ hours}",
+              "at": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{C(h)}:\\text{ dollars}",
+              "at": "dollars",
+              "nth": 2
+            }
+          ],
+          "pause": 1.78
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find the cost for one and a half hours. Substitute one point five for *h*. Six times one point five is nine dollars.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Cost for $1.5$ hours?"
+            },
+            {
+              "do": "show",
+              "target": "time",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "C(1.5)=8+6(1.5)",
+              "at": "Substitute"
+            },
+            {
+              "do": "write",
+              "tex": "=8+9",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the eight-dollar fee. The cost is seventeen dollars.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "arrow",
+              "at": "Add"
+            },
+            {
+              "do": "answer",
+              "tex": "C(1.5)=17",
+              "at": "seventeen"
+            },
+            {
+              "do": "show",
+              "target": "cost",
+              "at": "seventeen"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "One point five inside the parentheses is the input in hours. Seventeen is the output in dollars: one and a half hours costs seventeen dollars.",
+          "do": [
+            {
+              "do": "show",
+              "target": "receipt"
+            },
+            {
+              "do": "highlight",
+              "target": "time",
+              "at": "One",
+              "until": "Seventeen"
+            },
+            {
+              "do": "highlight",
+              "target": "cost",
+              "at": "Seventeen",
+              "until": "one",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "time",
+              "at": "one",
+              "nth": 2,
+              "until": "costs"
+            },
+            {
+              "do": "highlight",
+              "target": "cost",
+              "at": "seventeen",
+              "nth": 2
+            }
+          ],
+          "pause": 2
+        }
+      ],
+      "figure": {
+        "view": [
+          -4.5,
+          -4,
+          4.5,
+          4.3
+        ],
+        "points": {
+          "TITLE": [
+            0,
+            3.6
+          ],
+          "FEE": [
+            0,
+            2.2
+          ],
+          "RATE": [
+            0,
+            1
+          ],
+          "TIME": [
+            -1.8,
+            -0.7
+          ],
+          "COST": [
+            2.4,
+            -0.7
+          ],
+          "AA": [
+            0,
+            -0.7
+          ],
+          "BB": [
+            1.4,
+            -0.7
+          ],
+          "NOTE": [
+            0,
+            -2.4
+          ],
+          "IT": [
+            -1.8,
+            -0.7
+          ],
+          "OT": [
+            2.4,
+            -0.7
+          ],
+          "CF": [
+            -2.1,
+            -2.4
+          ],
+          "EQ": [
+            0.4,
+            -2.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "shop",
+            "label": "\\text{Bicycle rental}",
+            "at": "TITLE",
+            "ink": "ink",
+            "size": "l",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "fee",
+            "label": "\\$8\\text{ fee}",
+            "at": "FEE",
+            "ink": "gold",
+            "size": "l",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "rate",
+            "label": "\\$6\\text{ per hour}",
+            "at": "RATE",
+            "ink": "warm",
+            "size": "l",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "time",
+            "label": "1.5\\text{ hours}",
+            "at": "TIME",
+            "ink": "blue",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "cost",
+            "label": "\\$17",
+            "at": "COST",
+            "ink": "accent",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "AA",
+              "BB"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "receipt",
+            "label": "C(\\cb{1.5})=\\ca{17}",
+            "at": "NOTE",
+            "ink": "ink",
+            "size": "l",
+            "dir": "c"
+          }
+        ]
+      }
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For *p* of *x* equals negative two times the quantity *x* plus one, find the input that gives output negative seven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=-2(x+1)"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=-7",
+              "id": "inverseProblem",
+              "at": "output"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the rule equal to negative seven. Undo multiplication by dividing both sides by negative two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2(x+1)=-7",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "x+1=\\tfrac{-7}{-2}",
+              "at": "dividing"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative seven divided by negative two is positive seven halves. So *x* plus one equals seven halves.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x+1=\\tfrac72",
+              "at": "positive"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract one from both sides. One is two halves, so seven halves minus two halves is five halves.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=\\tfrac72-\\tfrac22",
+              "at": "Subtract"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\tfrac52",
+              "at": "five"
+            },
+            {
+              "do": "overview",
+              "at": "five"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check by substituting five halves. Five halves plus one is seven halves; multiplying by negative two gives negative seven, as required.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Check the input}"
+            },
+            {
+              "do": "write",
+              "tex": "p(\\tfrac52)=-2(\\tfrac52+1)"
+            },
+            {
+              "do": "write",
+              "tex": "=-2(\\tfrac72)",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "=-7",
+              "at": "gives"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here both the input and output are known. Find *c*, the constant term: a number added regardless of the input.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "q(x)=-2x+c"
+            },
+            {
+              "do": "write",
+              "tex": "q(\\tfrac32)=4"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Constant: independent of }x",
+              "at": "constant"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute three halves for *x* and set the result equal to four. Negative two times three halves is negative three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2(\\tfrac32)+c=4",
+              "at": "Substitute"
+            },
+            {
+              "do": "write",
+              "tex": "-3+c=4",
+              "at": "Negative"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add three to both sides to undo the minus three. Four plus three is seven.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "c=4+3",
+              "at": "Add"
+            },
+            {
+              "do": "answer",
+              "tex": "c=7",
+              "at": "seven"
+            }
+          ],
+          "pause": 2.36
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rule adds seven for every input. At three halves, negative three plus seven gives the required output, four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Check the rule}"
+            },
+            {
+              "do": "write",
+              "tex": "q(x)=-2x+\\cg{7}",
+              "fresh": true,
+              "at": "rule"
+            },
+            {
+              "do": "write",
+              "tex": "q(\\tfrac32)=-3+7=4",
+              "at": "required"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a new rule: *r* of *x* equals three times the square root of the quantity *x* minus four, minus five. Evaluate *r* of thirteen. Replace *x* with thirteen.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "r(x)=3\\sqrt{x-4}-5"
+            },
+            {
+              "do": "show",
+              "target": "times",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "root",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "sub",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "minus",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "input",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "r(13)=3\\sqrt{13-4}-5",
+              "at": "Replace"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The root bar groups like parentheses. Calculate thirteen minus four first: nine.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sub",
+              "at": "Calculate"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\sqrt9-5",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "nine",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square root of nine is three, because three times three equals nine. The root symbol chooses the nonnegative root.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=3(3)-5",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "three",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "three",
+              "at": "nonnegative"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply three by three to get nine. Subtract five: the output is four.",
+          "do": [
+            {
+              "do": "show",
+              "target": "product",
+              "at": "nine"
+            },
+            {
+              "do": "answer",
+              "tex": "r(13)=9-5=4",
+              "at": "output"
+            },
+            {
+              "do": "show",
+              "target": "four",
+              "at": "four"
+            }
+          ],
+          "pause": 2.17
+        }
+      ],
+      "figure": {
+        "view": [
+          -5.5,
+          -5.0,
+          5.5,
+          4.6
+        ],
+        "points": {
+          "I": [
+            0,
+            3.7
+          ],
+          "V1": [
+            0,
+            1.8
+          ],
+          "V2": [
+            0,
+            -0.1
+          ],
+          "V3": [
+            0,
+            -2
+          ],
+          "V4": [
+            0,
+            -3.9
+          ],
+          "O1": [
+            -2.4,
+            2.75
+          ],
+          "O2": [
+            -2.4,
+            0.85
+          ],
+          "O3": [
+            -2.4,
+            -1.05
+          ],
+          "O4": [
+            -2.4,
+            -2.95
+          ],
+          "A": [
+            0,
+            3.15
+          ],
+          "BB": [
+            0,
+            2.4
+          ],
+          "CC": [
+            0,
+            1.25
+          ],
+          "DD": [
+            0,
+            0.5
+          ],
+          "E": [
+            0,
+            -0.65
+          ],
+          "F": [
+            0,
+            -1.4
+          ],
+          "G": [
+            0,
+            -2.55
+          ],
+          "J": [
+            0,
+            -3.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "input",
+            "label": "13",
+            "at": "I",
+            "ink": "blue",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "sub",
+            "label": "-4",
+            "at": "O1",
+            "ink": "warm",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "root",
+            "label": "\\sqrt{\\Box}",
+            "at": "O2",
+            "ink": "warm",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "times",
+            "label": "\\times3",
+            "at": "O3",
+            "ink": "warm",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "minus",
+            "label": "-5",
+            "at": "O4",
+            "ink": "warm",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "a",
+            "vector": [
+              "A",
+              "BB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "b",
+            "vector": [
+              "CC",
+              "DD"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "vector": [
+              "E",
+              "F"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d",
+            "vector": [
+              "G",
+              "J"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nine",
+            "label": "9",
+            "at": "V1",
+            "ink": "accent",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "three",
+            "label": "3",
+            "at": "V2",
+            "ink": "accent",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "product",
+            "label": "9",
+            "at": "V3",
+            "ink": "accent",
+            "size": "l",
+            "dir": "c"
+          },
+          {
+            "id": "four",
+            "label": "4",
+            "at": "V4",
+            "ink": "accent",
+            "size": "l",
+            "dir": "c"
+          }
+        ]
+      }
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What happens at input four? Four minus four is zero, and the square root of zero is zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "r(x)=3\\sqrt{x-4}-5"
+            },
+            {
+              "do": "write",
+              "tex": "r(4)=3\\sqrt{4-4}-5"
+            },
+            {
+              "do": "write",
+              "tex": "=3(0)-5",
+              "at": "zero",
+              "nth": 2
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three times zero is zero; subtract five to get negative five. The square root is never negative, but subtracting five afterward can make the output negative.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=0-5",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "r(4)=-5",
+              "at": "negative"
+            },
+            {
+              "do": "overview",
+              "at": "afterward"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Is three an allowed input? Three minus four is negative one. No real number squared is negative, so *r* of three has no real value.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "r(x)=3\\sqrt{x-4}-5"
+            },
+            {
+              "do": "problem",
+              "text": "Is $3$ in the domain?"
+            },
+            {
+              "do": "write",
+              "tex": "3-4=-1",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{-1}\\;\\text{is not real}",
+              "at": "No"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find the whole domain: the expression under the root must be greater than or equal to zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the real domain of $r$."
+            },
+            {
+              "do": "write",
+              "tex": "x-4\\ge0",
+              "fresh": true,
+              "at": "must",
+              "id": "domainCondition"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add four to both sides. The domain is all real numbers greater than or equal to four. Four itself is included.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-4+4\\ge0+4",
+              "at": "Add"
+            },
+            {
+              "do": "answer",
+              "tex": "x\\ge4",
+              "at": "domain",
+              "id": "domainAnswer"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Function notation names an output. To evaluate, use an input in the domain, substitute it everywhere, and follow the order of operations.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Input, rule, output}"
+            },
+            {
+              "do": "write",
+              "tex": "f(\\underbrace{\\cb{a}}_{\\text{input}})=\\underbrace{\\ca{b}}_{\\text{output}}"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Input must be in the domain}",
+              "fresh": true,
+              "at": "domain"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Given input: evaluate}",
+              "fresh": true,
+              "at": "operations"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given an output, set the rule equal to it and solve for the possible inputs.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{Given output: solve}",
+              "fresh": true,
+              "at": "solve"
+            },
+            {
+              "do": "overview",
+              "at": "inputs"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}
