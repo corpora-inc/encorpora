@@ -1,0 +1,3627 @@
+{
+  "id": "coordinate-side-length--sc",
+  "title": "Side lengths from coordinates",
+  "skill": "coordinate-polygons",
+  "teaches": [
+    "coordinate-rectangle-measure",
+    "plot-the-polygon",
+    "missing-vertex"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -3.5,
+          6.5,
+          5.2
+        ],
+        "points": {
+          "A": [
+            -4,
+            3
+          ],
+          "B": [
+            5,
+            3
+          ],
+          "C": [
+            5,
+            -2
+          ],
+          "D": [
+            -4,
+            -2
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "L": [
+            -4,
+            0
+          ],
+          "R": [
+            5,
+            0
+          ],
+          "G": [
+            -5,
+            4
+          ],
+          "runner": [
+            0,
+            0
+          ],
+          "U": [
+            1,
+            0
+          ],
+          "X0": [
+            -5,
+            0
+          ],
+          "X1": [
+            6,
+            0
+          ],
+          "Y0": [
+            0,
+            -3
+          ],
+          "Y1": [
+            0,
+            4
+          ],
+          "uL": [
+            2,
+            4
+          ],
+          "uR": [
+            3,
+            4
+          ],
+          "q1a": [
+            0,
+            0
+          ],
+          "q1b": [
+            6,
+            0
+          ],
+          "q1c": [
+            6,
+            4
+          ],
+          "q1d": [
+            0,
+            4
+          ],
+          "q2b": [
+            -5,
+            0
+          ],
+          "q2c": [
+            -5,
+            4
+          ],
+          "q3c": [
+            -5,
+            -3
+          ],
+          "q3d": [
+            0,
+            -3
+          ],
+          "q4c": [
+            6,
+            -3
+          ],
+          "nxm4": [
+            -4.64,
+            0
+          ],
+          "nxm3": [
+            -3,
+            0
+          ],
+          "nxm2": [
+            -2,
+            0
+          ],
+          "nxm1": [
+            -1,
+            0
+          ],
+          "nx1": [
+            1,
+            0
+          ],
+          "nx2": [
+            2,
+            0
+          ],
+          "nx3": [
+            3,
+            0
+          ],
+          "nx4": [
+            4,
+            0
+          ],
+          "nx5": [
+            5.32,
+            0
+          ],
+          "nym2": [
+            0,
+            -2.36
+          ],
+          "ny1": [
+            0,
+            1
+          ],
+          "ny2": [
+            0,
+            2
+          ],
+          "ny3": [
+            0,
+            3.36
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              11,
+              7
+            ],
+            "at": "G",
+            "ink": "muted",
+            "start": true,
+            "w": 0.45
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 20,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              -5,
+              6
+            ],
+            "yrange": [
+              -3,
+              4
+            ]
+          },
+          {
+            "id": "q1",
+            "poly": [
+              "q1a",
+              "q1b",
+              "q1c",
+              "q1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "sheer": true,
+            "group": "quads"
+          },
+          {
+            "id": "q2",
+            "poly": [
+              "q1a",
+              "q1d",
+              "q2c",
+              "q2b"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "sheer": true,
+            "group": "quads"
+          },
+          {
+            "id": "q3",
+            "poly": [
+              "q1a",
+              "q2b",
+              "q3c",
+              "q3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "sheer": true,
+            "group": "quads"
+          },
+          {
+            "id": "q4",
+            "poly": [
+              "q1a",
+              "q3d",
+              "q4c",
+              "q1b"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "sheer": true,
+            "group": "quads"
+          },
+          {
+            "id": "garden",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "muted",
+            "start": false,
+            "sheer": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "BC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "CD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "DA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "pA",
+            "dot": "A",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "m",
+            "start": false
+          },
+          {
+            "id": "pB",
+            "dot": "B",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m",
+            "start": false
+          },
+          {
+            "id": "pC",
+            "dot": "C",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": false
+          },
+          {
+            "id": "pD",
+            "dot": "D",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "sw",
+            "size": "m",
+            "start": false
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lo",
+            "label": "(0,0)",
+            "at": "O",
+            "dir": "ne",
+            "size": "m",
+            "far": 1
+          },
+          {
+            "id": "runner",
+            "dot": "runner",
+            "ink": "gold"
+          },
+          {
+            "id": "acrossA",
+            "seg": [
+              "O",
+              "L"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "upA",
+            "seg": [
+              "L",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "acrossB",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "upB",
+            "seg": [
+              "R",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "acrossC",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "upC",
+            "seg": [
+              "R",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "acrossD",
+            "seg": [
+              "O",
+              "L"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "upD",
+            "seg": [
+              "L",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "preview",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "ink": "muted",
+            "fill": "accent-fill",
+            "sheer": true
+          },
+          {
+            "id": "previewTop",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "unit",
+            "dim": [
+              "uL",
+              "uR"
+            ],
+            "side": "n",
+            "tex": "1\\text{ m}",
+            "ink": "gold"
+          },
+          {
+            "id": "xa",
+            "seg": [
+              "X0",
+              "X1"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "ya",
+            "seg": [
+              "Y0",
+              "Y1"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "lx",
+            "label": "x",
+            "at": "X1",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "ly",
+            "label": "y",
+            "at": "Y1",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "nxm4",
+            "label": "-4",
+            "at": "nxm4",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxm3",
+            "label": "-3",
+            "at": "nxm3",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxm2",
+            "label": "-2",
+            "at": "nxm2",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxm1",
+            "label": "-1",
+            "at": "nxm1",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx1",
+            "label": "1",
+            "at": "nx1",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx2",
+            "label": "2",
+            "at": "nx2",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx3",
+            "label": "3",
+            "at": "nx3",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx4",
+            "label": "4",
+            "at": "nx4",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx5",
+            "label": "5",
+            "at": "nx5",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nym2",
+            "label": "-2",
+            "at": "nym2",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ny1",
+            "label": "1",
+            "at": "ny1",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ny2",
+            "label": "2",
+            "at": "ny2",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ny3",
+            "label": "3",
+            "at": "ny3",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This garden plan gives only its corners, and one grid unit is one meter. How long is the top edge?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A garden from coordinates"
+            },
+            {
+              "do": "problem",
+              "text": "How long is the top edge of the garden? One grid unit is one meter."
+            },
+            {
+              "do": "show",
+              "target": "preview",
+              "at": "garden"
+            },
+            {
+              "do": "show",
+              "target": "unit",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "previewTop",
+              "at": "top"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The grid has two number lines, called axes. The *x* axis runs across, and the *y* axis runs up and down. They cross at the origin, zero, zero.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "xa",
+                "lx"
+              ],
+              "at": "x"
+            },
+            {
+              "do": "hide",
+              "target": "xa",
+              "at": "y",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "ya",
+                "ly"
+              ],
+              "at": "y"
+            },
+            {
+              "do": "hide",
+              "target": "ya",
+              "at": "cross",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "lo",
+              "at": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "zero"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A point is an ordered pair: *x* first, then *y*. *x* says how far right or left, and *y* how far up or down. Left and down are negative.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$(x,y)$: across first, then up or down.",
+              "at": "ordered"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lo",
+                "unit"
+              ],
+              "at": "Left"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plot *A*: negative four, three. From the origin, go left four, then up three.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Plot"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "preview",
+                "previewTop"
+              ],
+              "at": "Plot"
+            },
+            {
+              "do": "write",
+              "tex": "A(-4,3)",
+              "fresh": true,
+              "at": "A"
+            },
+            {
+              "do": "show",
+              "target": "runner",
+              "at": "From"
+            },
+            {
+              "do": "draw",
+              "target": "acrossA",
+              "at": "left"
+            },
+            {
+              "do": "move",
+              "points": {
+                "runner": [
+                  -4,
+                  0
+                ]
+              },
+              "at": "left"
+            },
+            {
+              "do": "draw",
+              "target": "upA",
+              "at": "up"
+            },
+            {
+              "do": "move",
+              "points": {
+                "runner": [
+                  -4,
+                  3
+                ]
+              },
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pA",
+                "lA"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "runner",
+              "at": "three",
+              "nth": 2,
+              "dur": 0.25
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B*: five, three. Right five, then up three.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "acrossA",
+                "upA",
+                "runner"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "B(5,3)",
+              "fresh": true,
+              "at": "B"
+            },
+            {
+              "do": "draw",
+              "target": "acrossB",
+              "at": "Right"
+            },
+            {
+              "do": "draw",
+              "target": "upB",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pB",
+                "lB"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*C*: five, negative two. Right five, then down two.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "acrossB",
+                "upB"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "C(5,-2)",
+              "fresh": true,
+              "at": "C"
+            },
+            {
+              "do": "draw",
+              "target": "acrossC",
+              "at": "Right"
+            },
+            {
+              "do": "draw",
+              "target": "upC",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pC",
+                "lC"
+              ],
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*D*: negative four, negative two. Left four, then down two.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "acrossC",
+                "upC"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "D(-4,-2)",
+              "fresh": true,
+              "at": "D"
+            },
+            {
+              "do": "draw",
+              "target": "acrossD",
+              "at": "Left"
+            },
+            {
+              "do": "draw",
+              "target": "upD",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pD",
+                "lD"
+              ],
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The axes cut the grid into four regions, called quadrants. The garden has one corner in each.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "acrossD",
+                "upD"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "quads",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pA",
+                "pB",
+                "pC",
+                "pD"
+              ],
+              "at": "corner"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Connect *A* to *B*, to *C*, to *D*, and back to *A*. A closed shape with straight sides is a polygon, and each corner is a vertex.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "quads"
+            },
+            {
+              "do": "draw",
+              "target": "AB",
+              "at": "B"
+            },
+            {
+              "do": "draw",
+              "target": "BC",
+              "at": "C"
+            },
+            {
+              "do": "draw",
+              "target": "CD",
+              "at": "D"
+            },
+            {
+              "do": "draw",
+              "target": "DA",
+              "at": "back"
+            },
+            {
+              "do": "show",
+              "target": "garden",
+              "at": "polygon"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pA",
+                "pB",
+                "pC",
+                "pD"
+              ],
+              "at": "vertex"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* and *B* both have *y* equal to three: the same height, so side *A B* is horizontal. *B* has *x* equal to five. Is the side five meters long?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "A(-4,3)\\quad B(5,3)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ny3"
+              ],
+              "at": "three",
+              "until": "same"
+            },
+            {
+              "do": "text",
+              "text": "Same $y$: side $AB$ is horizontal.",
+              "at": "horizontal"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "horizontal",
+              "until": "has"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nx5",
+                "lB"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 2.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5,
+          -1.5,
+          10,
+          4.5
+        ],
+        "points": {
+          "L": [
+            -4,
+            3
+          ],
+          "R": [
+            5,
+            3
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "nL": [
+            -4,
+            0
+          ],
+          "nR": [
+            5,
+            0
+          ],
+          "n9": [
+            9,
+            0
+          ],
+          "dl": [
+            -4,
+            0
+          ],
+          "dz": [
+            0,
+            0
+          ],
+          "dr": [
+            5,
+            0
+          ],
+          "u0": [
+            -4,
+            0
+          ],
+          "v0": [
+            -3,
+            0
+          ],
+          "u1": [
+            -3,
+            0
+          ],
+          "v1": [
+            -2,
+            0
+          ],
+          "u2": [
+            -2,
+            0
+          ],
+          "v2": [
+            -1,
+            0
+          ],
+          "u3": [
+            -1,
+            0
+          ],
+          "v3": [
+            0,
+            0
+          ],
+          "u4": [
+            0,
+            0
+          ],
+          "v4": [
+            1,
+            0
+          ],
+          "u5": [
+            1,
+            0
+          ],
+          "v5": [
+            2,
+            0
+          ],
+          "u6": [
+            2,
+            0
+          ],
+          "v6": [
+            3,
+            0
+          ],
+          "u7": [
+            3,
+            0
+          ],
+          "v7": [
+            4,
+            0
+          ],
+          "u8": [
+            4,
+            0
+          ],
+          "v8": [
+            5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 20,
+            "size": "l",
+            "start": true,
+            "y": false,
+            "xrange": [
+              -5,
+              10
+            ]
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "L",
+              "R"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "A(-4,3)",
+            "at": "L",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "B(5,3)",
+            "at": "R",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "copy",
+            "seg": [
+              "L",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "nl",
+            "label": "-4",
+            "at": "nL",
+            "dir": "s",
+            "size": "m",
+            "start": true,
+            "far": 0.62,
+            "ink": "muted"
+          },
+          {
+            "id": "nr",
+            "label": "5",
+            "at": "nR",
+            "dir": "s",
+            "size": "m",
+            "start": true,
+            "far": 0.62,
+            "ink": "muted"
+          },
+          {
+            "id": "n9",
+            "label": "9",
+            "at": "n9",
+            "dir": "s",
+            "size": "m",
+            "far": 0.62,
+            "ink": "muted"
+          },
+          {
+            "id": "four",
+            "dim": [
+              "dl",
+              "dz"
+            ],
+            "side": "n",
+            "tex": "4",
+            "ink": "warm"
+          },
+          {
+            "id": "five",
+            "dim": [
+              "dz",
+              "dr"
+            ],
+            "side": "n",
+            "tex": "5",
+            "ink": "blue"
+          },
+          {
+            "id": "s0",
+            "seg": [
+              "u0",
+              "v0"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "u1",
+              "v1"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "u2",
+              "v2"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "u3",
+              "v3"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "u4",
+              "v4"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "u5",
+              "v5"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s6",
+            "seg": [
+              "u6",
+              "v6"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s7",
+            "seg": [
+              "u7",
+              "v7"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "span"
+          },
+          {
+            "id": "s8",
+            "seg": [
+              "u8",
+              "v8"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "group": "span"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Bring a copy of side *A B* down to the *x* axis. Its ends are at negative four and five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Position is not length"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "copy"
+            },
+            {
+              "do": "slide",
+              "target": "copy",
+              "at": "down",
+              "by": [
+                0,
+                -3
+              ],
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "$x$ goes from $-4$ to $5$.",
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": "nl",
+              "at": "negative",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "nr",
+              "at": "five"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five tells where *B* is, not how long the side is. Slide the copy until its left end is at zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "nr",
+              "at": "Five",
+              "until": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "copy",
+              "at": "Slide",
+              "by": [
+                4,
+                0
+              ],
+              "dur": 2.4
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now its right end is at nine. The side is nine meters long, not five.",
+          "do": [
+            {
+              "do": "show",
+              "target": "n9",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "n9",
+              "at": "nine"
+            },
+            {
+              "do": "text",
+              "text": "Moved to start at $0$, it ends at $9$.",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "long",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "nr",
+              "at": "five"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "An end's number is the length only when the other end is at zero. Slide it back, and measure it where it is.",
+          "do": [
+            {
+              "do": "slide",
+              "target": "copy",
+              "at": "back",
+              "by": [
+                -4,
+                0
+              ],
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "n9",
+              "at": "back"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number's distance from zero is its absolute value. It is written between two bars.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Absolute value",
+              "meaning": "A number's distance from zero: $|{-4}|=4$.",
+              "at": "absolute"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative four is four from zero, and five is five from zero.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "copy",
+              "at": "Negative"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s0",
+                "s1",
+                "s2",
+                "s3"
+              ],
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "four",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s8"
+              ],
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "five",
+              "at": "five",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ends are on opposite sides of zero, so the two distances join end to end: four plus five is nine. Side *A B* is nine meters.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "span",
+              "at": "join",
+              "until": "Side"
+            },
+            {
+              "do": "write",
+              "tex": "|{-4}|+|5|=4+5=9",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "answer",
+              "tex": "AB=9\\text{ m}",
+              "at": "meters"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.6,
+          -3.6,
+          7.4,
+          4.6
+        ],
+        "points": {
+          "A": [
+            -4,
+            3
+          ],
+          "B": [
+            5,
+            3
+          ],
+          "C": [
+            5,
+            -2
+          ],
+          "D": [
+            -4,
+            -2
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "L": [
+            -4,
+            0
+          ],
+          "R": [
+            5,
+            0
+          ],
+          "G": [
+            -5,
+            4
+          ],
+          "V0": [
+            5,
+            -2
+          ],
+          "Vz": [
+            5,
+            0
+          ],
+          "V1": [
+            5,
+            3
+          ],
+          "nxm4": [
+            -4.64,
+            0
+          ],
+          "nxm2": [
+            -2,
+            0
+          ],
+          "nx2": [
+            2,
+            0
+          ],
+          "nx4": [
+            4,
+            0
+          ],
+          "nx5": [
+            5.32,
+            0
+          ],
+          "nym2": [
+            0,
+            -2.36
+          ],
+          "ny1": [
+            0,
+            1
+          ],
+          "ny2": [
+            0,
+            2
+          ],
+          "ny3": [
+            0,
+            3.36
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 20,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              -5,
+              5.4
+            ],
+            "yrange": [
+              -3,
+              4
+            ]
+          },
+          {
+            "id": "garden",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "muted",
+            "start": true,
+            "sheer": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "BC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "CD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "DA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "pA",
+            "dot": "A",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pB",
+            "dot": "B",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pC",
+            "dot": "C",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pD",
+            "dot": "D",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lower",
+            "seg": [
+              "V0",
+              "Vz"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "vertical"
+          },
+          {
+            "id": "upper",
+            "seg": [
+              "Vz",
+              "V1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "vertical"
+          },
+          {
+            "id": "height",
+            "dim": [
+              "C",
+              "B"
+            ],
+            "side": "e",
+            "tex": "5\\text{ m}",
+            "far": 1.5
+          },
+          {
+            "id": "nxm4",
+            "label": "-4",
+            "at": "nxm4",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxm2",
+            "label": "-2",
+            "at": "nxm2",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx2",
+            "label": "2",
+            "at": "nx2",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx4",
+            "label": "4",
+            "at": "nx4",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx5",
+            "label": "5",
+            "at": "nx5",
+            "dir": "s",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nym2",
+            "label": "-2",
+            "at": "nym2",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ny1",
+            "label": "1",
+            "at": "ny1",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ny2",
+            "label": "2",
+            "at": "ny2",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ny3",
+            "label": "3",
+            "at": "ny3",
+            "dir": "w",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Side *B C* is vertical: *B* and *C* both have *x* equal to five. Only *y* changes, so use the *y* coordinates, three and negative two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A vertical side"
+            },
+            {
+              "do": "write",
+              "tex": "B(5,3)\\quad C(5,-2)",
+              "fresh": true,
+              "at": "vertical"
+            },
+            {
+              "do": "highlight",
+              "target": "BC",
+              "at": "vertical",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lB",
+                "lC"
+              ],
+              "at": "both",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "nx5",
+              "at": "five",
+              "until": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ny3",
+                "nym2"
+              ],
+              "at": "three"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide a copy onto the *y* axis. Three is three above zero, and negative two is two below.",
+          "do": [
+            {
+              "do": "show",
+              "target": "vertical",
+              "at": "copy"
+            },
+            {
+              "do": "slide",
+              "target": "vertical",
+              "at": "onto",
+              "by": [
+                -5,
+                0
+              ],
+              "dur": 1.7
+            },
+            {
+              "do": "highlight",
+              "target": "upper",
+              "at": "Three",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "lower",
+              "at": "negative"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Opposite sides of zero again, so add: three plus two is five. Side *B C* is five meters.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|3|+|{-2}|=3+2=5",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "answer",
+              "tex": "BC=5\\text{ m}",
+              "at": "meters"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a horizontal side uses the *x* coordinates, and a vertical side uses the *y* coordinates.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "vertical",
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "height",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "Horizontal: use $x$. Vertical: use $y$.",
+              "at": "horizontal"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "horizontal",
+              "until": "vertical"
+            },
+            {
+              "do": "highlight",
+              "target": "BC",
+              "at": "vertical"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5,
+          -3,
+          7,
+          4
+        ],
+        "points": {
+          "A": [
+            -4,
+            3
+          ],
+          "B": [
+            5,
+            3
+          ],
+          "C": [
+            5,
+            -2
+          ],
+          "D": [
+            -4,
+            -2
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "L": [
+            -4,
+            0
+          ],
+          "R": [
+            5,
+            0
+          ],
+          "G": [
+            -5,
+            4
+          ],
+          "row0": [
+            -4,
+            3
+          ],
+          "row1": [
+            -4,
+            2
+          ],
+          "row2": [
+            -4,
+            1
+          ],
+          "row3": [
+            -4,
+            0
+          ],
+          "row4": [
+            -4,
+            -1
+          ]
+        },
+        "parts": [
+          {
+            "id": "garden",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pA",
+            "dot": "A",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pB",
+            "dot": "B",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pC",
+            "dot": "C",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pD",
+            "dot": "D",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "width",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "n",
+            "tex": "9\\text{ m}",
+            "start": true
+          },
+          {
+            "id": "height",
+            "dim": [
+              "B",
+              "C"
+            ],
+            "side": "e",
+            "tex": "5\\text{ m}",
+            "start": true
+          },
+          {
+            "id": "row0",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "row0",
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "row1",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "row1",
+            "fill": "blue-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "row2",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "row2",
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "row3",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "row3",
+            "fill": "blue-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "row4",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "row4",
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "traceAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "trace"
+          },
+          {
+            "id": "traceBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "trace"
+          },
+          {
+            "id": "traceCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "trace"
+          },
+          {
+            "id": "traceDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "trace"
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "BC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "CD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "DA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The edging runs all the way around: nine, five, nine and five meters. The distance around a shape is its perimeter: twenty eight meters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Perimeter and area"
+            },
+            {
+              "do": "draw",
+              "target": "traceAB",
+              "at": "nine"
+            },
+            {
+              "do": "draw",
+              "target": "traceBC",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "traceCD",
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "traceDA",
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "9+5+9+5=28\\text{ m}",
+              "note": "\\text{perimeter}",
+              "fresh": true,
+              "at": "twenty"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area counts the one meter squares that cover the garden. Each row holds nine, and there are five rows.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "trace",
+              "at": "Area"
+            },
+            {
+              "do": "show",
+              "target": "row0",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "row1",
+                "row2",
+                "row3",
+                "row4"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine times five is forty five square meters.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "9\\times5=45\\text{ m}^2",
+              "note": "\\text{area}",
+              "fresh": true,
+              "at": "forty"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8,
+          -5,
+          1,
+          3
+        ],
+        "points": {
+          "A": [
+            -7,
+            -1
+          ],
+          "B": [
+            -2,
+            -1
+          ],
+          "C": [
+            -7,
+            -4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "L": [
+            -7,
+            0
+          ],
+          "M": [
+            -2,
+            0
+          ],
+          "Lh": [
+            -7,
+            1.8
+          ],
+          "Mh": [
+            -2,
+            1.8
+          ],
+          "Oh": [
+            0,
+            1.8
+          ],
+          "axisXn8": [
+            -8,
+            0
+          ],
+          "axisXn7": [
+            -7,
+            0
+          ],
+          "axisXn6": [
+            -6,
+            0
+          ],
+          "axisXn5": [
+            -5,
+            0
+          ],
+          "axisXn4": [
+            -4,
+            0
+          ],
+          "axisXn3": [
+            -3,
+            0
+          ],
+          "axisXn2": [
+            -2,
+            0
+          ],
+          "axisXn1": [
+            -1,
+            0
+          ],
+          "axisXp1": [
+            1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 20,
+            "size": "m",
+            "start": true,
+            "y": false,
+            "xrange": [
+              -8,
+              1
+            ]
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "ink": "muted",
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C(-7,-4)",
+            "at": "C",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "slant",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "seven",
+            "seg": [
+              "Lh",
+              "Oh"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "two",
+            "seg": [
+              "Mh",
+              "Oh"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "Lh",
+              "Mh"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "d7",
+            "dim": [
+              "Lh",
+              "Oh"
+            ],
+            "side": "n",
+            "tex": "7",
+            "ink": "warm"
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "Mh",
+              "Oh"
+            ],
+            "side": "s",
+            "tex": "2",
+            "ink": "blue"
+          },
+          {
+            "id": "d5",
+            "dim": [
+              "Lh",
+              "Mh"
+            ],
+            "side": "n",
+            "tex": "5",
+            "ink": "warm"
+          },
+          {
+            "id": "axisXn8",
+            "label": "-8",
+            "at": "axisXn8",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXn7",
+            "label": "-7",
+            "at": "axisXn7",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXn6",
+            "label": "-6",
+            "at": "axisXn6",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXn5",
+            "label": "-5",
+            "at": "axisXn5",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXn4",
+            "label": "-4",
+            "at": "axisXn4",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXn3",
+            "label": "-3",
+            "at": "axisXn3",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXn2",
+            "label": "-2",
+            "at": "axisXn2",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXn1",
+            "label": "-1",
+            "at": "axisXn1",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axisXp1",
+            "label": "1",
+            "at": "axisXp1",
+            "dir": "s",
+            "far": 0.62,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Both ends can be on the same side of zero. This triangle's top side runs from *A*, negative seven, negative one, to *B*, negative two, negative one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same side of zero"
+            },
+            {
+              "do": "write",
+              "tex": "A(-7,-1)\\quad B(-2,-1)",
+              "fresh": true,
+              "at": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "top",
+              "until": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": "axisXn7",
+              "at": "seven",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "axisXn2",
+              "at": "two"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both have *y* equal to negative one, so the side is horizontal. Use *x*: from negative seven to negative two. Should we add seven and two?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "horizontal",
+              "until": "Use"
+            },
+            {
+              "do": "text",
+              "text": "$x$ goes from $-7$ to $-2$.",
+              "at": "Use"
+            },
+            {
+              "do": "highlight",
+              "target": "axisXn7",
+              "at": "seven",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "axisXn2",
+              "at": "two",
+              "until": "Should"
+            }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. Negative seven is seven from zero, and negative two is two from zero. Both ends are left of zero.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "seven",
+              "at": "seven",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d7",
+              "at": "seven",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "two",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two from negative two to zero lies inside the seven, and it is not part of the side. So take it away.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "inside",
+              "until": "So"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "seven",
+                "d7",
+                "d2"
+              ],
+              "at": "away"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "away"
+            },
+            {
+              "do": "slide",
+              "target": "two",
+              "at": "away",
+              "by": [
+                0,
+                -1.8
+              ],
+              "dur": 1.4
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "When both ends are on the same side of zero, subtract the smaller distance from the larger: seven minus two is five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|{-7}|-|{-2}|=7-2=5",
+              "fresh": true,
+              "at": "subtract"
+            },
+            {
+              "do": "show",
+              "target": "d5",
+              "at": "five"
+            },
+            {
+              "do": "hide",
+              "target": "two",
+              "at": "seven"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *A B* is five units long.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "AB=5\\text{ units}",
+              "at": "five"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *B C* is slanted: both of its coordinates change. This method measures only horizontal and vertical sides.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "gap",
+                "d5"
+              ],
+              "at": "slanted",
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "slant",
+              "at": "slanted"
+            },
+            {
+              "do": "highlight",
+              "target": "slant",
+              "at": "both",
+              "until": "This"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.5,
+          9.5,
+          8
+        ],
+        "points": {
+          "A": [
+            1,
+            7
+          ],
+          "B": [
+            8,
+            7
+          ],
+          "C": [
+            8,
+            3
+          ],
+          "D": [
+            5,
+            3
+          ],
+          "E": [
+            5,
+            0
+          ],
+          "F": [
+            1,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              0,
+              9
+            ],
+            "yrange": [
+              0,
+              8
+            ]
+          },
+          {
+            "id": "shape",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "accent-fill",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "CD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "DE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "dcd",
+            "dim": [
+              "D",
+              "C"
+            ],
+            "side": "s",
+            "tex": "3",
+            "ink": "warm"
+          },
+          {
+            "id": "dde",
+            "dim": [
+              "D",
+              "E"
+            ],
+            "side": "w",
+            "tex": "3",
+            "ink": "blue"
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "O",
+            "dir": "sw",
+            "far": 0.62,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A polygon with more sides is measured one side at a time. *C* is eight, three; *D* is five, three; and *E* is five, zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One side at a time"
+            },
+            {
+              "do": "write",
+              "tex": "C(8,3)\\quad D(5,3)",
+              "fresh": true,
+              "at": "C"
+            },
+            {
+              "do": "highlight",
+              "target": "lC",
+              "at": "C",
+              "until": "D"
+            },
+            {
+              "do": "highlight",
+              "target": "lD",
+              "at": "D",
+              "until": "E"
+            },
+            {
+              "do": "highlight",
+              "target": "lE",
+              "at": "E"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*C* and *D* share *y*, so *C D* is horizontal. Both ends are right of zero: eight minus five is three units.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "CD",
+              "at": "horizontal"
+            },
+            {
+              "do": "write",
+              "tex": "CD=8-5=3\\text{ units}",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "dcd",
+              "at": "three"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "*D* and *E* share *x*, so *D E* is vertical. *E* has *y* equal to zero, so the length is three minus zero: three units.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "D(5,3)\\quad E(5,0)",
+              "fresh": true,
+              "at": "D"
+            },
+            {
+              "do": "draw",
+              "target": "DE",
+              "at": "vertical"
+            },
+            {
+              "do": "write",
+              "tex": "DE=3-0=3\\text{ units}",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "dde",
+              "at": "units"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -8.5,
+          6.4,
+          1
+        ],
+        "points": {
+          "A": [
+            -4,
+            -3
+          ],
+          "B": [
+            3,
+            -3
+          ],
+          "D": [
+            -4,
+            -7
+          ],
+          "C": [
+            3,
+            -7
+          ],
+          "V": [
+            3,
+            -3
+          ],
+          "H": [
+            -4,
+            -7
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            3,
+            0
+          ],
+          "labelA": [
+            -4.35,
+            -3
+          ],
+          "labelB": [
+            3.35,
+            -3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              -5,
+              4
+            ],
+            "yrange": [
+              -8,
+              1
+            ]
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "AD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "pA",
+            "dot": "A",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(-4,-3)",
+            "at": "labelA",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pB",
+            "dot": "B",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(3,-3)",
+            "at": "labelB",
+            "dir": "ne",
+            "size": "m",
+            "start": true,
+            "far": 1
+          },
+          {
+            "id": "pD",
+            "dot": "D",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D(-4,-7)",
+            "at": "D",
+            "dir": "sw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pC",
+            "dot": "C",
+            "ink": "accent"
+          },
+          {
+            "id": "lC",
+            "label": "C(3,-7)",
+            "at": "C",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "BC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "DC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "X"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "down",
+            "seg": [
+              "X",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "vertical",
+            "seg": [
+              "B",
+              "V"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "horizontal",
+            "seg": [
+              "D",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Coordinates also find a missing corner. Three corners of rectangle *A B C D* are given. Where is *C*?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the missing vertex"
+            },
+            {
+              "do": "problem",
+              "text": "Plot the missing vertex $C$ of rectangle $ABCD$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lA",
+                "lB",
+                "lD"
+              ],
+              "at": "Three",
+              "until": "Where"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *B C* is vertical, so *C* is straight below *B*. Its *x* is three, the same as *B*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "vertical",
+              "at": "vertical"
+            },
+            {
+              "do": "move",
+              "points": {
+                "V": [
+                  3,
+                  -8
+                ]
+              },
+              "at": "below",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "x=3\\quad\\text{same as }B",
+              "fresh": true,
+              "at": "three"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *D C* is horizontal, so *C* is level with *D*. Its *y* is negative seven, the same as *D*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "horizontal",
+              "at": "horizontal"
+            },
+            {
+              "do": "move",
+              "points": {
+                "H": [
+                  3,
+                  -7
+                ]
+              },
+              "at": "level",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "y=-7\\quad\\text{same as }D",
+              "fresh": true,
+              "at": "negative"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two guides cross at *C*: three, negative seven.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pC",
+                "lC"
+              ],
+              "at": "cross"
+            },
+            {
+              "do": "answer",
+              "tex": "C(3,-7)",
+              "at": "three"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: from the origin, right three and down seven lands on the same point. Connect it to close the rectangle.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "down"
+            },
+            {
+              "do": "highlight",
+              "target": "pC",
+              "at": "point"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "across",
+                "down",
+                "vertical",
+                "horizontal"
+              ],
+              "at": "Connect"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "BC",
+                "DC"
+              ],
+              "at": "Connect"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Both cases side by side: negative four to five, and negative seven to negative two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "|{-4}|+|5|=4+5=9",
+              "fresh": true,
+              "id": "r2"
+            },
+            {
+              "do": "write",
+              "tex": "|{-7}|-|{-2}|=7-2=5",
+              "fresh": true,
+              "id": "r3",
+              "at": "seven"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "One: find the coordinates that change. *x* for a horizontal side, *y* for a vertical side.",
+          "do": [
+            {
+              "do": "overview",
+              "at": "One"
+            },
+            {
+              "do": "recap",
+              "text": "Find the coordinates that change: $x$ for a horizontal side, $y$ for a vertical side.",
+              "marks": [
+                "r2",
+                "r3"
+              ],
+              "at": "find"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two: if the ends are on opposite sides of zero, add their distances from zero.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Ends on opposite sides of $0$: add their distances from $0$.",
+              "marks": [
+                "r2"
+              ],
+              "at": "Two"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three: if both ends are on the same side, subtract the smaller distance from the larger.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Ends on the same side of $0$: subtract the smaller distance from the larger.",
+              "marks": [
+                "r3"
+              ],
+              "at": "Three"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}
