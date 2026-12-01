@@ -1,0 +1,3720 @@
+{
+  "id": "complex-fraction--sc",
+  "title": "The Main Fraction Bar Means Divide",
+  "skill": "complex-fractions",
+  "teaches": [],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          2.2,
+          17.2,
+          19.0
+        ],
+        "points": {
+          "F1": [
+            0,
+            16.4
+          ],
+          "F2": [
+            12,
+            16.4
+          ],
+          "F3": [
+            12,
+            13.4
+          ],
+          "F4": [
+            0,
+            13.4
+          ],
+          "H2": [
+            6,
+            16.4
+          ],
+          "H3": [
+            6,
+            13.4
+          ],
+          "HC1": [
+            3,
+            16.4
+          ],
+          "HC2": [
+            3,
+            13.4
+          ],
+          "Q1": [
+            7.5,
+            16.4
+          ],
+          "Q2": [
+            10.5,
+            16.4
+          ],
+          "Q3": [
+            10.5,
+            13.4
+          ],
+          "Q4": [
+            7.5,
+            13.4
+          ],
+          "GAR": [
+            9,
+            16.4
+          ],
+          "L1": [
+            8,
+            16.4
+          ],
+          "L2": [
+            9,
+            16.4
+          ],
+          "L3": [
+            9,
+            13.4
+          ],
+          "L4": [
+            8,
+            13.4
+          ],
+          "pA12": [
+            3,
+            14.9
+          ],
+          "pA14": [
+            9,
+            14.9
+          ],
+          "pAr": [
+            12.2,
+            14.9
+          ],
+          "pTw": [
+            8.5,
+            16.4
+          ],
+          "G8": [
+            8,
+            13.0
+          ],
+          "D1": [
+            0,
+            10.0
+          ],
+          "D2": [
+            8,
+            10.0
+          ],
+          "pGh": [
+            13.4,
+            9.56
+          ],
+          "B0t": [
+            0,
+            6.2
+          ],
+          "B4t": [
+            4,
+            6.2
+          ],
+          "B8t": [
+            8,
+            6.2
+          ],
+          "B12t": [
+            12,
+            6.2
+          ],
+          "B0b": [
+            0,
+            3.2
+          ],
+          "B4b": [
+            4,
+            3.2
+          ],
+          "B8b": [
+            8,
+            3.2
+          ],
+          "B12b": [
+            12,
+            3.2
+          ],
+          "pB1": [
+            6,
+            4.7
+          ],
+          "pB13": [
+            10,
+            4.7
+          ],
+          "pBr": [
+            12.2,
+            4.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "frameA",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "half",
+            "poly": [
+              "F1",
+              "H2",
+              "H3",
+              "F4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true,
+            "group": "topA"
+          },
+          {
+            "id": "quarter",
+            "poly": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true,
+            "group": "qtr"
+          },
+          {
+            "id": "halfcut",
+            "seg": [
+              "HC1",
+              "HC2"
+            ],
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "lA12",
+            "label": "\\frac12",
+            "at": "pA12",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lA14",
+            "label": "\\frac14",
+            "at": "pA14",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "start": true,
+            "group": "qtr",
+            "flies": true
+          },
+          {
+            "id": "lA34",
+            "label": "\\frac34",
+            "at": "pAr",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "gridA9",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "F1",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "gridArest",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "GAR",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "lA912",
+            "label": "\\tfrac34=\\tfrac{9}{12}",
+            "at": "pAr",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "frameB",
+            "poly": [
+              "B0t",
+              "B12t",
+              "B12b",
+              "B0b"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "bt1",
+            "poly": [
+              "B0t",
+              "B4t",
+              "B4b",
+              "B0b"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "bt2",
+            "poly": [
+              "B4t",
+              "B8t",
+              "B8b",
+              "B4b"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "bt3",
+            "poly": [
+              "B8t",
+              "B12t",
+              "B12b",
+              "B8b"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true,
+            "group": "third"
+          },
+          {
+            "id": "lB1",
+            "label": "1",
+            "at": "pB1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lB13",
+            "label": "\\frac13",
+            "at": "pB13",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "group": "third",
+            "flies": true
+          },
+          {
+            "id": "lB23",
+            "label": "\\frac23",
+            "at": "pBr",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "gridB8",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "B0t",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "gridBrest",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "B8t",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "lB812",
+            "label": "\\tfrac23=\\tfrac{8}{12}",
+            "at": "pBr",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "copyBody",
+            "poly": [
+              "B0t",
+              "B8t",
+              "B8b",
+              "B0b"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "solid": true,
+            "group": "copy"
+          },
+          {
+            "id": "copyGrid",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "B0t",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 2,
+            "group": "copy"
+          },
+          {
+            "id": "lp",
+            "poly": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "ghost",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "G8",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "lp2",
+            "poly": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "drop"
+          },
+          {
+            "id": "brace",
+            "dim": [
+              "D1",
+              "D2"
+            ],
+            "side": "s",
+            "tex": "\\text{one group}=\\tfrac23",
+            "ink": "warm"
+          },
+          {
+            "id": "lTw",
+            "label": "\\tfrac{1}{12}\\text{ of the whole}",
+            "at": "pTw",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "lGh",
+            "label": "\\tfrac18\\text{ of a group}",
+            "at": "pGh",
+            "dir": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "xa",
+            "seg": [
+              "B8t",
+              "B12b"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "group": "third"
+          },
+          {
+            "id": "xb",
+            "seg": [
+              "B12t",
+              "B8b"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "group": "third"
+          },
+          {
+            "id": "braceU",
+            "dim": [
+              "D1",
+              "D2"
+            ],
+            "side": "s",
+            "tex": "\\text{new unit: one group}",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a fraction with more fractions inside it. Is one half plus one fourth, over one minus one third, more than one, or less than one?",
+          "do": [
+            {
+              "do": "header",
+              "text": "A fraction bar means divide"
+            },
+            {
+              "do": "problem",
+              "text": "Is $\\dfrac{\\frac12+\\frac14}{1-\\frac13}$ more than 1, or less than 1?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "quarter"
+              ],
+              "at": "half",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bt1",
+                "bt2",
+                "bt3"
+              ],
+              "at": "minus",
+              "until": "more",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "xa",
+                "xb",
+                "lB13"
+              ],
+              "at": "third"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "It looks busy. But the answer depends on just one thing: which of these two strips is longer.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "frameA",
+                "half",
+                "quarter",
+                "bt1",
+                "bt2",
+                "bt3"
+              ],
+              "at": "busy",
+              "until": "which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "quarter"
+              ],
+              "at": "which",
+              "until": "strips"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bt1",
+                "bt2"
+              ],
+              "at": "strips",
+              "until": "longer"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A fraction like this is called a complex fraction. It has fractions in its numerator, its denominator, or both.",
+          "do": [
+            {
+              "do": "term",
+              "word": "complex fraction",
+              "meaning": "A fraction with fractions in its numerator, its denominator, or both.",
+              "at": "complex"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, find the longest bar. That is the main fraction bar.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac12+\\frac14}{1-\\frac13}",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "The longest bar is the main fraction bar.",
+              "at": "main"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Everything above it, one half plus one fourth, is the numerator.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "quarter"
+              ],
+              "at": "above"
+            },
+            {
+              "do": "text",
+              "text": "Numerator: all of $\\tfrac12+\\tfrac14$",
+              "at": "numerator"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Everything below it, one minus one third, is the denominator.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "bt1",
+                "bt2",
+                "bt3"
+              ],
+              "at": "below"
+            },
+            {
+              "do": "text",
+              "text": "Denominator: all of $1-\\tfrac13$",
+              "at": "denominator"
+            }
+          ],
+          "pause": 1.52
+        },
+        {
+          "speaker": "teacher",
+          "say": "And a fraction bar means divide. Three fourths means three divided by four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A fraction bar means divide."
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac34=3\\div4",
+              "fresh": true,
+              "at": "Three"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the main bar means: the whole top, divided by the whole bottom.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "quarter"
+              ],
+              "at": "top",
+              "until": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac12+\\tfrac14\\right)\\div\\left(1-\\tfrac13\\right)",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bt1",
+                "bt2",
+                "bt3"
+              ],
+              "at": "bottom"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The parentheses keep each amount together. Finish each amount before you divide.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Finish each amount first.",
+              "at": "Finish"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with the top. Slide the fourth over, right up against the half.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The top: $\\tfrac12+\\tfrac14$"
+            },
+            {
+              "do": "slide",
+              "target": "qtr",
+              "by": [
+                -1.5,
+                0
+              ],
+              "at": "Slide",
+              "dur": 1.4
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "To add, cut the half into two fourths. Two fourths plus one fourth is three fourths.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lA12",
+                "lA14"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "draw",
+              "target": "halfcut",
+              "at": "cut"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12+\\tfrac14=\\tfrac24+\\tfrac14=\\tfrac34",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "lA34",
+              "at": "three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the bottom. Start with one whole, and take one third away.",
+          "do": [
+            {
+              "do": "text",
+              "text": "The bottom: $1-\\tfrac13$",
+              "at": "bottom"
+            },
+            {
+              "do": "hide",
+              "target": "lB1",
+              "at": "take"
+            },
+            {
+              "do": "show",
+              "target": "lB13",
+              "at": "take"
+            },
+            {
+              "do": "slide",
+              "target": "third",
+              "by": [
+                4.8,
+                0
+              ],
+              "at": "away",
+              "dur": 1.4
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One whole is three thirds. Three thirds minus one third leaves two thirds.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "1-\\tfrac13=\\tfrac33-\\tfrac13=\\tfrac23",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "hide",
+              "target": "third",
+              "at": "leaves"
+            },
+            {
+              "do": "show",
+              "target": "lB23",
+              "at": "leaves"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the problem is really three fourths divided by two thirds.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac12+\\frac14}{1-\\frac13}=\\dfrac{\\frac34}{\\frac23}=\\tfrac34\\div\\tfrac23",
+              "fresh": true,
+              "at": "really"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "And look: the top strip is longer, so the answer is more than one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "topA",
+                "qtr",
+                "lA34"
+              ],
+              "at": "look",
+              "until": "so"
+            },
+            {
+              "do": "text",
+              "text": "The top is longer, so the answer is more than 1.",
+              "at": "more"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "How much more? Cut both strips into pieces of the same size: twelfths of the whole.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lA34",
+                "lB23",
+                "halfcut"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "gridA9",
+                "gridB8",
+                "gridArest",
+                "gridBrest"
+              ],
+              "at": "Cut",
+              "dur": 1.6
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top is nine twelfths. The bottom is eight twelfths.",
+          "do": [
+            {
+              "do": "show",
+              "target": "lA912",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "gridA9",
+              "at": "nine",
+              "until": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac34=\\tfrac{9}{12}\\qquad\\tfrac23=\\tfrac{8}{12}",
+              "fresh": true,
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "lB812",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "gridB8",
+              "at": "eight"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing asks: how many bottoms fit into the top?",
+          "do": [
+            {
+              "do": "text",
+              "text": "How many bottoms fit into the top?",
+              "at": "how"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lift a copy of the bottom, and lay it under the top.",
+          "do": [
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "Lift"
+            },
+            {
+              "do": "slide",
+              "target": "copy",
+              "by": [
+                0,
+                6.8
+              ],
+              "at": "lay",
+              "dur": 1.8
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "It fits once, with one small piece left over.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "once",
+              "until": "with"
+            },
+            {
+              "do": "show",
+              "target": "lp",
+              "at": "once"
+            },
+            {
+              "do": "highlight",
+              "target": "lp",
+              "at": "piece"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is that piece worth? Against the whole strip, it is one twelfth.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gridA9",
+                "gridArest",
+                "lp"
+              ],
+              "at": "whole",
+              "until": "twelfth"
+            },
+            {
+              "do": "highlight",
+              "target": "lp",
+              "at": "twelfth"
+            },
+            {
+              "do": "show",
+              "target": "lTw",
+              "at": "twelfth"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "But we are not measuring with the whole any more. We are measuring with this group of eight pieces.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gridA9",
+                "gridArest",
+                "lp"
+              ],
+              "at": "whole",
+              "until": "measuring",
+              "untilNth": 2
+            },
+            {
+              "do": "draw",
+              "target": "brace",
+              "at": "group"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "group"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That group is the new one, the unit we count with.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "brace",
+              "at": "new"
+            },
+            {
+              "do": "show",
+              "target": "braceU",
+              "at": "new"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "copy",
+                "braceU"
+              ],
+              "at": "unit"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay out a second group, and drop the leftover piece into it.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "ghost",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "drop",
+              "at": "drop"
+            },
+            {
+              "do": "slide",
+              "target": "drop",
+              "by": [
+                0,
+                -3.4
+              ],
+              "at": "drop",
+              "dur": 1.4
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It fills one of eight places: one eighth of a group.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "eight",
+              "until": "eighth"
+            },
+            {
+              "do": "show",
+              "target": "lGh",
+              "at": "eighth"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same piece has two names. Against the whole, it is one twelfth.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gridA9",
+                "gridArest",
+                "lp"
+              ],
+              "at": "whole",
+              "until": "twelfth"
+            },
+            {
+              "do": "highlight",
+              "target": "lp",
+              "at": "twelfth"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Against the group, it is one eighth.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "group",
+              "until": "eighth"
+            },
+            {
+              "do": "highlight",
+              "target": "lp2",
+              "at": "eighth"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the top holds one whole group, and one eighth of a group more.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1 group, and $\\tfrac18$ of a group more"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "group",
+              "until": "eighth"
+            },
+            {
+              "do": "highlight",
+              "target": "lp2",
+              "at": "eighth"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fourths divided by two thirds is one and one eighth, which is nine eighths.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac34\\div\\tfrac23=1\\tfrac18",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tfrac34\\div\\tfrac23=\\tfrac98",
+              "at": "nine",
+              "id": "ans1"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice the easy way hiding here. Nine twelfths divided by eight twelfths is just nine divided by eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gridA9",
+                "lp"
+              ],
+              "at": "Nine",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "copyGrid",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{9\\text{ twelfths}}{8\\text{ twelfths}}=\\dfrac98",
+              "fresh": true,
+              "at": "just"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          2.2,
+          15.6,
+          17.4
+        ],
+        "points": {
+          "O1": [
+            0,
+            16.4
+          ],
+          "O2": [
+            0,
+            14.2
+          ],
+          "OA2": [
+            9,
+            16.4
+          ],
+          "OA3": [
+            9,
+            14.8
+          ],
+          "OA4": [
+            0,
+            14.8
+          ],
+          "OB2": [
+            8,
+            14.2
+          ],
+          "OB3": [
+            8,
+            12.6
+          ],
+          "OB4": [
+            0,
+            12.6
+          ],
+          "pO34": [
+            9,
+            15.6
+          ],
+          "pO23": [
+            8,
+            13.4
+          ],
+          "a1": [
+            0,
+            10.4
+          ],
+          "a2": [
+            9,
+            10.4
+          ],
+          "a3": [
+            9,
+            8.0
+          ],
+          "a4": [
+            0,
+            8.0
+          ],
+          "at1": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.111111
+          },
+          "ab1": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.111111
+          },
+          "at2": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.222222
+          },
+          "ab2": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.222222
+          },
+          "at3": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.333333
+          },
+          "ab3": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.333333
+          },
+          "at4": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.444444
+          },
+          "ab4": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.444444
+          },
+          "at5": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.555556
+          },
+          "ab5": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.555556
+          },
+          "at6": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.666667
+          },
+          "ab6": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.666667
+          },
+          "at7": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.777778
+          },
+          "ab7": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.777778
+          },
+          "at8": {
+            "along": [
+              "a1",
+              "a2"
+            ],
+            "t": 0.888889
+          },
+          "ab8": {
+            "along": [
+              "a4",
+              "a3"
+            ],
+            "t": 0.888889
+          },
+          "b1": [
+            0,
+            6.6
+          ],
+          "b2": [
+            8,
+            6.6
+          ],
+          "b3": [
+            8,
+            4.2
+          ],
+          "b4": [
+            0,
+            4.2
+          ],
+          "bt1": {
+            "along": [
+              "b1",
+              "b2"
+            ],
+            "t": 0.125
+          },
+          "bb1": {
+            "along": [
+              "b4",
+              "b3"
+            ],
+            "t": 0.125
+          },
+          "bt2": {
+            "along": [
+              "b1",
+              "b2"
+            ],
+            "t": 0.25
+          },
+          "bb2": {
+            "along": [
+              "b4",
+              "b3"
+            ],
+            "t": 0.25
+          },
+          "bt3": {
+            "along": [
+              "b1",
+              "b2"
+            ],
+            "t": 0.375
+          },
+          "bb3": {
+            "along": [
+              "b4",
+              "b3"
+            ],
+            "t": 0.375
+          },
+          "bt4": {
+            "along": [
+              "b1",
+              "b2"
+            ],
+            "t": 0.5
+          },
+          "bb4": {
+            "along": [
+              "b4",
+              "b3"
+            ],
+            "t": 0.5
+          },
+          "bt5": {
+            "along": [
+              "b1",
+              "b2"
+            ],
+            "t": 0.625
+          },
+          "bb5": {
+            "along": [
+              "b4",
+              "b3"
+            ],
+            "t": 0.625
+          },
+          "bt6": {
+            "along": [
+              "b1",
+              "b2"
+            ],
+            "t": 0.75
+          },
+          "bb6": {
+            "along": [
+              "b4",
+              "b3"
+            ],
+            "t": 0.75
+          },
+          "bt7": {
+            "along": [
+              "b1",
+              "b2"
+            ],
+            "t": 0.875
+          },
+          "bb7": {
+            "along": [
+              "b4",
+              "b3"
+            ],
+            "t": 0.875
+          },
+          "pa": [
+            9,
+            9.2
+          ],
+          "pb": [
+            8,
+            5.4
+          ],
+          "pa2": [
+            13.5,
+            9.2
+          ],
+          "pb2": [
+            12,
+            5.4
+          ],
+          "pEach": [
+            6.75,
+            10.4
+          ],
+          "U0a": [
+            0,
+            3.4
+          ],
+          "U0b": [
+            0,
+            17
+          ],
+          "U1a": [
+            12,
+            3.4
+          ],
+          "U1b": [
+            12,
+            17
+          ]
+        },
+        "parts": [
+          {
+            "id": "guide0",
+            "seg": [
+              "U0a",
+              "U0b"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "guide1",
+            "seg": [
+              "U1a",
+              "U1b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "lU0",
+            "label": "0",
+            "at": "U0a",
+            "dir": "s",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lU1",
+            "label": "1",
+            "at": "U1a",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "origA",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "O1",
+            "size": [
+              1,
+              1.6
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "origB",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "O2",
+            "size": [
+              1,
+              1.6
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "oA",
+            "poly": [
+              "O1",
+              "OA2",
+              "OA3",
+              "OA4"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "oB",
+            "poly": [
+              "O2",
+              "OB2",
+              "OB3",
+              "OB4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "lO34",
+            "label": "\\tfrac34",
+            "at": "pO34",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lO23",
+            "label": "\\tfrac23",
+            "at": "pO23",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "sA",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA1",
+            "seg": [
+              "at1",
+              "ab1"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA2",
+            "seg": [
+              "at2",
+              "ab2"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA3",
+            "seg": [
+              "at3",
+              "ab3"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA4",
+            "seg": [
+              "at4",
+              "ab4"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA5",
+            "seg": [
+              "at5",
+              "ab5"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA6",
+            "seg": [
+              "at6",
+              "ab6"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA7",
+            "seg": [
+              "at7",
+              "ab7"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "dA8",
+            "seg": [
+              "at8",
+              "ab8"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "group": "stretchA"
+          },
+          {
+            "id": "sB",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "stretchB"
+          },
+          {
+            "id": "dB1",
+            "seg": [
+              "bt1",
+              "bb1"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "group": "stretchB"
+          },
+          {
+            "id": "dB2",
+            "seg": [
+              "bt2",
+              "bb2"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "group": "stretchB"
+          },
+          {
+            "id": "dB3",
+            "seg": [
+              "bt3",
+              "bb3"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "group": "stretchB"
+          },
+          {
+            "id": "dB4",
+            "seg": [
+              "bt4",
+              "bb4"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "group": "stretchB"
+          },
+          {
+            "id": "dB5",
+            "seg": [
+              "bt5",
+              "bb5"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "group": "stretchB"
+          },
+          {
+            "id": "dB6",
+            "seg": [
+              "bt6",
+              "bb6"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "group": "stretchB"
+          },
+          {
+            "id": "dB7",
+            "seg": [
+              "bt7",
+              "bb7"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "group": "stretchB"
+          },
+          {
+            "id": "la",
+            "label": "\\tfrac34",
+            "at": "pa",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lb",
+            "label": "\\tfrac23",
+            "at": "pb",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "la2",
+            "label": "\\tfrac98",
+            "at": "pa2",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lb2",
+            "label": "1",
+            "at": "pb2",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the shortcut, and why it works. Here are the same two amounts: three fourths on top, and two thirds below.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Make the bottom 1"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac34}{\\frac23}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "oA",
+              "at": "three",
+              "until": "two",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "oB",
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing by one is easy: any number divided by one is itself.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{a}{1}=a",
+              "fresh": true,
+              "at": "easy"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So copy both strips, and stretch the bottom until it is exactly one whole long.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "stretchA",
+                "stretchB"
+              ],
+              "at": "copy"
+            },
+            {
+              "do": "show",
+              "target": [
+                "la",
+                "lb"
+              ],
+              "at": "copy"
+            },
+            {
+              "do": "highlight",
+              "target": "guide1",
+              "at": "one"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two thirds times three halves is one. So stretch both strips by the same factor: three halves.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac23\\times\\tfrac32=1",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "la",
+                "lb"
+              ],
+              "at": "stretch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a2": [
+                  13.5,
+                  10.4
+                ],
+                "a3": [
+                  13.5,
+                  8.0
+                ],
+                "b2": [
+                  12,
+                  6.6
+                ],
+                "b3": [
+                  12,
+                  4.2
+                ]
+              },
+              "at": "stretch",
+              "dur": 2.6
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom now reaches exactly one.",
+          "do": [
+            {
+              "do": "show",
+              "target": "lb2",
+              "at": "reaches"
+            },
+            {
+              "do": "highlight",
+              "target": "guide1",
+              "at": "one"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the top? Three fourths times three halves is nine eighths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac34\\times\\frac32}{\\frac23\\times\\frac32}",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "la2",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the fraction becomes nine eighths over one, which is just nine eighths.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\dfrac{\\frac98}{1}=\\dfrac98",
+              "at": "becomes"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both strips grew by the same factor, so the top still holds one bottom and one eighth more. Every small piece is now exactly one eighth.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "stretchA",
+                "stretchB"
+              ],
+              "at": "Both",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "sA",
+              "at": "holds",
+              "until": "Every"
+            },
+            {
+              "do": "text",
+              "text": "Every small piece is now $\\tfrac18$ of the new whole.",
+              "at": "Every"
+            }
+          ],
+          "pause": 0.95
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number that multiplies two thirds to make one is called its reciprocal.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac23\\times\\tfrac32=1",
+              "fresh": true
+            },
+            {
+              "do": "term",
+              "word": "reciprocal",
+              "meaning": "The number that multiplies a nonzero number to make 1. For a fraction, swap its top and bottom.",
+              "at": "called"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a fraction, swap its top and bottom: the reciprocal of two thirds is three halves.",
+          "do": [
+            {
+              "do": "text",
+              "text": "The reciprocal of $\\tfrac23$ is $\\tfrac32$.",
+              "at": "swap"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So dividing by two thirds gives the same answer as multiplying by three halves.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac34\\div\\tfrac23",
+              "fresh": true,
+              "at": "dividing"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac34\\times\\tfrac32=\\tfrac98",
+              "at": "multiplying"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a handy way to remember it: Keep, Change, Flip.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Keep"
+            },
+            {
+              "do": "text",
+              "text": "Keep, Change, Flip",
+              "at": "Keep"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the top. Change divide to times. Flip the bottom.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Keep the top: $\\tfrac34$",
+              "at": "Keep"
+            },
+            {
+              "do": "text",
+              "text": "Change $\\div$ to $\\times$",
+              "at": "Change"
+            },
+            {
+              "do": "text",
+              "text": "Flip the bottom: $\\tfrac23$ becomes $\\tfrac32$",
+              "at": "Flip"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "But flip only the bottom, and only once it is finished as one fraction.",
+          "do": [
+            {
+              "do": "watch",
+              "text": "Flip the bottom, never the top, and only after the bottom is finished.",
+              "at": "only"
+            }
+          ],
+          "pause": 0.97
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it backward. Nine eighths times two thirds is eighteen twenty-fourths, which is three fourths: the top we started with.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac98\\times\\tfrac23=\\tfrac{18}{24}=\\tfrac34",
+              "fresh": true,
+              "at": "Nine"
+            },
+            {
+              "do": "text",
+              "text": "It gives back the top. ✓",
+              "at": "started"
+            }
+          ],
+          "pause": 1.65
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now five more, a little quicker. Simplify three halves minus five sixths, all over eleven ninths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Finish the whole top first"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac32-\\frac56}{\\frac{11}{9}}",
+              "fresh": true,
+              "at": "Simplify"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Finish the top first. Three halves is nine sixths.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac32-\\tfrac56",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac96-\\tfrac56",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine sixths minus five sixths is four sixths, which is two thirds.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\tfrac46=\\tfrac23",
+              "at": "four"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom is already one fraction, eleven ninths. So the problem is two thirds over eleven ninths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The bottom is already one fraction: $\\tfrac{11}{9}$."
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac32-\\frac56}{\\frac{11}{9}}=\\dfrac{\\frac23}{\\frac{11}{9}}",
+              "fresh": true,
+              "at": "So"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep two thirds, change to times, and flip eleven ninths to nine elevenths.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\tfrac23\\times\\tfrac{9}{11}",
+              "at": "change"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "That makes eighteen thirty-thirds.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\tfrac{18}{33}",
+              "at": "eighteen"
+            }
+          ],
+          "pause": 0.86
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three divides both eighteen and thirty-three. Divide both by three: six elevenths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{18}{33}=\\tfrac{18\\div3}{33\\div3}",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac{6}{11}",
+              "at": "six"
+            }
+          ],
+          "pause": 1.46
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six elevenths is in lowest terms: no whole number greater than one divides both six and eleven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "lowest terms",
+              "meaning": "No whole number greater than 1 divides both the numerator and the denominator.",
+              "at": "lowest"
+            },
+            {
+              "do": "answer",
+              "tex": "\\dfrac{\\frac32-\\frac56}{\\frac{11}{9}}=\\tfrac{6}{11}",
+              "at": "six",
+              "nth": 2,
+              "id": "ans2"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, simplify thirteen twelfths, over two plus three halves.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Flip the whole bottom, never part of it"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac{13}{12}}{2+\\frac32}",
+              "fresh": true,
+              "at": "simplify"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A tempting mistake is to flip just the three halves.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{13}{12}\\times\\left(2+\\tfrac23\\right)",
+              "fresh": true,
+              "at": "flip",
+              "id": "wrong"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the bottom is the whole amount, two plus three halves. Finish it first.",
+          "do": [
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "whole"
+            },
+            {
+              "do": "text",
+              "text": "Finish the bottom first.",
+              "at": "Finish"
+            }
+          ],
+          "pause": 1.31
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two is four halves. Four halves plus three halves is seven halves.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2+\\tfrac32=\\tfrac42+\\tfrac32=\\tfrac72",
+              "fresh": true,
+              "at": "Two"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the problem is thirteen twelfths over seven halves.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac{13}{12}}{2+\\frac32}=\\dfrac{\\frac{13}{12}}{\\frac72}",
+              "fresh": true,
+              "at": "problem"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now flip the whole bottom, seven halves, to two sevenths.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\tfrac{13}{12}\\times\\tfrac27",
+              "at": "flip"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirteen twelfths times two sevenths is twenty-six eighty-fourths.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\tfrac{26}{84}",
+              "at": "times"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both numbers are even, so divide both by two: thirteen forty-seconds.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{26}{84}=\\tfrac{26\\div2}{84\\div2}=\\tfrac{13}{42}",
+              "fresh": true,
+              "at": "thirteen"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "No whole number greater than one divides both thirteen and forty-two, so that is lowest terms.",
+          "do": [
+            {
+              "do": "text",
+              "text": "13 and 42 share no factor greater than 1.",
+              "at": "divides"
+            },
+            {
+              "do": "answer",
+              "tex": "\\dfrac{\\frac{13}{12}}{2+\\frac32}=\\tfrac{13}{42}",
+              "at": "lowest",
+              "id": "ans3"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Signs work the same way. Simplify negative four thirds, over five fourths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Opposite signs give a negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{-\\frac43}{\\frac54}",
+              "fresh": true,
+              "at": "Simplify"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both amounts are already finished. Keep, change, flip.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=-\\tfrac43\\div\\tfrac54",
+              "at": "Both"
+            },
+            {
+              "do": "write",
+              "tex": "=-\\tfrac43\\times\\tfrac45",
+              "at": "Keep"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four times four is sixteen, and three times five is fifteen.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=-\\tfrac{4\\times4}{3\\times5}",
+              "at": "Four"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "A negative times a positive is negative: negative sixteen fifteenths.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "sixteen"
+            },
+            {
+              "do": "text",
+              "text": "Negative times positive is negative.",
+              "at": "sixteen"
+            },
+            {
+              "do": "answer",
+              "tex": "\\dfrac{-\\frac43}{\\frac54}=-\\tfrac{16}{15}",
+              "at": "sixteen",
+              "id": "ans4"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the minus sign aside for a moment. Four thirds is longer than five fourths, so a group of five fourths fits into it more than once. The size of the answer is more than one.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Size only: set the minus sign aside.",
+              "at": "aside"
+            },
+            {
+              "do": "text",
+              "text": "$\\tfrac43=\\tfrac{16}{12}>\\tfrac{15}{12}=\\tfrac54$, so $\\tfrac54$ fits in more than once.",
+              "at": "group"
+            },
+            {
+              "do": "text",
+              "text": "The size is more than 1.",
+              "at": "answer"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next: one fourth minus three fourths, over one third minus one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find both amounts, then apply the sign rule"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac14-\\frac34}{\\frac13-1}",
+              "fresh": true
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top: one fourth minus three fourths is negative two fourths, which is negative one half.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac14-\\tfrac34",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "=-\\tfrac24=-\\tfrac12",
+              "at": "negative"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom: one is three thirds, and one third minus three thirds is negative two thirds.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{-\\frac12}{\\frac13-1}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac13-1",
+              "fresh": true,
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac13-\\tfrac33=-\\tfrac23",
+              "at": "three"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the problem is negative one half over negative two thirds. Both amounts are negative.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Both amounts are negative.",
+              "at": "Both"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac14-\\frac34}{\\frac13-1}=\\dfrac{-\\frac12}{-\\frac23}",
+              "fresh": true,
+              "at": "problem"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep, change, flip: negative one half times negative three halves.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\left(-\\tfrac12\\right)\\left(-\\tfrac32\\right)",
+              "at": "negative"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two negatives make a positive: three fourths.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Negative times negative is positive.",
+              "at": "positive"
+            },
+            {
+              "do": "answer",
+              "tex": "\\dfrac{\\frac14-\\frac34}{\\frac13-1}=\\tfrac34",
+              "at": "fourths",
+              "id": "ans5"
+            }
+          ],
+          "pause": 3.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "One word about zero. If the top is zero and the bottom is not, the answer is zero: no groups fit into nothing.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "top"
+            },
+            {
+              "do": "header",
+              "text": "Never divide by zero",
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{0}{b}=0\\quad\\text{when } b\\ne0",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "text",
+              "text": "No groups fit into nothing.",
+              "at": "groups"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "But if the bottom is zero, the division is undefined. You cannot measure with a group that has no size.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{a}{0}\\ \\text{is undefined}",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "A group of size 0 cannot measure anything.",
+              "at": "measure"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          4.0,
+          17.8,
+          13.0
+        ],
+        "points": {
+          "R0t": [
+            0,
+            10.6
+          ],
+          "R8t": [
+            8,
+            10.6
+          ],
+          "R12t": [
+            12,
+            10.6
+          ],
+          "R0b": [
+            0,
+            8.6
+          ],
+          "R8b": [
+            8,
+            8.6
+          ],
+          "R12b": [
+            12,
+            8.6
+          ],
+          "C1": [
+            8,
+            10.95
+          ],
+          "C2": [
+            8,
+            8.25
+          ],
+          "Y0": [
+            0,
+            7.2
+          ],
+          "E1a": [
+            2,
+            7.2
+          ],
+          "E1b": [
+            2,
+            6.4
+          ],
+          "E1c": [
+            0,
+            6.4
+          ],
+          "y0": [
+            0,
+            6.4
+          ],
+          "y4": [
+            4,
+            6.4
+          ],
+          "y8": [
+            8,
+            6.4
+          ],
+          "y12": [
+            12,
+            6.4
+          ],
+          "y16": [
+            16,
+            6.4
+          ],
+          "pCut": [
+            10,
+            9.6
+          ],
+          "k2t": [
+            2,
+            10.6
+          ],
+          "k2b": [
+            2,
+            8.6
+          ],
+          "k4t": [
+            4,
+            10.6
+          ],
+          "k4b": [
+            4,
+            8.6
+          ],
+          "k6t": [
+            6,
+            10.6
+          ],
+          "k6b": [
+            6,
+            8.6
+          ],
+          "n1": [
+            1,
+            9.6
+          ],
+          "n2": [
+            3,
+            9.6
+          ],
+          "n3": [
+            5,
+            9.6
+          ],
+          "n4": [
+            7,
+            9.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ruler",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "Y0",
+            "size": [
+              2,
+              0.8
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "eighth1",
+            "poly": [
+              "Y0",
+              "E1a",
+              "E1b",
+              "E1c"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "ly0",
+            "label": "0",
+            "at": "y0",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ly4",
+            "label": "\\tfrac14",
+            "at": "y4",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ly8",
+            "label": "\\tfrac12",
+            "at": "y8",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ly12",
+            "label": "\\tfrac34",
+            "at": "y12",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ly16",
+            "label": "1\\text{ yd}",
+            "at": "y16",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "keep",
+            "poly": [
+              "R0t",
+              "R8t",
+              "R8b",
+              "R0b"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cutp",
+            "poly": [
+              "R8t",
+              "R12t",
+              "R12b",
+              "R8b"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "start": true,
+            "group": "cutoff"
+          },
+          {
+            "id": "lCut",
+            "label": "\\tfrac14\\text{ yd}",
+            "at": "pCut",
+            "dir": "c",
+            "ink": "violet",
+            "halo": true,
+            "group": "cutoff",
+            "flies": true
+          },
+          {
+            "id": "snip",
+            "seg": [
+              "C1",
+              "C2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dimAll",
+            "dim": [
+              "R0t",
+              "R12t"
+            ],
+            "side": "n",
+            "tex": "\\tfrac34\\text{ yd}",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "dimHalf",
+            "dim": [
+              "R0t",
+              "R8t"
+            ],
+            "side": "n",
+            "tex": "\\tfrac12\\text{ yd remains}",
+            "ink": "violet"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "k2t",
+              "k2b"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "k4t",
+              "k4b"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "k6t",
+              "k6b"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "c1",
+            "label": "1",
+            "at": "n1",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "c2",
+            "label": "2",
+            "at": "n2",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "c3",
+            "label": "3",
+            "at": "n3",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "c4",
+            "label": "4",
+            "at": "n4",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a real one. A ribbon is three fourths of a yard long. One fourth of a yard is cut away.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A ribbon is $\\tfrac34$ of a yard long. $\\tfrac14$ of a yard is cut away. How many pieces, each $\\tfrac18$ of a yard, can be cut from what remains?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimAll",
+                "keep",
+                "cutp"
+              ],
+              "at": "three",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cutp",
+              "at": "cut"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many pieces, each one eighth of a yard, can be cut from what remains?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "eighth1",
+              "at": "eighth",
+              "until": "remains"
+            },
+            {
+              "do": "highlight",
+              "target": "keep",
+              "at": "remains"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "What remains is the top: three fourths minus one fourth. Snip!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "keep",
+              "at": "top",
+              "until": "Snip"
+            },
+            {
+              "do": "draw",
+              "target": "snip",
+              "at": "Snip"
+            },
+            {
+              "do": "slide",
+              "target": "cutoff",
+              "by": [
+                4.6,
+                0
+              ],
+              "at": "Snip",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "dimAll",
+              "at": "Snip"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each piece is one eighth of a yard. That is what we measure with, so it goes on the bottom.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "snip",
+              "at": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "eighth1",
+              "at": "eighth",
+              "until": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac34-\\frac14}{\\frac18}",
+              "fresh": true,
+              "at": "bottom"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top is two fourths, which is one half. Keep, change, flip: one half times eight is four.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\frac34-\\frac14}{\\frac18}=\\dfrac{\\frac12}{\\frac18}",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac12\\times8=4",
+              "at": "Keep"
+            },
+            {
+              "do": "show",
+              "target": "dimHalf",
+              "at": "half"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it on the ribbon: one, two, three, four pieces.",
+          "do": [
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "k2",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "k4",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "k6",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "four"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "And four eighths of a yard is one half of a yard: exactly what remained.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "4\\times\\tfrac18=\\tfrac48=\\tfrac12",
+              "fresh": true,
+              "at": "eighths"
+            },
+            {
+              "do": "highlight",
+              "target": "dimHalf",
+              "at": "half"
+            },
+            {
+              "do": "answer",
+              "tex": "4\\text{ pieces}",
+              "at": "exactly",
+              "id": "ans6"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          1.2,
+          17.2,
+          19.0
+        ],
+        "points": {
+          "A0": [
+            0,
+            16.4
+          ],
+          "A9": [
+            9,
+            16.4
+          ],
+          "A9b": [
+            9,
+            13.4
+          ],
+          "A0b": [
+            0,
+            13.4
+          ],
+          "B0": [
+            0,
+            6.2
+          ],
+          "B8": [
+            8,
+            6.2
+          ],
+          "B8b": [
+            8,
+            3.2
+          ],
+          "B0b": [
+            0,
+            3.2
+          ],
+          "L1": [
+            8,
+            16.4
+          ],
+          "L2": [
+            9,
+            16.4
+          ],
+          "L3": [
+            9,
+            13.4
+          ],
+          "L4": [
+            8,
+            13.4
+          ],
+          "pA": [
+            4.5,
+            16.4
+          ],
+          "pB": [
+            4,
+            3.2
+          ],
+          "D1": [
+            0,
+            10.0
+          ],
+          "D2": [
+            8,
+            10.0
+          ],
+          "pAns": [
+            9.3,
+            14.9
+          ],
+          "G8": [
+            8,
+            13.0
+          ],
+          "pGh": [
+            12,
+            9.56
+          ]
+        },
+        "parts": [
+          {
+            "id": "topN",
+            "grid": [
+              9,
+              1
+            ],
+            "at": "A0",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "botN",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "B0",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tO",
+            "poly": [
+              "A0",
+              "A9",
+              "A9b",
+              "A0b"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "bO",
+            "poly": [
+              "B0",
+              "B8",
+              "B8b",
+              "B0b"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "\\tfrac34=\\tfrac9{12}",
+            "at": "pA",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "\\tfrac23=\\tfrac8{12}",
+            "at": "pB",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "cBody",
+            "poly": [
+              "B0",
+              "B8",
+              "B8b",
+              "B0b"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "solid": true,
+            "group": "copy2"
+          },
+          {
+            "id": "cGrid",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "B0",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 2,
+            "group": "copy2"
+          },
+          {
+            "id": "lp",
+            "poly": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "brace",
+            "dim": [
+              "D1",
+              "D2"
+            ],
+            "side": "s",
+            "tex": "\\text{one group}",
+            "ink": "warm"
+          },
+          {
+            "id": "lAns",
+            "label": "=1\\tfrac18=\\tfrac98",
+            "at": "pAns",
+            "dir": "e",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "ghost",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "G8",
+            "size": [
+              1,
+              3
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "lp2",
+            "poly": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "drop"
+          },
+          {
+            "id": "lGh",
+            "label": "\\tfrac18\\text{ of a group}",
+            "at": "pGh",
+            "dir": "s",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to where we started: nine twelfths on top, eight twelfths below.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The main fraction bar means divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac34\\div\\tfrac23",
+              "fresh": true,
+              "at": "started"
+            },
+            {
+              "do": "highlight",
+              "target": "tO",
+              "at": "nine",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "bO",
+              "at": "eight"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay one bottom under the top: one whole group, and one eighth of another. Nine eighths.",
+          "do": [
+            {
+              "do": "show",
+              "target": "copy2",
+              "at": "Lay"
+            },
+            {
+              "do": "slide",
+              "target": "copy2",
+              "by": [
+                0,
+                6.8
+              ],
+              "at": "under",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "brace",
+              "at": "group"
+            },
+            {
+              "do": "draw",
+              "target": "ghost",
+              "at": "another"
+            },
+            {
+              "do": "show",
+              "target": "drop",
+              "at": "eighth"
+            },
+            {
+              "do": "slide",
+              "target": "drop",
+              "by": [
+                0,
+                -3.4
+              ],
+              "at": "eighth",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "lGh",
+              "at": "another"
+            },
+            {
+              "do": "highlight",
+              "target": "lp2",
+              "at": "Nine"
+            },
+            {
+              "do": "write",
+              "tex": "=1\\tfrac18=\\tfrac98",
+              "at": "Nine"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, for any complex fraction: find the whole top. Find the whole bottom.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "complex"
+            },
+            {
+              "do": "text",
+              "text": "1. Find the whole top.",
+              "at": "complex"
+            },
+            {
+              "do": "text",
+              "text": "2. Find the whole bottom.",
+              "at": "bottom"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then divide: multiply the top by the bottom's reciprocal. Keep, change, flip.",
+          "do": [
+            {
+              "do": "text",
+              "text": "3. Multiply by the bottom's reciprocal.",
+              "at": "multiply"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "And reduce to lowest terms.",
+          "do": [
+            {
+              "do": "text",
+              "text": "4. Reduce to lowest terms.",
+              "at": "reduce"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The main fraction bar means divide: the whole top, divided by the whole bottom.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tO",
+              "at": "top",
+              "until": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "bO",
+              "at": "bottom"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    }
+  ]
+}
