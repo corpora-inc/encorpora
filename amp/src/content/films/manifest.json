@@ -2807,6 +2807,50 @@
     ],
     "skill": "counting-arithmetic"
   },
+  "cross-section-area": {
+    "id": "cross-section-shape--sc",
+    "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+    "title": "A cross-section is the flat shape where a plane meets a solid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
+    "duration": 499.77009070294787,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
+        "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+        "duration": 499.77009070294787
+      }
+    ],
+    "skill": "solid-cross-sections"
+  },
+  "cross-section-shape": {
+    "id": "cross-section-shape--sc",
+    "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+    "title": "A cross-section is the flat shape where a plane meets a solid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
+    "duration": 499.77009070294787,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
+        "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+        "duration": 499.77009070294787
+      }
+    ],
+    "skill": "solid-cross-sections"
+  },
   "customary-mixed-units": {
     "id": "metric-length-reverse--sm",
     "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
@@ -5499,6 +5543,28 @@
       }
     ],
     "skill": "parallelogram-proofs"
+  },
+  "geo-section-impossible": {
+    "id": "cross-section-shape--sc",
+    "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+    "title": "A cross-section is the flat shape where a plane meets a solid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
+    "duration": 499.77009070294787,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
+        "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+        "duration": 499.77009070294787
+      }
+    ],
+    "skill": "solid-cross-sections"
   },
   "geo-sphere-diameter": {
     "id": "cylinder-volume--sc",
