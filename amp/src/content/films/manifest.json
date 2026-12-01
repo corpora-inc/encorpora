@@ -317,6 +317,72 @@
     ],
     "skill": "triangle-angle-theorems"
   },
+  "angle-claim-reasoning": {
+    "id": "angle-equation--sa",
+    "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+    "title": "Angle relationships give equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
+    "duration": 560.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
+        "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+        "duration": 560.45
+      }
+    ],
+    "skill": "angle-relationships"
+  },
+  "angle-equation": {
+    "id": "angle-equation--sa",
+    "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+    "title": "Angle relationships give equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
+    "duration": 560.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
+        "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+        "duration": 560.45
+      }
+    ],
+    "skill": "angle-relationships"
+  },
+  "angle-pair-measure": {
+    "id": "angle-equation--sa",
+    "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+    "title": "Angle relationships give equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
+    "duration": 560.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
+        "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+        "duration": 560.45
+      }
+    ],
+    "skill": "angle-relationships"
+  },
   "angle-recognize": {
     "id": "protractor-reading--sp",
     "version": "261db23e623973af2ced0cd78a103f0d2469b75b0569e7f89332c0ecd8db2b23",
@@ -2535,6 +2601,50 @@
     ],
     "skill": "coordinate-first-quadrant"
   },
+  "coordinate-rectangle-measure": {
+    "id": "coordinate-side-length--sc",
+    "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+    "title": "Side lengths from coordinates",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+    "duration": 351.82,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+        "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+        "duration": 351.82
+      }
+    ],
+    "skill": "coordinate-polygons"
+  },
+  "coordinate-side-length": {
+    "id": "coordinate-side-length--sc",
+    "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+    "title": "Side lengths from coordinates",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+    "duration": 351.82,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+        "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+        "duration": 351.82
+      }
+    ],
+    "skill": "coordinate-polygons"
+  },
   "coordinate-terms-slots": {
     "id": "first-quadrant-locate--sf",
     "version": "c8869da2a02a8a91e26210e786645c316b3fdb0bfe2fb1e9656b9475ccfab4e0",
@@ -3342,6 +3452,50 @@
       }
     ],
     "skill": "multi-operation-stories"
+  },
+  "dependent-variable-equation": {
+    "id": "dependent-variable-equation--sd",
+    "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+    "title": "One rule, matching pairs",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+    "duration": 444.42,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+        "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+        "duration": 444.42
+      }
+    ],
+    "skill": "dependent-variables"
+  },
+  "dependent-variable-value": {
+    "id": "dependent-variable-equation--sd",
+    "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+    "title": "One rule, matching pairs",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+    "duration": 444.42,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+        "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+        "duration": 444.42
+      }
+    ],
+    "skill": "dependent-variables"
   },
   "derive-line-equation": {
     "id": "derive-line-equation--sd",
@@ -6087,6 +6241,28 @@
     ],
     "skill": "independent-events"
   },
+  "independent-dependent-roles": {
+    "id": "dependent-variable-equation--sd",
+    "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+    "title": "One rule, matching pairs",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+    "duration": 444.42,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+        "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+        "duration": 444.42
+      }
+    ],
+    "skill": "dependent-variables"
+  },
   "independent-events-probability": {
     "id": "independence-test",
     "version": "3f44dadadd4117e82cfe519f3dbbad1aa2e1828fd2e663972b815462abe57a88",
@@ -7732,6 +7908,28 @@
       }
     ],
     "skill": "addition-stories"
+  },
+  "missing-vertex": {
+    "id": "coordinate-side-length--sc",
+    "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+    "title": "Side lengths from coordinates",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+    "duration": 351.82,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+        "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+        "duration": 351.82
+      }
+    ],
+    "skill": "coordinate-polygons"
   },
   "mixed-fraction-difference": {
     "id": "mixed-fraction-sum--sm",
@@ -9471,6 +9669,28 @@
       }
     ],
     "skill": "large-place-value"
+  },
+  "plot-the-polygon": {
+    "id": "coordinate-side-length--sc",
+    "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+    "title": "Side lengths from coordinates",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+    "duration": 351.82,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-side-length--sc/690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf/audio.m4a",
+        "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
+        "duration": 351.82
+      }
+    ],
+    "skill": "coordinate-polygons"
   },
   "point-on-axis-sentence": {
     "id": "first-quadrant-locate--sf",
@@ -12581,6 +12801,28 @@
     ],
     "skill": "approximate-roots"
   },
+  "staar-rate-equation-choice": {
+    "id": "dependent-variable-equation--sd",
+    "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+    "title": "One rule, matching pairs",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+    "duration": 444.42,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+        "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+        "duration": 444.42
+      }
+    ],
+    "skill": "dependent-variables"
+  },
   "staar-ratio-statements": {
     "id": "ratio-missing--sr",
     "version": "76c03e452a811e7533b48df03f0362183b404d450938f2df84d451f310738788",
@@ -13307,6 +13549,28 @@
       }
     ],
     "skill": "linear-systems"
+  },
+  "table-equation-slots": {
+    "id": "dependent-variable-equation--sd",
+    "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+    "title": "One rule, matching pairs",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+    "duration": 444.42,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dependent-variable-equation--sd/a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244/audio.m4a",
+        "version": "a71904eb50e05ede5efbb5c04465b40c04740c0999862c18ad5ca9c95780d244",
+        "duration": 444.42
+      }
+    ],
+    "skill": "dependent-variables"
   },
   "table-fits-description": {
     "id": "picture-graph-questions--sp",
