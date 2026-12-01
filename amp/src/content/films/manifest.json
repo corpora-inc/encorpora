@@ -340,6 +340,29 @@
     ],
     "skill": "angle-measure"
   },
+  "approximate-unit-factor": {
+    "id": "metric-length-reverse--sm",
+    "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+    "title": "Converting measurement units",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+    "duration": 492.10995464852607,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+        "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+        "duration": 492.10995464852607
+      }
+    ],
+    "skill": "measurement-conversions"
+  },
   "area-model-product": {
     "id": "area-model-product--sa",
     "version": "63d849e131abce1bbee3b8944bfc88493b5d7b2faf0a856874a4ca7d45523641",
@@ -2674,6 +2697,52 @@
     ],
     "skill": "counting-arithmetic"
   },
+  "customary-mixed-units": {
+    "id": "metric-length-reverse--sm",
+    "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+    "title": "Converting measurement units",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+    "duration": 492.10995464852607,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+        "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+        "duration": 492.10995464852607
+      }
+    ],
+    "skill": "measurement-conversions"
+  },
+  "customary-unit-reverse": {
+    "id": "metric-length-reverse--sm",
+    "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+    "title": "Converting measurement units",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+    "duration": 492.10995464852607,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+        "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+        "duration": 492.10995464852607
+      }
+    ],
+    "skill": "measurement-conversions"
+  },
   "cylinder-volume": {
     "id": "cylinder-volume--sc",
     "version": "a3f0ec4fbfafcb658ce5e75239e11dfaf5710425389e4be01cc6504a1147b0ad",
@@ -4913,6 +4982,29 @@
     ],
     "skill": "fractions-number-line"
   },
+  "fraction-line-plot": {
+    "id": "fraction-line-plot--sf",
+    "version": "bc02dda213b522e8e2ac37640ac30535eaa92667ee4810e9296e9cc837eb06e5",
+    "title": "A stack of X’s is a count",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/bc02dda213b522e8e2ac37640ac30535eaa92667ee4810e9296e9cc837eb06e5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/bc02dda213b522e8e2ac37640ac30535eaa92667ee4810e9296e9cc837eb06e5/audio.m4a",
+    "duration": 258.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/bc02dda213b522e8e2ac37640ac30535eaa92667ee4810e9296e9cc837eb06e5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/bc02dda213b522e8e2ac37640ac30535eaa92667ee4810e9296e9cc837eb06e5/audio.m4a",
+        "version": "bc02dda213b522e8e2ac37640ac30535eaa92667ee4810e9296e9cc837eb06e5",
+        "duration": 258.45
+      }
+    ],
+    "skill": "fraction-line-plots"
+  },
   "fraction-line-position": {
     "id": "fraction-line-position",
     "version": "be6e36da2c326e8ab219b585f0bca04d6f21a3221eb540cbf4f332b03bd82c9f",
@@ -5140,6 +5232,28 @@
       }
     ],
     "skill": "picture-bar-graphs"
+  },
+  "frequency-table-grade4": {
+    "id": "scaled-bar-grade4--ss",
+    "version": "96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f",
+    "title": "Frequency tables and scaled bar graphs",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/audio.m4a",
+    "duration": 294.69,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/audio.m4a",
+        "version": "96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f",
+        "duration": 294.69
+      }
+    ]
   },
   "function-missing-input": {
     "id": "relation-function-choice--sl",
@@ -7284,6 +7398,52 @@
     ],
     "skill": "mental-tens-hundreds"
   },
+  "meters-to-kilometers-blanks": {
+    "id": "metric-length-reverse--sm",
+    "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+    "title": "Converting measurement units",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+    "duration": 492.10995464852607,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+        "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+        "duration": 492.10995464852607
+      }
+    ],
+    "skill": "measurement-conversions"
+  },
+  "metric-length-reverse": {
+    "id": "metric-length-reverse--sm",
+    "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+    "title": "Converting measurement units",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+    "duration": 492.10995464852607,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+        "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+        "duration": 492.10995464852607
+      }
+    ],
+    "skill": "measurement-conversions"
+  },
   "midpoint-endpoint": {
     "id": "coordinate-distance--sc",
     "version": "4990a587ff670013741f9f6838072c2b6bec485ed9c237b7c963a9f2f41c034c",
@@ -7421,6 +7581,29 @@
     ],
     "skill": "mixed-numbers"
   },
+  "mixed-length-total": {
+    "id": "metric-length-reverse--sm",
+    "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+    "title": "Converting measurement units",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+    "duration": 492.10995464852607,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+        "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+        "duration": 492.10995464852607
+      }
+    ],
+    "skill": "measurement-conversions"
+  },
   "mixed-quantity-discount": {
     "id": "percent-amounts-blanks",
     "version": "93040392980e401d9f15c5863137a2b2ec328c7a20e643879de5ab1d4b93fa3f",
@@ -7465,6 +7648,29 @@
       }
     ],
     "skill": "mixed-numbers"
+  },
+  "mixed-unit-border": {
+    "id": "metric-length-reverse--sm",
+    "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+    "title": "Converting measurement units",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+    "duration": 492.10995464852607,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/metric-length-reverse--sm/69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91/audio.m4a",
+        "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
+        "duration": 492.10995464852607
+      }
+    ],
+    "skill": "measurement-conversions"
   },
   "money-decimal-story": {
     "id": "decimal-sum-difference",
@@ -11032,6 +11238,28 @@
       }
     ],
     "skill": "linear-models"
+  },
+  "scaled-bar-grade4": {
+    "id": "scaled-bar-grade4--ss",
+    "version": "96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f",
+    "title": "Frequency tables and scaled bar graphs",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/audio.m4a",
+    "duration": 294.69,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scaled-bar-grade4--ss/96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f/audio.m4a",
+        "version": "96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f",
+        "duration": 294.69
+      }
+    ]
   },
   "scaled-bar-graph": {
     "id": "scaled-picture-graph--ss",
