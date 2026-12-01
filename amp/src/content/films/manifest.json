@@ -43,6 +43,138 @@
     ],
     "skill": "triangle-angle-theorems"
   },
+  "abs-equals-linear-unique": {
+    "id": "absolute-value-affine-equation--sa",
+    "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+    "title": "Solving absolute-value equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+    "duration": 517.37,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+        "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+        "duration": 517.37
+      }
+    ],
+    "skill": "absolute-value-equations"
+  },
+  "absolute-value-affine-equation": {
+    "id": "absolute-value-affine-equation--sa",
+    "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+    "title": "Solving absolute-value equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+    "duration": 517.37,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+        "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+        "duration": 517.37
+      }
+    ],
+    "skill": "absolute-value-equations"
+  },
+  "absolute-value-direct-equation": {
+    "id": "absolute-value-affine-equation--sa",
+    "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+    "title": "Solving absolute-value equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+    "duration": 517.37,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+        "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+        "duration": 517.37
+      }
+    ],
+    "skill": "absolute-value-equations"
+  },
+  "absolute-value-equation-formulate": {
+    "id": "absolute-value-affine-equation--sa",
+    "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+    "title": "Solving absolute-value equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+    "duration": 517.37,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+        "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+        "duration": 517.37
+      }
+    ],
+    "skill": "absolute-value-equations"
+  },
+  "absolute-value-linear": {
+    "id": "absolute-value-affine-equation--sa",
+    "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+    "title": "Solving absolute-value equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+    "duration": 517.37,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+        "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+        "duration": 517.37
+      }
+    ],
+    "skill": "absolute-value-equations"
+  },
+  "absolute-value-transformed-equation": {
+    "id": "absolute-value-affine-equation--sa",
+    "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+    "title": "Solving absolute-value equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+    "duration": 517.37,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+        "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+        "duration": 517.37
+      }
+    ],
+    "skill": "absolute-value-equations"
+  },
   "add-multidigit": {
     "id": "subtract-multidigit--ss",
     "version": "400ca3cb80384507bcaddd64e58a8a13ac8e8a89d71486c230400128839e414f",
@@ -930,6 +1062,28 @@
     ],
     "skill": "percentages"
   },
+  "best-display-choice": {
+    "id": "box-plot-read--sb",
+    "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+    "title": "Dot plots, histograms, and box plots",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+    "duration": 507.44,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+        "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+        "duration": 507.44
+      }
+    ],
+    "skill": "distribution-plots"
+  },
   "better-buy": {
     "id": "unit-rate--su",
     "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
@@ -1017,6 +1171,28 @@
       }
     ],
     "skill": "linear-equations"
+  },
+  "box-plot-read": {
+    "id": "box-plot-read--sb",
+    "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+    "title": "Dot plots, histograms, and box plots",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+    "duration": 507.44,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+        "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+        "duration": 507.44
+      }
+    ],
+    "skill": "distribution-plots"
   },
   "budget-category-balance": {
     "id": "decimal-multiplication--sd",
@@ -1222,6 +1398,28 @@
       }
     ],
     "skill": "arrays"
+  },
+  "choose-the-plot": {
+    "id": "box-plot-read--sb",
+    "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+    "title": "Dot plots, histograms, and box plots",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+    "duration": 507.44,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+        "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+        "duration": 507.44
+      }
+    ],
+    "skill": "distribution-plots"
   },
   "choose-the-split": {
     "id": "rectangle-area",
@@ -3629,6 +3827,72 @@
       }
     ],
     "skill": "qualitative-graphs"
+  },
+  "distribution-describe-dot-plot": {
+    "id": "distribution-describe-dot-plot--sd",
+    "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+    "title": "Center, spread, and shape of a distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+    "duration": 370.02,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+        "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+        "duration": 370.02
+      }
+    ],
+    "skill": "describe-distributions"
+  },
+  "distribution-match-description": {
+    "id": "distribution-describe-dot-plot--sd",
+    "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+    "title": "Center, spread, and shape of a distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+    "duration": 370.02,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+        "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+        "duration": 370.02
+      }
+    ],
+    "skill": "describe-distributions"
+  },
+  "distribution-read-description": {
+    "id": "distribution-describe-dot-plot--sd",
+    "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+    "title": "Center, spread, and shape of a distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+    "duration": 370.02,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+        "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+        "duration": 370.02
+      }
+    ],
+    "skill": "describe-distributions"
   },
   "divide-by-one-digit": {
     "id": "division-area-model--sd",
@@ -6123,6 +6387,28 @@
       }
     ],
     "skill": "shape-hierarchy"
+  },
+  "histogram-read": {
+    "id": "box-plot-read--sb",
+    "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+    "title": "Dot plots, histograms, and box plots",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+    "duration": 507.44,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+        "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+        "duration": 507.44
+      }
+    ],
+    "skill": "distribution-plots"
   },
   "hundred-chart-missing": {
     "id": "hundred-chart-missing--sh",
@@ -11700,6 +11986,28 @@
     ],
     "skill": "thirds-and-partitions"
   },
+  "sat-entry-absolute-equation": {
+    "id": "absolute-value-affine-equation--sa",
+    "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+    "title": "Solving absolute-value equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+    "duration": 517.37,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/absolute-value-affine-equation--sa/4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e/audio.m4a",
+        "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
+        "duration": 517.37
+      }
+    ],
+    "skill": "absolute-value-equations"
+  },
   "sat-entry-fn-linear-notation": {
     "id": "function-evaluation--sf",
     "version": "e1aaac6b3b6c89202d3e26dfad68a4c41586970d04913d17ecc748d2e253b559",
@@ -13131,6 +13439,28 @@
     ],
     "skill": "percentages"
   },
+  "staar-stem-leaf-combine": {
+    "id": "box-plot-read--sb",
+    "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+    "title": "Dot plots, histograms, and box plots",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+    "duration": 507.44,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+        "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+        "duration": 507.44
+      }
+    ],
+    "skill": "distribution-plots"
+  },
   "staar-story-model-choice": {
     "id": "delivery-then-use--sd",
     "version": "0a82af7092c6fd3b0793e0836d7a8d502eb425e5d1b852ee71030f8678190d72",
@@ -13221,6 +13551,50 @@
       }
     ],
     "skill": "scientific-notation"
+  },
+  "statistical-question-distribution-answer": {
+    "id": "distribution-describe-dot-plot--sd",
+    "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+    "title": "Center, spread, and shape of a distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+    "duration": 370.02,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/distribution-describe-dot-plot--sd/456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027/audio.m4a",
+        "version": "456258f990d6c6c4d74232089cb5b4f52ba7b532a086c657e87a8ceb7f0cc027",
+        "duration": 370.02
+      }
+    ],
+    "skill": "describe-distributions"
+  },
+  "stem-leaf-construct": {
+    "id": "box-plot-read--sb",
+    "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+    "title": "Dot plots, histograms, and box plots",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+    "duration": 507.44,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/box-plot-read--sb/4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e/audio.m4a",
+        "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
+        "duration": 507.44
+      }
+    ],
+    "skill": "distribution-plots"
   },
   "sticks-and-balls-needed": {
     "id": "build-shape-sticks-balls--sb",
