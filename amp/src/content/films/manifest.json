@@ -1089,6 +1089,28 @@
     ],
     "skill": "linear-equations"
   },
+  "check-register-blanks": {
+    "id": "signed-story--ss",
+    "version": "ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8",
+    "title": "Where you are, and how you moved",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/audio.m4a",
+    "duration": 556.5399773242631,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/audio.m4a",
+        "version": "ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8",
+        "duration": 556.5399773242631
+      }
+    ],
+    "skill": "rational-stories"
+  },
   "check-the-drawing": {
     "id": "build-shape-sticks-balls--sb",
     "version": "3a2c1f1492c586106dc1f88999c3952e58f73d05292772695d6ec152203b42f1",
@@ -1201,6 +1223,72 @@
       }
     ],
     "skill": "multidigit-quotients"
+  },
+  "circle-area-coefficient": {
+    "id": "circle-estimate-blanks--sc",
+    "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+    "title": "Circumference and area of a circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+    "duration": 547.98,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+        "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+        "duration": 547.98
+      }
+    ],
+    "skill": "circle-measurement"
+  },
+  "circle-circumference-coefficient": {
+    "id": "circle-estimate-blanks--sc",
+    "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+    "title": "Circumference and area of a circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+    "duration": 547.98,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+        "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+        "duration": 547.98
+      }
+    ],
+    "skill": "circle-measurement"
+  },
+  "circle-estimate-blanks": {
+    "id": "circle-estimate-blanks--sc",
+    "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+    "title": "Circumference and area of a circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+    "duration": 547.98,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+        "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+        "duration": 547.98
+      }
+    ],
+    "skill": "circle-measurement"
   },
   "circle-graph-read": {
     "id": "percent-amounts-blanks",
@@ -2040,6 +2128,28 @@
       }
     ],
     "skill": "complex-plane"
+  },
+  "complex-fraction": {
+    "id": "complex-fraction--sc",
+    "version": "a886628f09b7efe227b84d608550a3bc5f18f2706c214a3651871fa7dea04207",
+    "title": "The Main Fraction Bar Means Divide",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-fraction--sc/a886628f09b7efe227b84d608550a3bc5f18f2706c214a3651871fa7dea04207/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-fraction--sc/a886628f09b7efe227b84d608550a3bc5f18f2706c214a3651871fa7dea04207/audio.m4a",
+    "duration": 517.06,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-fraction--sc/a886628f09b7efe227b84d608550a3bc5f18f2706c214a3651871fa7dea04207/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-fraction--sc/a886628f09b7efe227b84d608550a3bc5f18f2706c214a3651871fa7dea04207/audio.m4a",
+        "version": "a886628f09b7efe227b84d608550a3bc5f18f2706c214a3651871fa7dea04207",
+        "duration": 517.06
+      }
+    ],
+    "skill": "complex-fractions"
   },
   "complex-plane-forms": {
     "id": "complex-plane-forms",
@@ -6945,6 +7055,28 @@
     ],
     "skill": "clock-half-hours"
   },
+  "mcas-circle-radius-distance": {
+    "id": "circle-estimate-blanks--sc",
+    "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+    "title": "Circumference and area of a circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+    "duration": 547.98,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+        "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+        "duration": 547.98
+      }
+    ],
+    "skill": "circle-measurement"
+  },
   "mcas-comparison-equations-select": {
     "id": "comparison-amount--sc",
     "version": "0ffd338bcf85fb50343c4c3ce07e40bcde6662719a9e34bc00d271ffbdb42ae5",
@@ -9092,6 +9224,28 @@
     ],
     "skill": "percentages"
   },
+  "pi-as-ratio": {
+    "id": "circle-estimate-blanks--sc",
+    "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+    "title": "Circumference and area of a circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+    "duration": 547.98,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-estimate-blanks--sc/b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975/audio.m4a",
+        "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
+        "duration": 547.98
+      }
+    ],
+    "skill": "circle-measurement"
+  },
   "pick-flat-or-solid": {
     "id": "name-flat-shape--sn",
     "version": "69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa",
@@ -10685,6 +10839,28 @@
     ],
     "skill": "parallelogram-proofs"
   },
+  "rg-triangle-third-side-test": {
+    "id": "triangle-conditions--st",
+    "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+    "title": "Build it: one triangle, many, or none",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+    "duration": 526.7,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+        "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+        "duration": 526.7
+      }
+    ],
+    "skill": "triangle-construction"
+  },
   "right-triangle": {
     "id": "right-triangle--sr",
     "version": "40a37b74897b1e8be613c0e942d838db0ec5b40bcc7b5a8d0e281a39720bc9c6",
@@ -11239,6 +11415,50 @@
     ],
     "skill": "linear-models"
   },
+  "scale-drawing": {
+    "id": "scale-drawing--ss",
+    "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
+    "title": "Scale drawings: lengths once, areas twice",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
+    "duration": 578.729977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
+        "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
+        "duration": 578.729977324263
+      }
+    ],
+    "skill": "scale-drawings"
+  },
+  "scale-drawing-work": {
+    "id": "scale-drawing--ss",
+    "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
+    "title": "Scale drawings: lengths once, areas twice",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
+    "duration": 578.729977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
+        "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
+        "duration": 578.729977324263
+      }
+    ],
+    "skill": "scale-drawings"
+  },
   "scaled-bar-grade4": {
     "id": "scaled-bar-grade4--ss",
     "version": "96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f",
@@ -11619,6 +11839,50 @@
       }
     ],
     "skill": "percentages"
+  },
+  "signed-jumps": {
+    "id": "signed-story--ss",
+    "version": "ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8",
+    "title": "Where you are, and how you moved",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/audio.m4a",
+    "duration": 556.5399773242631,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/audio.m4a",
+        "version": "ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8",
+        "duration": 556.5399773242631
+      }
+    ],
+    "skill": "rational-stories"
+  },
+  "signed-story": {
+    "id": "signed-story--ss",
+    "version": "ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8",
+    "title": "Where you are, and how you moved",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/audio.m4a",
+    "duration": 556.5399773242631,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-story--ss/ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8/audio.m4a",
+        "version": "ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8",
+        "duration": 556.5399773242631
+      }
+    ],
+    "skill": "rational-stories"
   },
   "sinusoid-compare-rule": {
     "id": "sinusoid-compare-rule",
@@ -13696,6 +13960,50 @@
     ],
     "skill": "triangle-area"
   },
+  "triangle-conditions": {
+    "id": "triangle-conditions--st",
+    "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+    "title": "Build it: one triangle, many, or none",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+    "duration": 526.7,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+        "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+        "duration": 526.7
+      }
+    ],
+    "skill": "triangle-construction"
+  },
+  "triangle-construct-plot": {
+    "id": "triangle-conditions--st",
+    "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+    "title": "Build it: one triangle, many, or none",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+    "duration": 526.7,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+        "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+        "duration": 526.7
+      }
+    ],
+    "skill": "triangle-construction"
+  },
   "triangle-exterior-angle": {
     "id": "triangle-angle-sum--st",
     "version": "2404e079aeef693dc9514b1520f8f00504036894758400feb9879b5f594b0b25",
@@ -13717,6 +14025,72 @@
       }
     ],
     "skill": "triangle-angle-theorems"
+  },
+  "triangle-side-test": {
+    "id": "triangle-conditions--st",
+    "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+    "title": "Build it: one triangle, many, or none",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+    "duration": 526.7,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+        "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+        "duration": 526.7
+      }
+    ],
+    "skill": "triangle-construction"
+  },
+  "triangle-third-side": {
+    "id": "triangle-conditions--st",
+    "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+    "title": "Build it: one triangle, many, or none",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+    "duration": 526.7,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+        "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+        "duration": 526.7
+      }
+    ],
+    "skill": "triangle-construction"
+  },
+  "triangle-uniqueness": {
+    "id": "triangle-conditions--st",
+    "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+    "title": "Build it: one triangle, many, or none",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+    "duration": 526.7,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
+        "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
+        "duration": 526.7
+      }
+    ],
+    "skill": "triangle-construction"
   },
   "true-comparison-statement": {
     "id": "digit-value-ratio--sd",
