@@ -1,0 +1,4814 @@
+{
+  "id": "dependent-variable-equation--sd",
+  "title": "One rule, matching pairs",
+  "skill": "dependent-variables",
+  "teaches": [
+    "independent-dependent-roles",
+    "dependent-variable-value",
+    "staar-rate-equation-choice",
+    "table-equation-slots"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          10,
+          12
+        ],
+        "points": {
+          "tankwaterA": [
+            1,
+            0
+          ],
+          "tankwaterB": [
+            4,
+            0
+          ],
+          "tankwaterC": [
+            4,
+            0
+          ],
+          "tankwaterD": [
+            1,
+            0
+          ],
+          "tankleftA": [
+            1,
+            10
+          ],
+          "tankleftB": [
+            1,
+            0
+          ],
+          "tankbaseA": [
+            1,
+            0
+          ],
+          "tankbaseB": [
+            4,
+            0
+          ],
+          "tankrightA": [
+            4,
+            0
+          ],
+          "tankrightB": [
+            4,
+            10
+          ],
+          "markA": [
+            1,
+            9
+          ],
+          "markB": [
+            4,
+            9
+          ],
+          "markLabelP": [
+            5,
+            9
+          ],
+          "clock": [
+            7,
+            3
+          ],
+          "hand": {
+            "on": "clockFace",
+            "deg": 90
+          },
+          "read": [
+            0,
+            0
+          ],
+          "timeP": [
+            7,
+            5.3
+          ],
+          "volumeP": [
+            2.5,
+            11
+          ]
+        },
+        "parts": [
+          {
+            "id": "tankwater",
+            "poly": [
+              "tankwaterA",
+              "tankwaterB",
+              "tankwaterC",
+              "tankwaterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "tankleft",
+            "seg": [
+              "tankleftA",
+              "tankleftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "tankbase",
+            "seg": [
+              "tankbaseA",
+              "tankbaseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "tankright",
+            "seg": [
+              "tankrightA",
+              "tankrightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "mark",
+            "seg": [
+              "markA",
+              "markB"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "markLabel",
+            "label": "9\\text{ L}",
+            "at": "markLabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "gold"
+          },
+          {
+            "id": "clockFace",
+            "circle": "clock",
+            "r": 1.4,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "handLine",
+            "seg": [
+              "clock",
+              "hand"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "time",
+            "label": "t=@x\\text{ min}",
+            "at": "timeP",
+            "dir": "c",
+            "size": "m",
+            "of": "read",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "volume",
+            "label": "v=@y\\text{ L}",
+            "at": "volumeP",
+            "dir": "c",
+            "size": "m",
+            "of": "read",
+            "start": true,
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An empty tank. A pump adds two liters every minute, at a steady rate. When will the water reach the nine-liter mark? Make a guess.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "header",
+              "text": "When will it reach 9 liters?"
+            },
+            {
+              "do": "move",
+              "points": {
+                "tankwaterC": [
+                  4,
+                  2
+                ],
+                "tankwaterD": [
+                  1,
+                  2
+                ],
+                "read": [
+                  1,
+                  2
+                ]
+              },
+              "at": "adds",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "hand",
+              "deg": -270,
+              "at": "adds",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "mark",
+              "at": "nine-liter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two quantities change together. Let *t* be the minutes passed, and *v* the liters of water. Letters like these are variables.",
+          "pause": 2.69,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "tankwaterC": [
+                  4,
+                  4
+                ],
+                "tankwaterD": [
+                  1,
+                  4
+                ],
+                "read": [
+                  2,
+                  4
+                ]
+              },
+              "at": "change",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "hand",
+              "deg": -630,
+              "at": "change",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "t=\\text{minutes passed}",
+              "fresh": true,
+              "at": "Let"
+            },
+            {
+              "do": "highlight",
+              "target": "time",
+              "at": "minutes",
+              "until": "liters"
+            },
+            {
+              "do": "write",
+              "tex": "v=\\text{liters of water}",
+              "fresh": true,
+              "at": "liters"
+            },
+            {
+              "do": "highlight",
+              "target": "volume",
+              "at": "liters",
+              "until": "variables"
+            },
+            {
+              "do": "term",
+              "word": "Variable",
+              "meaning": "A letter for a quantity that can change.",
+              "at": "variables"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The water depends on the time: the longer the pump runs, the more water.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "volume",
+              "at": "water",
+              "until": "time"
+            },
+            {
+              "do": "write",
+              "tex": "v\\ \\text{depends on}\\ t",
+              "fresh": true,
+              "at": "depends"
+            },
+            {
+              "do": "highlight",
+              "target": "time",
+              "at": "time"
+            },
+            {
+              "do": "move",
+              "points": {
+                "tankwaterC": [
+                  4,
+                  5
+                ],
+                "tankwaterD": [
+                  1,
+                  5
+                ],
+                "read": [
+                  2.5,
+                  5
+                ]
+              },
+              "at": "longer",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "hand",
+              "deg": -810,
+              "at": "longer",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *v* is the dependent variable. The clock does not depend on the water, so *t* is the independent variable.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "v\\text{: dependent}",
+              "fresh": true,
+              "at": "dependent"
+            },
+            {
+              "do": "highlight",
+              "target": "volume",
+              "at": "dependent",
+              "until": "clock"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "clockFace",
+                "time"
+              ],
+              "at": "clock"
+            },
+            {
+              "do": "write",
+              "tex": "t\\text{: independent}",
+              "fresh": true,
+              "at": "independent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dependent variable depends on the independent one: choose a time, and the volume follows.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Choose $t$, and $v$ follows.",
+              "at": "choose"
+            },
+            {
+              "do": "highlight",
+              "target": "time",
+              "at": "time",
+              "until": "volume"
+            },
+            {
+              "do": "highlight",
+              "target": "volume",
+              "at": "volume"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each minute adds two liters, so the volume is two times the minutes: *v* equals two times *t*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2\\text{ liters each minute}",
+              "fresh": true,
+              "at": "Each"
+            },
+            {
+              "do": "move",
+              "points": {
+                "tankwaterC": [
+                  4,
+                  6
+                ],
+                "tankwaterD": [
+                  1,
+                  6
+                ],
+                "read": [
+                  3,
+                  6
+                ]
+              },
+              "at": "Each",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "hand",
+              "deg": -990,
+              "at": "Each",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "v=2\\times t",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times *t* is written two *t*: a product. Two and *t* are its factors; the number in front, two, is the coefficient.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "v=2t",
+              "at": "written"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{factors: }2\\text{ and }t",
+              "fresh": true,
+              "at": "factors"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{coefficient: }2",
+              "fresh": true,
+              "at": "coefficient"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -1.5,
+          14.7,
+          13.2
+        ],
+        "points": {
+          "t0waterA": [
+            3,
+            0
+          ],
+          "t0waterB": [
+            4.4,
+            0
+          ],
+          "t0waterC": [
+            4.4,
+            0
+          ],
+          "t0waterD": [
+            3,
+            0
+          ],
+          "t0leftA": [
+            3,
+            6.5
+          ],
+          "t0leftB": [
+            3,
+            0
+          ],
+          "t0baseA": [
+            3,
+            0
+          ],
+          "t0baseB": [
+            4.4,
+            0
+          ],
+          "t0rightA": [
+            4.4,
+            0
+          ],
+          "t0rightB": [
+            4.4,
+            6.5
+          ],
+          "time0P": [
+            3.7,
+            -0.8
+          ],
+          "vol0P": [
+            3.7,
+            7.2
+          ],
+          "t1waterA": [
+            6,
+            0
+          ],
+          "t1waterB": [
+            7.4,
+            0
+          ],
+          "t1waterC": [
+            7.4,
+            2
+          ],
+          "t1waterD": [
+            6,
+            2
+          ],
+          "t1leftA": [
+            6,
+            6.5
+          ],
+          "t1leftB": [
+            6,
+            0
+          ],
+          "t1baseA": [
+            6,
+            0
+          ],
+          "t1baseB": [
+            7.4,
+            0
+          ],
+          "t1rightA": [
+            7.4,
+            0
+          ],
+          "t1rightB": [
+            7.4,
+            6.5
+          ],
+          "time1P": [
+            6.7,
+            -0.8
+          ],
+          "vol1P": [
+            6.7,
+            7.2
+          ],
+          "t2waterA": [
+            9,
+            0
+          ],
+          "t2waterB": [
+            10.4,
+            0
+          ],
+          "t2waterC": [
+            10.4,
+            4
+          ],
+          "t2waterD": [
+            9,
+            4
+          ],
+          "t2leftA": [
+            9,
+            6.5
+          ],
+          "t2leftB": [
+            9,
+            0
+          ],
+          "t2baseA": [
+            9,
+            0
+          ],
+          "t2baseB": [
+            10.4,
+            0
+          ],
+          "t2rightA": [
+            10.4,
+            0
+          ],
+          "t2rightB": [
+            10.4,
+            6.5
+          ],
+          "time2P": [
+            9.7,
+            -0.8
+          ],
+          "vol2P": [
+            9.7,
+            7.2
+          ],
+          "t3waterA": [
+            12,
+            0
+          ],
+          "t3waterB": [
+            13.4,
+            0
+          ],
+          "t3waterC": [
+            13.4,
+            6
+          ],
+          "t3waterD": [
+            12,
+            6
+          ],
+          "t3leftA": [
+            12,
+            6.5
+          ],
+          "t3leftB": [
+            12,
+            0
+          ],
+          "t3baseA": [
+            12,
+            0
+          ],
+          "t3baseB": [
+            13.4,
+            0
+          ],
+          "t3rightA": [
+            13.4,
+            0
+          ],
+          "t3rightB": [
+            13.4,
+            6.5
+          ],
+          "time3P": [
+            12.7,
+            -0.8
+          ],
+          "vol3P": [
+            12.7,
+            7.2
+          ],
+          "tabP": [
+            0,
+            12.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "t0water",
+            "poly": [
+              "t0waterA",
+              "t0waterB",
+              "t0waterC",
+              "t0waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t0"
+          },
+          {
+            "id": "t0left",
+            "seg": [
+              "t0leftA",
+              "t0leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t0"
+          },
+          {
+            "id": "t0base",
+            "seg": [
+              "t0baseA",
+              "t0baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t0"
+          },
+          {
+            "id": "t0right",
+            "seg": [
+              "t0rightA",
+              "t0rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t0"
+          },
+          {
+            "id": "time0",
+            "label": "0\\text{ min}",
+            "at": "time0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "vol0",
+            "label": "0\\text{ L}",
+            "at": "vol0P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "t1water",
+            "poly": [
+              "t1waterA",
+              "t1waterB",
+              "t1waterC",
+              "t1waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1left",
+            "seg": [
+              "t1leftA",
+              "t1leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1base",
+            "seg": [
+              "t1baseA",
+              "t1baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1right",
+            "seg": [
+              "t1rightA",
+              "t1rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "time1",
+            "label": "1\\text{ min}",
+            "at": "time1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "vol1",
+            "label": "2\\text{ L}",
+            "at": "vol1P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "t2water",
+            "poly": [
+              "t2waterA",
+              "t2waterB",
+              "t2waterC",
+              "t2waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2left",
+            "seg": [
+              "t2leftA",
+              "t2leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2base",
+            "seg": [
+              "t2baseA",
+              "t2baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2right",
+            "seg": [
+              "t2rightA",
+              "t2rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "time2",
+            "label": "2\\text{ min}",
+            "at": "time2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "vol2",
+            "label": "4\\text{ L}",
+            "at": "vol2P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "t3water",
+            "poly": [
+              "t3waterA",
+              "t3waterB",
+              "t3waterC",
+              "t3waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3left",
+            "seg": [
+              "t3leftA",
+              "t3leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3base",
+            "seg": [
+              "t3baseA",
+              "t3baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3right",
+            "seg": [
+              "t3rightA",
+              "t3rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "time3",
+            "label": "3\\text{ min}",
+            "at": "time3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "vol3",
+            "label": "6\\text{ L}",
+            "at": "vol3P",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "tab",
+            "table": true,
+            "at": "tabP",
+            "corner": "$t$ (min)",
+            "head": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "rows": [
+              {
+                "label": "$v$ (L)",
+                "cells": [
+                  "0",
+                  "2",
+                  "4",
+                  "6"
+                ]
+              }
+            ],
+            "cell": [
+              3,
+              2.1
+            ],
+            "labelW": 2.2,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Freeze four moments: zero, one, two and three minutes. To find each volume, substitute: put the time in place of *t*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "v=2t",
+              "label": "Volume depends on time"
+            },
+            {
+              "do": "highlight",
+              "target": "time0",
+              "at": "zero",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "time1",
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "time2",
+              "at": "two",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "time3",
+              "at": "three",
+              "until": "find"
+            },
+            {
+              "do": "text",
+              "text": "Substitute: replace $t$ with its value.",
+              "at": "substitute"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times zero is zero. Two times one is two. Two times two is four. Two times three is six.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2\\times0=0,\\quad 2\\times1=2",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "vol0",
+              "at": "zero",
+              "nth": 2,
+              "until": "Two",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "vol1",
+              "at": "two",
+              "nth": 3,
+              "until": "Two",
+              "untilNth": 4
+            },
+            {
+              "do": "write",
+              "tex": "2\\times2=4,\\quad 2\\times3=6",
+              "fresh": true,
+              "at": "Two",
+              "nth": 4
+            },
+            {
+              "do": "highlight",
+              "target": "vol2",
+              "at": "four",
+              "until": "Two",
+              "untilNth": 6
+            },
+            {
+              "do": "highlight",
+              "target": "vol3",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Record the pairs in a table. Zero, zero. One, two. Two, four. Three, six.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "tab.col.0",
+              "at": "Record"
+            },
+            {
+              "do": "show",
+              "target": "tab.col.1",
+              "at": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "time0",
+                "vol0"
+              ],
+              "at": "Zero",
+              "until": "One"
+            },
+            {
+              "do": "show",
+              "target": "tab.col.2",
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "time1",
+                "vol1"
+              ],
+              "at": "One",
+              "until": "Two",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "tab.col.3",
+              "at": "Two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "time2",
+                "vol2"
+              ],
+              "at": "Two",
+              "nth": 2,
+              "until": "Three"
+            },
+            {
+              "do": "show",
+              "target": "tab.col.4",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "time3",
+                "vol3"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each column is an ordered pair, like three, six: the independent value first, the dependent value second.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(t,v)=(3,6)",
+              "fresh": true,
+              "at": "ordered"
+            },
+            {
+              "do": "highlight",
+              "target": "tab.col.4",
+              "at": "three",
+              "until": "independent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tab.cell.0.4",
+                "time3"
+              ],
+              "at": "independent",
+              "until": "dependent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tab.cell.1.4",
+                "vol3"
+              ],
+              "at": "dependent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.85,
+          -2.24,
+          4.3,
+          9.3
+        ],
+        "stretch": true,
+        "points": {
+          "xlabelP": [
+            2.2,
+            -1.6
+          ],
+          "ylabelP": [
+            1.4,
+            9
+          ],
+          "d0P": [
+            0,
+            0
+          ],
+          "t1waterA": [
+            0.81,
+            0
+          ],
+          "t1waterB": [
+            1.19,
+            0
+          ],
+          "t1waterC": [
+            1.19,
+            2
+          ],
+          "t1waterD": [
+            0.81,
+            2
+          ],
+          "t1leftA": [
+            0.81,
+            6.5
+          ],
+          "t1leftB": [
+            0.81,
+            0
+          ],
+          "t1baseA": [
+            0.81,
+            0
+          ],
+          "t1baseB": [
+            1.19,
+            0
+          ],
+          "t1rightA": [
+            1.19,
+            0
+          ],
+          "t1rightB": [
+            1.19,
+            6.5
+          ],
+          "d1P": [
+            1,
+            2
+          ],
+          "level1A": [
+            1,
+            2
+          ],
+          "level1B": [
+            0,
+            2
+          ],
+          "t2waterA": [
+            1.81,
+            0
+          ],
+          "t2waterB": [
+            2.19,
+            0
+          ],
+          "t2waterC": [
+            2.19,
+            4
+          ],
+          "t2waterD": [
+            1.81,
+            4
+          ],
+          "t2leftA": [
+            1.81,
+            6.5
+          ],
+          "t2leftB": [
+            1.81,
+            0
+          ],
+          "t2baseA": [
+            1.81,
+            0
+          ],
+          "t2baseB": [
+            2.19,
+            0
+          ],
+          "t2rightA": [
+            2.19,
+            0
+          ],
+          "t2rightB": [
+            2.19,
+            6.5
+          ],
+          "d2P": [
+            2,
+            4
+          ],
+          "level2A": [
+            2,
+            4
+          ],
+          "level2B": [
+            0,
+            4
+          ],
+          "t3waterA": [
+            2.81,
+            0
+          ],
+          "t3waterB": [
+            3.19,
+            0
+          ],
+          "t3waterC": [
+            3.19,
+            6
+          ],
+          "t3waterD": [
+            2.81,
+            6
+          ],
+          "t3leftA": [
+            2.81,
+            6.5
+          ],
+          "t3leftB": [
+            2.81,
+            0
+          ],
+          "t3baseA": [
+            2.81,
+            0
+          ],
+          "t3baseB": [
+            3.19,
+            0
+          ],
+          "t3rightA": [
+            3.19,
+            0
+          ],
+          "t3rightB": [
+            3.19,
+            6.5
+          ],
+          "d3P": [
+            3,
+            6
+          ],
+          "level3A": [
+            3,
+            6
+          ],
+          "level3B": [
+            0,
+            6
+          ],
+          "traveler": {
+            "on": "rule",
+            "x": 0
+          },
+          "foot": {
+            "foot": "traveler"
+          },
+          "p36": [
+            3,
+            6
+          ],
+          "p15": [
+            1.5,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "xrange": [
+              0,
+              4
+            ],
+            "yrange": [
+              0,
+              8
+            ],
+            "step": 1,
+            "every": 1,
+            "ystep": 2,
+            "yevery": 2,
+            "size": "m",
+            "start": false
+          },
+          {
+            "id": "xlabel",
+            "label": "t\\text{ (minutes)}",
+            "at": "xlabelP",
+            "dir": "c",
+            "size": "m",
+            "start": false
+          },
+          {
+            "id": "ylabel",
+            "label": "v\\text{ (liters)}",
+            "at": "ylabelP",
+            "dir": "c",
+            "size": "m",
+            "start": false,
+            "ink": "blue"
+          },
+          {
+            "id": "d0",
+            "dot": "d0P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "t1water",
+            "poly": [
+              "t1waterA",
+              "t1waterB",
+              "t1waterC",
+              "t1waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1left",
+            "seg": [
+              "t1leftA",
+              "t1leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1base",
+            "seg": [
+              "t1baseA",
+              "t1baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1right",
+            "seg": [
+              "t1rightA",
+              "t1rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "d1",
+            "dot": "d1P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "level1",
+            "seg": [
+              "level1A",
+              "level1B"
+            ],
+            "ink": "blue",
+            "dash": true
+          },
+          {
+            "id": "t2water",
+            "poly": [
+              "t2waterA",
+              "t2waterB",
+              "t2waterC",
+              "t2waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2left",
+            "seg": [
+              "t2leftA",
+              "t2leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2base",
+            "seg": [
+              "t2baseA",
+              "t2baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2right",
+            "seg": [
+              "t2rightA",
+              "t2rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "d2",
+            "dot": "d2P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "level2",
+            "seg": [
+              "level2A",
+              "level2B"
+            ],
+            "ink": "blue",
+            "dash": true
+          },
+          {
+            "id": "t3water",
+            "poly": [
+              "t3waterA",
+              "t3waterB",
+              "t3waterC",
+              "t3waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3left",
+            "seg": [
+              "t3leftA",
+              "t3leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3base",
+            "seg": [
+              "t3baseA",
+              "t3baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3right",
+            "seg": [
+              "t3rightA",
+              "t3rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "d3",
+            "dot": "d3P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "level3",
+            "seg": [
+              "level3A",
+              "level3B"
+            ],
+            "ink": "blue",
+            "dash": true
+          },
+          {
+            "id": "rule",
+            "plot": "2*x",
+            "from": 0,
+            "to": 4,
+            "upto": "traveler",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "moving",
+            "dot": "traveler",
+            "r": 15,
+            "ink": "gold"
+          },
+          {
+            "id": "vertical",
+            "seg": [
+              "foot",
+              "traveler"
+            ],
+            "ink": "blue",
+            "dash": true
+          },
+          {
+            "id": "pair36",
+            "label": "(3,6)",
+            "at": "p36",
+            "dir": "nw",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "pair15",
+            "label": "(1.5,3)",
+            "at": "p15",
+            "dir": "nw",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "d15",
+            "dot": "p15",
+            "r": 15,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now turn the picture into a graph. Each tank stands at its time on the horizontal axis.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "v=2t",
+              "label": "Volume depends on time"
+            },
+            {
+              "do": "show",
+              "target": [
+                "axes",
+                "xlabel"
+              ],
+              "at": "horizontal"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{across: }t\\text{, independent}",
+              "fresh": true,
+              "at": "horizontal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The vertical axis measures volume. Carry each water level across to it.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "ylabel",
+              "at": "vertical"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up: }v\\text{, dependent}",
+              "fresh": true,
+              "at": "volume"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "level1",
+                "level2",
+                "level3"
+              ],
+              "at": "Carry",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mark where each time meets its water level. Zero, zero: the empty tank. One, two. Two, four. Three, six.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "d0",
+              "at": "Zero"
+            },
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "Two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the tanks away, and the points stay. Each point is one pair from the table.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "level1",
+                "level2",
+                "level3"
+              ],
+              "at": "away"
+            },
+            {
+              "do": "write",
+              "tex": "(0,0),\\ (1,2),\\ (2,4),\\ (3,6)",
+              "fresh": true,
+              "at": "pair"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run the pump again. The pump is steady, so the dot draws a straight line.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rule",
+                "moving",
+                "vertical"
+              ],
+              "at": "Run"
+            },
+            {
+              "do": "glide",
+              "point": "traveler",
+              "x": 3,
+              "at": "pump",
+              "dur": 4
+            },
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "pair36",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The pump also fills between whole minutes: at one and a half minutes, three liters. That point is on the line too.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "traveler",
+              "x": 1.5,
+              "at": "at",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "v=2\\times1.5=3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pair15",
+                "d15"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "glide",
+              "point": "traveler",
+              "x": 3,
+              "at": "line",
+              "dur": 1.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -2.8,
+          7.1,
+          11.6
+        ],
+        "stretch": true,
+        "points": {
+          "xlabelP": [
+            2.75,
+            -2
+          ],
+          "ylabelP": [
+            1.75,
+            11
+          ],
+          "originP": [
+            0,
+            0
+          ],
+          "unitP": [
+            1,
+            2
+          ],
+          "goalP": [
+            4.5,
+            9
+          ],
+          "unitLabelP": [
+            2,
+            2
+          ],
+          "acrossA": [
+            0,
+            9
+          ],
+          "acrossB": [
+            4.5,
+            9
+          ],
+          "downA": [
+            4.5,
+            9
+          ],
+          "downB": [
+            4.5,
+            0
+          ],
+          "nineP": [
+            0,
+            9
+          ],
+          "timeP": [
+            5.15,
+            1.3
+          ],
+          "mover": {
+            "on": "line",
+            "x": 0
+          },
+          "tkWA": [
+            5.8,
+            0
+          ],
+          "tkWB": [
+            6.6,
+            0
+          ],
+          "tkWC": [
+            6.6,
+            0
+          ],
+          "tkWD": [
+            5.8,
+            0
+          ],
+          "tkLA": [
+            5.8,
+            10
+          ],
+          "tkLB": [
+            5.8,
+            0
+          ],
+          "tkBA": [
+            5.8,
+            0
+          ],
+          "tkBB": [
+            6.6,
+            0
+          ],
+          "tkRA": [
+            6.6,
+            0
+          ],
+          "tkRB": [
+            6.6,
+            10
+          ],
+          "tkMA": [
+            5.8,
+            9
+          ],
+          "tkMB": [
+            6.6,
+            9
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "xrange": [
+              0,
+              5
+            ],
+            "yrange": [
+              0,
+              10
+            ],
+            "step": 1,
+            "every": 1,
+            "ystep": 2,
+            "yevery": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xlabel",
+            "label": "t\\text{ (minutes)}",
+            "at": "xlabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ylabel",
+            "label": "v\\text{ (liters)}",
+            "at": "ylabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "line",
+            "plot": "2*x",
+            "from": 0,
+            "to": 5,
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "origin",
+            "dot": "originP",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "unit",
+            "dot": "unitP",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "goal",
+            "dot": "goalP",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "unitLabel",
+            "label": "(1,2)",
+            "at": "unitLabelP",
+            "dir": "c",
+            "size": "m",
+            "start": false,
+            "ink": "blue"
+          },
+          {
+            "id": "across",
+            "seg": [
+              "acrossA",
+              "acrossB"
+            ],
+            "ink": "gold",
+            "dash": true
+          },
+          {
+            "id": "down",
+            "seg": [
+              "downA",
+              "downB"
+            ],
+            "ink": "gold",
+            "dash": true
+          },
+          {
+            "id": "nine",
+            "label": "9",
+            "at": "nineP",
+            "dir": "w",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "time",
+            "label": "4.5",
+            "at": "timeP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "tkwater",
+            "poly": [
+              "tkWA",
+              "tkWB",
+              "tkWC",
+              "tkWD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "tk"
+          },
+          {
+            "id": "tkleft",
+            "seg": [
+              "tkLA",
+              "tkLB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tk"
+          },
+          {
+            "id": "tkbase",
+            "seg": [
+              "tkBA",
+              "tkBB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tk"
+          },
+          {
+            "id": "tkright",
+            "seg": [
+              "tkRA",
+              "tkRB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tk"
+          },
+          {
+            "id": "tkmark",
+            "seg": [
+              "tkMA",
+              "tkMB"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "start": true,
+            "group": "tk"
+          },
+          {
+            "id": "mover",
+            "dot": "mover",
+            "r": 14,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This relationship is proportional: every volume is its time times the same number, two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "v=2t",
+              "label": "Volume depends on time"
+            },
+            {
+              "do": "term",
+              "word": "Proportional",
+              "meaning": "The output is always the input times the same number.",
+              "at": "proportional"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Volume divided by time is always two: the unit rate, two liters per minute, also called the constant of proportionality.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{2}{1}=\\frac{4}{2}=\\frac{6}{3}=2",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{unit rate}=2\\text{ L per min}",
+              "fresh": true,
+              "at": "unit"
+            },
+            {
+              "do": "show",
+              "target": "unitLabel",
+              "at": "unit"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "unit",
+                "unitLabel"
+              ],
+              "at": "unit",
+              "until": "constant"
+            },
+            {
+              "do": "text",
+              "text": "Unit rate = constant of proportionality.",
+              "at": "constant"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "constant"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The line passes through the origin, zero, zero: no time, no water. The point one, two means that after one minute there are two liters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "origin",
+              "at": "origin",
+              "until": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "unit",
+                "unitLabel"
+              ],
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the question from the start. We know the volume, nine liters, and want the time. Replace *v* with nine. What value of *t* makes this true?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tkmark",
+              "at": "question",
+              "until": "volume"
+            },
+            {
+              "do": "highlight",
+              "target": "ylabel",
+              "at": "volume",
+              "until": "time"
+            },
+            {
+              "do": "show",
+              "target": "nine",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "xlabel",
+              "at": "time",
+              "until": "Replace"
+            },
+            {
+              "do": "clear",
+              "at": "Replace"
+            },
+            {
+              "do": "write",
+              "tex": "9=2t",
+              "fresh": true,
+              "at": "Replace"
+            },
+            {
+              "do": "highlight",
+              "target": "xlabel",
+              "at": "value"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*t* is multiplied by two. To undo that, divide both sides by two; the two sides stay equal.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "multiplied",
+              "until": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{9}{2}=\\frac{2t}{2}",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *t* is four and a half minutes. Check: two times four and a half is nine.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "t=4.5\\text{ min}",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "v=2\\times4.5=9",
+              "fresh": true,
+              "at": "Check"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the graph: nine liters across to the line, then down to four and a half minutes.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "across",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "goal",
+              "at": "line"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "down",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "time",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run the pump once more. The water reaches nine liters just as the dot reaches four and a half minutes.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "mover",
+              "at": "Run"
+            },
+            {
+              "do": "glide",
+              "point": "mover",
+              "x": 4.5,
+              "at": "pump",
+              "dur": 4
+            },
+            {
+              "do": "move",
+              "points": {
+                "tkWC": [
+                  6.6,
+                  9
+                ],
+                "tkWD": [
+                  5.8,
+                  9
+                ]
+              },
+              "at": "pump",
+              "dur": 4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tkmark",
+                "time"
+              ],
+              "at": "just"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          12,
+          8
+        ],
+        "points": {
+          "brotherA": [
+            0,
+            5
+          ],
+          "brotherB": [
+            2,
+            5
+          ],
+          "brotherC": [
+            2,
+            6
+          ],
+          "brotherD": [
+            0,
+            6
+          ],
+          "miaBaseA": [
+            0,
+            2
+          ],
+          "miaBaseB": [
+            2,
+            2
+          ],
+          "miaBaseC": [
+            2,
+            3
+          ],
+          "miaBaseD": [
+            0,
+            3
+          ],
+          "gapA": [
+            2,
+            2
+          ],
+          "gapB": [
+            6,
+            2
+          ],
+          "gapC": [
+            6,
+            3
+          ],
+          "gapD": [
+            2,
+            3
+          ],
+          "bNameP": [
+            2,
+            7
+          ],
+          "mNameP": [
+            2,
+            0.5
+          ],
+          "bValueP": [
+            1,
+            5.5
+          ],
+          "mValueP": [
+            1,
+            2.5
+          ],
+          "fourP": [
+            4,
+            2.5
+          ],
+          "age": [
+            2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "brother",
+            "poly": [
+              "brotherA",
+              "brotherB",
+              "brotherC",
+              "brotherD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "miaBase",
+            "poly": [
+              "miaBaseA",
+              "miaBaseB",
+              "miaBaseC",
+              "miaBaseD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gap",
+            "poly": [
+              "gapA",
+              "gapB",
+              "gapC",
+              "gapD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "bName",
+            "label": "\\text{Brother}",
+            "at": "bNameP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "warm"
+          },
+          {
+            "id": "mName",
+            "label": "\\text{Mia}",
+            "at": "mNameP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "bValue",
+            "label": "@x",
+            "at": "bValueP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "of": "age"
+          },
+          {
+            "id": "mValue",
+            "label": "@x",
+            "at": "mValueP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "of": "age"
+          },
+          {
+            "id": "four",
+            "label": "+4",
+            "at": "fourP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Mia is four years older than her brother. Her age, *m*, depends on his, *b*: add four to his age.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "m=b+4"
+            },
+            {
+              "do": "write",
+              "tex": "m\\text{: dependent}",
+              "fresh": true,
+              "at": "depends"
+            },
+            {
+              "do": "write",
+              "tex": "b\\text{: independent}",
+              "fresh": true,
+              "at": "his"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap",
+                "four"
+              ],
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When he is two, she is six. When he is five, she is nine. The extra piece stays four years long.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "m=2+4=6",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "brotherB": [
+                  5,
+                  5
+                ],
+                "brotherC": [
+                  5,
+                  6
+                ],
+                "miaBaseB": [
+                  5,
+                  2
+                ],
+                "miaBaseC": [
+                  5,
+                  3
+                ],
+                "bValueP": [
+                  2.5,
+                  5.5
+                ],
+                "mValueP": [
+                  2.5,
+                  2.5
+                ],
+                "age": [
+                  5,
+                  0
+                ]
+              },
+              "at": "five",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": [
+                "gap",
+                "four"
+              ],
+              "by": [
+                3,
+                0
+              ],
+              "at": "five",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "m=5+4=9",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "stays"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If Mia is eleven, undo adding four: subtract four. Her brother is seven, and seven plus four is eleven.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "11=b+4",
+              "fresh": true,
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "b=11-4=7",
+              "fresh": true,
+              "at": "subtract"
+            },
+            {
+              "do": "move",
+              "points": {
+                "age": [
+                  7,
+                  0
+                ],
+                "brotherB": [
+                  7,
+                  5
+                ],
+                "brotherC": [
+                  7,
+                  6
+                ],
+                "miaBaseB": [
+                  7,
+                  2
+                ],
+                "miaBaseC": [
+                  7,
+                  3
+                ],
+                "bValueP": [
+                  3.5,
+                  5.5
+                ],
+                "mValueP": [
+                  3.5,
+                  2.5
+                ]
+              },
+              "at": "seven",
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": [
+                "gap",
+                "four"
+              ],
+              "by": [
+                2,
+                0
+              ],
+              "at": "seven",
+              "dur": 1.5
+            },
+            {
+              "do": "write",
+              "tex": "m=7+4=11",
+              "fresh": true,
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Depends does not mean his age causes hers. It means we use his age to find hers.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{know }b\\text{, find }m",
+              "fresh": true,
+              "at": "use"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "brother",
+                "bName"
+              ],
+              "at": "use",
+              "until": "find"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "miaBase",
+                "gap",
+                "mName"
+              ],
+              "at": "find"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -3.3600000000000003,
+          9,
+          14
+        ],
+        "stretch": true,
+        "points": {
+          "xlabelP": [
+            4.4,
+            -2.4000000000000004
+          ],
+          "ylabelP": [
+            2.8,
+            13
+          ],
+          "zeroP": [
+            0,
+            4
+          ],
+          "twoP": [
+            2,
+            6
+          ],
+          "fiveP": [
+            5,
+            9
+          ],
+          "startLabelP": [
+            1.5,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "xrange": [
+              0,
+              8
+            ],
+            "yrange": [
+              0,
+              12
+            ],
+            "step": 1,
+            "every": 2,
+            "ystep": 2,
+            "yevery": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xlabel",
+            "label": "b\\text{ (years)}",
+            "at": "xlabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ylabel",
+            "label": "m\\text{ (years)}",
+            "at": "ylabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "line",
+            "plot": "x+4",
+            "from": 0,
+            "to": 8,
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "zeroP",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "two",
+            "dot": "twoP",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "five",
+            "dot": "fiveP",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "startLabel",
+            "label": "(0,4)",
+            "at": "startLabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The difference stays four, but the ratios change: six divided by two is three; nine divided by five is one point eight.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "m=b+4"
+            },
+            {
+              "do": "write",
+              "tex": "6-2=9-5=4"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{6}{2}=3",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{9}{5}=1.8",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So this is not proportional. The graph is straight, but it crosses the vertical axis at four, not at the origin.",
+          "pause": 0.63,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "crosses"
+            },
+            {
+              "do": "text",
+              "text": "Straight is not enough: it must pass through $(0,0)$."
+            },
+            {
+              "do": "write",
+              "tex": "m=0+4=4",
+              "at": "four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.4,
+          6.8,
+          6.8
+        ],
+        "points": {
+          "b0P": [
+            1.5,
+            5.5
+          ],
+          "b1P": [
+            1.5,
+            3.7
+          ],
+          "b2P": [
+            1.5,
+            1.9
+          ],
+          "m0P": [
+            4.5,
+            5.5
+          ],
+          "m1P": [
+            4.5,
+            3.7
+          ],
+          "m2P": [
+            4.5,
+            1.9
+          ],
+          "middleA": [
+            3,
+            0.8
+          ],
+          "middleB": [
+            3,
+            6.3
+          ],
+          "topA": [
+            0,
+            4.6
+          ],
+          "topB": [
+            6,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "b0",
+            "label": "b",
+            "at": "b0P",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "warm",
+            "group": "bCol",
+            "flies": true
+          },
+          {
+            "id": "b1",
+            "label": "2",
+            "at": "b1P",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "warm",
+            "group": "bCol",
+            "flies": true
+          },
+          {
+            "id": "b2",
+            "label": "5",
+            "at": "b2P",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "warm",
+            "group": "bCol",
+            "flies": true
+          },
+          {
+            "id": "m0",
+            "label": "m",
+            "at": "m0P",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "blue",
+            "group": "mCol",
+            "flies": true
+          },
+          {
+            "id": "m1",
+            "label": "6",
+            "at": "m1P",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "blue",
+            "group": "mCol",
+            "flies": true
+          },
+          {
+            "id": "m2",
+            "label": "9",
+            "at": "m2P",
+            "dir": "c",
+            "size": "l",
+            "start": true,
+            "ink": "blue",
+            "group": "mCol",
+            "flies": true
+          },
+          {
+            "id": "middle",
+            "seg": [
+              "middleA",
+              "middleB"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "top",
+            "seg": [
+              "topA",
+              "topB"
+            ],
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A table may list Mia's age first. Watch the columns swap.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "m=b+4"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Mia's age first}",
+              "fresh": true,
+              "at": "first"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b0P": [
+                  4.5,
+                  5.5
+                ],
+                "b1P": [
+                  4.5,
+                  3.7
+                ],
+                "b2P": [
+                  4.5,
+                  1.9
+                ]
+              },
+              "at": "swap",
+              "dur": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "m0P": [
+                  1.5,
+                  5.5
+                ],
+                "m1P": [
+                  1.5,
+                  3.7
+                ],
+                "m2P": [
+                  1.5,
+                  1.9
+                ]
+              },
+              "at": "swap",
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We still find Mia's age from her brother's, so *b* stays independent and *m* dependent. The question decides, not the column order.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bCol",
+              "at": "brother's",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "b\\text{: independent}",
+              "fresh": true,
+              "at": "independent"
+            },
+            {
+              "do": "highlight",
+              "target": "bCol",
+              "at": "independent",
+              "until": "dependent"
+            },
+            {
+              "do": "write",
+              "tex": "m\\text{: dependent}",
+              "fresh": true,
+              "at": "dependent"
+            },
+            {
+              "do": "highlight",
+              "target": "mCol",
+              "at": "dependent",
+              "until": "question"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.8,
+          7,
+          9.2
+        ],
+        "points": {
+          "tankwaterA": [
+            0.5,
+            0
+          ],
+          "tankwaterB": [
+            3,
+            0
+          ],
+          "tankwaterC": [
+            3,
+            0
+          ],
+          "tankwaterD": [
+            0.5,
+            0
+          ],
+          "tankleftA": [
+            0.5,
+            8
+          ],
+          "tankleftB": [
+            0.5,
+            0
+          ],
+          "tankbaseA": [
+            0.5,
+            0
+          ],
+          "tankbaseB": [
+            3,
+            0
+          ],
+          "tankrightA": [
+            3,
+            0
+          ],
+          "tankrightB": [
+            3,
+            8
+          ],
+          "initialA": [
+            0.5,
+            0
+          ],
+          "initialB": [
+            3,
+            0
+          ],
+          "initialC": [
+            3,
+            0
+          ],
+          "initialD": [
+            0.5,
+            0
+          ],
+          "timeP": [
+            4.8,
+            8
+          ],
+          "addedP": [
+            4.8,
+            5
+          ],
+          "startP": [
+            4.8,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "tankwater",
+            "poly": [
+              "tankwaterA",
+              "tankwaterB",
+              "tankwaterC",
+              "tankwaterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "tankleft",
+            "seg": [
+              "tankleftA",
+              "tankleftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "tankbase",
+            "seg": [
+              "tankbaseA",
+              "tankbaseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "tankright",
+            "seg": [
+              "tankrightA",
+              "tankrightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "tank"
+          },
+          {
+            "id": "initial",
+            "poly": [
+              "initialA",
+              "initialB",
+              "initialC",
+              "initialD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "time",
+            "label": "t=2\\text{ min}",
+            "at": "timeP",
+            "dir": "c",
+            "size": "m",
+            "start": false,
+            "ink": "warm"
+          },
+          {
+            "id": "added",
+            "label": "4\\text{ L added}",
+            "at": "addedP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "start",
+            "label": "3\\text{ L at start}",
+            "at": "startP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the tank starts with three liters, and the same steady pump adds two liters per minute.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "move",
+              "points": {
+                "initialC": [
+                  3,
+                  3
+                ],
+                "initialD": [
+                  0.5,
+                  3
+                ]
+              },
+              "at": "three",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "start",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{start: }3\\text{ L}",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "tankwaterA": [
+                  0.5,
+                  3
+                ],
+                "tankwaterB": [
+                  3,
+                  3
+                ],
+                "tankwaterC": [
+                  3,
+                  3
+                ],
+                "tankwaterD": [
+                  0.5,
+                  3
+                ]
+              },
+              "at": "pump",
+              "dur": 0.05
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "After two minutes it has added two times two, four liters, on top of the three: seven liters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "time",
+              "at": "two",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "tankwaterC": [
+                  3,
+                  7
+                ],
+                "tankwaterD": [
+                  0.5,
+                  7
+                ]
+              },
+              "at": "added",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "added",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "v=2\\times2+3=7",
+              "fresh": true,
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At any time *t*, it has added two *t* liters to the three. So *v* equals two *t* plus three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tankwater",
+                "added"
+              ],
+              "at": "added",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "initial",
+                "start"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "v=2t+3",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -4.48,
+          7.6,
+          18
+        ],
+        "stretch": true,
+        "points": {
+          "xlabelP": [
+            3.3000000000000003,
+            -3.2
+          ],
+          "ylabelP": [
+            2.0999999999999996,
+            17
+          ],
+          "lineA": [
+            0,
+            0
+          ],
+          "lineB": [
+            6,
+            12
+          ],
+          "oldA": [
+            0,
+            0
+          ],
+          "oldB": [
+            6,
+            12
+          ],
+          "d0P": [
+            0,
+            0
+          ],
+          "lift0A": [
+            0,
+            0
+          ],
+          "lift0B": [
+            0,
+            3
+          ],
+          "d1P": [
+            2,
+            4
+          ],
+          "lift1A": [
+            2,
+            4
+          ],
+          "lift1B": [
+            2,
+            7
+          ],
+          "d2P": [
+            4,
+            8
+          ],
+          "lift2A": [
+            4,
+            8
+          ],
+          "lift2B": [
+            4,
+            11
+          ],
+          "d3P": [
+            6,
+            12
+          ],
+          "lift3A": [
+            6,
+            12
+          ],
+          "lift3B": [
+            6,
+            15
+          ],
+          "oldLabelP": [
+            4.9,
+            5.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "xrange": [
+              0,
+              6
+            ],
+            "yrange": [
+              0,
+              16
+            ],
+            "step": 1,
+            "every": 2,
+            "ystep": 2,
+            "yevery": 4,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xlabel",
+            "label": "t\\text{ (minutes)}",
+            "at": "xlabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ylabel",
+            "label": "v\\text{ (liters)}",
+            "at": "ylabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "line",
+            "seg": [
+              "lineA",
+              "lineB"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "old",
+            "seg": [
+              "oldA",
+              "oldB"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "d0",
+            "dot": "d0P",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lift0",
+            "seg": [
+              "lift0A",
+              "lift0B"
+            ],
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "d1",
+            "dot": "d1P",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lift1",
+            "seg": [
+              "lift1A",
+              "lift1B"
+            ],
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "d2",
+            "dot": "d2P",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lift2",
+            "seg": [
+              "lift2A",
+              "lift2B"
+            ],
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "d3",
+            "dot": "d3P",
+            "r": 14,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lift3",
+            "seg": [
+              "lift3A",
+              "lift3B"
+            ],
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "plus",
+            "label": "+3\\text{ L}",
+            "at": "lift3",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "oldLabel",
+            "label": "v=2t",
+            "at": "oldLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Every water level is three liters higher, so every point rises by three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "v=2t+3"
+            },
+            {
+              "do": "show",
+              "target": [
+                "old",
+                "oldLabel",
+                "lift0",
+                "lift1",
+                "lift2",
+                "lift3"
+              ],
+              "at": "higher"
+            },
+            {
+              "do": "move",
+              "points": {
+                "lineA": [
+                  0,
+                  3
+                ],
+                "lineB": [
+                  6,
+                  15
+                ],
+                "d0P": [
+                  0,
+                  3
+                ],
+                "d1P": [
+                  2,
+                  7
+                ],
+                "d2P": [
+                  4,
+                  11
+                ],
+                "d3P": [
+                  6,
+                  15
+                ]
+              },
+              "at": "rises",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "plus",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{every point: }{+3}\\text{ L}",
+              "fresh": true,
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two *t* plus three is a sum of two terms: two *t*, the water added, and three, the water at the start. Multiply first, then add.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\underbrace{2t}_{\\text{added}}+\\underbrace{3}_{\\text{start}}",
+              "fresh": true,
+              "at": "sum"
+            },
+            {
+              "do": "highlight",
+              "target": "lift0",
+              "at": "start",
+              "until": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The line starts at zero, three, not at the origin, so this is not proportional. Each minute still adds two liters.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d0",
+              "at": "starts",
+              "until": "proportional"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{not proportional}",
+              "fresh": true,
+              "at": "proportional"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "Each"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -0.4,
+          6.5,
+          7.4
+        ],
+        "points": {
+          "tabP": [
+            0,
+            7
+          ],
+          "L1": {
+            "anchor": [
+              "tab",
+              "left:1"
+            ]
+          },
+          "R1": {
+            "anchor": [
+              "tab",
+              "right:1"
+            ]
+          },
+          "L2": {
+            "anchor": [
+              "tab",
+              "left:2"
+            ]
+          },
+          "R2": {
+            "anchor": [
+              "tab",
+              "right:2"
+            ]
+          },
+          "L3": {
+            "anchor": [
+              "tab",
+              "left:3"
+            ]
+          },
+          "R3": {
+            "anchor": [
+              "tab",
+              "right:3"
+            ]
+          },
+          "L4": {
+            "anchor": [
+              "tab",
+              "left:4"
+            ]
+          },
+          "R4": {
+            "anchor": [
+              "tab",
+              "right:4"
+            ]
+          },
+          "ML1": {
+            "mid": [
+              "L1",
+              "L2"
+            ]
+          },
+          "MR1": {
+            "mid": [
+              "R1",
+              "R2"
+            ]
+          },
+          "ML2": {
+            "mid": [
+              "L2",
+              "L3"
+            ]
+          },
+          "MR2": {
+            "mid": [
+              "R2",
+              "R3"
+            ]
+          },
+          "ML3": {
+            "mid": [
+              "L3",
+              "L4"
+            ]
+          },
+          "MR3": {
+            "mid": [
+              "R3",
+              "R4"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "tab",
+            "table": true,
+            "at": "tabP",
+            "corner": "$x$",
+            "head": [
+              "$y$"
+            ],
+            "rows": [
+              {
+                "label": "2",
+                "cells": [
+                  "3"
+                ]
+              },
+              {
+                "label": "4",
+                "cells": [
+                  "7"
+                ]
+              },
+              {
+                "label": "6",
+                "cells": [
+                  "11"
+                ]
+              },
+              {
+                "label": "8",
+                "cells": [
+                  "15"
+                ]
+              }
+            ],
+            "cell": [
+              2,
+              1.15
+            ],
+            "labelW": 2,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dx1",
+            "label": "+2",
+            "at": "ML1",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dy1",
+            "label": "+4",
+            "at": "MR1",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dx2",
+            "label": "+2",
+            "at": "ML2",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dy2",
+            "label": "+4",
+            "at": "MR2",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dx3",
+            "label": "+2",
+            "at": "ML3",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dy3",
+            "label": "+4",
+            "at": "MR3",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a table with no story. Which equation gives *y* from *x*?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=\\square x\\;\\square\\;\\square"
+            },
+            {
+              "do": "highlight",
+              "target": "tab.col.1",
+              "at": "y",
+              "until": "x"
+            },
+            {
+              "do": "highlight",
+              "target": "tab.col.0",
+              "at": "x"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fill the boxes: the number times *x*, then plus or minus, then the constant. The constant is the number added or subtracted at the end. Try it.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Constant: the number added or subtracted.",
+              "at": "constant"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare each row with the next: every time *x* goes up two, *y* goes up four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "tab.row.1",
+                "tab.row.2"
+              ],
+              "at": "Compare",
+              "until": "every"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dx1",
+                "dx2",
+                "dx3"
+              ],
+              "at": "x"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dy1",
+                "dy2",
+                "dy3"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four for every two is two for every one: the number times *x* is two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4\\div2=2",
+              "fresh": true,
+              "at": "two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *x* equals two, two times two is four. But *y* is three: four minus one. So subtract one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tab.row.1",
+              "at": "At"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times2=4",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "4-1=3",
+              "fresh": true,
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *y* equals two *x* minus one. Check every row: three, seven, eleven, fifteen.",
+          "pause": 1.16,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y=\\boxed{\\vphantom{2-}2}\\,x\\;\\boxed{\\vphantom{2-}-}\\;\\boxed{\\vphantom{2-}1}",
+              "fresh": true,
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times2-1=3",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "tab.row.1",
+              "at": "three",
+              "until": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times4-1=7",
+              "at": "seven",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "tab.row.2",
+              "at": "seven",
+              "until": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times6-1=11",
+              "at": "eleven",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "tab.row.3",
+              "at": "eleven",
+              "until": "fifteen"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times8-1=15",
+              "at": "fifteen",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "tab.row.4",
+              "at": "fifteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -1.12,
+          7.2,
+          5.1
+        ],
+        "stretch": true,
+        "points": {
+          "xlabelP": [
+            3.3000000000000003,
+            -0.8
+          ],
+          "ylabelP": [
+            2.0999999999999996,
+            5
+          ],
+          "movingP": {
+            "on": "line",
+            "x": 0
+          },
+          "pairP": [
+            5,
+            3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "xrange": [
+              0,
+              6
+            ],
+            "yrange": [
+              0,
+              4
+            ],
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xlabel",
+            "label": "t\\text{ (minutes)}",
+            "at": "xlabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ylabel",
+            "label": "v\\text{ (liters)}",
+            "at": "ylabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "line",
+            "plot": "0.5*x",
+            "from": 0,
+            "to": 6,
+            "upto": "movingP",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "moving",
+            "dot": "movingP",
+            "ink": "gold",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "pair",
+            "label": "(6,3)",
+            "at": "pairP",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A slower pump starts empty and fills steadily: three liters in six minutes. Which equation gives the volume from the time? Try it.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "3 liters in 6 minutes"
+            },
+            {
+              "do": "glide",
+              "point": "movingP",
+              "x": 6,
+              "at": "fills",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": "pair",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide liters by minutes: three divided by six is one half, or zero point five liters per minute.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "moving",
+                "pair"
+              ],
+              "at": "liters",
+              "until": "half"
+            },
+            {
+              "do": "write",
+              "tex": "3\\div6=0.5",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not six divided by three: that would be two minutes per liter, the wrong way around.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Not $6\\div3$: minutes per liter.",
+              "at": "Not"
+            },
+            {
+              "do": "highlight",
+              "target": "pair",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the volume is zero point five times the time: *v* equals zero point five *t*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "v=0.5t",
+              "at": "volume"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check the given pair: zero point five times six is three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "v=0.5\\times6=3",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "moving",
+                "pair"
+              ],
+              "at": "pair"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.85,
+          -2.24,
+          4.3,
+          9.3
+        ],
+        "stretch": true,
+        "points": {
+          "xlabelP": [
+            2.2,
+            -1.6
+          ],
+          "ylabelP": [
+            1.4,
+            9
+          ],
+          "d0P": [
+            0,
+            0
+          ],
+          "t1waterA": [
+            0.81,
+            0
+          ],
+          "t1waterB": [
+            1.19,
+            0
+          ],
+          "t1waterC": [
+            1.19,
+            2
+          ],
+          "t1waterD": [
+            0.81,
+            2
+          ],
+          "t1leftA": [
+            0.81,
+            6.5
+          ],
+          "t1leftB": [
+            0.81,
+            0
+          ],
+          "t1baseA": [
+            0.81,
+            0
+          ],
+          "t1baseB": [
+            1.19,
+            0
+          ],
+          "t1rightA": [
+            1.19,
+            0
+          ],
+          "t1rightB": [
+            1.19,
+            6.5
+          ],
+          "d1P": [
+            1,
+            2
+          ],
+          "t2waterA": [
+            1.81,
+            0
+          ],
+          "t2waterB": [
+            2.19,
+            0
+          ],
+          "t2waterC": [
+            2.19,
+            4
+          ],
+          "t2waterD": [
+            1.81,
+            4
+          ],
+          "t2leftA": [
+            1.81,
+            6.5
+          ],
+          "t2leftB": [
+            1.81,
+            0
+          ],
+          "t2baseA": [
+            1.81,
+            0
+          ],
+          "t2baseB": [
+            2.19,
+            0
+          ],
+          "t2rightA": [
+            2.19,
+            0
+          ],
+          "t2rightB": [
+            2.19,
+            6.5
+          ],
+          "d2P": [
+            2,
+            4
+          ],
+          "t3waterA": [
+            2.81,
+            0
+          ],
+          "t3waterB": [
+            3.19,
+            0
+          ],
+          "t3waterC": [
+            3.19,
+            6
+          ],
+          "t3waterD": [
+            2.81,
+            6
+          ],
+          "t3leftA": [
+            2.81,
+            6.5
+          ],
+          "t3leftB": [
+            2.81,
+            0
+          ],
+          "t3baseA": [
+            2.81,
+            0
+          ],
+          "t3baseB": [
+            3.19,
+            0
+          ],
+          "t3rightA": [
+            3.19,
+            0
+          ],
+          "t3rightB": [
+            3.19,
+            6.5
+          ],
+          "d3P": [
+            3,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "xrange": [
+              0,
+              4
+            ],
+            "yrange": [
+              0,
+              8
+            ],
+            "step": 1,
+            "every": 1,
+            "ystep": 2,
+            "yevery": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xlabel",
+            "label": "t\\text{ (minutes)}",
+            "at": "xlabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ylabel",
+            "label": "v\\text{ (liters)}",
+            "at": "ylabelP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "ink": "blue"
+          },
+          {
+            "id": "d0",
+            "dot": "d0P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "t1water",
+            "poly": [
+              "t1waterA",
+              "t1waterB",
+              "t1waterC",
+              "t1waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1left",
+            "seg": [
+              "t1leftA",
+              "t1leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1base",
+            "seg": [
+              "t1baseA",
+              "t1baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "t1right",
+            "seg": [
+              "t1rightA",
+              "t1rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t1"
+          },
+          {
+            "id": "d1",
+            "dot": "d1P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "t2water",
+            "poly": [
+              "t2waterA",
+              "t2waterB",
+              "t2waterC",
+              "t2waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2left",
+            "seg": [
+              "t2leftA",
+              "t2leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2base",
+            "seg": [
+              "t2baseA",
+              "t2baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "t2right",
+            "seg": [
+              "t2rightA",
+              "t2rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t2"
+          },
+          {
+            "id": "d2",
+            "dot": "d2P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "t3water",
+            "poly": [
+              "t3waterA",
+              "t3waterB",
+              "t3waterC",
+              "t3waterD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3left",
+            "seg": [
+              "t3leftA",
+              "t3leftB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3base",
+            "seg": [
+              "t3baseA",
+              "t3baseB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "t3right",
+            "seg": [
+              "t3rightA",
+              "t3rightB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true,
+            "group": "t3"
+          },
+          {
+            "id": "d3",
+            "dot": "d3P",
+            "r": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "line",
+            "plot": "2*x",
+            "from": 0,
+            "to": 3,
+            "ink": "blue",
+            "w": 3
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the first tank. The volume depends on the time: *v* is the dependent variable, *t* the independent one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "v=2t"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{array}{c|rrrr}t&0&1&2&3\\\\v&0&2&4&6\\end{array}",
+              "fresh": true,
+              "at": "tank"
+            },
+            {
+              "do": "highlight",
+              "target": "ylabel",
+              "at": "dependent",
+              "until": "independent"
+            },
+            {
+              "do": "highlight",
+              "target": "xlabel",
+              "at": "independent"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "volume"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "t1",
+                "t2",
+                "t3"
+              ],
+              "at": "variable"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "independent",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The equation gives the dependent variable from the independent one. The table and the graph show the same pairs: independent across, dependent up.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\boxed{\\begin{array}{c}\\text{independent }t\\\\ \\big\\downarrow\\\\ \\text{dependent }v\\end{array}}",
+              "fresh": true,
+              "at": "equation"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "pairs",
+              "until": "independent",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "xlabel",
+              "at": "across",
+              "until": "dependent",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "ylabel",
+              "at": "up"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
