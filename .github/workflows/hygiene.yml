@@ -78,8 +78,10 @@ jobs:
           VERSION="8.18.4"
           base="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
           tarball="gitleaks_${VERSION}_linux_x64.tar.gz"
-          curl -sSLO "${base}/${tarball}"
-          curl -sSLO "${base}/gitleaks_${VERSION}_checksums.txt"
+          # -f fails on an HTTP error instead of saving the error page (which then fails the checksum
+          # with "no properly formatted checksum lines found"); retries ride out a brief release-CDN error.
+          curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "${base}/${tarball}"
+          curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "${base}/gitleaks_${VERSION}_checksums.txt"
           # Verify integrity against the release's published checksums before use.
           grep " ${tarball}\$" "gitleaks_${VERSION}_checksums.txt" | sha256sum -c -
           tar -xz -C /usr/local/bin -f "${tarball}" gitleaks
