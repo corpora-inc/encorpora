@@ -2140,6 +2140,10 @@
               "do": "clear"
             },
             {
+              "do": "header",
+              "text": "The easy way: multiply by the reciprocal"
+            },
+            {
               "do": "write",
               "tex": "\\tfrac34\\div\\tfrac23",
               "fresh": true,
@@ -3678,7 +3682,7 @@
           "do": [
             {
               "do": "text",
-              "text": "3. Multiply by the bottom's reciprocal.",
+              "text": "3. Divide the easy way: multiply by the bottom's reciprocal.",
               "at": "multiply"
             }
           ],
