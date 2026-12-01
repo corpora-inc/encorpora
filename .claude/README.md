@@ -7,7 +7,7 @@ on this repo:
 | --- | --- |
 | `agents/` | Subagent definitions (`adversarial-reviewer`, `native-gatekeeper`, `curriculum-author`, `store-operator`) |
 | `skills/` | Procedures loaded on demand — `trunk-pr` is the worker loop, `native-move` is the plugin-relocation checklist |
-| `commands/` | Slash commands (`/ship`, `/native-check`) |
+| `commands/` | Slash commands (`/ship-issue`, `/native-check`) |
 | `hooks/` | `worktree-guard.sh`, run at SessionStart |
 | `settings.json` | Permission allowlist + hook registration |
 | `README.md` | this file |
