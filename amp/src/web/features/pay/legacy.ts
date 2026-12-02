@@ -1,13 +1,18 @@
+import { isCancelledError } from "@tanstack/react-query";
 import type { SignedInMe } from "../../../account/contracts";
 import type { AuthSession } from "../../auth";
-import { fundedProgramForPath, fundedPrograms } from "../../lib/funded-entry";
+import {
+  fundedFirstRun,
+  fundedProgramForPath,
+  fundedPrograms,
+} from "../../lib/funded-entry";
 import { requireSignedIn, toOwnPlace } from "../../app/sign-in-gate";
 import { meOptions, queryClient, sessionOptions } from "../../lib/query";
 import { studentSession } from "../../lib/student-device";
 import { studentPracticeHref } from "../profiles/practice-mode";
 import { nativeRuntime } from "../../native-runtime";
 import { fundingOffersOptions, offerInterval } from "./api";
-import { legacyPayTarget } from "./paths";
+import { legacyPayTarget, payableLearners } from "./paths";
 import { usePayStore, type LearnerChoice, type PayInterval } from "./store";
 import { stripeReturnTarget } from "./stripe-return";
 import { loadSettingsHub } from "../spaces/settings-hub";
@@ -32,10 +37,26 @@ async function signedIn(
   input: Input,
 ): Promise<{ session: AuthSession; me: SignedInMe }> {
   const session = await requireSignedIn(input);
-  const me = await queryClient.ensureQueryData(meOptions(session));
+  const me = await accountOf(session);
   if (!me.signedIn) return toOwnPlace();
   return { session, me };
 }
+
+/** The account's `/me`. A read that a newer one replaced while this hop
+ * waited on it (a sign-in that just finished refreshes `/me` as it opens
+ * its continuation here: Query's `CancelledError`) says nothing went
+ * wrong, so it is read again instead of failing the screen. */
+async function accountOf(session: AuthSession) {
+  for (let attempt = 1; ; attempt++)
+    try {
+      return await queryClient.ensureQueryData(meOptions(session));
+    } catch (error) {
+      if (attempt >= READ_ATTEMPTS || !isCancelledError(error)) throw error;
+      console.warn("The account was read again after a newer read", error);
+    }
+}
+/** How many times a replaced read is read again before it fails. */
+const READ_ATTEMPTS = 4;
 
 const interval = (value: unknown): PayInterval | undefined =>
   value === "year" || value === "month" ? value : undefined;
@@ -71,9 +92,11 @@ export async function offerChoice(offerId: string) {
 }
 
 /** An education-funds address: signed out, the public invoice form for its
- * program; signed in, the learner's pay screen on the education-funds tab.
- * Its campaign labels are the tab's arrival (lib/program-choice.ts, kept by
- * the root before this hop), never carried to the next address. */
+ * program; signed in, the learner's pay screen on the education-funds tab,
+ * or, with no learner yet, the program's first run (`fundedFirstRun`: a
+ * sign-up from the finished invoice comes back here). Its campaign labels
+ * are the tab's arrival (lib/program-choice.ts, kept by the root before
+ * this hop), never carried to the next address. */
 async function fundsTarget(input: Input, programId?: string) {
   const { search } = input;
   const named = Object.values(fundedPrograms).find(
@@ -86,6 +109,8 @@ async function fundsTarget(input: Input, programId?: string) {
     ? await offerChoice(text(search.offer)!)
     : null;
   const target = legacyPayTarget(me, text(search.learner));
+  if (named && !payableLearners(me).length)
+    return fundedFirstRun(session.accountId, named.slug);
   carry(session, target.learnerId, {
     method: "esa",
     program: offered?.program ?? named?.id,

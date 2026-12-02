@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { meKey, queryClient } from "../../../lib/query";
 import { fundingRecordsKey } from "../../funding/records";
-import { useCreateInvoice, useReportSubmitted } from "../api";
+import { useClaimInvoice, useCreateInvoice, useReportSubmitted } from "../api";
 
 vi.mock("../../../lib/analytics", async (original) => ({
   ...(await original<typeof import("../../../lib/analytics")>()),
@@ -154,4 +154,23 @@ test("a retry after the invoice exists only claims it again: never a second invo
     `/api/v1/funding/invoices/${invoiceId}/claim`,
   ]);
   expect(kept).toEqual([invoiceId]);
+});
+
+test("Use this invoice claims the account's prepared invoice for the learner: never a second invoice", async () => {
+  const onClaimed = vi.fn();
+  const { result } = renderHook(() => useClaimInvoice(session, onClaimed), {
+    wrapper,
+  });
+  await act(async () => {
+    await result.current.mutateAsync({ invoiceId, learnerId: "august" });
+  });
+  expect(calls.map((call) => new URL(call.url, "http://x").pathname)).toEqual([
+    `/api/v1/funding/invoices/${invoiceId}/claim`,
+  ]);
+  expect(calls[0]!.body).toEqual({ learnerId: "august" });
+  expect(calls[0]!.auth).toBe("Bearer fixture-session");
+  expect(onClaimed).toHaveBeenCalledWith({ invoiceId, learnerId: "august" });
+  await waitFor(() =>
+    expect(queryClient.getQueryState(meKey(session.accountId))?.isInvalidated).toBe(true),
+  );
 });

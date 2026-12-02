@@ -80,6 +80,7 @@ export const returnSearchShape = {
       "school",
       "school-invite",
       "family-approval",
+      "billing",
     ])
     .optional()
     .catch(undefined),

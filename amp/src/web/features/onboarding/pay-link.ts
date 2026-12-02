@@ -1,9 +1,9 @@
 import type { SignedInMe } from "../../../account/contracts";
 import type { AuthSession } from "../../auth";
-import { fundedProgramForPath } from "../../lib/funded-entry";
+import { fundedFirstRun, fundedProgramForPath } from "../../lib/funded-entry";
 import { refreshMe } from "../../lib/query";
 import { learnerOrigin, payOver } from "../pay/address";
-import { legacyPayTarget } from "../pay/paths";
+import { legacyPayTarget, payableLearners } from "../pay/paths";
 import { usePayStore, type LearnerChoice } from "../pay/store";
 
 /**
@@ -28,7 +28,8 @@ export async function payHref(
 
 /** A first-run target that is a funded program's purchase: the pay
  * overlay of the account's learner on that program's tab (Billing when
- * there are several to choose from). Null for any other target. */
+ * there are several to choose from; the program's learner steps when there
+ * is none yet). Null for any other target. */
 export function fundedPayHref(
   session: AuthSession,
   me: SignedInMe,
@@ -36,6 +37,8 @@ export function fundedPayHref(
 ) {
   const program = fundedProgramForPath(target);
   if (!program) return null;
+  if (!payableLearners(me).length)
+    return fundedFirstRun(session.accountId, program.slug);
   const pay = legacyPayTarget(me);
   if (pay.learnerId)
     usePayStore.getState().choose(session.accountId, pay.learnerId, {

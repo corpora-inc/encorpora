@@ -197,7 +197,7 @@
     "test:no-flash-ui": "tsx scripts/verify-no-flash-ui.ts",
     "test:pathway-connections-ui": "tsx scripts/verify-pathway-connections-ui.ts",
     "dev:content": "tsx watch scripts/content-review.ts",
-    "test:funded-entry-ui": "tsx scripts/verify-funded-entry-ui.ts && tsx scripts/verify-invoice-form-ui.ts",
+    "test:funded-entry-ui": "tsx scripts/verify-funded-entry-ui.ts && tsx scripts/verify-invoice-form-ui.ts && tsx scripts/verify-funded-invoice-journey.ts",
     "test:advertising-ui": "tsx scripts/verify-advertising-permission-ui.ts && tsx scripts/verify-checkout-privacy-ui.ts",
     "advertising:google": "tsx scripts/google-measurement.ts",
     "advertising:meta": "tsx scripts/meta-measurement.ts",

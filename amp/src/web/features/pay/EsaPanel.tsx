@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
 import { fundedPrograms } from "../../lib/funded-entry";
@@ -15,6 +15,11 @@ import { PlanTerms } from "../billing/PlanChoice";
 import { emailConsentOptions } from "../billing";
 import { InvoicePractice } from "../funding/InvoicePractice";
 import {
+  claimableInvoice,
+  invoiceHistoryOptions,
+} from "../funding/FundingInvoices";
+import { VerifyEmailStep } from "../onboarding/VerifyEmailStep";
+import {
   fundingOffersOptions,
   fundingPrograms,
   fundingRequestOptions,
@@ -23,6 +28,7 @@ import {
   money,
   offerInterval,
   startOwnPractice,
+  useClaimInvoice,
   useCreateInvoice,
   useDownloadInvoice,
   useReportSubmitted,
@@ -84,12 +90,26 @@ export function EsaPanel() {
   const setName = useInvoiceDraft((state) => state.setName);
   const clearDraft = useInvoiceDraft((state) => state.clear);
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const { base } = usePayAddress();
-  const create = useCreateInvoice(session, ({ invoiceId }) => {
-    clearDraft(key);
+  const toInvoice = (invoiceId: string) =>
     void navigate({
       to: `${base}/invoice/${encodeURIComponent(invoiceId)}` as never,
     });
+  const create = useCreateInvoice(session, ({ invoiceId }) => {
+    clearDraft(key);
+    toInvoice(invoiceId);
+  });
+  const claim = useClaimInvoice(session, ({ invoiceId }) =>
+    toInvoice(invoiceId),
+  );
+  // An invoice is made out to an email and found by it: the account's own
+  // invoices (one made on the public form before the account existed) are
+  // listed only once that address is confirmed.
+  const confirmed = !me.account.confirmationRequired;
+  const invoices = useQuery({
+    ...invoiceHistoryOptions(session),
+    enabled: confirmed,
   });
   // One key per exact request, so a retry never makes a second invoice.
   const attempt = useRef<{
@@ -97,9 +117,17 @@ export function EsaPanel() {
     key: string;
     invoiceId?: string;
   } | null>(null);
+  // Creating or using an invoice binds it to the account's address, so the
+  // address is confirmed here, in place, first (onboarding/guard.ts).
+  if (!confirmed)
+    return <VerifyEmailStep me={me} embedded continueTo={pathname} />;
   if (offers.error)
     return <Retry error={offers.error} onRetry={() => void offers.refetch()} />;
-  if (!offers.data) return <RowsSkeleton rows={4} />;
+  if (invoices.error)
+    return (
+      <Retry error={invoices.error} onRetry={() => void invoices.refetch()} />
+    );
+  if (!offers.data || !invoices.data) return <RowsSkeleton rows={4} />;
   const programs = fundingPrograms(offers.data);
   if (!programs.length)
     return (
@@ -121,6 +149,77 @@ export function EsaPanel() {
   const step: EsaStep = !program ? "program" : (choice.esaStep ?? "plan");
   const go = (next: EsaStep) =>
     choose(session.accountId, learner.id, { esaStep: next });
+  // The account's prepared invoices for this program: used, never made
+  // again. A new one is a step away.
+  const prepared = invoices.data.invoices.filter(
+    (invoice) =>
+      claimableInvoice(invoice) &&
+      (!program || invoice.offer.programId === program.id),
+  );
+  if (prepared.length && !choice.esaStep)
+    return (
+      <div className={styles.wizard}>
+        {prepared.map((invoice, index) => (
+          <div key={invoice.id} className={styles.form}>
+            <dl className={styles.summary}>
+              <div>
+                <dt>Program</dt>
+                <dd>{invoice.offer.programName}</dd>
+              </div>
+              <div>
+                <dt>Student</dt>
+                <dd>{invoice.studentBillingName}</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>
+                  <strong>{money(invoice.offer.totalMinor)}</strong>
+                </dd>
+              </div>
+            </dl>
+            {learner.learningAllowed === false ? (
+              <ConsentFirst />
+            ) : (
+              <div className={styles.actions}>
+                <Button
+                  variant="primary"
+                  disabled={claim.isPending}
+                  aria-busy={
+                    (claim.isPending &&
+                      claim.variables.invoiceId === invoice.id) ||
+                    undefined
+                  }
+                  onClick={() =>
+                    claim.mutate({
+                      invoiceId: invoice.id,
+                      learnerId: own,
+                      prepare: () => startOwnPractice(session),
+                    })
+                  }
+                >
+                  Use this invoice
+                </Button>
+                {index === prepared.length - 1 && (
+                  <Button
+                    variant="quiet"
+                    disabled={claim.isPending}
+                    onClick={() => go(program ? "plan" : "program")}
+                  >
+                    New invoice
+                  </Button>
+                )}
+                {/* Reserved: a failure appears here without moving anything. */}
+                <p className={styles.error} role="alert">
+                  {claim.error && claim.variables?.invoiceId === invoice.id
+                    ? invoiceFailure(claim.error)
+                    : ""}
+                </p>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    );
   return (
     <div className={styles.wizard}>
       <FlowSteps

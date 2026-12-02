@@ -3,6 +3,7 @@ import type { SignedInMe } from "../../../../account/contracts";
 import { findAliases, followAlias } from "../../../app/legacy-aliases";
 import { router } from "../../../app/router";
 import { meOptions, queryClient, sessionOptions } from "../../../lib/query";
+import { fundedReturnOf } from "../../../lib/funded-entry";
 import { payState, usePayStore } from "../store";
 
 /* Every older pay address reaches the one pay screen in one hop, seeding
@@ -245,6 +246,19 @@ test("signed out, a program's entry is its public invoice form; its labels are t
   expect(
     await hop("/purchase/arizona-esa", { utm_source: "google", learner: "x" }),
   ).toMatchObject({ href: "/invoice/arizona-esa" });
+});
+
+test("a new account's program entry (a sign-up from the finished invoice) opens the program's first run, kept for the account", async () => {
+  me = { ...family([]), next: "start" };
+  queryClient.setQueryData(meOptions(session).queryKey, me);
+  expect(await hop("/purchase/arizona-esa")).toMatchObject({
+    href: "/start/name",
+  });
+  expect(fundedReturnOf(session.accountId)).toBe("arizona-esa");
+  // Without a program named, there is nothing to set up for: Billing.
+  expect(await hop("/purchase/funded")).toMatchObject({
+    href: "/account/billing",
+  });
 });
 
 test("with several children and none named, the flow starts from Billing", async () => {

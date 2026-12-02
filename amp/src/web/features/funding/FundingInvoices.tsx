@@ -23,7 +23,8 @@ import styles from "../account/BillingPage.module.css";
 import { practiceParams } from "../spaces/identity";
 import { qk } from "../../lib/keys";
 import { useSession } from "../../lib/session";
-import { fundedReturnOf, rememberFundedPurchase } from "../../lib/funded-entry";
+import { fundedFirstRun } from "../../lib/funded-entry";
+import { VerifyEmailStep } from "../onboarding/VerifyEmailStep";
 
 const intent = z.object({
   id: z.string(),
@@ -33,6 +34,16 @@ const intent = z.object({
   paymentVerified: z.boolean().optional(),
   offer,
 });
+/** An invoice that can still start a learner: prepared, and not past its
+ * date unless its program already paid it. */
+export const claimableInvoice = (
+  invoice: Pick<
+    z.infer<typeof intent>,
+    "state" | "expiresAt" | "paymentVerified"
+  >,
+) =>
+  invoice.state === "prepared" &&
+  (!!invoice.paymentVerified || Date.parse(invoice.expiresAt) > Date.now());
 /** The account's invoices not yet tied to a learner: Billing's route loads
  * them ahead. */
 export const invoiceHistoryOptions = (session: AuthSession) =>
@@ -202,6 +213,12 @@ export function FundingInvoices({
       if (!signal.aborted) setBusy(undefined);
     }
   }
+  // An invoice is found by the address it was made out to: confirmed here,
+  // in place, it lists (a new account from the invoice email's link).
+  if (!verified && me.data?.signedIn)
+    return (
+      <VerifyEmailStep me={me.data} embedded continueTo="/account/billing" />
+    );
   if (records.isPending)
     return <Loading>Loading education-fund invoices…</Loading>;
   if (records.error || invoices.error)
@@ -287,8 +304,7 @@ export function FundingInvoices({
       ))}
       {pending.map((i) => {
         const selected = selectedFor(i);
-        const expired =
-          !i.paymentVerified && Date.parse(i.expiresAt) <= Date.now();
+        const expired = !claimableInvoice(i);
         return (
           <article key={i.id} className={styles.invoice}>
             <h3>{i.studentBillingName}</h3>
@@ -344,13 +360,7 @@ export function FundingInvoices({
                     // account (the first run reads it, fundedReturnOf).
                     onClick={() => {
                       const program = fundingReturn(i.offer.programId ?? "");
-                      if (
-                        program &&
-                        fundedReturnOf(session.accountId) !== program
-                      )
-                        rememberFundedPurchase(session.accountId, {
-                          return: program,
-                        });
+                      if (program) fundedFirstRun(session.accountId, program);
                     }}
                   >
                     Set up learner

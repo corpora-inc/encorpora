@@ -1,4 +1,8 @@
-import { gateContinuation, type FundedSearch } from "../lib/funded-entry";
+import {
+  gateContinuation,
+  type FundedProgramSlug,
+  type FundedSearch,
+} from "../lib/funded-entry";
 
 /*
  * Auth addresses (amp/AGENTS.md, "Frontend architecture"): the one place an
@@ -52,8 +56,12 @@ export function authStep<Step extends AuthStep>(
   ) as AuthTarget<Step>;
 }
 
-/** The gate's ways back that a screen sends someone to sign in with. */
-export type AuthBack = "access" | "family-approval";
+/** The gate's ways back that a screen sends someone to sign in with: a
+ * gift's page, a family's approval, Billing (where an account's invoices
+ * are), or a funded program's purchase (its program's first run, for a
+ * parent who made an invoice before having an account). */
+export type AuthBack =
+  "access" | "family-approval" | "billing" | FundedProgramSlug;
 
 /** Sign in (or up), then come back to `back`. */
 export function authReturn<Step extends "sign-in" | "sign-up">(

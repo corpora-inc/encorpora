@@ -163,6 +163,13 @@ test("gift invitations survive sign-in without sharing a recipient address or to
   expect(continuationUrl({ return: "access" })).toBe("/access");
 });
 
+test("the invoice email's Billing link survives sign-in (or account creation) without its address", () => {
+  expect(
+    continuationSearch({ return: "billing", email: "private@example.test" }),
+  ).toEqual({ return: "billing" });
+  expect(continuationUrl({ return: "billing" })).toBe("/account/billing");
+});
+
 test("free entry resumes account home while preserving funding context", () => {
   expect(
     continuationUrl({

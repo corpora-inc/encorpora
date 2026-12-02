@@ -77,6 +77,7 @@ export type FundedSearch = CampaignSearch & {
     | "school"
     | "school-invite"
     | "family-approval"
+    | "billing"
     | FundedProgramSlug;
   program?: "ar-efa" | "az-esa" | "nh-efa";
   entry?: SignupIntent["entry"];
@@ -164,6 +165,7 @@ export function continuationSearch(
     search.return === "school" ||
     search.return === "school-invite" ||
     search.return === "family-approval" ||
+    search.return === "billing" ||
     isFundedReturn(search.return)
       ? { return: search.return }
       : {}),
@@ -242,9 +244,11 @@ export function continuationUrl(
       ? "/"
       : safe.return === "access"
         ? "/access"
-        : isFundedReturn(safe.return)
-          ? fundedPrograms[safe.return].path
-          : fallback;
+        : safe.return === "billing"
+          ? "/account/billing"
+          : isFundedReturn(safe.return)
+            ? fundedPrograms[safe.return].path
+            : fallback;
   const params = new URLSearchParams({
     ...campaignSearch(safe),
     ...(safe.program ? { program: safe.program } : {}),
@@ -367,6 +371,21 @@ export function fundedSetup(
     return search.return;
   }
   return fundedReturnOf(accountId) ?? false;
+}
+
+/**
+ * A funded program's purchase for an account with no learner yet: its first
+ * run (who's learning, then the birth year), kept for the account
+ * (`fundedSetup`), which ends on the program's tab of the new learner's pay
+ * overlay, where an invoice the account already has is used.
+ */
+export function fundedFirstRun(
+  accountId: string,
+  program: FundedProgramSlug,
+): "/start/name" {
+  if (fundedReturnOf(accountId) !== program)
+    rememberFundedPurchase(accountId, { return: program });
+  return "/start/name";
 }
 
 export function pendingFundedPurchase(accountId: string): string | null {

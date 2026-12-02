@@ -2,10 +2,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { AuthSession } from "../../../auth";
 
 const state = vi.hoisted(() => ({
   posts: [] as { url: string; body: Record<string, unknown> }[],
   monthly: true,
+  /** The invoice is made (else the server is unavailable). */
+  made: false,
 }));
 vi.mock("../../../auth", () => ({
   accessSession: vi.fn(async () => null),
@@ -45,7 +48,18 @@ function respond(url: string, init?: RequestInit) {
   if (init?.method === "POST") {
     state.posts.push({ url: path, body: JSON.parse(String(init.body)) });
     return Promise.resolve(
-      Response.json({ message: "stop here" }, { status: 503 }),
+      state.made && path === "/api/v1/funding/invoices"
+        ? Response.json({
+            invoiceId: "8b0c2a52-3f1e-4f7a-9d2b-0c6a1e5f4d3b",
+            totalMinor: 59900,
+            merchantName: "Corpora Inc",
+            pdfBase64: btoa("%PDF-1.4"),
+            filename: "education-invoice.pdf",
+            destinationUrl: "https://app.classwallet.com/",
+            instructions: "Attach the invoice.",
+            expiresAt: "2099-01-01T00:00:00.000Z",
+          })
+        : Response.json({ message: "stop here" }, { status: 503 }),
     );
   }
   const json =
@@ -65,6 +79,7 @@ beforeEach(() => {
   vi.resetModules();
   state.posts = [];
   state.monthly = true;
+  state.made = false;
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,
     media: query,
@@ -82,10 +97,17 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-async function open(url: string) {
+async function open(url: string, signedIn = false) {
   history.replaceState(null, "", url);
   const { router } = await import("../../../app/router");
-  const { queryClient } = await import("../../../lib/query");
+  const { queryClient, sessionOptions } = await import("../../../lib/query");
+  if (signedIn) {
+    const session: AuthSession = {
+      accountId: "parent-1",
+      token: "fixture-session",
+    };
+    queryClient.setQueryData(sessionOptions.queryKey, session);
+  }
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -148,4 +170,56 @@ test("purchase footer gives the submission deadline and omits general parent fee
   expect(
     screen.queryByRole("button", { name: "Share parent feedback" }),
   ).toBeNull();
+});
+
+test("signed out, the finished invoice opens account creation in one move, its email already filled in and never in an address or storage", async () => {
+  state.made = true;
+  // jsdom has no object URLs; the PDF's link only needs one.
+  Object.assign(URL, { createObjectURL: () => "blob:", revokeObjectURL() {} });
+  await open("/invoice/arizona-esa");
+  fireEvent.change(
+    await screen.findByLabelText(
+      "Email for the AMP account (parent, or the student if 18+)",
+    ),
+    { target: { value: "family@example.com" } },
+  );
+  fireEvent.change(screen.getByLabelText("Student name for the invoice"), {
+    target: { value: "Fixture Student" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Create invoice PDF" }));
+  const start = await screen.findByRole("link", {
+    name: "Set up learner and start",
+  });
+  // Sign-up, coming back to this program's first run (app/auth-links.ts).
+  expect(start.getAttribute("href")).toBe("/sign-up?return=arizona-esa");
+  fireEvent.click(start);
+  await screen.findByRole("heading", { name: "Create your account" });
+  expect(location.pathname).toBe("/sign-up");
+  expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe(
+    "family@example.com",
+  );
+  expect(location.href).not.toContain("family");
+  for (const store of [localStorage, sessionStorage])
+    for (let i = 0; i < store.length; i++)
+      expect(store.getItem(store.key(i)!)).not.toContain("family@example.com");
+});
+
+test("signed in, the finished invoice opens the program's purchase, where the account's invoice is used", async () => {
+  state.made = true;
+  Object.assign(URL, { createObjectURL: () => "blob:", revokeObjectURL() {} });
+  await open("/invoice/arizona-esa", true);
+  fireEvent.change(
+    await screen.findByLabelText(
+      "Email for the AMP account (parent, or the student if 18+)",
+    ),
+    { target: { value: "family@example.com" } },
+  );
+  fireEvent.change(screen.getByLabelText("Student name for the invoice"), {
+    target: { value: "Fixture Student" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Create invoice PDF" }));
+  const start = await screen.findByRole("link", {
+    name: "Set up learner and start",
+  });
+  expect(start.getAttribute("href")).toBe("/purchase/arizona-esa");
 });

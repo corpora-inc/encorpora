@@ -1,5 +1,19 @@
 /** Synthetic end-to-end funded purchase: real API/database and browser; no
- * external mail, payments or production state. */
+ * external mail, payments or production state.
+ *
+ * A signed-out parent makes an invoice on the public form, then reaches
+ * practice for the learner it pays for without finding anything:
+ *
+ * - at 390 and 1280 px, from the finished invoice's "Set up learner and
+ *   start" (account creation with the invoice's email filled in, the
+ *   program's first run, the program's tab, Use this invoice);
+ * - at 320 and 768 px, from the invoice email's Billing link, opened in a
+ *   new tab (sign-in, Create an account, Billing, Set up learner, the same
+ *   first run and tab).
+ *
+ *     npx tsx scripts/verify-funded-invoice-journey.ts [--widths 390,1280]
+ *       [--themes light,dark]
+ */
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -30,6 +44,16 @@ import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
 import { settleArrival } from "./ui-settle";
 
+const argument = (name: string) => {
+  const at = process.argv.indexOf(name);
+  return at >= 0 ? process.argv[at + 1] : undefined;
+};
+const widths = (argument("--widths") ?? "320,390,768,1280")
+  .split(",")
+  .map(Number);
+const themes = (argument("--themes") ?? "light,dark").split(",") as (
+  "light" | "dark"
+)[];
 const port = Number(process.env.AMP_INVOICE_JOURNEY_PORT ?? 4860);
 const origin = `http://127.0.0.1:${port}`;
 const shots =
@@ -146,8 +170,8 @@ async function shot(page: Page, label: string) {
 }
 const results: string[] = [];
 try {
-  for (const theme of ["light", "dark"] as const)
-    for (const width of [320, 390, 768, 1280]) {
+  for (const theme of themes)
+    for (const width of widths) {
       const context = await browser.newContext({
         viewport: { width, height: 900 },
         colorScheme: theme,
@@ -197,9 +221,10 @@ try {
       );
       assert.equal(
         await page
-          .getByText("Access while payment is pending lasts up to 30 days.", {
-            exact: true,
-          })
+          .getByText(
+            "Start learning today. Submit your invoice within 14 days.",
+            { exact: true },
+          )
           .count(),
         1,
       );
@@ -259,6 +284,7 @@ try {
       ).rows[0];
       assert.ok(invoice);
       let mailed = 0;
+      let billingLink = "";
       await deliverFundingInvoiceMail(
         db,
         {
@@ -270,6 +296,9 @@ try {
           async send(mail) {
             assert.equal(mail.recipient, email);
             assert.ok(mail.attachments?.[0]?.content);
+            billingLink =
+              /https:\/\/[^\s"<>]+\/account\/billing/.exec(mail.text)?.[0] ??
+              "";
             mailed++;
             return { kind: "accepted", receipt: randomUUID() };
           },
@@ -277,90 +306,188 @@ try {
         policy,
       );
       assert.equal(mailed, 1);
-      if (width === 390 || width === 1280) {
-        await page
-          .getByRole("link", { name: "Set up learner and start" })
-          .click();
-        const fallback = page.getByRole("button", {
+      assert.ok(billingLink, "the invoice email links to Billing");
+      const year = String(new Date().getFullYear() - 9);
+      /** The account the browser just made, by its session. */
+      const signedInUser = async (on: Page) => {
+        const current = await (
+          await on.context().request.get(`${origin}/api/auth/get-session`)
+        ).json();
+        assert.ok(current.user?.id, "signed in");
+        return current.user.id as string;
+      };
+      /** Account creation, by password (the passkey form's fallback). The
+       * finished invoice's way in has the email filled in already. */
+      const createAccount = async (on: Page, filled: boolean) => {
+        const fallback = on.getByRole("button", {
           name: "Use a password instead",
         });
-        const password = page.getByLabel("Password", { exact: true });
+        const password = on.getByLabel("Password", { exact: true });
+        const address = on.getByLabel("Email", { exact: true });
         await Promise.race([fallback.waitFor(), password.waitFor()]);
         if (await fallback.isVisible()) await fallback.click();
-        await page.getByLabel("Email", { exact: true }).fill(email);
+        await password.waitFor();
+        if (filled)
+          assert.equal(
+            await address.inputValue(),
+            email,
+            "account creation starts with the invoice's email",
+          );
+        else await address.fill(email);
         await password.fill("synthetic invoice journey passphrase");
-        await page.getByRole("button", { name: "Create account" }).click();
-        await page.waitForURL(/\/start\/verify-email|\/purchase\//);
-        const session = await (
-          await context.request.get(`${origin}/api/auth/get-session`)
-        ).json();
-        assert.ok(session.user?.id);
-        // Simulate only the external email confirmation. No consent or learner
-        // record is seeded: the parent completes the real restricted first run.
+        await on.getByRole("button", { name: "Create account" }).click();
+        await on.waitForURL(
+          (url) => !["/sign-up", "/sign-in"].includes(url.pathname),
+        );
+      };
+      /** Only the external email confirmation is simulated; the parent then
+       * says so where they are. */
+      const confirmAddress = async (on: Page, userId: string) => {
+        const confirmed = on.getByRole("button", { name: "I’ve confirmed it" });
+        await confirmed.waitFor();
         await db.query(
           'UPDATE amp_auth_users SET "emailVerified"=true WHERE id=$1',
-          [session.user.id],
+          [userId],
         );
-        await page.goto(`${origin}/purchase/arizona-esa`);
-        await page.getByRole("link", { name: "For a child" }).click();
-        await page.getByLabel("Learner name").fill("Sample Learner");
-        await page
-          .getByRole("button", { name: "Continue", exact: true })
-          .click();
-        await shot(page, `birth-year-${width}-${theme}`);
-        await page
-          .getByRole("button", {
-            name: String(new Date().getFullYear() - 9),
-            exact: true,
-          })
-          .click();
-        await page.getByRole("button", { name: "Use this invoice" }).waitFor();
+        await confirmed.click();
+      };
+      /** The program's first run (who's learning, their birth year) to its
+       * tab of the new learner's pay overlay, where the invoice is used,
+       * then practice. No consent or learner record is seeded. */
+      const firstRunToPractice = async (
+        on: Page,
+        userId: string,
+        label: string,
+      ) => {
+        await on.waitForURL((url) => url.pathname === "/start/name");
+        await on.getByLabel("Learner name").fill("Sample Learner");
+        await on.getByRole("button", { name: "Continue", exact: true }).click();
+        await shot(on, `birth-year-${label}`);
+        await on.getByRole("option", { name: year, exact: true }).click();
+        const use = on.getByRole("button", { name: "Use this invoice" });
+        const confirm = on.getByRole("button", { name: "I’ve confirmed it" });
+        await Promise.race([use.waitFor(), confirm.waitFor()]);
+        if (await confirm.isVisible()) {
+          await shot(on, `confirm-email-${label}`);
+          await confirmAddress(on, userId);
+        }
+        await use.waitFor();
+        await shot(on, `use-invoice-${label}`);
         // Prove the bridge grants practice even without the free allowance.
         await db.query(
           "UPDATE amp_learners SET free_online_used=100 WHERE account_id=$1",
-          [`amp|${session.user.id}`],
+          [`amp|${userId}`],
         );
         const [claimResponse] = await Promise.all([
-          page.waitForResponse(
+          on.waitForResponse(
             (response) =>
               response
                 .url()
                 .includes(`/funding/invoices/${invoice.id}/claim`) &&
               response.request().method() === "POST",
           ),
-          page.getByRole("button", { name: "Use this invoice" }).click(),
+          use.click(),
         ]);
         assert.equal(claimResponse.status(), 200, await claimResponse.text());
-        await page.waitForURL(/\/practice/);
-        await page.locator("[data-problem-id]").first().waitFor();
-        await shot(page, `practice-${width}-${theme}`);
-        await page
+        await on.getByRole("button", { name: "Start learning" }).click();
+        await on.waitForURL(/\/practice/);
+        await on.locator("[data-problem-id]").first().waitFor();
+        await shot(on, `practice-${label}`);
+        await on
           .getByRole("button", { name: "Skip this problem and see its answer" })
           .click();
-        await page
+        await on
           .getByText("Skipped. Your progress is unchanged.", { exact: true })
           .waitFor();
-        await page.locator(".next-action").click();
-        await page.locator("[data-problem-id]").first().waitFor();
+        await on.locator(".next-action").click();
+        await on.locator("[data-problem-id]").first().waitFor();
         const grant = (
           await db.query(
             "SELECT g.* FROM amp_access_gifts a JOIN amp_grants g ON g.id=a.grant_id WHERE a.funding_invoice_id=$1",
             [invoice.id],
           )
         ).rows[0];
-        assert.equal(grant.status, "active");
+        assert.equal(grant?.status, "active");
         assert.ok(grant.id.startsWith("funded-pending:"));
         assert.equal(
           (
             await db.query(
+              "SELECT count(*)::int n FROM amp_funding_invoice_intents WHERE parent_email=$1",
+              [email],
+            )
+          ).rows[0].n,
+          1,
+          "the invoice is used, never made again",
+        );
+        assert.equal(
+          (
+            await db.query(
               "SELECT count(*)::int n FROM amp_parent_consents WHERE account_id=$1",
-              [`amp|${session.user.id}`],
+              [`amp|${userId}`],
             )
           ).rows[0].n,
           0,
         );
-        await page.reload();
-        await page.locator("[data-problem-id]").first().waitFor();
+        await on.reload();
+        await on.locator("[data-problem-id]").first().waitFor();
+      };
+      if (width === 390 || width === 1280) {
+        // The finished invoice: account creation in one move.
+        await start.click();
+        await Promise.race([
+          page.getByRole("heading", { name: "Create your account" }).waitFor(),
+          page.getByRole("heading", { name: "Get your AMP invoice" }).waitFor(),
+        ]);
+        assert.equal(
+          new URL(page.url()).pathname,
+          "/sign-up",
+          "the finished invoice opens account creation, not a blank invoice form",
+        );
+        await createAccount(page, true);
+        // The email was carried in memory only: never an address or storage.
+        assert.ok(!page.url().includes(email.split("@")[0]!));
+        assert.ok(
+          await page.evaluate(
+            (address) =>
+              ![localStorage, sessionStorage].some((store) =>
+                Object.values({ ...store }).some((value) =>
+                  String(value).includes(address),
+                ),
+              ),
+            email,
+          ),
+          "the invoice's email is in no storage",
+        );
+        const userId = await signedInUser(page);
+        await firstRunToPractice(page, userId, `${width}-${theme}`);
+      } else {
+        // The invoice email's Billing link, in a new tab of this browser.
+        const mail = await context.newPage();
+        last = mail;
+        mail.on("pageerror", (error) => errors.push(error.message));
+        await mail.goto(`${origin}${new URL(billingLink).pathname}`);
+        const create = mail.getByRole("button", { name: "Create an account" });
+        await create.waitFor();
+        assert.equal(new URL(mail.url()).pathname, "/sign-in");
+        assert.ok(
+          await mail.getByText("New to AMP?").isVisible(),
+          "creating an account is offered plainly",
+        );
+        await shot(mail, `mail-sign-in-${width}-${theme}`);
+        await create.click();
+        await createAccount(mail, false);
+        // Back to Billing, where the invoice is, once its address is
+        // confirmed in place.
+        await mail.waitForURL((url) => url.pathname === "/account/billing");
+        const userId = await signedInUser(mail);
+        await mail.getByRole("button", { name: "I’ve confirmed it" }).waitFor();
+        await shot(mail, `mail-billing-${width}-${theme}`);
+        await confirmAddress(mail, userId);
+        const setUp = mail.getByRole("link", { name: "Set up learner" });
+        await setUp.waitFor();
+        await shot(mail, `mail-billing-invoice-${width}-${theme}`);
+        await setUp.click();
+        await firstRunToPractice(mail, userId, `mail-${width}-${theme}`);
       }
       assert.deepEqual(errors, []);
       results.push(`${width} ${theme}: passed`);
@@ -372,7 +499,9 @@ try {
   console.error(`Journey stopped at ${last?.url()}`);
   await last
     ?.screenshot({ path: `${shots}/failure.png`, fullPage: true })
-    .catch(() => {});
+    .catch((failure: unknown) =>
+      console.error("The failure screenshot wasn’t saved", failure),
+    );
   throw error;
 } finally {
   await browser.close();
