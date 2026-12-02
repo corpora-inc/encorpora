@@ -14,6 +14,17 @@ A learner with current access gets an “Access through [date]” summary and a 
 
 The choice between card payment and education funding must not imply that every family qualifies for funding. Education funding starts with a state/program selector, the program's actual operating status, and whether Corpora's vendor, SKU and payment route are approved. Unapproved channels show a preparation checklist and support contact, not a funded checkout button. A platform logo is not approval evidence.
 
+## Asking
+
+The app asks a trial account to buy at moments the person has just seen what AMP does, never as a pop-up and never where a child is looking (`src/web/features/ask/rule.ts` is the one rule):
+
+- Plans (`<screen>/plans`, an overlay over Today, a child's page or the settings hub) is in the menu of a trial account. It shows each learner's trial so far, what a plan adds, the plans' prices from the server's offers (with the additional child's), the 30-day guarantee and, when the account pays with a program, its invoice price and refund terms. "Choose a plan" in Settings opens it. Its actions open the existing pay sheet.
+- A small card (`AskCard`) at the first result (the eighth answer), after the first workbook, and at 25 and 50 of the free problems. The milestone cards show only on screens an adult reads: the parent's Today, a child's page in the parent's session, and the adult's own record. "Not now" sets that ask aside for the rest of the day on that device.
+- The allowance pause at 100 adds, for the adult who can pay, a recap, the offer line, the guarantee (or the program's refund terms), See plans and, without a program, "Cost in the way? Write to us." (scholarships: `docs/complimentary-access.md`). A child's own view stays without prices.
+- A teacher in a pilot sees one school card ("Bring AMP to your school."), never in a demo.
+
+No ask before an account's first result. Accounts classified internal or friends-and-family see none; school staff see only the school card. A paying family and a family's second parent are not asked. A tutor's students' parents continue from their own page: a tutor's seat for a student (the "extra" tier) is not offered while its purchase cannot complete from the app. Every price is an offer's; a program is named as how the account pays, never as approval. Each ask records `ask_view`, `ask_click` and `ask_dismiss` with its moment and persona; Plans records `plans_view` and the pay sheet `pay_open` (docs/engagement-measurement.md).
+
 ## Family onboarding
 
 The parent creates or signs into their own account, receives a plain explanation of learner data use, and completes the applicable consent flow. Do not make a child accept parental terms. Collect only information required to create the learner and operate the service. A learner's public display name must not be sent as payment metadata.

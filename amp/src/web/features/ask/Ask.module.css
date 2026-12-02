@@ -1,0 +1,72 @@
+/* The ask to buy (AskCard.tsx): a quiet card in the page's own flow, the
+   width of the column it sits in, never a pop-up. One fact, one line of what
+   a plan gives and costs, then See plans and Not now. */
+.card {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--width-content);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+.fact {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+/* One reserved line while the plans load; two at most once they show. */
+.offer {
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  font-variant-numeric: var(--numeric);
+  text-wrap: pretty;
+}
+.offer:global(.amp-skeleton) {
+  width: min(100%, 32ch);
+  border-radius: var(--radius-small);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.action {
+  min-height: 44px;
+}
+/* On the allowance pause: centred with it, the offer then its terms. */
+.pause {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  width: 100%;
+}
+.pause .offer:global(.amp-skeleton) {
+  width: min(100%, 30ch);
+}
+.fine {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.fine a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+/* Under a sheet's own content (a workbook's day): set apart from it. */
+:global([role="dialog"]) .card {
+  margin-top: var(--space-5);
+}

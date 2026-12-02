@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
 import { track } from "../../lib/analytics";
@@ -5,6 +6,8 @@ import { chosenPlan } from "../../lib/pending-trial";
 import { Segmented } from "../../ui/Segmented";
 import { PlanChoice } from "../billing/PlanChoice";
 import { usePay } from "./context";
+import { fundingOffersOptions, fundingPrograms } from "./api";
+import { accountProgramId } from "../plans/offers";
 import {
   useLearnerChoice,
   usePayStore,
@@ -81,9 +84,40 @@ export function MethodTabs() {
   );
 }
 
-/** The tab shown: the one chosen, if education funds are on sale. */
+/** The tab shown: the one chosen, if education funds are on sale; before
+ * any choice, Education funds when the account pays with a program that is
+ * taking invoices (account/program.ts), else Card. While the programs load,
+ * a known program's tab is shown already, so nothing switches under the
+ * reader. */
+export function methodShown({
+  funds,
+  chosen,
+  program,
+  pending,
+  selling,
+}: {
+  funds: boolean;
+  chosen?: PayMethod;
+  program: string | null;
+  pending: boolean;
+  /** The programs taking invoices now. */
+  selling: readonly string[];
+}): PayMethod {
+  if (!funds) return "card";
+  if (chosen) return chosen;
+  return program && (pending || selling.includes(program)) ? "esa" : "card";
+}
+
 export function useMethod(funds: boolean): PayMethod {
-  const { session, learner } = usePay();
+  const { session, me, learner } = usePay();
   const choice = useLearnerChoice(session.accountId, learner.id);
-  return funds && choice.method === "esa" ? "esa" : "card";
+  const program = accountProgramId(me);
+  const offers = useQuery({ ...fundingOffersOptions, enabled: !!program });
+  return methodShown({
+    funds,
+    chosen: choice.method,
+    program,
+    pending: offers.isPending,
+    selling: fundingPrograms(offers.data ?? []).map((entry) => entry.id),
+  });
 }

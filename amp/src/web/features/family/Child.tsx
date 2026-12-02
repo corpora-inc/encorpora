@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { AskCard, useMilestoneAsk } from "../ask/AskCard";
 import { reportable } from "../../../learning/level-check";
 import { z } from "zod";
 import {
@@ -90,6 +91,9 @@ export function ChildScreen() {
   if (progress.data) openedUnmeasured.current ??= !hasReport;
   // Their own devices: a sheet over the page, in history state.
   const devices = useSheet("devices");
+  // Their milestone in the free problems (features/ask), in an adult's
+  // session only.
+  const milestone = useMilestoneAsk(place.me, learner);
   if (data && !child)
     return (
       <FamilyFrame place={place}>
@@ -155,6 +159,9 @@ export function ChildScreen() {
               <AccessFact child={child} />
             </div>
           </section>
+          {milestone && (
+            <AskCard moment={milestone.moment} learnerId={child.id} />
+          )}
           {record ? (
             <div className={styles.record}>
               <section

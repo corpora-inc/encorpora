@@ -124,6 +124,16 @@ test(
         assert.equal(record.json().status, "prepared");
         assert.ok(record.json().fundedPending?.endsAt);
         assert.equal(record.json().offer.instructions, offer.instructions);
+        // The claim keeps the invoice's program for the account, so its
+        // next visit pays with it (account/program.ts).
+        assert.deepEqual(
+          (
+            await pool.query(
+              "SELECT program,source FROM amp_account_programs WHERE account_id='amp|owner'",
+            )
+          ).rows,
+          [{ program: offer.programId, source: "invoice" }],
+        );
 
         // A retry after a lost claim response: nothing new.
         const again = await createAndClaim(first.invoiceId);

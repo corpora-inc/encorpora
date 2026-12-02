@@ -26,27 +26,21 @@ import { keepArrival } from "../../lib/program-choice";
 import styles from "./Pitch.module.css";
 import { storedHome } from "../../lib/home-href";
 
-export const REFUND_POLICY_URL = "https://corpora.inc/legal/refund/";
-/** The guarantee, the same on every route that carries it; the asterisk
- * points to `GUARANTEE_FOOTNOTE` (https://corpora.inc/legal/refund/). */
-// Non-breaking hyphens (U+2011): "money‑back" never splits across lines.
-export const GUARANTEE_LINE = "30‑day money‑back guarantee*";
-/** Without its asterisk: where the asterisk is a link to the policy. */
-export const GUARANTEE_SHORT = "30‑day money‑back";
-export const GUARANTEE_FOOTNOTE =
-  "*Refunds go back the way you paid: to your card, or to your child’s education‑fund account. A few education programs don’t allow refunds; if yours is one, we’ll tell you before you pay.";
-
-/** Whole dollars read "$599"; an amount with cents keeps them ("$49.50"). */
-export function formatPrice(minor: number) {
-  return minor % 100 === 0
-    ? new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(minor / 100)
-    : formatUsd(minor);
-}
+import {
+  REFUND_POLICY_URL,
+  GUARANTEE_LINE,
+  GUARANTEE_SHORT,
+  GUARANTEE_FOOTNOTE,
+  formatPrice,
+} from "../billing/guarantee";
+// The guarantee and prices' one owner is features/billing/guarantee.ts.
+export {
+  REFUND_POLICY_URL,
+  GUARANTEE_LINE,
+  GUARANTEE_SHORT,
+  GUARANTEE_FOOTNOTE,
+  formatPrice,
+};
 
 /** The annual price per day, rounded up to the next 10 cents, so "under" is
  * always true: $599 a year is $1.641 a day, written "under $1.70". */

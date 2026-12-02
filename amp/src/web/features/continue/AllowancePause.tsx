@@ -11,6 +11,7 @@ import { Sheet } from "../../ui/Sheet";
 import { useErrorToast } from "../../ui/useErrorToast";
 import { rememberContinuation } from "./memory";
 import { RecapLine } from "./Recap";
+import { PauseMore, PauseOffer } from "../ask/PauseOffer";
 import styles from "./Continue.module.css";
 
 /** Who is looking at a learner whose free allowance ended. `profile`: an
@@ -107,6 +108,13 @@ export function AllowancePause({
   const headingId = `pause-${kind}-${learner?.id ?? viewer}`;
   const Heading = compact ? "h2" : "h1";
   const continued = useRef(false);
+  // The adult who can pay sees what a plan gives and costs (features/ask).
+  const offers =
+    kind === "problems" &&
+    learner &&
+    (viewer === "parent" || viewer === "adult" || viewer === "profile")
+      ? viewer
+      : null;
   // One record per showing. The second frame cancels the first, so strict
   // mode and a re-render do not count the pause twice. A new learner, kind,
   // or viewer is a new showing.
@@ -146,9 +154,10 @@ export function AllowancePause({
         {words.fact}
       </Heading>
       {words.detail && <p className={styles.detail}>{words.detail}</p>}
-      {kind === "problems" && viewer === "adult" && learner && (
-        <RecapLine learnerId={learner.id} withAnswered={false} />
-      )}
+      {kind === "problems" &&
+        (viewer === "adult" || viewer === "parent") &&
+        learner && <RecapLine learnerId={learner.id} withAnswered={false} />}
+      {offers && <PauseOffer viewer={offers} />}
       {(viewer === "parent" || viewer === "adult" || viewer === "profile") &&
         learner && (
           <Button
@@ -223,6 +232,9 @@ export function AllowancePause({
         >
           Continue with AMP
         </Button>
+      )}
+      {offers && learner && (
+        <PauseMore viewer={offers} learnerId={learner.id} />
       )}
       {errors.toast}
       {viewer === "staff" && (

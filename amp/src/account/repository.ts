@@ -1,5 +1,7 @@
 import { accountProfile, cleverDisplay } from "./profile.js";
 import { readSetup } from "./first-run.js";
+import { readAccountProgram } from "./program.js";
+import { accountAsks } from "./asks.js";
 import { followDemo } from "../schools/demo/shared.js";
 import { availableGift } from "../access-grants/repository.js";
 import type { Pool } from "pg";
@@ -215,6 +217,7 @@ export async function accountSummary(
     ...(setupPending ? { setupPending: true as const } : {}),
     ...(demo ? { demo: true as const } : {}),
   }));
+  const asks = await accountAsks(pool, accountId);
   const value = {
     signedIn: true as const,
     account: {
@@ -226,6 +229,7 @@ export async function accountSummary(
         !emailVerified && !providerOnly && !families.development,
       ...(providerOnly ? { kind: "provider" as const } : {}),
       ...(providerDistrict ? { districtName: providerDistrict } : {}),
+      ...(asks ? { asks } : {}),
     },
     consent: {
       status: active
@@ -245,6 +249,7 @@ export async function accountSummary(
     ...(profiles.length ? { practiceProfiles: profiles } : {}),
     ...(gift ? { availableAccessGrant: gift } : {}),
     setup: await readSetup(pool, accountId),
+    fundedProgram: await readAccountProgram(pool, accountId),
     ...(unassigned
       ? {
           unassignedPurchase: {
