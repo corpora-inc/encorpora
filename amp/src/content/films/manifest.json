@@ -2887,6 +2887,28 @@
     ],
     "skill": "coordinate-first-quadrant"
   },
+  "coordinate-point-reading": {
+    "id": "plot-points--sp",
+    "version": "adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610",
+    "title": "Coordinates in four quadrants",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/audio.m4a",
+    "duration": 393.92,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/audio.m4a",
+        "version": "adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610",
+        "duration": 393.92
+      }
+    ],
+    "skill": "coordinate-four-quadrants"
+  },
   "coordinate-rectangle-measure": {
     "id": "coordinate-side-length--sc",
     "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
@@ -6358,6 +6380,28 @@
     ],
     "skill": "curved-solid-volume"
   },
+  "graph-absolute-value-points": {
+    "id": "piecewise-reading--sp",
+    "version": "4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066",
+    "title": "Piecewise functions: the input chooses the piece",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/audio.m4a",
+    "duration": 439.63,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/audio.m4a",
+        "version": "4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066",
+        "duration": 439.63
+      }
+    ],
+    "skill": "piecewise-functions"
+  },
   "graph-domain-range": {
     "id": "graph-domain-range--sg",
     "version": "db4061281b33fce5d780ac34ad5bfd81c7d085c3c51fc4003fa3c4a53cbcb0ac",
@@ -7100,6 +7144,28 @@
       }
     ],
     "skill": "linear-equation-modeling"
+  },
+  "interquartile-range-data": {
+    "id": "interquartile-range-data--si",
+    "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+    "title": "The middle and the spread of signed data",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+    "duration": 713.3200680272109,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+        "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+        "duration": 713.3200680272109
+      }
+    ],
+    "skill": "signed-data-summaries"
   },
   "isolate-two-term-formula": {
     "id": "formula-isolate--sf",
@@ -8650,6 +8716,28 @@
       }
     ],
     "skill": "units-and-precision"
+  },
+  "median-data": {
+    "id": "interquartile-range-data--si",
+    "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+    "title": "The middle and the spread of signed data",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+    "duration": 713.3200680272109,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+        "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+        "duration": 713.3200680272109
+      }
+    ],
+    "skill": "signed-data-summaries"
   },
   "mental-ten-hundred": {
     "id": "mental-ten-hundred--sm",
@@ -10591,6 +10679,50 @@
     ],
     "skill": "represent-join-separate"
   },
+  "piecewise-evaluate": {
+    "id": "piecewise-reading--sp",
+    "version": "4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066",
+    "title": "Piecewise functions: the input chooses the piece",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/audio.m4a",
+    "duration": 439.63,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/audio.m4a",
+        "version": "4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066",
+        "duration": 439.63
+      }
+    ],
+    "skill": "piecewise-functions"
+  },
+  "piecewise-reading": {
+    "id": "piecewise-reading--sp",
+    "version": "4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066",
+    "title": "Piecewise functions: the input chooses the piece",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/audio.m4a",
+    "duration": 439.63,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/piecewise-reading--sp/4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066/audio.m4a",
+        "version": "4101b4c4510f8a42e1734f42cd9e7e5dce7184c770bb9f1133871e447f4a0066",
+        "duration": 439.63
+      }
+    ],
+    "skill": "piecewise-functions"
+  },
   "place-shift-value": {
     "id": "digit-value-ratio--sd",
     "version": "c8913e1e15d63b4581b43de938c4d237c1410e0115265966420b0652fbccf3b3",
@@ -10682,6 +10814,28 @@
     ],
     "skill": "large-place-value"
   },
+  "plot-points": {
+    "id": "plot-points--sp",
+    "version": "adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610",
+    "title": "Coordinates in four quadrants",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/audio.m4a",
+    "duration": 393.92,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/audio.m4a",
+        "version": "adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610",
+        "duration": 393.92
+      }
+    ],
+    "skill": "coordinate-four-quadrants"
+  },
   "plot-the-polygon": {
     "id": "coordinate-side-length--sc",
     "version": "690ee150847b14607bc18495cb9806d3a0fc0210c10ac72a36b27d2b8b4c0eaf",
@@ -10726,6 +10880,28 @@
       }
     ],
     "skill": "coordinate-first-quadrant"
+  },
+  "point-on-signed-grid": {
+    "id": "plot-points--sp",
+    "version": "adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610",
+    "title": "Coordinates in four quadrants",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/audio.m4a",
+    "duration": 393.92,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/plot-points--sp/adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610/audio.m4a",
+        "version": "adf4bc76d04eaedb1079c69853dfb720c7d03c6f7d314281746b53f7affdf610",
+        "duration": 393.92
+      }
+    ],
+    "skill": "coordinate-four-quadrants"
   },
   "point-slope-two-points": {
     "id": "line-equation-forms--sf",
@@ -11703,6 +11879,28 @@
     ],
     "skill": "shape-hierarchy"
   },
+  "quartile-list": {
+    "id": "interquartile-range-data--si",
+    "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+    "title": "The middle and the spread of signed data",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+    "duration": 713.3200680272109,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+        "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+        "duration": 713.3200680272109
+      }
+    ],
+    "skill": "signed-data-summaries"
+  },
   "quotient-of-powers-exponent": {
     "id": "quotient-of-powers-exponent--sq",
     "version": "9179886bde6f398e1f147103a8f8d33644a7ad3655785d8137f95eca70cb5621",
@@ -11813,6 +12011,28 @@
       }
     ],
     "skill": "pythagorean-theorem"
+  },
+  "range-data": {
+    "id": "interquartile-range-data--si",
+    "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+    "title": "The middle and the spread of signed data",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+    "duration": 713.3200680272109,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/interquartile-range-data--si/524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8/audio.m4a",
+        "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
+        "duration": 713.3200680272109
+      }
+    ],
+    "skill": "signed-data-summaries"
   },
   "rate-combination-model": {
     "id": "linear-model-equation--sm",
