@@ -1216,6 +1216,28 @@
     ],
     "skill": "distribution-plots"
   },
+  "bracket-steps": {
+    "id": "long-division-quotient--sl",
+    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+    "duration": 515.28,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+        "duration": 515.28
+      }
+    ],
+    "skill": "integer-division"
+  },
   "budget-category-balance": {
     "id": "decimal-multiplication--sd",
     "version": "6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb",
@@ -1846,6 +1868,28 @@
       }
     ],
     "skill": "compare-decimals"
+  },
+  "compare-distributions-choice": {
+    "id": "means-in-mads--sm",
+    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+    "duration": 686.939977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+        "duration": 686.939977324263
+      }
+    ],
+    "skill": "compare-distributions"
   },
   "compare-fractions": {
     "id": "compare-unlike-fractions",
@@ -4209,6 +4253,28 @@
     ],
     "skill": "whole-division"
   },
+  "division-remainder-story": {
+    "id": "long-division-quotient--sl",
+    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+    "duration": 515.28,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+        "duration": 515.28
+      }
+    ],
+    "skill": "integer-division"
+  },
   "dollar-rate-scale": {
     "id": "ratio-table-missing--sr",
     "version": "7669a9d1f8dba8d6d2dba7e2b6219b8af2de44dbb582ee35334a48ecbefa9ae2",
@@ -4276,6 +4342,72 @@
       }
     ],
     "skill": "fraction-plot-arithmetic"
+  },
+  "dot-plot-mean": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
+  },
+  "dot-plot-statement-select": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
+  },
+  "double-box-compare": {
+    "id": "means-in-mads--sm",
+    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+    "duration": 686.939977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+        "duration": 686.939977324263
+      }
+    ],
+    "skill": "compare-distributions"
   },
   "double-number-line-missing": {
     "id": "ratio-table-missing--sr",
@@ -6113,6 +6245,28 @@
     ],
     "skill": "picture-bar-graphs"
   },
+  "frequency-table-center": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
+  },
   "frequency-table-grade4": {
     "id": "scaled-bar-grade4--ss",
     "version": "96fbe141d882b8ad745bc07bfb5b9c57752fa52396604c7557d5b3656560538f",
@@ -7926,6 +8080,28 @@
     ],
     "skill": "linear-models"
   },
+  "long-division-quotient": {
+    "id": "long-division-quotient--sl",
+    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+    "duration": 515.28,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+        "duration": 515.28
+      }
+    ],
+    "skill": "integer-division"
+  },
   "make-a-dollar": {
     "id": "compare-money-sets--sc",
     "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
@@ -8604,6 +8780,50 @@
     ],
     "skill": "statistics-mean"
   },
+  "mean-missing-value": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
+  },
+  "means-in-mads": {
+    "id": "means-in-mads--sm",
+    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+    "duration": 686.939977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+        "duration": 686.939977324263
+      }
+    ],
+    "skill": "compare-distributions"
+  },
   "measurable-attribute-choice": {
     "id": "compare-lengths--sm",
     "version": "93d2af5ef800ca4acf6279f4ce8ea654d93ac4322b382372619985f66d5a83e2",
@@ -8626,6 +8846,28 @@
       }
     ],
     "skill": "compare-attributes"
+  },
+  "measure-meaning-choice": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
   },
   "measure-whole-pieces": {
     "id": "share-or-group--ss",
@@ -8738,6 +8980,28 @@
       }
     ],
     "skill": "signed-data-summaries"
+  },
+  "median-mode-compare-blanks": {
+    "id": "means-in-mads--sm",
+    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+    "duration": 686.939977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
+        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
+        "duration": 686.939977324263
+      }
+    ],
+    "skill": "compare-distributions"
   },
   "mental-ten-hundred": {
     "id": "mental-ten-hundred--sm",
@@ -9057,6 +9321,28 @@
       }
     ],
     "skill": "measurement-conversions"
+  },
+  "mode-of-data": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
   },
   "money-decimal-story": {
     "id": "decimal-sum-difference",
@@ -14361,6 +14647,28 @@
     ],
     "skill": "rectangle-area"
   },
+  "spot-the-error": {
+    "id": "long-division-quotient--sl",
+    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+    "duration": 515.28,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
+        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+        "duration": 515.28
+      }
+    ],
+    "skill": "integer-division"
+  },
   "staar-dot-plot-threshold": {
     "id": "staar-dot-plot-threshold--rr",
     "version": "28b5ddd0e286f1145f11acc5b3dd031f62beccb0b52a9d6d2903a208eddba475",
@@ -14827,6 +15135,50 @@
       }
     ],
     "skill": "distribution-plots"
+  },
+  "stem-leaf-match-select": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
+  },
+  "stem-leaf-read": {
+    "id": "measure-meaning-choice--sm",
+    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+    "title": "What does a typical wait mean?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+    "duration": 455.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
+        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
+        "duration": 455.78
+      }
+    ],
+    "skill": "mean-median"
   },
   "sticks-and-balls-needed": {
     "id": "build-shape-sticks-balls--sb",
