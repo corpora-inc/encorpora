@@ -22,7 +22,12 @@ import {
 import { accountEmailSender } from "../src/server/accounts.js";
 import { ResendConsentTransport } from "../src/parent-consent/resend.js";
 import { resendTransport } from "../src/parent-followup/worker.js";
-import { followupMail } from "../src/parent-followup/mail.js";
+import {
+  followupMail,
+  PROGRAM_PATH,
+  PROGRAM_SHORT,
+} from "../src/parent-followup/mail.js";
+import { fundedPrograms } from "../src/web/lib/funded-programs.js";
 import { emailPreviews } from "../scripts/email-previews.js";
 import { followupPreviews } from "../scripts/followup-previews.js";
 
@@ -380,11 +385,25 @@ test("automatic mail keeps its copy rules", () => {
     "Every lesson, counting to precalculus, in one library.",
     "https://amp.corpora.inc/pathways",
     "Have Arizona ESA funds? They can pay for AMP.",
+    "https://amp.corpora.inc/purchase/arizona-esa",
     "Questions? Reply, or write to support@corpora.inc.",
   ].map((line) => welcome.indexOf(line));
   assert.ok(
     order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)),
     String(order),
+  );
+  // The funds line links to the program's own page, the same address the
+  // app routes (signed out, its invoice form; signed in, the pay sheet on
+  // Education funds), with no query string.
+  assert.match(
+    byId.get("followup-welcome-parent-program")!.html,
+    /<a href="https:\/\/amp\.corpora\.inc\/purchase\/arizona-esa"[^>]*>Pay with Arizona ESA<\/a>/,
+  );
+  for (const program of Object.values(fundedPrograms))
+    assert.equal(PROGRAM_PATH[program.id], program.path, program.id);
+  assert.deepEqual(
+    Object.keys(PROGRAM_PATH).sort(),
+    Object.keys(PROGRAM_SHORT).sort(),
   );
   for (const id of byId.keys())
     if (!id.endsWith("-program"))

@@ -1,19 +1,17 @@
 import type { Pool, PoolClient } from "pg";
+import { accountFundedProgram } from "../account/program.js";
+import type { AccountProgramId } from "../account/contracts.js";
 
-/** The funded program an account named (ar-efa, az-esa, nh-efa), or null.
- * The one place mail reads it: today the follow-up row's program, the
- * campaign the account signed up through. A per-account program record
- * replaces this source without touching the mail. */
+/** The funded program an account pays with (ar-efa, az-esa, nh-efa), or
+ * null: the one place mail reads it. It is the account's program
+ * (account/program.ts, `amp_account_programs`), the same one `/me` and the
+ * pay sheet read. Every sign-up that names a program records it there
+ * (`rememberArrivalProgram`, in the transaction that writes the follow-up),
+ * and migration 0161 filled it from the follow-ups before that table, so the
+ * follow-up's own `program` (the sign-up's attribution) is never read here. */
 export async function accountProgram(
   db: Pool | PoolClient,
   userId: string,
-): Promise<string | null> {
-  return (
-    (
-      await db.query<{ program: string | null }>(
-        "SELECT program FROM amp_parent_followups WHERE user_id=$1",
-        [userId],
-      )
-    ).rows[0]?.program ?? null
-  );
+): Promise<AccountProgramId | null> {
+  return accountFundedProgram(db, `amp|${userId}`);
 }

@@ -1,9 +1,11 @@
 import type { SignedInMe } from "../../../account/contracts";
+import { firstResultReached } from "../../../learning/first-result";
 
 /*
  * Who is asked to buy, and when (docs/commerce-experience.md, "Asking"). One
  * owner for the rule: the menu's Plans entry, every ask card and the
- * allowance pause read it. Pure and dependency-free: the menu is in the app's
+ * allowance pause read it. Pure, and its one import (the first result's
+ * count, learning/first-result.ts) imports nothing: the menu is in the app's
  * entry (scripts/check-bundle-budget.ts).
  *
  * - Only an adult's own session is asked: never a school student's, never a
@@ -21,8 +23,6 @@ import type { SignedInMe } from "../../../account/contracts";
 export type AskPersona = "parent" | "adult" | "tutor" | "teacher";
 export type AskMoment = "first-result" | "workbook" | "25" | "50" | "100";
 
-/** The answer that is a learner's first result (features/level). */
-export const FIRST_RESULT_ANSWERS = 8;
 /** The milestones a card marks, highest first. */
 const MILESTONES = [50, 25] as const;
 
@@ -65,7 +65,7 @@ export function pastFirstResult(me: SignedInMe): boolean {
   return me.family.learners.some(
     (entry) =>
       !entry.deletedAt &&
-      (entry.freeAllowance?.problems.used ?? 0) >= FIRST_RESULT_ANSWERS,
+      firstResultReached(entry.freeAllowance?.problems.used ?? 0),
   );
 }
 

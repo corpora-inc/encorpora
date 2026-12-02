@@ -1,9 +1,13 @@
+import { AskCard } from "../ask/AskCard";
+
 /**
  * The first result's one place for an offer, after the workbook and before
- * "Keep going". Empty here: the offer is another workstream's to fill. It
- * shows only on an adult's result and a child's grown-up view, never on the
- * child's own.
+ * "Keep going": the first-result ask (features/ask), which decides for
+ * itself who is asked. FirstResult renders this slot only on an adult's
+ * result and a child's grown-up view, never on the child's own; the card
+ * stays out of a school student's session and a device handed to a child.
+ * It loads with practice, never with the app's entry.
  */
-export function ResultOfferSlot(_props: { learnerId: string }) {
-  return null;
+export function ResultOfferSlot({ learnerId }: { learnerId: string }) {
+  return <AskCard moment="first-result" learnerId={learnerId} />;
 }

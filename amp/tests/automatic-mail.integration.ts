@@ -249,7 +249,7 @@ test(
       assert.match(welcome!.text, /^Next: start your child’s first session\./);
       assert.match(
         welcome!.text,
-        /Have Arizona ESA funds\? They can pay for AMP\./,
+        /Have Arizona ESA funds\? They can pay for AMP\.\n[^\n]*\/purchase\/arizona-esa\n/,
       );
       const record = (
         await pool.query(

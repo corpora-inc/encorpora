@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { FIRST_RESULT_ANSWERS } from "../learning/first-result.js";
 import { TEMPLATE_VERSIONS } from "./contracts.js";
 
 /*
@@ -17,9 +18,9 @@ import { TEMPLATE_VERSIONS } from "./contracts.js";
 const REAL_LEARNER = `l.deleted_at IS NULL AND NOT l.simulation`;
 
 /** Answers for the first-result note: the first session ends on a result at
- * its 8th answer; a session of 5 or more that has gone quiet for 30 minutes
- * also counts. */
-export const FIRST_RESULT_ANSWERS = 8;
+ * its `FIRST_RESULT_ANSWERS`th answer (learning/first-result.ts, shared with
+ * the web app's result); a session of 5 or more that has gone quiet for 30
+ * minutes also counts. */
 export const FIRST_RESULT_MIN_ANSWERS = 5;
 
 export async function planFollowups(pool: Pool) {

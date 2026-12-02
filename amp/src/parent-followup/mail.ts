@@ -29,11 +29,22 @@ export const PROGRAM_SHORT: Readonly<Record<string, string>> = {
   "nh-efa": "New Hampshire EFA",
 };
 
+/** A funded program's own address (web `lib/funded-programs.ts` `path`):
+ * signed out, its invoice form; signed in, the pay sheet on Education funds,
+ * or the program's first run for an account with no learner yet
+ * (`features/pay/legacy.ts`). No query string. */
+export const PROGRAM_PATH: Readonly<Record<string, string>> = {
+  "ar-efa": "/purchase/arkansas-efa",
+  "az-esa": "/purchase/arizona-esa",
+  "nh-efa": "/purchase/new-hampshire-efa",
+};
+
 /**
  * What one automatic mail says, decided by the worker from the account:
  *
  * - `welcome`: the persona's one next step, the proof block, and the funds
- *   line, last, only for a prospect whose program is known (`fundsProgram`).
+ *   line, last, only for a prospect whose program is known (`fundsProgram`),
+ *   with a link to that program's page (`PROGRAM_PATH`).
  * - `nudge`: one come-back line. `started` says whether the learner answered
  *   anything yet. No sales line.
  * - `first_result`: what the first session did. `session` is null when the
@@ -127,16 +138,28 @@ function body(
   const open = home(origin);
   if (content.stage === "welcome") {
     const next = NEXT[content.persona ?? "unknown"];
-    const funds = content.fundsProgram
-      ? PROGRAM_SHORT[content.fundsProgram]
-      : null;
+    const program = content.fundsProgram;
+    const funds =
+      program && PROGRAM_SHORT[program] && PROGRAM_PATH[program]
+        ? {
+            name: PROGRAM_SHORT[program],
+            url: new URL(PROGRAM_PATH[program], origin).href,
+          }
+        : null;
     return {
       subject: "Your AMP account is ready",
       heading: "Your AMP account is ready",
       body: [
         { button: { label: next.button, url: open }, lead: next.line },
         ...proof(origin, content.persona),
-        ...(funds ? [`Have ${funds} funds? They can pay for AMP.`] : []),
+        ...(funds
+          ? [
+              {
+                link: { label: `Pay with ${funds.name}`, url: funds.url },
+                lead: `Have ${funds.name} funds? They can pay for AMP.`,
+              },
+            ]
+          : []),
       ],
     };
   }

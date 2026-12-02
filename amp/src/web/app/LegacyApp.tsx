@@ -1435,14 +1435,23 @@ function LegacyScreen({ owner }: { owner: string | null }) {
     firstResultCount.current = null;
     const count =
       due && due.outcome === outcome?.id ? await due.counted : null;
-    await next();
-    if (
-      due &&
-      resultViewer &&
-      count !== null &&
-      firstResultDue(count) &&
-      learnerNow() === due.learnerId
-    ) {
+    const resultDue =
+      !!due && !!resultViewer && count !== null && firstResultDue(count);
+    // The result's ask (features/ask) reads the free problems used from
+    // `/me`: read it again beside the next problem, so the sheet opens with
+    // the card in place rather than gaining it a moment later.
+    await Promise.all([
+      next(),
+      resultDue && session
+        ? refreshMe(session).catch((error: unknown) =>
+            console.error(
+              "The account did not refresh for the first result",
+              error,
+            ),
+          )
+        : null,
+    ]);
+    if (resultDue && due && resultViewer && learnerNow() === due.learnerId) {
       track("first_result_view", { for: resultViewer });
       firstResultSheet.show();
     }

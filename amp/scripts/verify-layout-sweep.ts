@@ -63,9 +63,10 @@ const PEOPLE = (
   argument("people") ??
   [
     "signed-out",
-    ...PREVIEW_PERSONAS.map((persona) => persona.slug).filter(
-      (slug) => slug !== "signed-up",
-    ),
+    // A class student signs in by card, not by address.
+    ...PREVIEW_PERSONAS.filter((persona) => !persona.card)
+      .map((persona) => persona.slug)
+      .filter((slug) => slug !== "signed-up"),
     "signed-up",
   ].join(",")
 ).split(",");
