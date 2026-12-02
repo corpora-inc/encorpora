@@ -1,0 +1,88 @@
+/* The first workbook: a mark, two lines and one action, in a raised card.
+   Its lines hold their boxes while the preview arrives. */
+.card {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas:
+    "mark text"
+    "action action";
+  gap: var(--space-3) var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+@media (min-width: 640px) {
+  .card {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas: "mark text action";
+    gap: var(--space-4);
+  }
+}
+.mark {
+  grid-area: mark;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--color-surface-sunken);
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.text {
+  grid-area: text;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.meta,
+.failed {
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+  font-variant-numeric: var(--numeric);
+}
+.failed {
+  color: var(--color-danger-accent);
+}
+.pending {
+  display: inline-block;
+  width: 11em;
+  height: 0.9em;
+  vertical-align: middle;
+  border-radius: var(--radius-small);
+}
+.download {
+  grid-area: action;
+  width: 100%;
+  min-height: 44px;
+}
+@media (min-width: 640px) {
+  .download {
+    width: auto;
+  }
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

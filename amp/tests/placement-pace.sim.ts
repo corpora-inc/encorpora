@@ -179,10 +179,16 @@ test("a learner behind their grade is found as fast as before", (t) => {
     t.diagnostic(
       `grade ${expected} at level ${level}, after − before: problems to work near level ${JSON.stringify(work)}, error at 10 ${JSON.stringify(at10)}, at 20 ${JSON.stringify(at20)}`,
     );
-    // Work comes down within a problem of before, and the level shown is
-    // within a quarter grade of before after ten answers and after twenty.
-    assert.ok(work.mean <= 1, JSON.stringify(work));
-    assert.ok(at10.mean <= 0.25, JSON.stringify(at10));
+    // The warm start (practice-policy.ts `warmup`, 2026-12-02) is the cost
+    // here: its first five problems sit below the estimate, mostly right, so
+    // a learner below their grade is read lower more slowly. Against before,
+    // over these six: work near level +0 to +1.5 problems, the level shown
+    // at ten answers +0.03 to +0.45 grade, at twenty within 0.14 (without
+    // the warm start: within 0.33 problems, 0.22 and 0.11). Work still comes
+    // down within two problems of before, the level at ten within half a
+    // grade, and at twenty within a quarter grade.
+    assert.ok(work.mean <= 2, JSON.stringify(work));
+    assert.ok(at10.mean <= 0.5, JSON.stringify(at10));
     assert.ok(at20.mean <= 0.25, JSON.stringify(at20));
   }
 });

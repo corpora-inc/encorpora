@@ -67,6 +67,10 @@ export const FUNNEL_EVENTS = [
   "continue_click",
   "setup_step",
   "invoice_step",
+  "first_result_view",
+  "first_result_print",
+  "first_result_keep_going",
+  "show_grown_up",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -174,6 +178,8 @@ export const INVOICE_ERRORS = [
   "network",
   "other",
 ] as const;
+/** Who a first result is for (web/features/level/first-result.ts). */
+export const FIRST_RESULT_FOR = ["adult", "child"] as const;
 /** Who an allowance pause is for. A parent or a child is the family; a
  * teacher looking at a class is the class. */
 export const PAUSE_FOR = ["family", "adult", "class"] as const;
@@ -212,6 +218,14 @@ export const funnelPropsSchemas = {
   }),
   /** "Continue with AMP" on that pause. */
   continue_click: none,
+  /** The first result, shown after the answer that reaches it. */
+  first_result_view: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
+  /** Its workbook downloaded. */
+  first_result_print: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
+  /** "Keep going" from it. */
+  first_result_keep_going: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
+  /** A child's result turned to the grown-up's view. Collects nothing. */
+  show_grown_up: none,
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */

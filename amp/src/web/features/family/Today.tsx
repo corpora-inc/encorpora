@@ -47,6 +47,8 @@ import { FamilyFrame, familyHref, useFamilyPlace } from "./FamilyFrame";
 import styles from "./Family.module.css";
 import { PayLink } from "../pay/link";
 import { practiceParams } from "../spaces/identity";
+import { FirstWorkbookUntilMade } from "../workbooks/FirstWorkbook";
+import { canMakeWorkbook } from "../workbooks/model";
 
 const count = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
@@ -738,6 +740,14 @@ export function FamilyTodayScreen() {
                         {childBoard && (
                           <ChildDashboard child={child} board={childBoard} />
                         )}
+                        <FirstWorkbookUntilMade
+                          learnerId={child.id}
+                          answered={childBoard?.level?.answered}
+                          canMake={
+                            child.capabilities.createWorkbook &&
+                            canMakeWorkbook(child.access)
+                          }
+                        />
                       </li>
                     );
                   })}

@@ -124,6 +124,17 @@ import { Menu, MenuItem } from "../ui/Menu";
 import { LandingView } from "../lib/LandingView";
 import { track, trackOnce } from "../lib/analytics";
 import {
+  countingToFirstResult,
+  FIRST_RESULT_ANSWERS,
+  firstResultDue,
+  firstResultViewer,
+} from "../features/level/first-result";
+import {
+  FirstResult,
+  useFirstResultSheet,
+} from "../features/level/FirstResult";
+import { canMakeWorkbook } from "../features/workbooks/model";
+import {
   currentLearner,
   selectLearner,
   useCurrentLearner,
@@ -484,6 +495,26 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       : ownLearner
         ? "adult"
         : "parent";
+  // Who the first result is for, if anyone (features/level/first-result.ts).
+  const resultViewer = firstResultViewer({
+    native: nativeRuntime,
+    student,
+    familyStudent: !!(account?.signedIn && account.school?.family),
+    learner,
+  });
+  const firstResultSheet = useFirstResultSheet();
+  // The answers with the one just given, while they count toward the first
+  // result: under that answer's feedback, the dots. Then, on Next, the
+  // result opens when that count is the one it follows.
+  const [findingCount, setFindingCount] = useState<{
+    outcome: string;
+    answered: number;
+  } | null>(null);
+  const firstResultCount = useRef<{
+    outcome: string;
+    learnerId: string;
+    counted: Promise<number | null>;
+  } | null>(null);
   const studentWaiting =
     !!schoolGate ||
     (student && !allowanceSpent && learnerEntry?.canPractice === false);
@@ -1300,6 +1331,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
         logAhead("The next problems did not load ahead", error),
       );
       answered(learner.id);
+      countFirstResult(learner.id, result.id);
       void refreshProgress().catch((error) =>
         console.error("Progress refresh failed", error),
       );
@@ -1371,6 +1403,49 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       queryKey: learnerFrontierOptions(session, learnerId).queryKey,
       refetchType: "none",
     });
+  }
+  /** While a learner's answers count toward their first result, the count
+   * with this answer: shown at once from the level read before it, then as
+   * the server has it. */
+  function countFirstResult(learnerId: string, outcome: string) {
+    firstResultCount.current = null;
+    if (!session || !resultViewer || !countingToFirstResult(practiceLevel?.answered))
+      return;
+    const before = practiceLevel?.answered;
+    setFindingCount(
+      before === undefined ? null : { outcome, answered: before + 1 },
+    );
+    const counted = queryClient
+      .fetchQuery({ ...learnerFrontierOptions(session, learnerId), staleTime: 0 })
+      .then((frontier) => {
+        const answered = frontier.overall.answered;
+        if (learnerNow() === learnerId) setFindingCount({ outcome, answered });
+        return answered;
+      })
+      .catch((error: unknown) => {
+        console.warn("The level after an answer didn't load", error);
+        return null;
+      });
+    firstResultCount.current = { outcome, learnerId, counted };
+  }
+  /** Next: the next problem, and over it the first result when the answer
+   * just given is the one it follows. */
+  async function nextOrResult() {
+    const due = firstResultCount.current;
+    firstResultCount.current = null;
+    const count =
+      due && due.outcome === outcome?.id ? await due.counted : null;
+    await next();
+    if (
+      due &&
+      resultViewer &&
+      count !== null &&
+      firstResultDue(count) &&
+      learnerNow() === due.learnerId
+    ) {
+      track("first_result_view", { for: resultViewer });
+      firstResultSheet.show();
+    }
   }
   async function openBook(
     id: string,
@@ -1747,6 +1822,21 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       {/* One error pattern: a fixed toast that never moves the screen.
           Practice shows its own errors beside the problem. */}
       <Toast message={immersive ? "" : error} onDismiss={() => setError("")} />
+      {/* The first result, over practice (features/level/FirstResult). */}
+      {session && learner && resultViewer && tab === "practice" && (
+        <FirstResult
+          key={learner.id}
+          learner={learner}
+          viewer={resultViewer}
+          upNext={
+            problem
+              ? catalog?.skills.find((skill) => skill.id === problem.skillId)
+                  ?.title
+              : undefined
+          }
+          workbook={!!learnerEntry && canMakeWorkbook(learnerEntry)}
+        />
+      )}
       {familyOpen && token && nativeRuntime ? (
         <NativeFamily
           onClose={() => {
@@ -2024,6 +2114,12 @@ function LegacyScreen({ owner }: { owner: string | null }) {
                 <AnswerFeedback
                   key={outcome.id}
                   outcome={outcome}
+                  finding={
+                    findingCount?.outcome === outcome.id &&
+                    findingCount.answered <= FIRST_RESULT_ANSWERS
+                      ? findingCount.answered
+                      : undefined
+                  }
                   skills={catalog.skills}
                   templates={catalog.templates}
                   identity={["account", accountId ?? "", learner.id]}
@@ -2057,7 +2153,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
                       adjustPractice({ kind: "easier", problemId: problem.id }),
                     )
             }
-            next={() => void action(next)}
+            next={() => void action(nextOrResult)}
             requestLesson={async () =>
               (
                 await api<{ lesson: ProblemLessonView }>(

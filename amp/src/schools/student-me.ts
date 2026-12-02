@@ -188,6 +188,8 @@ export async function studentMe(
     next: "practice",
     school: {
       orgName: home.name,
+      // A family's child (the family's class), not a school's student.
+      ...(home.kind === "family" ? { family: true as const } : {}),
       ...(classes[0] ? { className: classes[0].name } : {}),
       levels,
       ...(practice ? { practice } : {}),

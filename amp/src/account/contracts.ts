@@ -115,6 +115,9 @@ export const meSchema = z.discriminatedUnion("signedIn", [
     school: z
       .object({
         orgName: z.string(),
+        /** A family's child, in the family's class: not a school's
+         * student. */
+        family: z.literal(true).optional(),
         className: z.string().optional(),
         levels: z.enum(["hidden", "choice", "shown"]),
         /** Why this student can't practice now: they're in no class yet,

@@ -22,7 +22,8 @@ import { PrintButton } from "../../ui/PrintButton";
 import { downloadPdf, paperFormat } from "../../lib/pdf-download";
 import { gradebookOptions } from "../school/classes/teacher-api";
 import { WorkbookHistory } from "../workbooks/WorkbookHistoryScreen";
-import { canReadWorkbooks, isDate } from "../workbooks/model";
+import { canMakeWorkbook, canReadWorkbooks, isDate } from "../workbooks/model";
+import { FirstWorkbookUntilMade } from "../workbooks/FirstWorkbook";
 import { WorkbookDaySheet } from "../workbooks/WorkbookDayScreen";
 import { WorkbookResultsSheet } from "../workbooks/WorkbookResultsScreen";
 import type { WorkbookLearner } from "../workbooks/WorkbookFrame";
@@ -235,6 +236,13 @@ export function ChildScreen() {
               Check your connection, then try again.
             </EmptyState>
           ) : null}
+          <FirstWorkbookUntilMade
+            learnerId={child.id}
+            answered={record?.level?.overall.answered}
+            canMake={
+              child.capabilities.createWorkbook && canMakeWorkbook(child.access)
+            }
+          />
           <ChildWorkbooks place={place} child={child} />
           {/* A progress report once there is progress to report, decided
               when the page opens: a first answer while it is open adds

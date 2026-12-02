@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import type { Outcome } from "../../../server/repository";
 import type { ProgressSnapshot } from "../../../server/progress";
 import { FocusDialog } from "../../PracticeWorkspace";
+import { FindingLevel } from "../level/LevelDots";
 import { bandLabel } from "../pathways/model";
 import {
   answerPathways,
@@ -24,6 +25,7 @@ export function AnswerFeedback({
   loadProgress,
   choose,
   busy,
+  finding,
 }: {
   outcome: Outcome;
   skills: readonly AnswerSkill[];
@@ -33,6 +35,9 @@ export function AnswerFeedback({
   loadProgress: () => Promise<ProgressSnapshot>;
   choose?: (templateId: string, skillId?: string) => void;
   busy: boolean;
+  /** The learner's answers with this one, while they count toward the
+   * first result (features/level/first-result.ts). */
+  finding?: number;
 }) {
   const { shown, scope } = useCurriculumDetails();
   const [reveal, setReveal] = useState<string | null>(null);
@@ -140,6 +145,12 @@ export function AnswerFeedback({
             <span>Skill practiced</span>
           )}
         </div>
+      )}
+      {finding !== undefined && (
+        <FindingLevel
+          answered={finding}
+          missed={!outcome.correct || !!outcome.assisted}
+        />
       )}
       {choose &&
         (paths.buildsOn.length > 0 ||
