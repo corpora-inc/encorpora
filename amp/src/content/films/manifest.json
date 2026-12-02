@@ -5529,6 +5529,50 @@
     ],
     "skill": "name-shapes"
   },
+  "formula-isolate": {
+    "id": "formula-isolate--sf",
+    "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+    "title": "Rearranging a formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+    "duration": 472.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+        "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+        "duration": 472.5299546485261
+      }
+    ],
+    "skill": "formula-rearrangement"
+  },
+  "formula-value": {
+    "id": "formula-isolate--sf",
+    "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+    "title": "Rearranging a formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+    "duration": 472.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+        "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+        "duration": 472.5299546485261
+      }
+    ],
+    "skill": "formula-rearrangement"
+  },
   "fraction-benchmark-reasonable": {
     "id": "like-fraction-sum-story--sl",
     "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
@@ -5868,6 +5912,28 @@
     ],
     "skill": "unit-fractions"
   },
+  "fraction-unit-rate": {
+    "id": "fraction-unit-rate--sf",
+    "version": "61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10",
+    "title": "Unit rates: build one whole hour",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/audio.m4a",
+    "duration": 368.140022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/audio.m4a",
+        "version": "61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10",
+        "duration": 368.140022675737
+      }
+    ],
+    "skill": "rational-unit-rates"
+  },
   "fraction-whole-as-parts": {
     "id": "fraction-whole-as-parts--se",
     "version": "ae8914d7c3909ed3094229235d654060f29207c264e6c9e1ff203c63a038126e",
@@ -6093,6 +6159,28 @@
       }
     ],
     "skill": "linear-systems"
+  },
+  "gcf-factor-sum": {
+    "id": "greatest-common-factor--sg",
+    "version": "00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4",
+    "title": "Shared pieces, shared totals",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/audio.m4a",
+    "duration": 413.89,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/audio.m4a",
+        "version": "00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4",
+        "duration": 413.89
+      }
+    ],
+    "skill": "gcf-lcm"
   },
   "geo-isosceles-exterior-angle": {
     "id": "triangle-angle-sum--st",
@@ -6384,6 +6472,28 @@
       }
     ],
     "skill": "compare-numerals"
+  },
+  "greatest-common-factor": {
+    "id": "greatest-common-factor--sg",
+    "version": "00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4",
+    "title": "Shared pieces, shared totals",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/audio.m4a",
+    "duration": 413.89,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/audio.m4a",
+        "version": "00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4",
+        "duration": 413.89
+      }
+    ],
+    "skill": "gcf-lcm"
   },
   "gross-net-pay": {
     "id": "decimal-multiplication--sd",
@@ -6881,6 +6991,28 @@
     ],
     "skill": "linear-equation-modeling"
   },
+  "isolate-two-term-formula": {
+    "id": "formula-isolate--sf",
+    "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+    "title": "Rearranging a formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+    "duration": 472.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+        "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+        "duration": 472.5299546485261
+      }
+    ],
+    "skill": "formula-rearrangement"
+  },
   "join-within-10": {
     "id": "join-within-10",
     "version": "895a0efbfc901fe6ff7edb6da0f46b170737bf4b193d29e7e744844f70ce9a06",
@@ -6970,6 +7102,28 @@
       }
     ],
     "skill": "halves-and-quarters"
+  },
+  "least-common-multiple": {
+    "id": "greatest-common-factor--sg",
+    "version": "00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4",
+    "title": "Shared pieces, shared totals",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/audio.m4a",
+    "duration": 413.89,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/greatest-common-factor--sg/00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4/audio.m4a",
+        "version": "00bb25e4fbeabc0b27332616818d710686dab27d0cea59423afa30d200b712c4",
+        "duration": 413.89
+      }
+    ],
+    "skill": "gcf-lcm"
   },
   "like-fraction-difference": {
     "id": "like-fraction-sum-story--sl",
@@ -7913,6 +8067,28 @@
       }
     ],
     "skill": "curved-solid-volume"
+  },
+  "mcas-fraction-rate-select": {
+    "id": "fraction-unit-rate--sf",
+    "version": "61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10",
+    "title": "Unit rates: build one whole hour",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/audio.m4a",
+    "duration": 368.140022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-unit-rate--sf/61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10/audio.m4a",
+        "version": "61c9199af119355bff5b5b37a1a6dc34b117052e4a28744151fd4c65cf83db10",
+        "duration": 368.140022675737
+      }
+    ],
+    "skill": "rational-unit-rates"
   },
   "mcas-parenthesized-product-statement": {
     "id": "operation-order--so",
@@ -9273,6 +9449,28 @@
       }
     ],
     "skill": "operation-properties"
+  },
+  "nonlinear-formula-isolate": {
+    "id": "formula-isolate--sf",
+    "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+    "title": "Rearranging a formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+    "duration": 472.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+        "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+        "duration": 472.5299546485261
+      }
+    ],
+    "skill": "formula-rearrangement"
   },
   "nonlinear-recursion-term": {
     "id": "arithmetic-distant-term--sq",
@@ -13256,6 +13454,28 @@
       }
     ],
     "skill": "graph-solution-sets"
+  },
+  "solve-justify-formula": {
+    "id": "formula-isolate--sf",
+    "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+    "title": "Rearranging a formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+    "duration": 472.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/formula-isolate--sf/b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2/audio.m4a",
+        "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
+        "duration": 472.5299546485261
+      }
+    ],
+    "skill": "formula-rearrangement"
   },
   "solve-square-cube-equation": {
     "id": "root-between-integers--sr",
