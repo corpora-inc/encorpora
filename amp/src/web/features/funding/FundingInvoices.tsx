@@ -44,6 +44,46 @@ export const claimableInvoice = (
 ) =>
   invoice.state === "prepared" &&
   (!!invoice.paymentVerified || Date.parse(invoice.expiresAt) > Date.now());
+/** Whether a learner's name is the one an invoice is made out to. */
+export const sameStudent = (name: string, billingName: string) => {
+  const normalized = (value: string) =>
+    value.trim().replace(/\s+/g, " ").toLowerCase();
+  return normalized(name) === normalized(billingName);
+};
+type Learner = { id: string; name: string };
+/** The account's invoices a learner's education-funds tab offers: prepared,
+ * for the program (any, before one is chosen), and never one made out to
+ * another of the account's learners. */
+export const usableInvoices = <
+  T extends Pick<
+    z.infer<typeof intent>,
+    "state" | "expiresAt" | "paymentVerified" | "studentBillingName"
+  > & { offer: { programId?: string } },
+>(
+  invoices: readonly T[],
+  {
+    programId,
+    learnerId,
+    learners,
+  }: { programId?: string; learnerId: string; learners: readonly Learner[] },
+) =>
+  invoices.filter(
+    (invoice) =>
+      claimableInvoice(invoice) &&
+      (!programId || invoice.offer.programId === programId) &&
+      !learners.some(
+        (entry) =>
+          entry.id !== learnerId &&
+          sameStudent(entry.name, invoice.studentBillingName),
+      ),
+  );
+/** Billing asks to confirm the address only of a new account (one from the
+ * invoice email's link), whose invoice lists once it is confirmed; an
+ * account already set up is never asked here. */
+export const confirmsOnBilling = (
+  verified: boolean,
+  me: { signedIn: boolean; next?: string } | undefined,
+) => !verified && !!me?.signedIn && me.next === "start";
 /** The account's invoices not yet tied to a learner: Billing's route loads
  * them ahead. */
 export const invoiceHistoryOptions = (session: AuthSession) =>
@@ -83,11 +123,8 @@ export function FundingInvoices({
   const selectedFor = (invoice: z.infer<typeof intent>) => {
     const chosen = learners[invoice.id];
     if (choices.some((learner) => learner.id === chosen)) return chosen!;
-    const normalized = (value: string) =>
-      value.trim().replace(/\s+/g, " ").toLowerCase();
-    const matched = choices.filter(
-      (learner) =>
-        normalized(learner.name) === normalized(invoice.studentBillingName),
+    const matched = choices.filter((learner) =>
+      sameStudent(learner.name, invoice.studentBillingName),
     );
     return matched.length === 1
       ? matched[0]!.id
@@ -213,9 +250,7 @@ export function FundingInvoices({
       if (!signal.aborted) setBusy(undefined);
     }
   }
-  // An invoice is found by the address it was made out to: confirmed here,
-  // in place, it lists (a new account from the invoice email's link).
-  if (!verified && me.data?.signedIn)
+  if (confirmsOnBilling(verified, me.data) && me.data?.signedIn)
     return (
       <VerifyEmailStep me={me.data} embedded continueTo="/account/billing" />
     );

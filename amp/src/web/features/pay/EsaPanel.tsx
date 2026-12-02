@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
+import { AppError } from "../../lib/AppError";
 import { fundedPrograms } from "../../lib/funded-entry";
 import { recordPurchaseAction } from "../../lib/purchase-analytics";
 import { stateNames } from "../../us-states";
@@ -15,7 +16,7 @@ import { PlanTerms } from "../billing/PlanChoice";
 import { emailConsentOptions } from "../billing";
 import { InvoicePractice } from "../funding/InvoicePractice";
 import {
-  claimableInvoice,
+  usableInvoices,
   invoiceHistoryOptions,
 } from "../funding/FundingInvoices";
 import { VerifyEmailStep } from "../onboarding/VerifyEmailStep";
@@ -123,11 +124,17 @@ export function EsaPanel() {
     return <VerifyEmailStep me={me} embedded continueTo={pathname} />;
   if (offers.error)
     return <Retry error={offers.error} onRetry={() => void offers.refetch()} />;
-  if (invoices.error)
+  // An account the server never lists invoices for (a provider-only
+  // sign-in) has none to use: it makes one.
+  const unlisted =
+    invoices.error instanceof AppError &&
+    invoices.error.code === "confirmed_parent_email_required";
+  if (invoices.error && !unlisted)
     return (
       <Retry error={invoices.error} onRetry={() => void invoices.refetch()} />
     );
-  if (!offers.data || !invoices.data) return <RowsSkeleton rows={4} />;
+  if (!offers.data || (!invoices.data && !unlisted))
+    return <RowsSkeleton rows={4} />;
   const programs = fundingPrograms(offers.data);
   if (!programs.length)
     return (
@@ -149,13 +156,17 @@ export function EsaPanel() {
   const step: EsaStep = !program ? "program" : (choice.esaStep ?? "plan");
   const go = (next: EsaStep) =>
     choose(session.accountId, learner.id, { esaStep: next });
-  // The account's prepared invoices for this program: used, never made
+  // The account's prepared invoices for this program and this learner (not
+  // one made out to another of the account's learners): used, never made
   // again. A new one is a step away.
-  const prepared = invoices.data.invoices.filter(
-    (invoice) =>
-      claimableInvoice(invoice) &&
-      (!program || invoice.offer.programId === program.id),
-  );
+  const prepared = usableInvoices(invoices.data?.invoices ?? [], {
+    programId: program?.id,
+    learnerId: learner.id,
+    learners: [
+      ...me.learners,
+      ...(me.adultPractice?.learner ? [me.adultPractice.learner] : []),
+    ],
+  });
   if (prepared.length && !choice.esaStep)
     return (
       <div className={styles.wizard}>
