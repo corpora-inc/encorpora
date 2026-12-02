@@ -1,0 +1,2922 @@
+{
+  "id": "piecewise-reading--sp",
+  "title": "Piecewise functions: the input chooses the piece",
+  "skill": "piecewise-functions",
+  "teaches": [
+    "graph-absolute-value-points",
+    "piecewise-evaluate"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3,
+          -2.2,
+          3,
+          2.2
+        ],
+        "points": {
+          "A": [
+            -2,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "B": [
+            2,
+            0
+          ],
+          "NL": [
+            -2.7,
+            0
+          ],
+          "NT": [
+            -2.4,
+            0
+          ],
+          "NR": [
+            2.7,
+            0
+          ],
+          "RT": [
+            2.4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "l",
+            "xrange": [
+              -2.7,
+              2.7
+            ],
+            "start": true
+          },
+          {
+            "id": "axShift",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "l",
+            "xrange": [
+              -0.7,
+              4.7
+            ],
+            "start": false
+          },
+          {
+            "id": "dl",
+            "dim": [
+              "A",
+              "O"
+            ],
+            "side": "n",
+            "tex": "2",
+            "ink": "warm"
+          },
+          {
+            "id": "dr",
+            "dim": [
+              "O",
+              "B"
+            ],
+            "side": "n",
+            "tex": "2",
+            "ink": "blue"
+          },
+          {
+            "id": "a",
+            "dot": "A",
+            "r": 11,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "o",
+            "dot": "O",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "b",
+            "dot": "B",
+            "r": 11,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nl",
+            "vector": [
+              "NT",
+              "NL"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "nr",
+            "vector": [
+              "RT",
+              "NR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A piecewise function uses different formulas for different inputs. Absolute value is the first example.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One function, different formulas"
+            },
+            {
+              "do": "text",
+              "text": "The input chooses the formula.",
+              "at": "inputs"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Absolute value is distance from zero, written with bars. Negative two and two both have absolute value two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Absolute value: distance from zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dl",
+                "dr"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "write",
+              "tex": "|-2|=2\\quad|2|=2",
+              "fresh": true,
+              "at": "both"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now measure distance from two instead. Zero and four are each two units from two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "|x-2|",
+              "label": "Distance from 2"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  0,
+                  0
+                ],
+                "O": [
+                  2,
+                  0
+                ],
+                "B": [
+                  4,
+                  0
+                ],
+                "NL": [
+                  -0.7,
+                  0
+                ],
+                "NT": [
+                  -0.4,
+                  0
+                ],
+                "NR": [
+                  4.7,
+                  0
+                ],
+                "RT": [
+                  4.4,
+                  0
+                ]
+              },
+              "at": "measure",
+              "dur": 1.5
+            },
+            {
+              "do": "view",
+              "to": [
+                -1,
+                -2.2,
+                5,
+                2.2
+              ],
+              "at": "measure",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": "ax",
+              "at": "measure"
+            },
+            {
+              "do": "show",
+              "target": "axShift",
+              "at": "measure"
+            },
+            {
+              "do": "write",
+              "tex": "|0-2|=2",
+              "fresh": true,
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "|4-2|=2",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dl",
+                "dr"
+              ],
+              "at": "each"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Distance from two is a rule. Call it *f*: *f* of *x* is the output for input *x*, one output for each input.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=|x-2|"
+            },
+            {
+              "do": "text",
+              "text": "$f(x)$: the output for input $x$.",
+              "at": "output"
+            },
+            {
+              "do": "text",
+              "text": "One input, one output.",
+              "at": "each"
+            }
+          ],
+          "pause": 1.19
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2,
+          -4,
+          6,
+          4.2
+        ],
+        "points": {
+          "V": [
+            2,
+            0
+          ],
+          "L": [
+            -1.4,
+            -3.4
+          ],
+          "R": [
+            5,
+            3
+          ],
+          "P": [
+            0,
+            -2
+          ],
+          "U": [
+            1,
+            -1
+          ],
+          "Q": [
+            4,
+            2
+          ],
+          "Z": [
+            0,
+            0
+          ],
+          "F": [
+            4,
+            0
+          ],
+          "Orig": [
+            0,
+            -2
+          ],
+          "Top": [
+            0,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              -1.5,
+              5.5
+            ],
+            "yrange": [
+              -3.5,
+              3.6
+            ]
+          },
+          {
+            "id": "left",
+            "vector": [
+              "V",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "right",
+            "vector": [
+              "V",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "r": 8,
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "u",
+            "dot": "U",
+            "r": 8,
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "r": 8,
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "v",
+            "dot": "V",
+            "r": 8,
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "Z",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": false
+          },
+          {
+            "id": "rise",
+            "seg": [
+              "F",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true,
+            "start": false
+          },
+          {
+            "id": "trail",
+            "seg": [
+              "Orig",
+              "Top"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true,
+            "start": false
+          },
+          {
+            "id": "pl",
+            "label": "(0,@y)",
+            "at": "P",
+            "dir": "se",
+            "ink": "warm",
+            "size": "m",
+            "start": false,
+            "halo": true,
+            "far": 1.7
+          },
+          {
+            "id": "ql",
+            "label": "(4,2)",
+            "at": "Q",
+            "dir": "e",
+            "ink": "blue",
+            "size": "m",
+            "start": false,
+            "halo": true
+          },
+          {
+            "id": "vl",
+            "label": "(2,0)",
+            "at": "V",
+            "dir": "s",
+            "ink": "ink",
+            "size": "m",
+            "start": false,
+            "halo": true,
+            "far": 1.8
+          },
+          {
+            "id": "yi",
+            "label": "(0,2)",
+            "at": "P",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m",
+            "start": false,
+            "halo": true,
+            "far": 1.6
+          }
+        ],
+        "stretch": false
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "First graph *y* equals *x* minus two. Inputs run horizontally; outputs are heights.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=x-2"
+            },
+            {
+              "do": "text",
+              "text": "Input $x$ across; output $y$ up."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "First"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero gives negative two, below the axis. Four gives positive two, above it.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "0-2=-2",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p",
+                "pl",
+                "drop"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "4-2=2",
+              "fresh": true,
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q",
+                "ql",
+                "rise"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Absolute value turns negative outputs positive. Reflect the part below the horizontal axis upward; keep every input fixed.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Reflect"
+            },
+            {
+              "do": "header",
+              "tex": "y=|x-2|",
+              "at": "Reflect"
+            },
+            {
+              "do": "text",
+              "text": "Negative heights reflect upward.",
+              "at": "Reflect"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "pl",
+                "drop",
+                "rise"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "u",
+                "trail"
+              ],
+              "at": "Reflect"
+            },
+            {
+              "do": "move",
+              "points": {
+                "L": [
+                  -1.4,
+                  3.4
+                ],
+                "P": [
+                  0,
+                  2
+                ],
+                "U": [
+                  1,
+                  1
+                ]
+              },
+              "dur": 3.5,
+              "at": "Reflect"
+            },
+            {
+              "do": "write",
+              "tex": "(0,-2)\\longrightarrow(0,2)",
+              "fresh": true,
+              "at": "keep"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The corner, or vertex, is two, zero. It is the *x*-intercept and the minimum: the lowest output, zero. The *y*-intercept is zero, two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "trail"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Vertex: }(2,0)",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "v",
+                "vl"
+              ],
+              "at": "vertex"
+            },
+            {
+              "do": "text",
+              "text": "$x$-intercept; minimum $y=0$.",
+              "at": "minimum"
+            },
+            {
+              "do": "write",
+              "tex": "y\\text{-intercept: }(0,2)",
+              "fresh": true,
+              "at": "y-intercept"
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "y-intercept"
+            },
+            {
+              "do": "show",
+              "target": "yi",
+              "at": "y-intercept"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2,
+          -1.6,
+          6,
+          5
+        ],
+        "points": {
+          "V": [
+            2,
+            0
+          ],
+          "L": [
+            -0.85,
+            2.85
+          ],
+          "R": [
+            4.85,
+            2.85
+          ],
+          "P": [
+            0,
+            2
+          ],
+          "Q": [
+            4,
+            2
+          ],
+          "RL": [
+            -0.75,
+            4.6
+          ],
+          "RR": [
+            4.75,
+            4.6
+          ],
+          "CL": [
+            -0.75,
+            3.75
+          ],
+          "CR": [
+            4.75,
+            3.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              -1.5,
+              5.5
+            ],
+            "yrange": [
+              -3.5,
+              3.6
+            ]
+          },
+          {
+            "id": "left",
+            "vector": [
+              "V",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "right",
+            "vector": [
+              "V",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "r": 8,
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "r": 8,
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "v",
+            "dot": "V",
+            "r": 8,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "vl",
+            "label": "(2,0)",
+            "at": "V",
+            "dir": "s",
+            "ink": "ink",
+            "size": "m",
+            "start": false,
+            "halo": true,
+            "far": 1.8
+          },
+          {
+            "id": "condL",
+            "label": "x<2",
+            "at": "CL",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "condR",
+            "label": "x\\ge2",
+            "at": "CR",
+            "dir": "c",
+            "ink": "blue",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "moving",
+            "label": "( @x, @y )",
+            "at": "P",
+            "dir": "nw",
+            "ink": "ink",
+            "size": "m",
+            "start": false,
+            "halo": true
+          },
+          {
+            "id": "rowL",
+            "label": "2-x",
+            "at": "RL",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m",
+            "start": false,
+            "halo": true
+          },
+          {
+            "id": "rowR",
+            "label": "x-2",
+            "at": "RR",
+            "dir": "c",
+            "ink": "blue",
+            "size": "m",
+            "start": false,
+            "halo": true
+          }
+        ],
+        "stretch": false
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For *x* less than two, *x* minus two is negative, so its distance from zero is its opposite.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=|x-2|"
+            },
+            {
+              "do": "write",
+              "tex": "x<2\\colon\\ \\ x-2<0",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "condL"
+              ],
+              "at": "negative"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negate it: negative *x* plus two, or two minus *x*.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "|x-2|=-(x-2)",
+              "fresh": true,
+              "at": "Negate"
+            },
+            {
+              "do": "write",
+              "tex": "=2-x",
+              "at": "or"
+            },
+            {
+              "do": "show",
+              "target": "rowL",
+              "at": "or"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *x* greater than or equal to two, the inside is not negative: keep *x* minus two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x\\ge2\\colon\\ \\ |x-2|=x-2",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "rowR",
+              "at": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "right",
+                "condR"
+              ],
+              "at": "greater"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The brace holds both formulas, each with its condition. So the V is two straight lines joined at the corner.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=\\begin{cases}\\cw{2-x}&x<2\\\\\\cb{x-2}&x\\ge2\\end{cases}"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "condL",
+                "condR"
+              ],
+              "at": "condition",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Condition: the row's inputs.",
+              "at": "condition"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "lines"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two, use the second row, since two is greater than or equal to two: zero. The first row gives zero too, so the lines meet at the corner.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "rowR",
+                "condR"
+              ],
+              "at": "second",
+              "until": "first"
+            },
+            {
+              "do": "write",
+              "tex": "f(2)=\\cb{2-2}=0",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "vl",
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "meet"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -3.8,
+          4.8,
+          4.8
+        ],
+        "points": {
+          "V": [
+            2,
+            0
+          ],
+          "L": [
+            -0.2,
+            2.2
+          ],
+          "R": [
+            4.2,
+            2.2
+          ],
+          "A": [
+            1,
+            1
+          ],
+          "B": [
+            3,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "ystep": 1,
+            "yevery": 1,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              -0.4,
+              4.5
+            ],
+            "yrange": [
+              -3.4,
+              4.6
+            ]
+          },
+          {
+            "id": "left",
+            "vector": [
+              "V",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "right",
+            "vector": [
+              "V",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "v",
+            "dot": "V",
+            "r": 8,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "a",
+            "dot": "A",
+            "r": 8,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "b",
+            "dot": "B",
+            "r": 8,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "vl",
+            "label": "(2,-3)",
+            "at": "V",
+            "dir": "se",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          }
+        ],
+        "stretch": false
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Graph two times the absolute value of *x* minus two, minus three. Start from the V of distances and double every height.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=2|x-2|-3"
+            },
+            {
+              "do": "text",
+              "text": "Distance → double → subtract 3",
+              "at": "Start"
+            },
+            {
+              "do": "move",
+              "points": {
+                "L": [
+                  -0.2,
+                  4.4
+                ],
+                "R": [
+                  4.2,
+                  4.4
+                ],
+                "A": [
+                  1,
+                  2
+                ],
+                "B": [
+                  3,
+                  2
+                ]
+              },
+              "dur": 2.5,
+              "at": "double"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then lower every height by three. At input two, zero becomes negative three: the corner. Outputs can now be negative.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "V": [
+                  2,
+                  -3
+                ],
+                "L": [
+                  -0.2,
+                  1.4
+                ],
+                "R": [
+                  4.2,
+                  1.4
+                ],
+                "A": [
+                  1,
+                  -1
+                ],
+                "B": [
+                  3,
+                  -1
+                ]
+              },
+              "dur": 2,
+              "at": "lower"
+            },
+            {
+              "do": "write",
+              "tex": "2|2-2|-3=-3",
+              "fresh": true,
+              "at": "becomes"
+            },
+            {
+              "do": "show",
+              "target": "vl",
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "b"
+              ],
+              "at": "Outputs"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "In general form, the corner is *h*, *k*. Here *a* is two, *h* is two, and *k* is negative three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=a|x-h|+k\\quad(a\\ne0)"
+            },
+            {
+              "do": "text",
+              "text": "Corner: $(h,k)$",
+              "at": "corner"
+            },
+            {
+              "do": "write",
+              "tex": "a=2,\\ h=2,\\ k=-3",
+              "fresh": true,
+              "at": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "corner"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.9,
+          -1.0,
+          2.9,
+          4.4
+        ],
+        "points": {
+          "V": [
+            -2,
+            3
+          ],
+          "L": [
+            -6,
+            1
+          ],
+          "R": [
+            2,
+            1
+          ],
+          "A": [
+            -4,
+            2
+          ],
+          "B": [
+            0,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "ystep": 1,
+            "yevery": 1,
+            "size": "l",
+            "start": true,
+            "xrange": [
+              -6.6,
+              2.6
+            ],
+            "yrange": [
+              -0.4,
+              4
+            ]
+          },
+          {
+            "id": "left",
+            "vector": [
+              "V",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "right",
+            "vector": [
+              "V",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "v",
+            "dot": "V",
+            "r": 8,
+            "ink": "ink"
+          },
+          {
+            "id": "a",
+            "dot": "A",
+            "r": 8,
+            "ink": "warm"
+          },
+          {
+            "id": "b",
+            "dot": "B",
+            "r": 8,
+            "ink": "blue"
+          },
+          {
+            "id": "vl",
+            "label": "(-2,3)",
+            "at": "V",
+            "dir": "n",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "al",
+            "label": "(-4,2)",
+            "at": "A",
+            "dir": "nw",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "bl",
+            "label": "(0,2)",
+            "at": "B",
+            "dir": "ne",
+            "ink": "ink",
+            "size": "m",
+            "halo": true,
+            "far": 1.6
+          }
+        ],
+        "stretch": true
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the multiplier is negative. *x* plus two is *x* minus negative two, so the corner is at negative two, height three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=-\\tfrac12|x+2|+3"
+            },
+            {
+              "do": "write",
+              "tex": "x+2=x-(-2)",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=-2\\ \\Rightarrow\\ y=3",
+              "at": "corner",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "v",
+                "vl"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "height"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two units either way: negative one half times two, plus three, is two.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "-\\tfrac12\\cdot2+3",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "=2",
+              "at": "is"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a",
+                "b",
+                "al",
+                "bl"
+              ],
+              "at": "is"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The negative multiplier turns the V upside down, so three is the maximum, the highest output.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "multiplier"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Maximum: }3",
+              "fresh": true,
+              "at": "maximum"
+            },
+            {
+              "do": "highlight",
+              "target": "v",
+              "at": "maximum"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *x* less than negative two, *x* plus two is negative. Take its opposite: negative *x* minus two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cw{x<-2}"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "less"
+            },
+            {
+              "do": "write",
+              "tex": "|x+2|=-(x+2)",
+              "fresh": true,
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "=-x-2",
+              "at": "minus"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute and distribute negative one half. Two negatives make a positive: one half *x* plus one, plus three, is one half *x* plus four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=-\\tfrac12(-x-2)+3",
+              "fresh": true,
+              "at": "Substitute"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac12x+1+3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "=\\cw{\\tfrac12x+4}",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "positive"
+            }
+          ],
+          "pause": 3.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *x* greater than or equal to negative two, keep *x* plus two. Negative one half *x* minus one, plus three, is negative one half *x* plus two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cb{x\\ge-2}"
+            },
+            {
+              "do": "highlight",
+              "target": "right",
+              "at": "greater"
+            },
+            {
+              "do": "write",
+              "tex": "|x+2|=x+2",
+              "fresh": true,
+              "at": "keep"
+            },
+            {
+              "do": "write",
+              "tex": "y=-\\tfrac12(x+2)+3",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "=-\\tfrac12x-1+3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "=\\cb{-\\tfrac12x+2}",
+              "at": "plus",
+              "nth": 3
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check at zero: negative one half times zero, plus two, is two. That is the point zero, two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=0:\\ \\ -\\tfrac12\\cdot0+2=2",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "bl"
+              ],
+              "at": "point"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2,
+          -1.4,
+          4.4,
+          6.3
+        ],
+        "points": {
+          "A": [
+            1,
+            0
+          ],
+          "B": [
+            1,
+            1
+          ],
+          "L": [
+            -1.5,
+            2.5
+          ],
+          "R": [
+            3.5,
+            6
+          ],
+          "P": [
+            2,
+            3
+          ],
+          "Q": [
+            3,
+            5
+          ],
+          "K": [
+            3,
+            3
+          ],
+          "H": [
+            -1.5,
+            2
+          ],
+          "I": [
+            3.6,
+            2
+          ],
+          "S": [
+            0,
+            1
+          ],
+          "SL": [
+            -0.75,
+            0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "start": true,
+            "xrange": [
+              -1.5,
+              4
+            ],
+            "yrange": [
+              -1,
+              6
+            ]
+          },
+          {
+            "id": "left",
+            "vector": [
+              "A",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "right",
+            "vector": [
+              "B",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "closed",
+            "dot": "A",
+            "r": 8,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "open",
+            "circle": "B",
+            "r": 0.1,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "al",
+            "label": "(1,0)",
+            "at": "A",
+            "dir": "s",
+            "ink": "ink",
+            "size": "m",
+            "halo": true,
+            "far": 1.6
+          },
+          {
+            "id": "bl",
+            "label": "(1,1)",
+            "at": "B",
+            "dir": "e",
+            "ink": "ink",
+            "size": "m",
+            "halo": true,
+            "far": 0.7
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "r": 8,
+            "ink": "blue"
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "r": 8,
+            "ink": "blue"
+          },
+          {
+            "id": "pl",
+            "label": "(2,3)",
+            "at": "P",
+            "dir": "w",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ql",
+            "label": "(3,5)",
+            "at": "Q",
+            "dir": "nw",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "run",
+            "vector": [
+              "P",
+              "K"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "K",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "runl",
+            "label": "+1",
+            "at": "run",
+            "dir": "s",
+            "ink": "gold",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "risel",
+            "label": "+2",
+            "at": "rise",
+            "dir": "e",
+            "ink": "gold",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ls",
+            "dot": "S",
+            "r": 8,
+            "ink": "warm"
+          },
+          {
+            "id": "lsl",
+            "label": "(0,1)",
+            "at": "SL",
+            "dir": "c",
+            "ink": "ink",
+            "size": "m",
+            "halo": true,
+            "far": 0
+          },
+          {
+            "id": "level",
+            "seg": [
+              "H",
+              "I"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "solution",
+            "dot": "S",
+            "r": 8,
+            "ink": "violet"
+          },
+          {
+            "id": "sol",
+            "label": "(0,1)",
+            "at": "SL",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m",
+            "halo": true,
+            "far": 0
+          }
+        ],
+        "stretch": false
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This graph is one function, *p*, made of two straight pieces. Find the formula for the right piece.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The graph of $p$ has two straight pieces. Find the right piece's formula."
+            },
+            {
+              "do": "highlight",
+              "target": "right",
+              "at": "right"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "It starts at the open circle at one, one, so it covers inputs greater than one. It passes through two, three and three, five.",
+          "do": [
+            {
+              "do": "show",
+              "target": "bl",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "open",
+              "at": "open",
+              "until": "passes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p",
+                "pl"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q",
+                "ql"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each piece is part of a line, *y* equals *m* *x* plus *b*. Slope *m* is rise over run: up two while *x* goes one, so *m* is two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=mx+b",
+              "fresh": true,
+              "at": "line"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "risel",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "run",
+              "at": "goes"
+            },
+            {
+              "do": "show",
+              "target": "runl",
+              "at": "goes"
+            },
+            {
+              "do": "write",
+              "tex": "m=\\frac{5-3}{3-2}=2",
+              "fresh": true,
+              "at": "so"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute two, three: three equals four plus *b*, so *b* is negative one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y=2x+b",
+              "fresh": true,
+              "at": "Substitute"
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "two",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "3=2(2)+b",
+              "fresh": true,
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "b=3-4=-1",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rise",
+                "run",
+                "runl",
+                "risel"
+              ],
+              "at": "negative"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right piece is two *x* minus one, for *x* greater than one.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "2x-1\\quad(x>1)",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "right",
+              "at": "greater"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The left piece falls one per step right, from height one at zero: one minus *x*. Its filled dot at one, zero belongs to it, so *x* is less than or equal to one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p",
+                "q",
+                "pl",
+                "ql"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ls",
+                "lsl"
+              ],
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "m=-1,\\quad b=1",
+              "fresh": true,
+              "at": "falls"
+            },
+            {
+              "do": "write",
+              "tex": "y=1-x",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "text",
+              "text": "Filled dot at $(1,0)$: $x\\le1$.",
+              "at": "less"
+            },
+            {
+              "do": "show",
+              "target": "al",
+              "at": "one",
+              "nth": 4
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "filled"
+            }
+          ],
+          "pause": 1.95
+        },
+        {
+          "speaker": "teacher",
+          "say": "The brace puts both pieces into *p*. Each formula applies only on its interval, the inputs its condition allows.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ls",
+                "lsl"
+              ]
+            },
+            {
+              "do": "header",
+              "tex": "p(x)=\\begin{cases}\\cw{1-x}&x\\le1\\\\\\cb{2x-1}&x>1\\end{cases}",
+              "at": "brace"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "Each",
+              "until": "interval"
+            },
+            {
+              "do": "highlight",
+              "target": "right",
+              "at": "interval"
+            },
+            {
+              "do": "text",
+              "text": "Interval: the inputs a row covers.",
+              "at": "interval"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one, the first row applies, since one is less than or equal to one: *p* of one is zero, the filled dot. The open circle is excluded, so never join the jump.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "p(1)=\\cw{1-1}=0",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "closed",
+              "at": "one",
+              "until": "open"
+            },
+            {
+              "do": "highlight",
+              "target": "open",
+              "at": "open"
+            },
+            {
+              "do": "text",
+              "text": "Filled: included. Open: excluded. Here the graph jumps: don’t connect it.",
+              "at": "excluded"
+            }
+          ],
+          "pause": 1.74
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many inputs give output one? Follow the line at height one, and count only points on the graph.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "How"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "How"
+            },
+            {
+              "do": "problem",
+              "text": "How many inputs $x$ give $p(x)=1$?",
+              "at": "How"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "bl",
+                "al"
+              ],
+              "at": "Follow"
+            },
+            {
+              "do": "show",
+              "target": "level",
+              "at": "Follow"
+            },
+            {
+              "do": "move",
+              "points": {
+                "H": [
+                  -1.5,
+                  1
+                ],
+                "I": [
+                  3.6,
+                  1
+                ]
+              },
+              "dur": 1.5,
+              "at": "Follow"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "count"
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "At zero, the left piece gives one minus zero, one: a solution.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "p(0)=\\cw{1-0}=1",
+              "fresh": true,
+              "at": "gives"
+            },
+            {
+              "do": "show",
+              "target": [
+                "solution",
+                "sol"
+              ],
+              "at": "solution"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right piece reaches height one only at the open circle. Two *x* minus one equals one gives *x* equals one, but one is not greater than one. Exactly one solution: *x* equals zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "open",
+              "at": "open",
+              "until": "Exactly"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{2x-1}=1\\Rightarrow x=1\\not>1",
+              "fresh": true,
+              "at": "gives"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{1 solution: }x=0",
+              "at": "Exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "solution",
+              "at": "Exactly"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -1.5,
+          3.8,
+          11
+        ],
+        "points": {
+          "L0": [
+            0,
+            3
+          ],
+          "R0": [
+            1,
+            3
+          ],
+          "L1": [
+            1,
+            6
+          ],
+          "R1": [
+            2,
+            6
+          ],
+          "L2": [
+            2,
+            9
+          ],
+          "R2": [
+            3,
+            9
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "l",
+            "start": true,
+            "xrange": [
+              -0.35,
+              3.5
+            ],
+            "yrange": [
+              0,
+              10
+            ],
+            "ystep": 3,
+            "yevery": 3
+          },
+          {
+            "id": "step0",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "dash": false,
+            "start": false
+          },
+          {
+            "id": "closed0",
+            "dot": "L0",
+            "r": 12,
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "open0Outer",
+            "group": "open0",
+            "dot": "R0",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "open0Inner",
+            "group": "open0",
+            "dot": "R0",
+            "r": 8,
+            "ink": "paper"
+          },
+          {
+            "id": "step1",
+            "seg": [
+              "L1",
+              "R1"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": false,
+            "start": false
+          },
+          {
+            "id": "closed1",
+            "dot": "L1",
+            "r": 12,
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "open1Outer",
+            "group": "open1",
+            "dot": "R1",
+            "r": 14,
+            "ink": "blue"
+          },
+          {
+            "id": "open1Inner",
+            "group": "open1",
+            "dot": "R1",
+            "r": 8,
+            "ink": "paper"
+          },
+          {
+            "id": "step2",
+            "seg": [
+              "L2",
+              "R2"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "dash": false,
+            "start": false
+          },
+          {
+            "id": "closed2",
+            "dot": "L2",
+            "r": 12,
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "open2Outer",
+            "group": "open2",
+            "dot": "R2",
+            "r": 14,
+            "ink": "violet"
+          },
+          {
+            "id": "open2Inner",
+            "group": "open2",
+            "dot": "R2",
+            "r": 8,
+            "ink": "paper"
+          }
+        ],
+        "stretch": true
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A step function is constant on each interval, like a parking fee that jumps each hour. Height three: zero is included, one is excluded.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "s(x)=\\begin{cases}\\cw{3}&0\\le x<1\\\\\\cb{6}&1\\le x<2\\\\\\cv{9}&2\\le x<3\\end{cases}",
+              "fresh": true,
+              "at": "step"
+            },
+            {
+              "do": "draw",
+              "target": "step0",
+              "at": "Height"
+            },
+            {
+              "do": "show",
+              "target": "closed0",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "open0",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "closed0",
+              "at": "included",
+              "until": "excluded"
+            },
+            {
+              "do": "highlight",
+              "target": "open0Outer",
+              "at": "excluded"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then six, then nine. Each step fills its left end and leaves its right end open.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "step1",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "closed1",
+                "open1"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "step2",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "closed2",
+                "open2"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "closed0",
+                "closed1",
+                "closed2"
+              ],
+              "at": "fills",
+              "until": "open"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "open0Outer",
+                "open1Outer",
+                "open2Outer"
+              ],
+              "at": "open"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one, the first step is open, so the second row applies: *s* of one is six. *s* of two is nine.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "open0Outer",
+              "at": "open",
+              "until": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "closed1",
+              "at": "second",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "s(1)=\\cb{6}",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "s(2)=\\cv{9}",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "closed2",
+              "at": "two"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "At three, the last step is open and no row includes three, so *s* of three is undefined.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "open2Outer",
+              "at": "open"
+            },
+            {
+              "do": "text",
+              "text": "No row includes 3: $s(3)$ is undefined.",
+              "at": "no"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -7.5,
+          7,
+          25
+        ],
+        "points": {
+          "A": [
+            0,
+            15
+          ],
+          "B": [
+            4,
+            15
+          ],
+          "R": [
+            6.5,
+            20
+          ],
+          "P": [
+            5,
+            17
+          ],
+          "X": [
+            3.2,
+            -5.6
+          ],
+          "Y": [
+            1.4,
+            23.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "l",
+            "start": true,
+            "xrange": [
+              0,
+              6.5
+            ],
+            "yrange": [
+              0,
+              22
+            ],
+            "ystep": 5,
+            "yevery": 5
+          },
+          {
+            "id": "flat",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "dash": false,
+            "start": false
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "B",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "openOuter",
+            "group": "open",
+            "dot": "A",
+            "r": 13,
+            "ink": "ink"
+          },
+          {
+            "id": "openInner",
+            "group": "open",
+            "dot": "A",
+            "r": 7,
+            "ink": "paper"
+          },
+          {
+            "id": "joint",
+            "dot": "B",
+            "r": 8,
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "r": 8,
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "bl",
+            "label": "(4,15)",
+            "at": "B",
+            "dir": "s",
+            "ink": "ink",
+            "size": "l",
+            "start": false,
+            "halo": true
+          },
+          {
+            "id": "pl",
+            "label": "(5,17)",
+            "at": "P",
+            "dir": "n",
+            "ink": "ink",
+            "size": "l",
+            "start": false,
+            "halo": true
+          },
+          {
+            "id": "xl",
+            "label": "w\\text{ (kg)}",
+            "at": "X",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "yl",
+            "label": "C(w)\\text{ (dollars)}",
+            "at": "Y",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l",
+            "start": true,
+            "halo": true
+          }
+        ],
+        "stretch": true
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Shipping costs fifteen dollars up to four kilograms, plus two dollars for each kilogram over four. What do four and five kilograms cost?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Shipping: 15 dollars up to 4 kg, plus 2 dollars per extra kg. Find the cost of 4 kg and of 5 kg.",
+              "at": "Shipping"
+            },
+            {
+              "do": "draw",
+              "target": "flat",
+              "at": "fifteen"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "flat",
+                "rise"
+              ],
+              "at": "What"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Weight *w* is in kilograms, and cost *C* of *w* in dollars. A parcel has weight, so *w* is above zero. Up to four, the cost is fifteen.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "xl",
+              "at": "Weight",
+              "until": "cost"
+            },
+            {
+              "do": "highlight",
+              "target": "yl",
+              "at": "cost",
+              "until": "parcel"
+            },
+            {
+              "do": "show",
+              "target": "open",
+              "at": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "openOuter",
+              "at": "above",
+              "until": "Up"
+            },
+            {
+              "do": "write",
+              "tex": "C(w)=15,\\ 0{<}w{\\le}4",
+              "fresh": true,
+              "at": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "flat",
+              "at": "fifteen"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over four, *w* minus four is the extra weight, at two dollars per kilogram, added to the fifteen.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rise",
+              "at": "Over"
+            },
+            {
+              "do": "write",
+              "tex": "C(w)=15+2(w-4),\\ w{>}4",
+              "fresh": true,
+              "at": "added"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four kilograms is an endpoint. Less than or equal includes four, so the first row applies: *C* of four is fifteen.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{cases}\\cw{15}&0<w\\le4\\\\\\cb{15+2(w-4)}&w>4\\end{cases}"
+            },
+            {
+              "do": "show",
+              "target": [
+                "joint",
+                "bl"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": "joint",
+              "at": "endpoint"
+            },
+            {
+              "do": "write",
+              "tex": "C(4)=\\cw{15}",
+              "fresh": true,
+              "at": "fifteen"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second formula also gives fifteen at four, so the pieces meet: no jump.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{15+2(4-4)}=15",
+              "fresh": true,
+              "at": "gives"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "flat",
+                "rise",
+                "joint"
+              ],
+              "at": "meet"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five kilograms is over four, so use the second row.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "write",
+              "tex": "5>4",
+              "fresh": true,
+              "at": "over"
+            },
+            {
+              "do": "write",
+              "tex": "C(5)=\\cb{15+2(5-4)}",
+              "fresh": true,
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "rise",
+              "at": "over"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "One extra kilogram costs two dollars. Add the fifteen-dollar base: seventeen dollars.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=15+2\\cdot1",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "answer",
+              "tex": "C(5)=17\\text{ dollars}",
+              "at": "seventeen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p",
+                "pl"
+              ],
+              "at": "seventeen"
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "dollars",
+              "nth": 2
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To read a piecewise function, find the row whose condition the input meets. At an endpoint, use the row that includes it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{cases}\\cw{15}&0<w\\le4\\\\\\cb{15+2(w-4)}&w>4\\end{cases}"
+            },
+            {
+              "do": "write",
+              "tex": "C(4)=\\cw{15}",
+              "fresh": true,
+              "id": "r4"
+            },
+            {
+              "do": "write",
+              "tex": "C(5)=\\cb{15+2(5-4)}",
+              "fresh": true,
+              "id": "r5"
+            },
+            {
+              "do": "answer",
+              "tex": "C(5)=17\\text{ dollars}",
+              "id": "rA"
+            },
+            {
+              "do": "overview",
+              "of": "r5"
+            },
+            {
+              "do": "recap",
+              "text": "Pick the row whose condition holds.",
+              "at": "find",
+              "marks": [
+                "r5"
+              ]
+            },
+            {
+              "do": "recap",
+              "text": "Endpoint: use the row that includes it.",
+              "at": "endpoint",
+              "marks": [
+                "r4"
+              ]
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then use that row's formula. The input chooses the row, and the row gives the output.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Use its formula.",
+              "marks": [
+                "r4",
+                "r5",
+                "rA"
+              ],
+              "at": "formula"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}
