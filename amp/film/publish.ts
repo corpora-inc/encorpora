@@ -145,6 +145,8 @@ for (const id of ids) {
     committed = JSON.parse(
       execFileSync("git", ["-C", root, "show", `HEAD:${path}`], {
         encoding: "utf8",
+        // A screenplay can pass Node's 1 MiB default buffer (figures repeat per shot); the read then throws and looks uncommitted.
+        maxBuffer: 64 * 1024 * 1024,
         stdio: ["ignore", "pipe", "ignore"],
       }),
     );
