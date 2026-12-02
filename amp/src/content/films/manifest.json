@@ -3315,6 +3315,28 @@
     ],
     "skill": "measurement-conversions"
   },
+  "cylinder-prism-surface-area": {
+    "id": "net-surface-area--sn",
+    "version": "edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625",
+    "title": "Surface area: unfold the outside",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/audio.m4a",
+    "duration": 466.9,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/audio.m4a",
+        "version": "edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625",
+        "duration": 466.9
+      }
+    ],
+    "skill": "surface-area"
+  },
   "cylinder-volume": {
     "id": "cylinder-volume--sc",
     "version": "a3f0ec4fbfafcb658ce5e75239e11dfaf5710425389e4be01cc6504a1147b0ad",
@@ -7013,6 +7035,28 @@
     ],
     "skill": "linear-models"
   },
+  "integer-power": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
+  },
   "intercept-point-choice": {
     "id": "solution-point-choice--sg",
     "version": "549852a6ab7ec861c3a5963340c3bacd099d21ddff67e3256d2ebac944452477",
@@ -8359,6 +8403,28 @@
     ],
     "skill": "slope"
   },
+  "mcas-statistical-question-select": {
+    "id": "statistical-question-choice--ss",
+    "version": "a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4",
+    "title": "One shelf, two questions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/audio.m4a",
+    "duration": 300.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/audio.m4a",
+        "version": "a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4",
+        "duration": 300.45
+      }
+    ],
+    "skill": "statistical-questions"
+  },
   "mcas-table-intercept-select": {
     "id": "compare-function-rates--sk",
     "version": "7f475804c9f02dbba3c29fbe7cde1c013a5209304aeafd3f9f538b1d2cb60999",
@@ -9515,6 +9581,50 @@
       }
     ],
     "skill": "operation-properties"
+  },
+  "net-name-the-solid": {
+    "id": "net-surface-area--sn",
+    "version": "edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625",
+    "title": "Surface area: unfold the outside",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/audio.m4a",
+    "duration": 466.9,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/audio.m4a",
+        "version": "edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625",
+        "duration": 466.9
+      }
+    ],
+    "skill": "surface-area"
+  },
+  "net-surface-area": {
+    "id": "net-surface-area--sn",
+    "version": "edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625",
+    "title": "Surface area: unfold the outside",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/audio.m4a",
+    "duration": 466.9,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/net-surface-area--sn/edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625/audio.m4a",
+        "version": "edb2669b4b05c840dcc65fecf3123bdddf701140849838225868c5bc0a99e625",
+        "duration": 466.9
+      }
+    ],
+    "skill": "surface-area"
   },
   "nonlinear-formula-isolate": {
     "id": "formula-isolate--sf",
@@ -10858,6 +10968,72 @@
     ],
     "skill": "polynomial-arithmetic"
   },
+  "power-compare": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
+  },
+  "power-doubling-story": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
+  },
+  "power-missing-exponent": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
+  },
   "power-of-power-exponent": {
     "id": "product-of-powers-exponent--sp",
     "version": "7384e7fb1afdffe01338c96386cd74890316445de90f7b5fa6788efdd4fc1e0f",
@@ -10879,6 +11055,50 @@
       }
     ],
     "skill": "exponent-laws"
+  },
+  "power-order-trap": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
+  },
+  "power-repeated-product": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
   },
   "precision-report-critique": {
     "id": "justified-report-from-measurements--sj",
@@ -10970,6 +11190,50 @@
       }
     ],
     "skill": "factors-multiples"
+  },
+  "prime-factorization-exponents": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
+  },
+  "prime-factorization-value": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
   },
   "prism-missing-edge": {
     "id": "prism-volume-edges--sp",
@@ -14143,6 +14407,28 @@
     ],
     "skill": "percentages"
   },
+  "staar-signed-exponent-order": {
+    "id": "integer-power--si",
+    "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+    "title": "Powers: copy the whole amount",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+    "duration": 568,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-power--si/bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b/audio.m4a",
+        "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
+        "duration": 568
+      }
+    ],
+    "skill": "integer-powers"
+  },
   "staar-stem-leaf-combine": {
     "id": "box-plot-read--sb",
     "version": "4a0ad58af4a043890023dbefa852c6f9a756f54ab9be78d2114547e634f64d4e",
@@ -14255,6 +14541,28 @@
       }
     ],
     "skill": "scientific-notation"
+  },
+  "statistical-question-choice": {
+    "id": "statistical-question-choice--ss",
+    "version": "a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4",
+    "title": "One shelf, two questions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/audio.m4a",
+    "duration": 300.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/statistical-question-choice--ss/a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4/audio.m4a",
+        "version": "a34d0d15f81a716b8137707d38009a30a8cbb60d4f1d835f992257251a7b18b4",
+        "duration": 300.45
+      }
+    ],
+    "skill": "statistical-questions"
   },
   "statistical-question-distribution-answer": {
     "id": "distribution-describe-dot-plot--sd",
