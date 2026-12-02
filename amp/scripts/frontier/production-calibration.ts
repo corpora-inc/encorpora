@@ -28,6 +28,7 @@ import {
   productionSuccessProbability,
 } from "../../src/learning/frontier";
 import { DEFAULT_FRONTIER_POLICY } from "../../src/learning/frontier-policy";
+import { GRADE_COVERAGE_PRACTICE_POLICY } from "../../src/learning/practice-policy";
 import { reportedSd } from "../../src/learning/frontier-report";
 import {
   formatGrowthStudy,
@@ -136,7 +137,13 @@ type LearnerJob = {
   rep: number;
   seed: number;
   itemOffsets: Record<string, number>;
+  /** The planner's policy: production's, or the one sd-cal-v1 was fit on. */
+  practice?: CalibrationPractice;
 };
+/** `production`: the planner's default policy. `fitted`: the policy the
+ * sd-cal-v1 constants were fit on (v5, before the warm start), so a fixed
+ * seed's regression check measures the estimator, not a new path. */
+export type CalibrationPractice = "production" | "fitted";
 
 const nodes = new Map(skills.map((skill) => [skill.id, skill]));
 const webTemplates = templates.filter((template) =>
@@ -239,6 +246,9 @@ export function simulateLearner(job: LearnerJob): CalibrationPoint[] {
       seed: `cal:${job.id}:${index}`,
       now: at,
       learnerKey: `cal:${job.id}`,
+      ...(job.practice === "fitted"
+        ? { policy: GRADE_COVERAGE_PRACTICE_POLICY }
+        : {}),
     });
     if (!choice) throw new Error(`No problem for ${job.id} at ${index}`);
     const template = choice.template;
@@ -813,12 +823,16 @@ export async function runProductionCalibration(
     models?: readonly LearnerModel[];
     concurrency?: number;
     quiet?: boolean;
+    practice?: CalibrationPractice;
   } = {},
 ): Promise<CalibrationReport> {
   const seed = options.seed ?? CALIBRATION_SEED;
   const quick = options.quick ?? false;
   const models = options.models ?? ["well-specified", "misspecified"];
-  const jobs = jobsFor({ seed, quick, models });
+  const jobs = jobsFor({ seed, quick, models }).map((job) => ({
+    ...job,
+    practice: options.practice ?? "production",
+  }));
   const concurrency =
     options.concurrency ?? Math.max(1, Math.min(8, availableParallelism() - 1));
   const started = Date.now();

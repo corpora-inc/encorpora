@@ -217,6 +217,35 @@ export function planMixedPractice(options: {
         policy,
       });
   let purpose: "working" | "foundation" | "probe" = "working";
+  // A warm start (`policy.warmup`): the learner's first answers aim below
+  // the estimate, so they open on work they very likely know, then climb.
+  const { warmup } = policy;
+  const answeredSoFar = frontier.overall.answered;
+  let warm = false;
+  // After a miss in the warm-up, the next warm problem comes from clearly
+  // lower: at least `missStep` below the easiest problem missed so far.
+  const warmCap = (() => {
+    if (answeredSoFar <= 0 || answeredSoFar >= warmup.answers) return Infinity;
+    const gradeOf = new Map(
+      (options.catalog ?? options.templates).map((template) => [
+        template.id,
+        templateGrade(template, nodes),
+      ]),
+    );
+    const missed = attempts
+      .slice(-answeredSoFar)
+      .filter((attempt) => !attempt.correct || attempt.assisted)
+      .map((attempt) => gradeOf.get(attempt.templateId))
+      .filter((grade): grade is number => grade !== undefined);
+    return missed.length ? Math.min(...missed) - warmup.missStep : Infinity;
+  })();
+  const warmLevel = (estimate: { level: number; sd: number }) =>
+    Math.min(
+      estimate.level +
+        warmup.levelOffset +
+        warmup.uncertaintyWeight * estimate.sd,
+      warmCap,
+    );
   // An area with no answers of its own starts from the learner's foundation
   // (`Frontier.confirmation`), the start before anything is shown.
   const foundationOf = (strand: string) =>
@@ -225,10 +254,11 @@ export function planMixedPractice(options: {
     frontier.expected;
   const targetOf = (strand: string) => {
     const estimate = strandEstimate(frontier, strand);
-    let level =
-      estimate.level +
-      policy.target.levelOffset +
-      policy.target.uncertaintyWeight * estimate.sd;
+    let level = warm
+      ? warmLevel(estimate)
+      : estimate.level +
+        policy.target.levelOffset +
+        policy.target.uncertaintyWeight * estimate.sd;
     if (frontier.confirmation) {
       const confirmed = frontier.confirmation[strand];
       const working = Math.min(
@@ -395,13 +425,15 @@ export function planMixedPractice(options: {
       lastSkip >= 0 && history.length - lastSkip <= variety.skipEaseProblems;
     const ease = recoveringFromSkip ? variety.skipEase : 0;
     const position = openingPosition + slot;
+    warm = answeredSoFar + slot < warmup.answers;
     // While still climbing, every other problem probes and foundation checks
     // wait: a wrong start costs a few problems. Once placed, a foundation
     // check and a probe each take one problem in four.
     const { foundationEvery, probeEvery, climbProbeEvery } = policy.challenge;
     const probeCadence = frontier.climbing ? climbProbeEvery : probeEvery;
-    purpose =
-      !frontier.climbing && position % foundationEvery === 0
+    purpose = warm
+      ? "working"
+      : !frontier.climbing && position % foundationEvery === 0
         ? "foundation"
         : position % probeCadence === Math.floor(probeCadence / 2) &&
             latest?.correct &&
@@ -415,7 +447,13 @@ export function planMixedPractice(options: {
       recoveringFromSkip
         ? []
         : openerCandidates({
-            expectedGrade: frontier.expected,
+            // A warm start opens on the scripted items of its lower band.
+            expectedGrade: warm
+              ? Math.min(
+                  frontier.expected,
+                  warmLevel(frontier.adaptive ?? frontier.overall),
+                )
+              : frontier.expected,
             position: openingPosition + slot,
             learnerKey: options.learnerKey ?? seed,
             slots: policy.placement.scriptedOpeners ? options.openers : [],
@@ -430,6 +468,7 @@ export function planMixedPractice(options: {
               gradeOfTemplate.get(template.id)!,
               targetOf(strandOf(template.skillId)),
             )) &&
+          (!warm || gradeOfTemplate.get(template.id)! <= warmCap) &&
           !attemptedTemplates.has(template.id) &&
           (!variety.excludeSkipped || !skippedTemplates.has(template.id)) &&
           !chosen.some((entry) => entry.template.id === template.id),
@@ -593,6 +632,22 @@ export function planMixedPractice(options: {
       );
     }
     if (!ceilinged.length) break;
+    // After a warm-up miss nothing at or near the missed grade returns
+    // within the warm-up: only work at least `missStep` below it, else the
+    // easiest there is.
+    if (warm && Number.isFinite(warmCap)) {
+      const below = ceilinged.filter(
+        (entry) => gradeOfTemplate.get(entry.template.id)! <= warmCap,
+      );
+      const easiest = Math.min(
+        ...candidates.map((entry) => gradeOfTemplate.get(entry.template.id)!),
+      );
+      ceilinged = below.length
+        ? below
+        : candidates.filter(
+            (entry) => gradeOfTemplate.get(entry.template.id)! <= easiest,
+          );
+    }
     if (purpose === "foundation" && frontier.confirmation) {
       const foundations = ceilinged.filter(
         (entry) =>

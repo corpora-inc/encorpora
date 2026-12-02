@@ -261,3 +261,20 @@ export const climbCases: ClimbCase[] = [
     learner: { level: 6, birthYear: 2017 },
   },
 ];
+
+/** The warm start's cases (2026-12-02): learners at their start and two,
+ * three and five grades below it, from a guessed adult start (grade 7) and
+ * from a birth year, and a strong adult above it. Production learners sat
+ * mostly below their start. */
+export const warmCases: (ClimbCase & { below: number })[] = [
+  { name: "Adult at 7, start 7", below: 0, learner: { level: 7, band: "middle-school" } },
+  { name: "4th grader at 4", below: 0, learner: { level: 4, birthYear: 2016 } },
+  { name: "7th grader at 7", below: 0, learner: { level: 7, birthYear: 2013 } },
+  { name: "Adult at 5, start 7", below: 2, learner: { level: 5, band: "middle-school" } },
+  { name: "4th grader at 2", below: 2, learner: { level: 2, birthYear: 2016 } },
+  { name: "Adult at 4, start 7", below: 3, learner: { level: 4, band: "middle-school" } },
+  { name: "7th grader at 4", below: 3, learner: { level: 4, birthYear: 2013 } },
+  { name: "Adult at 2, start 7", below: 5, learner: { level: 2, band: "middle-school" } },
+  { name: "7th grader at 2", below: 5, learner: { level: 2, birthYear: 2013 } },
+  { name: "Adult at 10, start 7", below: -3, learner: { level: 10, band: "middle-school" } },
+];

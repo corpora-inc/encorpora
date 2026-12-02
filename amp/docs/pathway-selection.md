@@ -526,6 +526,7 @@ grade axis, windows/gaps count problems, and `sessionMs` uses milliseconds.
 | `sampling` | Competitive utility window and sampling temperature |
 | `target` | Offset from estimated level, uncertainty contribution, clamping to available material |
 | `placement` | Assessment-only duration and whether scripted openers run |
+| `warmup` | A learner's first answers aimed below the estimate (offset and uncertainty widths), with no probe, and how far below a warm-up miss the next one sits |
 | `support` | Error window and threshold, demonstrated prerequisite successes, reachable distances, support reservation and alternation |
 | `scoring` | Difficulty-distance penalties, support floors/bonuses, review/novelty/uncertainty/age-gap adjustments, batch penalties and offline reach |
 | `variety` | Freshness, template/skill/strand repetition, session duration, skip easing and return timing |
