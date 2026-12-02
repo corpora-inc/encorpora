@@ -927,6 +927,28 @@
     ],
     "skill": "mass-volume"
   },
+  "balance-one-step": {
+    "id": "one-step-equation--so",
+    "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+    "title": "Solving one-step equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+    "duration": 468.51,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+        "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+        "duration": 468.51
+      }
+    ],
+    "skill": "one-step-equations"
+  },
   "balance-two-step": {
     "id": "two-step-word-problem",
     "version": "27c7d6edffd35faf2f80b05bf91827da5b4ea2499584cceabc68af1f54d2d60c",
@@ -2597,6 +2619,28 @@
     ],
     "skill": "composite-shapes"
   },
+  "compound-event-simulation": {
+    "id": "compound-event-simulation--sc",
+    "version": "634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96",
+    "title": "Count Every Complete Outcome",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/audio.m4a",
+    "duration": 639.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/audio.m4a",
+        "version": "634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96",
+        "duration": 639.52
+      }
+    ],
+    "skill": "compound-probability"
+  },
   "compound-unit-conversion": {
     "id": "justified-report-from-measurements--sj",
     "version": "b9a95a44397a3740040d598bc871a5df6fd9d03c9a94ba13e6c0707a4cfc7ee4",
@@ -3158,6 +3202,28 @@
       }
     ],
     "skill": "counting-arithmetic"
+  },
+  "counting-principle": {
+    "id": "compound-event-simulation--sc",
+    "version": "634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96",
+    "title": "Count Every Complete Outcome",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/audio.m4a",
+    "duration": 639.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compound-event-simulation--sc/634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96/audio.m4a",
+        "version": "634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96",
+        "duration": 639.52
+      }
+    ],
+    "skill": "compound-probability"
   },
   "cross-section-area": {
     "id": "cross-section-shape--sc",
@@ -9723,6 +9789,50 @@
     ],
     "skill": "trigonometric-graphs"
   },
+  "one-step-equation": {
+    "id": "one-step-equation--so",
+    "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+    "title": "Solving one-step equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+    "duration": 468.51,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+        "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+        "duration": 468.51
+      }
+    ],
+    "skill": "one-step-equations"
+  },
+  "one-step-equation-story": {
+    "id": "one-step-equation--so",
+    "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+    "title": "Solving one-step equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+    "duration": 468.51,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+        "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+        "duration": 468.51
+      }
+    ],
+    "skill": "one-step-equations"
+  },
   "open-number-line-to-1000": {
     "id": "hundreds-model--sh",
     "version": "49530b5879c44af55f637e32c6ca64927b494e98eb20e49be6955bf707533c46",
@@ -10637,6 +10747,116 @@
         "duration": 144.37002267573695
       }
     ]
+  },
+  "polynomial-addition": {
+    "id": "polynomial-multiplication--sp",
+    "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+    "title": "Adding, subtracting, and multiplying polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+    "duration": 469.87,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+        "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+        "duration": 469.87
+      }
+    ],
+    "skill": "polynomial-arithmetic"
+  },
+  "polynomial-multiplication": {
+    "id": "polynomial-multiplication--sp",
+    "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+    "title": "Adding, subtracting, and multiplying polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+    "duration": 469.87,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+        "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+        "duration": 469.87
+      }
+    ],
+    "skill": "polynomial-arithmetic"
+  },
+  "polynomial-product-steps": {
+    "id": "polynomial-multiplication--sp",
+    "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+    "title": "Adding, subtracting, and multiplying polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+    "duration": 469.87,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+        "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+        "duration": 469.87
+      }
+    ],
+    "skill": "polynomial-arithmetic"
+  },
+  "polynomial-structure": {
+    "id": "polynomial-multiplication--sp",
+    "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+    "title": "Adding, subtracting, and multiplying polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+    "duration": 469.87,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+        "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+        "duration": 469.87
+      }
+    ],
+    "skill": "polynomial-arithmetic"
+  },
+  "polynomial-subtraction": {
+    "id": "polynomial-multiplication--sp",
+    "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+    "title": "Adding, subtracting, and multiplying polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+    "duration": 469.87,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+        "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+        "duration": 469.87
+      }
+    ],
+    "skill": "polynomial-arithmetic"
   },
   "power-of-power-exponent": {
     "id": "product-of-powers-exponent--sp",
@@ -12004,6 +12224,28 @@
       }
     ],
     "skill": "parallelogram-proofs"
+  },
+  "rg-polynomial-build": {
+    "id": "polynomial-multiplication--sp",
+    "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+    "title": "Adding, subtracting, and multiplying polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+    "duration": 469.87,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+        "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+        "duration": 469.87
+      }
+    ],
+    "skill": "polynomial-arithmetic"
   },
   "rg-quadrilateral-choice": {
     "id": "fl-trapezoid-consequences",
@@ -14172,6 +14414,28 @@
       }
     ]
   },
+  "story-for-subtraction-sentence": {
+    "id": "one-step-equation--so",
+    "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+    "title": "Solving one-step equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+    "duration": 468.51,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/one-step-equation--so/8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf/audio.m4a",
+        "version": "8581522495b2449cd0ab22f1778a0f7fc79ae331f02f36cd87154319801737bf",
+        "duration": 468.51
+      }
+    ],
+    "skill": "one-step-equations"
+  },
   "story-graph-match": {
     "id": "story-graph-match--sg",
     "version": "a4a6cf8f8c3e252ac5bd1eb87755a604bbc361a9dad4d8bf87c43e283a35155f",
@@ -15499,6 +15763,28 @@
       }
     ],
     "skill": "triangle-construction"
+  },
+  "trinomial-product": {
+    "id": "polynomial-multiplication--sp",
+    "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+    "title": "Adding, subtracting, and multiplying polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+    "duration": 469.87,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-multiplication--sp/aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58/audio.m4a",
+        "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
+        "duration": 469.87
+      }
+    ],
+    "skill": "polynomial-arithmetic"
   },
   "true-comparison-statement": {
     "id": "digit-value-ratio--sd",
