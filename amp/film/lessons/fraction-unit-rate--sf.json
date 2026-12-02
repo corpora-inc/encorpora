@@ -1,0 +1,5346 @@
+{
+  "id": "fraction-unit-rate--sf",
+  "title": "Unit rates: build one whole hour",
+  "skill": "rational-unit-rates",
+  "teaches": [
+    "mcas-fraction-rate-select"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          9
+        ],
+        "points": {
+          "roada": [
+            1,
+            2
+          ],
+          "roadb": [
+            10,
+            2
+          ],
+          "traila": [
+            1,
+            1.8
+          ],
+          "trailb": [
+            10,
+            1.8
+          ],
+          "mark0a": [
+            1,
+            1.7
+          ],
+          "mark0b": [
+            1,
+            2.25
+          ],
+          "mile0p": [
+            1,
+            1.05
+          ],
+          "mark1a": [
+            5.5,
+            1.7
+          ],
+          "mark1b": [
+            5.5,
+            2.25
+          ],
+          "mile1p": [
+            5.5,
+            1.05
+          ],
+          "mark2a": [
+            10,
+            1.7
+          ],
+          "mark2b": [
+            10,
+            2.25
+          ],
+          "mile2p": [
+            10,
+            1.05
+          ],
+          "pacep": [
+            6,
+            0.2
+          ],
+          "personHeadp": [
+            1,
+            3.65
+          ],
+          "bodya": [
+            1,
+            3.4
+          ],
+          "bodyb": [
+            0.88,
+            2.75
+          ],
+          "legAa": [
+            0.88,
+            2.75
+          ],
+          "legAb": [
+            0.5,
+            2.05
+          ],
+          "legBa": [
+            0.88,
+            2.75
+          ],
+          "legBb": [
+            1.4,
+            2.05
+          ],
+          "armAa": [
+            0.96,
+            3.2
+          ],
+          "armAb": [
+            1.5,
+            2.95
+          ],
+          "armBa": [
+            0.96,
+            3.2
+          ],
+          "armBb": [
+            0.5,
+            2.95
+          ],
+          "watchp": [
+            6,
+            6.5
+          ],
+          "buttonp0": [
+            5.75,
+            8.05
+          ],
+          "buttonp1": [
+            6.25,
+            8.05
+          ],
+          "buttonp2": [
+            6.25,
+            8.4
+          ],
+          "buttonp3": [
+            5.75,
+            8.4
+          ],
+          "tick0a": [
+            7.3,
+            6.5
+          ],
+          "tick0b": [
+            7.45,
+            6.5
+          ],
+          "tick1a": [
+            7.12583302491977,
+            7.15
+          ],
+          "tick1b": [
+            7.255736835487436,
+            7.225
+          ],
+          "tick2a": [
+            6.65,
+            7.62583302491977
+          ],
+          "tick2b": [
+            6.725,
+            7.755736835487436
+          ],
+          "tick3a": [
+            6,
+            7.8
+          ],
+          "tick3b": [
+            6,
+            7.95
+          ],
+          "tick4a": [
+            5.3500000000000005,
+            7.62583302491977
+          ],
+          "tick4b": [
+            5.275,
+            7.755736835487436
+          ],
+          "tick5a": [
+            4.87416697508023,
+            7.15
+          ],
+          "tick5b": [
+            4.744263164512564,
+            7.225
+          ],
+          "tick6a": [
+            4.7,
+            6.5
+          ],
+          "tick6b": [
+            4.55,
+            6.5
+          ],
+          "tick7a": [
+            4.87416697508023,
+            5.8500000000000005
+          ],
+          "tick7b": [
+            4.744263164512564,
+            5.775
+          ],
+          "tick8a": [
+            5.35,
+            5.374166975080231
+          ],
+          "tick8b": [
+            5.2749999999999995,
+            5.244263164512565
+          ],
+          "tick9a": [
+            6,
+            5.2
+          ],
+          "tick9b": [
+            6,
+            5.05
+          ],
+          "tick10a": [
+            6.65,
+            5.37416697508023
+          ],
+          "tick10b": [
+            6.725,
+            5.244263164512564
+          ],
+          "tick11a": [
+            7.125833024919769,
+            5.85
+          ],
+          "tick11b": [
+            7.255736835487435,
+            5.7749999999999995
+          ],
+          "handTip": {
+            "on": "watch",
+            "deg": 90
+          },
+          "elapsedp": [
+            6,
+            4.4
+          ],
+          "hourp": [
+            6,
+            4.4
+          ],
+          "finishp": [
+            7,
+            3.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "road",
+            "seg": [
+              "roada",
+              "roadb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "trail",
+            "seg": [
+              "traila",
+              "trailb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "mark0",
+            "seg": [
+              "mark0a",
+              "mark0b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "mile0",
+            "label": "0",
+            "at": "mile0p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "mark1",
+            "seg": [
+              "mark1a",
+              "mark1b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "mile1",
+            "label": "\\tfrac12",
+            "at": "mile1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "mark2",
+            "seg": [
+              "mark2a",
+              "mark2b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "mile2",
+            "label": "1\\text{ mile}",
+            "at": "mile2p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "pace",
+            "label": "\\text{Steady pace}",
+            "at": "pacep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "personHead",
+            "circle": "personHeadp",
+            "r": 0.23,
+            "fill": "gold-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "walker"
+          },
+          {
+            "id": "body",
+            "seg": [
+              "bodya",
+              "bodyb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "legA",
+            "seg": [
+              "legAa",
+              "legAb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "legB",
+            "seg": [
+              "legBa",
+              "legBb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "armA",
+            "seg": [
+              "armAa",
+              "armAb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "armB",
+            "seg": [
+              "armBa",
+              "armBb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "watch",
+            "circle": "watchp",
+            "r": 1.55,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "button",
+            "poly": [
+              "buttonp0",
+              "buttonp1",
+              "buttonp2",
+              "buttonp3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "tick0a",
+              "tick0b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "tick1a",
+              "tick1b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "tick2a",
+              "tick2b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tick3a",
+              "tick3b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tick4a",
+              "tick4b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tick5a",
+              "tick5b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "tick6a",
+              "tick6b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "tick7a",
+              "tick7b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "tick8a",
+              "tick8b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "tick9a",
+              "tick9b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "tick10a",
+              "tick10b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "tick11a",
+              "tick11b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "hand",
+            "vector": [
+              "watchp",
+              "handTip"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "elapsed",
+            "label": "45\\text{ min}=\\tfrac34\\text{ hour}",
+            "at": "elapsedp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "hour",
+            "label": "60\\text{ min}=1\\text{ hour}",
+            "at": "hourp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "finish",
+            "label": "\\tfrac23\\text{ mile}",
+            "at": "finishp",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A walker has covered half a mile in three quarters of an hour, keeping a steady pace.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Will one hour be enough?"
+            },
+            {
+              "do": "slide",
+              "target": "walker",
+              "by": [
+                4.5,
+                0
+              ],
+              "at": "covered",
+              "dur": 3.5
+            },
+            {
+              "do": "glide",
+              "point": "handTip",
+              "deg": -180,
+              "at": "covered",
+              "dur": 3.5
+            },
+            {
+              "do": "show",
+              "target": "elapsed",
+              "at": "hour"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12\\text{ mile in }\\tfrac34\\text{ hour}",
+              "at": "covered"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is forty-five minutes. The one-mile marker is still ahead. Will the walker reach it within one hour?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "elapsed",
+              "at": "forty-five",
+              "until": "one-mile"
+            },
+            {
+              "do": "highlight",
+              "target": "mile2",
+              "at": "one-mile"
+            },
+            {
+              "do": "write",
+              "tex": "1\\text{ mile within }1\\text{ hour?}",
+              "fresh": true,
+              "at": "reach"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A unit rate is the amount of one quantity for exactly one of the other. Per means for each: miles per hour is the miles for each one hour.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Unit rate",
+              "meaning": "The amount of one quantity for exactly 1 of the other. Per means for each.",
+              "at": "unit"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "watch",
+                "hand"
+              ],
+              "at": "exactly",
+              "until": "Per"
+            },
+            {
+              "do": "highlight",
+              "target": "mile2",
+              "at": "miles",
+              "until": "hour"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "watch",
+                "hand"
+              ],
+              "at": "hour",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          9
+        ],
+        "points": {
+          "distanceNamep": [
+            2.3,
+            7.9
+          ],
+          "timeNamep": [
+            1.95,
+            3.65
+          ],
+          "mileOutlinep0": [
+            1,
+            6.25
+          ],
+          "mileOutlinep1": [
+            10,
+            6.25
+          ],
+          "mileOutlinep2": [
+            10,
+            7.35
+          ],
+          "mileOutlinep3": [
+            1,
+            7.35
+          ],
+          "hourOutlinep0": [
+            1,
+            2.0
+          ],
+          "hourOutlinep1": [
+            7,
+            2.0
+          ],
+          "hourOutlinep2": [
+            7,
+            3.1
+          ],
+          "hourOutlinep3": [
+            1,
+            3.1
+          ],
+          "mileWholep": [
+            10,
+            7.95
+          ],
+          "hourWholep": [
+            8.7,
+            2.55
+          ],
+          "distancep0": [
+            1,
+            6.25
+          ],
+          "distancep1": [
+            5.5,
+            6.25
+          ],
+          "distancep2": [
+            5.5,
+            7.35
+          ],
+          "distancep3": [
+            1,
+            7.35
+          ],
+          "timep0": [
+            1,
+            2.0
+          ],
+          "timep1": [
+            5.5,
+            2.0
+          ],
+          "timep2": [
+            5.5,
+            3.1
+          ],
+          "timep3": [
+            1,
+            3.1
+          ],
+          "d0p0": [
+            1,
+            6.25
+          ],
+          "d0p1": [
+            2.5,
+            6.25
+          ],
+          "d0p2": [
+            2.5,
+            7.35
+          ],
+          "d0p3": [
+            1,
+            7.35
+          ],
+          "t0p0": [
+            1,
+            2.0
+          ],
+          "t0p1": [
+            2.5,
+            2.0
+          ],
+          "t0p2": [
+            2.5,
+            3.1
+          ],
+          "t0p3": [
+            1,
+            3.1
+          ],
+          "dn0p": [
+            1.75,
+            6.8
+          ],
+          "tn0p": [
+            1.75,
+            2.55
+          ],
+          "d1p0": [
+            2.5,
+            6.25
+          ],
+          "d1p1": [
+            4,
+            6.25
+          ],
+          "d1p2": [
+            4,
+            7.35
+          ],
+          "d1p3": [
+            2.5,
+            7.35
+          ],
+          "t1p0": [
+            2.5,
+            2.0
+          ],
+          "t1p1": [
+            4,
+            2.0
+          ],
+          "t1p2": [
+            4,
+            3.1
+          ],
+          "t1p3": [
+            2.5,
+            3.1
+          ],
+          "dn1p": [
+            3.25,
+            6.8
+          ],
+          "tn1p": [
+            3.25,
+            2.55
+          ],
+          "d2p0": [
+            4,
+            6.25
+          ],
+          "d2p1": [
+            5.5,
+            6.25
+          ],
+          "d2p2": [
+            5.5,
+            7.35
+          ],
+          "d2p3": [
+            4,
+            7.35
+          ],
+          "t2p0": [
+            4,
+            2.0
+          ],
+          "t2p1": [
+            5.5,
+            2.0
+          ],
+          "t2p2": [
+            5.5,
+            3.1
+          ],
+          "t2p3": [
+            4,
+            3.1
+          ],
+          "dn2p": [
+            4.75,
+            6.8
+          ],
+          "tn2p": [
+            4.75,
+            2.55
+          ],
+          "extraDp0": [
+            4,
+            6.25
+          ],
+          "extraDp1": [
+            5.5,
+            6.25
+          ],
+          "extraDp2": [
+            5.5,
+            7.35
+          ],
+          "extraDp3": [
+            4,
+            7.35
+          ],
+          "extraTp0": [
+            4,
+            2.0
+          ],
+          "extraTp1": [
+            5.5,
+            2.0
+          ],
+          "extraTp2": [
+            5.5,
+            3.1
+          ],
+          "extraTp3": [
+            4,
+            3.1
+          ],
+          "extraDnp": [
+            4.75,
+            6.8
+          ],
+          "extraTnp": [
+            4.75,
+            2.55
+          ],
+          "linka": [
+            4.75,
+            3.35
+          ],
+          "linkb": [
+            4.75,
+            6
+          ],
+          "dTotalp": [
+            3.25,
+            5.6
+          ],
+          "tTotalp": [
+            3.25,
+            1.4
+          ],
+          "dFinalp": [
+            4,
+            5.6
+          ],
+          "tFinalp": [
+            4,
+            1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "distanceName",
+            "label": "\\text{Distance}",
+            "at": "distanceNamep",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "timeName",
+            "label": "\\text{Time}",
+            "at": "timeNamep",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "mileOutline",
+            "poly": [
+              "mileOutlinep0",
+              "mileOutlinep1",
+              "mileOutlinep2",
+              "mileOutlinep3"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "solid": false,
+            "start": true
+          },
+          {
+            "id": "hourOutline",
+            "poly": [
+              "hourOutlinep0",
+              "hourOutlinep1",
+              "hourOutlinep2",
+              "hourOutlinep3"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "solid": false,
+            "start": true
+          },
+          {
+            "id": "mileWhole",
+            "label": "1\\text{ mile}",
+            "at": "mileWholep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hourWhole",
+            "label": "1\\text{ hour}",
+            "at": "hourWholep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "distance",
+            "poly": [
+              "distancep0",
+              "distancep1",
+              "distancep2",
+              "distancep3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "time",
+            "poly": [
+              "timep0",
+              "timep1",
+              "timep2",
+              "timep3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "d0",
+            "poly": [
+              "d0p0",
+              "d0p1",
+              "d0p2",
+              "d0p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "t0",
+            "poly": [
+              "t0p0",
+              "t0p1",
+              "t0p2",
+              "t0p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "dn0",
+            "label": "\\tfrac16",
+            "at": "dn0p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tn0",
+            "label": "\\tfrac14",
+            "at": "tn0p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1p0",
+              "d1p1",
+              "d1p2",
+              "d1p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "t1p0",
+              "t1p1",
+              "t1p2",
+              "t1p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "dn1",
+            "label": "\\tfrac16",
+            "at": "dn1p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tn1",
+            "label": "\\tfrac14",
+            "at": "tn1p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2p0",
+              "d2p1",
+              "d2p2",
+              "d2p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "t2p0",
+              "t2p1",
+              "t2p2",
+              "t2p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "dn2",
+            "label": "\\tfrac16",
+            "at": "dn2p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tn2",
+            "label": "\\tfrac14",
+            "at": "tn2p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "extraD",
+            "poly": [
+              "extraDp0",
+              "extraDp1",
+              "extraDp2",
+              "extraDp3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false,
+            "group": "extra"
+          },
+          {
+            "id": "extraT",
+            "poly": [
+              "extraTp0",
+              "extraTp1",
+              "extraTp2",
+              "extraTp3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false,
+            "group": "extra"
+          },
+          {
+            "id": "extraDn",
+            "label": "\\tfrac16",
+            "at": "extraDnp",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": false,
+            "group": "extra",
+            "flies": true
+          },
+          {
+            "id": "extraTn",
+            "label": "\\tfrac14",
+            "at": "extraTnp",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": false,
+            "group": "extra",
+            "flies": true
+          },
+          {
+            "id": "link",
+            "seg": [
+              "linka",
+              "linkb"
+            ],
+            "start": false,
+            "ink": "gold",
+            "w": 2,
+            "group": "extra",
+            "dash": true
+          },
+          {
+            "id": "dTotal",
+            "label": "\\tfrac12\\text{ mile}",
+            "at": "dTotalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tTotal",
+            "label": "\\tfrac34\\text{ hour}",
+            "at": "tTotalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "dFinal",
+            "label": "\\tfrac46=\\tfrac23\\text{ mile}",
+            "at": "dFinalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tFinal",
+            "label": "\\tfrac44=1\\text{ hour}",
+            "at": "tFinalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Keep distance and time together. Blue shows the half mile; orange shows the three-quarter hour.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Build exactly one hour"
+            },
+            {
+              "do": "highlight",
+              "target": "distance",
+              "at": "Blue",
+              "until": "orange"
+            },
+            {
+              "do": "highlight",
+              "target": "time",
+              "at": "orange"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12\\text{ mile}\\;\\longleftrightarrow\\;\\tfrac34\\text{ hour}",
+              "at": "Blue"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Split the measured journey into three equal parts. Since the pace is steady, equal times go with equal distances.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "distance",
+                "time"
+              ],
+              "at": "Split"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "t0",
+                "t1",
+                "t2"
+              ],
+              "at": "Split"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "t0",
+                "d1",
+                "t1",
+                "d2",
+                "t2"
+              ],
+              "at": "equal",
+              "until": "Since"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t0",
+                "t1",
+                "t2"
+              ],
+              "at": "equal",
+              "nth": 2,
+              "until": "equal",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2"
+              ],
+              "at": "equal",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each time piece is one quarter hour. Each distance piece is one sixth mile: half a mile shared into three equal pieces.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tn0",
+                "tn1",
+                "tn2"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dn0",
+                "dn1",
+                "dn2"
+              ],
+              "at": "sixth"
+            },
+            {
+              "do": "clear",
+              "at": "quarter"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\div3=\\frac14\\text{ hour}",
+              "at": "quarter"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac12\\div3=\\frac16\\text{ mile}",
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lift a copy of one pair: one quarter hour with one sixth mile.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "extraD",
+                "extraT",
+                "extraDn",
+                "extraTn"
+              ],
+              "at": "Lift"
+            },
+            {
+              "do": "slide",
+              "target": "extra",
+              "by": [
+                0.75,
+                1.2
+              ],
+              "at": "Lift",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "extraT",
+              "at": "quarter",
+              "until": "with"
+            },
+            {
+              "do": "highlight",
+              "target": "extraD",
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where will this pair fit? The hour needs one more quarter. Predict where the distance will end.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "extraD",
+                "extraT"
+              ],
+              "at": "pair",
+              "until": "hour"
+            },
+            {
+              "do": "highlight",
+              "target": "hourOutline",
+              "at": "hour",
+              "until": "Predict"
+            },
+            {
+              "do": "highlight",
+              "target": "mileOutline",
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide both pieces together. Three pairs become four. The time reaches one whole hour.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "slide",
+              "target": "extra",
+              "by": [
+                0.75,
+                -1.2
+              ],
+              "at": "Slide",
+              "dur": 3.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dTotal",
+                "tTotal"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "link",
+              "at": "time"
+            },
+            {
+              "do": "show",
+              "target": "tFinal",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four sixths of a mile, or two thirds, in exactly one hour. The unit rate is two thirds of a mile per hour.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "dFinal",
+              "at": "Four"
+            },
+            {
+              "do": "clear",
+              "at": "unit"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac23\\text{ mile per hour}",
+              "at": "unit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          9
+        ],
+        "points": {
+          "distanceNamep": [
+            2.3,
+            7.9
+          ],
+          "timeNamep": [
+            1.95,
+            3.65
+          ],
+          "mileOutlinep0": [
+            1,
+            6.25
+          ],
+          "mileOutlinep1": [
+            10,
+            6.25
+          ],
+          "mileOutlinep2": [
+            10,
+            7.35
+          ],
+          "mileOutlinep3": [
+            1,
+            7.35
+          ],
+          "hourOutlinep0": [
+            1,
+            2.0
+          ],
+          "hourOutlinep1": [
+            7,
+            2.0
+          ],
+          "hourOutlinep2": [
+            7,
+            3.1
+          ],
+          "hourOutlinep3": [
+            1,
+            3.1
+          ],
+          "mileWholep": [
+            10,
+            7.95
+          ],
+          "hourWholep": [
+            8.7,
+            2.55
+          ],
+          "distancep0": [
+            1,
+            6.25
+          ],
+          "distancep1": [
+            5.5,
+            6.25
+          ],
+          "distancep2": [
+            5.5,
+            7.35
+          ],
+          "distancep3": [
+            1,
+            7.35
+          ],
+          "timep0": [
+            1,
+            2.0
+          ],
+          "timep1": [
+            5.5,
+            2.0
+          ],
+          "timep2": [
+            5.5,
+            3.1
+          ],
+          "timep3": [
+            1,
+            3.1
+          ],
+          "d0p0": [
+            1,
+            6.25
+          ],
+          "d0p1": [
+            2.5,
+            6.25
+          ],
+          "d0p2": [
+            2.5,
+            7.35
+          ],
+          "d0p3": [
+            1,
+            7.35
+          ],
+          "t0p0": [
+            1,
+            2.0
+          ],
+          "t0p1": [
+            2.5,
+            2.0
+          ],
+          "t0p2": [
+            2.5,
+            3.1
+          ],
+          "t0p3": [
+            1,
+            3.1
+          ],
+          "dn0p": [
+            1.75,
+            6.8
+          ],
+          "tn0p": [
+            1.75,
+            2.55
+          ],
+          "d1p0": [
+            2.5,
+            6.25
+          ],
+          "d1p1": [
+            4,
+            6.25
+          ],
+          "d1p2": [
+            4,
+            7.35
+          ],
+          "d1p3": [
+            2.5,
+            7.35
+          ],
+          "t1p0": [
+            2.5,
+            2.0
+          ],
+          "t1p1": [
+            4,
+            2.0
+          ],
+          "t1p2": [
+            4,
+            3.1
+          ],
+          "t1p3": [
+            2.5,
+            3.1
+          ],
+          "dn1p": [
+            3.25,
+            6.8
+          ],
+          "tn1p": [
+            3.25,
+            2.55
+          ],
+          "d2p0": [
+            4,
+            6.25
+          ],
+          "d2p1": [
+            5.5,
+            6.25
+          ],
+          "d2p2": [
+            5.5,
+            7.35
+          ],
+          "d2p3": [
+            4,
+            7.35
+          ],
+          "t2p0": [
+            4,
+            2.0
+          ],
+          "t2p1": [
+            5.5,
+            2.0
+          ],
+          "t2p2": [
+            5.5,
+            3.1
+          ],
+          "t2p3": [
+            4,
+            3.1
+          ],
+          "dn2p": [
+            4.75,
+            6.8
+          ],
+          "tn2p": [
+            4.75,
+            2.55
+          ],
+          "extraDp0": [
+            5.5,
+            6.25
+          ],
+          "extraDp1": [
+            7,
+            6.25
+          ],
+          "extraDp2": [
+            7,
+            7.35
+          ],
+          "extraDp3": [
+            5.5,
+            7.35
+          ],
+          "extraTp0": [
+            5.5,
+            2.0
+          ],
+          "extraTp1": [
+            7,
+            2.0
+          ],
+          "extraTp2": [
+            7,
+            3.1
+          ],
+          "extraTp3": [
+            5.5,
+            3.1
+          ],
+          "extraDnp": [
+            6.25,
+            6.8
+          ],
+          "extraTnp": [
+            6.25,
+            2.55
+          ],
+          "linka": [
+            6.25,
+            3.35
+          ],
+          "linkb": [
+            6.25,
+            6
+          ],
+          "dTotalp": [
+            3.25,
+            5.6
+          ],
+          "tTotalp": [
+            3.25,
+            1.4
+          ],
+          "dFinalp": [
+            4,
+            5.6
+          ],
+          "tFinalp": [
+            4,
+            1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "distanceName",
+            "label": "\\text{Distance}",
+            "at": "distanceNamep",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "timeName",
+            "label": "\\text{Time}",
+            "at": "timeNamep",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "mileOutline",
+            "poly": [
+              "mileOutlinep0",
+              "mileOutlinep1",
+              "mileOutlinep2",
+              "mileOutlinep3"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "solid": false,
+            "start": true
+          },
+          {
+            "id": "hourOutline",
+            "poly": [
+              "hourOutlinep0",
+              "hourOutlinep1",
+              "hourOutlinep2",
+              "hourOutlinep3"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "solid": false,
+            "start": true
+          },
+          {
+            "id": "mileWhole",
+            "label": "1\\text{ mile}",
+            "at": "mileWholep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hourWhole",
+            "label": "1\\text{ hour}",
+            "at": "hourWholep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "distance",
+            "poly": [
+              "distancep0",
+              "distancep1",
+              "distancep2",
+              "distancep3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "time",
+            "poly": [
+              "timep0",
+              "timep1",
+              "timep2",
+              "timep3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "d0",
+            "poly": [
+              "d0p0",
+              "d0p1",
+              "d0p2",
+              "d0p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "poly": [
+              "t0p0",
+              "t0p1",
+              "t0p2",
+              "t0p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "dn0",
+            "label": "\\tfrac16",
+            "at": "dn0p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tn0",
+            "label": "\\tfrac14",
+            "at": "tn0p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1p0",
+              "d1p1",
+              "d1p2",
+              "d1p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "t1p0",
+              "t1p1",
+              "t1p2",
+              "t1p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "dn1",
+            "label": "\\tfrac16",
+            "at": "dn1p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tn1",
+            "label": "\\tfrac14",
+            "at": "tn1p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2p0",
+              "d2p1",
+              "d2p2",
+              "d2p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "t2p0",
+              "t2p1",
+              "t2p2",
+              "t2p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "dn2",
+            "label": "\\tfrac16",
+            "at": "dn2p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tn2",
+            "label": "\\tfrac14",
+            "at": "tn2p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "extraD",
+            "poly": [
+              "extraDp0",
+              "extraDp1",
+              "extraDp2",
+              "extraDp3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true,
+            "group": "extra"
+          },
+          {
+            "id": "extraT",
+            "poly": [
+              "extraTp0",
+              "extraTp1",
+              "extraTp2",
+              "extraTp3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true,
+            "group": "extra"
+          },
+          {
+            "id": "extraDn",
+            "label": "\\tfrac16",
+            "at": "extraDnp",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true,
+            "group": "extra",
+            "flies": true
+          },
+          {
+            "id": "extraTn",
+            "label": "\\tfrac14",
+            "at": "extraTnp",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true,
+            "group": "extra",
+            "flies": true
+          },
+          {
+            "id": "link",
+            "seg": [
+              "linka",
+              "linkb"
+            ],
+            "start": false,
+            "ink": "gold",
+            "w": 2,
+            "group": "extra",
+            "dash": true
+          },
+          {
+            "id": "dTotal",
+            "label": "\\tfrac12\\text{ mile}",
+            "at": "dTotalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tTotal",
+            "label": "\\tfrac34\\text{ hour}",
+            "at": "tTotalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "dFinal",
+            "label": "\\tfrac46=\\tfrac23\\text{ mile}",
+            "at": "dFinalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tFinal",
+            "label": "\\tfrac44=1\\text{ hour}",
+            "at": "tFinalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The picture also explains the arithmetic. Three pieces became four, so both quantities grew by a factor of four thirds.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Why multiply by $\\tfrac43$?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "t0",
+                "t1",
+                "t2"
+              ],
+              "at": "Three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "t0",
+                "t1",
+                "t2",
+                "extraD",
+                "extraT"
+              ],
+              "at": "four",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\times\\frac43=1\\text{ hour}",
+              "at": "factor"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four thirds is the reciprocal of three quarters: swap the top and the bottom. A number times its reciprocal is one.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "term",
+              "word": "Reciprocal",
+              "meaning": "Swap the top and the bottom: $\\tfrac34$ becomes $\\tfrac43$. A number times its reciprocal is 1.",
+              "at": "reciprocal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t0",
+                "t1",
+                "t2",
+                "extraT"
+              ],
+              "at": "times",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "tFinal",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way to divide by a fraction: multiply by its reciprocal. Write the rate as distance over time.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The easy way: $\\div\\tfrac34$ is $\\times\\tfrac43$",
+              "at": "easy"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\frac12\\text{ mile}}{\\frac34\\text{ hour}}",
+              "fresh": true,
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fraction bar means divide. Keep the half, swap only the divisor, and multiply.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\tfrac12\\div\\tfrac34=\\tfrac12\\times\\tfrac43",
+              "at": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t0",
+                "t1",
+                "t2",
+                "extraT"
+              ],
+              "at": "divisor",
+              "until": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One half times four thirds is two thirds of a mile per hour, the rate the picture built.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\frac23\\text{ mile per hour}",
+              "at": "thirds",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dFinal",
+              "at": "picture"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: take away the added pair. Three quarters of an hour at this rate must give back the half mile.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check: three of the four pairs.",
+              "at": "Check"
+            },
+            {
+              "do": "slide",
+              "target": "extra",
+              "by": [
+                0,
+                1.3
+              ],
+              "at": "away",
+              "dur": 2
+            },
+            {
+              "do": "hide",
+              "target": "extra",
+              "at": "must"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dFinal",
+                "tFinal"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dTotal",
+                "tTotal"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac23\\times\\frac34=\\frac12\\text{ mile}",
+              "at": "give"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half a mile grew to two thirds because one hour is more time than three quarters of an hour.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dTotal",
+              "at": "Half",
+              "until": "grew"
+            },
+            {
+              "do": "show",
+              "target": [
+                "extraD",
+                "extraT",
+                "extraDn",
+                "extraTn",
+                "link"
+              ],
+              "at": "grew"
+            },
+            {
+              "do": "slide",
+              "target": "extra",
+              "by": [
+                0,
+                -1.3
+              ],
+              "dur": 0.8,
+              "at": "grew"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dTotal",
+                "tTotal"
+              ],
+              "at": "thirds"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dFinal",
+                "tFinal"
+              ],
+              "at": "thirds"
+            },
+            {
+              "do": "highlight",
+              "target": "tFinal",
+              "at": "more"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          9
+        ],
+        "points": {
+          "roada": [
+            1,
+            2
+          ],
+          "roadb": [
+            10,
+            2
+          ],
+          "traila": [
+            1,
+            1.8
+          ],
+          "trailb": [
+            10,
+            1.8
+          ],
+          "mark0a": [
+            1,
+            1.7
+          ],
+          "mark0b": [
+            1,
+            2.25
+          ],
+          "mile0p": [
+            1,
+            1.05
+          ],
+          "mark1a": [
+            5.5,
+            1.7
+          ],
+          "mark1b": [
+            5.5,
+            2.25
+          ],
+          "mile1p": [
+            5.5,
+            1.05
+          ],
+          "mark2a": [
+            10,
+            1.7
+          ],
+          "mark2b": [
+            10,
+            2.25
+          ],
+          "mile2p": [
+            10,
+            1.05
+          ],
+          "pacep": [
+            6,
+            0.2
+          ],
+          "personHeadp": [
+            5.5,
+            3.65
+          ],
+          "bodya": [
+            5.5,
+            3.4
+          ],
+          "bodyb": [
+            5.38,
+            2.75
+          ],
+          "legAa": [
+            5.38,
+            2.75
+          ],
+          "legAb": [
+            5,
+            2.05
+          ],
+          "legBa": [
+            5.38,
+            2.75
+          ],
+          "legBb": [
+            5.9,
+            2.05
+          ],
+          "armAa": [
+            5.46,
+            3.2
+          ],
+          "armAb": [
+            6,
+            2.95
+          ],
+          "armBa": [
+            5.46,
+            3.2
+          ],
+          "armBb": [
+            5,
+            2.95
+          ],
+          "watchp": [
+            6,
+            6.5
+          ],
+          "buttonp0": [
+            5.75,
+            8.05
+          ],
+          "buttonp1": [
+            6.25,
+            8.05
+          ],
+          "buttonp2": [
+            6.25,
+            8.4
+          ],
+          "buttonp3": [
+            5.75,
+            8.4
+          ],
+          "tick0a": [
+            7.3,
+            6.5
+          ],
+          "tick0b": [
+            7.45,
+            6.5
+          ],
+          "tick1a": [
+            7.12583302491977,
+            7.15
+          ],
+          "tick1b": [
+            7.255736835487436,
+            7.225
+          ],
+          "tick2a": [
+            6.65,
+            7.62583302491977
+          ],
+          "tick2b": [
+            6.725,
+            7.755736835487436
+          ],
+          "tick3a": [
+            6,
+            7.8
+          ],
+          "tick3b": [
+            6,
+            7.95
+          ],
+          "tick4a": [
+            5.3500000000000005,
+            7.62583302491977
+          ],
+          "tick4b": [
+            5.275,
+            7.755736835487436
+          ],
+          "tick5a": [
+            4.87416697508023,
+            7.15
+          ],
+          "tick5b": [
+            4.744263164512564,
+            7.225
+          ],
+          "tick6a": [
+            4.7,
+            6.5
+          ],
+          "tick6b": [
+            4.55,
+            6.5
+          ],
+          "tick7a": [
+            4.87416697508023,
+            5.8500000000000005
+          ],
+          "tick7b": [
+            4.744263164512564,
+            5.775
+          ],
+          "tick8a": [
+            5.35,
+            5.374166975080231
+          ],
+          "tick8b": [
+            5.2749999999999995,
+            5.244263164512565
+          ],
+          "tick9a": [
+            6,
+            5.2
+          ],
+          "tick9b": [
+            6,
+            5.05
+          ],
+          "tick10a": [
+            6.65,
+            5.37416697508023
+          ],
+          "tick10b": [
+            6.725,
+            5.244263164512564
+          ],
+          "tick11a": [
+            7.125833024919769,
+            5.85
+          ],
+          "tick11b": [
+            7.255736835487435,
+            5.7749999999999995
+          ],
+          "handTip": {
+            "on": "watch",
+            "deg": -180
+          },
+          "elapsedp": [
+            6,
+            4.4
+          ],
+          "hourp": [
+            6,
+            4.4
+          ],
+          "finishp": [
+            8.8,
+            3.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "road",
+            "seg": [
+              "roada",
+              "roadb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "trail",
+            "seg": [
+              "traila",
+              "trailb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "mark0",
+            "seg": [
+              "mark0a",
+              "mark0b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "mile0",
+            "label": "0",
+            "at": "mile0p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "mark1",
+            "seg": [
+              "mark1a",
+              "mark1b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "mile1",
+            "label": "\\tfrac12",
+            "at": "mile1p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "mark2",
+            "seg": [
+              "mark2a",
+              "mark2b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "mile2",
+            "label": "1\\text{ mile}",
+            "at": "mile2p",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "pace",
+            "label": "\\text{Steady pace}",
+            "at": "pacep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "personHead",
+            "circle": "personHeadp",
+            "r": 0.23,
+            "fill": "gold-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "walker"
+          },
+          {
+            "id": "body",
+            "seg": [
+              "bodya",
+              "bodyb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "legA",
+            "seg": [
+              "legAa",
+              "legAb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "legB",
+            "seg": [
+              "legBa",
+              "legBb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "armA",
+            "seg": [
+              "armAa",
+              "armAb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "armB",
+            "seg": [
+              "armBa",
+              "armBb"
+            ],
+            "start": true,
+            "ink": "blue",
+            "w": 2,
+            "group": "walker"
+          },
+          {
+            "id": "watch",
+            "circle": "watchp",
+            "r": 1.55,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "button",
+            "poly": [
+              "buttonp0",
+              "buttonp1",
+              "buttonp2",
+              "buttonp3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "tick0",
+            "seg": [
+              "tick0a",
+              "tick0b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick1",
+            "seg": [
+              "tick1a",
+              "tick1b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick2",
+            "seg": [
+              "tick2a",
+              "tick2b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick3",
+            "seg": [
+              "tick3a",
+              "tick3b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick4",
+            "seg": [
+              "tick4a",
+              "tick4b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick5",
+            "seg": [
+              "tick5a",
+              "tick5b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick6",
+            "seg": [
+              "tick6a",
+              "tick6b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick7",
+            "seg": [
+              "tick7a",
+              "tick7b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick8",
+            "seg": [
+              "tick8a",
+              "tick8b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick9",
+            "seg": [
+              "tick9a",
+              "tick9b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick10",
+            "seg": [
+              "tick10a",
+              "tick10b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tick11",
+            "seg": [
+              "tick11a",
+              "tick11b"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "hand",
+            "vector": [
+              "watchp",
+              "handTip"
+            ],
+            "ink": "warm",
+            "start": true,
+            "w": 3
+          },
+          {
+            "id": "elapsed",
+            "label": "45\\text{ min}=\\tfrac34\\text{ hour}",
+            "at": "elapsedp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "hour",
+            "label": "60\\text{ min}=1\\text{ hour}",
+            "at": "hourp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "finish",
+            "label": "\\tfrac23\\text{ mile}",
+            "at": "finishp",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let the walker use those last fifteen minutes. Same pace, one extra sixth of a mile.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One hour, two thirds of a mile"
+            },
+            {
+              "do": "slide",
+              "target": "walker",
+              "by": [
+                1.5,
+                0
+              ],
+              "at": "last",
+              "dur": 3.6
+            },
+            {
+              "do": "glide",
+              "point": "handTip",
+              "deg": -270,
+              "at": "last",
+              "dur": 3.6
+            },
+            {
+              "do": "hide",
+              "target": "elapsed",
+              "at": "extra"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hour",
+                "finish"
+              ],
+              "at": "extra"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac34\\text{ hour}\\longrightarrow1\\text{ hour}",
+              "at": "last"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixty minutes, and the walker stops short of the mile marker. In one hour, two thirds of a mile is less than one mile, so one hour is not enough.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mile2",
+              "at": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "finish",
+              "at": "two"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tfrac23\\text{ mile}<1\\text{ mile}",
+              "at": "less"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          1.2,
+          0.7,
+          11.3,
+          8.5
+        ],
+        "points": {
+          "scalep0": [
+            2,
+            1.5
+          ],
+          "scalep1": [
+            6.9,
+            1.5
+          ],
+          "scalep2": [
+            6.9,
+            2.7
+          ],
+          "scalep3": [
+            2,
+            2.7
+          ],
+          "weightp": [
+            4.45,
+            2.1
+          ],
+          "onePoundp": [
+            5.7,
+            2.1
+          ],
+          "cheese0p0": [
+            2,
+            3.2
+          ],
+          "cheese0p1": [
+            4.4,
+            3.2
+          ],
+          "cheese0p2": [
+            4.4,
+            5.2
+          ],
+          "cheese0p3": [
+            2,
+            5.2
+          ],
+          "hole0p": [
+            2.7,
+            4.4
+          ],
+          "price0p": [
+            3.2,
+            6.2
+          ],
+          "cheese1p0": [
+            4.5,
+            3.2
+          ],
+          "cheese1p1": [
+            6.9,
+            3.2
+          ],
+          "cheese1p2": [
+            6.9,
+            5.2
+          ],
+          "cheese1p3": [
+            4.5,
+            5.2
+          ],
+          "hole1p": [
+            5.2,
+            4.4
+          ],
+          "price1p": [
+            5.7,
+            6.2
+          ],
+          "cheese2p0": [
+            7,
+            3.2
+          ],
+          "cheese2p1": [
+            9.4,
+            3.2
+          ],
+          "cheese2p2": [
+            9.4,
+            5.2
+          ],
+          "cheese2p3": [
+            7,
+            5.2
+          ],
+          "hole2p": [
+            7.7,
+            4.4
+          ],
+          "price2p": [
+            8.2,
+            6.2
+          ],
+          "costp": [
+            4.45,
+            7.6
+          ],
+          "newCostp": [
+            5.7,
+            7.6
+          ],
+          "cheeseWholeA": [
+            2,
+            3.2
+          ],
+          "cheeseWholeB": [
+            6.9,
+            3.2
+          ],
+          "cheeseWholeC": [
+            6.9,
+            5.2
+          ],
+          "cheeseWholeD": [
+            2,
+            5.2
+          ],
+          "lbp0": [
+            2,
+            1.5
+          ],
+          "lbp1": [
+            9.4,
+            1.5
+          ],
+          "lbp2": [
+            9.4,
+            2.7
+          ],
+          "lbp3": [
+            2,
+            2.7
+          ],
+          "lbWholep": [
+            10.45,
+            2.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "lbOutline",
+            "poly": [
+              "lbp0",
+              "lbp1",
+              "lbp2",
+              "lbp3"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "solid": false,
+            "start": true
+          },
+          {
+            "id": "lbWhole",
+            "label": "1\\text{ lb}",
+            "at": "lbWholep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "scale",
+            "poly": [
+              "scalep0",
+              "scalep1",
+              "scalep2",
+              "scalep3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "weight",
+            "label": "\\tfrac23\\text{ lb}",
+            "at": "weightp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "onePound",
+            "label": "1\\text{ lb}",
+            "at": "onePoundp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "cheeseWhole",
+            "poly": [
+              "cheeseWholeA",
+              "cheeseWholeB",
+              "cheeseWholeC",
+              "cheeseWholeD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "cheese0",
+            "poly": [
+              "cheese0p0",
+              "cheese0p1",
+              "cheese0p2",
+              "cheese0p3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "hole0",
+            "circle": "hole0p",
+            "r": 0.2,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "piece0"
+          },
+          {
+            "id": "price0",
+            "label": "\\$4",
+            "at": "price0p",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "cheese1",
+            "poly": [
+              "cheese1p0",
+              "cheese1p1",
+              "cheese1p2",
+              "cheese1p3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "hole1",
+            "circle": "hole1p",
+            "r": 0.2,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "piece1"
+          },
+          {
+            "id": "price1",
+            "label": "\\$4",
+            "at": "price1p",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "cheese2",
+            "poly": [
+              "cheese2p0",
+              "cheese2p1",
+              "cheese2p2",
+              "cheese2p3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "hole2",
+            "circle": "hole2p",
+            "r": 0.2,
+            "fill": "paper",
+            "ink": "ink",
+            "start": false,
+            "group": "piece2"
+          },
+          {
+            "id": "price2",
+            "label": "\\$4",
+            "at": "price2p",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "cost",
+            "label": "\\$8",
+            "at": "costp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "newCost",
+            "label": "\\$12",
+            "at": "newCostp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two thirds of a pound of cheese costs eight dollars. Find the price per pound.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Dollars per pound"
+            },
+            {
+              "do": "highlight",
+              "target": "weight",
+              "at": "thirds",
+              "until": "costs"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac23\\text{ lb costs }\\$8",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "cost",
+              "at": "eight",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": "lbWhole",
+              "at": "pound",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight dollars buys less than a pound. Will a whole pound cost more or less than eight dollars?",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "weight",
+              "at": "less",
+              "until": "Will"
+            },
+            {
+              "do": "highlight",
+              "target": "lbOutline",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two thirds is two pieces of one third each. Each third of a pound costs eight divided by two: four dollars.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cheeseWhole",
+              "at": "pieces"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cheese0",
+                "cheese1"
+              ],
+              "at": "pieces"
+            },
+            {
+              "do": "write",
+              "tex": "8\\div2=4",
+              "at": "divided"
+            },
+            {
+              "do": "show",
+              "target": [
+                "price0",
+                "price1"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add one more third at the same price. Three thirds make one pound, and three times four dollars is twelve dollars.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cheese2",
+                "hole2",
+                "price2"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "move",
+              "points": {
+                "scalep1": [
+                  9.4,
+                  1.5
+                ],
+                "scalep2": [
+                  9.4,
+                  2.7
+                ]
+              },
+              "at": "Three",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "weight",
+                "lbWhole"
+              ],
+              "at": "pound"
+            },
+            {
+              "do": "show",
+              "target": "onePound",
+              "at": "pound"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times3=12",
+              "at": "twelve"
+            },
+            {
+              "do": "hide",
+              "target": "cost",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "newCost",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing by two, then multiplying by three, is multiplying by three halves: the reciprocal of two thirds. So eight divided by two thirds is twelve.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cheese0",
+                "cheese1"
+              ],
+              "at": "two",
+              "until": "multiplying"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cheese0",
+                "cheese1",
+                "cheese2"
+              ],
+              "at": "three",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "8\\div\\frac23=8\\times\\frac32=12",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve dollars per pound: more than eight. Dividing by a number less than one gives a larger number.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\$12\\text{ per pound}",
+              "at": "Twelve"
+            },
+            {
+              "do": "text",
+              "text": "Dividing by a number less than 1 gives a larger number.",
+              "at": "Dividing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          1.6,
+          0.3,
+          10.2,
+          7.9
+        ],
+        "points": {
+          "sugarlefta": [
+            2.4,
+            2.1
+          ],
+          "sugarleftb": [
+            2.4,
+            6.300000000000001
+          ],
+          "sugarbasea": [
+            2.4,
+            2.1
+          ],
+          "sugarbaseb": [
+            4.699999999999999,
+            2.1
+          ],
+          "sugarrighta": [
+            4.699999999999999,
+            2.1
+          ],
+          "sugarrightb": [
+            4.699999999999999,
+            6.300000000000001
+          ],
+          "sugarhandleAa": [
+            4.699999999999999,
+            5.5
+          ],
+          "sugarhandleAb": [
+            5.249999999999999,
+            5.5
+          ],
+          "sugarhandleBa": [
+            5.249999999999999,
+            5.5
+          ],
+          "sugarhandleBb": [
+            5.249999999999999,
+            3.4000000000000004
+          ],
+          "sugarhandleCa": [
+            5.249999999999999,
+            3.4000000000000004
+          ],
+          "sugarhandleCb": [
+            4.699999999999999,
+            3.4000000000000004
+          ],
+          "sugar0p0": [
+            2.4,
+            2.1
+          ],
+          "sugar0p1": [
+            4.699999999999999,
+            2.1
+          ],
+          "sugar0p2": [
+            4.699999999999999,
+            3.1500000000000004
+          ],
+          "sugar0p3": [
+            2.4,
+            3.1500000000000004
+          ],
+          "sugar1p0": [
+            2.4,
+            3.1500000000000004
+          ],
+          "sugar1p1": [
+            4.699999999999999,
+            3.1500000000000004
+          ],
+          "sugar1p2": [
+            4.699999999999999,
+            4.2
+          ],
+          "sugar1p3": [
+            2.4,
+            4.2
+          ],
+          "sugar2p0": [
+            2.4,
+            4.2
+          ],
+          "sugar2p1": [
+            4.699999999999999,
+            4.2
+          ],
+          "sugar2p2": [
+            4.699999999999999,
+            5.25
+          ],
+          "sugar2p3": [
+            2.4,
+            5.25
+          ],
+          "sugartitlep": [
+            3.55,
+            7.3
+          ],
+          "sugarstartp": [
+            3.55,
+            1
+          ],
+          "sugarendp": [
+            3.55,
+            1
+          ],
+          "sugarfulla": [
+            2.3,
+            6.300000000000001
+          ],
+          "sugarfullb": [
+            4.799999999999999,
+            6.300000000000001
+          ],
+          "flourlefta": [
+            7.1,
+            2.1
+          ],
+          "flourleftb": [
+            7.1,
+            6.300000000000001
+          ],
+          "flourbasea": [
+            7.1,
+            2.1
+          ],
+          "flourbaseb": [
+            9.399999999999999,
+            2.1
+          ],
+          "flourrighta": [
+            9.399999999999999,
+            2.1
+          ],
+          "flourrightb": [
+            9.399999999999999,
+            6.300000000000001
+          ],
+          "flourhandleAa": [
+            9.399999999999999,
+            5.5
+          ],
+          "flourhandleAb": [
+            9.95,
+            5.5
+          ],
+          "flourhandleBa": [
+            9.95,
+            5.5
+          ],
+          "flourhandleBb": [
+            9.95,
+            3.4000000000000004
+          ],
+          "flourhandleCa": [
+            9.95,
+            3.4000000000000004
+          ],
+          "flourhandleCb": [
+            9.399999999999999,
+            3.4000000000000004
+          ],
+          "flour0p0": [
+            7.1,
+            2.1
+          ],
+          "flour0p1": [
+            9.399999999999999,
+            2.1
+          ],
+          "flour0p2": [
+            9.399999999999999,
+            3.5
+          ],
+          "flour0p3": [
+            7.1,
+            3.5
+          ],
+          "flour1p0": [
+            7.1,
+            3.5
+          ],
+          "flour1p1": [
+            9.399999999999999,
+            3.5
+          ],
+          "flour1p2": [
+            9.399999999999999,
+            4.9
+          ],
+          "flour1p3": [
+            7.1,
+            4.9
+          ],
+          "flour2p0": [
+            7.1,
+            4.9
+          ],
+          "flour2p1": [
+            9.399999999999999,
+            4.9
+          ],
+          "flour2p2": [
+            9.399999999999999,
+            6.300000000000001
+          ],
+          "flour2p3": [
+            7.1,
+            6.300000000000001
+          ],
+          "flourtitlep": [
+            8.25,
+            7.3
+          ],
+          "flourstartp": [
+            8.25,
+            1
+          ],
+          "flourendp": [
+            8.25,
+            1
+          ],
+          "flourfulla": [
+            7,
+            6.300000000000001
+          ],
+          "flourfullb": [
+            9.499999999999998,
+            6.300000000000001
+          ]
+        },
+        "parts": [
+          {
+            "id": "sugarleft",
+            "seg": [
+              "sugarlefta",
+              "sugarleftb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "sugarbase",
+            "seg": [
+              "sugarbasea",
+              "sugarbaseb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "sugarright",
+            "seg": [
+              "sugarrighta",
+              "sugarrightb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "sugarhandleA",
+            "seg": [
+              "sugarhandleAa",
+              "sugarhandleAb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "sugarhandleB",
+            "seg": [
+              "sugarhandleBa",
+              "sugarhandleBb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "sugarhandleC",
+            "seg": [
+              "sugarhandleCa",
+              "sugarhandleCb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "sugar0",
+            "poly": [
+              "sugar0p0",
+              "sugar0p1",
+              "sugar0p2",
+              "sugar0p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true,
+            "group": "portion0"
+          },
+          {
+            "id": "sugar1",
+            "poly": [
+              "sugar1p0",
+              "sugar1p1",
+              "sugar1p2",
+              "sugar1p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false,
+            "group": "portion1"
+          },
+          {
+            "id": "sugar2",
+            "poly": [
+              "sugar2p0",
+              "sugar2p1",
+              "sugar2p2",
+              "sugar2p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false,
+            "group": "portion2"
+          },
+          {
+            "id": "sugartitle",
+            "label": "\\text{Sugar}",
+            "at": "sugartitlep",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "sugarstart",
+            "label": "\\tfrac14\\text{ cup}",
+            "at": "sugarstartp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "sugarend",
+            "label": "\\tfrac34\\text{ cup}",
+            "at": "sugarendp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "sugarfull",
+            "seg": [
+              "sugarfulla",
+              "sugarfullb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "flourleft",
+            "seg": [
+              "flourlefta",
+              "flourleftb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "flourbase",
+            "seg": [
+              "flourbasea",
+              "flourbaseb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "flourright",
+            "seg": [
+              "flourrighta",
+              "flourrightb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "flourhandleA",
+            "seg": [
+              "flourhandleAa",
+              "flourhandleAb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "flourhandleB",
+            "seg": [
+              "flourhandleBa",
+              "flourhandleBb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "flourhandleC",
+            "seg": [
+              "flourhandleCa",
+              "flourhandleCb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "flour0",
+            "poly": [
+              "flour0p0",
+              "flour0p1",
+              "flour0p2",
+              "flour0p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true,
+            "group": "portion0"
+          },
+          {
+            "id": "flour1",
+            "poly": [
+              "flour1p0",
+              "flour1p1",
+              "flour1p2",
+              "flour1p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false,
+            "group": "portion1"
+          },
+          {
+            "id": "flour2",
+            "poly": [
+              "flour2p0",
+              "flour2p1",
+              "flour2p2",
+              "flour2p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false,
+            "group": "portion2"
+          },
+          {
+            "id": "flourtitle",
+            "label": "\\text{Flour}",
+            "at": "flourtitlep",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "flourstart",
+            "label": "\\tfrac13\\text{ cup}",
+            "at": "flourstartp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "flourend",
+            "label": "1\\text{ cup}",
+            "at": "flourendp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "flourfull",
+            "seg": [
+              "flourfulla",
+              "flourfullb"
+            ],
+            "start": true,
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A recipe pairs one quarter cup of sugar with one third cup of flour. Find sugar per cup of flour.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sugar per cup of flour"
+            },
+            {
+              "do": "highlight",
+              "target": "sugar0",
+              "at": "sugar",
+              "until": "flour"
+            },
+            {
+              "do": "highlight",
+              "target": "flour0",
+              "at": "flour",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": "flourtitle",
+              "at": "flour",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac14\\text{ cup sugar to }\\tfrac13\\text{ cup flour}",
+              "at": "pairs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both are measured in cups, so read the words. Flour comes after per, so flour goes on the bottom and must become one cup.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "flourtitle",
+              "at": "Flour"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\frac14\\text{ cup sugar}}{\\frac13\\text{ cup flour}}",
+              "fresh": true,
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the recipe together. A second portion. A third portion. The flour cup is full; the sugar cup is three quarters full.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "portion1",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "portion2",
+              "at": "third"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sugarstart",
+                "flourstart"
+              ],
+              "at": "full"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sugarend",
+                "flourend"
+              ],
+              "at": "full"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide sugar by flour. The reciprocal of one third is three, so one quarter times three is three quarters.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear",
+              "at": "reciprocal"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac14\\div\\frac13=\\frac14\\times3",
+              "at": "reciprocal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three quarters of a cup of sugar per cup of flour.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\begin{gathered}\\tfrac34\\text{ cup sugar}\\\\\\text{per 1 cup flour}\\end{gathered}",
+              "at": "Three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.3,
+          16.4,
+          12.6
+        ],
+        "points": {
+          "TL": [
+            0,
+            12
+          ],
+          "C0": {
+            "anchor": [
+              "t",
+              "cell:1,4"
+            ]
+          },
+          "C1": {
+            "anchor": [
+              "t",
+              "cell:2,3"
+            ]
+          },
+          "C2": {
+            "anchor": [
+              "t",
+              "cell:3,4"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "TL",
+            "corner": "Day",
+            "head": [
+              "Miles",
+              "Hours",
+              "Claim A",
+              "Claim B"
+            ],
+            "rows": [
+              {
+                "label": "Mon",
+                "cells": [
+                  "$5\\tfrac12$",
+                  "$2$",
+                  "$11$",
+                  "$2\\tfrac34$"
+                ]
+              },
+              {
+                "label": "Wed",
+                "cells": [
+                  "$3\\tfrac38$",
+                  "$1\\tfrac12$",
+                  "$2\\tfrac14$",
+                  "$\\tfrac49$"
+                ]
+              },
+              {
+                "label": "Fri",
+                "cells": [
+                  "$1\\tfrac78$",
+                  "$\\tfrac34$",
+                  "$2\\tfrac16$",
+                  "$2\\tfrac12$"
+                ]
+              }
+            ],
+            "cell": [
+              3.2,
+              3.0
+            ],
+            "labelW": 3.0,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "c0",
+            "circle": "C0",
+            "r": 1.05,
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "c1",
+            "circle": "C1",
+            "r": 1.05,
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "c2",
+            "circle": "C2",
+            "r": 1.05,
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A hiker walked on three days, and each day has two claimed speeds. Speed in miles per hour is the miles divided by the hours. Choose the three true claims.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Choose the three true speeds"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.col.3",
+                "t.col.4"
+              ],
+              "at": "claimed",
+              "until": "Speed"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{miles per hour}=\\frac{\\text{miles}}{\\text{hours}}",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.col.3",
+                "t.col.4"
+              ],
+              "at": "Choose"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Monday: five and a half miles in two hours. Halve both, so the hours become one.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.row.1",
+              "at": "Monday"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "five",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "two",
+              "until": "Halve"
+            },
+            {
+              "do": "clear",
+              "at": "Halve"
+            },
+            {
+              "do": "write",
+              "tex": "5\\tfrac12\\div2",
+              "fresh": true,
+              "at": "Halve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of five is two and a half, and half of a half is a quarter. Two and three quarters miles per hour.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "five",
+              "until": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "=2\\tfrac12+\\tfrac14",
+              "at": "quarter"
+            },
+            {
+              "do": "write",
+              "tex": "=2\\tfrac34",
+              "at": "quarters"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and three quarters is true. Eleven is five and a half times two: it multiplies instead of dividing.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "c0",
+              "at": "true"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.3",
+              "at": "Eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Wednesday: three and three eighths miles in one and a half hours. Write each mixed number as one fraction.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.row.2",
+              "at": "Wednesday"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.2.1",
+                "t.cell.2.2"
+              ],
+              "at": "mixed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three wholes are twenty-four eighths, so three and three eighths is twenty-seven eighths. One and a half is three halves.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "twenty-four"
+            },
+            {
+              "do": "write",
+              "tex": "3\\tfrac38=\\frac{24}{8}+\\frac38=\\frac{27}{8}",
+              "fresh": true,
+              "at": "twenty-four"
+            },
+            {
+              "do": "write",
+              "tex": "1\\tfrac12=\\frac32",
+              "fresh": true,
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by three halves: multiply by two thirds. That is fifty-four twenty-fourths, or nine fourths: two and one quarter miles per hour.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{27}{8}\\div\\frac32=\\frac{27}{8}\\times\\frac23",
+              "fresh": true,
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{54}{24}",
+              "at": "fifty-four"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{54\\div6}{24\\div6}=\\frac94=2\\tfrac14",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and one quarter is true. Four ninths is the hours divided by the miles: hours per mile, not miles per hour.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "true"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.4",
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Friday: one and seven eighths miles in three quarters of an hour. One and seven eighths is fifteen eighths.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.row.3",
+              "at": "Friday"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.1",
+              "at": "one",
+              "until": "quarters"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.2",
+              "at": "quarters",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "clear",
+              "at": "fifteen"
+            },
+            {
+              "do": "write",
+              "tex": "1\\tfrac78=\\frac{15}{8}",
+              "fresh": true,
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by three quarters: multiply by four thirds. The hours become one, and the miles grow by the same factor.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{15}{8}\\div\\frac34=\\frac{15}{8}\\times\\frac43",
+              "fresh": true,
+              "at": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.2",
+              "at": "hours",
+              "until": "miles"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.1",
+              "at": "miles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is sixty twenty-fourths, or five halves: two and a half miles per hour.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\frac{60}{24}",
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac52=2\\tfrac12",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and a half is true. Two and one sixth multiplies only the seven eighths and keeps the one apart: write the whole mixed number as one fraction first.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "true"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.3",
+              "at": "sixth",
+              "until": "write"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.1",
+              "at": "write"
+            },
+            {
+              "do": "clear",
+              "at": "multiplies"
+            },
+            {
+              "do": "write",
+              "id": "slip",
+              "tex": "1+\\tfrac78\\times\\tfrac43=1+\\tfrac76=2\\tfrac16",
+              "fresh": true,
+              "at": "multiplies"
+            },
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "write"
+            },
+            {
+              "do": "write",
+              "tex": "1\\tfrac78=\\frac{15}{8}",
+              "fresh": true,
+              "at": "fraction"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So choose Monday, two and three quarters; Wednesday, two and one quarter; and Friday, two and a half.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "given",
+              "target": "t",
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "\\begin{gathered}\\text{Monday: }2\\tfrac34\\\\\\text{Wednesday: }2\\tfrac14\\\\\\text{Friday: }2\\tfrac12\\end{gathered}",
+              "at": "choose"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.4",
+              "at": "Monday",
+              "until": "Wednesday"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.3",
+              "at": "Wednesday",
+              "until": "Friday"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.4",
+              "at": "Friday"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          9
+        ],
+        "points": {
+          "distanceNamep": [
+            2.3,
+            7.9
+          ],
+          "timeNamep": [
+            1.95,
+            3.65
+          ],
+          "mileOutlinep0": [
+            1,
+            6.25
+          ],
+          "mileOutlinep1": [
+            10,
+            6.25
+          ],
+          "mileOutlinep2": [
+            10,
+            7.35
+          ],
+          "mileOutlinep3": [
+            1,
+            7.35
+          ],
+          "hourOutlinep0": [
+            1,
+            2.0
+          ],
+          "hourOutlinep1": [
+            7,
+            2.0
+          ],
+          "hourOutlinep2": [
+            7,
+            3.1
+          ],
+          "hourOutlinep3": [
+            1,
+            3.1
+          ],
+          "mileWholep": [
+            10,
+            7.95
+          ],
+          "hourWholep": [
+            8.7,
+            2.55
+          ],
+          "distancep0": [
+            1,
+            6.25
+          ],
+          "distancep1": [
+            5.5,
+            6.25
+          ],
+          "distancep2": [
+            5.5,
+            7.35
+          ],
+          "distancep3": [
+            1,
+            7.35
+          ],
+          "timep0": [
+            1,
+            2.0
+          ],
+          "timep1": [
+            5.5,
+            2.0
+          ],
+          "timep2": [
+            5.5,
+            3.1
+          ],
+          "timep3": [
+            1,
+            3.1
+          ],
+          "d0p0": [
+            1,
+            6.25
+          ],
+          "d0p1": [
+            2.5,
+            6.25
+          ],
+          "d0p2": [
+            2.5,
+            7.35
+          ],
+          "d0p3": [
+            1,
+            7.35
+          ],
+          "t0p0": [
+            1,
+            2.0
+          ],
+          "t0p1": [
+            2.5,
+            2.0
+          ],
+          "t0p2": [
+            2.5,
+            3.1
+          ],
+          "t0p3": [
+            1,
+            3.1
+          ],
+          "dn0p": [
+            1.75,
+            6.8
+          ],
+          "tn0p": [
+            1.75,
+            2.55
+          ],
+          "d1p0": [
+            2.5,
+            6.25
+          ],
+          "d1p1": [
+            4,
+            6.25
+          ],
+          "d1p2": [
+            4,
+            7.35
+          ],
+          "d1p3": [
+            2.5,
+            7.35
+          ],
+          "t1p0": [
+            2.5,
+            2.0
+          ],
+          "t1p1": [
+            4,
+            2.0
+          ],
+          "t1p2": [
+            4,
+            3.1
+          ],
+          "t1p3": [
+            2.5,
+            3.1
+          ],
+          "dn1p": [
+            3.25,
+            6.8
+          ],
+          "tn1p": [
+            3.25,
+            2.55
+          ],
+          "d2p0": [
+            4,
+            6.25
+          ],
+          "d2p1": [
+            5.5,
+            6.25
+          ],
+          "d2p2": [
+            5.5,
+            7.35
+          ],
+          "d2p3": [
+            4,
+            7.35
+          ],
+          "t2p0": [
+            4,
+            2.0
+          ],
+          "t2p1": [
+            5.5,
+            2.0
+          ],
+          "t2p2": [
+            5.5,
+            3.1
+          ],
+          "t2p3": [
+            4,
+            3.1
+          ],
+          "dn2p": [
+            4.75,
+            6.8
+          ],
+          "tn2p": [
+            4.75,
+            2.55
+          ],
+          "extraDp0": [
+            5.5,
+            6.25
+          ],
+          "extraDp1": [
+            7,
+            6.25
+          ],
+          "extraDp2": [
+            7,
+            7.35
+          ],
+          "extraDp3": [
+            5.5,
+            7.35
+          ],
+          "extraTp0": [
+            5.5,
+            2.0
+          ],
+          "extraTp1": [
+            7,
+            2.0
+          ],
+          "extraTp2": [
+            7,
+            3.1
+          ],
+          "extraTp3": [
+            5.5,
+            3.1
+          ],
+          "extraDnp": [
+            6.25,
+            6.8
+          ],
+          "extraTnp": [
+            6.25,
+            2.55
+          ],
+          "linka": [
+            6.25,
+            3.35
+          ],
+          "linkb": [
+            6.25,
+            6
+          ],
+          "dTotalp": [
+            3.25,
+            5.6
+          ],
+          "tTotalp": [
+            3.25,
+            1.4
+          ],
+          "dFinalp": [
+            4,
+            5.6
+          ],
+          "tFinalp": [
+            4,
+            1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "distanceName",
+            "label": "\\text{Distance}",
+            "at": "distanceNamep",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "timeName",
+            "label": "\\text{Time}",
+            "at": "timeNamep",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "mileOutline",
+            "poly": [
+              "mileOutlinep0",
+              "mileOutlinep1",
+              "mileOutlinep2",
+              "mileOutlinep3"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "solid": false,
+            "start": true
+          },
+          {
+            "id": "hourOutline",
+            "poly": [
+              "hourOutlinep0",
+              "hourOutlinep1",
+              "hourOutlinep2",
+              "hourOutlinep3"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "solid": false,
+            "start": true
+          },
+          {
+            "id": "mileWhole",
+            "label": "1\\text{ mile}",
+            "at": "mileWholep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hourWhole",
+            "label": "1\\text{ hour}",
+            "at": "hourWholep",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "distance",
+            "poly": [
+              "distancep0",
+              "distancep1",
+              "distancep2",
+              "distancep3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "time",
+            "poly": [
+              "timep0",
+              "timep1",
+              "timep2",
+              "timep3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": false
+          },
+          {
+            "id": "d0",
+            "poly": [
+              "d0p0",
+              "d0p1",
+              "d0p2",
+              "d0p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "poly": [
+              "t0p0",
+              "t0p1",
+              "t0p2",
+              "t0p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "dn0",
+            "label": "\\tfrac16",
+            "at": "dn0p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tn0",
+            "label": "\\tfrac14",
+            "at": "tn0p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1p0",
+              "d1p1",
+              "d1p2",
+              "d1p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "t1p0",
+              "t1p1",
+              "t1p2",
+              "t1p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "dn1",
+            "label": "\\tfrac16",
+            "at": "dn1p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tn1",
+            "label": "\\tfrac14",
+            "at": "tn1p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2p0",
+              "d2p1",
+              "d2p2",
+              "d2p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "t2p0",
+              "t2p1",
+              "t2p2",
+              "t2p3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "dn2",
+            "label": "\\tfrac16",
+            "at": "dn2p",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tn2",
+            "label": "\\tfrac14",
+            "at": "tn2p",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "extraD",
+            "poly": [
+              "extraDp0",
+              "extraDp1",
+              "extraDp2",
+              "extraDp3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true,
+            "group": "extra"
+          },
+          {
+            "id": "extraT",
+            "poly": [
+              "extraTp0",
+              "extraTp1",
+              "extraTp2",
+              "extraTp3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true,
+            "group": "extra"
+          },
+          {
+            "id": "extraDn",
+            "label": "\\tfrac16",
+            "at": "extraDnp",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": true,
+            "group": "extra",
+            "flies": true
+          },
+          {
+            "id": "extraTn",
+            "label": "\\tfrac14",
+            "at": "extraTnp",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": true,
+            "group": "extra",
+            "flies": true
+          },
+          {
+            "id": "link",
+            "seg": [
+              "linka",
+              "linkb"
+            ],
+            "start": true,
+            "ink": "gold",
+            "w": 2,
+            "group": "extra",
+            "dash": true
+          },
+          {
+            "id": "dTotal",
+            "label": "\\tfrac12\\text{ mile}",
+            "at": "dTotalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tTotal",
+            "label": "\\tfrac34\\text{ hour}",
+            "at": "tTotalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "dFinal",
+            "label": "\\tfrac46=\\tfrac23\\text{ mile}",
+            "at": "dFinalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tFinal",
+            "label": "\\tfrac44=1\\text{ hour}",
+            "at": "tFinalp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To find any unit rate, make the quantity after per equal one, and change the other quantity by the same factor.",
+          "pause": 0.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Unit rate: the amount for exactly 1"
+            },
+            {
+              "do": "highlight",
+              "target": "tFinal",
+              "at": "one",
+              "until": "change"
+            },
+            {
+              "do": "highlight",
+              "target": "dFinal",
+              "at": "other"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\frac12\\text{ mile}}{\\frac34\\text{ hour}}=\\frac{\\frac23\\text{ mile}}{1\\text{ hour}}",
+              "fresh": true,
+              "at": "make"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: to divide by a fraction, multiply by its reciprocal. Keep the first number, swap the divisor, and multiply.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac12\\div\\frac34=\\frac12\\times\\frac43=\\frac23",
+              "fresh": true,
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "8\\div\\frac23=8\\times\\frac32=12",
+              "at": "Keep",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac14\\div\\frac13=\\frac14\\times3=\\frac34",
+              "at": "swap",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t0",
+                "t1",
+                "t2",
+                "extraT"
+              ],
+              "at": "swap",
+              "until": "multiply",
+              "untilNth": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
