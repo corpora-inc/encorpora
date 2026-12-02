@@ -5,6 +5,7 @@ import { fundingOffersOptions, purchaseStatusOptions } from "./api";
 import { checkoutKind } from "./CardPanel";
 import { liveLearner } from "./paths";
 import { logAhead } from "../../lib/ahead";
+import { invoiceHistoryOptions } from "../funding/FundingInvoices";
 
 /**
  * What the choosing screen shows, asked for before it renders (its route's
@@ -20,6 +21,9 @@ export async function prefetchPay(session: AuthSession, learnerId: string) {
     queryClient.ensureQueryData(fundingOffersOptions),
     queryClient.ensureQueryData(offerOptions(session)),
   ];
+  // The education-funds tab offers the account's own invoices first.
+  if (!me.account.confirmationRequired)
+    asks.push(queryClient.ensureQueryData(invoiceHistoryOptions(session)));
   if (learner && !learner.hasAccess)
     asks.push(
       checkoutKind(me, learner) === "learner"

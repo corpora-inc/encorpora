@@ -339,15 +339,52 @@ export function useCreateInvoice(
         ).invoiceId;
       input.onInvoice?.(invoiceId);
       const learnerId = input.learnerId ?? (await input.prepare!());
-      const claimed = await request(
-        `/funding/invoices/${encodeURIComponent(invoiceId)}/claim`,
-        claimSchema,
-        { token: session.token, body: { learnerId } },
-      );
+      const claimed = await claimInvoice(session, invoiceId, learnerId);
       return { invoiceId, learnerId, claimed };
     },
     onSuccess: (created) => onCreated?.(created),
     onError: (error) => console.error("The invoice wasn’t created", error),
+    onSettled: () => invalidateAccount(session.accountId),
+  });
+}
+
+/** Connects an invoice to a learner and starts its funded-pending access
+ * (idempotent for that learner). */
+function claimInvoice(
+  session: AuthSession,
+  invoiceId: string,
+  learnerId: string,
+) {
+  return request(
+    `/funding/invoices/${encodeURIComponent(invoiceId)}/claim`,
+    claimSchema,
+    { token: session.token, body: { learnerId } },
+  );
+}
+
+/**
+ * Uses an invoice the account already has (one made on the public invoice
+ * form before the account existed) for a learner: the claim alone, never a
+ * second invoice. `learnerId` null is the adult's own learner, started by
+ * `prepare` first.
+ */
+export function useClaimInvoice(
+  session: AuthSession,
+  /** On to the invoice's page. */
+  onClaimed?: (claimed: { invoiceId: string; learnerId: string }) => void,
+) {
+  return useMutation({
+    mutationFn: async (input: {
+      invoiceId: string;
+      learnerId: string | null;
+      prepare?: () => Promise<string>;
+    }) => {
+      const learnerId = input.learnerId ?? (await input.prepare!());
+      await claimInvoice(session, input.invoiceId, learnerId);
+      return { invoiceId: input.invoiceId, learnerId };
+    },
+    onSuccess: (claimed) => onClaimed?.(claimed),
+    onError: (error) => console.error("The invoice wasn’t connected", error),
     onSettled: () => invalidateAccount(session.accountId),
   });
 }

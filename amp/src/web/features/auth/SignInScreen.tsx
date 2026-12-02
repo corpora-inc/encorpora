@@ -267,6 +267,11 @@ export function SignInScreen() {
   const buying = pitchEntry === "pitch-buy" && !freeEntry;
   const schoolEntry =
     carry.return === "school" || carry.return === "school-invite";
+  // On the way to something made out to an email (an invitation, an
+  // invoice's Billing), often before its holder has an account: creating
+  // one is offered plainly.
+  const newcomerLikely =
+    carry.return === "school-invite" || carry.return === "billing";
   const parentEntry = signupEntry && step === "create";
   // Parents sent to sign in from /access get the parent signup layout:
   // "Continue with Google" in full on its own row.
@@ -1116,7 +1121,7 @@ export function SignInScreen() {
               >
                 Forgot password?
               </button>
-              {carry.return !== "school-invite" && (
+              {!newcomerLikely && (
                 <button
                   className="text-button"
                   disabled={busy || !!pending}
@@ -1127,22 +1132,21 @@ export function SignInScreen() {
               )}
             </>
           )}
-          {step === "sign-in" &&
-            passwords &&
-            carry.return === "school-invite" && (
-              // An invitee who has no account yet finds the way in plainly,
-              // as the sign-up screen offers the way back.
-              <p className={`${styles.hint} ${styles.switchAccount}`}>
-                New to AMP?{" "}
-                <button
-                  className={styles.inlineLink}
-                  disabled={busy || !!pending}
-                  onClick={() => go("create")}
-                >
-                  Create an account
-                </button>
-              </p>
-            )}
+          {step === "sign-in" && passwords && newcomerLikely && (
+            // An invitee (or an invoice's parent) who has no account yet
+            // finds the way in plainly, as the sign-up screen offers the
+            // way back.
+            <p className={`${styles.hint} ${styles.switchAccount}`}>
+              New to AMP?{" "}
+              <button
+                className={styles.inlineLink}
+                disabled={busy || !!pending}
+                onClick={() => go("create")}
+              >
+                Create an account
+              </button>
+            </p>
+          )}
           {step === "create" && (
             <>
               {passkeyCreate && passwords && !passkeyMethod && (

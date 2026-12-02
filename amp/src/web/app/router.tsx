@@ -938,6 +938,11 @@ const accountHub = createRoute({
       web: true,
       // A school's sign-in finishing here may be a student's, briefly.
       adults: !finishingSignIn(),
+      // Billing is where an invoice's email leads, often before its parent
+      // has an account: signing in (or up) comes back to it.
+      ...(/^\/account\/billing\/?$/.test(location.pathname)
+        ? { back: { return: "billing" as const } }
+        : {}),
     });
   },
   component: lazyRouteComponent(

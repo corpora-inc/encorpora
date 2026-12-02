@@ -6,6 +6,9 @@ import { analyticsVisitorHeaders, track } from "../../lib/analytics";
 import { AppError } from "../../lib/AppError";
 import type { INVOICE_STEPS } from "../../../analytics/events";
 import { SupportHelp } from "../support/SupportHelp";
+import { authReturn } from "../../app/auth-links";
+import { useAuthDraft } from "../auth/draft";
+import { useSessionOrNull } from "../../lib/session";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
@@ -67,6 +70,7 @@ export function InvoiceForm() {
 }
 function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
   const program = fundedPrograms[slug];
+  const session = useSessionOrNull();
   const [email, setEmail] = useState("");
   const [student, setStudent] = useState("");
   const [error, setError] = useState("");
@@ -342,15 +346,33 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
           <p className={styles.summary}>
             Start practicing today while your program reviews payment.
           </p>
-          <a
-            className={buttonClass("primary")}
-            href={program.path}
-            onClick={() => recordPurchaseAction("amp_setup_open")}
-          >
-            Set up learner and start
-          </a>
+          {session ? (
+            // Signed in: the program's purchase, where an invoice this
+            // account already has is used (features/pay/legacy.ts).
+            <a
+              className={buttonClass("primary")}
+              href={program.path}
+              onClick={() => recordPurchaseAction("amp_setup_open")}
+            >
+              Set up learner and start
+            </a>
+          ) : (
+            // Signed out: account creation, its email the invoice's (held in
+            // memory, never an address), coming back to the program's first
+            // run. An in-app move, so the email is still there.
+            <Link
+              {...authReturn("sign-up", slug)}
+              className={buttonClass("primary")}
+              onClick={() => {
+                recordPurchaseAction("amp_setup_open");
+                useAuthDraft.getState().setEmail(email.trim());
+              }}
+            >
+              Set up learner and start
+            </Link>
+          )}
           <p className={styles.notice}>
-            Sign in with the email below. Funded-pending access lasts until{" "}
+            Funded-pending access lasts until{" "}
             {new Date(result.expiresAt).toLocaleDateString()}. No card charged.
           </p>
           <p className={styles.notice}>
