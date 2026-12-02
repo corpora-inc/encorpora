@@ -2,7 +2,7 @@
  * Renders every email AMP sends (scripts/email-previews.ts, synthetic data)
  * for review. Nothing is sent.
  *
- *   npx tsx scripts/render-emails.ts <out-dir> [--shots]
+ *   npx tsx scripts/render-emails.ts <out-dir> [id-prefix] [--shots]
  *
  * Writes <id>.html and <id>.txt per email and an index.html. With --shots it
  * also screenshots each one in light and dark at 320 and 600 px
@@ -19,7 +19,9 @@ const out = process.argv[2];
 if (!out) throw new Error("Pass an output directory");
 const dir = resolve(out);
 await mkdir(dir, { recursive: true });
-const previews = emailPreviews();
+// An optional id prefix renders a subset (`followup-`: the automatic mail).
+const prefix = process.argv[3]?.startsWith("--") ? "" : (process.argv[3] ?? "");
+const previews = emailPreviews().filter(({ id }) => id.startsWith(prefix));
 const escape = (s: string) =>
   s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 for (const { id, email } of previews) {

@@ -486,7 +486,8 @@ try {
         [lead.user_id],
       )
     ).rows[0].n,
-    2,
+    0,
+    "signup queues no mail; the follow-up job's planner does",
   );
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await page.waitForTimeout(50);
