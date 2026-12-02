@@ -329,19 +329,18 @@ const seeds: Record<string, (session: Session) => Promise<void>> = {
             minutes: 12,
             every: 1,
             lastActive: 1,
-            joined: 3,
+            joined: 1,
             growth: 0,
           }),
         },
       ],
       { weeks: 0, grade: 3 },
     );
-    // 30 of the free problems, whatever the generator wrote: between the 25
-    // and 50 cards.
-    await pool.query(
-      "UPDATE amp_learners SET free_online_used=30 WHERE id=$1",
-      [learnerId],
-    );
+    await spendFree(learnerId!);
+    // Between the 25 and 50 cards.
+    const used = await countAnswers(learnerId!);
+    if (used < 25 || used >= 50)
+      throw new Error(`parent-esa: ${used} answers, not between 25 and 50`);
   },
   "parent-day1": async (session) => {
     const { learnerId } = await start<Started>(session, {

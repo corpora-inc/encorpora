@@ -64,8 +64,13 @@ const budget = {
    * and ask class in `/me`'s schema, the menu's Plans entry (who is on a
    * trial, and the screen Plans opens over), and Plans' route under its
    * three hosts. Plans, the cards, their words, store and prices load with
-   * their screens. */
-  entryJs: 297.6 * KB,
+   * their screens.
+   * Round qa/2026-12-02: measured 297.7 KB (304,832 B) with the first
+   * result beside the asks. The 0.2 KB is the first result's four events'
+   * shapes the collector checks and `/me`'s family-student flag; the
+   * result's sheet, dots and workbook load with practice, and the asks'
+   * card is its own chunk (features/ask/AskCard). */
+  entryJs: 297.8 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). */
   pitchJs: 160 * KB,
