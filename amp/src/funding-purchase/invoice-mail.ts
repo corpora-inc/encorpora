@@ -40,7 +40,7 @@ export function fundingInvoiceMail(input: {
         `Submit by ${input.submitBy} to keep learning while your program processes payment.`,
         {
           link: { label: "Open Billing", url: billingUrl },
-          lead: "Your invoices, learning access and submission status are in Billing. Sign in with this email:",
+          lead: "Your invoices, learning access and submission status are in Billing. Create your AMP account with this email, or sign in if you have one:",
         },
         "After submitting, choose ‘I’ve submitted it’ in Billing. We’ll email you when payment arrives.",
         `Invoice: ${invoiceId}`,

@@ -212,8 +212,8 @@ test(
             "SELECT count(*)::int AS n FROM amp_parent_followup_outbox WHERE user_id='late'",
           )
         ).rows[0].n,
-        2,
-        "the intent path queues its sequence as before (suppressed for a founder-managed contact)",
+        0,
+        "signup queues no mail: the follow-up job's planner queues the welcome when the account is ready",
       );
 
       // A teacher who signed up days ago and now signs in through a campaign:

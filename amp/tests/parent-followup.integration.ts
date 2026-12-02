@@ -14,22 +14,15 @@ import {
   markSignupVerified,
   unsubscribe,
 } from "../src/parent-followup/repository.js";
-import { deliverParentFollowup } from "../src/parent-followup/worker.js";
 import {
   explicitNewsletterNotice,
   signupNotice,
 } from "../src/parent-followup/contracts.js";
 import { retainAdClick } from "../src/advertising/click-evidence.js";
 import { redactUrl } from "../src/server/app.js";
-const config = {
-  origin: "https://amp.example.com",
-  sender: "hello@example.com",
-  postalAddress: "Example Company, 123 Main St, Example, NY 10001",
-  apiKey: "test",
-};
 
 test(
-  "legacy parent follow-up retains attribution; welcome and next-day reminder are retry-safe and optional",
+  "parent follow-up retains attribution; sign-up and sign-in queue no mail and never override an unsubscribe",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
   async () => {
     const url = process.env.AMP_TEST_DATABASE_URL!;
@@ -60,62 +53,10 @@ test(
           )
         ).rows[0];
       }
-      const first = await parent("parent", false);
-      assert.equal(
-        await deliverParentFollowup(pool, config, async () =>
-          assert.fail("unverified recipient"),
-        ),
-        false,
-      );
-      await pool.query(
-        "UPDATE amp_auth_users SET \"emailVerified\"=true WHERE id='parent'",
-      );
-      await markSignupVerified(pool, "parent");
-      const calls: { text: string; id: string }[] = [];
-      assert.equal(
-        await deliverParentFollowup(pool, config, async (mail, id) => {
-          calls.push({ text: mail.text, id });
-          return null;
-        }),
-        true,
-      );
-      await pool.query(
-        "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE user_id='parent'",
-      );
-      await deliverParentFollowup(pool, config, async (mail, id) => {
-        calls.push({ text: mail.text, id });
-        return { accepted: "receipt" };
-      });
-      assert.deepEqual(
-        calls[0],
-        calls[1],
-        "ambiguous delivery retries exact bytes and identity",
-      );
-      assert.match(calls[0]!.text, /New Hampshire EFA/);
-      assert.match(calls[0]!.text, /return=free-practice/);
-      assert.match(calls[0]!.text, /free problems stay on your account/);
-      assert.doesNotMatch(calls[0]!.text, /14 days/);
-      assert.equal(
-        await deliverParentFollowup(pool, config, async () =>
-          assert.fail("reminder too early"),
-        ),
-        false,
-      );
-      await pool.query(
-        "UPDATE amp_parent_followup_outbox SET accepted_at=now()-interval '25 hours' WHERE user_id='parent' AND stage='welcome'",
-      );
-      await deliverParentFollowup(pool, config, async (mail) => {
-        assert.match(mail.subject, /New Hampshire EFA/);
-        return { accepted: "reminder" };
-      });
-      assert.equal(
-        (
-          await pool.query(
-            "SELECT count(*)::int AS n FROM amp_parent_followup_outbox WHERE accepted_at IS NOT NULL",
-          )
-        ).rows[0].n,
-        2,
-      );
+      // Signing up, and signing in again, queues no mail: the follow-up
+      // job's planner queues it once the account is ready
+      // (tests/automatic-mail.integration.ts).
+      const first = await parent("parent");
       const intent = await createSignupIntent(pool, {
         program: "az-esa",
         newsletter: true,
@@ -129,15 +70,6 @@ test(
           )
         ).rows[0].newsletter,
         true,
-      );
-      assert.equal(
-        (
-          await pool.query(
-            "SELECT count(*)::int AS n FROM amp_parent_followup_outbox",
-          )
-        ).rows[0].n,
-        2,
-        "sign in never duplicates sequence",
       );
       await unsubscribe(pool, first.unsubscribe_token);
       assert.equal(
@@ -162,91 +94,14 @@ test(
         ).rows[0],
         { newsletter: false, unsubscribed: true },
       );
-
-      await parent("race");
-      let finish!: () => void;
-      let started!: () => void;
-      const entered = new Promise<void>((r) => {
-        started = r;
-      });
-      const firstSend = deliverParentFollowup(pool, config, async () => {
-        started();
-        await new Promise<void>((r) => {
-          finish = r;
-        });
-        return null;
-      });
-      await entered;
-      await pool.query(
-        "UPDATE amp_parent_followup_outbox SET lease_until=now()-interval '1 second' WHERE user_id='race'",
-      );
-      await deliverParentFollowup(pool, config, async () => ({
-        accepted: "race-receipt",
-      }));
-      finish();
-      await firstSend;
       assert.equal(
         (
           await pool.query(
-            "SELECT receipt FROM amp_parent_followup_outbox WHERE user_id='race' AND stage='welcome'",
+            "SELECT count(*)::int AS n FROM amp_parent_followup_outbox",
           )
-        ).rows[0].receipt,
-        "race-receipt",
-        "stale worker cannot erase success",
-      );
-      const blocked = await parent("unsubscribe");
-      await unsubscribe(pool, blocked.unsubscribe_token);
-      assert.equal(
-        await deliverParentFollowup(pool, config, async () =>
-          assert.fail("unsubscribed"),
-        ),
-        false,
-      );
-      await parent("paid");
-      await pool.query(
-        `INSERT INTO amp_access_gifts(id,recipient_email,months,source,reference,activated_at,ends_at,account_id)
-      VALUES ($1,'paid@example.com',12,'scholarship','followup-test',now(),now()+interval '1 year','amp|paid')`,
-        [randomUUID()],
-      );
-      await deliverParentFollowup(pool, config, async () =>
-        assert.fail("paid/opted-out"),
-      );
-      await deliverParentFollowup(pool, config, async () =>
-        assert.fail("paid/opted-out reminder"),
-      );
-      // An account that already has a place is past the starter: its link
-      // opens the app, not free practice's first step.
-      await parent("practising");
-      await pool.query(
-        "INSERT INTO amp_learners(id,account_id,name) VALUES($1,'amp|practising','Robin')",
-        [randomUUID()],
-      );
-      await deliverParentFollowup(pool, config, async (mail) => {
-        assert.equal(mail.to, "practising@example.com");
-        assert.doesNotMatch(mail.text, /free-practice/);
-        assert.match(
-          mail.text,
-          /Continue free practice:\nhttps:\/\/amp\.example\.com\/\n/,
-        );
-        return { accepted: "practising" };
-      });
-
-      // Practice profiles alone are no place: the link still starts free
-      // practice.
-      await parent("profiling");
-      await pool.query(
-        "INSERT INTO amp_learners(id,account_id,name,adult,simulation) VALUES($1,'amp|profiling','4th grade · behind',true,true)",
-        [randomUUID()],
-      );
-      let profiled = { to: "", text: "" };
-      await deliverParentFollowup(pool, config, async (mail) => {
-        profiled = mail;
-        return { accepted: "profiling" };
-      });
-      assert.equal(profiled.to, "profiling@example.com");
-      assert.match(
-        profiled.text,
-        /Continue free practice:\nhttps:\/\/amp\.example\.com\/sign-in\?return=free-practice/,
+        ).rows[0].n,
+        0,
+        "sign-up and sign-in queue no mail",
       );
 
       const client = await pool.connect();
@@ -292,10 +147,10 @@ test(
       assert.equal(
         (
           await pool.query(
-            "SELECT count(*)::int n FROM amp_parent_followup_outbox WHERE user_id='attributed' AND stopped_reason='founder-managed'",
+            "SELECT count(*)::int n FROM amp_parent_followup_outbox WHERE user_id='attributed'",
           )
         ).rows[0].n,
-        2,
+        0,
       );
       const measurement = {
         enabled: true,

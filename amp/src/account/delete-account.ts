@@ -170,6 +170,8 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_learner_weeks: "learner",
   amp_learners: "learner",
   amp_level_days: "learner",
+  // The founder's go for each automatic-mail template: about no one.
+  amp_mail_template_approvals: "none",
   amp_meta_advertising_permissions: "account",
   amp_meta_collection_cursors: "none",
   amp_meta_delivery_attempts: "account",

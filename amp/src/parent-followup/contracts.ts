@@ -42,4 +42,33 @@ export const signupIntentSchema = z.strictObject({
   late: z.literal(true).optional(),
 });
 export type SignupIntent = z.infer<typeof signupIntentSchema>;
-export type FollowupStage = "welcome" | "reminder";
+/** `reminder` is the retired next-day stage: rows queued before automatic
+ * mail stop unsent. The planner queues the other three. */
+export type FollowupStage = "welcome" | "reminder" | "nudge" | "first_result";
+export type AutomaticStage = Exclude<FollowupStage, "reminder">;
+
+/** The template each automatic stage renders. A row sends only when its
+ * version has the founder's approval (`amp_mail_template_approvals`), so a
+ * change to a template's words is a new version and needs a new read. */
+export const TEMPLATE_VERSIONS = {
+  welcome: "welcome-v1",
+  nudge: "nudge-v1",
+  first_result: "first-result-v1",
+} as const satisfies Record<AutomaticStage, string>;
+export const templateVersions = Object.values(TEMPLATE_VERSIONS);
+
+/** Where each automatic send lands in the founder's record
+ * (`amp_acquisition_messages`): the hand tools read the same intent keys. */
+export const ACQUISITION_INTENTS = {
+  welcome: { purpose: "welcome", intentKey: "welcome" },
+  nudge: { purpose: "followup", intentKey: "nudge" },
+  first_result: { purpose: "followup", intentKey: "first-result" },
+} as const satisfies Record<
+  AutomaticStage,
+  { purpose: "welcome" | "followup"; intentKey: string }
+>;
+
+/** The answer to "What brings you to AMP?" (`amp_first_runs`), or null when
+ * the account never chose. */
+export type MailPersona =
+  "parent" | "myself" | "tutor" | "teacher" | "school" | null;
