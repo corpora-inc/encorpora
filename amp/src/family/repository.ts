@@ -832,6 +832,10 @@ export class FamilyRepository {
           "SELECT to_jsonb(p) - 'account_id' AS value FROM amp_account_profiles p WHERE account_id=$1",
         ]);
         datasets.push([
+          "funded-program",
+          "SELECT jsonb_build_object('program',program,'source',source,'updatedAt',updated_at) AS value FROM amp_account_programs WHERE account_id=$1",
+        ]);
+        datasets.push([
           "family-identity",
           "SELECT jsonb_build_object('familyId',id,'displayName',display_name) AS value FROM amp_family_spaces WHERE account_id=$1",
         ]);

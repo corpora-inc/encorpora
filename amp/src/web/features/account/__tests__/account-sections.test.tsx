@@ -68,10 +68,10 @@ test("every row opens its overlay over the hub it is drawn on", async () => {
   expect(href(/^Privacy & data/)).toBe("/family/f1/settings/privacy");
   expect(href(/^Sign-in & security/)).toBe("/family/f1/settings/security");
   expect(href(/^Delete account/)).toBe("/family/f1/settings/delete-account");
-  // Choosing a plan opens Pay over the same hub.
+  // Choosing a plan opens Plans over the same hub.
   expect(
     screen.getByRole("link", { name: "Choose a plan" }).getAttribute("href"),
-  ).toBe("/family/f1/settings/pay/pip");
+  ).toBe("/family/f1/settings/plans");
   expect(screen.getByText("Learning permission given")).toBeTruthy();
 });
 

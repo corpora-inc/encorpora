@@ -38,6 +38,7 @@ import {
 import { Panel, Retry } from "./CardPanel";
 import { usePay, usePayAddress, type PayLearner } from "./context";
 import { PlanPicker, useChosenInterval } from "./PlanPicker";
+import { accountProgramId } from "../plans/offers";
 import {
   draftKey,
   useInvoiceDraft,
@@ -140,10 +141,12 @@ export function EsaPanel() {
     return (
       <Panel text="No education-funds program is taking invoices right now. Card works today." />
     );
-  // One program needs no choosing.
+  // One program needs no choosing; the program the account pays with
+  // (account/program.ts) is already chosen.
   const program =
-    programs.find((entry) => entry.id === choice.program) ??
-    (programs.length === 1 ? programs[0] : undefined);
+    programs.find(
+      (entry) => entry.id === (choice.program ?? accountProgramId(me)),
+    ) ?? (programs.length === 1 ? programs[0] : undefined);
   const plans = (program ?? programs[0]!).offers;
   const offer =
     plans.find((entry) => offerInterval(entry) === interval) ?? plans[0]!;

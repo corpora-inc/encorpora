@@ -54,6 +54,7 @@ import {
 } from "./draft-store";
 import { useWorkbookPaths } from "./paths";
 import { AllowancePause } from "../continue/AllowancePause";
+import { AskCard } from "../ask/AskCard";
 import { WorkbookFrame, whose, type WorkbookLearner } from "./WorkbookFrame";
 import { WorkbookHistory } from "./WorkbookHistoryScreen";
 import { WorkbookList } from "./WorkbookList";
@@ -122,6 +123,8 @@ export function WorkbookDaySheet({
       ) : (
         <PastDay learner={learner} date={date} />
       )}
+      {/* After their first workbook, what a plan adds (features/ask). */}
+      <AskCard moment="workbook" learnerId={learner.id} />
     </Sheet>
   );
 }

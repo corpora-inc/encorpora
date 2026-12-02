@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { track } from "../../lib/analytics";
 import { licenseChannel, licenseSummary } from "../../family-access";
 import { useSettingsHref } from "../spaces/settings-hub";
 import { Button, buttonClass } from "../../ui/Button";
@@ -107,6 +108,17 @@ function PayOverlay({
   );
 }
 
+/** One `pay_open` per opening of the sheet, with the tab it shows first,
+ * once that tab is settled (the programs have loaded). */
+function usePayOpened(method: "card" | "esa" | null) {
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!method || sent.current) return;
+    sent.current = true;
+    track("pay_open", { method });
+  }, [method]);
+}
+
 /* ---------- …/pay: choose ---------- */
 
 export function PayScreen() {
@@ -140,7 +152,8 @@ function Methods() {
   const funds = fundingPrograms(offers.data ?? []).length > 0;
   // Tabs while the programs load too, so their row never appears late.
   const tabs = funds || offers.isPending;
-  const method = useMethod(funds);
+  const method = useMethod(tabs);
+  usePayOpened(offers.isPending ? null : method);
   return (
     <>
       {tabs && <MethodTabs />}

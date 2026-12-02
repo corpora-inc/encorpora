@@ -10,6 +10,7 @@ import { EmptyState } from "../../ui/EmptyState";
 import { Toast } from "../../ui/Toast";
 import { rememberContinuation } from "../continue/memory";
 import { lastPracticed } from "../learners/week-words";
+import { AskCard, useMilestoneAsk } from "../ask/AskCard";
 import { LearnerRow } from "../learners/LearnerRow";
 import { SkillKey } from "../learners/SkillKey";
 import { Feed, type FeedEntry } from "../school/classes/today/Feed";
@@ -391,6 +392,8 @@ export function FamilyTodayScreen() {
   });
   const navigate = useNavigate();
   const { starting, error, clearError, handOver } = useHandOver(session);
+  // A child's milestone in the free problems (features/ask), beside the week.
+  const milestone = useMilestoneAsk(me);
   const [done, setDone] = useChecks(`family.${family}`, data?.today.date ?? "");
   // Their own devices and adding a child: sheets over Today, in history
   // state (nav/sheet.ts), never an address key.
@@ -684,7 +687,13 @@ export function FamilyTodayScreen() {
           ) : (
             <div
               className={dash.layout}
-              data-side={entries.length > 0 || !!board || !!getIn || undefined}
+              data-side={
+                entries.length > 0 ||
+                !!board ||
+                !!getIn ||
+                !!milestone ||
+                undefined
+              }
             >
               <section aria-labelledby="family-kids" className={dash.kids}>
                 {live}
@@ -745,6 +754,12 @@ export function FamilyTodayScreen() {
                 </ul>
               </section>
               <div className={dash.side}>
+                {milestone && (
+                  <AskCard
+                    moment={milestone.moment}
+                    learnerId={milestone.learnerId}
+                  />
+                )}
                 {entries.length > 0 && (
                   <section aria-labelledby="family-feed">
                     <h2 id="family-feed" className={styles.sectionTitle}>

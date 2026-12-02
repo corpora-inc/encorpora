@@ -1140,3 +1140,110 @@ test(
     });
   },
 );
+
+test(
+  "report: the asks to buy, by event day, from the ask to Plans, pay and a purchase or an invoice",
+  enabled,
+  async () =>
+    fixture(async ({ pool }) => {
+      const start = new Date("2026-10-01T00:00:00Z");
+      const visit = async (
+        days: number,
+        visitorId: string,
+        events: { event: string; props?: object }[],
+      ) =>
+        recordEventBatch(
+          pool,
+          {
+            visitorId,
+            events: events.map((e, i) => ({
+              event: e.event as "try_click",
+              props: (e.props ?? {}) as Record<string, never>,
+              at: i + 1,
+            })),
+          },
+          new Date(start.getTime() + days * DAY + 3_600_000),
+        );
+      const card = randomUUID(),
+        funds = randomUUID(),
+        later = randomUUID(),
+        earlier = randomUUID();
+      // First seen before the window: the ask in it still counts.
+      await visit(-20, card, [{ event: "landing_view" }]);
+      await visit(2, card, [
+        { event: "ask_view", props: { moment: "first-result", persona: "parent" } },
+        {
+          event: "ask_click",
+          props: { moment: "first-result", persona: "parent", to: "plans" },
+        },
+        { event: "plans_view", props: { from: "ask" } },
+        { event: "pay_open", props: { method: "card" } },
+        { event: "checkout_start", props: { interval: "year" } },
+      ]);
+      await visit(3, funds, [
+        { event: "ask_view", props: { moment: "25", persona: "parent" } },
+        {
+          event: "ask_click",
+          props: { moment: "25", persona: "parent", to: "plans" },
+        },
+        { event: "plans_view", props: { from: "ask", program: "az-esa" } },
+        { event: "pay_open", props: { method: "esa" } },
+        {
+          event: "purchase_attempt",
+          props: {
+            attemptId: randomUUID(),
+            stage: "funded_invoice",
+            outcome: "succeeded",
+          },
+        },
+      ]);
+      await visit(4, later, [
+        { event: "ask_view", props: { moment: "50", persona: "adult" } },
+        { event: "ask_dismiss", props: { moment: "50", persona: "adult" } },
+        { event: "plans_view", props: { from: "menu" } },
+      ]);
+      // Before the window: not in it.
+      await visit(-5, earlier, [
+        { event: "ask_view", props: { moment: "workbook", persona: "parent" } },
+      ]);
+      const checkout = randomUUID();
+      await pool.query(
+        "INSERT INTO amp_stripe_checkouts(id,namespace,account_id,request_id) VALUES($1,'test',$2,$3)",
+        [checkout, randomUUID(), randomUUID()],
+      );
+      await pool.query(
+        "INSERT INTO amp_funnel_checkouts(checkout_id,visitor_id) VALUES($1,$2)",
+        [checkout, card],
+      );
+      await recordVerifiedPurchase(
+        pool,
+        checkout,
+        "year",
+        new Date(start.getTime() + 2 * DAY + 7_200_000),
+      );
+      const report = await funnelReport(pool, {
+        from: start,
+        to: new Date(start.getTime() + 10 * DAY),
+      });
+      const step = (name: string) =>
+        report.ask.steps.find((s) => s.step === name)!;
+      assert.equal(step("ask_view").visitors, 3);
+      assert.equal(step("ask_click").visitors, 2);
+      assert.equal(step("plans_view").visitors, 3);
+      assert.equal(step("pay_open:card").visitors, 1);
+      assert.equal(step("pay_open:esa").visitors, 1);
+      assert.equal(step("checkout_start").visitors, 1);
+      assert.equal(step("invoice").visitors, 1);
+      assert.equal(step("purchase").visitors, 1);
+      assert.equal(step("purchase").fromAsk, 1 / 3);
+      assert.equal(report.ask.plansViews, 3);
+      assert.deepEqual(report.ask.moments, [
+        { moment: "25", viewed: 1, clicked: 1, dismissed: 0 },
+        { moment: "50", viewed: 1, clicked: 0, dismissed: 1 },
+        { moment: "first-result", viewed: 1, clicked: 1, dismissed: 0 },
+      ]);
+      const text = formatFunnelReport(report);
+      assert.match(text, /Asks to buy, by event day/);
+      assert.match(text, /pay_open:esa/);
+    }),
+);

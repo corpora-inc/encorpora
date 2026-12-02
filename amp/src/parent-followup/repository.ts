@@ -1,4 +1,5 @@
 import { eraseAccountAdClicks } from "../advertising/click-evidence.js";
+import { rememberArrivalProgram } from "../account/program.js";
 import { acquisitionToken } from "../advertising/acquisition.js";
 import { signupUserAgent } from "../advertising/provider-signups.js";
 import { advertisingOptOut } from "../advertising/permission-contracts.js";
@@ -178,6 +179,9 @@ export async function completeSignup(
     );
     for (const row of withdrawals.rows)
       await eraseAccountAdClicks(db, `amp|${userId}`, row.provider);
+    // The program the sign-up arrived with, kept for the account
+    // (account/program.ts): it fills only an empty row.
+    await rememberArrivalProgram(db, `amp|${userId}`, intent.program);
     // A sign-in never restarts the sequence or overrides an unsubscribe.
     await db.query(
       "UPDATE amp_parent_signup_intents SET used_by=$2,context=context-'analytics' WHERE token_hash=$1",

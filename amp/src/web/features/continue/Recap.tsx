@@ -3,12 +3,15 @@ import { gradeName } from "../../../learning/level-check";
 import type { AuthSession } from "../../auth";
 import { meOptions } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
+import { childProgressOptions } from "../family/api";
 import { ownPracticeOptions } from "../me/api";
+import { childFamily } from "../spaces/learner-urls";
 import styles from "./Continue.module.css";
 
 /** One line of what a learner has done so far, from their own record: the
- * problems answered, and for the adult's own practice where they work now
- * and their strongest area. Null until there is something true to say. */
+ * problems answered, and where they work now and their strongest area (the
+ * adult's own record, or a child's as their parent sees it). Null until
+ * there is something true to say. */
 export function useRecap(
   session: AuthSession | null | undefined,
   learnerId?: string,
@@ -27,6 +30,15 @@ export function useRecap(
     ...ownPracticeOptions(session!),
     enabled: !!session && own,
   });
+  // A child's record is their family's, read by a parent's own sign-in.
+  const family =
+    me.data?.signedIn && learner && !own && !learner.simulation
+      ? childFamily(me.data, learner.id)
+      : null;
+  const child = useQuery({
+    ...childProgressOptions(session!, family ?? "", learnerId ?? ""),
+    enabled: !!session && !!family && !!learnerId,
+  });
   if (!learner || learner.simulation) return null;
   const answered = learner.freeAllowance?.problems.used ?? 0;
   const parts: string[] = [];
@@ -34,13 +46,18 @@ export function useRecap(
     parts.push(
       `${answered.toLocaleString("en-US")} ${answered === 1 ? "problem" : "problems"} answered`,
     );
-  const level = own ? record.data?.record.level : null;
+  const level = own
+    ? record.data?.record.level
+    : family
+      ? child.data?.level
+      : null;
+  const strands = own ? record.data?.record.strands : child.data?.strands;
   if (level) {
     parts.push(`working at ${gradeName(level.overall.level)}`);
     const strongest = Object.entries(level.strands).sort(
       ([, a], [, b]) => b.level - a.level,
     )[0];
-    const label = record.data?.record.strands.find(
+    const label = strands?.find(
       (strand) => strand.id === strongest?.[0],
     )?.label;
     if (label && strongest && strongest[1].level - level.overall.level >= 0.3)
