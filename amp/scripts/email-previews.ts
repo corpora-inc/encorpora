@@ -23,6 +23,10 @@ import { requestAlertEmail } from "../src/schools/request-alerts.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
 import { schoolInquiry } from "../src/schools/share-routes.js";
 import { pilotSignupNotice } from "../src/research/pilot-routes.js";
+import {
+  studyApplicantMail,
+  studyApplicationNotice,
+} from "../src/research/school-application-routes.js";
 import { followupPreviews } from "./followup-previews.js";
 import { consentMail } from "../src/parent-consent/mail.js";
 import type { ConsentPolicy } from "../src/parent-consent/contracts.js";
@@ -316,6 +320,45 @@ export function emailPreviews(): EmailPreview[] {
           origin,
         ),
       ),
+    },
+    {
+      id: "study-application-notice",
+      title: "School study application (to Corpora)",
+      email: linked(
+        studyApplicationNotice(
+          {
+            name: "Alex Example",
+            role: "school-leader",
+            email: "alex@example.com",
+            phone: "+1 202 555 0100",
+            applyingFor: "school",
+            institution: "Example Middle School",
+            state: "GA",
+            sector: "public",
+            bands: ["6-8"],
+            students: 240,
+            teachers: 4,
+            program: "A district-adopted textbook",
+            minutes: "60-90",
+            devices: "one-each",
+            tests: ["map", "state"],
+            frequency: "three-plus",
+            shareScores: "yes",
+            startLater: "maybe",
+            canSign: false,
+            signer: "Our principal",
+            start: "2027-01",
+            why: "Our sixth graders arrive two years apart in math.\n\nWe want every one of them working at their own level.",
+          },
+          { id: "00000000-0000-4000-8000-000000000003", returning: false },
+          origin,
+        ),
+      ),
+    },
+    {
+      id: "study-application-applicant",
+      title: "School study application: the applicant's confirmation",
+      email: linked(studyApplicantMail(origin)),
     },
     ...followupPreviews(),
     {
