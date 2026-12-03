@@ -24,6 +24,13 @@ vi.mock("../../../lib/analytics");
 vi.mock("../../../lib/session", () => ({
   useSession: () => ({ accountId: "a1", token: "t" }),
 }));
+// The ask decides for itself who is asked (features/ask, its own tests and
+// scripts/verify-first-result-ui.ts); here, only where the slot puts it.
+vi.mock("../../ask/AskCard", () => ({
+  AskCard: ({ moment, learnerId }: { moment: string; learnerId?: string }) => (
+    <div data-ask={moment} data-learner={learnerId} />
+  ),
+}));
 
 afterEach(cleanup);
 globalThis.ResizeObserver ??= class {
@@ -48,7 +55,9 @@ test("the result is eight answers, one constant shared with the server", () => {
 
 test("an adult reads their own; a family's child theirs; a class's student and a profile none", () => {
   const base = { native: false, student: false, familyStudent: false };
-  expect(firstResultViewer({ ...base, learner: { adult: true } })).toBe("adult");
+  expect(firstResultViewer({ ...base, learner: { adult: true } })).toBe(
+    "adult",
+  );
   // A child practicing on a parent's device, handed or not.
   expect(firstResultViewer({ ...base, learner: {} })).toBe("child");
   // A family's child signed in on their own device.
@@ -72,9 +81,11 @@ test("an adult reads their own; a family's child theirs; a class's student and a
   expect(firstResultViewer({ ...base, learner: null })).toBeNull();
 });
 
-test("the offer slot is empty", () => {
+test("the offer slot holds the first result's ask, about its learner", () => {
   const { container } = render(<ResultOfferSlot learnerId="l1" />);
-  expect(container.innerHTML).toBe("");
+  const ask = container.querySelector("[data-ask]");
+  expect(ask?.getAttribute("data-ask")).toBe("first-result");
+  expect(ask?.getAttribute("data-learner")).toBe("l1");
 });
 
 test("under an answer: a dot per answer, and a miss is never judged", () => {
@@ -113,10 +124,7 @@ async function mount(viewer: "adult" | "child") {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
-  client.setQueryData(
-    learnerFrontierOptions(session, "l1").queryKey,
-    frontier,
-  );
+  client.setQueryData(learnerFrontierOptions(session, "l1").queryKey, frontier);
   const history = createMemoryHistory({ initialEntries: ["/practice"] });
   history.replace("/practice", sheetState(FIRST_RESULT_SHEET) as never);
   const router = createRouter({
@@ -149,10 +157,13 @@ test("an adult's result: where they start by area, with grades, what's next, and
   ).toBeTruthy();
   expect(document.querySelectorAll("[data-area]")).toHaveLength(5);
   expect(
-    screen.getByRole("img", { name: /^Number & operations: likely .*best guess/ }),
+    screen.getByRole("img", {
+      name: /^Number & operations: likely .*best guess/,
+    }),
   ).toBeTruthy();
   expect(screen.getByText("Adding fractions")).toBeTruthy();
   expect(screen.queryByText("Show a grown-up")).toBeNull();
+  expect(document.querySelector('[data-ask="first-result"]')).toBeTruthy();
   await act(async () => screen.getByText("Keep going").click());
   expect(sheetOf(history.location.state)).toBeNull();
   expect(track).toHaveBeenCalledWith("first_result_keep_going", {
@@ -167,6 +178,8 @@ test("a child's result names no grade; Show a grown-up turns it, collecting noth
   expect(document.querySelectorAll("[data-area]")).toHaveLength(0);
   expect(document.body.textContent).not.toMatch(/\bGr(ade)? ?\d|\bK\b/);
   expect(screen.getByText("Adding fractions")).toBeTruthy();
+  // The child's own view has no place for an ask.
+  expect(document.querySelector("[data-ask]")).toBeNull();
   await act(async () => screen.getByText("Show a grown-up").click());
   expect(screen.getByText("Where Kid starts")).toBeTruthy();
   expect(document.querySelectorAll("[data-area]")).toHaveLength(5);

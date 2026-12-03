@@ -10,7 +10,10 @@
  * Six answers are given through the API; the 7th (a miss) and the 8th
  * through the screen. The 7th's feedback shows seven dots and never judges;
  * Next after the 8th opens the result over the next problem (none for the
- * class). Run with AMP_TEST_DATABASE_URL, optional --widths, --themes,
+ * class). The adult's result carries the first-result ask from its first
+ * frame; a child's, and its grown-up view, carry no ask and no price (the
+ * child's device: docs/commerce-experience.md, "Asking"). Run with
+ * AMP_TEST_DATABASE_URL, optional --widths, --themes,
  * --personas, --port, --shots <dir> (screenshots of the result at 390 and
  * 1280). Synthetic accounts only. */
 import assert from "node:assert/strict";
@@ -462,6 +465,29 @@ async function journey(
     !page.url().includes("?"),
     page.url(),
   );
+  // The first result's ask (features/ask, in ResultOfferSlot): on an
+  // adult's own result, in place as the sheet opens; never where a child is
+  // looking, and no price there.
+  const asks = dialog(page).locator("[data-ask]");
+  if (adult) {
+    check(
+      `${label} the ask is in place as it opens`,
+      (await asks.count()) === 1 &&
+        (await asks.first().getAttribute("data-ask")) === "first-result",
+      await asks.count(),
+    );
+    check(
+      `${label} the ask opens Plans`,
+      await dialog(page).getByRole("link", { name: "See plans" }).isVisible(),
+    );
+  } else {
+    check(`${label} no ask for the child`, (await asks.count()) === 0);
+    check(
+      `${label} no price for the child`,
+      !/\$\s?\d|per (month|year)/i.test(await dialog(page).innerText()),
+      await dialog(page).innerText(),
+    );
+  }
   if (adult) {
     await result.locator("[data-area]").first().waitFor();
     check(
@@ -507,6 +533,13 @@ async function journey(
     check(
       `${label} grown-up: nothing to type`,
       (await dialog(page).locator("input, textarea, select").count()) === 0,
+    );
+    // Still the child's device and session: no ask, no price.
+    check(
+      `${label} grown-up: no ask, no price`,
+      (await dialog(page).locator("[data-ask]").count()) === 0 &&
+        !/\$\s?\d|per (month|year)/i.test(await dialog(page).innerText()),
+      await dialog(page).innerText(),
     );
     await result.locator("[data-first-workbook]").waitFor();
     await measured(page, `${label} grown-up`);
