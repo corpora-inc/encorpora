@@ -143,6 +143,9 @@ import type { SkillEvidence } from "./evidence.js";
 import type { LearnerSkillProgress } from "./progress";
 import type { GeneratedProblem, ProblemVariant } from "../math/contracts";
 import type { PracticeSkip } from "../learning/skip";
+import { checkpointSince, type Checkpoint } from "../learning/checkpoints";
+import type { CheckpointProgress } from "../learning/checkpoint-progress";
+import { checkpointProgress, type PlacedAttempt } from "./checkpoint";
 import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
@@ -279,6 +282,9 @@ export interface LearnerTransaction {
    * how the level moved (learning/level-check.ts). With `points`, the step
    * widens so a long record gives at most about that many. */
   frontierTrend(points?: number): Promise<TrendPoint[]>;
+  /** What moved from the checkpoint before `at` to `at` on the free meter
+   * (learning/checkpoints.ts, server/checkpoint.ts). */
+  checkpoint(at: Checkpoint): Promise<CheckpointProgress>;
   trialPaywall(): Promise<void>;
   /** The learner's birth year, or null when none was given. */
   birthYear(): Promise<number | null>;
@@ -1144,6 +1150,66 @@ export class PgTransaction implements LearnerTransaction {
         independent: 0,
       });
       return { answered: point.answered, level, sd, low, high };
+    });
+  }
+  async checkpoint(at: Checkpoint): Promise<CheckpointProgress> {
+    const since = checkpointSince(at);
+    // The free meter's steps in order: answers in the app and skips (never
+    // a workbook's results, which spend nothing: learning/free-allowance.ts).
+    const steps = (
+      await this.db.query<{ at: Date }>(
+        `SELECT at FROM (
+           SELECT created_at AS at FROM amp_attempts
+            WHERE learner_id=$1 AND outcome->>'evidenceSource' IS DISTINCT FROM 'paper'
+           UNION ALL
+           SELECT (content->>'skippedAt')::timestamptz FROM amp_instances
+            WHERE learner_id=$1 AND (content->>'skipped')::boolean AND content->>'skippedAt' IS NOT NULL
+         ) steps ORDER BY at`,
+        [this.learnerId],
+      )
+    ).rows;
+    // When the meter reached `n`; a meter not there yet reaches past now.
+    const reached = (n: number) =>
+      n > steps.length
+        ? Infinity
+        : n < 1
+          ? -Infinity
+          : steps[n - 1]!.at.getTime();
+    const start = reached(since);
+    const end = reached(at);
+    const { epoch } = await this.practiceSettings();
+    const { rows } = await this.db.query<{
+      outcome: Outcome;
+      at: Date;
+      current: boolean;
+    }>(
+      `SELECT a.outcome,a.created_at AS at,COALESCE((i.content->>'practiceEpoch')::int,0)=$2 AS current
+         FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id
+        WHERE a.learner_id=$1 ORDER BY a.evidence_sequence`,
+      [this.learnerId, epoch],
+    );
+    const placed = rows.map(({ outcome, at: time, current }) => {
+      const t = time.getTime();
+      const window: PlacedAttempt["window"] =
+        t <= start ? "before" : t <= end ? "in" : "after";
+      return { outcome, window, current };
+    });
+    // The level replays this practice's answers only (a reset starts anew).
+    const answers = (upTo: (window: PlacedAttempt["window"]) => boolean) =>
+      placed.filter((a) => a.current && upTo(a.window)).length;
+    const now = Date.now();
+    return checkpointProgress({
+      at,
+      since,
+      before: await this.frontier(
+        now,
+        answers((w) => w === "before"),
+      ),
+      after: await this.frontier(
+        now,
+        answers((w) => w !== "after"),
+      ),
+      attempts: placed,
     });
   }
   async recentAttempts() {

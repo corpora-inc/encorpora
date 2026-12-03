@@ -69,7 +69,11 @@ const budget = {
    * result beside the asks. The 0.2 KB is the first result's four events'
    * shapes the collector checks and `/me`'s family-student flag; the
    * result's sheet, dots and workbook load with practice, and the asks'
-   * card is its own chunk (features/ask/AskCard). */
+   * card is its own chunk (features/ask/AskCard).
+   * The checkpoints (learning/checkpoints.ts): measured 304,934 B, 102 B
+   * more, under the same budget: their three events' shapes, the ask's
+   * checkpoint moments and the rule's checkpoint in place of its two
+   * milestones. Their sheet, lines and card load on their own. */
   entryJs: 297.8 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). */
@@ -80,7 +84,10 @@ const budget = {
   pathwaysJs: 15 * KB,
   /** Practice's code beyond the entry: the app screen and the practice
    * workspace with everything they import (2026-11-15: 525 KB; 696 KB
-   * while the coin and bill pictures were inside it). */
+   * while the coin and bill pictures were inside it). 2026-12-03: 533.2 KB
+   * once the first result and the checkpoints became their own chunk
+   * (features/level/first-result.ts `loadResultSheets`), asked for as the
+   * answer that brings one is given. */
   practiceJs: 540 * KB,
 };
 

@@ -1,6 +1,28 @@
 import { FIRST_RESULT_ANSWERS } from "../../../learning/first-result";
+import { useSheet } from "../../nav/sheet";
 
 export { FIRST_RESULT_ANSWERS };
+
+/** The first result's sheet, named in the history entry (nav/sheet.ts): a
+ * reload keeps it open, and Back closes it to practice. */
+export const FIRST_RESULT_SHEET = "first-result";
+export const useFirstResultSheet = () => useSheet(FIRST_RESULT_SHEET);
+/** A checkpoint's sheet (learning/checkpoints.ts), the same way: which
+ * checkpoint it is follows from the free problems used. */
+export const CHECKPOINT_SHEET = "checkpoint";
+export const useCheckpointSheet = () => useSheet(CHECKPOINT_SHEET);
+
+/** The sheets themselves, loaded once practice may need them, never with
+ * practice (scripts/check-bundle-budget.ts): practice asks for them as the
+ * answer that brings one is given, and opens one once they are here. */
+let sheets: Promise<typeof import("./FirstResult")> | null = null;
+export const loadResultSheets = () => {
+  sheets ??= import("./FirstResult").catch((error: unknown) => {
+    sheets = null;
+    throw error;
+  });
+  return sheets;
+};
 
 /**
  * Who a first result is for (learning/first-result.ts): an adult reads their

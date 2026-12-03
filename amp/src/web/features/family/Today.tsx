@@ -10,7 +10,7 @@ import { EmptyState } from "../../ui/EmptyState";
 import { Toast } from "../../ui/Toast";
 import { rememberContinuation } from "../continue/memory";
 import { lastPracticed } from "../learners/week-words";
-import { AskCard, useMilestoneAsk } from "../ask/AskCard";
+import { AskCard, useCheckpointAsk } from "../ask/AskCard";
 import { LearnerRow } from "../learners/LearnerRow";
 import { SkillKey } from "../learners/SkillKey";
 import { Feed, type FeedEntry } from "../school/classes/today/Feed";
@@ -394,8 +394,8 @@ export function FamilyTodayScreen() {
   });
   const navigate = useNavigate();
   const { starting, error, clearError, handOver } = useHandOver(session);
-  // A child's milestone in the free problems (features/ask), beside the week.
-  const milestone = useMilestoneAsk(me);
+  // A child’s latest checkpoint in the free problems (features/ask), beside the week.
+  const checkpoint = useCheckpointAsk(me);
   const [done, setDone] = useChecks(`family.${family}`, data?.today.date ?? "");
   // Their own devices and adding a child: sheets over Today, in history
   // state (nav/sheet.ts), never an address key.
@@ -693,7 +693,7 @@ export function FamilyTodayScreen() {
                 entries.length > 0 ||
                 !!board ||
                 !!getIn ||
-                !!milestone ||
+                !!checkpoint ||
                 undefined
               }
             >
@@ -764,10 +764,11 @@ export function FamilyTodayScreen() {
                 </ul>
               </section>
               <div className={dash.side}>
-                {milestone && (
+                {checkpoint && (
                   <AskCard
-                    moment={milestone.moment}
-                    learnerId={milestone.learnerId}
+                    moment={checkpoint.moment}
+                    learnerId={checkpoint.learnerId}
+                    progress
                   />
                 )}
                 {entries.length > 0 && (

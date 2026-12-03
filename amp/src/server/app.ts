@@ -7,6 +7,7 @@ import {
 } from "../math/line-plot-build";
 import { DEFAULT_FRONTIER_POLICY } from "../learning/frontier-policy";
 import { reportFrontier } from "../learning/frontier-report";
+import { CHECKPOINTS, type Checkpoint } from "../learning/checkpoints";
 import { practiceChangeSchema } from "../learning/practice-settings";
 import { shownLookSchema } from "../learning/look";
 import { changePractice, practiceState } from "./practice-settings";
@@ -521,6 +522,25 @@ function routes(app: FastifyInstance, options: AppOptions) {
     return options.repository.transaction(account, learnerId, async (tx) => ({
       trend: await tx.frontierTrend(LEVEL_TREND_POINTS),
     }));
+  });
+  /** What moved from the checkpoint before `at` to `at` on the free meter
+   * (learning/checkpoints.ts): the areas that rose, the skills that became
+   * strong and what was practiced, for the checkpoint over practice and the
+   * card on a parent's Today. */
+  app.get("/api/v1/learners/:learnerId/checkpoints/:at", async (request) => {
+    const account = await parent(request);
+    const { learnerId, at } = paramsSchema
+      .extend({
+        at: z.coerce
+          .number()
+          .refine((value): value is Checkpoint =>
+            (CHECKPOINTS as readonly number[]).includes(value),
+          ),
+      })
+      .parse(request.params);
+    return options.repository.transaction(account, learnerId, (tx) =>
+      tx.checkpoint(at as Checkpoint),
+    );
   });
   app.post("/api/v1/learners/:learnerId/practice-settings", async (request) => {
     const account = await parent(request);

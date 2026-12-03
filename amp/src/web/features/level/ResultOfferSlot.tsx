@@ -6,7 +6,8 @@ import { AskCard } from "../ask/AskCard";
  * itself who is asked. FirstResult renders this slot only on an adult's
  * result and a child's grown-up view, never on the child's own; the card
  * stays out of a school student's session and a device handed to a child.
- * It loads with practice, never with the app's entry.
+ * It loads with the result sheets (first-result.ts `loadResultSheets`),
+ * never with the app's entry or practice.
  */
 export function ResultOfferSlot({ learnerId }: { learnerId: string }) {
   return <AskCard moment="first-result" learnerId={learnerId} />;
