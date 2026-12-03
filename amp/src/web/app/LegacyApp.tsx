@@ -1466,7 +1466,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
     const before = practiceLevel?.answered;
     if (before !== undefined && firstResultDue(before + 1))
       void wantSheets().catch((error: unknown) =>
-        console.warn("The first result's sheet didn't load ahead", error),
+        logAhead("The first result's sheet didn't load ahead", error),
       );
     setFindingCount(
       before === undefined ? null : { outcome, answered: before + 1 },
@@ -1514,7 +1514,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
           session && sheets.prefetchCheckpoint(session, learnerId, at),
       )
       .catch((error: unknown) =>
-        console.warn("A checkpoint didn't load ahead", error),
+        logAhead("A checkpoint didn't load ahead", error),
       );
   }
   /** Next: the next problem, and over it the first result or a checkpoint
