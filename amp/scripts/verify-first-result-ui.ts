@@ -12,7 +12,15 @@
  * Next after the 8th opens the result over the next problem (none for the
  * class). The adult's result carries the first-result ask from its first
  * frame; a child's, and its grown-up view, carry no ask and no price (the
- * child's device: docs/commerce-experience.md, "Asking"). Run with
+ * child's device: docs/commerce-experience.md, "Asking").
+ *
+ * Then the checkpoints after it (learning/checkpoints.ts), at 390 and 1280:
+ * an adult's own at 20, 30 and 90 (their lines, the workbook, the plan's one
+ * line and price from the offers, Keep practicing); a child's at 20, 30 and
+ * 90 on the parent's device, and its grown-up view (no price, no ask); and an
+ * Arizona ESA parent's Today card at 20, 30 and 90 (the program's invoice,
+ * no scholarship line; Not now holds until the next checkpoint). Each fits a
+ * phone held upright without scrolling. Run with
  * AMP_TEST_DATABASE_URL, optional --widths, --themes,
  * --personas, --port, --shots <dir> (screenshots of the result at 390 and
  * 1280). Synthetic accounts only. */
@@ -41,7 +49,13 @@ import { buildApp } from "../src/server/app";
 import { refuseStudentTokens } from "../src/server/auth";
 import { PostgresRepository } from "../src/server/repository";
 import { localRenderer } from "../src/workbook/pdf";
-import { probe, settle, shellRecord, shiftRecorder } from "./app-shell-probe";
+import {
+  probe,
+  resetRecord,
+  settle,
+  shellRecord,
+  shiftRecorder,
+} from "./app-shell-probe";
 import { openHome } from "./launcher";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
@@ -263,7 +277,7 @@ async function family(browser: Browser, birthYear: number, page?: Page) {
   const own = !page;
   const context = own ? await newContext(browser, 1280, "light") : null;
   const parent = page ?? (await context!.newPage());
-  const { account } = await signUp(
+  const { account, token } = await signUp(
     parent,
     `parent-${randomUUID().slice(0, 8)}@first.example`,
   );
@@ -275,7 +289,7 @@ async function family(browser: Browser, birthYear: number, page?: Page) {
     await db.query("SELECT id FROM amp_people WHERE learner_id=$1", [child.id])
   ).rows[0].id as string;
   if (own) await context!.close();
-  return { child, personId };
+  return { child, personId, account, token };
 }
 
 /** Nothing spills, every target is big enough, nothing overlaps or breaks
@@ -296,8 +310,8 @@ async function measured(page: Page, label: string) {
     geometry.midWordWraps.length === 0,
     geometry.midWordWraps,
   );
-  const { cls } = await shellRecord(page);
-  check(`${label} CLS`, cls <= 0.01, cls);
+  const { cls, shifts } = await shellRecord(page);
+  check(`${label} CLS`, cls <= 0.01, { cls, shifts: shifts.slice(-6) });
 }
 const shoot = (width: number) => width === 390 || width === 1280;
 async function shot(page: Page, name: string) {
@@ -613,14 +627,363 @@ async function parentCard(browser: Browser, width: number, theme: "light" | "dar
   await context.close();
 }
 
+/* The checkpoints (learning/checkpoints.ts). */
+const checkpointWidths = (argument("--checkpoint-widths") ?? "390,1280")
+  .split(",")
+  .map(Number);
+const checkpointShots = argument("--checkpoint-shots") ?? shots;
+await mkdir(checkpointShots, { recursive: true });
+const firstResult = !process.argv.includes("--checkpoints-only");
+
+/** The plans' prices and the Arizona ESA invoice offer, as the server would
+ * sell them: amounts no screen could have written in (only offers carry
+ * them). */
+async function offersOn(context: BrowserContext) {
+  const offer = (interval: "year" | "month", amountMinor: number) => ({
+    id: interval.repeat(64).slice(0, 64),
+    mode: "test",
+    currency: "USD",
+    amountMinor,
+    formattedAmount: "fixture",
+    interval,
+    learnerCount: 1,
+  });
+  await context.route("**/api/v1/billing/prices", (route) =>
+    route.fulfill({
+      json: {
+        available: true,
+        offers: [offer("year", 12_345), offer("month", 1_234)],
+      },
+    }),
+  );
+  await context.route("**/api/v1/funding/invoice-offers", (route) =>
+    route.fulfill({
+      json: {
+        offers: [
+          {
+            id: "az-annual",
+            revision: "r1",
+            programId: "az-esa",
+            programName: "Arizona Empowerment Scholarship Account",
+            productTitle: "AMP, one year",
+            totalMinor: 43_210,
+            currency: "USD",
+            instructions: "",
+            termMonths: 12,
+            jurisdiction: "AZ",
+            productDescription: "",
+            taxMinor: 0,
+            destinationUrl: "https://example.com/",
+            merchant: { supportEmail: "billing@example.com" },
+          },
+        ],
+      },
+    }),
+  );
+}
+/** The funnel events this page sent, as the collector receives them. */
+function sentEvents(page: Page) {
+  const events: { event: string; props?: Record<string, unknown> }[] = [];
+  page.on("request", (request) => {
+    if (!request.url().endsWith("/api/v1/events")) return;
+    try {
+      events.push(...(request.postDataJSON()?.events ?? []));
+    } catch {
+      // Not a batch.
+    }
+  });
+  return events;
+}
+/** A checkpoint's sheet fits a phone held upright: nothing in it scrolls. */
+async function fits(page: Page, label: string) {
+  const scrolled = await dialog(page).evaluate((root) =>
+    [root, ...root.querySelectorAll<HTMLElement>("*")]
+      .filter(
+        (node) =>
+          node.scrollHeight > node.clientHeight + 2 &&
+          /auto|scroll/.test(getComputedStyle(node).overflowY),
+      )
+      .map((node) => `${node.className} ${node.scrollHeight}/${node.clientHeight}`),
+  );
+  check(`${label} fits without scrolling`, scrolled.length === 0, scrolled);
+}
+const pitch: Record<number, RegExp> = {
+  20: /workbooks don’t run out/,
+  30: /come back for review, so they stay learned/,
+  90: /free problems left\./,
+};
+/** Answer once through the screen and press Next: the checkpoint at `at`
+ * opens over the next problem. */
+async function reach(page: Page, at: number, label: string) {
+  await page.locator("[data-problem-id]").first().waitFor();
+  await answerOne(page, true);
+  const before = await page
+    .locator("[data-problem-id]")
+    .first()
+    .getAttribute("data-problem-id");
+  await page.locator(".next-action").click();
+  const sheet = page.locator(`[data-checkpoint][data-at="${at}"]`);
+  await sheet.waitFor();
+  await sheet.locator("[data-progress-lines] li:not([aria-hidden])").first().waitFor();
+  check(
+    `${label} the next problem is behind it`,
+    (await page.locator("[data-problem-id]").first().getAttribute("data-problem-id")) !==
+      before,
+  );
+  check(`${label} the address carries nothing`, !page.url().includes("?"), page.url());
+  const lines = await sheet.locator("[data-progress-lines] li").allInnerTexts();
+  check(`${label} one or two lines`, lines.length >= 1 && lines.length <= 2, lines);
+  return { sheet, lines, before };
+}
+async function keepPracticing(page: Page, label: string, before: string | null) {
+  await page.getByRole("button", { name: "Keep practicing" }).click();
+  await dialog(page).waitFor({ state: "detached" });
+  check(
+    `${label} Keep practicing is the next problem`,
+    (await page.locator("[data-problem-id]").first().getAttribute("data-problem-id")) !==
+      before,
+  );
+}
+const priceShown = /\$\s?\d|a\s(month|year)/i;
+
+async function adultCheckpoints(browser: Browser, width: number, theme: "light" | "dark") {
+  const context = await newContext(browser, width, theme);
+  await offersOn(context);
+  const page = await context.newPage();
+  last.page = page;
+  page.setDefaultTimeout(30_000);
+  trackPracticeProblems(page);
+  const events = sentEvents(page);
+  const { token } = await signUp(page, `adult-cp-${randomUUID().slice(0, 8)}@first.example`);
+  const learnerId = (
+    await api(token, "/me/practice", { birthYear: 1988, timezone: "America/Chicago" })
+  ).learnerId as string;
+  let used = 0;
+  for (const at of [20, 30, 90]) {
+    const label = `adult checkpoint ${at} ${width} ${theme}`;
+    await seed(token, learnerId, at - 1 - used);
+    used = at;
+    await page.goto(`${origin}/practice/${learnerId}`);
+    const { sheet, lines, before } = await reach(page, at, label);
+    const title = (await dialog(page).locator("h2").first().innerText()).trim();
+    check(`${label} title`, title === `${at} problems done.`, title);
+    check(`${label} lines are the adult's`, lines.every((l) => /^You |more problems done/.test(l)), lines);
+    const ask = sheet.locator(`[data-ask="${at}"]`);
+    await ask.locator("[data-ask-offer]:not([aria-busy])").waitFor();
+    check(`${label} its one line`, pitch[at]!.test(await ask.innerText()), await ask.innerText());
+    check(
+      `${label} the price is the offers', bare`,
+      /\$12\.34\sa\smonth, or \$123\.45\sa\syear\./.test(
+        await ask.locator("[data-ask-offer]").innerText(),
+      ) && !/Unlimited practice/.test(await ask.innerText()),
+      await ask.innerText(),
+    );
+    check(
+      `${label} Keep practicing leads`,
+      (await sheet.locator("[data-keep-going]").getAttribute("class"))?.includes("primary") ===
+        true &&
+        !(await ask.locator("[data-ask-plans]").getAttribute("class"))?.includes("primary"),
+    );
+    if (at === 90) {
+      check(
+        `${label} the scholarship line writes to us`,
+        (await ask.locator("a[href^='mailto:']").count()) === 1,
+      );
+    }
+    if (at % 20 === 0) {
+      await sheet.locator("[data-first-workbook]").waitFor();
+      await sheet
+        .locator("[data-first-workbook] p")
+        .filter({ hasText: /\d+ problems · about \d+ min/ })
+        .waitFor();
+    } else {
+      check(
+        `${label} the free workbooks left`,
+        /^\d free workbooks? left to print\.$/.test(
+          await sheet.locator("[data-workbooks-left]").innerText(),
+        ),
+      );
+    }
+    if (width < 720) await fits(page, label);
+    await measured(page, label);
+    await settle(page, 400);
+    await page.screenshot({ path: `${checkpointShots}/adult-${at}-${width}-${theme}.png` });
+    if (at === 20 && width === 1280 && theme === "light") {
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        sheet.getByRole("button", { name: "Download" }).click(),
+      ]);
+      check(`${label} the workbook downloads`, /\.(pdf|html)$/.test(download.suggestedFilename()));
+    }
+    await keepPracticing(page, label, before);
+  }
+  await settle(page, 2500);
+  for (const at of [20, 30, 90]) {
+    check(
+      `adult ${width} ${theme} checkpoint_view at ${at}`,
+      events.some((e) => e.event === "checkpoint_view" && e.props?.at === at && e.props?.for === "adult"),
+      events.map((e) => e.event),
+    );
+    check(
+      `adult ${width} ${theme} ask_view at ${at}`,
+      events.some((e) => e.event === "ask_view" && e.props?.moment === String(at)),
+    );
+  }
+  check(
+    `adult ${width} ${theme} keep going recorded`,
+    events.filter((e) => e.event === "checkpoint_keep_going").length === 3,
+  );
+  await context.close();
+}
+
+async function childCheckpoints(browser: Browser, width: number, theme: "light" | "dark") {
+  const context = await newContext(browser, width, theme);
+  await offersOn(context);
+  const page = await context.newPage();
+  last.page = page;
+  page.setDefaultTimeout(30_000);
+  trackPracticeProblems(page);
+  const { child, personId } = await family(browser, 2017, page);
+  const { token } = await schools.issueStudentSession({ personId, mode: "shared" });
+  let used = 0;
+  let handed = false;
+  for (const at of [20, 30, 90]) {
+    const label = `child checkpoint ${at} ${width} ${theme}`;
+    await seed(token, child.id, at - 1 - used);
+    used = at;
+    if (!handed) {
+      await page.getByRole("button", { name: `Practice with ${child.name}` }).click();
+      await page.waitForURL(/\/practice/);
+      handed = true;
+    } else await page.reload();
+    const { sheet, lines, before } = await reach(page, at, label);
+    const title = (await dialog(page).locator("h2").first().innerText()).trim();
+    check(`${label} title`, title === `${at} problems done.`, title);
+    check(
+      `${label} no grade, no price, no ask, no workbook`,
+      !/\bGr \d|Grade \d|\bK\b/.test(lines.join(" ")) &&
+        !priceShown.test(await dialog(page).innerText()) &&
+        (await dialog(page).locator("[data-ask]").count()) === 0 &&
+        (await sheet.locator("[data-first-workbook], [data-workbooks-left]").count()) === 0,
+      await dialog(page).innerText(),
+    );
+    check(`${label} nothing to type`, (await dialog(page).locator("input, textarea, select").count()) === 0);
+    if (width < 720) await fits(page, label);
+    await measured(page, label);
+    await page.screenshot({ path: `${checkpointShots}/child-${at}-${width}-${theme}.png` });
+    await page.getByRole("button", { name: "Show a grown-up" }).click();
+    const turned = (await dialog(page).locator("h2").first().innerText()).trim();
+    check(`${label} grown-up title`, turned === `${child.name} after ${at} problems`, turned);
+    // Still the child's device: no ask, no price.
+    check(
+      `${label} grown-up: no ask, no price`,
+      (await dialog(page).locator("[data-ask]").count()) === 0 &&
+        !priceShown.test(await dialog(page).innerText()),
+      await dialog(page).innerText(),
+    );
+    if (at % 20 === 0) await sheet.locator("[data-first-workbook]").waitFor();
+    if (width < 720) await fits(page, `${label} grown-up`);
+    await measured(page, `${label} grown-up`);
+    await page.screenshot({ path: `${checkpointShots}/grown-up-${at}-${width}-${theme}.png` });
+    await keepPracticing(page, label, before);
+  }
+  await context.close();
+}
+
+/** An Arizona ESA parent: Today's card for the child's latest checkpoint. */
+async function programParent(browser: Browser, width: number, theme: "light" | "dark") {
+  const context = await newContext(browser, width, theme);
+  await offersOn(context);
+  const page = await context.newPage();
+  last.page = page;
+  page.setDefaultTimeout(30_000);
+  const events = sentEvents(page);
+  const { child, personId, account } = await family(browser, 2016, page);
+  await db.query(
+    "INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,'az-esa','account') ON CONFLICT (account_id) DO UPDATE SET program='az-esa',source='account'",
+    [account],
+  );
+  const { token } = await schools.issueStudentSession({ personId, mode: "shared" });
+  let used = 0;
+  for (const at of [20, 30, 40, 90]) {
+    const label = `ESA parent ${at} ${width} ${theme}`;
+    await seed(token, child.id, at - used);
+    used = at;
+    await page.reload();
+    await todayTitle(page);
+    const card = page.locator(`[data-ask="${at}"]`);
+    await card.waitFor();
+    // The card lays out whole from its first frame: its price, program and
+    // progress were read before it showed, so it never grows.
+    const first = (await card.boundingBox())?.height;
+    check(
+      `${label} whole from its first frame`,
+      (await card.locator("[aria-busy], .amp-skeleton").count()) === 0,
+    );
+    await settle(page, 1200);
+    check(
+      `${label} never grows`,
+      (await card.boundingBox())?.height === first,
+      [first, (await card.boundingBox())?.height],
+    );
+    // Today's own late parts (its first-workbook card) are Today's; from
+    // here, nothing moves.
+    await resetRecord(page);
+    const text = await card.innerText();
+    check(
+      `${label} what moved, about the child`,
+      new RegExp(`^${child.name} |more problems done`).test(
+        await card.locator("[data-ask-progress]").innerText(),
+      ),
+      text,
+    );
+    check(
+      `${label} the program's invoice, never approval`,
+      /\$432\.10\sa\syear, paid from your Arizona ESA by invoice\./.test(text) &&
+        !/approved|covered/i.test(text),
+      text,
+    );
+    if (at === 90)
+      check(`${label} no scholarship line`, !/Cost in the way/.test(text), text);
+    else if (at !== 40) check(`${label} its one line`, pitch[at]!.test(text), text);
+    await card.scrollIntoViewIfNeeded();
+    await measured(page, label);
+    if (at !== 40)
+      await page.screenshot({ path: `${checkpointShots}/esa-parent-${at}-${width}-${theme}.png` });
+    if (at === 30) {
+      // Not now: aside until the next checkpoint, across a reload.
+      await card.getByRole("button", { name: "Not now" }).click();
+      await card.waitFor({ state: "detached" });
+      await page.reload();
+      await todayTitle(page);
+      await settle(page, 800);
+      check(`${label} Not now holds`, (await page.locator("[data-ask]").count()) === 0);
+    }
+  }
+  await settle(page, 2500);
+  check(
+    `ESA parent ${width} ${theme} ask_dismiss at 30`,
+    events.some((e) => e.event === "ask_dismiss" && e.props?.moment === "30"),
+    events.map((e) => e.event),
+  );
+  await context.close();
+}
+
 let browser: Browser | undefined;
 try {
   browser = await chromium.launch();
-  for (const width of widths)
+  if (firstResult)
+    for (const width of widths)
+      for (const theme of themes) {
+        for (const persona of personas)
+          await journey(browser, persona, width, theme);
+        await parentCard(browser, width, theme);
+      }
+  for (const width of checkpointWidths)
     for (const theme of themes) {
-      for (const persona of personas)
-        await journey(browser, persona, width, theme);
-      await parentCard(browser, width, theme);
+      await adultCheckpoints(browser, width, theme);
+      await childCheckpoints(browser, width, theme);
+      await programParent(browser, width, theme);
     }
 } catch (error) {
   await last.page
@@ -646,5 +1009,5 @@ if (failures.length) {
   for (const failure of failures.slice(0, 80)) console.error(failure);
   process.exit(1);
 }
-console.log("First result browser journeys passed.");
+console.log("First result and checkpoint browser journeys passed.");
 process.exit(0);
