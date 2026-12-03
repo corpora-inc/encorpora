@@ -3,9 +3,9 @@
   "name": "AdaptedMind",
   "category": "games",
   "checked": "2026-11-22",
-  "benefit": "Teaching at every problem",
-  "line": "AdaptedMind places with a pretest and explains misses on video. In AMP, assessment and teaching come at every problem.",
-  "description": "AMP vs AdaptedMind: AdaptedMind places with a pretest and explains a missed problem on video. In AMP, assessment and teaching come at every problem.",
+  "benefit": "Teaching before the answer",
+  "line": "AdaptedMind explains a problem on video after a miss. In AMP, the hint, lesson and film are there before the answer.",
+  "description": "AMP vs AdaptedMind: a pretest, then a teacher's video to explain a missed problem. In AMP, each problem's hint, lesson and film are in reach before the answer.",
   "verdict": "AdaptedMind places a student with a pretest, adjusts the difficulty as the student practices, and explains a missed problem in a teacher's video [1]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

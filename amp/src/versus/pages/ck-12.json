@@ -4,9 +4,9 @@
   "maker": "CK-12 Foundation",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "CK-12 pairs math textbooks with an AI chat tutor. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs CK-12: CK-12 pairs digital math textbooks with an AI chat tutor. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Help that gives the first step",
+  "line": "CK-12's Flexi answers the questions a student types into a chat. AMP's help gives the first step and never the answer.",
+  "description": "AMP vs CK-12: digital textbooks beside Flexi, an AI tutor that answers typed questions. In AMP, a hint gives the first step and never the answer.",
   "verdict": "CK-12's math is a set of digital textbooks, with Flexi, an AI tutor a student asks in a chat box, beside them [1][2]. The learner or teacher picks the book and the lesson [3]. In AMP, assessment and teaching are continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

@@ -3,9 +3,9 @@
   "name": "Thinkster Math",
   "category": "tutoring",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Thinkster pairs AI-made worksheets with a live tutor. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs Thinkster Math: AI-made worksheets with a live tutor. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Feedback at each answer",
+  "line": "Thinkster's tutor reviews a week of worksheets in each session. AMP checks and explains each answer as it is given.",
+  "description": "AMP vs Thinkster Math: AI-made worksheets, with a tutor reviewing the week's work. AMP checks and explains each answer as it is given, with the worked steps.",
   "verdict": "Thinkster Math's unit is the worksheet: practice its AI creates, with a video, reviewed by a tutor who meets the learner in live sessions [1][2]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

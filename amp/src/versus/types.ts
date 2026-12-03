@@ -62,12 +62,15 @@ export type VersusPage = {
   /** The day the facts were checked, "2026-11-21"; shown as "Checked
    * November 2026". */
   checked: string;
-  /** The hub's line for this page: one sentence on why AMP over this one.
-   * At most 120 characters, and no citation marker. */
+  /** The hub's line for this page: two short sentences, the program, then
+   * what AMP does about that program's own weak point. At most 120
+   * characters, no citation marker, and no AMP sentence in more than two
+   * pages' lines. */
   line: string;
   /** The words after the name in the page's title ("AMP vs i-Ready: <benefit>
    * | AMP"). Optional: without it the title takes its category's
-   * (`amp.ts`). At most 32 characters. */
+   * (`amp.ts`). At most 32 characters, and no heading on more than a fifth
+   * of the pages. */
   benefit?: string;
   /** The search result's description: 110 to 160 characters. */
   description: string;

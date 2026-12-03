@@ -4,9 +4,9 @@
   "maker": "Activities for Learning",
   "category": "books",
   "checked": "2026-11-22",
-  "benefit": "Teaching at every problem",
-  "line": "In RightStart an adult teaches each lesson with an abacus. In AMP, teaching and assessment happen at every problem.",
-  "description": "AMP vs RightStart Mathematics: an adult teaches each lesson with an abacus and card games. In AMP, assessment, teaching and review are continuous.",
+  "benefit": "Levels set by the answers",
+  "line": "RightStart sets one starting level from an adult's questionnaire. AMP sets its levels from the learner's answers.",
+  "description": "AMP vs RightStart Mathematics: an adult teaches each lesson with an abacus, from one starting level. AMP sets a level in each part of math from the answers.",
   "verdict": "RightStart Mathematics is a print program in which an adult teaches each lesson from a manual, with an abacus and card games, in the manual's day-by-day order [1][2]. In AMP, assessment, teaching and review are continuous. Every answer is checked and explained, updates the learner's level and sets the next problem.",
   "reasons": [
     {

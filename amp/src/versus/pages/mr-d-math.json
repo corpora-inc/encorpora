@@ -3,9 +3,9 @@
   "name": "Mr. D Math",
   "category": "courses",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Mr. D Math teaches by video lesson, worksheet and quiz. In AMP, assessment and teaching happen at every problem.",
-  "description": "AMP vs Mr. D Math: Mr. D Math teaches by video lesson, worksheet and quiz. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Worked steps after each answer",
+  "line": "Mr. D Math has the student check each worksheet against a key. AMP checks each answer, then shows the worked steps.",
+  "description": "AMP vs Mr. D Math: a video lesson, then a worksheet the student checks against a key, then a quiz. AMP checks each answer and then shows the worked steps.",
   "verdict": "Mr. D Math teaches in lessons: a recorded video, a worksheet the student checks against a key, then a computer-graded quiz, in the course's order [4][7]. In AMP, assessment and teaching are continuous. Every answer is checked and explained at once, updates the learner's level and sets the next problem.",
   "reasons": [
     {

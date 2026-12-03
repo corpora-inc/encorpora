@@ -4,9 +4,9 @@
   "maker": "Teaching Textbooks, LLC",
   "category": "courses",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Teaching Textbooks teaches lesson by lesson, in a fixed order. In AMP, every answer sets the next problem.",
-  "description": "AMP vs Teaching Textbooks: lessons in a fixed order, each opened by a lecture. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Back to what a skill builds on",
+  "line": "Teaching Textbooks keeps every student in one fixed order. AMP sends repeated misses back to what a skill builds on.",
+  "description": "AMP vs Teaching Textbooks: narrated lessons in one fixed order for every student. In AMP, repeated misses send practice back to what a skill builds on.",
   "verdict": "Teaching Textbooks is a course of lessons in a fixed order. Each lesson opens with a narrated lecture and then a problem set, and the adult picks the level with a placement test [2][3][4]. In AMP, assessment, teaching and review are continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

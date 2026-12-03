@@ -4,9 +4,9 @@
   "maker": "DIVE Interactive Education",
   "category": "courses",
   "checked": "2026-11-22",
-  "benefit": "Continuous assessment",
-  "line": "Shormann Math teaches by lecture and tests at set points. In AMP, assessment and teaching happen at every problem.",
-  "description": "AMP vs Shormann Math: Shormann teaches by recorded lecture and tests at set points. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Review timed to the learner",
+  "line": "Shormann Math brings topics back on the course's schedule. AMP times each review to what this learner learned, and when.",
+  "description": "AMP vs Shormann Math: recorded lectures in a fixed order, with review on the course's schedule. AMP times each review to what the learner learned, and when.",
   "verdict": "Shormann Math teaches each lesson by recorded lecture, then practice, in a fixed order, with a quiz every fourth lesson and a cumulative exam every 25 [2][3]. In AMP, assessment and teaching are continuous. Every answer is checked and explained at once, updates the learner's level and sets the next problem.",
   "reasons": [
     {

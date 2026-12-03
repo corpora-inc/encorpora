@@ -5,8 +5,8 @@
   "category": "ai",
   "checked": "2026-11-22",
   "benefit": "The learner answers first",
-  "line": "Photomath solves the problem a learner scans. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs Photomath: Photomath solves the problem a learner scans. In AMP, the learner answers, and assessment, teaching and review are continuous.",
+  "line": "Photomath solves the problem a learner scans. In AMP, the learner works each problem, and a hint never gives the answer.",
+  "description": "AMP vs Photomath: Photomath solves the problem a learner scans. In AMP, the learner answers first, and each hint gives the first step, never the answer.",
   "verdict": "Photomath solves the math problem a learner scans or types and shows the solution step by step [1]. In AMP, the learner answers each problem, and assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {
