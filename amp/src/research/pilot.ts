@@ -42,9 +42,10 @@ export const pilotPlaces: Record<string, string> = {
 };
 
 type Keys<T> = [keyof T & string, ...(keyof T & string)[]];
-const keys = <T extends object>(choices: T) => Object.keys(choices) as Keys<T>;
+export const keys = <T extends object>(choices: T) =>
+  Object.keys(choices) as Keys<T>;
 /** One line of text a person typed: trimmed, bounded, no control characters. */
-const line = (max: number) =>
+export const line = (max: number) =>
   z
     .string()
     .trim()
@@ -52,7 +53,7 @@ const line = (max: number) =>
     .max(max)
     .refine((value) => !/[\u0000-\u001f\u007f]/.test(value));
 /** A set of choices: each at most once, in the order offered. */
-const choices = <T extends object>(options: T, min: number) =>
+export const choices = <T extends object>(options: T, min: number) =>
   z
     .array(z.enum(keys(options)))
     .min(min)

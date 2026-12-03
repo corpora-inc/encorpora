@@ -1642,6 +1642,17 @@ const schoolsTrust = createRoute({
   beforeLoad: notInTheApp,
   component: lazyRouteComponent(schoolsPublic, "TrustScreen"),
 });
+/** A school's or district's application to the AMP study: its own chunk. */
+const schoolsStudy = createRoute({
+  getParentRoute: () => root,
+  path: "/schools/study",
+  staticData: { space: "public" },
+  beforeLoad: notInTheApp,
+  component: lazyRouteComponent(
+    () => import("../features/study"),
+    "StudyScreen",
+  ),
+});
 /** The research behind AMP, with its report: public, for parents and schools. */
 const research = createRoute({
   getParentRoute: () => root,
@@ -1879,6 +1890,7 @@ export const router = createRouter({
     schoolsHome,
     schoolsScope,
     schoolsTrust,
+    schoolsStudy,
     research,
     researchPilot,
     versus,

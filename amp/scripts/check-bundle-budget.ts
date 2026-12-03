@@ -80,7 +80,13 @@ const budget = {
    * which the pitch reads too, and which "/start" reads to route a new
    * account to "Who answered these?"), the two routes and their titles. The
    * screens, their words and their requests load with `/try-it`. */
-  entryJs: 298.7 * KB,
+   * Study application (funnel2-study): measured 297.9 KB (305,073 B), up
+   * 241 B. The 0.2 KB is what a first load must know of `/schools/study`
+   * without loading it: its route and lazy chunk's file list, its title,
+   * description and share card, its place in the public document list, and
+   * the one `school_door` event's shape the collector checks. The form, its
+   * words, draft store and the doors load with their screens. */
+  entryJs: 299.0 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). */
   pitchJs: 160 * KB,

@@ -522,6 +522,31 @@ test(
         ),
         1,
       );
+      // A study application goes with the account that made it and with
+      // the account's address, whoever made it.
+      const study = `INSERT INTO amp_school_study_applications
+           (account_id,name,role,email,applying_for,institution,state,sector,bands,students,
+            teachers,program,minutes,devices,tests,test_frequency,share_scores,start_later,
+            can_sign,start_when,why)
+         VALUES ($1,'Fixture','teacher',$2,'school',$3,'GA','public','{6-8}',30,1,'Fixture',
+            'unsure','shared','{map}','yearly','yes','yes',true,'unsure','Fixture')`;
+      await db.query(study, [
+        null,
+        ids.email.toUpperCase(),
+        "Fixture School A",
+      ]);
+      await db.query(study, [
+        ids.account,
+        "other@fixture.example",
+        "Fixture School B",
+      ]);
+      assert.equal(
+        await count(
+          "SELECT count(*) n FROM amp_school_study_applications WHERE account_id=$1 OR lower(email)=lower($2)",
+          [ids.account, ids.email],
+        ),
+        2,
+      );
       assert.equal(
         await count(
           "SELECT count(*) n FROM amp_funding_invoice_reminders WHERE invoice_id=$1",
@@ -559,6 +584,13 @@ test(
         await count(
           "SELECT count(*) n FROM amp_research_pilot_interest WHERE lower(email)=lower($1)",
           [ids.email],
+        ),
+        0,
+      );
+      assert.equal(
+        await count(
+          "SELECT count(*) n FROM amp_school_study_applications WHERE account_id=$1 OR lower(email)=lower($2)",
+          [ids.account, ids.email],
         ),
         0,
       );

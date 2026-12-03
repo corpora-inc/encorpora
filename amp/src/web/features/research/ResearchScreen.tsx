@@ -66,12 +66,20 @@ export function ResearchScreen() {
               </li>
             ))}
           </ol>
-          <Link
-            to="/research/pilot"
-            className={buttonClass("primary", styles.join)}
-          >
-            Join the pilot list
-          </Link>
+          <div className={styles.joins}>
+            <Link
+              to="/research/pilot"
+              className={buttonClass("primary", styles.join)}
+            >
+              Join the pilot list
+            </Link>
+            <Link
+              to="/schools/study"
+              className={buttonClass("secondary", styles.join)}
+            >
+              For a school or district
+            </Link>
+          </div>
         </div>
       </section>
 

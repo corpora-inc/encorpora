@@ -7,6 +7,7 @@ import {
   classifyAccount,
 } from "./classification.js";
 import { templateVersions } from "../parent-followup/contracts.js";
+import { STUDY_MAIL_TEMPLATE } from "../research/school-application.js";
 
 const text = z.string().trim().min(1).max(500);
 const email = z
@@ -28,11 +29,12 @@ const receipt = {
 };
 /** The founder read a rendered automatic-mail template and said go. Its
  * reference records where (the conversation, the date). Without it, rows of
- * that template stop unsent (docs/parent-signup.md, "Going live"). */
+ * that template stop unsent (docs/parent-signup.md, "Going live"), and a
+ * study applicant gets no confirmation (docs/schools.md, "Two ways in"). */
 export const templateApprovalSchema = z
   .object({
     action: z.literal("approve-template"),
-    templateVersion: z.enum(templateVersions as [string, ...string[]]),
+    templateVersion: z.enum([STUDY_MAIL_TEMPLATE, ...templateVersions]),
     reference: text,
   })
   .strict();
