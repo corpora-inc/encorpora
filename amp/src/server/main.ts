@@ -68,6 +68,8 @@ import { withProviderSessions } from "../identity/provider-principals.js";
 import { registerCleverAuthRoutes } from "../schools/clever-auth.js";
 import { resolveCleverPerson } from "../schools/clever/identity.js";
 import { registerResearchPilotRoutes } from "../research/pilot-routes.js";
+import { registerVisitRoutes } from "./visit/routes.js";
+import { visitKeys } from "./visit/seal.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
 function trustedProxies(value: string | undefined) {
@@ -165,6 +167,16 @@ if (!development && !process.env.AMP_RENDER_URL)
   app.log.warn(
     "AMP_RENDER_URL is not set: workbook PDF downloads answer 503 until the render service is configured",
   );
+// Answering before an account: keys derived from the link secret (or
+// `AMP_VISIT_KEYS`); with neither, visits answer "unavailable" and the pitch
+// keeps its sign-up.
+await registerVisitRoutes(app, {
+  keys: visitKeys(process.env, linkSecret),
+  repository,
+  pool: repository.pool,
+  authenticate,
+  development,
+});
 if (accounts) await registerAccountRoutes(app, accounts, authenticate);
 // Without AMP accounts, the browser uses the development or OIDC flow.
 else

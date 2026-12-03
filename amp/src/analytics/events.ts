@@ -8,6 +8,7 @@ export { REFERRER_CATEGORIES, DEVICE_CLASSES } from "./entry-context.js";
 import { BROWSER_KINDS } from "./browser-kind.js";
 export { BROWSER_KINDS } from "./browser-kind.js";
 import { z } from "zod";
+import { visitStarts, VISIT_ANSWERS } from "../learning/visit-start.js";
 import { siteActionSchema } from "./site-actions.js";
 import { engagementSchema, TRAFFIC_KINDS, SCREENS } from "./engagement.js";
 
@@ -76,6 +77,14 @@ export const FUNNEL_EVENTS = [
   "first_result_print",
   "first_result_keep_going",
   "show_grown_up",
+  "visit_start",
+  "visit_answer",
+  "visit_result_view",
+  "visit_keep_click",
+  "visit_sign_in_click",
+  "visit_resume",
+  "visit_unavailable",
+  "visit_carried",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -253,6 +262,30 @@ export const funnelPropsSchemas = {
   first_result_keep_going: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
   /** A child's result turned to the grown-up's view. Collects nothing. */
   show_grown_up: none,
+  /** Answering before an account (web/features/try): where it started. */
+  visit_start: z.strictObject({ start: z.enum(visitStarts) }),
+  /** A visit's answer, by its count (1 to the first result's). */
+  visit_answer: z.strictObject({
+    answered: z.number().int().min(1).max(VISIT_ANSWERS),
+  }),
+  /** The visit's result, after its last answer. */
+  visit_result_view: none,
+  /** "Create a free account" to keep a visit's answers. */
+  visit_keep_click: none,
+  /** "Sign in" from a visit. */
+  visit_sign_in_click: none,
+  /** A visit picked up again in a later page. */
+  visit_resume: none,
+  /** A visit couldn't start or go on: none on this server, or too many
+   * from one address. The visitor is offered sign-up instead. */
+  visit_unavailable: z.strictObject({
+    reason: z.enum(["unavailable", "busy"]),
+  }),
+  /** A visit's answers became a new learner's. */
+  visit_carried: z.strictObject({
+    answered: z.number().int().min(1).max(VISIT_ANSWERS),
+    as: z.enum(["myself", "parent"]),
+  }),
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */
