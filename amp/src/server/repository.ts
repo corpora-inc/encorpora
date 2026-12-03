@@ -152,6 +152,11 @@ import {
   type StartingBand,
   type PracticeStartingPoint,
 } from "../learning/starting-point";
+import {
+  isVisitStart,
+  visitPrior,
+  type VisitStart,
+} from "../learning/visit-start.js";
 export type Learner = {
   id: string;
   name: string;
@@ -301,7 +306,17 @@ export interface LearnerTransaction {
   paperResultCounts(): Promise<Map<string, number>>;
   /** Workbooks made in the last day, whose problems mixed practice holds back. */
   recentWorkbooks(): Promise<WorkbookRecord[]>;
+  /** A visit's answers become this new learner's first (server/visit). */
+  adoptVisit?(visit: AdoptedVisit): Promise<"adopted" | "already" | "refused">;
 }
+/** A visit's answers, checked, for the learner made from it. */
+export type AdoptedVisit = {
+  start: VisitStart;
+  /** Names the visit once (`amp_learners.visit_digest`). */
+  digest: string;
+  problems: readonly SavedProblem[];
+  outcomes: readonly Outcome[];
+};
 export interface Repository {
   /** The anonymous free-trial allowance and its placement length. */
   readonly limits?: TrialLimits;
@@ -758,6 +773,11 @@ export class PostgresRepository implements Repository {
     }
   }
 }
+/** The start a learner made from a visit keeps (migration 0164), if any. */
+function visitStartOf(learner: Record<string, unknown> | undefined) {
+  const start = learner?.visit_start;
+  return isVisitStart(start) ? start : null;
+}
 const observationColumns = `a.outcome->>'templateId' AS "templateId",(outcome->>'correct')::boolean AS correct,
         (outcome->>'assisted')::boolean AS assisted,outcome->>'createdAt' AS "createdAt",(outcome->>'evidenceWeight')::float8 AS "evidenceWeight", COALESCE((i.content->>'practiceRevision')::int,0) AS "practiceRevision"`;
 const workbookColumns = `id,to_char(workbook_date,'YYYY-MM-DD') AS date,number,minutes,paper,spec,code,created_at AS "createdAt"`;
@@ -1005,6 +1025,8 @@ export class PgTransaction implements LearnerTransaction {
   /** The reported level's prior width (`startingSd`): wide for an adult. */
   private async startingSd() {
     const learner = await this.learner();
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).startSd;
     return startingSd({
       birthYear: learner?.birth_year as number | null | undefined,
       adult: learner?.adult === true,
@@ -1016,6 +1038,8 @@ export class PgTransaction implements LearnerTransaction {
    * a birth year, or a start that came from the course of their class. */
   private async gradeStart(now: number) {
     const learner = await this.learner();
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).gradeStart;
     const birthYear = learner?.birth_year as number | null | undefined;
     if (birthYear != null) return startFromGrade({ birthYear });
     // The start is settled first: a course start is kept on the learner.
@@ -1062,6 +1086,10 @@ export class PgTransaction implements LearnerTransaction {
   }
   private async startingLevel(now: number) {
     const learner = await this.learner();
+    // A learner made from a visit starts where the visit did, ahead of a
+    // birth year: the level they saw before signing up is theirs.
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).start;
     if (
       learner &&
       "starting_course_level" in learner &&
@@ -1469,6 +1497,33 @@ export class PgTransaction implements LearnerTransaction {
       freeAllowance(rows[0].free_online_used, rows[0].free_workbooks_used),
       (await schoolPilotAccess(this.db, this.learnerId)).managed,
     );
+  }
+  /**
+   * A visit's answers become this learner's first, as if answered here: each
+   * problem and answer stored in order (evidence, the free problems used and
+   * the activation milestones follow as for any answer), the visit's start
+   * kept so the level is the one it showed, and today's level saved. Only a
+   * learner with no answers takes a visit, and one visit makes one learner:
+   * a retry finds it already taken.
+   */
+  async adoptVisit(visit: AdoptedVisit) {
+    const learner = await this.learner();
+    if (learner?.visit_digest === visit.digest) return "already" as const;
+    if (learner?.visit_digest != null) return "refused" as const;
+    const answered = await this.db.query(
+      "SELECT 1 FROM amp_attempts WHERE learner_id=$1 LIMIT 1",
+      [this.learnerId],
+    );
+    if (answered.rowCount) return "refused" as const;
+    await this.db.query(
+      "UPDATE amp_learners SET visit_start=$2,visit_digest=$3 WHERE id=$1",
+      [this.learnerId, visit.start, visit.digest],
+    );
+    this.learnerRow = undefined;
+    await this.saveProblems(visit.problems);
+    for (const outcome of visit.outcomes) await this.saveAttempt(outcome);
+    await this.saveLevelDay(await this.frontier());
+    return "adopted" as const;
   }
   private async chargeFreeOnline() {
     if (await this.hasAccess()) return;

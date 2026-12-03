@@ -34,7 +34,7 @@ export function screenForPath(path: string): (typeof SCREENS)[number] {
     return "plans";
   if (/^\/(?:try\/practice|practice)(?:\/|$)/.test(p)) return "practice";
   if (/^\/(?:lesson|lessons|book|books)(?:\/|$)/.test(p)) return "lesson";
-  if (/^\/try(?:\/|$)/.test(p)) return "assessment";
+  if (/^\/try(?:-it)?(?:\/|$)/.test(p)) return "assessment";
   if (/^\/(?:start|inventory|access)(?:\/|$)/.test(p)) return "account";
   return "other";
 }
