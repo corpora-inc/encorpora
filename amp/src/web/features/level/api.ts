@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
+import { checkpointProgressSchema } from "../../../learning/checkpoint-progress";
+import type { Checkpoint } from "../../../learning/checkpoints";
 import type { AuthSession } from "../../auth";
 import { request } from "../../lib/api";
 import { qk } from "../../lib/keys";
@@ -24,4 +26,22 @@ export const levelTrendOptions = (session: AuthSession, learnerId: string) =>
         levelTrendSchema,
         { token: session.token, signal },
       ).then((data) => data.trend),
+  });
+
+/** What moved from the checkpoint before `at` to `at` (learning/
+ * checkpoints.ts): fixed once the meter passes `at`, so it is read once. */
+export const checkpointOptions = (
+  session: AuthSession,
+  learnerId: string,
+  at: Checkpoint,
+) =>
+  queryOptions({
+    queryKey: qk.account(session.accountId, "checkpoint", learnerId, at),
+    queryFn: ({ signal }) =>
+      request(
+        `/learners/${encodeURIComponent(learnerId)}/checkpoints/${at}`,
+        checkpointProgressSchema,
+        { token: session.token, signal },
+      ),
+    staleTime: Infinity,
   });

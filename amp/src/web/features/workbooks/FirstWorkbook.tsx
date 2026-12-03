@@ -29,8 +29,15 @@ const FIRST_MINUTES = 45;
  * else a preview, which spends nothing. Downloading issues the preview
  * (one free workbook, when no plan covers them) and saves it.
  */
-export function useFirstWorkbook(learnerId: string, enabled = true) {
+export function useFirstWorkbook(
+  learnerId: string,
+  enabled = true,
+  /** A workbook not yet made, even when one was made today: a checkpoint's
+   * newly earned one (learning/checkpoints.ts). Once downloaded, that one. */
+  fresh = false,
+) {
   const session = useSession();
+  const [issued, setIssued] = useState<WorkbookSummary | null>(null);
   const client = useQueryClient();
   const [date] = useState(localDate);
   const [paper] = useState(defaultPaper);
@@ -46,7 +53,7 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
     ...workbookHistoryOptions(session, learnerId, date),
     enabled,
   });
-  const made = history.data?.workbooks[0];
+  const made = fresh ? (issued ?? undefined) : history.data?.workbooks[0];
   const preview = useQuery({
     ...workbookPreviewOptions(session, learnerId, input),
     enabled: enabled && history.isSuccess && !made,
@@ -57,14 +64,19 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
     mutationFn: async () => {
       const book = made ?? (await issueWorkbook(session, learnerId, input));
       if (!made) {
+        setIssued(book);
         client.setQueryData(
           workbookHistoryOptions(session, learnerId, date).queryKey,
-          (prior: { workbooks: WorkbookSummary[]; pdf: boolean } | undefined) => ({
+          (
+            prior: { workbooks: WorkbookSummary[]; pdf: boolean } | undefined,
+          ) => ({
             pdf: prior?.pdf ?? false,
             workbooks: [book, ...(prior?.workbooks ?? [])],
           }),
         );
-        void client.invalidateQueries({ queryKey: meOptions(session).queryKey });
+        void client.invalidateQueries({
+          queryKey: meOptions(session).queryKey,
+        });
         void client.invalidateQueries({
           queryKey: qk.account(session.accountId, "workbooks", learnerId),
         });
@@ -78,7 +90,8 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
       );
       return book;
     },
-    onError: (error) => console.error("AMP couldn’t download a first workbook", error),
+    onError: (error) =>
+      console.error("AMP couldn’t download a first workbook", error),
   });
   return {
     workbook: made ?? preview.data,
@@ -99,12 +112,21 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
 export function FirstWorkbookCard({
   learnerId,
   onDownload,
+  title = "A workbook from these answers",
+  fresh = false,
 }: {
   learnerId: string;
   /** After the press, before the download (analytics). */
   onDownload?: () => void;
+  title?: string;
+  /** A workbook not yet made (`useFirstWorkbook`). */
+  fresh?: boolean;
 }) {
-  const { workbook, error, retry, download } = useFirstWorkbook(learnerId);
+  const { workbook, error, retry, download } = useFirstWorkbook(
+    learnerId,
+    true,
+    fresh,
+  );
   const failed = !workbook && error;
   return (
     <section
@@ -117,7 +139,7 @@ export function FirstWorkbookCard({
       </svg>
       <div className={styles.text}>
         <h3 id={`first-workbook-${learnerId}`} className={styles.title}>
-          A workbook from these answers
+          {title}
         </h3>
         <p className={styles.meta} aria-live="polite">
           {failed ? (
@@ -130,7 +152,10 @@ export function FirstWorkbookCard({
           ) : workbook ? (
             `${workbook.problems} problems · about ${Math.round(workbook.estimatedMinutes)} min`
           ) : (
-            <span className={`${styles.pending} amp-skeleton`} aria-hidden="true" />
+            <span
+              className={`${styles.pending} amp-skeleton`}
+              aria-hidden="true"
+            />
           )}
         </p>
         {download.isError && (

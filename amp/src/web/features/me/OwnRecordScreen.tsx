@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { measured } from "../../../learning/level-check";
 import { Link } from "@tanstack/react-router";
-import { AskCard, useMilestoneAsk } from "../ask/AskCard";
+import { AskCard, useCheckpointAsk } from "../ask/AskCard";
 import { useRef, type ReactNode } from "react";
 import { strandNames } from "../../BirthYearPrompt";
 import { Button, buttonClass } from "../../ui/Button";
@@ -99,8 +99,8 @@ export function OwnRecordScreen() {
       )
     : undefined;
   const left = freeLeft(own);
-  // Their milestone in the free problems (features/ask), under the level.
-  const milestone = useMilestoneAsk(me?.signedIn ? me : null, own?.id ?? "");
+  // Their latest checkpoint in the free problems (features/ask), under the level.
+  const checkpoint = useCheckpointAsk(me?.signedIn ? me : null, own?.id ?? "");
   if (record.isPending || (data && frontier.isPending))
     return (
       <OwnPage>
@@ -188,10 +188,11 @@ export function OwnRecordScreen() {
               </>
             }
           />
-          {milestone && (
+          {checkpoint && (
             <AskCard
-              moment={milestone.moment}
-              learnerId={milestone.learnerId}
+              moment={checkpoint.moment}
+              learnerId={checkpoint.learnerId}
+              progress
             />
           )}
         </div>
@@ -263,8 +264,12 @@ export function OwnRecordScreen() {
           }
           rowLink={areaRowLink}
         />
-        {milestone && (
-          <AskCard moment={milestone.moment} learnerId={milestone.learnerId} />
+        {checkpoint && (
+          <AskCard
+            moment={checkpoint.moment}
+            learnerId={checkpoint.learnerId}
+            progress
+          />
         )}
         {shown.objectives && (
           <section className={teacher.recordSection}>

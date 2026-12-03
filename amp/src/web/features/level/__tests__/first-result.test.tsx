@@ -12,10 +12,11 @@ import { sheetOf, sheetState } from "../../../nav/sheet";
 import {
   countingToFirstResult,
   FIRST_RESULT_ANSWERS,
+  FIRST_RESULT_SHEET,
   firstResultDue,
   firstResultViewer,
 } from "../first-result";
-import { FIRST_RESULT_SHEET, FirstResult } from "../FirstResult";
+import { FirstResult } from "../FirstResult";
 import { FindingLevel } from "../LevelDots";
 import { ResultOfferSlot } from "../ResultOfferSlot";
 import { track } from "../../../lib/analytics";

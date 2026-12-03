@@ -1,25 +1,53 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { areas, strandAreas } from "../../../curriculum/areas";
 import { areaLevels, dashboardLevel } from "../../../learning/area-levels";
+import {
+  checkpointSince,
+  type Checkpoint,
+} from "../../../learning/checkpoints";
+import type { FreeAllowance } from "../../../learning/free-allowance";
 import { track } from "../../lib/analytics";
+import type { AuthSession } from "../../auth";
 import { learnerFrontierOptions } from "../../lib/learning-view";
+import { queryClient } from "../../lib/query";
 import { useSession } from "../../lib/session";
-import { useSheet } from "../../nav/sheet";
 import { Button } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
+import { AskCard } from "../ask/AskCard";
 import { AreaRows } from "../learners/AreaRows";
 import { FirstWorkbookCard } from "../workbooks/FirstWorkbook";
-import { FIRST_RESULT_ANSWERS, type FirstResultViewer } from "./first-result";
+import { checkpointOptions } from "./api";
+import {
+  checkpointTitle,
+  progressLines,
+  type CheckpointReader,
+} from "./checkpoint-words";
+import {
+  FIRST_RESULT_ANSWERS,
+  useCheckpointSheet,
+  useFirstResultSheet,
+  type FirstResultViewer,
+} from "./first-result";
+import { GrownUpSlot } from "./GrownUpSlot";
 import { LevelDots } from "./LevelDots";
 import { ResultOfferSlot } from "./ResultOfferSlot";
 import styles from "./FirstResult.module.css";
 
-/** The first result's sheet, named in the history entry (nav/sheet.ts): a
- * reload keeps it open, and Back closes it to practice. */
-export const FIRST_RESULT_SHEET = "first-result";
+/*
+ * The sheets over practice after the answer that reaches one: the first
+ * result (the eighth answer) and each checkpoint after it (learning/
+ * checkpoints.ts). Loaded on their own (first-result.ts `loadResultSheets`),
+ * never with practice.
+ */
 
-export const useFirstResultSheet = () => useSheet(FIRST_RESULT_SHEET);
+/** A checkpoint's progress, read as the answer that reaches it is given, so
+ * its sheet opens with its lines. */
+export const prefetchCheckpoint = (
+  session: AuthSession,
+  learnerId: string,
+  at: Checkpoint,
+) => queryClient.prefetchQuery(checkpointOptions(session, learnerId, at));
 
 const FROM = `From ${FIRST_RESULT_ANSWERS} answers. It sharpens as you go.`;
 
@@ -74,7 +102,10 @@ export function FirstResult({
         document.querySelector<HTMLElement>("main input, main textarea, main")
       }
     >
-      <div className={styles.body} data-first-result={grownUp ? "grown-up" : viewer}>
+      <div
+        className={styles.body}
+        data-first-result={grownUp ? "grown-up" : viewer}
+      >
         {adultView ? (
           <ResultLevels learnerId={learner.id} />
         ) : (
@@ -103,17 +134,145 @@ export function FirstResult({
             Keep going
           </Button>
           {viewer === "child" && !grownUp && (
-            <Button
-              variant="quiet"
-              className={styles.grownUp}
-              onClick={() => {
-                track("show_grown_up", {});
-                setGrownUp(true);
-              }}
-              data-show-grown-up=""
-            >
-              Show a grown-up
-            </Button>
+            <>
+              <Button
+                variant="quiet"
+                className={styles.grownUp}
+                onClick={() => {
+                  track("show_grown_up", {});
+                  setGrownUp(true);
+                }}
+                data-show-grown-up=""
+              >
+                Show a grown-up
+              </Button>
+              <GrownUpSlot learnerId={learner.id} />
+            </>
+          )}
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * A checkpoint (learning/checkpoints.ts), over practice after the answer or
+ * skip that reaches it, compact enough for a phone held upright: what moved
+ * since the last one in at most two lines, the workbook, the plan's one line
+ * for the adult the asks speak to, and "Keep practicing". A child reads their
+ * own lines with no grade numbers and no workbook or price; "Show a grown-up"
+ * turns it to the adult's view, as on the first result.
+ */
+export function CheckpointResult({
+  learner,
+  viewer,
+  at,
+  allowance,
+  workbook,
+}: {
+  learner: { id: string; name: string };
+  viewer: FirstResultViewer;
+  at: Checkpoint;
+  allowance: FreeAllowance;
+  /** Whether a workbook can be made for this learner now. */
+  workbook: boolean;
+}) {
+  const sheet = useCheckpointSheet();
+  const session = useSession();
+  const [grownUp, setGrownUp] = useState(false);
+  const adultView = viewer === "adult" || grownUp;
+  const reader: CheckpointReader =
+    viewer === "adult"
+      ? { kind: "own" }
+      : grownUp
+        ? { kind: "grown-up", name: learner.name }
+        : { kind: "child" };
+  const progress = useQuery({
+    ...checkpointOptions(session, learner.id, at),
+    enabled: sheet.open,
+  });
+  useEffect(() => {
+    if (progress.error)
+      console.error("A checkpoint’s progress didn’t load", progress.error);
+  }, [progress.error]);
+  const lines = progress.data
+    ? progressLines(progress.data, reader)
+    : progress.error
+      ? [`${at - checkpointSince(at)} more problems done.`]
+      : null;
+  const keepGoing = () => {
+    track("checkpoint_keep_going", { at, for: viewer });
+    sheet.close();
+  };
+  // A family's five free workbooks are there from the start (learning/
+  // free-allowance.ts): every second checkpoint offers one made from the
+  // answers so far; the others say how many are left.
+  const left = workbook ? allowance.workbooks.available : 0;
+  return (
+    <Sheet
+      open={sheet.open}
+      onOpenChange={(open) => {
+        if (!open) setGrownUp(false);
+        sheet.onOpenChange(open);
+      }}
+      title={checkpointTitle(at, reader)}
+      returnFocus={() =>
+        document.querySelector<HTMLElement>("main input, main textarea, main")
+      }
+    >
+      <div
+        className={styles.body}
+        data-checkpoint={grownUp ? "grown-up" : viewer}
+        data-at={at}
+      >
+        <ul className={styles.lines} data-progress-lines="">
+          {lines ? (
+            lines.map((line) => <li key={line}>{line}</li>)
+          ) : (
+            <li
+              className={`${styles.linesPending} amp-skeleton`}
+              aria-hidden="true"
+            />
+          )}
+        </ul>
+        {adultView &&
+          left > 0 &&
+          (at % 20 === 0 ? (
+            <FirstWorkbookCard
+              learnerId={learner.id}
+              fresh
+              onDownload={() => track("checkpoint_print", { at, for: viewer })}
+            />
+          ) : (
+            <p className={styles.workbooksLeft} data-workbooks-left={left}>
+              {left} free {left === 1 ? "workbook" : "workbooks"} left to print.
+            </p>
+          ))}
+        {adultView && <AskCard moment={`${at}`} learnerId={learner.id} quiet />}
+        <div className={styles.actions}>
+          <Button
+            variant="primary"
+            className={styles.go}
+            onClick={keepGoing}
+            data-keep-going=""
+          >
+            Keep practicing
+          </Button>
+          {viewer === "child" && !grownUp && (
+            <>
+              <Button
+                variant="quiet"
+                className={styles.grownUp}
+                onClick={() => {
+                  track("show_grown_up", { at });
+                  setGrownUp(true);
+                }}
+                data-show-grown-up=""
+              >
+                Show a grown-up
+              </Button>
+              <GrownUpSlot learnerId={learner.id} at={at} />
+            </>
           )}
         </div>
       </div>
@@ -134,7 +293,10 @@ function ResultLevels({ learnerId }: { learnerId: string }) {
         data-levels-pending=""
       />
     );
-  const byArea = areaLevels(frontier.data.strands, (strand) => strandAreas[strand]);
+  const byArea = areaLevels(
+    frontier.data.strands,
+    (strand) => strandAreas[strand],
+  );
   return (
     <AreaRows
       areas={areas.map(({ id, title }) => ({

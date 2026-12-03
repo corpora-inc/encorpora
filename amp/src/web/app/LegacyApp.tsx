@@ -88,7 +88,14 @@ import { readerCapabilities } from "../../books/capabilities";
 import type { BookSummary } from "../../books/catalog";
 import type { FractionBook } from "../../../books/fraction-field-guide/schema";
 import { brand } from "../../brand";
-import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
+import React, {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useRef,
+} from "react";
 import {
   figureCapabilities,
   type PublicProblem,
@@ -128,11 +135,11 @@ import {
   FIRST_RESULT_ANSWERS,
   firstResultDue,
   firstResultViewer,
-} from "../features/level/first-result";
-import {
-  FirstResult,
+  loadResultSheets,
+  useCheckpointSheet,
   useFirstResultSheet,
-} from "../features/level/FirstResult";
+} from "../features/level/first-result";
+import { checkpointAt, type Checkpoint } from "../../learning/checkpoints";
 import { canMakeWorkbook } from "../features/workbooks/model";
 import {
   currentLearner,
@@ -294,6 +301,15 @@ function handedPause(
   const childPage = student ? handedChildPage(learnerId) : null;
   return childPage ? { childPage, takeBack: takeDeviceBack } : undefined;
 }
+/* The first result and the checkpoints, over practice: their own chunk
+   (features/level/first-result.ts `loadResultSheets`). */
+const FirstResult = lazy(() =>
+  loadResultSheets().then((sheets) => ({ default: sheets.FirstResult })),
+);
+const CheckpointResult = lazy(() =>
+  loadResultSheets().then((sheets) => ({ default: sheets.CheckpointResult })),
+);
+
 export function LegacyApp() {
   // Its route made sure of the session first (app/router.tsx appScreen); a
   // failed read is that route's error screen.
@@ -503,6 +519,36 @@ function LegacyScreen({ owner }: { owner: string | null }) {
     learner,
   });
   const firstResultSheet = useFirstResultSheet();
+  const checkpointSheet = useCheckpointSheet();
+  // The sheets stay mounted once loaded, so each closes as it opened.
+  const [sheetsHere, setSheetsHere] = useState(false);
+  const wantSheets = () =>
+    loadResultSheets().then((sheets) => {
+      setSheetsHere(true);
+      return sheets;
+    });
+  // The checkpoint the learner's free problems have reached, for its sheet
+  // (learning/checkpoints.ts): a trial learner's, as `/me` has it.
+  const checkpoint =
+    learnerEntry?.freeAllowance && !learnerEntry.hasAccess
+      ? checkpointAt(
+          learnerEntry.freeAllowance.problems.used,
+          learnerEntry.freeAllowance.problems.total,
+        )
+      : null;
+  // The free meter as practice moves it: `/me`'s count, then one more per
+  // answer or skip until `/me` is read again. When a step reaches a
+  // checkpoint, Next reads `/me` and opens it if the server agrees.
+  const meter = useRef<{
+    learnerId: string;
+    base: number;
+    steps: number;
+  } | null>(null);
+  const checkpointDue = useRef<{
+    outcome: string;
+    learnerId: string;
+    at: Checkpoint;
+  } | null>(null);
   // The answers with the one just given, while they count toward the first
   // result: under that answer's feedback, the dots. Then, on Next, the
   // result opens when that count is the one it follows.
@@ -1332,6 +1378,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       );
       answered(learner.id);
       countFirstResult(learner.id, result.id);
+      countCheckpoint(learner.id, result.id);
       void refreshProgress().catch((error) =>
         console.error("Progress refresh failed", error),
       );
@@ -1375,6 +1422,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       logAhead("The next problems did not load ahead", error),
     );
     answered(learner.id);
+    countCheckpoint(learner.id, result.id);
     void refreshProgress().catch((error) =>
       console.error("Progress refresh failed", error),
     );
@@ -1409,14 +1457,25 @@ function LegacyScreen({ owner }: { owner: string | null }) {
    * the server has it. */
   function countFirstResult(learnerId: string, outcome: string) {
     firstResultCount.current = null;
-    if (!session || !resultViewer || !countingToFirstResult(practiceLevel?.answered))
+    if (
+      !session ||
+      !resultViewer ||
+      !countingToFirstResult(practiceLevel?.answered)
+    )
       return;
     const before = practiceLevel?.answered;
+    if (before !== undefined && firstResultDue(before + 1))
+      void wantSheets().catch((error: unknown) =>
+        console.warn("The first result's sheet didn't load ahead", error),
+      );
     setFindingCount(
       before === undefined ? null : { outcome, answered: before + 1 },
     );
     const counted = queryClient
-      .fetchQuery({ ...learnerFrontierOptions(session, learnerId), staleTime: 0 })
+      .fetchQuery({
+        ...learnerFrontierOptions(session, learnerId),
+        staleTime: 0,
+      })
       .then((frontier) => {
         const answered = frontier.overall.answered;
         if (learnerNow() === learnerId) setFindingCount({ outcome, answered });
@@ -1428,33 +1487,90 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       });
     firstResultCount.current = { outcome, learnerId, counted };
   }
-  /** Next: the next problem, and over it the first result when the answer
-   * just given is the one it follows. */
+  /** One step of a trial learner's free meter (an answer, or a skip): when
+   * it reaches a checkpoint, Next confirms it and opens its sheet. */
+  function countCheckpoint(learnerId: string, outcome: string) {
+    checkpointDue.current = null;
+    const problems = learnerEntry?.hasAccess
+      ? undefined
+      : learnerEntry?.freeAllowance?.problems;
+    if (!resultViewer || !problems) {
+      meter.current = null;
+      return;
+    }
+    const last = meter.current;
+    const step =
+      last && last.learnerId === learnerId && last.base === problems.used
+        ? { ...last, steps: last.steps + 1 }
+        : { learnerId, base: problems.used, steps: 1 };
+    meter.current = step;
+    const used = step.base + step.steps;
+    const at = used % 10 === 0 ? checkpointAt(used, problems.total) : null;
+    if (at === null) return;
+    checkpointDue.current = { outcome, learnerId, at };
+    void wantSheets()
+      .then(
+        (sheets) =>
+          session && sheets.prefetchCheckpoint(session, learnerId, at),
+      )
+      .catch((error: unknown) =>
+        console.warn("A checkpoint didn't load ahead", error),
+      );
+  }
+  /** Next: the next problem, and over it the first result or a checkpoint
+   * when the answer just given is the one it follows. */
   async function nextOrResult() {
     const due = firstResultCount.current;
     firstResultCount.current = null;
-    const count =
-      due && due.outcome === outcome?.id ? await due.counted : null;
+    const point = checkpointDue.current;
+    checkpointDue.current = null;
+    const count = due && due.outcome === outcome?.id ? await due.counted : null;
     const resultDue =
       !!due && !!resultViewer && count !== null && firstResultDue(count);
-    // The result's ask (features/ask) reads the free problems used from
+    const pointDue = !!point && !!resultViewer && point.outcome === outcome?.id;
+    // The sheets' asks (features/ask) read the free problems used from
     // `/me`: read it again beside the next problem, so the sheet opens with
     // the card in place rather than gaining it a moment later.
-    await Promise.all([
+    const [, fresh] = await Promise.all([
       next(),
-      resultDue && session
-        ? refreshMe(session).catch((error: unknown) =>
-            console.error(
-              "The account did not refresh for the first result",
-              error,
-            ),
+      (resultDue || pointDue) && session
+        ? refreshMe(session).catch((error: unknown) => {
+            console.error("The account did not refresh for the result", error);
+            return null;
+          })
+        : null,
+      resultDue || pointDue
+        ? wantSheets().catch((error: unknown) =>
+            console.error("The result's sheet didn't load", error),
           )
         : null,
     ]);
     if (resultDue && due && resultViewer && learnerNow() === due.learnerId) {
       track("first_result_view", { for: resultViewer });
       firstResultSheet.show();
+      return;
     }
+    if (
+      !pointDue ||
+      !point ||
+      !resultViewer ||
+      learnerNow() !== point.learnerId
+    )
+      return;
+    // The server's count, which the step only estimated.
+    const entry = fresh?.signedIn
+      ? fresh.family.learners.find((l) => l.id === point.learnerId)
+      : undefined;
+    const problems = entry?.freeAllowance?.problems;
+    if (
+      !entry ||
+      entry.hasAccess ||
+      !problems ||
+      checkpointAt(problems.used, problems.total) !== point.at
+    )
+      return;
+    track("checkpoint_view", { at: point.at, for: resultViewer });
+    checkpointSheet.show();
   }
   async function openBook(
     id: string,
@@ -1832,20 +1948,46 @@ function LegacyScreen({ owner }: { owner: string | null }) {
           Practice shows its own errors beside the problem. */}
       <Toast message={immersive ? "" : error} onDismiss={() => setError("")} />
       {/* The first result, over practice (features/level/FirstResult). */}
-      {session && learner && resultViewer && tab === "practice" && (
-        <FirstResult
-          key={learner.id}
-          learner={learner}
-          viewer={resultViewer}
-          upNext={
-            problem
-              ? catalog?.skills.find((skill) => skill.id === problem.skillId)
-                  ?.title
-              : undefined
-          }
-          workbook={!!learnerEntry && canMakeWorkbook(learnerEntry)}
-        />
-      )}
+      {session &&
+        learner &&
+        resultViewer &&
+        tab === "practice" &&
+        (sheetsHere || firstResultSheet.open) && (
+          <Suspense fallback={null}>
+            <FirstResult
+              key={learner.id}
+              learner={learner}
+              viewer={resultViewer}
+              upNext={
+                problem
+                  ? catalog?.skills.find(
+                      (skill) => skill.id === problem.skillId,
+                    )?.title
+                  : undefined
+              }
+              workbook={!!learnerEntry && canMakeWorkbook(learnerEntry)}
+            />
+          </Suspense>
+        )}
+      {/* A checkpoint, over practice (learning/checkpoints.ts). */}
+      {session &&
+        learner &&
+        resultViewer &&
+        tab === "practice" &&
+        (sheetsHere || checkpointSheet.open) &&
+        checkpoint !== null &&
+        learnerEntry?.freeAllowance && (
+          <Suspense fallback={null}>
+            <CheckpointResult
+              key={`${learner.id}:${checkpoint}`}
+              learner={learner}
+              viewer={resultViewer}
+              at={checkpoint}
+              allowance={learnerEntry.freeAllowance}
+              workbook={canMakeWorkbook(learnerEntry)}
+            />
+          </Suspense>
+        )}
       {familyOpen && token && nativeRuntime ? (
         <NativeFamily
           onClose={() => {
