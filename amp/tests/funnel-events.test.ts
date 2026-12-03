@@ -22,7 +22,33 @@ test("the transport contains the fixed milestones and separate engagement and ma
     Object.keys(funnelPropsSchemas).sort(),
     [...FUNNEL_EVENTS, "page_engagement", "site_action"].sort(),
   );
-  assert.equal(FUNNEL_EVENTS.length, 61);
+  assert.equal(FUNNEL_EVENTS.length, 69);
+});
+
+test("a visit's events carry only where it started and counts", () => {
+  assert.ok(
+    batch([
+      { event: "visit_start", at: 1, props: { start: "not-sure" } },
+      { event: "visit_answer", at: 2, props: { answered: 1 } },
+      { event: "visit_answer", at: 3, props: { answered: 8 } },
+      { event: "visit_result_view", at: 4 },
+      { event: "visit_keep_click", at: 5 },
+      { event: "visit_sign_in_click", at: 6 },
+      { event: "visit_resume", at: 7 },
+      { event: "visit_unavailable", at: 8, props: { reason: "busy" } },
+      { event: "visit_carried", at: 9, props: { answered: 8, as: "parent" } },
+    ]).success,
+  );
+  for (const bad of [
+    { event: "visit_start", at: 1, props: { start: "grade-3" } },
+    { event: "visit_start", at: 1 },
+    { event: "visit_answer", at: 1, props: { answered: 9 } },
+    { event: "visit_answer", at: 1, props: { answered: 0 } },
+    { event: "visit_result_view", at: 1, props: { level: 4 } },
+    { event: "visit_unavailable", at: 1, props: { reason: "error" } },
+    { event: "visit_carried", at: 1, props: { answered: 8, as: "tutor" } },
+  ])
+    assert.equal(batch([bad]).success, false, JSON.stringify(bad));
 });
 
 test("pitch events carry only their fixed choices", () => {

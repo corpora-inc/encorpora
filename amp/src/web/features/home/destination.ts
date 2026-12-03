@@ -7,6 +7,8 @@ import { queryClient } from "../../lib/query-client";
 import { setHome } from "../../lib/home-place";
 import { familyPlacesOptions } from "../family/api";
 import { rememberedPlace } from "../onboarding/place-memory";
+import { keepsVisit } from "../onboarding/guard";
+import { clearVisit, heldVisit } from "../try/visit-store";
 import {
   placeGroups,
   placesOptions,
@@ -127,6 +129,11 @@ export async function homeDestination(
   // answer then seeds the cache for the screen it opens.
   const me = known ?? (await readMe(session));
   if (!me.signedIn) return "/";
+  // Answers given here before signing up: a new account keeps them ("Who
+  // answered these?"); an account with a place starts clean, and this
+  // browser forgets them.
+  if (keepsVisit(me)) return "/start/keep";
+  if (heldVisit()) clearVisit();
   // A new account's destination needs no places: its first question.
   const groups = me.next === "start" ? [] : await loadPlaceGroups(session, me);
   const [first] = launches(me, groups, rememberedPlace(me.account.id));

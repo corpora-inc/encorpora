@@ -86,6 +86,7 @@ export function spaceOfPath(pathname: string): RouteSpace {
       "/design",
       "/dev",
       "/try",
+      "/try-it",
     ].some((root) => under(path, root))
   )
     return "public";

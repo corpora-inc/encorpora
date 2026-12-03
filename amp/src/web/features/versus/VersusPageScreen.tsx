@@ -1,11 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { researchPage } from "../../../research/report";
-import {
-  versusContact,
-  versusOpenNote,
-  versusRows,
-} from "../../../versus/amp";
+import { versusContact, versusOpenNote, versusRows } from "../../../versus/amp";
 import { relatedComparisons } from "../../../versus/catalog";
 import { sourceAnchor } from "../../../versus/citations";
 import {
@@ -52,7 +48,10 @@ export function VersusPageScreen({ page }: { page: VersusPage }) {
             className={styles.try}
             go={(place) => void navigate(place as never)}
           />
-          <FreeNote className={styles.note} />
+          <FreeNote
+            className={styles.note}
+            go={(place) => void navigate(place as never)}
+          />
         </div>
       </section>
 

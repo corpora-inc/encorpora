@@ -73,8 +73,14 @@ const budget = {
    * The checkpoints (learning/checkpoints.ts): measured 304,934 B, 102 B
    * more, under the same budget: their three events' shapes, the ask's
    * checkpoint moments and the rule's checkpoint in place of its two
-   * milestones. Their sheet, lines and card load on their own. */
-  entryJs: 297.8 * KB,
+   * milestones. Their sheet, lines and card load on their own.
+   * Answering before an account (docs/parent-signup.md): measured 298.7 KB
+   * (305,865 B), +1.0 KB. What must run first: the visit's eight events' shapes the
+   * collector checks, this browser's visit (features/try/visit-store.ts,
+   * which the pitch reads too, and which "/start" reads to route a new
+   * account to "Who answered these?"), the two routes and their titles. The
+   * screens, their words and their requests load with `/try-it`. */
+  entryJs: 298.7 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). */
   pitchJs: 160 * KB,
@@ -87,8 +93,12 @@ const budget = {
    * while the coin and bill pictures were inside it). 2026-12-03: 533.2 KB
    * once the first result and the checkpoints became their own chunk
    * (features/level/first-result.ts `loadResultSheets`), asked for as the
-   * answer that brings one is given. */
-  practiceJs: 540 * KB,
+   * answer that brings one is given. 2026-12-03:
+   * measured 540.3 KB (553,283 B; +0.5 KB, 539.8 before) once `/try-it` shares the
+   * workspace, its feedback and the level dots: the modules both screens
+   * use become their own chunks, each with its own import lines. Nothing
+   * was added to practice itself. */
+  practiceJs: 540.4 * KB,
 };
 
 const dist = process.argv[2]
