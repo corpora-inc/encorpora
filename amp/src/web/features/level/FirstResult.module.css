@@ -36,15 +36,47 @@
   width: 100%;
 }
 @media (min-width: 640px) {
+  /* One row, wrapping rather than overflowing; "Tell a grown-up"'s panel
+     takes a row of its own under it. */
   .actions {
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: start;
     align-items: center;
     gap: var(--space-3);
   }
   .go {
+    width: auto;
     min-width: 200px;
   }
+}
+
+/* "Tell a grown-up" where there is no share sheet (GrownUpSlot.tsx): the
+   message, then Copy and Open email, under the actions. Copied keeps the
+   button's size, so nothing moves once it is open. */
+.tell {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-3);
+  flex-basis: 100%;
+  min-width: 0;
+}
+.tellMessage {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tellActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 /* Eight dots: one fills per answer. */
@@ -120,4 +152,22 @@
 /* Compact: a checkpoint fits a phone held upright. */
 .body[data-at] {
   gap: var(--space-4);
+}
+.tellWords {
+  display: inline-grid;
+}
+.tellWords > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.tellWords > span[data-shown] {
+  visibility: visible;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

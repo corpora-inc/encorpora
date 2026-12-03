@@ -12,7 +12,11 @@
  * Next after the 8th opens the result over the next problem (none for the
  * class). The adult's result carries the first-result ask from its first
  * frame; a child's, and its grown-up view, carry no ask and no price (the
- * child's device: docs/commerce-experience.md, "Asking").
+ * child's device: docs/commerce-experience.md, "Asking"). A child's carries
+ * "Tell a grown-up": a share sheet (under-13) or the panel's Copy and Open
+ * email (handed, own-device), and nothing reaches AMP. A child's practice
+ * opened from an adult's session is handed over first, so a child who set
+ * AMP up alone "as a parent" is the handed journey.
  *
  * Then the checkpoints after it (learning/checkpoints.ts), at 390 and 1280:
  * an adult's own at 20, 30 and 90 (their lines, the workbook, the plan's one
@@ -56,6 +60,11 @@ import {
   shellRecord,
   shiftRecorder,
 } from "./app-shell-probe";
+import {
+  GROWN_UP_MAIL,
+  GROWN_UP_SHARE,
+  GROWN_UP_TEXT,
+} from "../src/web/features/level/grown-up-message";
 import { openHome } from "./launcher";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
@@ -180,10 +189,15 @@ const check = (label: string, ok: boolean, detail: unknown = "") => {
 const PASSWORD = "synthetic long fixture passphrase";
 const last: { page: Page | null } = { page: null };
 
+/** A browser with a share sheet ("sheet": one that records what it was
+ * given and closes as shared) or without one ("none", the default, so no
+ * engine's own sheet ever opens under test). */
+type ShareMode = "sheet" | "none";
 async function newContext(
   browser: Browser,
   width: number,
   theme: "light" | "dark",
+  share: ShareMode = "none",
 ): Promise<BrowserContext> {
   const context = await browser.newContext({
     viewport: { width, height: width < 720 ? 844 : 900 },
@@ -192,6 +206,25 @@ async function newContext(
     acceptDownloads: true,
   });
   await context.addInitScript(shiftRecorder);
+  await context.addInitScript((mode: ShareMode) => {
+    const proto = Navigator.prototype as unknown as Record<string, unknown>;
+    delete proto.share;
+    delete proto.canShare;
+    if (mode !== "sheet") return;
+    const given: unknown[] = [];
+    (window as unknown as { __shared: unknown[] }).__shared = given;
+    Object.defineProperty(Navigator.prototype, "share", {
+      configurable: true,
+      value: (data: unknown) => {
+        given.push(data);
+        return Promise.resolve();
+      },
+    });
+  }, share);
+  // "Copy" on a child's result, read back from the clipboard.
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin,
+  });
   return context;
 }
 async function signUp(page: Page, email: string) {
@@ -258,12 +291,13 @@ const studentContext = async (
   width: number,
   theme: "light" | "dark",
   personId: string,
+  share: ShareMode = "none",
 ) => {
   const { token } = await schools.issueStudentSession({
     personId,
     mode: "personal",
   });
-  const context = await newContext(browser, width, theme);
+  const context = await newContext(browser, width, theme, share);
   await context.addInitScript(
     `sessionStorage.setItem('amp.student', ${JSON.stringify(
       JSON.stringify({ token, accountId: `school:${personId}` }),
@@ -319,6 +353,103 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${shots}/${name}.png` });
 }
 const dialog = (page: Page) => page.getByRole("dialog");
+
+/**
+ * "Tell a grown-up" on a child's result (features/level/GrownUpSlot.tsx):
+ * with a share sheet, it opens with the fixed message and AMP's home page
+ * and says nothing after; without one, a panel in place with the message,
+ * Copy (the exact text, then "Copied." in the button's own size) and Open
+ * email (a draft with no address). Nothing reaches AMP: no request carries
+ * the message, and nothing is posted, not even an event (a child's view is a
+ * student's session, which sends none).
+ */
+async function tellGrownUp(
+  page: Page,
+  label: string,
+  mode: ShareMode,
+  screenshot: string | null,
+) {
+  const tell = dialog(page).getByRole("button", { name: "Tell a grown-up" });
+  check(`${label} Tell a grown-up beside Show a grown-up`, await tell.isVisible());
+  const posted: string[] = [];
+  const listen = (request: import("playwright").Request) => {
+    const body = request.postData() ?? "";
+    if (body.includes("practicing math") || body.includes("@"))
+      posted.push(`${request.method()} ${request.url()} carries the message`);
+    else if (request.method() !== "GET")
+      posted.push(`${request.method()} ${request.url()}`);
+  };
+  page.on("request", listen);
+  await resetRecord(page);
+  if (mode === "sheet") {
+    await tell.click();
+    await settle(page, 300);
+    const given = await page.evaluate(
+      () => (window as unknown as { __shared: unknown[] }).__shared,
+    );
+    check(
+      `${label} the share sheet gets the message and the home page`,
+      JSON.stringify(given) === JSON.stringify([GROWN_UP_SHARE]),
+      given,
+    );
+    check(
+      `${label} nothing said after the sheet`,
+      (await dialog(page).locator("[data-tell-panel]").count()) === 0 &&
+        !/\bsent\b|copied/i.test(await dialog(page).innerText()),
+      await dialog(page).innerText(),
+    );
+  } else {
+    check(
+      `${label} Tell a grown-up folds a panel`,
+      (await tell.getAttribute("aria-expanded")) === "false",
+    );
+    await tell.click();
+    const panel = dialog(page).locator("[data-tell-panel]");
+    await panel.waitFor();
+    check(
+      `${label} the panel's message`,
+      (await panel.locator("[data-tell-message]").innerText()).trim() === GROWN_UP_TEXT,
+      await panel.locator("[data-tell-message]").innerText(),
+    );
+    const mail = panel.locator("[data-tell-mail]");
+    check(
+      `${label} Open email is a draft with no address`,
+      (await mail.innerText()).trim() === "Open email" &&
+        (await mail.getAttribute("href")) === GROWN_UP_MAIL,
+      await mail.getAttribute("href"),
+    );
+    check(`${label} the panel is in view`, await panel.isVisible());
+    const copy = panel.locator("[data-tell-copy]");
+    const box = async () => {
+      const [a, b] = [await copy.boundingBox(), await mail.boundingBox()];
+      return JSON.stringify([a, b]);
+    };
+    const before = await box();
+    await copy.click();
+    await copy.locator("[data-shown]", { hasText: "Copied." }).waitFor();
+    check(
+      `${label} Copy copies the exact text`,
+      (await page.evaluate(() => navigator.clipboard.readText())) === GROWN_UP_TEXT,
+      await page.evaluate(() => navigator.clipboard.readText()),
+    );
+    check(`${label} Copied. moves nothing`, (await box()) === before, [before, await box()]);
+    check(
+      `${label} never says sent`,
+      !/\bsent\b/i.test(await dialog(page).innerText()),
+      await dialog(page).innerText(),
+    );
+    check(
+      `${label} panel: nothing to type`,
+      (await panel.locator("input, textarea, select").count()) === 0,
+    );
+    await measured(page, `${label} tell panel`);
+  }
+  if (screenshot) await page.screenshot({ path: screenshot });
+  // Long enough for any batch the page would send.
+  await settle(page, 2500);
+  check(`${label} tell: nothing posted`, posted.length === 0, posted);
+  page.off("request", listen);
+}
 
 async function journey(
   browser: Browser,
@@ -386,7 +517,15 @@ async function journey(
     );
     learnerId = child.id;
     name = child.name;
-    const signedIn = await studentContext(browser, width, theme, personId);
+    // A child alone on their own device has a share sheet; the 13-year-old
+    // and the handed device have none (the panel).
+    const signedIn = await studentContext(
+      browser,
+      width,
+      theme,
+      personId,
+      persona === "under-13" ? "sheet" : "none",
+    );
     context = signedIn.context;
     page = await context.newPage();
     trackPracticeProblems(page);
@@ -527,6 +666,18 @@ async function journey(
   }
   await measured(page, `${label} result`);
   if (shoot(width)) await shot(page, `${persona}-result-${width}-${theme}`);
+  if (!adult)
+    await tellGrownUp(
+      page,
+      label,
+      persona === "under-13" ? "sheet" : "none",
+      shoot(width) ? `${shots}/${persona}-tell-${width}-${theme}.png` : null,
+    );
+  else
+    check(
+      `${label} no Tell a grown-up for an adult`,
+      (await dialog(page).getByRole("button", { name: "Tell a grown-up" }).count()) === 0,
+    );
 
   // A reload keeps it open (history state); Back closes it.
   if (width === 1280 && theme === "light") {
@@ -539,6 +690,10 @@ async function journey(
     await result.locator("[data-area]").first().waitFor();
     const turned = (await dialog(page).locator("h2").first().innerText()).trim();
     check(`${label} grown-up title`, turned === `Where ${name} starts`, turned);
+    check(
+      `${label} grown-up: no Tell a grown-up`,
+      (await dialog(page).getByRole("button", { name: "Tell a grown-up" }).count()) === 0,
+    );
     check(
       `${label} grown-up: five areas with grades`,
       (await result.locator("[data-area]").count()) === 5 &&
@@ -871,9 +1026,16 @@ async function childCheckpoints(browser: Browser, width: number, theme: "light" 
     if (width < 720) await fits(page, label);
     await measured(page, label);
     await page.screenshot({ path: `${checkpointShots}/child-${at}-${width}-${theme}.png` });
+    if (at === 30) {
+      await tellGrownUp(page, label, "none", `${checkpointShots}/child-tell-${at}-${width}-${theme}.png`);
+    }
     await page.getByRole("button", { name: "Show a grown-up" }).click();
     const turned = (await dialog(page).locator("h2").first().innerText()).trim();
     check(`${label} grown-up title`, turned === `${child.name} after ${at} problems`, turned);
+    check(
+      `${label} grown-up: no Tell a grown-up`,
+      (await dialog(page).getByRole("button", { name: "Tell a grown-up" }).count()) === 0,
+    );
     // Still the child's device: no ask, no price.
     check(
       `${label} grown-up: no ask, no price`,

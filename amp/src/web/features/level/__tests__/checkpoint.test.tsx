@@ -147,6 +147,7 @@ test("an adult at 20: their lines, a workbook from these answers, the quiet ask,
   expect(ask?.hasAttribute("data-quiet")).toBe(true);
   // No level rows: a checkpoint stays compact.
   expect(document.querySelectorAll("[data-area]")).toHaveLength(0);
+  expect(screen.queryByText("Tell a grown-up")).toBeNull();
   await act(async () => screen.getByText("Keep practicing").click());
   expect(sheetOf(history.location.state)).toBeNull();
   expect(track).toHaveBeenCalledWith("checkpoint_keep_going", {
@@ -177,8 +178,10 @@ test("a child's checkpoint: no grade, no workbook, no ask; Show a grown-up turns
   expect(document.body.textContent).not.toMatch(/\bGr(ade)? ?\d|\bK\b/);
   expect(document.querySelector("[data-ask]")).toBeNull();
   expect(screen.queryByText(/workbook/i)).toBeNull();
+  expect(screen.getByText("Tell a grown-up")).toBeTruthy();
   await act(async () => screen.getByText("Show a grown-up").click());
   expect(screen.getByText("Pip after 30 problems")).toBeTruthy();
+  expect(screen.queryByText("Tell a grown-up")).toBeNull();
   expect(
     screen.getByText("Pip moved up in Geometry: Grade 4 to Grade 5."),
   ).toBeTruthy();

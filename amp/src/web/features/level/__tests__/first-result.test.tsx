@@ -164,6 +164,7 @@ test("an adult's result: where they start by area, with grades, what's next, and
   ).toBeTruthy();
   expect(screen.getByText("Adding fractions")).toBeTruthy();
   expect(screen.queryByText("Show a grown-up")).toBeNull();
+  expect(screen.queryByText("Tell a grown-up")).toBeNull();
   expect(document.querySelector('[data-ask="first-result"]')).toBeTruthy();
   await act(async () => screen.getByText("Keep going").click());
   expect(sheetOf(history.location.state)).toBeNull();
@@ -181,8 +182,11 @@ test("a child's result names no grade; Show a grown-up turns it, collecting noth
   expect(screen.getByText("Adding fractions")).toBeTruthy();
   // The child's own view has no place for an ask.
   expect(document.querySelector("[data-ask]")).toBeNull();
+  // Beside Show a grown-up, for one who isn't in the room.
+  expect(screen.getByText("Tell a grown-up")).toBeTruthy();
   await act(async () => screen.getByText("Show a grown-up").click());
   expect(screen.getByText("Where Kid starts")).toBeTruthy();
+  expect(screen.queryByText("Tell a grown-up")).toBeNull();
   expect(document.querySelectorAll("[data-area]")).toHaveLength(5);
   expect(document.querySelector("input, textarea")).toBeNull();
   expect(track).toHaveBeenCalledWith("show_grown_up", {});
