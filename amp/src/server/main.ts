@@ -68,6 +68,7 @@ import { withProviderSessions } from "../identity/provider-principals.js";
 import { registerCleverAuthRoutes } from "../schools/clever-auth.js";
 import { resolveCleverPerson } from "../schools/clever/identity.js";
 import { registerResearchPilotRoutes } from "../research/pilot-routes.js";
+import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
 function trustedProxies(value: string | undefined) {
@@ -260,6 +261,13 @@ await registerResearchPilotRoutes(app, {
   pool: repository.pool,
   origins: schoolPageOrigins ?? [],
   origin: accounts?.config.baseURL ?? "",
+  ...(accounts ? { mail: accounts.send } : {}),
+});
+await registerSchoolApplicationRoutes(app, {
+  pool: repository.pool,
+  origins: schoolPageOrigins ?? [],
+  origin: accounts?.config.baseURL ?? "",
+  authenticate,
   ...(accounts ? { mail: accounts.send } : {}),
 });
 await registerCleverOnboarding(app, {

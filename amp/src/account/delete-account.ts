@@ -115,6 +115,8 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_school_request_alerts: "account",
   amp_school_connection_tasks: "place",
   amp_school_adoptions: "account",
+  // Study applications are kept by account and by email, as the pilot list is.
+  amp_school_study_applications: "account",
   amp_courses: "place",
   amp_clever_connections: "place",
   amp_clever_lms: "place",
@@ -767,6 +769,12 @@ export async function deleteAccount(
           "DELETE FROM amp_research_pilot_interest WHERE lower(email)=lower($1)",
           [plan.email],
         );
+      // A study application goes with the account that made it, and with
+      // the account's address.
+      await client.query(
+        "DELETE FROM amp_school_study_applications WHERE account_id=$1 OR ($2::text IS NOT NULL AND lower(email)=lower($2))",
+        [accountId, plan.email],
+      );
 
       await client.query(
         "DELETE FROM amp_funded_pending_eligibility WHERE account_id=$1",

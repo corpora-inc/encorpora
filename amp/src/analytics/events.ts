@@ -76,6 +76,7 @@ export const FUNNEL_EVENTS = [
   "first_result_print",
   "first_result_keep_going",
   "show_grown_up",
+  "school_door",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -201,6 +202,9 @@ export const ASK_MOMENTS = [
 export const ASK_PERSONAS = ["parent", "adult", "tutor", "teacher"] as const;
 /** Where an ask's action leads: Plans, the pay sheet, or /schools. */
 export const ASK_TARGETS = ["plans", "pay", "schools"] as const;
+/** The two doors on `/schools` (quote, study), and the study application
+ * started and sent. */
+export const SCHOOL_DOOR_STEPS = ["quote", "study", "start", "sent"] as const;
 /** How Plans was opened: the menu, an ask, Settings' plan, or the pause. */
 export const PLANS_FROM = ["menu", "ask", "settings", "pause"] as const;
 /** The pay sheet's tab: card, or education funds. */
@@ -253,6 +257,8 @@ export const funnelPropsSchemas = {
   first_result_keep_going: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
   /** A child's result turned to the grown-up's view. Collects nothing. */
   show_grown_up: none,
+  /** A door chosen on `/schools`, or the study application started or sent. */
+  school_door: z.strictObject({ step: z.enum(SCHOOL_DOOR_STEPS) }),
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */

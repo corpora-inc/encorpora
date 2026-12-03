@@ -22,7 +22,7 @@ test("the transport contains the fixed milestones and separate engagement and ma
     Object.keys(funnelPropsSchemas).sort(),
     [...FUNNEL_EVENTS, "page_engagement", "site_action"].sort(),
   );
-  assert.equal(FUNNEL_EVENTS.length, 58);
+  assert.equal(FUNNEL_EVENTS.length, 59);
 });
 
 test("pitch events carry only their fixed choices", () => {
@@ -126,6 +126,29 @@ test("bounds the batch and the visitor ID", () => {
     }).success,
     false,
   );
+});
+
+test("the doors on /schools carry only their step", () => {
+  assert.ok(
+    batch(
+      ["quote", "study", "start", "sent"].map((step, at) => ({
+        event: "school_door",
+        at: at + 1,
+        props: { step },
+      })),
+    ).success,
+  );
+  for (const props of [
+    undefined,
+    { step: "buy" },
+    { step: "sent", school: "Fixture Middle School" },
+  ])
+    assert.equal(
+      batch([{ event: "school_door", at: 1, ...(props ? { props } : {}) }])
+        .success,
+      false,
+      JSON.stringify(props),
+    );
 });
 
 test("the database guard lists exactly the same vocabulary", () => {
