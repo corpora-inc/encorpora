@@ -6,6 +6,7 @@ import {
 import type { Me, SignedInMe } from "../../../account/contracts";
 import { appReturn } from "../spaces/returns";
 import { isSetupKind, RETIRED_STEPS, SETUP_STEPS } from "./setup/steps";
+import { heldVisit } from "../try/visit-store";
 
 /** "What brings you to AMP?" (`/start`) and each of its answers, one URL
  * each. Any signed-in adult may open it to add a place. */
@@ -21,7 +22,7 @@ export const isStarterChoice = (value: unknown): value is StarterChoice =>
   starterChoices.includes(value as StarterChoice);
 export function isStarterPath(pathname: string) {
   const path = pathname.replace(/\/+$/, "");
-  if (path === "/start") return true;
+  if (path === "/start" || path === "/start/keep") return true;
   const choice = /^\/start\/([^/]+)$/.exec(path)?.[1];
   // A parent's or a tutor's setup steps are the starter's too.
   if (/^\/start\/(parent|tutor)\/[a-z-]+$/.test(path)) return true;
@@ -41,6 +42,23 @@ type Setup = NonNullable<SignedInMe["setup"]>;
  * one given marked, however much of its setup is already saved. */
 export function addingPlace(me: SignedInMe | null) {
   return !!me && setupOf(me).done && placesFor(me).length > 0;
+}
+
+/**
+ * Whether this account keeps the answers this browser gave before it signed
+ * up (features/try): a visit is held here, and the account has no place
+ * yet. "Who answered these?" then stands for "What brings you to AMP?". An
+ * account with a place keeps none (its sign-in clears the visit,
+ * features/home/destination.ts).
+ */
+export function keepsVisit(me: SignedInMe | null) {
+  const visit = heldVisit();
+  // `next` is "start" while the account has no place of its own (the
+  // server's answer; own practice being open to it is not a place).
+  return (
+    !!visit?.entries.length &&
+    (!me || (me.next === "start" && !setupOf(me).done))
+  );
 }
 
 /** The answer already given, shown as the current one; none while adding a
@@ -80,7 +98,12 @@ export function routeFor(
       me &&
       setupOf(me).done
       ? { to: "/" }
-      : null;
+      : // A new account that answered before signing up (a provider's
+        // sign-up returns here): its answers first.
+        me && keepsVisit(me)
+        ? { to: "/start/keep" }
+        : null;
+  if (path === "/start/keep") return keepsVisit(me) ? null : { to: "/start" };
   if (!path.startsWith("/start/")) return null;
   if (!isStarterChoice(choice) || rest.length) return { to: "/start" };
   if (choice === "teacher") return { to: "/school/start" };

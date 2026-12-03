@@ -22,6 +22,7 @@ import {
 } from "./features/pitch/nav";
 import { PitchPage } from "./features/pitch/PitchPage";
 import { pitchTarget } from "./features/pitch/targets";
+import { TRY_PLACE } from "./features/pitch/TryFree";
 import {
   screenOf,
   setAnalyticsSession,
@@ -136,6 +137,7 @@ async function start() {
     void loadApp()
       .then((module) =>
         module.prepareFromPitch([
+          TRY_PLACE,
           pitchTarget("try", search),
           pitchTarget("card", search),
         ]),
