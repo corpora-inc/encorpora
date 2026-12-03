@@ -69,8 +69,14 @@ const budget = {
    * result beside the asks. The 0.2 KB is the first result's four events'
    * shapes the collector checks and `/me`'s family-student flag; the
    * result's sheet, dots and workbook load with practice, and the asks'
-   * card is its own chunk (features/ask/AskCard). */
-  entryJs: 297.8 * KB,
+   * card is its own chunk (features/ask/AskCard).
+   * Answering before an account (docs/parent-signup.md): measured 298.7 KB
+   * (305,865 B), +1.0 KB. What must run first: the visit's eight events' shapes the
+   * collector checks, this browser's visit (features/try/visit-store.ts,
+   * which the pitch reads too, and which "/start" reads to route a new
+   * account to "Who answered these?"), the two routes and their titles. The
+   * screens, their words and their requests load with `/try-it`. */
+  entryJs: 298.7 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). */
   pitchJs: 160 * KB,
@@ -80,8 +86,12 @@ const budget = {
   pathwaysJs: 15 * KB,
   /** Practice's code beyond the entry: the app screen and the practice
    * workspace with everything they import (2026-11-15: 525 KB; 696 KB
-   * while the coin and bill pictures were inside it). */
-  practiceJs: 540 * KB,
+   * while the coin and bill pictures were inside it). 2026-12-03:
+   * measured 540.3 KB (553,283 B; +0.5 KB, 539.8 before) once `/try-it` shares the
+   * workspace, its feedback and the level dots: the modules both screens
+   * use become their own chunks, each with its own import lines. Nothing
+   * was added to practice itself. */
+  practiceJs: 540.4 * KB,
 };
 
 const dist = process.argv[2]

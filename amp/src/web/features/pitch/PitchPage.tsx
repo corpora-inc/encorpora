@@ -75,7 +75,7 @@ export function PitchPage() {
   const tryFree = (variant: "primary" | "secondary") => (
     <TryFreeButton variant={variant} className={styles.tryButton} go={nav.go} />
   );
-  const freeNote = <FreeNote className={styles.note} />;
+  const freeNote = <FreeNote className={styles.note} go={nav.go} />;
   // The free trial, under Buy: the other way in, never left alone.
   const free = (
     <div className={styles.free} data-free-trial="">

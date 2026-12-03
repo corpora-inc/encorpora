@@ -574,6 +574,31 @@ async function beforeAuthEntry({
   if (next.split("?")[0] === "/") await toOwnPlace();
   elsewhere(next);
 }
+/** Answering before an account (features/try, docs/parent-signup.md): a
+ * few problems and where practice starts, with nothing kept until sign-up.
+ * Signed in, the account's own place instead (which keeps a visit for a new
+ * account, and clears it for one that has a place). */
+const tryIt = createRoute({
+  getParentRoute: () => root,
+  path: "/try-it",
+  staticData: { space: "public" },
+  beforeLoad: async () => {
+    const session = await queryClient
+      .ensureQueryData(sessionOptions)
+      .catch((error: unknown) => {
+        console.warn(
+          "The session couldn’t be read; trying as a visitor",
+          error,
+        );
+        return null;
+      });
+    if (session) await toOwnPlace();
+  },
+  component: lazyRouteComponent(
+    () => import("../features/try/TryScreen"),
+    "TryScreen",
+  ),
+});
 const signIn = createRoute({
   getParentRoute: () => root,
   path: "/sign-in",
@@ -713,6 +738,19 @@ const starterChoice = createRoute({
   staticData: { space: "account" },
   beforeLoad: beforeStarter,
   component: starter,
+});
+/** "Who answered these?": a new account keeps the answers it gave before
+ * signing up (features/try/KeepVisit.tsx). `routeFor` sends anyone with no
+ * visit to keep, or a place already, to `/start`. */
+const starterKeep = createRoute({
+  getParentRoute: () => root,
+  path: "/start/keep",
+  staticData: { space: "account" },
+  beforeLoad: beforeStarter,
+  component: lazyRouteComponent(
+    () => import("../features/try/KeepVisit"),
+    "KeepVisit",
+  ),
 });
 /** A parent's or a tutor's setup after its first step:
  * `/start/parent/ready`, `/start/tutor/join` and `/start/tutor/ready`; the
@@ -1858,6 +1896,7 @@ export const router = createRouter({
     design,
     designCanvas,
     designSpecimen,
+    tryIt,
     signIn,
     signUp,
     accountReady,
@@ -1866,6 +1905,7 @@ export const router = createRouter({
     signInStep,
     reset,
     starterIndex,
+    starterKeep,
     starterChoice,
     starterStep,
     startPlan,
