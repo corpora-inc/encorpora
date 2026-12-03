@@ -76,6 +76,9 @@ export const FUNNEL_EVENTS = [
   "first_result_print",
   "first_result_keep_going",
   "show_grown_up",
+  "checkpoint_view",
+  "checkpoint_keep_going",
+  "checkpoint_print",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -189,12 +192,22 @@ export const FIRST_RESULT_FOR = ["adult", "child"] as const;
  * teacher looking at a class is the class. */
 export const PAUSE_FOR = ["family", "adult", "class"] as const;
 /** The moments an ask to buy appears at (features/ask): the first result,
- * a workbook made, 25 and 50 free problems answered, and the pause at 100. */
+ * a workbook made, each checkpoint after the first result (20 to 90 free
+ * problems, learning/checkpoints.ts) and the pause at 100. "25" was the
+ * retired milestone card's (round 2026-12-02): valid for one release, so a
+ * tab still open on it is counted. */
 export const ASK_MOMENTS = [
   "first-result",
   "workbook",
+  "20",
   "25",
+  "30",
+  "40",
   "50",
+  "60",
+  "70",
+  "80",
+  "90",
   "100",
 ] as const;
 /** Who an ask speaks to. */
@@ -213,6 +226,12 @@ const ask = z.strictObject({
   persona: z.enum(ASK_PERSONAS),
 });
 const none = z.strictObject({});
+/** A checkpoint's place on the free meter: 20, 30 … 90. */
+const checkpointAt = z.number().int().min(20).max(90).multipleOf(10);
+const checkpoint = z.strictObject({
+  at: checkpointAt,
+  for: z.enum(FIRST_RESULT_FOR),
+});
 
 export const funnelPropsSchemas = {
   page_engagement: engagementSchema,
@@ -251,8 +270,16 @@ export const funnelPropsSchemas = {
   first_result_print: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
   /** "Keep going" from it. */
   first_result_keep_going: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
-  /** A child's result turned to the grown-up's view. Collects nothing. */
-  show_grown_up: none,
+  /** A child's result turned to the grown-up's view, at a checkpoint when
+   * `at` says which. Collects nothing. */
+  show_grown_up: z.strictObject({ at: checkpointAt.optional() }),
+  /** A checkpoint over practice (learning/checkpoints.ts), shown after the
+   * answer or skip that reaches it, by who it is for. */
+  checkpoint_view: checkpoint,
+  /** "Keep practicing" from it. */
+  checkpoint_keep_going: checkpoint,
+  /** Its workbook downloaded. */
+  checkpoint_print: checkpoint,
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */

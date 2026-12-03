@@ -22,7 +22,7 @@ test("the transport contains the fixed milestones and separate engagement and ma
     Object.keys(funnelPropsSchemas).sort(),
     [...FUNNEL_EVENTS, "page_engagement", "site_action"].sort(),
   );
-  assert.equal(FUNNEL_EVENTS.length, 58);
+  assert.equal(FUNNEL_EVENTS.length, 61);
 });
 
 test("pitch events carry only their fixed choices", () => {
@@ -209,6 +209,37 @@ test("first-run and invoice steps carry only their fixed choices", () => {
   ])
     assert.equal(
       batch([{ event: "invoice_step", at: 1, props }]).success,
+      false,
+      JSON.stringify(props),
+    );
+});
+
+test("a checkpoint's events carry its place on the free meter and who it was for", () => {
+  assert.ok(
+    batch([
+      { event: "checkpoint_view", at: 1, props: { at: 20, for: "adult" } },
+      {
+        event: "checkpoint_keep_going",
+        at: 2,
+        props: { at: 90, for: "child" },
+      },
+      { event: "checkpoint_print", at: 3, props: { at: 40, for: "adult" } },
+      { event: "show_grown_up", at: 4, props: { at: 30 } },
+      { event: "show_grown_up", at: 5 },
+      { event: "ask_view", at: 6, props: { moment: "30", persona: "parent" } },
+      // The retired milestone card's moment, for one release.
+      { event: "ask_view", at: 7, props: { moment: "25", persona: "parent" } },
+    ]).success,
+  );
+  for (const props of [
+    { at: 25, for: "adult" },
+    { at: 100, for: "adult" },
+    { at: 8, for: "adult" },
+    { at: 20, for: "teacher" },
+    { at: 20, for: "adult", name: "Pip" },
+  ])
+    assert.equal(
+      batch([{ event: "checkpoint_view", at: 1, props }]).success,
       false,
       JSON.stringify(props),
     );
