@@ -54,6 +54,8 @@ export type AccountResources = {
   "family-approval": [request: string];
   /** One learner's level over time. */
   "level-trend": [learner: string];
+  /** What moved by one checkpoint of a learner's free problems. */
+  checkpoint: [learner: string, at: number];
   /** A learner's record on the map (`/learners/:id/progress`), and their
    * record on one skill (`…/skills/:skill`, lib/learning-view.ts). */
   pathways: [learner?: string, part?: "skill", skill?: string];
