@@ -46,6 +46,8 @@ export const contrastStates = [
   "colorful-feedback-incorrect",
   "colorful-feedback-correct",
   "colorful-feedback-assisted",
+  // The child's first result, after the eighth answer (learning/first-result.ts).
+  "first-result",
   "colorful-choice-problem",
   "colorful-choice-feedback-incorrect",
   "colorful-choice-feedback-correct",
