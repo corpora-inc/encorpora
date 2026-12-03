@@ -23,6 +23,7 @@ import { PostgresRepository } from "../src/server/repository";
 import { developmentAuth } from "../src/server/auth";
 import { registerFamilyRoutes } from "../src/family/routes.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
+import { FIRST_RESULT_ANSWERS } from "../src/learning/first-result";
 import { migrate } from "./migrate";
 import { openMenu, practiceHere } from "./ui-controls";
 import { openTopicLesson, startTopic } from "./ui-practice";
@@ -487,13 +488,22 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
   };
   // The answered problem stays mounted until the next batch arrives, so wait
   // for its feedback panel to leave before looking for the new answer form.
+  // Next after the learner's eighth answer opens the first result over the
+  // next problem (learning/first-result.ts): read its colors, then Keep going.
+  let answered = 0;
   const next = async () => {
     await page.getByRole("button", { name: "Next", exact: false }).click();
     await page.locator(".solution-panel").waitFor({ state: "detached" });
+    if (answered !== FIRST_RESULT_ANSWERS) return;
+    const keepGoing = page.getByRole("button", { name: "Keep going" });
+    await step("first-result", () => keepGoing.waitFor());
+    await keepGoing.click();
+    await keepGoing.waitFor({ state: "detached" });
   };
   const check = async (panel: string) => {
     await page.getByRole("button", { name: "Check" }).click();
     await page.locator(panel).waitFor();
+    answered += 1;
   };
   /** The child's practice, every feedback state, in one look: Calm's
    * states are named plainly, Colorful's with `colorful-` before them. */
