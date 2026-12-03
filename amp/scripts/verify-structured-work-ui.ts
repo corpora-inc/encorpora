@@ -17,6 +17,7 @@ import { buildApp } from "../src/server/app";
 import { developmentAuth } from "../src/server/auth";
 import { PostgresRepository } from "../src/server/repository";
 import { registerFamilyRoutes } from "../src/family/routes";
+import { registerUnavailableBilling } from "../src/billing/stripe/routes";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import { registerConsentRoutes } from "../src/parent-consent/routes";
 import { ConsentRepository } from "../src/parent-consent/repository";
@@ -91,6 +92,10 @@ await registerConsentRoutes(app, {
     true,
   ),
 });
+// A learner's ask (features/ask) reads the plans, past 25 free problems;
+// with no merchant configured the app's own server answers that billing is
+// unavailable (src/server/main.ts).
+await registerUnavailableBilling(app, developmentAuth());
 await app.listen({ host: "127.0.0.1", port: WEB_PORT + 1 });
 const vite = await createServer({
   cacheDir: process.env.AMP_VITE_CACHE_DIR,
