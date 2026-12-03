@@ -7,6 +7,10 @@
     "image": "/assets/share-cards/schools-trust-c5e503120398.png",
     "alt": "How AMP handles student data: what’s collected, who signs in, retention and deletion."
   },
+  "/schools/study": {
+    "image": "/assets/share-cards/schools-study-efa2d6b42e6d.png",
+    "alt": "Apply to the AMP study: free AMP for schools and districts that take part."
+  },
   "/schools/scope-and-sequence": {
     "image": "/assets/share-cards/schools-scope-fd17fbdc9bc7.png",
     "alt": "AMP’s scope and sequence: every objective from Kindergarten to Precalculus."

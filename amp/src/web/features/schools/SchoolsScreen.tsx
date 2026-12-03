@@ -9,10 +9,12 @@ import { SCOPE_CSV, SCOPE_PDF } from "./api";
 import { CleverCertified } from "./CleverCertified";
 import { offersClever } from "./clever-offer";
 import { CurriculumRibbon } from "./CurriculumRibbon";
+import { Doors } from "./Doors";
 import { ProductShot } from "./ProductShot";
 import { PublicFrame } from "./PublicFrame";
 import { signInLink } from "./sign-in-link";
 import { TalkToUs } from "./TalkToUs";
+import { useKnownAnswers } from "../study/known";
 import { productScreens as screens } from "./screens";
 import styles from "./Schools.module.css";
 
@@ -84,6 +86,21 @@ function Question({
       <dt>{question}</dt>
       <dd>{children}</dd>
     </div>
+  );
+}
+
+/** "Talk to us", with what AMP knows of a signed-in teacher or leader in
+ * their fields (their name, address and school). */
+function SignedInTalk() {
+  const { known } = useKnownAnswers();
+  return (
+    <TalkToUs
+      prefill={{
+        ...(known.name ? { name: known.name } : {}),
+        ...(known.email ? { email: known.email } : {}),
+        ...(known.institution ? { school: known.institution } : {}),
+      }}
+    />
   );
 }
 
@@ -310,6 +327,8 @@ export function SchoolsScreen() {
           </dl>
         </section>
 
+        <Doors />
+
         <section
           id="talk"
           className={styles.closing}
@@ -322,7 +341,7 @@ export function SchoolsScreen() {
               or any question.
             </p>
           </div>
-          <TalkToUs />
+          <SignedInTalk />
         </section>
       </main>
     </PublicFrame>

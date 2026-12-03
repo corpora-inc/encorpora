@@ -311,6 +311,7 @@ const urls = [
   "/schools",
   "/schools/scope-and-sequence",
   "/schools/trust",
+  "/schools/study",
   "/research",
   "/research/pilot",
   // The comparisons: the hub, then one page each, in the catalog's order.

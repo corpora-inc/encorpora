@@ -475,10 +475,10 @@ try {
         await card.waitFor();
         await themed(page, theme);
         check(
-          `${at} teacher: the school card, to /schools`,
+          `${at} teacher: the school card, to the two doors on /schools`,
           (await card
             .getByRole("link", { name: "For schools" })
-            .getAttribute("href")) === "/schools",
+            .getAttribute("href")) === "/schools#ways",
         );
         await fits(page, `${at} class Today`);
         await shot(page, "teacher-school-card", width, theme);

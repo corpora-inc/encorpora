@@ -354,6 +354,8 @@ const ROUTES_EXEMPT: Record<string, string> = {
     "the signed-out schools site, in its own PublicFrame",
   "features/schools/index.ts#TrustScreen":
     "the signed-out schools site, in its own PublicFrame",
+  "features/study/index.ts#StudyScreen":
+    "the signed-out schools site, in its own PublicFrame",
   "features/research/index.ts#ResearchScreen":
     "the public research page, in the homepage's frame (pitch/Pitch.module.css)",
   "features/research/index.ts#PilotScreen":

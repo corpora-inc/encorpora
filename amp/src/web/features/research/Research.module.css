@@ -267,6 +267,13 @@
 .join {
   justify-self: start;
 }
+/* The individual list and the school application, side by side where they
+   fit. */
+.joins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
 .citation {
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--color-primary);
