@@ -89,6 +89,22 @@ export const PREVIEW_PERSONAS: readonly PreviewPersona[] = [
     home: "/",
   },
   {
+    slug: "adult-19",
+    group: "Adults",
+    name: "Learner at 19",
+    label: "Adult learner, 19 free problems",
+    stage: "One answer from checkpoint 20",
+    home: "/",
+  },
+  {
+    slug: "adult-89",
+    group: "Adults",
+    name: "Learner at 89",
+    label: "Adult learner, 89 free problems",
+    stage: "One answer from checkpoint 90, the last",
+    home: "/",
+  },
+  {
     slug: "parent-new",
     group: "Families",
     name: "Tess Harlow",
@@ -110,7 +126,16 @@ export const PREVIEW_PERSONAS: readonly PreviewPersona[] = [
     name: "Marisol Fenn",
     label: "Parent with Arizona ESA",
     stage:
-      "Came through Arizona ESA; one child at 30 free problems: the card, Plans, paying by funds",
+      "Came through Arizona ESA; one child at 39 free problems: checkpoint 30's card, one answer from 40, Plans, paying by funds",
+    home: "/",
+  },
+  {
+    slug: "parent-29",
+    group: "Families",
+    name: "Parent at 29",
+    label: "Parent, child at 29 free problems",
+    stage:
+      "One unnamed child, one answer from checkpoint 30: the child's view, Show a grown-up, Tell a grown-up",
     home: "/",
   },
   {
