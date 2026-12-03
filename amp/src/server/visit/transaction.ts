@@ -218,6 +218,10 @@ export class VisitTransaction implements LearnerTransaction {
   async frontierTrend(): Promise<never> {
     throw signIn();
   }
+  /** A visit ends at its first result, well before the first checkpoint. */
+  async checkpoint(): Promise<never> {
+    throw signIn();
+  }
   async trialPaywall(): Promise<void> {
     throw signIn();
   }

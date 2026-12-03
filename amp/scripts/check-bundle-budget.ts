@@ -70,25 +70,15 @@ const budget = {
    * shapes the collector checks and `/me`'s family-student flag; the
    * result's sheet, dots and workbook load with practice, and the asks'
    * card is its own chunk (features/ask/AskCard).
-   * The checkpoints (learning/checkpoints.ts): measured 304,934 B, 102 B
-   * more, under the same budget: their three events' shapes, the ask's
-   * checkpoint moments and the rule's checkpoint in place of its two
-   * milestones. Their sheet, lines and card load on their own.
-   * Answering before an account (docs/parent-signup.md): measured 298.7 KB
-   * (305,865 B), +1.0 KB. What must run first: the visit's eight events' shapes the
-   * collector checks, this browser's visit (features/try/visit-store.ts,
-   * which the pitch reads too, and which "/start" reads to route a new
-   * account to "Who answered these?"), the two routes and their titles. The
-   * screens, their words and their requests load with `/try-it`. */
-   * Study application (funnel2-study): measured 297.9 KB (305,073 B), up
-   * 241 B. The 0.2 KB is what a first load must know of `/schools/study`
-   * without loading it: its route and lazy chunk's file list, its title,
-   * description and share card, its place in the public document list, and
-   * the one `school_door` event's shape the collector checks. The form, its
-   * words, draft store and the doors load with their screens. */
-  entryJs: 299.0 * KB,
+   * Round qa/2026-12-03: measured 299.1 KB (306,280 B), +1.4 KB: the twelve
+   * new events' shapes (checkpoints, the visit, the school doors), the visit
+   * this browser holds (features/try/visit-store.ts, read by "/start" to route
+   * to "Who answered these?"), and the routes and titles of `/try-it`,
+   * `/start/keep` and `/schools/study`; their screens load on their own. */
+  entryJs: 299.2 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
-   * (2026-11-15: 152 KB). */
+   * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
+   * for "Try it free" and the visit it resumes. */
   pitchJs: 160 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
@@ -99,12 +89,9 @@ const budget = {
    * while the coin and bill pictures were inside it). 2026-12-03: 533.2 KB
    * once the first result and the checkpoints became their own chunk
    * (features/level/first-result.ts `loadResultSheets`), asked for as the
-   * answer that brings one is given. 2026-12-03:
-   * measured 540.3 KB (553,283 B; +0.5 KB, 539.8 before) once `/try-it` shares the
-   * workspace, its feedback and the level dots: the modules both screens
-   * use become their own chunks, each with its own import lines. Nothing
-   * was added to practice itself. */
-  practiceJs: 540.4 * KB,
+   * answer that brings one is given. Round qa/2026-12-03: measured 533.6 KB
+   * (546,402 B), with `/try-it` sharing the workspace's chunks. */
+  practiceJs: 533.6 * KB,
 };
 
 const dist = process.argv[2]
