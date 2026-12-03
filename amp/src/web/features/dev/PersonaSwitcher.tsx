@@ -109,6 +109,8 @@ async function signUpNewUser() {
 
 async function signInAs(persona: PreviewPersona) {
   await signOutFirst();
+  // A class's student signs in with their printed card, as at school.
+  if (persona.card) return openFresh(`/c#${persona.card}`);
   const response = await post("/api/auth/sign-in/email", {
     email: personaEmail(persona.slug),
     password: PERSONA_PASSPHRASE,
@@ -174,7 +176,9 @@ export function PersonaSwitcher() {
                   <span className={styles.label}>{p.label}</span>
                   <span className={styles.stage}>{p.stage}</span>
                   <span className={styles.who}>
-                    {p.name} · {personaEmail(p.slug)}
+                    {p.card
+                      ? `${p.name} · a printed card`
+                      : `${p.name} · ${personaEmail(p.slug)}`}
                   </span>
                 </button>
               </li>

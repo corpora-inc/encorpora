@@ -35,6 +35,10 @@ import {
   startPlace,
 } from "../account/starter.js";
 import { isSchoolAccount, studentBearer } from "../schools/principal.js";
+import {
+  accountProgramInput,
+  chooseAccountProgram,
+} from "../account/program.js";
 import { timeQuerySchema } from "../schools/teacher-contracts.js";
 import { timeCsv, fileSlug } from "../schools/exports.js";
 import { HEARTBEAT_BODY_LIMIT } from "../schools/evidence.js";
@@ -320,6 +324,26 @@ export async function registerFamilyRoutes(
         profileInput.parse(request.body),
       );
     });
+    // The education-funds program the account pays with, chosen on Plans
+    // (account/program.ts): a program, or none. An account's, never a
+    // school student's session or a school account's.
+    scope.put(
+      "/api/v1/me/funded-program",
+      { bodyLimit: 1024 },
+      async (request) => {
+        const account = await options.authenticate(request);
+        if (isSchoolAccount(account))
+          throw new FamilyError(403, "account_program_unavailable");
+        const { program } = accountProgramInput.parse(request.body);
+        return {
+          fundedProgram: await chooseAccountProgram(
+            options.pool,
+            account,
+            program,
+          ),
+        };
+      },
+    );
     // The adult's own practice: their record, starting it, and their time.
     scope.get("/api/v1/me/practice", async (request) => {
       const account = await options.authenticate(request);

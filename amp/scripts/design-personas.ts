@@ -16,6 +16,7 @@
  * fixture, scripts/verify-smooth-load-ui.ts); `second-parent` seeds the
  * family she joins.
  */
+import { createHash } from "node:crypto";
 import pg from "pg";
 import { alignPersonaEnrollments } from "./persona-enrollment";
 import {
@@ -25,10 +26,12 @@ import {
 import { sumWeeks } from "../src/schools/demo/term";
 import { buildFixtureClass } from "../src/schools/demo/build";
 import { persona, type Persona } from "../src/schools/demo/personas";
+import { SchoolRepository } from "../src/schools/repository";
 import { PostgresRepository } from "../src/server/repository";
 import {
   PERSONA_PASSPHRASE,
   PREVIEW_PERSONAS,
+  PREVIEW_STUDENT_CARD,
   personaEmail,
 } from "../src/web/features/dev/persona-list";
 import { migrate } from "./migrate";
@@ -298,6 +301,47 @@ const seeds: Record<string, (session: Session) => Promise<void>> = {
       children: [{ birthYear: thisYear - 9 }, { birthYear: thisYear - 6 }],
     });
   },
+  "parent-one": async (session) => {
+    await start(session, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 8 }],
+    });
+  },
+  // Arrived through Arizona ESA (its sign-up named the program, which the
+  // account keeps: account/program.ts) with one child 30 problems into the
+  // free 100: the 25 card on Today and the child's page, Plans, and the pay
+  // sheet opening on Education funds.
+  "parent-esa": async (session) => {
+    await pool.query(
+      "INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,'az-esa','arrival')",
+      [session.account],
+    );
+    const { learnerId } = await start<Started>(session, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    await history(
+      [
+        {
+          learnerId: learnerId!,
+          persona: persona("Child", "Fenn", 3.6, {
+            answers: 30,
+            minutes: 12,
+            every: 1,
+            lastActive: 1,
+            joined: 1,
+            growth: 0,
+          }),
+        },
+      ],
+      { weeks: 0, grade: 3 },
+    );
+    await spendFree(learnerId!);
+    // Between the 25 and 50 cards.
+    const used = await countAnswers(learnerId!);
+    if (used < 25 || used >= 50)
+      throw new Error(`parent-esa: ${used} answers, not between 25 and 50`);
+  },
   "parent-day1": async (session) => {
     const { learnerId } = await start<Started>(session, {
       as: "parent",
@@ -462,20 +506,72 @@ const seeds: Record<string, (session: Session) => Promise<void>> = {
       [own.orgId],
     );
   },
+  // A teacher whose own class, at a real school (no demo, no license), runs
+  // its free pilot: the school card on the class's Today. Its first student
+  // is "Class student", by a printed card.
+  "teacher-pilot": async (session) => {
+    const schools = new SchoolRepository(pool);
+    const org = await schools.createOrg({
+      name: "Birch Lane School",
+      kind: "school",
+      timezone: ZONE,
+    });
+    const klass = await schools.createClass(org.id, { name: "Room 12 Math" });
+    await schools.addStaff({
+      orgId: org.id,
+      role: "teacher",
+      givenName: "Owen",
+      familyName: "Sato",
+      accountId: session.account,
+      classId: klass.id,
+    });
+    for (const nickname of ["AB", "CD", "EF", "GH", "JK", "LM"])
+      await schools.provisionStudent(org.id, {
+        birthYear: thisYear - 11,
+        nickname,
+        classId: klass.id,
+      });
+    await call(
+      session,
+      "POST",
+      `/api/v1/school/classes/${klass.id}/pilot/activate`,
+      {},
+    );
+    // The first student's printed card, issued as the teacher prints it,
+    // then given the switcher's fixed token (persona-list.ts).
+    const { cards } = await call<{ cards: { token: string }[] }>(
+      session,
+      "POST",
+      `/api/v1/school/classes/${klass.id}/cards`,
+      {},
+    );
+    const sha = (value: string) =>
+      createHash("sha256").update(value).digest("hex");
+    const moved = await pool.query(
+      "UPDATE amp_person_credentials SET lookup_hash=$2 WHERE lookup_hash=$1",
+      [sha(cards[0]!.token), sha(PREVIEW_STUDENT_CARD)],
+    );
+    if (moved.rowCount !== 1) throw new Error("The class student's card");
+  },
+  // Made with the teacher's class above.
+  "class-student": async () => {},
   school: async (session) => {
     await call(session, "POST", "/api/v1/school/demo", { kind: "school" });
   },
 };
 
 /** People made inside another's seed: asking for one seeds the other. */
-const MADE_WITH: Record<string, string> = { "second-parent": "family" };
+const MADE_WITH: Record<string, string> = {
+  "second-parent": "family",
+  "class-student": "teacher-pilot",
+};
 const only = process.env.AMP_PERSONAS?.split(",").map((slug) => {
   const trimmed = slug.trim();
   return MADE_WITH[trimmed] ?? trimmed;
 });
 for (const person of PREVIEW_PERSONAS) {
   const seed = seeds[person.slug];
-  if (!seed || person.slug === "second-parent") continue;
+  if (!seed || person.slug in MADE_WITH) continue;
   if (only && !only.includes(person.slug)) continue;
   const begun = Date.now();
   const session = await signUp(person.slug);

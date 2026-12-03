@@ -22,11 +22,17 @@ test(
   { timeout: 600_000 },
   async () => {
     const started = process.cpuUsage();
+    // The planner sd-cal-v1 was fit on. A band here is 120 learners: any
+    // new path through the first answers redraws it by about ±5 points
+    // (the warm start, 2026-12-02: overall ±1σ at 100 answers 78%, 75% and
+    // 68% at seeds 20261110, 7 and 11, against 68%, 75% and 73% before it),
+    // so this check holds the planner still and measures the estimator.
     const report = await runProductionCalibration({
       seed: CALIBRATION_SEED,
       quick: true,
       models: ["misspecified"],
       quiet: true,
+      practice: "fitted",
     });
     const used = process.cpuUsage(started);
     const cpu = Math.round((used.user + used.system) / 1000);

@@ -1,92 +1,283 @@
 import { randomUUID } from "node:crypto";
-import type { Pool } from "pg";
-import { followupMail, type FollowupMail, type MailConfig } from "./mail.js";
+import type { Pool, PoolClient } from "pg";
+import { draftHash } from "../acquisition/pipeline.js";
+import { disclosesResend } from "../parent-consent/resend.js";
+import type { ConsentPolicy } from "../parent-consent/contracts.js";
+import {
+  ACQUISITION_INTENTS,
+  type AutomaticStage,
+  type MailPersona,
+} from "./contracts.js";
+import {
+  followupMail,
+  type FollowupMail,
+  type MailConfig,
+  type MailContent,
+} from "./mail.js";
+import { accountProgram } from "./program.js";
+import { firstSession } from "./summary.js";
+import { FIRST_RESULT_MIN_ANSWERS } from "./planner.js";
 export type Transport = (
   mail: FollowupMail,
   id: string,
 ) => Promise<{ accepted: string } | { stopped: string } | null>;
-/** A bounded scheduler job. Immutable payload and provider idempotency cover lost responses. */
+
+/**
+ * Whether automatic mail may reach an acquisition contact. Off: every new
+ * account is one, so nothing sends while this is false, whatever the queue
+ * holds. Going live is one small change that sets it and drops the 0072
+ * trigger `amp_suppress_acquisition_followup` (docs/parent-signup.md,
+ * "Going live").
+ */
+export const ACQUISITION_MAIL_LIVE = false;
+
+/** A school's address may be a student's (founder, 2026-11-13): it gets mail
+ * only when the account said it teaches or runs a school. The operator's
+ * hand tools hold the same domains. */
+export const SCHOOL_DOMAIN = /(k12|\.edu$|school|\.org$|isd\.|usd\.)/;
+
+/** Possibly a child's own account: it first answered "I'm learning for
+ * myself", then has no adult learner of its own, which is what the starter's
+ * under-13 answer leads to ("Under 13, a parent sets up AMP for you"). No
+ * automatic mail goes to it. A later notice to the child's parent would
+ * start from this test. */
+export const POSSIBLY_A_CHILD = (account: string) =>
+  `(EXISTS(SELECT 1 FROM amp_activation_milestones m WHERE m.account_id=${account}
+      AND m.step='persona_chosen' AND m.persona='myself')
+    AND NOT EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id=${account}
+      AND l.adult AND NOT l.simulation AND l.deleted_at IS NULL))`;
+
+/** Paid or granted access: such an account gets no sales line. */
+const PURCHASED = (account: string) =>
+  `(EXISTS(SELECT 1 FROM amp_commerce_orders c WHERE c.account_id=${account} AND c.grant_state IS NOT NULL)
+    OR EXISTS(SELECT 1 FROM amp_payment_records r WHERE r.account_id=${account} AND r.status='verified')
+    OR EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.account_id=${account} AND g.activated_at IS NOT NULL))`;
+
+/** Everything a row's gates and words need, read with the row. */
+const ROW = `SELECT o.*,p.email,p.unsubscribe_token,p.unsubscribed_at,
+  u.email AS current_email,u."emailVerified" AS verified,
+  c.user_id IS NOT NULL AS has_contact,c.suppressed_at,c.hold_reason,
+  EXISTS(SELECT 1 FROM amp_acquisition_contact_events e WHERE e.user_id=o.user_id AND e.kind='reply') AS replied,
+  k.category,
+  a.approved_at AS template_approved_at,a.reference AS template_reference,
+  COALESCE(f.persona,(SELECT m.persona FROM amp_activation_milestones m
+    WHERE m.account_id='amp|'||o.user_id AND m.step='persona_chosen')) AS persona,
+  ${POSSIBLY_A_CHILD("'amp|'||o.user_id")} AS possibly_child,
+  EXISTS(SELECT 1 FROM amp_people pe JOIN amp_org_roles r ON r.person_id=pe.id AND r.role='student'
+    WHERE pe.account_id='amp|'||o.user_id) AS student,
+  ${PURCHASED("'amp|'||o.user_id")} AS purchased,
+  -- The founder's record already holds this intent (a hand welcome, say):
+  -- one message per intent, so this row never sends.
+  EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id
+    AND m.intent_key=CASE o.stage WHEN 'welcome' THEN 'welcome' WHEN 'nudge' THEN 'nudge' ELSE 'first-result' END
+    AND m.outbox_id IS DISTINCT FROM o.id) AS intent_taken,
+  EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND m.purpose='followup'
+    AND m.status='sent' AND m.sent_at>now()-interval '3 days') AS recent_followup,
+  EXISTS(SELECT 1 FROM amp_parent_followup_outbox r WHERE r.user_id=o.user_id AND r.stage='first_result') AS first_result_queued,
+  (SELECT count(*)::int FROM amp_learners l JOIN amp_attempts t ON t.learner_id=l.id
+    WHERE l.account_id='amp|'||o.user_id AND l.deleted_at IS NULL AND NOT l.simulation) AS answers,
+  EXISTS(SELECT 1 FROM amp_activation_milestones m WHERE m.account_id='amp|'||o.user_id AND m.step='class_created') AS has_class,
+  l.id AS learner,l.adult AS learner_adult,l.free_workbooks_used
+  FROM amp_parent_followup_outbox o JOIN amp_parent_followups p ON p.user_id=o.user_id
+  JOIN amp_auth_users u ON u.id=p.user_id
+  LEFT JOIN amp_acquisition_contacts c ON c.user_id=o.user_id
+  LEFT JOIN amp_account_classifications k ON k.user_id=o.user_id
+  LEFT JOIN amp_mail_template_approvals a ON a.template_version=o.template_version
+  LEFT JOIN amp_first_runs f ON f.account_id='amp|'||o.user_id
+  LEFT JOIN amp_learners l ON l.id=o.learner_id AND l.deleted_at IS NULL AND NOT l.simulation`;
+
+type Row = Record<string, any>;
+
+/** Why a row may not send, or null. The order is the order a reviewer asks. */
+export function stopReason(row: Row, live: boolean): string | null {
+  const persona = row.persona as MailPersona;
+  const stage = row.stage as string;
+  if (row.category === "internal") return "not-a-prospect";
+  if (!row.template_version || stage === "reminder") return "retired";
+  if (row.has_contact && !live) return "founder-managed";
+  if (!row.has_contact) return "no-contact";
+  if (row.unsubscribed_at) return "unsubscribed";
+  if (row.suppressed_at) return "suppressed";
+  if (row.hold_reason) return "held";
+  if (row.replied) return "replied";
+  if (row.email !== row.current_email) return "email-changed";
+  if (!row.verified) return "email-unverified";
+  if (!row.template_approved_at) return "template-not-approved";
+  if (row.send_by && row.send_by.getTime() <= Date.now()) return "window-ended";
+  if (row.student) return "student";
+  if (row.possibly_child) return "possibly-a-child";
+  if (
+    SCHOOL_DOMAIN.test(String(row.email).split("@")[1] ?? "") &&
+    persona !== "teacher" &&
+    persona !== "school" &&
+    row.category !== "school_staff"
+  )
+    return "school-address";
+  if (row.intent_taken)
+    return stage === "welcome" ? "already-welcomed" : "already-sent";
+  if (stage === "nudge") {
+    if (persona === "school") return "not-for-persona";
+    if (row.first_result_queued) return "first-result-reached";
+    if (
+      persona === "teacher"
+        ? row.has_class
+        : row.answers >= FIRST_RESULT_MIN_ANSWERS
+    )
+      return "first-result-reached";
+    if (row.recent_followup) return "recent-mail";
+  }
+  if (stage === "first_result") {
+    if (persona === "tutor" || persona === "teacher" || persona === "school")
+      return "not-for-persona";
+    if (!row.learner) return "learner-deleted";
+  }
+  if (row.attempts >= 8) return "attempts-exhausted";
+  if (
+    row.first_dispatch_at &&
+    Date.now() - row.first_dispatch_at.getTime() >= 23 * 3600_000 - 15_000
+  )
+    return "retry-window-ended";
+  return null;
+}
+
+/** Whether the consent notice in force names the mail provider: only then
+ * may a child's learning numbers go in a mail. Production's answer:
+ * `SELECT policy->'notice'->'processors' FROM amp_consent_policy`. */
+async function providerDisclosed(db: PoolClient) {
+  const row = (
+    await db.query<{ policy: ConsentPolicy }>(
+      "SELECT policy FROM amp_consent_policy WHERE singleton AND enabled AND reviewed_until>now()",
+    )
+  ).rows[0];
+  return disclosesResend(row?.policy ?? null);
+}
+
+async function compose(
+  db: PoolClient,
+  config: MailConfig,
+  row: Row,
+): Promise<FollowupMail> {
+  const stage = row.stage as AutomaticStage;
+  const persona = (row.persona ?? null) as MailPersona;
+  let content: MailContent;
+  if (stage === "welcome") {
+    // The funds line is a sales line: only for a prospect, never for a paying,
+    // family, staff or internal account.
+    const prospect =
+      (!row.category || row.category === "prospect") && !row.purchased;
+    content = {
+      stage,
+      persona,
+      fundsProgram: prospect ? await accountProgram(db, row.user_id) : null,
+    };
+  } else if (stage === "nudge") {
+    content = { stage, persona, started: row.answers > 0 };
+  } else {
+    const own = row.learner_adult === true;
+    const numbers = own || (await providerDisclosed(db));
+    content = {
+      stage,
+      persona,
+      own,
+      session: numbers ? await firstSession(db, row.learner) : null,
+      workbookUrl:
+        row.free_workbooks_used < 5 || row.purchased
+          ? new URL(`/learners/${row.learner}/workbooks`, config.origin).href
+          : null,
+    };
+  }
+  return followupMail(config, {
+    email: row.email,
+    token: row.unsubscribe_token,
+    content,
+  });
+}
+
+/** The send, in the founder's record, as a claimed draft whose approval is
+ * the template's (`amp_acquisition_messages`, channel `app`). */
+async function recordClaim(
+  db: PoolClient,
+  row: Row,
+  mail: FollowupMail,
+  lease: string,
+) {
+  const intent = ACQUISITION_INTENTS[row.stage as AutomaticStage];
+  const sender = (mail.from.match(/<([^>]+)>/)?.[1] ?? mail.from).toLowerCase();
+  const draftId = `outbox:${row.id}`;
+  await db.query(
+    `INSERT INTO amp_acquisition_messages(id,user_id,purpose,intent_key,sender,recipient,subject,body,content_hash,draft_id,
+       status,approved_at,approval_reference,claimed_at,claim_id,channel,outbox_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'sending',$11,$12,now(),$13,'app',$14)
+     ON CONFLICT(outbox_id) DO NOTHING`,
+    [
+      randomUUID(),
+      row.user_id,
+      intent.purpose,
+      intent.intentKey,
+      sender,
+      mail.to.toLowerCase(),
+      mail.subject,
+      mail.text,
+      draftHash({
+        sender,
+        recipient: mail.to.toLowerCase(),
+        subject: mail.subject,
+        body: mail.text,
+        draftId,
+      }),
+      draftId,
+      row.template_approved_at,
+      `template:${row.template_version}:${row.template_reference}`,
+      lease,
+      row.id,
+    ],
+  );
+}
+
+/** A bounded scheduler job. Immutable payload and provider idempotency cover
+ * lost responses. `live` exists for tests of the switched-on path; the job
+ * passes nothing and gets `ACQUISITION_MAIL_LIVE`. */
 export async function deliverParentFollowup(
   pool: Pool,
   config: MailConfig,
   send: Transport,
+  { live = ACQUISITION_MAIL_LIVE }: { live?: boolean } = {},
 ) {
   const db = await pool.connect();
   let job;
   try {
     await db.query("BEGIN");
     const row = (
-      await db.query(`SELECT o.*,p.email,p.program,p.unsubscribe_token,p.unsubscribed_at,
-      u.email AS current_email,u."emailVerified",
-      EXISTS(SELECT 1 FROM amp_parent_followup_outbox w WHERE w.user_id=o.user_id AND w.stage='welcome' AND w.stopped_at IS NOT NULL) AS welcome_stopped,
-      EXISTS(SELECT 1 FROM amp_account_classifications k WHERE k.user_id=o.user_id AND k.category<>'prospect') AS non_prospect,
-      EXISTS(SELECT 1 FROM amp_commerce_orders c WHERE c.account_id='amp|'||p.user_id AND c.grant_state IS NOT NULL)
-      OR EXISTS(SELECT 1 FROM amp_payment_records r WHERE r.account_id='amp|'||p.user_id AND r.status='verified')
-      OR EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.account_id='amp|'||p.user_id AND g.activated_at IS NOT NULL) AS purchased,
-      -- A place to open, as accountSummary decides next: learners (a
-      -- practice profile alone is no place), the family's class, a school
-      -- role, or a gift waiting to be accepted.
-      EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id='amp|'||p.user_id AND l.deleted_at IS NULL AND NOT l.simulation)
-      OR EXISTS(SELECT 1 FROM amp_families f WHERE f.account_id='amp|'||p.user_id)
-      OR EXISTS(SELECT 1 FROM amp_people pe JOIN amp_org_roles r ON r.person_id=pe.id AND r.role<>'student'
-        WHERE pe.account_id='amp|'||p.user_id AND pe.deleted_at IS NULL)
-      OR EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.recipient_email=u.email AND g.activated_at IS NULL
-        AND g.revoked_at IS NULL AND (g.claim_by IS NULL OR g.claim_by>now())) AS has_place
-      FROM amp_parent_followup_outbox o JOIN amp_parent_followups p ON p.user_id=o.user_id
-      JOIN amp_auth_users u ON u.id=p.user_id
+      await db.query(`${ROW}
       WHERE o.accepted_at IS NULL AND o.stopped_at IS NULL AND o.available_at<=now()
         AND (o.lease_until IS NULL OR o.lease_until<=now())
-        AND (u."emailVerified" OR p.created_at<now()-interval '7 days' OR p.unsubscribed_at IS NOT NULL)
-        AND (o.stage='welcome' OR EXISTS(SELECT 1 FROM amp_parent_followup_outbox w
-          WHERE w.user_id=o.user_id AND w.stage='welcome' AND (w.accepted_at<=now()-interval '24 hours' OR w.stopped_at IS NOT NULL)))
       ORDER BY o.available_at,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED`)
     ).rows[0];
     if (!row) {
       await db.query("COMMIT");
       return false;
     }
-    const reason = row.non_prospect
-      ? "not-a-prospect"
-      : row.stage === "reminder" && row.welcome_stopped
-        ? "welcome-not-delivered"
-        : row.unsubscribed_at
-          ? "unsubscribed"
-          : row.email !== row.current_email
-            ? "email-changed"
-            : !row.emailVerified
-              ? "email-unverified"
-              : row.purchased
-                ? "access-purchased"
-                : row.attempts >= 8
-                  ? "attempts-exhausted"
-                  : row.first_dispatch_at &&
-                      Date.now() - row.first_dispatch_at.getTime() >=
-                        23 * 3600_000 - 15_000
-                    ? "retry-window-ended"
-                    : null;
+    const reason = stopReason(row, live);
     if (reason) {
       await db.query(
         "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason=$2,lease_until=NULL WHERE id=$1",
         [row.id, reason],
       );
+      await db.query(
+        "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
+        [row.id],
+      );
       await db.query("COMMIT");
       return true;
     }
-    const mail =
-      row.payload ??
-      followupMail(config, {
-        email: row.email,
-        program: row.program,
-        token: row.unsubscribe_token,
-        stage: row.stage,
-        hasPlace: row.has_place,
-      });
+    const mail: FollowupMail = row.payload ?? (await compose(db, config, row));
     const lease = randomUUID();
     await db.query(
       `UPDATE amp_parent_followup_outbox SET lease_id=$3,payload=$2,attempts=attempts+1,lease_until=now()+interval '2 minutes',first_dispatch_at=COALESCE(first_dispatch_at,clock_timestamp()) WHERE id=$1`,
       [row.id, mail, lease],
     );
-    job = { id: row.id, mail, lease };
+    await recordClaim(db, row, mail, lease);
+    job = { id: row.id, mail, lease, userId: row.user_id as string };
     await db.query("COMMIT");
   } catch (error) {
     await db.query("ROLLBACK");
@@ -94,24 +285,23 @@ export async function deliverParentFollowup(
   } finally {
     db.release();
   }
-  // Recheck preferences immediately before dispatch. An in-flight request cannot be recalled.
-  const allowed = await pool.query(
-    `SELECT 1 FROM amp_parent_followup_outbox o JOIN amp_parent_followups p ON p.user_id=o.user_id
-    JOIN amp_auth_users u ON u.id=p.user_id WHERE o.id=$1 AND p.unsubscribed_at IS NULL AND u."emailVerified" AND u.email=p.email
-    AND o.lease_id=$2 AND o.lease_until>now()+interval '15 seconds'
-    AND o.first_dispatch_at>now()-interval '23 hours'+interval '15 seconds'
-    AND o.accepted_at IS NULL AND o.stopped_at IS NULL
-    AND NOT EXISTS(SELECT 1 FROM amp_acquisition_contacts c WHERE c.user_id=o.user_id)
-    AND NOT EXISTS(SELECT 1 FROM amp_account_classifications k WHERE k.user_id=o.user_id AND k.category<>'prospect')
-    AND NOT EXISTS(SELECT 1 FROM amp_commerce_orders c WHERE c.account_id='amp|'||p.user_id AND c.grant_state IS NOT NULL)
-    AND NOT EXISTS(SELECT 1 FROM amp_payment_records r WHERE r.account_id='amp|'||p.user_id AND r.status='verified')
-    AND NOT EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.account_id='amp|'||p.user_id AND g.activated_at IS NOT NULL)`,
-    [job.id, job.lease],
-  );
-  if (!allowed.rowCount) {
+  // Recheck immediately before dispatch: the row's own gates, read again. An
+  // in-flight request cannot be recalled.
+  const again = (
+    await pool.query(
+      `${ROW} WHERE o.id=$1 AND o.lease_id=$2
+      AND o.lease_until>now()+interval '15 seconds' AND o.accepted_at IS NULL AND o.stopped_at IS NULL`,
+      [job.id, job.lease],
+    )
+  ).rows[0];
+  if (!again || stopReason(again, live)) {
     await pool.query(
       "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='preferences-changed',lease_until=NULL WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL",
       [job.id, job.lease],
+    );
+    await pool.query(
+      "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
+      [job.id],
     );
     return true;
   }
@@ -121,17 +311,29 @@ export async function deliverParentFollowup(
   } catch {
     /* Same key and payload on retry. */
   }
-  await pool.query(
+  const accepted = result && "accepted" in result ? result.accepted : null;
+  const stopped = result && "stopped" in result ? result.stopped : null;
+  const updated = await pool.query(
     `UPDATE amp_parent_followup_outbox SET accepted_at=CASE WHEN $2::text IS NOT NULL THEN now() ELSE NULL END,
     receipt=$2,stopped_at=CASE WHEN $3::text IS NOT NULL THEN now() ELSE NULL END,stopped_reason=$3,
     available_at=now()+interval '5 minutes',lease_until=NULL WHERE id=$1 AND lease_id=$4 AND accepted_at IS NULL AND stopped_at IS NULL`,
-    [
-      job.id,
-      result && "accepted" in result ? result.accepted : null,
-      result && "stopped" in result ? result.stopped : null,
-      job.lease,
-    ],
+    [job.id, accepted, stopped, job.lease],
   );
+  if (updated.rowCount && accepted)
+    await pool.query(
+      `WITH sent AS (UPDATE amp_acquisition_messages SET status='sent',sent_at=now(),provider_message_id=$2,provider_thread_id=$2
+         WHERE outbox_id=$1 AND status='sending' RETURNING user_id,intent_key,sent_at)
+       INSERT INTO amp_acquisition_contact_events(id,user_id,event_key,kind,occurred_at,details)
+       SELECT $3,user_id,'app-sent-'||$1,'sent',sent_at,jsonb_build_object('channel','app','intentKey',intent_key,'outboxId',$1::text)
+       FROM sent ON CONFLICT(user_id,event_key) DO NOTHING`,
+      [job.id, accepted, randomUUID()],
+    );
+  else if (updated.rowCount && stopped)
+    // The provider refused it: never sent.
+    await pool.query(
+      "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
+      [job.id],
+    );
   return true;
 }
 export function resendTransport(config: MailConfig): Transport {

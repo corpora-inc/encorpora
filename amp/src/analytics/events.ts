@@ -67,6 +67,15 @@ export const FUNNEL_EVENTS = [
   "continue_click",
   "setup_step",
   "invoice_step",
+  "plans_view",
+  "ask_view",
+  "ask_click",
+  "ask_dismiss",
+  "pay_open",
+  "first_result_view",
+  "first_result_print",
+  "first_result_keep_going",
+  "show_grown_up",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -174,11 +183,35 @@ export const INVOICE_ERRORS = [
   "network",
   "other",
 ] as const;
+/** Who a first result is for (web/features/level/first-result.ts). */
+export const FIRST_RESULT_FOR = ["adult", "child"] as const;
 /** Who an allowance pause is for. A parent or a child is the family; a
  * teacher looking at a class is the class. */
 export const PAUSE_FOR = ["family", "adult", "class"] as const;
+/** The moments an ask to buy appears at (features/ask): the first result,
+ * a workbook made, 25 and 50 free problems answered, and the pause at 100. */
+export const ASK_MOMENTS = [
+  "first-result",
+  "workbook",
+  "25",
+  "50",
+  "100",
+] as const;
+/** Who an ask speaks to. */
+export const ASK_PERSONAS = ["parent", "adult", "tutor", "teacher"] as const;
+/** Where an ask's action leads: Plans, the pay sheet, or /schools. */
+export const ASK_TARGETS = ["plans", "pay", "schools"] as const;
+/** How Plans was opened: the menu, an ask, Settings' plan, or the pause. */
+export const PLANS_FROM = ["menu", "ask", "settings", "pause"] as const;
+/** The pay sheet's tab: card, or education funds. */
+export const PAY_METHODS = ["card", "esa"] as const;
 
 const index = z.number().int().min(0).max(100_000);
+/** An ask to buy: its moment and who it spoke to. */
+const ask = z.strictObject({
+  moment: z.enum(ASK_MOMENTS),
+  persona: z.enum(ASK_PERSONAS),
+});
 const none = z.strictObject({});
 
 export const funnelPropsSchemas = {
@@ -212,6 +245,14 @@ export const funnelPropsSchemas = {
   }),
   /** "Continue with AMP" on that pause. */
   continue_click: none,
+  /** The first result, shown after the answer that reaches it. */
+  first_result_view: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
+  /** Its workbook downloaded. */
+  first_result_print: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
+  /** "Keep going" from it. */
+  first_result_keep_going: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
+  /** A child's result turned to the grown-up's view. Collects nothing. */
+  show_grown_up: none,
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */
@@ -339,6 +380,16 @@ export const funnelPropsSchemas = {
   session_start: z.strictObject({
     daysSinceFirstVisit: z.number().int().min(0).max(3650),
   }),
+  /** Plans opened, and the program the account pays with, if any. */
+  plans_view: z.strictObject({
+    from: z.enum(PLANS_FROM),
+    program: z.enum(PITCH_PROGRAMS).optional(),
+  }),
+  ask_view: ask,
+  ask_click: ask.extend({ to: z.enum(ASK_TARGETS) }),
+  ask_dismiss: ask,
+  /** The pay sheet opened, on the tab it shows first. */
+  pay_open: z.strictObject({ method: z.enum(PAY_METHODS) }),
   paywall_view: z.strictObject({ reason: z.enum(PAYWALL_REASONS) }),
   paywall_dismiss: z.strictObject({ reason: z.enum(PAYWALL_DISMISS_REASONS) }),
   plan_view: none,

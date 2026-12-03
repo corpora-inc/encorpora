@@ -1,4 +1,5 @@
 import { AccessGiftError } from "../access-grants/contracts.js";
+import { rememberInvoiceProgram } from "../account/program.js";
 import { funnelVisitor } from "../analytics/visitor-header.js";
 import { secondParentOwner } from "../family/second-parent.js";
 import {
@@ -150,6 +151,18 @@ export async function registerFundingPurchaseRoutes(
         learnerId,
         new Date(),
         !advertisingOptOut(request.headers),
+      );
+      // The program the account pays with, from now on (account/program.ts).
+      // The claim has happened: a failure here is logged, never the claim's.
+      await rememberInvoiceProgram(
+        options.pool,
+        account,
+        claimed.offer.programId,
+      ).catch((error: unknown) =>
+        request.log.error(
+          { err: error },
+          "The claimed invoice's program wasn't kept for the account",
+        ),
       );
       if (!advertisingOptOut(request.headers))
         await linkPurchaseAcquisition(

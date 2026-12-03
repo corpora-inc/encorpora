@@ -23,7 +23,16 @@ export type PreviewPersona = {
   /** False: seeded for browser checks only. The switcher opens a fresh
    * "New user" in its place, so a click never shows a last run's leftovers. */
   switcher?: false;
+  /** A class's student, who has no address: the token of their printed
+   * card, which the switcher opens (`/c#<token>`) in place of an email
+   * sign-in. The seed puts it on the student's card. */
+  card?: string;
 };
+
+/** The class student's card (`class-student` below): loopback-only, like the
+ * passphrase, and in the shape of a real card's token. */
+export const PREVIEW_STUDENT_CARD =
+  "design-preview-class-student-card-000000000";
 
 export const personaEmail = (slug: string) => `${slug}@${PERSONA_DOMAIN}`;
 
@@ -88,6 +97,23 @@ export const PREVIEW_PERSONAS: readonly PreviewPersona[] = [
     home: "/",
   },
   {
+    slug: "parent-one",
+    group: "Families",
+    name: "Corin Vale",
+    label: "Parent, one child, day 0",
+    stage: "One unnamed child, no answers yet: the first eight to a result",
+    home: "/",
+  },
+  {
+    slug: "parent-esa",
+    group: "Families",
+    name: "Marisol Fenn",
+    label: "Parent with Arizona ESA",
+    stage:
+      "Came through Arizona ESA; one child at 30 free problems: the card, Plans, paying by funds",
+    home: "/",
+  },
+  {
     slug: "parent-day1",
     group: "Families",
     name: "Lena Ashby",
@@ -135,6 +161,23 @@ export const PREVIEW_PERSONAS: readonly PreviewPersona[] = [
     label: "Teacher, licensed class",
     stage: "A real class of 24, twelve weeks in (no demo bar)",
     home: "/",
+  },
+  {
+    slug: "teacher-pilot",
+    group: "Teaching",
+    name: "Owen Sato",
+    label: "Teacher, class pilot",
+    stage: "A school class of 6 in its free pilot: the school card",
+    home: "/",
+  },
+  {
+    slug: "class-student",
+    group: "Teaching",
+    name: "A student",
+    label: "Class student",
+    stage: "In the pilot class, by a printed card: no asks, no prices",
+    home: "/",
+    card: PREVIEW_STUDENT_CARD,
   },
   {
     slug: "school",

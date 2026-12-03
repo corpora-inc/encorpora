@@ -16,6 +16,8 @@ import type { SpaceDescriptor } from "../spaces/resolve";
 import { menuLearner } from "./menu-learner";
 import { useLocationMatch, useSpace } from "../spaces/useSpace";
 import { useSettingsHref } from "../spaces/settings-hub";
+import { usePlansHref } from "../plans/href";
+import { trialAccount } from "../ask/rule";
 import { childPath } from "../spaces/identity";
 import { childFamily } from "../spaces/learner-urls";
 import { clearInitialConsentChallenge } from "../../consent-entry";
@@ -108,6 +110,7 @@ export default function DrawerContents({
   const { groups, more } = usePlaces(account);
   // Where the account's settings are (features/spaces/settings-hub.ts).
   const settings = useSettingsHref();
+  const plans = usePlansHref();
   // Opening the drawer is the intent: each item's screen (its code and
   // data) loads now, so the one a tap chooses renders whole, at once.
   const router = useRouter();
@@ -334,6 +337,14 @@ export default function DrawerContents({
           nav("/access", "Your gift of AMP", "plans", {
             detail: `${account.availableAccessGrant.months === 12 ? "A year" : "A month"} of access is ready`,
           })}
+        {/* Plans, while the account is on its free trial: over this
+            screen when it holds overlays, else over the settings hub. */}
+        {account &&
+          !student &&
+          trialAccount(account) &&
+          nav(plans, "Plans", "plans", {
+            current: location.pathname.endsWith("/plans"),
+          })}
         {/* The account's settings, one entry: a family's parent's are
             their family's Settings (its hub), anyone else's the one
             /account page. Sign-in & security is an overlay there. */}
@@ -346,7 +357,8 @@ export default function DrawerContents({
             {
               current:
                 location.pathname === settings ||
-                location.pathname.startsWith(`${settings}/`),
+                (location.pathname.startsWith(`${settings}/`) &&
+                  !location.pathname.endsWith("/plans")),
             },
           )}
       </nav>

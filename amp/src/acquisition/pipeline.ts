@@ -6,6 +6,7 @@ import {
   classificationCommandSchema,
   classifyAccount,
 } from "./classification.js";
+import { templateVersions } from "../parent-followup/contracts.js";
 
 const text = z.string().trim().min(1).max(500);
 const email = z
@@ -25,8 +26,19 @@ const receipt = {
   messageId: text,
   threadId: text,
 };
+/** The founder read a rendered automatic-mail template and said go. Its
+ * reference records where (the conversation, the date). Without it, rows of
+ * that template stop unsent (docs/parent-signup.md, "Going live"). */
+export const templateApprovalSchema = z
+  .object({
+    action: z.literal("approve-template"),
+    templateVersion: z.enum(templateVersions as [string, ...string[]]),
+    reference: text,
+  })
+  .strict();
 export const pipelineCommandSchema = z.discriminatedUnion("action", [
   classificationCommandSchema,
+  templateApprovalSchema,
   z
     .object({
       action: z.literal("reconcile-sent"),
@@ -169,10 +181,41 @@ async function event(
   }
 }
 
+/** Idempotent: the same version and reference replays; another reference for
+ * an approved version is refused, so an approval is never rewritten. */
+async function approveTemplate(
+  pool: Pool,
+  c: z.infer<typeof templateApprovalSchema>,
+) {
+  const inserted = await pool.query(
+    `INSERT INTO amp_mail_template_approvals(template_version,reference) VALUES($1,$2)
+     ON CONFLICT(template_version) DO NOTHING RETURNING approved_at`,
+    [c.templateVersion, c.reference],
+  );
+  if (inserted.rowCount)
+    return {
+      replay: false,
+      result: { templateVersion: c.templateVersion, status: "approved" },
+    };
+  const existing = await pool.query(
+    "SELECT reference FROM amp_mail_template_approvals WHERE template_version=$1",
+    [c.templateVersion],
+  );
+  if (existing.rows[0]?.reference !== c.reference)
+    throw new Error(
+      "Template version already approved under another reference",
+    );
+  return {
+    replay: true,
+    result: { templateVersion: c.templateVersion, status: "approved" },
+  };
+}
+
 /** Operator-only commands. This module never calls a mail provider or sends mail. */
 export async function runPipelineCommand(pool: Pool, input: unknown) {
   const c = pipelineCommandSchema.parse(input);
   if (c.action === "classify-account") return classifyAccount(pool, c);
+  if (c.action === "approve-template") return approveTemplate(pool, c);
   const db = await pool.connect();
   try {
     await db.query("BEGIN");

@@ -32,6 +32,7 @@ import {
   AccessSheets,
   useClassAccess,
 } from "../pilots/ClassAccess";
+import { SchoolAsk } from "../../ask/AskCard";
 
 const COCKPIT_WORDS: CockpitWords = {
   start: "Start class",
@@ -286,6 +287,12 @@ export function TodayScreen() {
             headed={headed}
             cockpit={cockpit && canStart}
           />
+          {/* Its teacher, in a pilot, is asked to bring AMP to the school
+              (features/ask); never in a demo. */}
+          {access.teaches &&
+            ["active", "ending", "ended"].includes(access.view.kind) && (
+              <SchoolAsk demo={!!org.data?.demo} />
+            )}
           <AccessSheets place={place} />
         </div>
       )}

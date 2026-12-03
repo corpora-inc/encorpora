@@ -1,8 +1,9 @@
 import { eraseAccountAdClicks } from "../advertising/click-evidence.js";
+import { rememberArrivalProgram } from "../account/program.js";
 import { acquisitionToken } from "../advertising/acquisition.js";
 import { signupUserAgent } from "../advertising/provider-signups.js";
 import { advertisingOptOut } from "../advertising/permission-contracts.js";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import {
   accountNotice,
@@ -44,8 +45,8 @@ export async function createSignupIntent(
  * from /schools, an invited adult and a provider sign-in that skipped the
  * pitch record no intent. Without the row the account has no unsubscribe
  * token, so owned email can't reach it, and no acquisition contact (the
- * 0072 trigger makes one for a new account). No outbox rows: the trial
- * sequence belongs to the intent path. A no-op once the row exists. */
+ * 0072 trigger makes one for a new account). No outbox rows: the planner
+ * queues mail (planner.ts). A no-op once the row exists. */
 export async function ensureAccountFollowup(
   db: Pool | PoolClient,
   userId: string,
@@ -150,11 +151,8 @@ export async function completeSignup(
           WHERE p.user_id=$1 AND p.new_account ON CONFLICT DO NOTHING`,
           [userId, agent.data],
         );
-      for (const stage of ["welcome", "reminder"])
-        await db.query(
-          "INSERT INTO amp_parent_followup_outbox(id,user_id,stage) VALUES ($1,$2,$3)",
-          [randomUUID(), userId, stage],
-        );
+      // No mail is queued here: the follow-up job's planner queues the
+      // welcome when the account is ready (planner.ts).
     } else if (
       intent.newsletter &&
       intent.notice === explicitNewsletterNotice
@@ -178,6 +176,9 @@ export async function completeSignup(
     );
     for (const row of withdrawals.rows)
       await eraseAccountAdClicks(db, `amp|${userId}`, row.provider);
+    // The program the sign-up arrived with, kept for the account
+    // (account/program.ts): it fills only an empty row.
+    await rememberArrivalProgram(db, `amp|${userId}`, intent.program);
     // A sign-in never restarts the sequence or overrides an unsubscribe.
     await db.query(
       "UPDATE amp_parent_signup_intents SET used_by=$2,context=context-'analytics' WHERE token_hash=$1",

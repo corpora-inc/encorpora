@@ -28,9 +28,9 @@ export async function acquisitionPipelineReport(pool: Pool) {
       ${grantedAccessSql("'amp|'||c.user_id")} AS has_granted_access,
       EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.account_id='amp|'||c.user_id AND g.activated_at IS NOT NULL) AS has_activated_gift,
       COALESCE((SELECT jsonb_agg(jsonb_build_object('id',m.id,'purpose',m.purpose,'intentKey',m.intent_key,'status',m.status,'subject',m.subject,'sender',m.sender,'recipient',m.recipient,
-        'draftId',m.draft_id,'contentHash',m.content_hash,'approvedAt',m.approved_at,'claimedAt',m.claimed_at,'sentAt',m.sent_at,'messageId',m.provider_message_id,'threadId',m.provider_thread_id) ORDER BY m.created_at)
+        'draftId',m.draft_id,'contentHash',m.content_hash,'approvedAt',m.approved_at,'claimedAt',m.claimed_at,'sentAt',m.sent_at,'messageId',m.provider_message_id,'threadId',m.provider_thread_id,'channel',m.channel) ORDER BY m.created_at)
         FROM amp_acquisition_messages m WHERE m.user_id=c.user_id),'[]'::jsonb) AS messages,
-      COALESCE((SELECT jsonb_agg(jsonb_build_object('stage',o.stage,'acceptedAt',o.accepted_at,'stoppedAt',o.stopped_at,'reason',o.stopped_reason) ORDER BY o.stage)
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('stage',o.stage,'template',o.template_version,'acceptedAt',o.accepted_at,'stoppedAt',o.stopped_at,'reason',o.stopped_reason) ORDER BY o.stage)
         FROM amp_parent_followup_outbox o WHERE o.user_id=c.user_id),'[]'::jsonb) AS automated_mail
       FROM amp_acquisition_contacts c JOIN amp_parent_followups p USING(user_id) JOIN amp_auth_users u ON u.id=c.user_id
       LEFT JOIN amp_account_classifications k ON k.user_id=c.user_id

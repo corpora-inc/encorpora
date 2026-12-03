@@ -75,6 +75,23 @@ const childSchema = z.object({
     endsAt: z.string().nullable(),
   }),
 });
+/** Every program AMP sells through (web `lib/program-choice.ts`
+ * `PROGRAM_CHOICES`, `lib/funded-entry.ts` ids). */
+export const ACCOUNT_PROGRAMS = ["ar-efa", "az-esa", "nh-efa"] as const;
+export type AccountProgramId = (typeof ACCOUNT_PROGRAMS)[number];
+export const ACCOUNT_PROGRAM_SOURCES = [
+  "arrival",
+  "invoice",
+  "account",
+] as const;
+export type AccountProgramSource = (typeof ACCOUNT_PROGRAM_SOURCES)[number];
+/** The education-funds program the account pays with (account/program.ts):
+ * `id` null is the account's own "none". */
+export const accountProgramSchema = z.object({
+  id: z.enum(ACCOUNT_PROGRAMS).nullable(),
+  source: z.enum(ACCOUNT_PROGRAM_SOURCES),
+});
+export type AccountProgram = z.infer<typeof accountProgramSchema>;
 const accountSchema = z.object({
   id: z.string(),
   email: z.string().nullable(),
@@ -91,6 +108,11 @@ const accountSchema = z.object({
   /** A school-only (Clever) account's district, by Clever's name for it:
    * shown with whose session this is. */
   districtName: z.string().optional(),
+  /** Which asks to buy this account sees (features/ask): `none` for an
+   * account the operator marked internal or friends and family, `school`
+   * (only the school ask) for one marked school staff. Absent: all that
+   * apply. */
+  asks: z.enum(["none", "school"]).optional(),
 });
 export const meSchema = z.discriminatedUnion("signedIn", [
   z.object({ signedIn: z.literal(false), next: z.literal("sign-in") }),
@@ -115,6 +137,9 @@ export const meSchema = z.discriminatedUnion("signedIn", [
     school: z
       .object({
         orgName: z.string(),
+        /** A family's child, in the family's class: not a school's
+         * student. */
+        family: z.literal(true).optional(),
         className: z.string().optional(),
         levels: z.enum(["hidden", "choice", "shown"]),
         /** Why this student can't practice now: they're in no class yet,
@@ -200,6 +225,10 @@ export const meSchema = z.discriminatedUnion("signedIn", [
         done: z.boolean(),
       })
       .optional(),
+    /** The education-funds program the account pays with
+     * (account/program.ts); null when nothing is known. Absent from older
+     * providers. */
+    fundedProgram: accountProgramSchema.nullable().optional(),
   }),
 ]);
 export type Me = z.infer<typeof meSchema>;

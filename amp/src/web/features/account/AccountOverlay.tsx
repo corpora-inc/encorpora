@@ -20,6 +20,7 @@ export const ACCOUNT_OVERLAYS = [
   "privacy",
   "security",
   "delete-account",
+  "plans",
 ] as const;
 export type AccountOverlayName = (typeof ACCOUNT_OVERLAYS)[number];
 

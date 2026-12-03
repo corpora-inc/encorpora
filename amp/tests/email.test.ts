@@ -22,8 +22,14 @@ import {
 import { accountEmailSender } from "../src/server/accounts.js";
 import { ResendConsentTransport } from "../src/parent-consent/resend.js";
 import { resendTransport } from "../src/parent-followup/worker.js";
-import { followupMail } from "../src/parent-followup/mail.js";
+import {
+  followupMail,
+  PROGRAM_PATH,
+  PROGRAM_SHORT,
+} from "../src/parent-followup/mail.js";
+import { fundedPrograms } from "../src/web/lib/funded-programs.js";
 import { emailPreviews } from "../scripts/email-previews.js";
+import { followupPreviews } from "../scripts/followup-previews.js";
 
 const root = new URL("../", import.meta.url).pathname;
 const sources = (dir: string): string[] =>
@@ -64,7 +70,10 @@ test("every provider call is a known transport", () => {
 });
 
 test("every email composer has a preview", () => {
-  const previews = read("scripts/email-previews.ts");
+  // The automatic follow-up mail's grid is its own file, included by
+  // email-previews.ts.
+  const previews =
+    read("scripts/email-previews.ts") + read("scripts/followup-previews.ts");
   const composers = files.filter(
     (path) =>
       path !== "src/email/email.ts" &&
@@ -304,13 +313,145 @@ test("follow-up mail sends both parts", async () => {
   };
   const mail = followupMail(config, {
     email: "parent@example.com",
-    program: null,
     token: "synthetic-token",
-    stage: "welcome",
-    hasPlace: false,
+    content: { stage: "welcome", persona: "parent", fundsProgram: null },
   });
   hasBothParts(
     await captured(() => resendTransport(config)(mail, "synthetic-id")),
     mail,
+  );
+  // Replies go to support, and one click stops every automatic mail.
+  assert.equal(mail.reply_to, "support@corpora.inc");
+  assert.equal(
+    mail.headers["List-Unsubscribe"],
+    "<https://amp.example/api/v1/parent-followup/unsubscribe/synthetic-token>",
+  );
+  assert.equal(
+    mail.headers["List-Unsubscribe-Post"],
+    "List-Unsubscribe=One-Click",
+  );
+});
+
+/** The founder's copy rules for automatic mail, on every rendered variant. */
+test("automatic mail keeps its copy rules", () => {
+  const previews = followupPreviews();
+  assert.ok(previews.length >= 30, "every template, persona and audience");
+  for (const { id, email } of previews) {
+    const { text, html, subject } = email;
+    const all = `${subject}\n${text}`;
+    // One visible contact address.
+    assert.deepEqual(
+      [...text.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)].map((m) => m[0]),
+      ["support@corpora.inc"],
+      id,
+    );
+    // The opt-out and the postal address, in both parts.
+    assert.match(text, /Stop these emails/, id);
+    assert.match(text, /\/api\/v1\/parent-followup\/unsubscribe\//, id);
+    assert.match(html, /Stop these emails/, id);
+    assert.match(text, /Corpora Inc\n100 Example Street/, id);
+    // Links are the home page and named screens: no sign-up, no trial, no
+    // query strings, nothing claimed that is not so.
+    for (const [url] of text.matchAll(/https?:\/\/\S+/g)) {
+      assert.ok(!url.includes("?"), `${id}: ${url}`);
+      assert.doesNotMatch(url, /\/(try|sign-up|sign-in)\b/, `${id}: ${url}`);
+    }
+    assert.doesNotMatch(all, /certif/i, id);
+    assert.doesNotMatch(all, /partner/i, id);
+    assert.doesNotMatch(all, /about 20 answers/i, id);
+    assert.doesNotMatch(all, /\b(only|just)\b/i, id);
+    assert.doesNotMatch(all, /\$|price|per month|per year/i, id);
+    // "Your child" only where the reader said they are a parent.
+    if (!/-parent(-|$)/.test(id)) assert.doesNotMatch(all, /your child/i, id);
+  }
+  const byId = new Map(previews.map((p) => [p.id, p.email]));
+  const text = (id: string) => byId.get(id)!.text;
+  // The welcome: one next step first, the proof, and the funds line last,
+  // for a prospect with a known program only.
+  const welcome = text("followup-welcome-parent-program");
+  assert.equal(
+    byId.get("followup-welcome-parent-program")!.subject,
+    "Your AMP account is ready",
+  );
+  assert.ok(
+    welcome.startsWith("Next: start your child’s first session."),
+    welcome,
+  );
+  const order = [
+    "Next: start your child’s first session.",
+    "Meets ESSA Tier 4. Our logic model is published, and an independent study begins in January 2027.",
+    "https://amp.corpora.inc/research",
+    "An approved vendor for Arizona ESA, Arkansas EFA and New Hampshire EFA.",
+    "Every lesson, counting to precalculus, in one library.",
+    "https://amp.corpora.inc/pathways",
+    "Have Arizona ESA funds? They can pay for AMP.",
+    "https://amp.corpora.inc/purchase/arizona-esa",
+    "Questions? Reply, or write to support@corpora.inc.",
+  ].map((line) => welcome.indexOf(line));
+  assert.ok(
+    order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)),
+    String(order),
+  );
+  // The funds line links to the program's own page, the same address the
+  // app routes (signed out, its invoice form; signed in, the pay sheet on
+  // Education funds), with no query string.
+  assert.match(
+    byId.get("followup-welcome-parent-program")!.html,
+    /<a href="https:\/\/amp\.corpora\.inc\/purchase\/arizona-esa"[^>]*>Pay with Arizona ESA<\/a>/,
+  );
+  for (const program of Object.values(fundedPrograms))
+    assert.equal(PROGRAM_PATH[program.id], program.path, program.id);
+  assert.deepEqual(
+    Object.keys(PROGRAM_PATH).sort(),
+    Object.keys(PROGRAM_SHORT).sort(),
+  );
+  for (const id of byId.keys())
+    if (!id.endsWith("-program"))
+      assert.doesNotMatch(text(id), /funds\? They can pay/, id);
+  // Schools read the /schools page's Clever line instead of the vendor line.
+  for (const persona of ["teacher", "school"]) {
+    assert.match(
+      text(`followup-welcome-${persona}-program`),
+      /Rostering and sign-in through Clever\./,
+    );
+    assert.doesNotMatch(
+      text(`followup-welcome-${persona}-program`),
+      /approved vendor/,
+    );
+  }
+  assert.match(text("followup-welcome-myself-paying"), /approved vendor/);
+  // The nudge, in the founder's words.
+  assert.match(
+    text("followup-nudge-parent-not-started"),
+    /The first session is eight answers\. It ends with a starting level and a workbook to print\.\nhttps:\/\/amp\.corpora\.inc\/\n/,
+  );
+  assert.match(
+    text("followup-nudge-teacher"),
+    /Make your class and share its code\. Each student starts at their own level\./,
+  );
+  // The note: what the session did, the level as a starting estimate.
+  const note = text("followup-first-result-parent");
+  assert.equal(
+    byId.get("followup-first-result-parent")!.subject,
+    "Your child’s first AMP session",
+  );
+  for (const line of [
+    "- 8 answers, 6 right",
+    "- 5 minutes",
+    "- Fractions: Grade 3",
+    "From 8 answers. It sharpens with practice.",
+    "/learners/00000000-0000-4000-8000-0000000000aa/workbooks",
+  ])
+    assert.ok(note.includes(line), line);
+  // Without the provider in the consent notice, a child's numbers stay in AMP.
+  const bare = text("followup-first-result-parent-no-numbers");
+  assert.doesNotMatch(bare, /answers|minute|Grade|right/);
+  assert.equal(
+    byId.get("followup-first-result-myself")!.subject,
+    "Your first AMP session",
+  );
+  assert.doesNotMatch(
+    text("followup-first-result-myself-no-workbook"),
+    /workbook/i,
   );
 });

@@ -141,6 +141,10 @@ fulfillment and problem reports can include testing. These counts must not be
 combined into an ad conversion rate or compared with unlike cost windows to
 claim return on ad spend. Missing campaign mappings and cost imports are visible.
 
+## Asks to buy
+
+`ask_view` (one per showing), `ask_click` and `ask_dismiss` carry the ask's moment (`first-result`, `workbook`, `25`, `50`, `100`) and persona (`parent`, `adult`, `tutor`, `teacher`); a click carries where it went (`plans`, `pay`, `schools`). `plans_view` says how Plans was opened (`menu`, `ask`, `settings`, `pause`) and the account's program, if any. `pay_open` records the tab the pay sheet opened on (`card` or `esa`). The funnel report's asks block counts by event day, not first visit, since an ask comes days into a trial: the visitors shown an ask in the window, and of them those who clicked, opened Plans, opened the pay sheet on each tab, started checkout, made or used an education-funds invoice (`purchase_attempt` `funded_invoice` or `funded_claim` succeeded), and bought by card; then each moment's views, clicks and dismissals. A funded purchase settles later: its settlement is in the acquisition report.
+
 ## Activation milestones
 
 The server records the first time each sign-in account reaches a step of its

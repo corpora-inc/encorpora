@@ -1,0 +1,96 @@
+/* The first result (FirstResult.tsx) and the dots that lead to it
+   (LevelDots.tsx). */
+.body {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+/* The levels' box while they arrive: the head and five 44 px rows. */
+.levelsPending {
+  height: 244px;
+  border-radius: var(--radius-control);
+}
+@media (max-width: 599px) {
+  .levelsPending {
+    height: 400px;
+  }
+}
+.next {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+.nextLabel {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.actions {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+.go {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .actions {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .go {
+    min-width: 200px;
+  }
+}
+
+/* Eight dots: one fills per answer. */
+.dots {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  flex: none;
+}
+.dots i {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 50%;
+}
+.dots i[data-filled] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dots i[data-filled]:nth-last-child(1 of [data-filled]) {
+    animation: dot-fill 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+@keyframes dot-fill {
+  from {
+    transform: scale(0.3);
+  }
+}
+.body > .dots {
+  gap: 8px;
+}
+.body > .dots i {
+  width: 14px;
+  height: 14px;
+}
+
+/* Under an answer: the dots and one line, in one fixed 24 px row. */
+.finding {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 24px;
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}

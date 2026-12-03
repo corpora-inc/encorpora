@@ -9,6 +9,7 @@ import {
 import {
   DEFAULT_PRACTICE_POLICY,
   FAST_CLIMB_PRACTICE_POLICY,
+  GRADE_COVERAGE_PRACTICE_POLICY,
   createPracticePolicy,
   practiceParameters,
 } from "../src/learning/practice-policy";
@@ -107,7 +108,9 @@ function offered(options: {
 }) {
   return Array.from({ length: options.seeds ?? 40 }, (_, seed) => {
     const [choice] = planMixedPractice({
-      policy: options.policy,
+      // Coverage on its own: the warm start, which only lowers a learner's
+      // first five problems, is off (tests/warm-start.test.ts).
+      policy: options.policy ?? GRADE_COVERAGE_PRACTICE_POLICY,
       templates: options.pool ?? templates,
       skills,
       attempts: options.attempts.slice(-12),
@@ -259,7 +262,7 @@ test("a guessed start is planned exactly as before: coverage does not apply", ()
         (choice) => choice.id,
       );
     assert.deepEqual(
-      ids(DEFAULT_PRACTICE_POLICY),
+      ids(GRADE_COVERAGE_PRACTICE_POLICY),
       ids(FAST_CLIMB_PRACTICE_POLICY),
       `${length} answers`,
     );

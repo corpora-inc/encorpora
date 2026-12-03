@@ -23,7 +23,7 @@ import { requestAlertEmail } from "../src/schools/request-alerts.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
 import { schoolInquiry } from "../src/schools/share-routes.js";
 import { pilotSignupNotice } from "../src/research/pilot-routes.js";
-import { followupMail, type MailConfig } from "../src/parent-followup/mail.js";
+import { followupPreviews } from "./followup-previews.js";
 import { consentMail } from "../src/parent-consent/mail.js";
 import type { ConsentPolicy } from "../src/parent-consent/contracts.js";
 import { fundedActivationMail } from "../src/funding-purchase/activation-mail.js";
@@ -36,13 +36,6 @@ const origin = "https://amp.corpora.inc";
 const token = "SYNTHETIC-PREVIEW-TOKEN";
 const invoice = "00000000-0000-4000-8000-000000000001";
 const recipient = "parent@example.com";
-
-const followup: MailConfig = {
-  origin,
-  sender: "AMP <hello@example.com>",
-  postalAddress: "100 Example Street, Springfield, ST 00000",
-  apiKey: "re_synthetic_preview_key",
-};
 
 const policy: ConsentPolicy = {
   enabled: true,
@@ -324,50 +317,7 @@ export function emailPreviews(): EmailPreview[] {
         ),
       ),
     },
-    {
-      id: "followup-welcome",
-      title: "Free account welcome",
-      email: followupMail(followup, {
-        email: recipient,
-        program: null,
-        token,
-        stage: "welcome",
-        hasPlace: false,
-      }),
-    },
-    {
-      id: "followup-welcome-esa",
-      title: "Free account welcome (Arizona ESA)",
-      email: followupMail(followup, {
-        email: recipient,
-        program: "az-esa",
-        token,
-        stage: "welcome",
-        hasPlace: false,
-      }),
-    },
-    {
-      id: "followup-reminder",
-      title: "Free account follow-up",
-      email: followupMail(followup, {
-        email: recipient,
-        program: null,
-        token,
-        stage: "reminder",
-        hasPlace: true,
-      }),
-    },
-    {
-      id: "followup-reminder-esa",
-      title: "Free account follow-up (Arizona ESA)",
-      email: followupMail(followup, {
-        email: recipient,
-        program: "az-esa",
-        token,
-        stage: "reminder",
-        hasPlace: true,
-      }),
-    },
+    ...followupPreviews(),
     {
       id: "consent-request",
       title: "Parental consent: direct notice",

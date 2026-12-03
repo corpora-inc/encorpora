@@ -78,6 +78,12 @@ export const ALLOWED: Record<string, [string, string][]> = {
       "which family a learner's own page is in (childFamily), read from /me: where paying for them opens, no place, no space, no words",
     ],
   ],
+  "features/continue/Recap.tsx": [
+    [
+      "features/spaces/learner-urls.ts",
+      "which family a child's record is read from (childFamily), from /me, for the pause's recap: no place, no space, no words",
+    ],
+  ],
   "features/pay/store.ts": [
     [
       "features/spaces/returns.ts",

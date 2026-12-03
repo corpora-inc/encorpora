@@ -22,6 +22,7 @@ import {
 import { skills } from "../src/curriculum/catalog";
 import { guessChance, guessChanceOf } from "../src/math/guess-chance";
 import type { Outcome } from "../src/server/repository";
+import { GRADE_COVERAGE_PRACTICE_POLICY } from "../src/learning/practice-policy";
 
 const nodes = new Map(skills.map((skill) => [skill.id, skill]));
 const byId = new Map(templates.map((template) => [template.id, template]));
@@ -30,7 +31,10 @@ const strandOf = (id: string) => nodes.get(byId.get(id)!.skillId)!.strand;
 const october = Date.parse("2026-10-17T12:00:00Z");
 
 /** A new learner's first `count` problems, one request per answer, as the app
- * asks for them. Answers alternate so both outcomes are exercised. */
+ * asks for them. Answers alternate so both outcomes are exercised. These
+ * tests check the opener table at the learner's own band, so the warm start,
+ * which reads the same table from a lower band (tests/warm-start.test.ts), is
+ * off. */
 function firstProblems(
   birthYear: number,
   learnerKey: string,
@@ -42,6 +46,7 @@ function firstProblems(
   for (let i = 0; i < count; i++) {
     const at = october + i * 60000;
     const [choice] = planMixedPractice({
+      policy: GRADE_COVERAGE_PRACTICE_POLICY,
       templates: catalog,
       skills,
       attempts,

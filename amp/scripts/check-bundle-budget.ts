@@ -56,8 +56,21 @@ const budget = {
    * read itself is its own chunk), a layer
    * over a layer with one ✕ each (nav/layer-store.ts, nav/entities.ts),
    * and the math faces asked for before a problem paints
-   * (app/preload-math-fonts.ts). */
-  entryJs: 297 * KB,
+   * (app/preload-math-fonts.ts).
+   * 2026-12-02: measured 296.9 KB on main (bd05f9422), 297.5 KB with the
+   * asks to buy (docs/commerce-experience.md, "Asking"). The 0.6 KB is
+   * what the first screen needs to know or route: the five ask and Plans
+   * events' shapes the collector checks (0.13 KB), the account's program
+   * and ask class in `/me`'s schema, the menu's Plans entry (who is on a
+   * trial, and the screen Plans opens over), and Plans' route under its
+   * three hosts. Plans, the cards, their words, store and prices load with
+   * their screens.
+   * Round qa/2026-12-02: measured 297.7 KB (304,832 B) with the first
+   * result beside the asks. The 0.2 KB is the first result's four events'
+   * shapes the collector checks and `/me`'s family-student flag; the
+   * result's sheet, dots and workbook load with practice, and the asks'
+   * card is its own chunk (features/ask/AskCard). */
+  entryJs: 297.8 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). */
   pitchJs: 160 * KB,

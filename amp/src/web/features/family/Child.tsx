@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { AskCard, useMilestoneAsk } from "../ask/AskCard";
 import { reportable } from "../../../learning/level-check";
 import { z } from "zod";
 import {
@@ -22,7 +23,8 @@ import { PrintButton } from "../../ui/PrintButton";
 import { downloadPdf, paperFormat } from "../../lib/pdf-download";
 import { gradebookOptions } from "../school/classes/teacher-api";
 import { WorkbookHistory } from "../workbooks/WorkbookHistoryScreen";
-import { canReadWorkbooks, isDate } from "../workbooks/model";
+import { canMakeWorkbook, canReadWorkbooks, isDate } from "../workbooks/model";
+import { FirstWorkbookUntilMade } from "../workbooks/FirstWorkbook";
 import { WorkbookDaySheet } from "../workbooks/WorkbookDayScreen";
 import { WorkbookResultsSheet } from "../workbooks/WorkbookResultsScreen";
 import type { WorkbookLearner } from "../workbooks/WorkbookFrame";
@@ -89,6 +91,9 @@ export function ChildScreen() {
   if (progress.data) openedUnmeasured.current ??= !hasReport;
   // Their own devices: a sheet over the page, in history state.
   const devices = useSheet("devices");
+  // Their milestone in the free problems (features/ask), in an adult's
+  // session only.
+  const milestone = useMilestoneAsk(place.me, learner);
   if (data && !child)
     return (
       <FamilyFrame place={place}>
@@ -154,6 +159,9 @@ export function ChildScreen() {
               <AccessFact child={child} />
             </div>
           </section>
+          {milestone && (
+            <AskCard moment={milestone.moment} learnerId={child.id} />
+          )}
           {record ? (
             <div className={styles.record}>
               <section
@@ -235,6 +243,13 @@ export function ChildScreen() {
               Check your connection, then try again.
             </EmptyState>
           ) : null}
+          <FirstWorkbookUntilMade
+            learnerId={child.id}
+            answered={record?.level?.overall.answered}
+            canMake={
+              child.capabilities.createWorkbook && canMakeWorkbook(child.access)
+            }
+          />
           <ChildWorkbooks place={place} child={child} />
           {/* A progress report once there is progress to report, decided
               when the page opens: a first answer while it is open adds

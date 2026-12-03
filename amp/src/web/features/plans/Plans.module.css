@@ -1,0 +1,132 @@
+/* Plans (PlansOverlay.tsx): one calm column in the shared sheet. Sections
+   separated by space and a hairline, prices set large and tabular, the way
+   into paying last. */
+.plans {
+  display: grid;
+  gap: var(--space-5);
+  color: var(--color-on-surface);
+}
+.reserve {
+  min-height: 420px;
+  border-radius: var(--radius-panel);
+}
+.learners {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learners li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-sunken);
+  font-size: var(--text-label);
+  font-variant-numeric: var(--numeric);
+  line-height: 1.4;
+}
+.learners strong {
+  font-size: var(--text-body);
+}
+.learners span {
+  color: var(--color-muted-text);
+}
+.section {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+.section h3 {
+  margin: 0;
+  font-size: var(--text-heading-4);
+  line-height: 1.3;
+}
+.text,
+.help {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.help {
+  color: var(--color-muted-text);
+}
+.method {
+  display: grid;
+  gap: var(--space-2);
+}
+.method + .method {
+  margin-top: var(--space-3);
+}
+.methodName {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-muted-text);
+}
+.prices {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.prices > div {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+}
+.prices dt {
+  font-weight: 600;
+}
+.prices dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: var(--numeric);
+}
+.amount {
+  font-size: var(--text-heading-4);
+  font-weight: 700;
+}
+.saving {
+  color: var(--color-success-accent);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.terms {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+}
+.guarantee a,
+.help a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.choice {
+  max-width: 360px;
+}
+.actions {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 640px) {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

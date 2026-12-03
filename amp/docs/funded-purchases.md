@@ -68,6 +68,10 @@ The Letter PDF (`renderFundingQuotePdf`, with the same content as an HTML page f
 
 Payment, approval, fulfillment, refund and access are separate status fields. A parent's “submitted” report is unverified. Private evidence references are excluded from parent purchase-status responses.
 
+### The account's program
+
+The account remembers the program it pays with in `amp_account_programs` (migration 0161, `src/account/program.ts`): the program a parent arrived with (`arrival`, written once at sign-up from the arrival intent), replaced by the program of an invoice the account claims (`invoice`), and both replaced by the parent's own choice on Plans (`account`, `PUT /api/v1/me/funded-program`, which may also be "none"). An invoice never overwrites the parent's own choice. `/me` returns it as `fundedProgram`; `accountFundedProgram(db, accountId)` is the one read for server code (the follow-up mail reads it). It is not approval, eligibility or a promise of payment: the screens say "paid from your Arizona ESA by invoice" and state the program's refund terms from its offer, and the pay sheet opens on Education funds when the program is taking invoices. The row is deleted with the account and included in its export.
+
 ## Verified provisioning
 
 `npm run funding:import -- /trusted/path/events.json` requires an explicit `AMP_DATABASE_URL` and the current offer configuration. This is an operator-only import, not a public webhook or marketplace integration. The bounded JSON input contains `requestId` and an explicit commerce-event bundle: order creation, approval, settlement as required by policy, fulfillment and, for an unexpired license, activation. An expired fixed invoice uses creation, approval, settlement and fulfillment only; it records payment without inventing an activation event. Verify the program transaction and its documents before importing anything.

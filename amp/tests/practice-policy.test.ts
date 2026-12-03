@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   createPracticePolicy,
   DEFAULT_PRACTICE_POLICY,
+  GRADE_COVERAGE_PRACTICE_POLICY,
   practiceParameters,
   type PracticePolicy,
 } from "../src/learning/practice-policy.js";
@@ -25,14 +26,24 @@ const candidates = [
     score: 88,
   },
 ];
+/** The default with one change at a time. The warm start replaces the
+ * ordinary target for a learner's first five problems, so it is off here,
+ * where the ordinary target and reservation are under test
+ * (tests/warm-start.test.ts tests it). */
 const alternate = () => {
   const parameters = practiceParameters();
   parameters.version = "test-hypothesis";
+  parameters.warmup.answers = 0;
   return parameters;
 };
 test("parameter extraction preserves the fixed pre-refactor selection corpus", () => {
+  // The corpus predates the warm start, which changes only its scenario with
+  // no answers; with it off the corpus is exactly as captured
+  // (tests/warm-start.test.ts checks the warm start's own equivalence).
   assert.equal(
-    defaultSelectionDigest(),
+    defaultSelectionDigest((options) =>
+      planMixedPractice({ ...options, policy: GRADE_COVERAGE_PRACTICE_POLICY }),
+    ),
     "5ac07d00c9e6501de52f1a18e13fd45a5de222c735487e1fe8f581374cc7ba4f",
   );
 });
@@ -163,7 +174,11 @@ test("planner consumes custom target, placement and scoring parameters and repor
     !planMixedPractice(options)[0]!.selection,
     "default scripted placement remains in effect",
   );
-  const baseline = planMixedPractice({ ...options, openers: [] })[0]!;
+  const baseline = planMixedPractice({
+    ...options,
+    openers: [],
+    policy: createPracticePolicy(alternate()),
+  })[0]!;
   const adjusted = alternate();
   adjusted.scoring.base += 5;
   adjusted.placement.scriptedOpeners = false;

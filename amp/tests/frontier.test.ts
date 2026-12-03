@@ -129,15 +129,17 @@ test("middle-school and an adult without a start open at grade 7", () => {
   );
 });
 
-test("birth year centres placement on the grade a learner of that age is in", () => {
+test("birth year sets the start at the grade a learner of that age is in; the warm start opens below it", () => {
   assert.equal(completedGrade(2016, october), 3);
   assert.equal(completedGrade(2016, Date.parse("2026-06-01T00:00:00Z")), 2);
   assert.equal(initialLevel({ birthYear: 2016, now: october }), 4);
   assert.equal(initialLevel({ birthYear: 2022, now: october }), 0);
   assert.equal(initialLevel({ birthYear: 1990, now: october }), 12);
   const { shown } = simulate(2016, () => 4, 3);
+  // A warm start (practice-policy `warmup`): about two grades below 4, and
+  // never more than three.
   assert.ok(
-    shown.every((entry) => entry.grade >= 3 && entry.grade <= 5),
+    shown.every((entry) => entry.grade >= 1 && entry.grade <= 3),
     JSON.stringify(shown),
   );
 });
