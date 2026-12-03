@@ -4,9 +4,9 @@
   "maker": "Imagine Learning",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Imagine Math places by test, then teaches by the lesson. In AMP, assessment, teaching and review are at every problem.",
-  "description": "AMP vs Imagine Math: Imagine Math places by test and teaches in lessons that end in a quiz. In AMP, assessment, teaching and review are continuous.",
+  "benefit": "No benchmark tests",
+  "line": "Imagine Math tracks progress with placement and benchmark tests. AMP measures in ordinary practice and gives no tests.",
+  "description": "AMP vs Imagine Math: a placement test, lessons that end in a quiz, and benchmark tests. AMP gives no tests: every practice answer updates the learner's level.",
   "verdict": "Imagine Math places a student with a placement assessment, then moves them along a pathway of lessons, each ending in a quiz [2][3]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

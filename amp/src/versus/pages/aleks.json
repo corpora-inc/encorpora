@@ -4,9 +4,9 @@
   "maker": "McGraw Hill",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "Continuous assessment",
-  "line": "ALEKS assesses in separate Knowledge Checks. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs ALEKS: ALEKS assesses in Knowledge Checks, then offers topics. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Practice is the assessment",
+  "line": "ALEKS assesses in Knowledge Checks, apart from learning and without help. In AMP, every practice answer also assesses.",
+  "description": "AMP vs ALEKS: ALEKS assesses in Knowledge Checks, separate from learning, then offers topics. In AMP, every practice answer updates the learner's level.",
   "verdict": "ALEKS assesses in Knowledge Checks, separate from learning, and offers the topics a learner is ready for [1][3]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

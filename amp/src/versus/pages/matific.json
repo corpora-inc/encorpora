@@ -3,9 +3,9 @@
   "name": "Matific",
   "category": "games",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Matific teaches in short games at one learning level. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs Matific: Matific teaches in short games at one learning level. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "A level in each part of math",
+  "line": "Matific keeps one learning level for each student, by default the class's grade. AMP keeps a level in each part of math.",
+  "description": "AMP vs Matific: short math games at one learning level, by default the class's grade. AMP keeps a level in each part of math, set by the learner's answers.",
   "verdict": "Matific teaches through short game-like activities on one concept, keeps one learning level for each student, and goes back to earlier grades when it detects a gap [2][3]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level in that part of math and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {
