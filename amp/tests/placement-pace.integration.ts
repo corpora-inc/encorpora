@@ -18,7 +18,7 @@ const gradeOf = (templateId: string) =>
   );
 
 test(
-  "through the API, a new third grader who is right about everything stays at grades 3 and 4 for the first sixteen problems",
+  "through the API, a new third grader who is right about everything opens on a warm start below grade 3, then stays at grades 3 and 4 through sixteen problems",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
   async () => {
     const url = process.env.AMP_TEST_DATABASE_URL!;
@@ -81,11 +81,23 @@ test(
       );
       assert.equal(frontier.expected, 3);
       assert.equal(frontier.gradeStart, true);
-      // Sixteen problems: the grade, and a stretch from the next. Two thirds
-      // of grade 3's skills are not earned in sixteen answers.
+      // The first five are the warm start (practice-policy `warmup`): below
+      // grade 3, never more than three grades below.
+      const warm = grades.slice(0, 5);
+      const after = grades.slice(5);
+      assert.ok(
+        warm.every((grade) => grade >= 0 && grade < 3),
+        `warm start: ${grades.join(" ")}`,
+      );
+      // Then the grade, and a stretch from the next. Two thirds of grade 3's
+      // skills are not earned in sixteen answers.
       assert.ok(Math.max(...grades) <= 4.5, `sixteen: ${grades.join(" ")}`);
       assert.ok(
-        grades.filter((grade) => grade >= 2.5 && grade < 3.5).length >= 6,
+        after.every((grade) => grade >= 2.5),
+        `after the warm start: ${grades.join(" ")}`,
+      );
+      assert.ok(
+        after.filter((grade) => grade >= 2.5 && grade < 3.5).length >= 5,
         `grade 3 problems: ${grades.join(" ")}`,
       );
       // Sixteen right answers in a row read a grade or two ahead, not high

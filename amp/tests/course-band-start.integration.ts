@@ -7,6 +7,10 @@ import { SchoolRepository } from "../src/schools/repository.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
 import { templates, generateProblem } from "../src/math/engine.js";
+import { skills } from "../src/curriculum/catalog.js";
+import { templateGrade } from "../src/server/mixed-practice.js";
+
+const nodes = new Map(skills.map((skill) => [skill.id, skill]));
 
 test(
   "a rostered child without a birth year begins at the class course band",
@@ -72,10 +76,13 @@ test(
     const template = templates.find(
       (entry) => entry.id === problem.templateId,
     )!;
-    assert.notEqual(
-      template.gradeBand,
-      "K–2",
-      "Grade 4's first problem must not be early arithmetic",
+    // The first problem is the warm start (practice-policy `warmup`): about
+    // two grades below the class's grade 4, never more than three
+    // (tests/frontier.test.ts, the same start from a birth year).
+    const grade = templateGrade(template, nodes);
+    assert.ok(
+      grade >= 1 && grade <= 3,
+      `Grade 4's first problem opens the warm start below grade 4: grade ${grade}`,
     );
     const start = (
       await learning.pool.query(
