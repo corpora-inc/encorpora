@@ -4,9 +4,9 @@
   "maker": "Edmentum",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "Continuous assessment",
-  "line": "Exact Path tests in a separate diagnostic, then delivers a path. In AMP, assessment, teaching and review are continuous.",
-  "description": "AMP vs Exact Path: Exact Path tests in a separate diagnostic, then delivers a learning path. In AMP, assessment, teaching and review are continuous.",
+  "benefit": "The problems behind the numbers",
+  "line": "Exact Path reports test results as scale scores and percentiles. AMP's reports show the problems behind each number.",
+  "description": "AMP vs Exact Path: a separate diagnostic, reported as scale scores and percentile ranks. AMP has no test, and its reports show the problems behind each number.",
   "verdict": "Exact Path assesses in Insights, a separate computer-adaptive diagnostic, then delivers a learning path of skills taught in short lessons [1][2]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

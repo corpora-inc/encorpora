@@ -4,9 +4,9 @@
   "maker": "Zearn",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Zearn's unit is a lesson, checked by a quiz at its end. In AMP, the problem is the unit, and assessment is continuous.",
-  "description": "AMP vs Zearn: Zearn moves through grade-level lessons in order, each ending in a quiz. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Starts where the learner is",
+  "line": "Zearn begins at the grade's first lesson by default. AMP starts each learner where their first answers place them.",
+  "description": "AMP vs Zearn: one grade's lessons in a fixed order, from the first lesson, each ending in a quiz. AMP starts each learner where their first answers place them.",
   "verdict": "By default, Zearn moves a student through one grade's lessons in a fixed order, and each lesson ends in a quiz that must be passed to open the next [1]. In AMP, assessment is continuous: every answer updates the learner's level and sets the next problem. Each problem carries its own hint, lesson and worked answer, and learned skills keep returning in practice.",
   "reasons": [
     {

@@ -4,9 +4,9 @@
   "maker": "Discovery Education",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "DreamBox teaches in lessons with virtual models. In AMP, each problem carries its own hint, lesson and worked answer.",
-  "description": "AMP vs DreamBox Math: DreamBox teaches in lessons with virtual manipulatives. In AMP, the problem is the unit, and review is continuous.",
+  "benefit": "Help that is recorded",
+  "line": "DreamBox asks adults not to help, as it skews the engine. In AMP, help is welcome, and the answer is marked as helped.",
+  "description": "AMP vs DreamBox Math: lessons with virtual models, and adults asked not to help. In AMP, help stays in reach, and a helped answer does not count as learned.",
   "verdict": "DreamBox Math teaches in lessons worked with virtual manipulatives, and its engine picks the next lesson from how a learner worked in the last one [3][10]. In AMP, the problem is the unit. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

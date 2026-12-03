@@ -4,9 +4,9 @@
   "maker": "Stride, Inc.",
   "category": "all-in-one",
   "checked": "2026-11-22",
-  "benefit": "Continuous assessment",
-  "line": "K12, an online school, teaches math one course at a time. In AMP, assessment, teaching and review are continuous.",
-  "description": "AMP vs K12: online schools that teach math one course at a time, and a math program where assessment, teaching and review are continuous.",
+  "benefit": "Each part at its own level",
+  "line": "K12 teaches math one course per grade, picked by the family. In AMP, each part of math moves at its own level.",
+  "description": "AMP vs K12: online schools that teach math one course per grade, with a Learning Coach. In AMP, each part of math moves at its own level, set by the answers.",
   "verdict": "K12 runs online schools and offers single courses. Math is one course among many, taught through live classes and lessons in its schools, with a Learning Coach at home [1][3]. Its 3rd Grade Math course has a mid-year test and an end-of-year test [12]. In AMP, assessment, teaching and review are continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {
