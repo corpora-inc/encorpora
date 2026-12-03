@@ -27,6 +27,7 @@
     "test:school-sign-in-ui": "tsx scripts/verify-school-sign-in-ui.ts",
     "test:school-classroom-ui": "tsx scripts/verify-school-classroom-ui.ts",
     "test:schools-public-ui": "tsx scripts/verify-schools-public-ui.ts",
+    "test:school-study-ui": "tsx scripts/verify-school-study-ui.ts",
     "test:school-ui": "tsx scripts/verify-school-ui.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "research:export": "tsx src/research/export-cli.ts",

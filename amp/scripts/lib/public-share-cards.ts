@@ -9,6 +9,7 @@
  * have no middle dot; a card never uses one. */
 import type { publicDocumentPaths } from "../../src/web/app/document-index";
 import { report, pilotPage } from "../../src/research/report";
+import { studyPage } from "../../src/research/school-application";
 import {
   cardColors as c,
   cardFileName,
@@ -233,6 +234,41 @@ function trustArt() {
       .join("")}`;
 }
 
+/** `/schools/study`: what applying leads to, in order (src/research/
+ * school-application.ts, `studyPage`): we choose, and a lottery decides who
+ * starts first. */
+function studyArt() {
+  const steps = [
+    "Apply",
+    "We read every application",
+    "We choose schools that fit",
+    "A lottery decides who starts first",
+    "AMP, free during the study",
+    "The published results",
+  ];
+  const top = 110;
+  const gap = 82;
+  const x = 700;
+  return `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + gap * (steps.length - 1)}" stroke="${c.accent}" stroke-opacity=".45" stroke-width="2"/>
+    ${steps
+      .map((step, index) => {
+        const y = top + index * gap;
+        const mark =
+          index === 0
+            ? `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="${c.halo}" stroke-opacity=".65" stroke-width="2"/><circle cx="${x}" cy="${y}" r="9" fill="${c.mark}"/>`
+            : `<circle cx="${x}" cy="${y}" r="8" fill="${c.surfaceTo}" stroke="${c.accent}" stroke-width="2.5"/>`;
+        return `${mark}<text x="${x + 40}" y="${y + 8}" font-family="${sans}" font-size="24" fill="${index === 0 ? c.title : c.body}">${escapeXml(step)}</text>`;
+      })
+      .join("")}`;
+}
+
+// The study card's title is its page's, broken where it reads best.
+const studyLines = ["Apply to the", "AMP study"];
+if (studyLines.join(" ") !== studyPage.title)
+  throw new Error(
+    `The study card's title is not its page's: ${studyPage.title}`,
+  );
+
 // The pilot card's title is its page's, broken where it reads best.
 const pilotLines = ["Join the AMP", "pilot study"];
 if (pilotLines.join(" ") !== pilotPage.title)
@@ -269,6 +305,20 @@ export const publicShareCards: Readonly<
         address: "amp.corpora.inc/schools/trust",
       },
       trustArt(),
+    ),
+  },
+  "/schools/study": {
+    id: "schools-study",
+    alt: "Apply to the AMP study: free AMP for schools and districts that take part.",
+    svg: cardSvg(
+      {
+        label: "AMP FOR SCHOOLS",
+        eyebrow: "THE AMP STUDY",
+        lines: studyLines,
+        subtitle: "For schools and districts",
+        address: "amp.corpora.inc/schools/study",
+      },
+      studyArt(),
     ),
   },
   "/schools/scope-and-sequence": {

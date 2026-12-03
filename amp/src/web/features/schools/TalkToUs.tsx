@@ -14,15 +14,24 @@ const MESSAGE_LIMIT = 4000;
  * the footer below has the address for anyone who'd rather write. */
 export function TalkToUs({
   known,
+  prefill,
 }: {
   /** What the page already knows and shows (a buyer's page: the school, its
    * seats, and the request's reference and note): carried with the message,
    * never asked again, so the person writes only what's new. */
   known?: { school: string; students: number; context: string };
+  /** What the page knows of the person, offered in their fields until they
+   * write their own. */
+  prefill?: { name?: string; email?: string; school?: string };
 } = {}) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [school, setSchool] = useState(known?.school ?? "");
+  // What the page knows of the person (signed in: their name, address and
+  // school) stands in each field until they write their own.
+  const [typedName, setName] = useState<string | null>(null);
+  const [typedEmail, setEmail] = useState<string | null>(null);
+  const [typedSchool, setSchool] = useState<string | null>(null);
+  const name = typedName ?? prefill?.name ?? "";
+  const email = typedEmail ?? prefill?.email ?? "";
+  const school = typedSchool ?? known?.school ?? prefill?.school ?? "";
   const [students, setStudents] = useState(known ? String(known.students) : "");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");

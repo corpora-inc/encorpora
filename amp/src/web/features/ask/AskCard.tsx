@@ -209,6 +209,7 @@ export function SchoolAsk({ demo }: { demo: boolean }) {
       <div className={styles.actions}>
         <Link
           to="/schools"
+          hash="ways"
           className={buttonClass("primary", styles.action)}
           data-ask-schools=""
           onClick={() =>

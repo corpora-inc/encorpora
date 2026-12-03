@@ -69,8 +69,14 @@ const budget = {
    * result beside the asks. The 0.2 KB is the first result's four events'
    * shapes the collector checks and `/me`'s family-student flag; the
    * result's sheet, dots and workbook load with practice, and the asks'
-   * card is its own chunk (features/ask/AskCard). */
-  entryJs: 297.8 * KB,
+   * card is its own chunk (features/ask/AskCard).
+   * Study application (funnel2-study): measured 297.9 KB (305,073 B), up
+   * 241 B. The 0.2 KB is what a first load must know of `/schools/study`
+   * without loading it: its route and lazy chunk's file list, its title,
+   * description and share card, its place in the public document list, and
+   * the one `school_door` event's shape the collector checks. The form, its
+   * words, draft store and the doors load with their screens. */
+  entryJs: 298.0 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). */
   pitchJs: 160 * KB,
