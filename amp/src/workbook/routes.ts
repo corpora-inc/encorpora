@@ -321,6 +321,19 @@ export async function planWorkbook(
   };
 }
 
+/*
+ * Previews take turns in a process. The worker composes one at a time
+ * anyway; previews read and planned all at once (a parent's screen asks one
+ * per child, as soon as it shows) would only crowd the event loop and the
+ * database pool ahead of it, and hold back the screen the parent opens next.
+ */
+let previewTail: Promise<unknown> = Promise.resolve();
+function previewInTurn<T>(work: () => Promise<T>): Promise<T> {
+  const turn = previewTail.then(work);
+  previewTail = turn.catch(() => undefined);
+  return turn;
+}
+
 /** A planned workbook, composed on the worker: same plan, same workbook. */
 export async function composeWorkbookFrom(
   plan: Extract<WorkbookPlan, { compose: ComposeInput }>,
@@ -562,20 +575,21 @@ export function registerWorkbookRoutes(
           // from and lets the learner go before composing it (about a second
           // on the worker): their practice, a hand-over to them and their
           // page's reads never wait on a preview a parent's screen asked for.
-          const plan = await options.repository.transaction(
-            accountId,
-            learnerId,
-            async (tx) =>
-              planWorkbook(
-                tx,
-                learnerId,
-                input,
-                at,
-                rules(tx, await access(tx, trial)),
-              ),
-          );
-          const record =
-            "status" in plan ? plan.record : await composeWorkbookFrom(plan);
+          const record = await previewInTurn(async () => {
+            const plan = await options.repository.transaction(
+              accountId,
+              learnerId,
+              async (tx) =>
+                planWorkbook(
+                  tx,
+                  learnerId,
+                  input,
+                  at,
+                  rules(tx, await access(tx, trial)),
+                ),
+            );
+            return "status" in plan ? plan.record : composeWorkbookFrom(plan);
+          });
           return reply.code(200).send(workbookSummary(record));
         }
         const result = await options.repository.transaction(

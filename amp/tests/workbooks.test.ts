@@ -280,6 +280,75 @@ test("a preview composes after the learner's transaction ends; an issue composes
   }
 });
 
+test("previews take turns: the next is read and planned only once the one before is composed", async () => {
+  // A parent's Today asks a preview for each child at once. Planned all at
+  // once they only crowded the server ahead of its one compose at a time.
+  const { repository } = memoryRepository();
+  let opened = 0;
+  const watched = {
+    ...repository,
+    transaction: async <T>(
+      account: string,
+      id: string,
+      run: (tx: LearnerTransaction) => Promise<T>,
+    ) => {
+      opened += 1;
+      return repository.transaction(account, id, run);
+    },
+  } as Repository;
+  const worker = workbookWorker();
+  const compose = worker.compose;
+  const held: (() => void)[] = [];
+  const openedAtCompose: number[] = [];
+  worker.compose = (input) => {
+    openedAtCompose.push(opened);
+    return new Promise<void>((release) => held.push(release)).then(() =>
+      compose(input),
+    );
+  };
+  const waitFor = async (done: () => boolean) => {
+    for (let i = 0; i < 200 && !done(); i++)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.ok(done());
+  };
+  const server = app(watched);
+  try {
+    const ask = () =>
+      server.inject({
+        method: "POST",
+        url: `${url}/preview`,
+        headers,
+        payload: {
+          date: today,
+          minutes: 45,
+          paper: "letter",
+          requestId: randomUUID(),
+          choices: { areas: [], lean: "level", lesson: true },
+        },
+      });
+    const both = [ask(), ask()];
+    await waitFor(() => held.length === 1);
+    // The first is composing; the second has not been read yet.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(opened, 1, "the second waited its turn");
+    held[0]!();
+    await waitFor(() => held.length === 2);
+    assert.deepEqual(openedAtCompose, [1, 2]);
+    held[1]!();
+    for (const reply of await Promise.all(both))
+      assert.equal(reply.statusCode, 200, reply.body);
+    // A failed preview passes the turn on.
+    worker.compose = () => Promise.reject(new Error("worker and inline both failed"));
+    const failed = await ask();
+    assert.equal(failed.statusCode, 500);
+    worker.compose = compose;
+    assert.equal((await ask()).statusCode, 200);
+  } finally {
+    worker.compose = compose;
+    await server.close();
+  }
+});
+
 test("the same date, number and length return the stored workbook; no number makes another", async () => {
   const { repository, rows } = memoryRepository();
   const server = app(repository);
