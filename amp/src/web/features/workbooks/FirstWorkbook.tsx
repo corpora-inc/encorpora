@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { firstResultReached } from "../../../learning/first-result";
 import type { WorkbookSummary } from "../../../workbook/contracts";
 import { qk } from "../../lib/keys";
@@ -24,6 +24,35 @@ import styles from "./FirstWorkbook.module.css";
 
 /** The first workbook's length: the day screen's own default. */
 const FIRST_MINUTES = 45;
+
+/*
+ * The cards on a screen preview one workbook at a time. A preview is the
+ * server's slowest read (the learner's answers, then a compose on one
+ * worker per process); asked all at once from a parent's Today, one per
+ * child, they only queue there and hold back the screen the parent opens
+ * next. Each card's box holds its height while it waits its turn.
+ */
+const line: string[] = [];
+const turnListeners = new Set<() => void>();
+const lineChanged = () => turnListeners.forEach((listener) => listener());
+function usePreviewTurn(place: string, waiting: boolean): boolean {
+  useEffect(() => {
+    if (!waiting) return;
+    line.push(place);
+    lineChanged();
+    return () => {
+      line.splice(line.indexOf(place), 1);
+      lineChanged();
+    };
+  }, [place, waiting]);
+  return useSyncExternalStore(
+    (listener) => {
+      turnListeners.add(listener);
+      return () => turnListeners.delete(listener);
+    },
+    () => line[0] === place,
+  );
+}
 
 /**
  * Today's workbook, made from the learner's answers so far, with the
@@ -49,9 +78,20 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
     enabled,
   });
   const made = history.data?.workbooks[0];
+  const [place] = useState(() => crypto.randomUUID());
+  const previewKey = workbookPreviewOptions(session, learnerId, input).queryKey;
+  const settled = client.getQueryState(previewKey);
+  // In the line while it wants a preview it has not had.
+  const waiting =
+    enabled &&
+    history.isSuccess &&
+    !made &&
+    settled?.data === undefined &&
+    settled?.status !== "error";
+  const turn = usePreviewTurn(place, waiting);
   const preview = useQuery({
     ...workbookPreviewOptions(session, learnerId, input),
-    enabled: enabled && history.isSuccess && !made,
+    enabled: enabled && history.isSuccess && !made && turn,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -175,10 +215,10 @@ export function FirstWorkbookCard({
  * this reader may make one. Decided when it first shows: making the
  * workbook from it leaves it in place for the page's life.
  *
- * Held while the screen is being left: practice starting from it (a
- * child's hand-over, the adult's own; lib/practice-starting.ts) or a move
- * to another screen. Held, it asks nothing and newly shows for nobody, so a
- * press is the screen's last word; a start that fails lets it go.
+ * Held while practice starts from the screen (a child's hand-over, the
+ * adult's own; lib/practice-starting.ts) or the router is between screens:
+ * it asks nothing then, so a press is the screen's last word, and a start
+ * that fails lets it go. While practice starts it newly shows for nobody.
  */
 export function FirstWorkbookUntilMade({
   learnerId,
@@ -202,8 +242,11 @@ export function FirstWorkbookUntilMade({
     enabled: ready && !held,
   });
   const [shown, setShown] = useState(false);
+  // A move only holds what it asks: a screen arriving (Back from practice)
+  // lays out with the card its cache already has, where the parent left it.
   const show =
-    shown || (ready && !held && any.isSuccess && !any.data.workbooks.length);
+    shown ||
+    (ready && !starting && any.isSuccess && !any.data.workbooks.length);
   // Latched in render (no effect): the card never leaves once shown.
   if (show && !shown) setShown(true);
   if (!show) return null;

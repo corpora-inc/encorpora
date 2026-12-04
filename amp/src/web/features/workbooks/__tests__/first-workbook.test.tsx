@@ -8,11 +8,13 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
+import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { WorkbookSummary } from "../../../../workbook/contracts";
 import type { AuthSession } from "../../../auth";
 import { startingPractice } from "../../../lib/practice-starting";
 import { sessionOptions } from "../../../lib/query";
+import { workbookHistoryOptions } from "../api";
 import { FirstWorkbookUntilMade } from "../FirstWorkbook";
 
 afterEach(() => {
@@ -53,7 +55,10 @@ function deferred() {
 /** The card on a parent's screen (`/`), past the child's first result, with
  * a practice screen to leave for (`/practice`, its load held by the test),
  * over a server the test answers: each request waits for the test. */
-function renderCard() {
+function renderCard(
+  start: { answered?: number; cached?: boolean; learners?: string[] } = {},
+) {
+  const learners = start.learners ?? ["child-1"];
   const asked: { method: string; path: string }[] = [];
   const waiting = new Map<string, () => void>();
   vi.stubGlobal(
@@ -78,16 +83,33 @@ function renderCard() {
     defaultOptions: { queries: { retry: false } },
   });
   client.setQueryData(sessionOptions.queryKey, session);
+  // Whether any workbook exists, as an earlier visit left it.
+  if (start.cached)
+    client.setQueryData(workbookHistoryOptions(session, "child-1").queryKey, {
+      workbooks: [],
+      pdf: true,
+    });
   const practiceLoad = deferred();
+  let setAnswered!: (answered: number) => void;
+  function Screen() {
+    const [answered, set] = useState(start.answered ?? 8);
+    setAnswered = set;
+    return learners.map((learner) => (
+      <FirstWorkbookUntilMade
+        key={learner}
+        learnerId={learner}
+        answered={answered}
+        canMake
+      />
+    ));
+  }
   const root = createRootRoute({ component: Outlet });
   const router = createRouter({
     routeTree: root.addChildren([
       createRoute({
         getParentRoute: () => root,
         path: "/",
-        component: () => (
-          <FirstWorkbookUntilMade learnerId="child-1" answered={8} canMake />
-        ),
+        component: Screen,
       }),
       createRoute({
         getParentRoute: () => root,
@@ -126,6 +148,8 @@ function renderCard() {
     previewIsNext,
     router,
     practiceLoad,
+    /** The child's answers as the screen's record has them now. */
+    answered: (answered: number) => act(() => setAnswered(answered)),
     previews: () => asked.filter((entry) => entry.path.endsWith("/preview")),
   };
 }
@@ -179,4 +203,33 @@ test("held before the card first shows, it asks nothing more and doesn't show", 
   expect(card.asked.map((entry) => entry.path)).toEqual([HISTORY]);
   expect(document.querySelector("[data-first-workbook]")).toBeNull();
   await act(async () => handOver.resolve());
+});
+
+test("between screens, a card the cache already decides shows at once: the screen lays out as the parent left it", async () => {
+  // Back from practice, Today arrives while the router finishes the move;
+  // the child's record reaches their first result in the same moment.
+  const card = renderCard({ answered: 7, cached: true });
+  await settle();
+  act(() => card.router.history.push("/practice"));
+  await vi.waitFor(() => expect(card.router.state.status).toBe("pending"));
+  await card.answered(8);
+  expect(document.querySelector("[data-first-workbook]")).not.toBeNull();
+  // It asks nothing until the move is over.
+  expect(card.asked).toEqual([]);
+  await act(async () => card.practiceLoad.resolve());
+});
+
+test("a screen's cards preview one workbook at a time", async () => {
+  // A parent's Today with two children past their first result.
+  const card = renderCard({ learners: ["child-1", "child-2"] });
+  const other = "/api/v1/learners/child-2/workbooks";
+  for (const history of [HISTORY, other]) await card.answer(history);
+  for (const history of [HISTORY, other]) await card.answer(`${history}?date`);
+  await vi.waitFor(() => expect(card.previews()).toHaveLength(1));
+  await settle();
+  expect(card.previews()).toHaveLength(1);
+  // The first one in, the next goes.
+  await card.answer(card.previews()[0]!.path);
+  await vi.waitFor(() => expect(card.previews()).toHaveLength(2));
+  expect(new Set(card.previews().map((entry) => entry.path)).size).toBe(2);
 });
