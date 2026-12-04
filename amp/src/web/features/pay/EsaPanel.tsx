@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
 import { AppError } from "../../lib/AppError";
 import { track } from "../../lib/analytics";
@@ -297,12 +297,18 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
       {step === "plan" && (
         <>
           {/* The program this invoice is for, the Program step's choice. */}
-          <dl className={styles.summary} data-pay-program={program?.id}>
-            <div>
-              <dt>Program</dt>
-              <dd>{program ? shortName(program) : ""}</dd>
-            </div>
-          </dl>
+          <Chosen
+            program={program?.id}
+            disabled={create.isPending}
+            onChange={go}
+            rows={[
+              {
+                step: "program",
+                term: "Program",
+                value: program ? shortName(program) : "",
+              },
+            ]}
+          />
           <PlanPicker
             offers={plans.map(asPlan)}
             terms={<FundsTerms offer={offer} />}
@@ -344,19 +350,28 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
             });
           }}
         >
-          <dl className={styles.summary}>
-            <div>
-              <dt>Program</dt>
-              <dd>{program ? shortName(program) : ""}</dd>
-            </div>
-            <div>
-              <dt>Plan</dt>
-              <dd>
-                {offer.termMonths === 1 ? "Monthly" : "Annual"} ·{" "}
-                <strong>{money(offer.totalMinor)}</strong>
-              </dd>
-            </div>
-          </dl>
+          <Chosen
+            program={program?.id}
+            disabled={create.isPending}
+            onChange={go}
+            rows={[
+              {
+                step: "program",
+                term: "Program",
+                value: program ? shortName(program) : "",
+              },
+              {
+                step: "plan",
+                term: "Plan",
+                value: (
+                  <>
+                    {offer.termMonths === 1 ? "Monthly" : "Annual"} ·{" "}
+                    <strong>{money(offer.totalMinor)}</strong>
+                  </>
+                ),
+              },
+            ]}
+          />
           <div className={styles.field}>
             <TextField
               label="Student’s name on the invoice"
@@ -400,6 +415,45 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
   );
 }
 
+/** The education-funds choices made so far, a row each, and Change at
+ * each row's end: back to that step, as its done step in the stepper is
+ * (the later choices stay; there is no Back). */
+function Chosen({
+  rows,
+  program,
+  disabled,
+  onChange,
+}: {
+  rows: { step: EsaStep; term: string; value: ReactNode }[];
+  program?: string;
+  disabled: boolean;
+  onChange: (step: EsaStep) => void;
+}) {
+  return (
+    <dl className={styles.summary} data-pay-program={program}>
+      {rows.map((row) => (
+        <div key={row.step} className={styles.chosen}>
+          <dt>{row.term}</dt>
+          <dd>{row.value}</dd>
+          <dd className={styles.changeCell}>
+            <Button
+              type="button"
+              variant="quiet"
+              className={styles.change}
+              aria-label={`Change ${row.term.toLowerCase()}`}
+              data-pay-change={row.step}
+              disabled={disabled}
+              onClick={() => onChange(row.step)}
+            >
+              Change
+            </Button>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** One `pay_step` each time a step of the education-funds wizard shows on
  * the tab in view. */
 function StepShown({ step, active }: { step: EsaStep; active: boolean }) {
@@ -414,10 +468,11 @@ function StepShown({ step, active }: { step: EsaStep; active: boolean }) {
 
 /** How paying with education funds goes, under its steps: the invoice is
  * made here, access starts with it, the program pays it later. */
+// Each in two lines on a phone, so the three read as one shape.
 const INSTANT = [
-  { id: "create", label: "Create the invoice" },
-  { id: "start", label: "Start right away" },
-  { id: "pays", label: "Your program pays" },
+  { id: "create", lines: ["Create the", "invoice"] },
+  { id: "start", lines: ["Start", "right away"] },
+  { id: "pays", lines: ["Your program", "pays"] },
 ] as const;
 
 function Instant() {
@@ -430,7 +485,10 @@ function Instant() {
       {INSTANT.map((part) => (
         <li key={part.id} data-part={part.id}>
           <InstantIcon part={part.id} />
-          <span>{part.label}</span>
+          <span>
+            <span className={styles.line}>{part.lines[0]}</span>{" "}
+            <span className={styles.line}>{part.lines[1]}</span>
+          </span>
         </li>
       ))}
     </ol>

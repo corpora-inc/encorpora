@@ -293,6 +293,88 @@ async function openFromMenu(page: Page) {
 const fundsPrimary = (page: Page) =>
   funds(page).getByRole("button", { name: /^(Continue|Create invoice)$/ });
 
+/** The education-funds steps: the stepper, a step of it, its strip. */
+const stepper = (page: Page) =>
+  funds(page).getByRole("navigation", { name: "Education funds" });
+const doneStep = (page: Page, name: "Program" | "Plan") =>
+  stepper(page).getByRole("button", { name, exact: true });
+const change = (page: Page, step: "program" | "plan") =>
+  funds(page).locator(`[data-pay-change="${step}"]`);
+/** Seen, whole, and a 44 px target at least. */
+async function target(control: Locator) {
+  const box = await control.boundingBox();
+  return (
+    !!box &&
+    box.height >= 44 &&
+    box.width >= 44 &&
+    (await control.isVisible()) &&
+    (await control.isEnabled())
+  );
+}
+/** The stepper and its strip: each step's name shown (whole, one line),
+ * no band over the wizard's gap between them, and the strip's three parts
+ * one shape (equal columns, tops aligned, at most two lines each, nothing
+ * cut). */
+async function stepsRead(page: Page) {
+  return stepper(page).evaluate((nav) => {
+    const strip = nav.parentElement!.querySelector("[data-pay-instant]")!;
+    const names = [...nav.querySelectorAll("li > *")].map((step) => {
+      const name = step.lastElementChild as HTMLElement;
+      const box = name.getBoundingClientRect();
+      return {
+        text: name.textContent,
+        shown: box.width > 1 && box.height > 1,
+        whole: name.scrollWidth <= name.clientWidth,
+      };
+    });
+    const gap =
+      strip.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+    const token = parseFloat(getComputedStyle(nav.parentElement!).rowGap);
+    const parts = [...strip.children].map((part) => {
+      const box = part.getBoundingClientRect();
+      const words = part.lastElementChild as HTMLElement;
+      const lines = Math.round(
+        words.getBoundingClientRect().height /
+          parseFloat(getComputedStyle(words).lineHeight),
+      );
+      return {
+        top: box.top,
+        width: box.width,
+        lines,
+        whole: part.scrollWidth <= part.clientWidth,
+      };
+    });
+    const phone = innerWidth < 560;
+    return {
+      named: names.every((n) => n.shown && n.whole),
+      gap,
+      token,
+      tops:
+        Math.max(...parts.map((p) => p.top)) -
+        Math.min(...parts.map((p) => p.top)),
+      widths:
+        Math.max(...parts.map((p) => p.width)) -
+        Math.min(...parts.map((p) => p.width)),
+      lines: parts.map((p) => p.lines),
+      whole: parts.every((p) => p.whole),
+      phone,
+      names,
+    };
+  });
+}
+/** Change's words end at the tabs' right edge, and the row keeps its
+ * height (the target reaches into its padding). */
+async function changeAligned(page: Page, step: "program" | "plan") {
+  const tabs = await how(page).boundingBox();
+  return change(page, step).evaluate((button, right) => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    const words = range.getBoundingClientRect();
+    const row = button.closest("div")!.getBoundingClientRect();
+    return Math.abs(words.right - right) <= 1.5 && row.height <= 56;
+  }, tabs!.x + tabs!.width);
+}
+
 let context: BrowserContext | null = null;
 try {
   for (const theme of THEMES)
@@ -384,6 +466,29 @@ try {
           `${at} switching tabs moves nothing`,
           (await shiftSince(page)) < 0.01,
         );
+        {
+          const read = await stepsRead(page);
+          check(
+            `${at} every step's name shows under its bar, whole`,
+            read.named,
+            read.names,
+          );
+          check(
+            `${at} no band between the steps and the strip over the wizard's gap`,
+            read.gap <= read.token + 0.5,
+            read,
+          );
+          check(
+            `${at} the strip's three parts are one shape`,
+            read.tops <= 0.5 &&
+              read.widths <= 1 &&
+              read.whole &&
+              (read.phone
+                ? read.lines.every((n) => n === 2)
+                : read.lines.every((n) => n === 1)),
+            read,
+          );
+        }
         await fits(page, `${at} funds step 1`);
         await shot(page, "funds-1-no-program", width, theme);
         await page.reload();
@@ -416,6 +521,15 @@ try {
           `${at} Program to Plan moves nothing below`,
           (await shiftSince(page)) < 0.01,
         );
+        check(
+          `${at} Plan: the done Program step is a 44 px target, named`,
+          await target(doneStep(page, "Program")),
+        );
+        check(
+          `${at} Plan: Change on the program's row, a 44 px target at the tabs' edge`,
+          (await target(change(page, "program"))) &&
+            (await changeAligned(page, "program")),
+        );
         await shot(page, "funds-2-chose-program", width, theme);
         await page.reload();
         await opened(page, `${at} refresh at Plan`);
@@ -446,8 +560,73 @@ try {
           `${at} a refresh at Name keeps the step`,
           (await stepNow(page)) === "Step 3 of 3",
         );
+        check(
+          `${at} Name: Program and Plan are done steps, 44 px targets`,
+          (await target(doneStep(page, "Program"))) &&
+            (await target(doneStep(page, "Plan"))),
+        );
+        check(
+          `${at} Name: Change on each row, 44 px targets at the tabs' edge`,
+          (await target(change(page, "program"))) &&
+            (await target(change(page, "plan"))) &&
+            (await changeAligned(page, "program")) &&
+            (await changeAligned(page, "plan")),
+        );
+        // Change the plan: back to Plan with Annual still chosen; Monthly,
+        // and the name typed stays.
+        const nameField = funds(page).getByLabel(
+          "Student’s name on the invoice",
+        );
+        await nameField.fill("Jordan Lee");
+        await change(page, "plan").click();
+        check(
+          `${at} Change on Plan goes to Plan, the plan still chosen`,
+          (await stepNow(page)) === "Step 2 of 3" &&
+            (await funds(page)
+              .getByRole("radio", { name: /Annual/ })
+              .getAttribute("aria-checked")) === "true",
+        );
+        await funds(page)
+          .getByRole("radio", { name: /Monthly/ })
+          .click();
+        await funds(page).getByRole("button", { name: "Continue" }).click();
+        await funds(page).getByText("Step 3 of 3").waitFor();
+        check(
+          `${at} the new plan is on Name, the name typed kept`,
+          /Monthly/.test(await funds(page).locator("dl").innerText()) &&
+            (await nameField.inputValue()) === "Jordan Lee",
+        );
+        // Change the program: back to Program, Arkansas still chosen; the
+        // done Plan step then goes to Plan with Monthly kept.
+        await change(page, "program").click();
+        check(
+          `${at} Change on Program goes to Program, its choice shown`,
+          (await stepNow(page)) === "Step 1 of 3" &&
+            (await funds(page)
+              .getByRole("radio", { name: /Arkansas/ })
+              .getAttribute("aria-checked")) === "true",
+        );
+        await doneStep(page, "Plan").click();
+        check(
+          `${at} the done Plan step goes to Plan, Monthly kept`,
+          (await stepNow(page)) === "Step 2 of 3" &&
+            (await funds(page)
+              .getByRole("radio", { name: /Monthly/ })
+              .getAttribute("aria-checked")) === "true",
+        );
+        await funds(page)
+          .getByRole("radio", { name: /Annual/ })
+          .click();
+        await funds(page).getByRole("button", { name: "Continue" }).click();
+        await funds(page).getByText("Step 3 of 3").waitFor();
+        check(
+          `${at} back at Name, the name typed is still there`,
+          (await nameField.inputValue()) === "Jordan Lee",
+        );
         // Change the program mid-flow: the Program step, New Hampshire.
-        await funds(page).getByRole("button", { name: "Program" }).click();
+        await funds(page)
+          .getByRole("button", { name: "Program", exact: true })
+          .click();
         check(
           `${at} the done Program step goes back, its choice shown`,
           (await stepNow(page)) === "Step 1 of 3" &&
@@ -475,7 +654,9 @@ try {
             (await programOf(card.accountId)) === "nh-efa",
         );
         // A failed save: back to Program, said in its reserved line.
-        await funds(page).getByRole("button", { name: "Program" }).click();
+        await funds(page)
+          .getByRole("button", { name: "Program", exact: true })
+          .click();
         await page.route("**/api/v1/me/funded-program", (route) =>
           route.fulfill({ status: 503, body: "{}" }),
         );
@@ -651,14 +832,13 @@ try {
           (await stepNow(page)) === "Step 2 of 3",
         );
         check(
-          `${at} ESA parent: Program is done and a tap back`,
-          (await funds(page)
-            .getByRole("button", { name: "Program" })
-            .count()) === 1,
+          `${at} ESA parent: Program is done and a tap back, and Change on its row`,
+          (await target(doneStep(page, "Program"))) &&
+            (await target(change(page, "program"))),
         );
         check(
           `${at} ESA parent: the instant-access line under the steps`,
-          /Create the invoice[\s\S]*Start right away[\s\S]*Your program pays/.test(
+          /Create the\s+invoice[\s\S]*Start\s+right away[\s\S]*Your program\s+pays/.test(
             await funds(page).locator("[data-pay-instant]").innerText(),
           ),
         );
@@ -695,7 +875,9 @@ try {
           `${at} ESA parent: a refresh at Name keeps it`,
           (await stepNow(page)) === "Step 3 of 3",
         );
-        await funds(page).getByRole("button", { name: "Program" }).click();
+        await funds(page)
+          .getByRole("button", { name: "Program", exact: true })
+          .click();
         check(
           `${at} ESA parent: Program shows Arizona chosen`,
           (await funds(page)
