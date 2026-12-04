@@ -184,10 +184,7 @@ try {
   await create.click();
   // The claim failed: said under the action; pressing it again claims the
   // same invoice, never a second.
-  await funds
-    .getByRole("alert")
-    .filter({ hasText: /\S/ })
-    .waitFor();
+  await funds.getByRole("alert").filter({ hasText: /\S/ }).waitFor();
   await create.click();
   const download = page.getByRole("button", {
     name: "Download invoice",

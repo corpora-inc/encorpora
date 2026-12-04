@@ -608,9 +608,7 @@ try {
   // Step two: her students (later, here), her name and the agreement.
   await teacher.getByRole("button", { name: "Next", exact: true }).click();
   await teacher.getByRole("heading", { name: "Your students" }).waitFor();
-  await teacher
-    .getByLabel("Your name", { exact: true })
-    .fill("Rosa Lindqvist");
+  await teacher.getByLabel("Your name", { exact: true }).fill("Rosa Lindqvist");
   await teacher.getByRole("checkbox").check();
   await capture(teacher, "class-agreement");
   await teacher

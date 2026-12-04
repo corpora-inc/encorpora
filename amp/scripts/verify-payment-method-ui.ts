@@ -103,7 +103,9 @@ try {
       `the sheet is for the learner the address named: ${at}`,
     );
     await method(page, "Card");
-    await card(page).getByRole("radio", { name: /^Monthly/ }).click();
+    await card(page)
+      .getByRole("radio", { name: /^Monthly/ })
+      .click();
     await chosen(page, "card", "Monthly");
     // Education funds: the program, then the same plan on its Plan step.
     await method(page, "Education funds");
@@ -119,7 +121,9 @@ try {
     await funds(page).getByRole("button", { name: "Continue" }).click();
     await step(page, 3);
     assert.equal(
-      await funds(page).getByLabel("Student’s name on the invoice").inputValue(),
+      await funds(page)
+        .getByLabel("Student’s name on the invoice")
+        .inputValue(),
       name,
       "the invoice's name is the learner's",
     );
@@ -131,13 +135,17 @@ try {
     // Annual on Education funds is Annual on Card, through a reload.
     await funds(page).locator('[data-pay-change="plan"]').click();
     await step(page, 2);
-    await funds(page).getByRole("radio", { name: /^Annual/ }).click();
+    await funds(page)
+      .getByRole("radio", { name: /^Annual/ })
+      .click();
     await method(page, "Card");
     await chosen(page, "card", "Annual");
     await page.reload();
     await how(page).waitFor();
     await chosen(page, "card", "Annual");
-    await card(page).getByRole("radio", { name: /^Monthly/ }).click();
+    await card(page)
+      .getByRole("radio", { name: /^Monthly/ })
+      .click();
     await page.reload();
     await how(page).waitFor();
     await chosen(page, "card", "Monthly");
@@ -161,7 +169,9 @@ try {
             path: `${output}/card-${width}-${theme}.png`,
           });
           await method(page, "Education funds");
-          await funds(page).getByText(/^Step \d of 3$/).waitFor();
+          await funds(page)
+            .getByText(/^Step \d of 3$/)
+            .waitFor();
           assert.ok(await noSideways(page), `funds ${width} ${theme}`);
           await page.screenshot({
             path: `${output}/funds-${width}-${theme}.png`,
@@ -232,7 +242,9 @@ try {
         0,
       );
       assert.equal(
-        await card(page).getByRole("button", { name: /Stripe/ }).count(),
+        await card(page)
+          .getByRole("button", { name: /Stripe/ })
+          .count(),
         0,
       );
       evidence.push("a card payment being confirmed offers no second purchase");
