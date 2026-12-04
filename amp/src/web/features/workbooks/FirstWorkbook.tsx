@@ -114,8 +114,13 @@ export function FirstWorkbookCard({
   onDownload,
   title = "A workbook from these answers",
   fresh = false,
+  inRow = false,
 }: {
   learnerId: string;
+  /** In a learner's block on a list of learner rows (a family's Today): its
+   * Download takes the rows' action column (`--learner-action`), one
+   * column with each row's Practice. */
+  inRow?: boolean;
   /** After the press, before the download (analytics). */
   onDownload?: () => void;
   title?: string;
@@ -130,7 +135,7 @@ export function FirstWorkbookCard({
   const failed = !workbook && error;
   return (
     <section
-      className={styles.card}
+      className={inRow ? styles.inRow : styles.card}
       aria-labelledby={`first-workbook-${learnerId}`}
       data-first-workbook=""
     >
@@ -196,10 +201,13 @@ export function FirstWorkbookUntilMade({
   learnerId,
   answered,
   canMake,
+  inRow = false,
 }: {
   learnerId: string;
   answered: number | undefined;
   canMake: boolean;
+  /** In a learner's block on a list of learner rows (`FirstWorkbookCard`). */
+  inRow?: boolean;
 }) {
   const session = useSession();
   const ready =
@@ -213,5 +221,5 @@ export function FirstWorkbookUntilMade({
   // Latched in render (no effect): the card never leaves once shown.
   if (show && !shown) setShown(true);
   if (!show) return null;
-  return <FirstWorkbookCard learnerId={learnerId} />;
+  return <FirstWorkbookCard learnerId={learnerId} inRow={inRow} />;
 }
