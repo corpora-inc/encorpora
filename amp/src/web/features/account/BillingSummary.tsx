@@ -4,8 +4,8 @@ import { meOptions } from "../../lib/query";
 import { useSession } from "../../lib/session";
 import { buttonClass } from "../../ui/Button";
 import { Link } from "@tanstack/react-router";
-import { useAskStore } from "../ask/store";
-import { usePlansHref } from "../plans/href";
+import { usePlanSheetHref } from "../pay/link";
+import { openingPay } from "../pay/opened-from";
 import styles from "./AccountSections.module.css";
 
 type Learner = SignedInMe["family"]["learners"][number];
@@ -83,20 +83,19 @@ export function planLines(learners: readonly Learner[]): string[] {
 
 /**
  * One look at the plan (the IA v2 spec, §3.2): a line per kind of access,
- * and Choose a plan when someone lacks it, which opens Plans (and from it,
- * Pay) over the hub this is composed on (features/plans/href.ts).
+ * and Choose a plan when someone lacks it, which opens "Choose your plan"
+ * over the hub this is composed on (features/pay/paths.ts).
  */
 export function BillingSummary() {
   const session = useSession();
   const me = useQuery(meOptions(session)).data;
   const account = me?.signedIn ? me : null;
-  const plans = usePlansHref();
-  const opening = useAskStore((state) => state.openingPlans);
+  const learners = account ? planLearners(account) : [];
+  const lacking = learners.find((learner) => !learner.hasAccess);
+  const sheet = usePlanSheetHref(lacking?.id);
   if (!account)
     return <div className={`amp-skeleton ${styles.summaryReserve}`} />;
-  const learners = planLearners(account);
   const lines = planLines(learners);
-  const lacking = learners.find((learner) => !learner.hasAccess);
   return (
     <div className={styles.summary} data-billing-summary="">
       {lines.length > 0 ? (
@@ -108,13 +107,13 @@ export function BillingSummary() {
       ) : (
         <p className={styles.lines}>No plan yet.</p>
       )}
-      {lacking && (
+      {lacking && sheet && (
         <Link
           to="/$"
-          params={{ _splat: plans.slice(1) }}
+          params={{ _splat: sheet.slice(1) }}
           className={buttonClass("primary")}
           data-choose-plan={lacking.id}
-          onClick={() => opening("settings")}
+          onClick={() => openingPay("settings")}
         >
           Choose a plan
         </Link>

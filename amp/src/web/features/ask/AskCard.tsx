@@ -11,7 +11,8 @@ import type { Checkpoint } from "../../../learning/checkpoints";
 import { pricesOptions } from "../billing/prices";
 import { checkpointOptions } from "../level/api";
 import { progressLines } from "../level/checkpoint-words";
-import { usePlansHref } from "../plans/href";
+import { usePlanSheetHref } from "../pay/link";
+import { openingPay } from "../pay/opened-from";
 import { usePlanPrices, useProgramOnSale } from "../plans/offers";
 import { SUPPORT_EMAIL } from "../support/support-email";
 import {
@@ -181,9 +182,8 @@ function PlanAsk({
 }) {
   const prices = usePlanPrices();
   const funds = useProgramOnSale(me);
-  const plans = usePlansHref();
+  const sheet = usePlanSheetHref(learner?.id);
   const dismiss = useAskStore((state) => state.dismiss);
-  const opening = useAskStore((state) => state.openingPlans);
   const waiting = prices.pending || funds.pending;
   const offer = waiting
     ? null
@@ -214,21 +214,23 @@ function PlanAsk({
         {offer ?? "\u00a0"}
       </p>
       <div className={styles.actions}>
-        <Link
-          to="/$"
-          params={{ _splat: plans.slice(1) }}
-          className={buttonClass(
-            quiet ? "secondary" : "primary",
-            styles.action,
-          )}
-          data-ask-plans=""
-          onClick={() => {
-            opening("ask");
-            track("ask_click", { moment, persona, to: "plans" });
-          }}
-        >
-          See plans
-        </Link>
+        {sheet && (
+          <Link
+            to="/$"
+            params={{ _splat: sheet.slice(1) }}
+            className={buttonClass(
+              quiet ? "secondary" : "primary",
+              styles.action,
+            )}
+            data-ask-plans=""
+            onClick={() => {
+              openingPay("ask");
+              track("ask_click", { moment, persona, to: "pay" });
+            }}
+          >
+            See plans
+          </Link>
+        )}
         <Button
           variant="quiet"
           className={styles.action}

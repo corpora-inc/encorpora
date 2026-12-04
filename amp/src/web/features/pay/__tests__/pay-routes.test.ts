@@ -7,7 +7,8 @@ import { fundedReturnOf } from "../../../lib/funded-entry";
 import { payState, usePayStore } from "../store";
 
 /* Every older pay address reaches the one pay screen in one hop, seeding
-   the pay store with what it carried; the new addresses carry nothing. */
+   the pay store with what it carried (a program goes to the account, its
+   one owner); the new addresses carry nothing. */
 
 const session = { accountId: "parent-1", token: "fixture-session" };
 const FAMILY = "fam-1";
@@ -131,7 +132,14 @@ const hop = async (
   return null;
 };
 
+/** The programs the hops saved as the account's. */
+let saved: unknown[] = [];
+const accountProgram = () =>
+  (queryClient.getQueryData(meOptions(session).queryKey) as SignedInMe)
+    .fundedProgram?.id;
+
 beforeEach(() => {
+  saved = [];
   sessionStorage.clear();
   localStorage.clear();
   queryClient.clear();
@@ -141,8 +149,16 @@ beforeEach(() => {
   queryClient.setQueryData(meOptions(session).queryKey, me);
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
+      if (url.endsWith("/me/funded-program")) {
+        const { program } = JSON.parse(String(init?.body)) as {
+          program: "az-esa";
+        };
+        saved.push(program);
+        me = { ...me, fundedProgram: { id: program, source: "account" } };
+        return Response.json({ fundedProgram: me.fundedProgram });
+      }
       if (url.includes("/funding/invoice-offers")) return Response.json(offers);
       if (url.includes("/billing/purchase/"))
         return Response.json({ learnerId: "august" });
@@ -215,29 +231,58 @@ test("/purchase/funded?learner=&program=&interval= opens the education-funds tab
   ).toMatchObject({ href: OVER_AUGUST });
   expect(payState(session.accountId).learners.august).toEqual({
     method: "esa",
-    program: "az-esa",
     interval: "month",
   });
+  expect(saved).toEqual(["az-esa"]);
+  expect(accountProgram()).toBe("az-esa");
 });
 
-test("an old offer link names its program and plan", async () => {
+test("an old offer link names its program, kept for the account, and its plan", async () => {
   expect(
     await hop("/purchase/funded", { offer: "az-esa-monthly-invoice" }),
   ).toMatchObject({ href: OVER_AUGUST });
   expect(payState(session.accountId).learners.august).toEqual({
     method: "esa",
-    program: "az-esa",
     interval: "month",
   });
+  expect(accountProgram()).toBe("az-esa");
 });
 
-test("a program's entry opens its tab for the account's one learner", async () => {
+test("a program's entry opens its tab for the account's one learner; an account already on it saves nothing", async () => {
   expect(await hop("/purchase/arizona-esa")).toMatchObject({
     href: OVER_AUGUST,
   });
-  expect(payState(session.accountId).learners.august).toMatchObject({
+  expect(payState(session.accountId).learners.august).toEqual({
     method: "esa",
-    program: "az-esa",
+  });
+  expect(accountProgram()).toBe("az-esa");
+  expect(await hop("/purchase/arizona-esa")).toMatchObject({
+    href: OVER_AUGUST,
+  });
+  expect(saved).toEqual(["az-esa"]);
+});
+
+test('an older Plans address opens "Choose your plan" over the same screen', async () => {
+  me = family([
+    child("august", "August", { hasAccess: true }),
+    child("wren", "Wren"),
+  ]);
+  queryClient.setQueryData(meOptions(session).queryKey, me);
+  expect(await hop(`/family/${FAMILY}/plans`)).toMatchObject({
+    href: `/family/${FAMILY}/pay/wren`,
+  });
+  expect(await hop(`/family/${FAMILY}/settings/plans`)).toMatchObject({
+    href: `/family/${FAMILY}/settings/pay/wren`,
+  });
+  // A child's page holds only its own child's sheet: the waiting one's.
+  expect(await hop(`/family/${FAMILY}/kids/august/plans`)).toMatchObject({
+    href: `/family/${FAMILY}/kids/wren/pay`,
+  });
+  expect(await hop(`/family/${FAMILY}/kids/wren/plans`)).toMatchObject({
+    href: `/family/${FAMILY}/kids/wren/pay`,
+  });
+  expect(await hop("/account/plans")).toMatchObject({
+    href: "/account/pay/wren",
   });
 });
 

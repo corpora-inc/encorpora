@@ -194,6 +194,102 @@
 /* The education-funds steps: a stepper, then the step. */
 .wizard {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
   min-width: 0;
+}
+/* "Choose your plan" (screens.tsx Methods): what a plan adds, the tabs,
+   the tab's panel, a little closer than the overlay's own rhythm so the
+   first state's action is on a phone's screen. */
+.choose {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+/* What a plan adds (Pitch.tsx): three short checked lines. */
+.pitch {
+  display: grid;
+  min-width: 0;
+}
+.adds.adds {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adds li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: 1.45;
+}
+.adds svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--color-success-accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.adds a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Education funds, under its steps: create the invoice, start right away,
+   the program pays. Three parts on a quiet band: on a phone, equal
+   columns, each mark over its words; from 560 px, one line each, the mark
+   beside. "start" leads. */
+.instant.instant {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  list-style: none;
+}
+.instant li {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  line-height: 1.35;
+}
+@media (min-width: 560px) {
+  /* Each part on one line, spread across the band. */
+  .instant.instant {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+  .instant li {
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: start;
+  }
+}
+.instant li[data-part="start"] {
+  color: var(--color-on-surface);
+  font-weight: 650;
+}
+.instant svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.instant li[data-part="start"] svg {
+  stroke: var(--color-primary);
 }

@@ -74,7 +74,10 @@ export function MethodTabs() {
         label="How to pay"
         compact
         value={method}
-        onChange={(next) => choose(session.accountId, learner.id, { method: next })}
+        onChange={(next) => {
+          track("pay_method", { method: next });
+          choose(session.accountId, learner.id, { method: next });
+        }}
         options={[
           { value: "card", label: "Card" },
           { value: "esa", label: "Education funds" },

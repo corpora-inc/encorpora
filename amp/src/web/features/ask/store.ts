@@ -9,11 +9,9 @@ import { localDay } from "./rule";
  * account (localStorage; nothing here is sent anywhere). A checkpoint's ask
  * (the first result's and 20 … 90) stays set aside on this device until the
  * next checkpoint, which is a different ask; the workbook's and the school's
- * come back the next day. Also, in memory only, how Plans was last opened,
- * for its one measurement.
+ * come back the next day.
  */
 
-export type PlansFrom = "menu" | "ask" | "settings" | "pause";
 /** What "Not now" sets aside: a moment's plan ask, or the school ask. */
 export type AskKey = AskMoment | "school";
 
@@ -21,9 +19,6 @@ type AskState = {
   /** account → moment → the local day it was dismissed. */
   dismissed: Record<string, Partial<Record<AskKey, string>>>;
   dismiss: (account: string, ask: AskKey, day?: string) => void;
-  /** How Plans is being opened (memory only). */
-  plansFrom: PlansFrom;
-  openingPlans: (from: PlansFrom) => void;
 };
 
 const storage = createJSONStorage(() => ({
@@ -62,15 +57,11 @@ export const useAskStore = create<AskState>()(
             [account]: { ...state.dismissed[account], [ask]: day },
           },
         })),
-      plansFrom: "menu",
-      openingPlans: (from) => set({ plansFrom: from }),
     }),
     {
       name: "amp.asks",
       storage,
       version: 1,
-      // Only the days asks were set aside are kept; how Plans opened is
-      // this page's.
       partialize: (state) => ({ dismissed: state.dismissed }),
     },
   ),

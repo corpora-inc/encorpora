@@ -124,7 +124,7 @@ afterEach(() => {
   vi.mocked(track).mockClear();
 });
 
-test("a checkpoint card: what moved, its one line, the plans' own prices bare, and Plans over this screen", async () => {
+test("a checkpoint card: what moved, its one line, the plans' own prices bare, and Choose your plan for the learner over this screen", async () => {
   seed();
   queryClient.setQueryData(
     qk.account(SESSION.accountId, "checkpoint", "pip", 30),
@@ -152,7 +152,7 @@ test("a checkpoint card: what moved, its one line, the plans' own prices bare, a
   expect(screen.queryByText(/Unlimited practice/)).toBeNull();
   expect(
     screen.getByRole("link", { name: "See plans" }).getAttribute("href"),
-  ).toBe("/family/f1/plans");
+  ).toBe("/family/f1/pay/pip");
   expect(track).toHaveBeenCalledWith("ask_view", {
     moment: "30",
     persona: "parent",

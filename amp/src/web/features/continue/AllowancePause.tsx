@@ -6,6 +6,7 @@ import { useSessionOrNull } from "../../lib/session";
 import { payLearnerFor } from "../pay/paths";
 import { learnerOrigin, payOver } from "../pay/address";
 import { takeBackToPay, type HandedDevice } from "../pay/take-back";
+import { openingPay } from "../pay/opened-from";
 import { TalkToUs } from "../schools/TalkToUs";
 import { Button, buttonClass } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
@@ -168,7 +169,15 @@ export function AllowancePause({
               if (!continued.current) {
                 continued.current = true;
                 track("continue_click");
+                // The pause's ask (moment 100) leads to "Choose your plan".
+                if (offers)
+                  track("ask_click", {
+                    moment: "100",
+                    persona: offers === "parent" ? "parent" : "adult",
+                    to: "pay",
+                  });
               }
+              openingPay("pause");
               // A practice profile's plan is its family's (paths.ts).
               const me = queryClient.getQueryData(meOptions(session).queryKey);
               const payer =
@@ -202,6 +211,7 @@ export function AllowancePause({
             // The device goes back to the parent (a family hand-over ends,
             // as its way home ends it), and paying opens over the child's
             // page on the parent's own sign-in (pay/take-back.ts).
+            openingPay("pause");
             void takeBackToPay(back, learner.id, (to) =>
               navigate({ to: to as never }),
             )
@@ -223,9 +233,7 @@ export function AllowancePause({
           Continue with AMP
         </Button>
       )}
-      {offers && learner && (
-        <PauseMore viewer={offers} learnerId={learner.id} />
-      )}
+      {offers && learner && <PauseMore viewer={offers} />}
       {errors.toast}
       {viewer === "staff" && (
         <TalkToUsButton variant="primary" className={styles.action} />

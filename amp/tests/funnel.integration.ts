@@ -1171,23 +1171,29 @@ test(
       // First seen before the window: the ask in it still counts.
       await visit(-20, card, [{ event: "landing_view" }]);
       await visit(2, card, [
-        { event: "ask_view", props: { moment: "first-result", persona: "parent" } },
+        {
+          event: "ask_view",
+          props: { moment: "first-result", persona: "parent" },
+        },
         {
           event: "ask_click",
-          props: { moment: "first-result", persona: "parent", to: "plans" },
+          props: { moment: "first-result", persona: "parent", to: "pay" },
         },
-        { event: "plans_view", props: { from: "ask" } },
-        { event: "pay_open", props: { method: "card" } },
+        { event: "pay_open", props: { method: "card", from: "ask" } },
         { event: "checkout_start", props: { interval: "year" } },
       ]);
       await visit(3, funds, [
         { event: "ask_view", props: { moment: "25", persona: "parent" } },
         {
           event: "ask_click",
-          props: { moment: "25", persona: "parent", to: "plans" },
+          props: { moment: "25", persona: "parent", to: "pay" },
         },
-        { event: "plans_view", props: { from: "ask", program: "az-esa" } },
-        { event: "pay_open", props: { method: "esa" } },
+        {
+          event: "pay_open",
+          props: { method: "esa", from: "ask", program: "az-esa" },
+        },
+        { event: "pay_step", props: { step: "plan" } },
+        { event: "pay_step", props: { step: "name" } },
         {
           event: "purchase_attempt",
           props: {
@@ -1200,7 +1206,9 @@ test(
       await visit(4, later, [
         { event: "ask_view", props: { moment: "50", persona: "adult" } },
         { event: "ask_dismiss", props: { moment: "50", persona: "adult" } },
-        { event: "plans_view", props: { from: "menu" } },
+        { event: "pay_open", props: { method: "card", from: "menu" } },
+        { event: "pay_method", props: { method: "esa" } },
+        { event: "pay_step", props: { step: "program" } },
       ]);
       // Before the window: not in it.
       await visit(-5, earlier, [
@@ -1229,14 +1237,14 @@ test(
         report.ask.steps.find((s) => s.step === name)!;
       assert.equal(step("ask_view").visitors, 3);
       assert.equal(step("ask_click").visitors, 2);
-      assert.equal(step("plans_view").visitors, 3);
-      assert.equal(step("pay_open:card").visitors, 1);
+      assert.equal(step("pay_open:card").visitors, 2);
       assert.equal(step("pay_open:esa").visitors, 1);
+      assert.equal(step("pay_step:name").visitors, 1);
       assert.equal(step("checkout_start").visitors, 1);
       assert.equal(step("invoice").visitors, 1);
       assert.equal(step("purchase").visitors, 1);
       assert.equal(step("purchase").fromAsk, 1 / 3);
-      assert.equal(report.ask.plansViews, 3);
+      assert.equal(report.ask.sheetViews, 3);
       assert.deepEqual(report.ask.moments, [
         { moment: "25", viewed: 1, clicked: 1, dismissed: 0 },
         { moment: "50", viewed: 1, clicked: 0, dismissed: 1 },
