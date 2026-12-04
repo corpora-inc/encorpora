@@ -5,8 +5,8 @@ import { meOptions, queryClient } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
 import { payLearnerFor } from "../pay/paths";
 import { learnerOrigin, payOver } from "../pay/address";
-import { takeBackToPay, type HandedDevice } from "../pay/take-back";
 import { openingPay } from "../pay/opened-from";
+import { takeBackToPay, type HandedDevice } from "../pay/take-back";
 import { TalkToUs } from "../schools/TalkToUs";
 import { Button, buttonClass } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
@@ -208,10 +208,10 @@ export function AllowancePause({
           onClick={() => {
             if (returning) return;
             setReturning(true);
+            openingPay("pause");
             // The device goes back to the parent (a family hand-over ends,
             // as its way home ends it), and paying opens over the child's
             // page on the parent's own sign-in (pay/take-back.ts).
-            openingPay("pause");
             void takeBackToPay(back, learner.id, (to) =>
               navigate({ to: to as never }),
             )

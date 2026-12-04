@@ -84,15 +84,23 @@ li[data-state="now"] .name {
   color: var(--color-on-surface);
   font-weight: 600;
 }
-/* A phone shows the bars; each step's name stays for assistive technology. */
+/* On a phone a step's name is a size smaller, so up to four fit their
+   columns at 320 px. */
 @media (max-width: 559px) {
   .name {
+    font-size: var(--text-small);
+  }
+}
+/* A long flow on a phone shows the bars; each step's name stays for
+   assistive technology. */
+@media (max-width: 559px) {
+  .steps[data-long] .name {
     position: absolute;
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
   }
-  .step {
+  .steps[data-long] .step {
     position: relative;
   }
 }

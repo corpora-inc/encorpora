@@ -83,6 +83,33 @@
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
+/* A choice made, with Change at its end (EsaPanel `Chosen`): the term, the
+   value, and the action on one baseline. Change's text ends at the column's
+   edge (the tabs' edge); its 44 px target reaches into the row's padding
+   above and below, so the row keeps its height. */
+.summary > div.chosen {
+  grid-template-columns: minmax(7.5em, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+}
+/* A narrow phone: the term's column as wide as "Program", so a program's
+   name keeps its line. */
+@media (max-width: 400px) {
+  .summary > div.chosen {
+    grid-template-columns: 4.5em minmax(0, 1fr) auto;
+    gap: var(--space-3);
+  }
+}
+.summary .changeCell {
+  margin: 0;
+}
+.summary .change.change {
+  min-height: var(--target-min);
+  margin-block: calc((var(--target-min) - var(--text-label) * 1.45) / -2);
+  margin-inline-end: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  font-size: var(--text-label);
+  line-height: 1.45;
+}
 .field {
   display: grid;
   gap: var(--space-1);
@@ -243,8 +270,8 @@
 }
 /* Education funds, under its steps: create the invoice, start right away,
    the program pays. Three parts on a quiet band: on a phone, equal
-   columns, each mark over its words; from 560 px, one line each, the mark
-   beside. "start" leads. */
+   columns, each mark over its words in two lines, tops aligned; from
+   560 px, one line each, the mark beside. "start" leads. */
 .instant.instant {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -264,7 +291,15 @@
   font-size: var(--text-small);
   line-height: 1.35;
 }
+/* On a phone, each part's words in its two lines. */
+.instant .line {
+  display: block;
+  white-space: nowrap;
+}
 @media (min-width: 560px) {
+  .instant .line {
+    display: inline;
+  }
   /* Each part on one line, spread across the band. */
   .instant.instant {
     grid-template-columns: repeat(3, auto);

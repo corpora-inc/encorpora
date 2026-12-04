@@ -3,12 +3,16 @@ import styles from "./FlowSteps.module.css";
 
 /**
  * Where a step flow stands (a parent's setup, the pay steps): "Step 2 of 3"
- * and a bar per step, filled up to the current one, with each step's name
- * from 560 px. A step already done is a link to its own address, the only
+ * and a bar per step, filled up to the current one, each with its step's
+ * name under it (a flow of five or more steps names them from 560 px: on a
+ * phone their names don't fit). A step already done is a link to its own address, the only
  * way back inside a flow (there is no in-page Back); the current step is
  * marked for assistive technology; the steps ahead are inert. Next stays
  * the step's own primary action. A flow of one step shows nothing.
  */
+/** Up to this many steps, every step's name fits a phone's width. */
+const LONG = 4;
+
 export function FlowSteps({
   steps,
   current,
@@ -27,7 +31,11 @@ export function FlowSteps({
 }) {
   if (steps.length < 2) return null;
   return (
-    <nav className={styles.steps} aria-label={label}>
+    <nav
+      className={styles.steps}
+      aria-label={label}
+      data-long={steps.length > LONG ? "" : undefined}
+    >
       <p className={styles.count}>
         Step {current + 1} of {steps.length}
       </p>
