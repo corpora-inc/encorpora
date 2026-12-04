@@ -13,6 +13,7 @@ import {
   type WorkbookRenderer,
 } from "../src/workbook/pdf.js";
 import { composableDate } from "../src/workbook/routes.js";
+import { workbookWorker } from "../src/workbook/off-thread.js";
 import { sampleLearners, simulateLearner } from "../src/workbook/synthetic.js";
 import { freeAllowance } from "../src/learning/free-allowance.js";
 import { randomUUID } from "node:crypto";
@@ -212,6 +213,69 @@ test("draft options and rolls do not issue workbooks; explicit issue is retry-sa
       404,
     );
   } finally {
+    await server.close();
+  }
+});
+
+test("a preview composes after the learner's transaction ends; an issue composes inside it", async () => {
+  // A parent's Today previews a first workbook for each child. Composing one
+  // takes about a second on the worker; held inside the learner's
+  // transaction, it kept the learner's row and the account's lock, and a
+  // hand-over to that child (the account's lock) and the child's page (their
+  // row) waited behind it.
+  const { repository } = memoryRepository();
+  let open = 0;
+  const watched = {
+    ...repository,
+    transaction: async <T>(
+      account: string,
+      id: string,
+      run: (tx: LearnerTransaction) => Promise<T>,
+    ) => {
+      open += 1;
+      try {
+        return await repository.transaction(account, id, run);
+      } finally {
+        open -= 1;
+      }
+    },
+  } as Repository;
+  const worker = workbookWorker();
+  const compose = worker.compose;
+  const composedWithin: number[] = [];
+  worker.compose = (input) => {
+    composedWithin.push(open);
+    return compose(input);
+  };
+  const server = app(watched);
+  try {
+    const draft = {
+      date: today,
+      minutes: 45,
+      paper: "letter",
+      requestId: randomUUID(),
+      choices: { areas: [], lean: "level", lesson: true },
+    };
+    const preview = await server.inject({
+      method: "POST",
+      url: `${url}/preview`,
+      headers,
+      payload: draft,
+    });
+    assert.equal(preview.statusCode, 200, preview.body);
+    assert.deepEqual(composedWithin, [0], "the preview composed after commit");
+    const issued = await server.inject({
+      method: "POST",
+      url: `${url}/issue`,
+      headers,
+      payload: draft,
+    });
+    assert.equal(issued.statusCode, 201, issued.body);
+    // Same plan, same workbook, wherever it was composed.
+    assert.equal(issued.json().code, preview.json().code);
+    assert.deepEqual(composedWithin, [0, 1], "the issue composed in turn");
+  } finally {
+    worker.compose = compose;
     await server.close();
   }
 });

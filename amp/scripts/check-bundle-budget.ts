@@ -80,8 +80,11 @@ const budget = {
   pathwaysJs: 15 * KB,
   /** Practice's code beyond the entry: the app screen and the practice
    * workspace with everything they import (2026-11-15: 525 KB; 696 KB
-   * while the coin and bill pictures were inside it). */
-  practiceJs: 540 * KB,
+   * while the coin and bill pictures were inside it).
+   * 2026-12-03: measured 539.8 KB on main (584395f0f), 540.4 KB with the
+   * first workbook's cards asking one preview at a time and asking nothing
+   * while practice starts or the router moves (lib/practice-starting.ts). */
+  practiceJs: 540.5 * KB,
 };
 
 const dist = process.argv[2]
