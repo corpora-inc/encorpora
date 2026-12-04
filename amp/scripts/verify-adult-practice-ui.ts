@@ -260,7 +260,7 @@ async function choose(
     .getByRole("menuitem", { name })
     .filter({
       has: page.locator(
-        '[data-place="home"], [data-place="me"], [data-place^="school:"]',
+        '[data-place="home"], [data-place="me"], [data-place^="school:"], [data-place^="class:"]',
       ),
     })
     .click();
@@ -576,7 +576,9 @@ async function teacherStarts(
   );
   await measured(page, `${label} own switcher`);
   await shot(page, "switcher", width, theme, engine);
-  await choose(page, fromOwn, new RegExp(school));
+  // A teacher's one class, without the school's overview, is the school's
+  // entry: that class (schools/opening.ts).
+  await choose(page, fromOwn, /Grade 8 Math/);
   await schoolReady();
   await openHome(page, origin);
   await schoolReady();
