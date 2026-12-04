@@ -21,18 +21,21 @@ type Reader = {
 };
 
 /** Whether where it opens depends on how many classes they see there: only
- * then are they counted. */
+ * then are they counted (`schoolOpening`'s first question). */
 export const opensByClasses = ({ solo, overview }: Reader) => !overview || solo;
 
-export function schoolOpening({
+export const schoolOpening = ({
   solo,
   overview,
   classes,
 }: Reader & {
   /** How many classes they see there this year (two means "more than one"). */
   classes: number;
-}): SchoolOpening {
-  if (!opensByClasses({ solo, overview })) return "overview";
-  if (classes === 1) return "class";
-  return overview && classes > 1 ? "overview" : "classes";
-}
+}): SchoolOpening =>
+  overview && !solo
+    ? "overview"
+    : classes === 1
+      ? "class"
+      : overview && classes > 1
+        ? "overview"
+        : "classes";

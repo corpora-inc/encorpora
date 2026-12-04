@@ -79,9 +79,7 @@ const opened = (org: {
 }) =>
   org.setupPending
     ? setupPath(org.id)
-    : org.opens
-      ? openedAt(org.id, org.opens, org.only?.id)
-      : `school/${org.id}`;
+    : openedAt(org.id, org.opens ?? "overview", org.only?.id);
 
 /** Their own family's side: their children, or the way into it. */
 /** The adult's own name as they gave it (R12): their given name, else the
@@ -247,15 +245,14 @@ export function placeGroups(
     }
     const mine = classes.filter((klass) => klass.orgId === org.id);
     for (const klass of mine) classes.splice(classes.indexOf(klass), 1);
-    // A school that is its one class for them is that class, as its
-    // Teacher or Aide (docs/design/ia.md; schools/opening.ts).
-    if (org.opens === "class" && org.only && !org.setupPending) {
-      const only = org.only;
-      const taught = mine.find((klass) => klass.id === only.id);
+    // A school that is its one class for them (`only`, schools/opening.ts)
+    // is that class, as their Teacher or Aide (docs/design/ia.md). Any class
+    // they teach there is that one.
+    if (org.only && !org.setupPending) {
       teaching.push({
-        id: `class:${org.id}:${only.id}`,
-        name: only.name,
-        detail: taught ? roleName[taught.role] : roles(org.roles),
+        id: `class:${org.id}:${org.only.id}`,
+        name: org.only.name,
+        detail: mine[0] ? roleName[mine[0].role] : roles(org.roles),
         path: opened(org),
         ...demo,
       });

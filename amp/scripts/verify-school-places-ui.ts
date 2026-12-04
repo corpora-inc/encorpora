@@ -817,7 +817,12 @@ async function whereSchoolsOpen(
         .getByRole("link", { name: "Birch Lane School settings" })
         .click();
       await page.waitForURL(`${origin}${school}/settings`);
-      await page.getByRole("heading", { level: 1 }).first().waitFor();
+      // The school's frame: its Classes tab, on a phone too.
+      await page
+        .getByRole("link", { name: "Classes", exact: true })
+        .filter({ visible: true })
+        .first()
+        .waitFor();
       const tabs = await page
         .getByRole("link")
         .filter({ visible: true })
