@@ -12,7 +12,11 @@ import { freeAllowance } from "../../../../learning/free-allowance";
 import { track } from "../../../lib/analytics";
 import { sheetOf, sheetState } from "../../../nav/sheet";
 import { checkpointOptions } from "../api";
-import { checkpointTitle, progressLines } from "../checkpoint-words";
+import {
+  checkpointTitle,
+  grownUpTitle,
+  progressLines,
+} from "../checkpoint-words";
 import { CHECKPOINT_SHEET } from "../first-result";
 import { CheckpointResult } from "../FirstResult";
 
@@ -93,10 +97,8 @@ test("nothing moved: the answers right without help when most were, else what wa
       kind: "child",
     }),
   ).toEqual(["10 more problems done."]);
-  expect(checkpointTitle(30, { kind: "own" })).toBe("30 problems done.");
-  expect(checkpointTitle(30, { kind: "grown-up", name: "Pip" })).toBe(
-    "Pip after 30 problems",
-  );
+  expect(checkpointTitle(30)).toBe("30 problems done.");
+  expect(grownUpTitle("Pip")).toBe("Pip’s math so far");
 });
 
 const session = { accountId: "a1", token: "t" };
@@ -149,7 +151,9 @@ test("an adult at 20: their lines, a workbook from these answers, the quiet ask,
   expect(ask?.hasAttribute("data-quiet")).toBe(true);
   // No level rows: a checkpoint stays compact.
   expect(document.querySelectorAll("[data-area]")).toHaveLength(0);
-  expect(screen.queryByText("Tell a grown-up")).toBeNull();
+  expect(
+    document.querySelector("[data-show-grown-up], [data-send-link]"),
+  ).toBeNull();
   await act(async () => screen.getByText("Keep practicing").click());
   expect(sheetOf(history.location.state)).toBeNull();
   expect(track).toHaveBeenCalledWith("checkpoint_keep_going", {
@@ -167,7 +171,7 @@ test("at 30 the free workbooks left; at 90, all five made, nothing", async () =>
   expect(screen.queryByText(/workbook/i)).toBeNull();
 });
 
-test("a child's checkpoint: no grade, no workbook, no ask; Show a grown-up turns it", async () => {
+test("a child's checkpoint: no grade, no workbook, no ask, no price; one action beside Keep practicing", async () => {
   await mount(
     "child",
     30,
@@ -177,17 +181,18 @@ test("a child's checkpoint: no grade, no workbook, no ask; Show a grown-up turns
   );
   expect(screen.getByText("30 problems done.")).toBeTruthy();
   expect(screen.getByText("You moved up in Geometry.")).toBeTruthy();
-  expect(document.body.textContent).not.toMatch(/\bGr(ade)? ?\d|\bK\b/);
-  expect(document.querySelector("[data-ask]")).toBeNull();
+  expect(document.body.textContent).not.toMatch(/\bGr(ade)? ?\d|\bK\b|\$/);
+  expect(document.querySelector("[data-ask], [data-send-link]")).toBeNull();
   expect(screen.queryByText(/workbook/i)).toBeNull();
-  expect(screen.getByText("Tell a grown-up")).toBeTruthy();
+  const actions = [
+    ...document.querySelectorAll("[data-checkpoint] button"),
+  ].map((button) => button.textContent);
+  expect(actions).toEqual(["Keep practicing", "Show a grown-up"]);
   await act(async () => screen.getByText("Show a grown-up").click());
-  expect(screen.getByText("Pip after 30 problems")).toBeTruthy();
-  expect(screen.queryByText("Tell a grown-up")).toBeNull();
+  expect(screen.getByText("Pip’s math so far")).toBeTruthy();
   expect(
     screen.getByText("Pip moved up in Geometry: Grade 4 to Grade 5."),
   ).toBeTruthy();
-  expect(document.querySelector('[data-ask="30"]')).toBeTruthy();
   expect(document.querySelector("input, textarea")).toBeNull();
   expect(track).toHaveBeenCalledWith("show_grown_up", { at: 30 });
 });

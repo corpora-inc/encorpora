@@ -135,7 +135,7 @@ export const PREVIEW_PERSONAS: readonly PreviewPersona[] = [
     name: "Parent at 29",
     label: "Parent, child at 29 free problems",
     stage:
-      "One unnamed child, one answer from checkpoint 30: the child's view, Show a grown-up, Tell a grown-up",
+      "One child, Wren, one answer from checkpoint 30: the child's view, Show a grown-up, the grown-up view and its plan",
     home: "/",
   },
   {

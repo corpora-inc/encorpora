@@ -14,8 +14,13 @@ import { gradeName } from "../../../learning/level-check";
 export type CheckpointReader =
   { kind: "own" } | { kind: "child" } | { kind: "grown-up"; name: string };
 
-const and = (titles: readonly string[]) =>
-  titles.length > 1 ? `${titles[0]} and ${titles[1]}` : (titles[0] ?? "");
+/** A line's longest: two lines on a phone held upright. */
+const LINE = 64;
+/** "A and B" when the whole line stays within two lines, else "A". */
+const and = (titles: readonly string[], line: (named: string) => string) => {
+  const both = titles.length > 1 ? line(`${titles[0]} and ${titles[1]}`) : "";
+  return both && both.length <= LINE ? both : line(titles[0] ?? "");
+};
 
 /** The progress lines, most telling first, at most `max`. There is always
  * one: the problems done, when nothing else is true to say. */
@@ -38,7 +43,10 @@ export function progressLines(
   }
   if (progress.learned.length)
     lines.push(
-      `${who} learned ${and(progress.learned.map((s) => s.title))} without help.`,
+      and(
+        progress.learned.map((s) => s.title),
+        (named) => `${who} learned ${named} without help.`,
+      ),
     );
   const { independent, answered } = progress;
   if (independent > 0 && independent * 2 >= answered)
@@ -49,15 +57,22 @@ export function progressLines(
     );
   if (progress.practiced.length)
     lines.push(
-      `${who} practiced ${and(progress.practiced.map((s) => s.title))}.`,
+      and(
+        progress.practiced.map((s) => s.title),
+        (named) => `${who} practiced ${named}.`,
+      ),
     );
   if (!lines.length)
     lines.push(`${progress.at - progress.since} more problems done.`);
   return lines.slice(0, max);
 }
 
-/** The checkpoint's title: the count, or whose it is for a grown-up. */
-export const checkpointTitle = (at: number, reader: CheckpointReader) =>
-  reader.kind === "grown-up"
-    ? `${reader.name} after ${at} problems`
-    : `${at} problems done.`;
+/** A checkpoint's title, the learner's own: the count. */
+export const checkpointTitle = (at: number) => `${at} problems done.`;
+
+/** The grown-up view's title, on the first result and every checkpoint. */
+export const grownUpTitle = (name: string) => `${name}’s math so far`;
+
+/** The grown-up view's one sentence on what AMP is doing. */
+export const grownUpAbout = (name: string) =>
+  `AMP finds ${name}’s level in each part of math and picks every next problem from it.`;

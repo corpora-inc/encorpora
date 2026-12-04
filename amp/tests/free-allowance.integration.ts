@@ -832,6 +832,31 @@ test(
       studentMe.json().family.learners[0].freeAllowance.problems.remaining,
       100,
     );
+    // The family's program and asks reach the child's /me, for the grown-up
+    // view of their result sheet (web features/ask/rule.ts grownUpOffer):
+    // none yet, then the family's own.
+    assert.equal(studentMe.json().fundedProgram, null);
+    assert.equal(studentMe.json().account.asks, undefined);
+    await f.db.query(
+      "INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,'az-esa','account')",
+      [f.account],
+    );
+    await f.db.query(
+      "INSERT INTO amp_account_classifications(user_id,category,note) VALUES($1,'friends_family','fixture')",
+      [f.account.slice(4)],
+    );
+    const studentMeAgain = (
+      await f.app.inject({
+        url: "/api/v1/me",
+        headers: { authorization: `Bearer ${practiceHere.json().token}` },
+      })
+    ).json();
+    assert.deepEqual(studentMeAgain.fundedProgram, {
+      id: "az-esa",
+      source: "account",
+    });
+    assert.equal(studentMeAgain.account.asks, "none");
+    assert.equal(studentMeAgain.account.kind, "student");
     assert.equal(
       (await f.db.query("SELECT count(*)::int AS n FROM amp_trials")).rows[0].n,
       0,

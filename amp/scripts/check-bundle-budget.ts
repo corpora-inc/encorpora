@@ -90,7 +90,10 @@ const budget = {
    * once the first result and the checkpoints became their own chunk
    * (features/level/first-result.ts `loadResultSheets`), asked for as the
    * answer that brings one is given. Round qa/2026-12-03: measured 533.6 KB
-   * (546,355 B), with `/try-it` sharing the workspace's chunks. */
+   * (546,355 B), with `/try-it` sharing the workspace's chunks. The
+   * grown-up view (round 2): 546,311 B, under the same budget: the dots'
+   * own stylesheet (level/LevelDots.module.css) keeps the result sheets'
+   * class names out of practice. */
   practiceJs: 533.7 * KB,
 };
 

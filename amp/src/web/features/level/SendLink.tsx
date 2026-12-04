@@ -34,15 +34,10 @@ const COPY_WORDS = [
  * Returns the button and the panel apart, so the view puts the panel in its
  * content and the button where its actions are.
  */
-export function useSendLink({
-  label,
-  variant = "quiet",
-  className,
-}: {
-  label: string;
-  variant?: "secondary" | "quiet";
-  className?: string;
-}): { button: ReactNode; panel: ReactNode } {
+export function useSendLink({ label }: { label: string }): {
+  button: ReactNode;
+  panel: ReactNode;
+} {
   const [sheet, setSheet] = useState(shareSheet);
   const [open, setOpen] = useState(false);
   const [copy, setCopy] = useState<"copied" | "selected" | null>(null);
@@ -73,8 +68,7 @@ export function useSendLink({
   };
   const button = (
     <Button
-      variant={variant}
-      className={className}
+      variant="quiet"
       aria-expanded={sheet ? undefined : open}
       aria-controls={sheet ? undefined : panel}
       data-send-link=""
