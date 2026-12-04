@@ -95,11 +95,12 @@ const budget = {
    * (round 2) stays under it: the dots' own stylesheet
    * (level/LevelDots.module.css) keeps the result sheets' class names out
    * of practice.
-   * r2-select-overlays: 536.5 KB once the select opens an anchored list (a
-   * Radix Popover; the old picker was a Radix Dialog that practice already
+   * r2-select-overlays: the select opens an anchored list (a Radix
+   * Popover; the old picker was a Radix Dialog that practice already
    * carried) with type-ahead and disabled choices, and the one scrim
-   * (ui/scrim.ts): +2.9 KB over the round's 533.6 KB. */
-  practiceJs: 536.7 * KB,
+   * (ui/scrim.ts): +2.9 KB over the round's 533.6 KB, then 534.9 KB once
+   * the round's plan sheet left practice's imports. */
+  practiceJs: 535.1 * KB,
 };
 
 const dist = process.argv[2]
