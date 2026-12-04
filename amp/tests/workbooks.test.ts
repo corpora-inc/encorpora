@@ -280,7 +280,7 @@ test("a preview composes after the learner's transaction ends; an issue composes
   }
 });
 
-test("previews take turns: the next is read and planned only once the one before is composed", async () => {
+test("an account's previews take turns: the next is read and planned only once the one before is composed; another account's don't wait", async () => {
   // A parent's Today asks a preview for each child at once. Planned all at
   // once they only crowded the server ahead of its one compose at a time.
   const { repository } = memoryRepository();
@@ -293,7 +293,12 @@ test("previews take turns: the next is read and planned only once the one before
       run: (tx: LearnerTransaction) => Promise<T>,
     ) => {
       opened += 1;
-      return repository.transaction(account, id, run);
+      // Another family, with the same sample learner as theirs.
+      return repository.transaction(
+        account === "neighbour" ? "parent" : account,
+        id,
+        run,
+      );
     },
   } as Repository;
   const worker = workbookWorker();
@@ -313,11 +318,11 @@ test("previews take turns: the next is read and planned only once the one before
   };
   const server = app(watched);
   try {
-    const ask = () =>
+    const ask = (account = "parent") =>
       server.inject({
         method: "POST",
         url: `${url}/preview`,
-        headers,
+        headers: { authorization: `Bearer ${account}` },
         payload: {
           date: today,
           minutes: 45,
@@ -331,10 +336,16 @@ test("previews take turns: the next is read and planned only once the one before
     // The first is composing; the second has not been read yet.
     await new Promise((resolve) => setTimeout(resolve, 50));
     assert.equal(opened, 1, "the second waited its turn");
-    held[0]!();
+    // Another family's goes at once.
+    const neighbour = ask("neighbour");
     await waitFor(() => held.length === 2);
     assert.deepEqual(openedAtCompose, [1, 2]);
     held[1]!();
+    assert.equal((await neighbour).statusCode, 200);
+    held[0]!();
+    await waitFor(() => held.length === 3);
+    assert.deepEqual(openedAtCompose, [1, 2, 3]);
+    held[2]!();
     for (const reply of await Promise.all(both))
       assert.equal(reply.statusCode, 200, reply.body);
     // A failed preview passes the turn on.

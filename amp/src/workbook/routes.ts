@@ -322,15 +322,19 @@ export async function planWorkbook(
 }
 
 /*
- * Previews take turns in a process. The worker composes one at a time
- * anyway; previews read and planned all at once (a parent's screen asks one
- * per child, as soon as it shows) would only crowd the event loop and the
- * database pool ahead of it, and hold back the screen the parent opens next.
+ * An account's previews take turns. A parent's screen asks one per child as
+ * soon as it shows; read and planned all at once, they only crowd the
+ * server ahead of its one compose at a time, and hold back the screen the
+ * parent opens next. Other accounts never wait on them.
  */
-let previewTail: Promise<unknown> = Promise.resolve();
-function previewInTurn<T>(work: () => Promise<T>): Promise<T> {
-  const turn = previewTail.then(work);
-  previewTail = turn.catch(() => undefined);
+const previewTails = new Map<string, Promise<unknown>>();
+function previewInTurn<T>(account: string, work: () => Promise<T>) {
+  const turn = (previewTails.get(account) ?? Promise.resolve()).then(work);
+  const tail = turn.catch(() => undefined);
+  previewTails.set(account, tail);
+  void tail.then(() => {
+    if (previewTails.get(account) === tail) previewTails.delete(account);
+  });
   return turn;
 }
 
@@ -575,7 +579,9 @@ export function registerWorkbookRoutes(
           // from and lets the learner go before composing it (about a second
           // on the worker): their practice, a hand-over to them and their
           // page's reads never wait on a preview a parent's screen asked for.
-          const record = await previewInTurn(async () => {
+          const record = await previewInTurn(accountId, async () => {
+            // Asked and left (another screen, another draft): nobody waits.
+            if (request.raw.socket?.destroyed) return null;
             const plan = await options.repository.transaction(
               accountId,
               learnerId,
@@ -590,6 +596,7 @@ export function registerWorkbookRoutes(
             );
             return "status" in plan ? plan.record : composeWorkbookFrom(plan);
           });
+          if (!record) return reply.code(204).send();
           return reply.code(200).send(workbookSummary(record));
         }
         const result = await options.repository.transaction(
