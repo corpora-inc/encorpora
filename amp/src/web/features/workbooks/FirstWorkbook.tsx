@@ -31,7 +31,13 @@ const FIRST_MINUTES = 45;
  * else a preview, which spends nothing. Downloading issues the preview
  * (one free workbook, when no plan covers them) and saves it.
  */
-export function useFirstWorkbook(learnerId: string, enabled = true) {
+export function useFirstWorkbook(
+  learnerId: string,
+  enabled = true,
+  /** No workbook of theirs exists, so none today: the preview is asked at
+   * once, with no read of the day before it. */
+  none = false,
+) {
   const session = useSession();
   const client = useQueryClient();
   const [date] = useState(localDate);
@@ -46,12 +52,13 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
   } as const;
   const history = useQuery({
     ...workbookHistoryOptions(session, learnerId, date),
-    enabled,
+    enabled: enabled && !none,
   });
+  // A download puts the one it made here, read or not.
   const made = history.data?.workbooks[0];
   const preview = useQuery({
     ...workbookPreviewOptions(session, learnerId, input),
-    enabled: enabled && history.isSuccess && !made,
+    enabled: enabled && (none || history.isSuccess) && !made,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -102,16 +109,20 @@ export function FirstWorkbookCard({
   learnerId,
   onDownload,
   held = false,
+  none = false,
 }: {
   learnerId: string;
   /** After the press, before the download (analytics). */
   onDownload?: () => void;
   /** Asks nothing more: the screen is being left. */
   held?: boolean;
+  /** Known to have no workbook yet (`useFirstWorkbook`). */
+  none?: boolean;
 }) {
   const { workbook, error, retry, download } = useFirstWorkbook(
     learnerId,
     !held,
+    none,
   );
   const failed = !workbook && error;
   return (
@@ -210,5 +221,11 @@ export function FirstWorkbookUntilMade({
   // Latched in render (no effect): the card never leaves once shown.
   if (show && !shown) setShown(true);
   if (!show) return null;
-  return <FirstWorkbookCard learnerId={learnerId} held={held} />;
+  return (
+    <FirstWorkbookCard
+      learnerId={learnerId}
+      held={held}
+      none={any.data?.workbooks.length === 0}
+    />
+  );
 }

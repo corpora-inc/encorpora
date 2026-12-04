@@ -125,19 +125,15 @@ function renderCard(start: { answered?: number; cached?: boolean } = {}) {
       waiting.delete(key);
     });
   };
-  /** Today's history is on its way: a preview is the card's next ask. */
-  const previewIsNext = async () => {
-    await answer(HISTORY);
-    await vi.waitFor(() =>
-      expect(asked.map((entry) => entry.path)).toContainEqual(
-        expect.stringMatching(/\/workbooks\?date=/),
-      ),
+  /** Whether any workbook exists is on its way: nothing else is. */
+  const historyAsked = () =>
+    vi.waitFor(() =>
+      expect(asked.map((entry) => entry.path)).toEqual([HISTORY]),
     );
-  };
   return {
     asked,
     answer,
-    previewIsNext,
+    historyAsked,
     router,
     practiceLoad,
     /** The child's answers as the screen's record has them now. */
@@ -146,16 +142,27 @@ function renderCard(start: { answered?: number; cached?: boolean } = {}) {
   };
 }
 
+test("with no workbook yet, the card asks its preview straight away, with no read of the day", async () => {
+  const card = renderCard();
+  await card.historyAsked();
+  await card.answer(HISTORY);
+  await vi.waitFor(() => expect(card.previews()).toHaveLength(1));
+  expect(card.asked.map((entry) => entry.path)).toEqual([
+    HISTORY,
+    "/api/v1/learners/child-1/workbooks/preview",
+  ]);
+});
+
 test("while a hand-over starts from the screen, the card asks for no preview; a failed one lets it go", async () => {
   const card = renderCard();
-  await card.previewIsNext();
+  await card.historyAsked();
   // The parent presses "Practice with Theo": the hand-over is on its way.
   const handOver = deferred();
   let started!: Promise<void>;
   act(() => {
     started = startingPractice(() => handOver.promise);
   });
-  await card.answer(`${HISTORY}?date`);
+  await card.answer(HISTORY);
   await settle();
   expect(card.previews()).toEqual([]);
   // It failed: the card takes up where it was.
@@ -168,24 +175,22 @@ test("while a hand-over starts from the screen, the card asks for no preview; a 
 
 test("while the screen is being left for practice, the card asks nothing more", async () => {
   const card = renderCard();
-  await card.previewIsNext();
+  await card.historyAsked();
   // "Practice as yourself" is a link: practice's screen is loading.
   act(() => {
     card.router.history.push("/practice");
   });
   await vi.waitFor(() => expect(card.router.state.status).toBe("pending"));
-  await card.answer(`${HISTORY}?date`);
+  await card.answer(HISTORY);
   await settle();
-  expect(card.previews()).toEqual([]);
+  expect(card.asked.map((entry) => entry.path)).toEqual([HISTORY]);
   await act(async () => card.practiceLoad.resolve());
 });
 
 test("held before the card first shows, it asks nothing more and doesn't show", async () => {
   const card = renderCard();
   // Whether any workbook exists is on its way when the parent presses.
-  await vi.waitFor(() =>
-    expect(card.asked.map((entry) => entry.path)).toEqual([HISTORY]),
-  );
+  await card.historyAsked();
   const handOver = deferred();
   act(() => {
     void startingPractice(() => handOver.promise);
