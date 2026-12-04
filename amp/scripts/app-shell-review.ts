@@ -45,7 +45,7 @@ export async function assertProgressPolish(page: Page, tag: string) {
   const picker = page.locator(".progress-controls .premium-select");
   const before = (await picker.boundingBox())?.width ?? 0;
   await choose(picker, "data");
-  await page.getByRole("dialog", { name: "Math area" }).waitFor({
+  await page.getByRole("listbox", { name: "Math area" }).waitFor({
     state: "hidden",
   });
   await picker.locator("span", { hasText: /^Data$/ }).waitFor();
@@ -56,7 +56,7 @@ export async function assertProgressPolish(page: Page, tag: string) {
     );
   // The fixed width has to hold the longest name on a wide screen.
   await choose(picker, "modeling");
-  await page.getByRole("dialog", { name: "Math area" }).waitFor({
+  await page.getByRole("listbox", { name: "Math area" }).waitFor({
     state: "hidden",
   });
   // The picker names the choice a render after its sheet closes. Read it
@@ -84,7 +84,7 @@ export async function assertProgressPolish(page: Page, tag: string) {
       `longest area “${longest.text}” ${longest.clipped ? "is clipped" : "was not selected"}`,
     );
   await choose(picker, "");
-  await page.getByRole("dialog", { name: "Math area" }).waitFor({
+  await page.getByRole("listbox", { name: "Math area" }).waitFor({
     state: "hidden",
   });
   const summary = await page.locator(".progress-heading p").evaluate((el) => {

@@ -424,6 +424,24 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
       await page.goto(origin + route);
       await settle();
     });
+  // The kit's select, open (ui/Select.tsx): its list on the menu surface
+  // with the chosen row, a row not available and the row the keys reached
+  // (its focus ring), and `record` forcing hover, press and focus on every
+  // row; on the page and inside a sheet.
+  for (const [state, specimen, label] of [
+    ["select-open", "select", "Grade band"],
+    ["select-open-sheet", "select-sheet", "State"],
+  ] as const) {
+    await step(state, async () => {
+      await page.goto(`${origin}/design/specimen/${specimen}`);
+      const field = page.getByRole("button", { name: label, exact: true });
+      await field.focus();
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("listbox", { name: label, exact: true }).waitFor();
+      await page.keyboard.press("ArrowUp");
+    });
+    await page.keyboard.press("Escape");
+  }
   // "Add a child" (the family's Settings): the sheet, its birth-year dialog,
   // and the error a failed save shows in place. Choosing the year saves the
   // child (features/family/AddChildren.tsx).

@@ -15,7 +15,26 @@ export type ListboxOption = {
   label: string;
   /** A second, quieter line, e.g. where the choice's progress is kept. */
   detail?: string;
+  /** Shown, read as unavailable, and skipped by the keys; never chosen. */
+  disabled?: boolean;
 };
+
+/** The menu surface a list laid over the page sits on (ui/Select). */
+export const listboxSurface = styles.surface;
+
+/** Letters typed within this long of each other search as one word. */
+const TYPEAHEAD_MS = 600;
+
+/** Brings a row into its scrolling list's view (`data-listbox-scroll`), by
+ * the least scroll, never moving the page or a panel under it. */
+export function revealRow(list: HTMLElement, row: HTMLElement) {
+  const box = list.getBoundingClientRect();
+  const at = row.getBoundingClientRect();
+  const pad = Number.parseFloat(getComputedStyle(list).paddingTop) || 0;
+  if (at.top < box.top + pad) list.scrollTop -= box.top + pad - at.top;
+  else if (at.bottom > box.bottom - pad)
+    list.scrollTop += at.bottom - (box.bottom - pad);
+}
 
 /**
  * A choice's label over its detail; read aloud as "label, detail". A long
@@ -60,8 +79,10 @@ function OptionText({
 /**
  * A single-choice listbox drawn as stacked rows. Focus stays on the list and
  * `aria-activedescendant` names the active row: arrows, Home and End move it,
- * Enter or Space chooses it, and a click chooses a row directly. Like a native
- * select, `onChange` runs only when the choice differs from `value`.
+ * typing a choice's first letters moves to it, Enter or Space chooses it, and
+ * a click chooses a row directly. A disabled choice is shown and read but
+ * skipped and never chosen. Like a native select, `onChange` runs only when
+ * the choice differs from `value`.
  */
 export function Listbox({
   label,
@@ -88,36 +109,86 @@ export function Listbox({
 }) {
   const fallbackId = useId();
   const base = id ?? fallbackId;
+  const enabled = (index: number) =>
+    !!options[index] && !options[index].disabled;
   const selected = options.findIndex((option) => option.value === value);
   // The active row is held by value, so a list that changes under it keeps
   // the same choice active rather than whatever now sits at that position.
   const [active, setActive] = useState<string | null>(value);
   const found = options.findIndex((option) => option.value === active);
-  const current = found >= 0 ? found : Math.max(0, selected);
+  const current =
+    found >= 0
+      ? found
+      : selected >= 0
+        ? selected
+        : Math.max(0, options.findIndex((_, index) => enabled(index)));
+  const typed = useRef({ text: "", at: 0 });
   const choose = (index: number) => {
     const option = options[index];
+    if (!option || option.disabled) return;
     onSettle?.();
-    if (option && option.value !== value) onChange(option.value);
+    if (option.value !== value) onChange(option.value);
+  };
+  /** The nearest enabled row from `from` in `step`'s direction, `from`
+   * itself included; none, the row the walk started from. */
+  const walk = (from: number, step: 1 | -1, fallback = current) => {
+    for (let index = from; index >= 0 && index < options.length; index += step)
+      if (enabled(index)) return index;
+    return fallback;
+  };
+  /** Typed letters: the next choice whose label starts with them, after
+   * the active one when the same letter is typed again. */
+  const search = (key: string, now: number) => {
+    const fresh = now - typed.current.at > TYPEAHEAD_MS;
+    const text = (fresh ? "" : typed.current.text) + key.toLowerCase();
+    typed.current = { text, at: now };
+    const repeat = [...text].every((letter) => letter === text[0]);
+    const needle = repeat ? text[0]! : text;
+    const start = repeat || fresh ? current + 1 : current;
+    for (let offset = 0; offset < options.length; offset++) {
+      const index = (start + offset) % options.length;
+      if (
+        enabled(index) &&
+        options[index]!.label.toLowerCase().startsWith(needle)
+      )
+        return index;
+    }
+    return null;
   };
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const last = options.length - 1;
+    // A space while a search is being typed is part of it ("New Y…").
+    const searching =
+      typed.current.text !== "" &&
+      event.timeStamp - typed.current.at <= TYPEAHEAD_MS;
+    const letter =
+      event.key.length === 1 &&
+      (event.key !== " " || searching) &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey;
     const next =
       event.key === "ArrowDown"
-        ? Math.min(last, current + 1)
+        ? walk(current + 1, 1)
         : event.key === "ArrowUp"
-          ? Math.max(0, current - 1)
+          ? walk(current - 1, -1)
           : event.key === "Home"
-            ? 0
+            ? walk(0, 1)
             : event.key === "End"
-              ? last
-              : null;
+              ? walk(last, -1)
+              : letter
+                ? search(event.key, event.timeStamp)
+                : null;
+    if (letter) event.preventDefault();
     if (next !== null) {
       event.preventDefault();
       setActive(options[next]!.value);
-      document
-        .getElementById(`${base}-${next}`)
-        ?.scrollIntoView?.({ block: "nearest" });
-    } else if (event.key === "Enter" || event.key === " ") {
+      // Within the list only, never the page under it.
+      const row = document.getElementById(`${base}-${next}`);
+      const list = row?.closest<HTMLElement>("[data-listbox-scroll]");
+      if (row && list) revealRow(list, row);
+      else row?.scrollIntoView?.({ block: "nearest" });
+    } else if (event.key === "Enter" || (event.key === " " && !letter)) {
       event.preventDefault();
       choose(current);
     } else if (event.key === "Escape" && onDismiss) {
@@ -144,10 +215,13 @@ export function Listbox({
           id={`${base}-${index}`}
           role="option"
           aria-selected={option.value === value}
+          aria-disabled={option.disabled || undefined}
           data-value={option.value}
           data-active={index === current || undefined}
           className={styles.option}
-          onPointerMove={() => setActive(option.value)}
+          onPointerMove={() => {
+            if (!option.disabled) setActive(option.value);
+          }}
           onClick={() => choose(index)}
         >
           <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.mark}>
@@ -255,7 +329,8 @@ export function ListboxDisclosure({
       </button>
       {open && (
         <div
-          className={`${styles.popover} ${align === "end" ? styles.end : ""}`}
+          className={`${styles.popover} ${styles.surface} ${align === "end" ? styles.end : ""}`}
+          data-listbox-scroll=""
         >
           <Listbox
             id={`${id}-list`}

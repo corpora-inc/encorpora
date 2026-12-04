@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
-/** Exercise the same dialog and option buttons used by pointer/keyboard users. */
+/** Choose in the app's select (ui/Select.tsx) as a person does: open the
+ * field's list, press the option. */
 export async function choose(locator: Locator, value: string) {
   await locator.click();
-  await locator
-    .page()
-    .getByRole("dialog")
+  // The list this field opened (another listbox may share the page).
+  const id = await locator.getAttribute("aria-controls");
+  assert.ok(id, "the field opened no list");
+  const list = locator.page().locator(`[id=${JSON.stringify(id)}]`);
+  await list
     .locator(`[role="option"][data-value=${JSON.stringify(value)}]`)
     .click();
+  await list.waitFor({ state: "detached" });
 }
 
 /** The app frame's drawer, opened from the logo (app/AppShell.tsx). */

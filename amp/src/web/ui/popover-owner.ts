@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
  *   SVG, plain text) can swallow it. A press inside its own zone is left to
  *   the zone, which toggles it (the same target again) or moves it.
  * - A scroll of the page or of any panel, a resize, Escape, Back and Forward,
- *   and a route change close it. Escape closes only the top one, and focus
+ *   and a route change close it. A scroll inside it (a long list) does not. Escape closes only the top one, and focus
  *   returns to its trigger.
  *
  * A modal (a dialog-style picker, the glossary card, a Radix menu) keeps its
@@ -86,13 +86,17 @@ function listen() {
     },
     true,
   );
-  const moved = (reason: CloseReason) => () => {
+  const moved = (reason: CloseReason) => (event: Event) => {
+    const target = event.target instanceof Node ? event.target : null;
     for (let index = stack.length - 1; index >= 0; index--) {
       const popover = stack[index]!;
       if (popover.modal || popover.keepOnScroll?.()) continue;
       // The scroll its own opening caused (the page's scroll anchoring as it
       // lays out, a press's scroll still landing) is not the reader moving.
       if (reason === "scroll" && settling.has(popover)) continue;
+      // Nor is scrolling within it (a long list of choices): only the page
+      // or a panel moving under it.
+      if (reason === "scroll" && target && popover.contains(target)) continue;
       closeAt(index, reason);
     }
   };

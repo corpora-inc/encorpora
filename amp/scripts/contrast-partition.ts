@@ -31,6 +31,9 @@ export const contrastStates = [
   "/purchase",
   "/purchase/annual",
   "/purchase/funded",
+  // The kit's select, open, on a page and in a sheet (ui/Select.tsx).
+  "select-open",
+  "select-open-sheet",
   "add-child-sheet",
   "dialog-birth-year",
   "add-child-error",

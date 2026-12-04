@@ -42,6 +42,13 @@
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 1px;
 }
+/* Shown and read, never chosen: the muted ink, no hover. */
+.option[aria-disabled="true"],
+.option[aria-disabled="true"]:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-muted-text);
+  cursor: default;
+}
 .disclosure .trigger:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 1px;
@@ -132,8 +139,13 @@
   top: calc(100% + var(--space-1));
   left: 0;
   right: 0;
+}
+/* A list laid over the page, on the menu surface: the disclosure's, and
+   ui/Select's anchored popover (Select.module.css sets its own height). It
+   scrolls within itself (`data-listbox-scroll`), never the page. */
+.surface {
   box-sizing: border-box;
-  max-height: min(320px, 55dvh);
+  max-height: var(--listbox-max-height, min(320px, 55dvh));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-1);
@@ -150,17 +162,35 @@
   min-width: 100%;
   max-width: min(320px, calc(100vw - 2 * var(--space-4)));
 }
-.popover .option {
+/* On the menu surface the active row (under the pointer, or reached by the
+   keys) is the one lit; the focus ring marks it only for the keyboard. */
+.surface .option {
   border-color: transparent;
   background: var(--color-menu);
   color: var(--color-on-menu);
 }
-.popover .option:hover {
+.surface .option:hover,
+.surface .option[data-active] {
   background: var(--color-menu-hover);
   color: var(--color-on-menu);
 }
-.popover .option[aria-selected="true"] {
+.surface .option:active:not([aria-disabled="true"]) {
+  background: var(--color-menu-active);
+  color: var(--color-on-menu);
+}
+.surface .option[aria-selected="true"] {
   border-color: var(--color-primary);
+}
+.surface .option[aria-disabled="true"] {
+  background: var(--color-menu);
+  color: var(--color-muted-text);
+}
+.surface .list:focus .option[data-active] {
+  outline: none;
+}
+.surface .list:focus-visible .option[data-active] {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
 }
 @keyframes listbox-in {
   from {
