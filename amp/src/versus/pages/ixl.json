@@ -4,9 +4,9 @@
   "maker": "IXL Learning",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "A public rule for learned",
-  "line": "IXL scores mastery by a formula it calls proprietary. AMP's rule is public: right without help, more than once.",
-  "description": "AMP vs IXL: IXL practices one skill at a time toward a SmartScore, by a proprietary formula. AMP's rule is open source: right without help, more than once.",
+  "benefit": "Every problem chosen for you",
+  "line": "IXL is a large bank of practice skills, picked one at a time. AMP picks every problem from the learner's answers and keeps old skills alive.",
+  "description": "AMP vs IXL: IXL is a large bank of practice skills, picked one at a time. AMP picks every problem from the learner's answers and keeps old skills alive.",
   "verdict": "IXL organizes practice by skill: the learner or an adult opens a skill, and a SmartScore of 100 marks it mastered [2][6]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

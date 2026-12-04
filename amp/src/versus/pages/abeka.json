@@ -3,9 +3,9 @@
   "name": "Abeka",
   "category": "books",
   "checked": "2026-11-22",
-  "benefit": "A published rationale",
-  "line": "Abeka says its textbooks are tested in the real world, and cites no study. AMP's rationale and source code are public.",
-  "description": "AMP vs Abeka: daily lessons in a fixed order, and no outcome study found. AMP publishes its rationale and source code, and will register its studies first.",
+  "benefit": "Taught and graded for you",
+  "line": "Abeka is a Christian textbook course, with video lessons, one grade a year. AMP teaches and grades each problem at the learner's level.",
+  "description": "AMP vs Abeka: Abeka is a Christian textbook course, with video lessons, one grade a year. AMP teaches and grades each problem at the learner's level.",
   "verdict": "Abeka teaches math in daily lessons, on video with textbooks, in a fixed order that is the same for every learner in a grade. The adult grades the work against answer keys [2][3][8]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {
