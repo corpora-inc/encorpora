@@ -89,6 +89,8 @@ export const FUNNEL_EVENTS = [
   "visit_unavailable",
   "visit_carried",
   "school_door",
+  "pay_method",
+  "pay_step",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -222,15 +224,20 @@ export const ASK_MOMENTS = [
 ] as const;
 /** Who an ask speaks to. */
 export const ASK_PERSONAS = ["parent", "adult", "tutor", "teacher"] as const;
-/** Where an ask's action leads: Plans, the pay sheet, or /schools. */
+/** Where an ask's action leads: "Choose your plan" (the pay sheet), or
+ * /schools. "plans" was the retired Plans page's: kept, so an older tab's
+ * click still counts. */
 export const ASK_TARGETS = ["plans", "pay", "schools"] as const;
 /** The two doors on `/schools` (quote, study), and the study application
  * started and sent. */
 export const SCHOOL_DOOR_STEPS = ["quote", "study", "start", "sent"] as const;
-/** How Plans was opened: the menu, an ask, Settings' plan, or the pause. */
-export const PLANS_FROM = ["menu", "ask", "settings", "pause"] as const;
+/** How "Choose your plan" was opened: the menu, an ask, Settings' plan, or
+ * the pause (the retired Plans page's `plans_view` said the same). */
+export const PAY_FROM = ["menu", "ask", "settings", "pause"] as const;
 /** The pay sheet's tab: card, or education funds. */
 export const PAY_METHODS = ["card", "esa"] as const;
+/** The education-funds steps of the pay sheet. */
+export const PAY_STEPS = ["program", "plan", "name"] as const;
 
 const index = z.number().int().min(0).max(100_000);
 /** An ask to buy: its moment and who it spoke to. */
@@ -447,15 +454,27 @@ export const funnelPropsSchemas = {
     daysSinceFirstVisit: z.number().int().min(0).max(3650),
   }),
   /** Plans opened, and the program the account pays with, if any. */
+  /** The retired Plans page, opened (round 2026-12-03): kept so an older
+   * tab's events still count; "Choose your plan" records `pay_open`. */
   plans_view: z.strictObject({
-    from: z.enum(PLANS_FROM),
+    from: z.enum(PAY_FROM),
     program: z.enum(PITCH_PROGRAMS).optional(),
   }),
   ask_view: ask,
   ask_click: ask.extend({ to: z.enum(ASK_TARGETS) }),
   ask_dismiss: ask,
-  /** The pay sheet opened, on the tab it shows first. */
-  pay_open: z.strictObject({ method: z.enum(PAY_METHODS) }),
+  /** "Choose your plan" opened: the tab it shows first, how it was opened
+   * (none: a learner's own link, a shared address), and the account's
+   * program, if any. */
+  pay_open: z.strictObject({
+    method: z.enum(PAY_METHODS),
+    from: z.enum(PAY_FROM).optional(),
+    program: z.enum(PITCH_PROGRAMS).optional(),
+  }),
+  /** The reader chose a tab of "Choose your plan". */
+  pay_method: z.strictObject({ method: z.enum(PAY_METHODS) }),
+  /** A step of its education-funds wizard, shown. */
+  pay_step: z.strictObject({ step: z.enum(PAY_STEPS) }),
   paywall_view: z.strictObject({ reason: z.enum(PAYWALL_REASONS) }),
   paywall_dismiss: z.strictObject({ reason: z.enum(PAYWALL_DISMISS_REASONS) }),
   plan_view: none,
