@@ -62,8 +62,9 @@ export type VersusPage = {
   /** The day the facts were checked, "2026-11-21"; shown as "Checked
    * November 2026". */
   checked: string;
-  /** The hub's line for this page: two short sentences, the program, then
-   * what AMP does about that program's own weak point. At most 120
+  /** The hub's line for this page: two short sentences. The first says what
+   * the program basically is; the second, why AMP is the better choice as a
+   * whole against that kind of program, not one feature. At most 140
    * characters, no citation marker, and no AMP sentence in more than two
    * pages' lines. */
   line: string;

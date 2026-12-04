@@ -4,9 +4,9 @@
   "maker": "Happy Numbers Inc.",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "Skills, not minutes",
-  "line": "Happy Numbers sets goals in minutes and tasks. AMP counts a skill learned when it is right without help, more than once.",
-  "description": "AMP vs Happy Numbers: a placement test, then goals in minutes and tasks. In AMP, a skill counts as learned when it is right without help, more than once.",
+  "benefit": "No placement test",
+  "line": "Happy Numbers is PreK-5 school software of interactive tasks, after a placement test. AMP needs no test and goes on to precalculus.",
+  "description": "AMP vs Happy Numbers: Happy Numbers is PreK-5 school software of interactive tasks, after a placement test. AMP needs no test and goes on to precalculus.",
   "verdict": "Happy Numbers places a student with a separate test, then the student works through curriculum tasks toward goals set in minutes and tasks [6][2]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

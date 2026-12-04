@@ -177,8 +177,8 @@ test("the validator names each kind of mistake, with its file and place", () => 
     ],
     [
       "a hub line that is too long",
-      (page) => (page.line = "x".repeat(121)),
-      /^pages\/sample\.json: line: is 121 characters; at most 120/,
+      (page) => (page.line = "x".repeat(141)),
+      /^pages\/sample\.json: line: is 141 characters; at most 140/,
     ],
     [
       "a hub line with a citation",
@@ -323,7 +323,7 @@ test("the validator names each kind of mistake, with its file and place", () => 
 
 test("the limits are exactly the writers' brief", () => {
   assert.deepEqual(versusLimits, {
-    line: 120,
+    line: 140,
     description: [110, 160],
     benefit: 32,
     theirs: [1, 3],
@@ -339,7 +339,7 @@ test("the limits are exactly the writers' brief", () => {
   // At each limit, a page is valid: citation markers are not words.
   assert.deepEqual(
     broken((page) => {
-      page.line = "x".repeat(120);
+      page.line = "x".repeat(140);
       page.rows.range = `${words(30)} [1][2].`;
       page.reasons = Array.from({ length: 8 }, (_, index) => ({
         title: `Reason ${index}`,
@@ -392,7 +392,7 @@ test("the hub does not repeat itself: an AMP sentence in at most two lines, a he
     }),
     ["p0", "p1", "p2"].map(
       (slug) =>
-        `pages/${slug}.json: line: shares the AMP sentence "${shared}" with 2 other lines; at most 2 lines may share one: answer this program's own weak point`,
+        `pages/${slug}.json: line: shares the AMP sentence "${shared}" with 2 other lines; at most 2 lines may share one: say why AMP as a whole, in words fitted to this program`,
     ),
   );
   // The program's own sentence is theirs to repeat.
@@ -418,7 +418,7 @@ test("the hub does not repeat itself: an AMP sentence in at most two lines, a he
     }),
     ["p0", "p1", "p2"].map(
       (slug) =>
-        `pages/${slug}.json: benefit: heads 3 of 10 pages with "The problem is the unit"; at most 2: name what AMP does that this program doesn't`,
+        `pages/${slug}.json: benefit: heads 3 of 10 pages with "The problem is the unit"; at most 2: name the whole difference with this program in its own words`,
     ),
   );
   assert.deepEqual(

@@ -3,9 +3,9 @@
   "name": "Study.com",
   "category": "all-in-one",
   "checked": "2026-11-22",
-  "benefit": "No grades to set",
-  "line": "Study.com has the parent plan the work and set the final grade. In AMP, the learner's answers set the work and levels.",
-  "description": "AMP vs Study.com: video lessons in a set order, with the parent planning the work and grading. In AMP, the learner's answers set each problem and each level.",
+  "benefit": "Practice that teaches",
+  "line": "Study.com is video courses in every subject, with a quiz after each lesson. AMP is practice that teaches, checks and sets the next problem.",
+  "description": "AMP vs Study.com: Study.com is video courses in every subject, with a quiz after each lesson. AMP is practice that teaches, checks and sets the next problem.",
   "verdict": "Study.com teaches math in courses of video lessons, each followed by a short quiz, in a set order the parent paces [1][2]. In AMP, assessment and teaching are continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

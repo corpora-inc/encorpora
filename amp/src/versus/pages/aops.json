@@ -3,9 +3,9 @@
   "name": "Art of Problem Solving",
   "category": "books",
   "checked": "2026-11-22",
-  "benefit": "Every part of math at once",
-  "line": "AoPS teaches one subject course at a time. AMP keeps a level in each part of math and gives work at each.",
-  "description": "AMP vs Art of Problem Solving: AoPS teaches hard problems, one subject course at a time. AMP keeps a level in each part of math and gives work at every level.",
+  "benefit": "All of math, at every level",
+  "line": "AoPS teaches contest-style problem solving in books and weekly classes. AMP builds every part of math at the learner's level.",
+  "description": "AMP vs Art of Problem Solving: AoPS teaches contest-style problem solving in books and weekly classes. AMP builds every part of math at the learner's level.",
   "verdict": "Art of Problem Solving teaches through hard problems, one course at a time: the family picks a course, the learner works through its lessons, and full solutions sit in a separate manual [3][5]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

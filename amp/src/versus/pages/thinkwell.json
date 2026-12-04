@@ -4,9 +4,9 @@
   "maker": "Thinkwell",
   "category": "courses",
   "checked": "2026-11-22",
-  "benefit": "A level, with its problems",
-  "line": "Thinkwell grades by quizzes, tests and exams. AMP shows a level in each part of math and the problems behind it.",
-  "description": "AMP vs Thinkwell: video lectures in a set order, graded by quizzes, tests, a midterm and a final. AMP reports a level for each part of math and its problems.",
+  "benefit": "Learning through problems",
+  "line": "Thinkwell is video courses taught by professors, graded by tests and exams. AMP teaches through problems, and every answer sets the level.",
+  "description": "AMP vs Thinkwell: Thinkwell is video courses taught by professors, graded by tests and exams. AMP teaches through problems, and every answer sets the level.",
   "verdict": "Thinkwell teaches each lesson by video lecture, then exercises, in a set order, and assesses with quizzes, chapter tests, a midterm and a final [2]. In AMP, the problem is the unit. Each problem carries its own hint, lesson and worked answer, and every answer updates the learner's level and sets the next problem.",
   "reasons": [
     {
