@@ -4,6 +4,7 @@ import { studentGrantResource } from "../../../../../schools/contracts";
 import type { AuthSession } from "../../../../auth";
 import { request } from "../../../../lib/api";
 import { AppError } from "../../../../lib/AppError";
+import { startingPractice } from "../../../../lib/practice-starting";
 import { useFinishSignIn } from "../../join/api";
 import type { PracticeFilter } from "../../../practice/curriculum-filter";
 
@@ -32,12 +33,16 @@ export function useHandOver(session: AuthSession) {
     setError("");
     setStarting(learnerId);
     try {
-      const grant = await request(
-        `/family/learners/${learnerId}/practice-here`,
-        studentGrantResource,
-        { token: session.token, body: {} },
-      );
-      await finish(grant, true, returnTo ?? location.href, filter, learnerId);
+      // Practice is starting from this screen until it replaces it: the
+      // screen asks nothing more meanwhile (lib/practice-starting.ts).
+      await startingPractice(async () => {
+        const grant = await request(
+          `/family/learners/${learnerId}/practice-here`,
+          studentGrantResource,
+          { token: session.token, body: {} },
+        );
+        await finish(grant, true, returnTo ?? location.href, filter, learnerId);
+      });
     } catch (failure) {
       console.error("Practice on this device didn’t start", failure);
       setError(

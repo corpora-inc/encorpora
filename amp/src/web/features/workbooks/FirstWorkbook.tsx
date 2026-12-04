@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { firstResultReached } from "../../../learning/first-result";
 import type { WorkbookSummary } from "../../../workbook/contracts";
 import { qk } from "../../lib/keys";
+import { usePracticeStarting } from "../../lib/practice-starting";
 import { meOptions } from "../../lib/query";
 import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
@@ -99,12 +101,18 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
 export function FirstWorkbookCard({
   learnerId,
   onDownload,
+  held = false,
 }: {
   learnerId: string;
   /** After the press, before the download (analytics). */
   onDownload?: () => void;
+  /** Asks nothing more: the screen is being left. */
+  held?: boolean;
 }) {
-  const { workbook, error, retry, download } = useFirstWorkbook(learnerId);
+  const { workbook, error, retry, download } = useFirstWorkbook(
+    learnerId,
+    !held,
+  );
   const failed = !workbook && error;
   return (
     <section
@@ -166,6 +174,11 @@ export function FirstWorkbookCard({
  * their first result (`answered`), while no workbook of theirs exists and
  * this reader may make one. Decided when it first shows: making the
  * workbook from it leaves it in place for the page's life.
+ *
+ * Held while the screen is being left: practice starting from it (a
+ * child's hand-over, the adult's own; lib/practice-starting.ts) or a move
+ * to another screen. Held, it asks nothing and newly shows for nobody, so a
+ * press is the screen's last word; a start that fails lets it go.
  */
 export function FirstWorkbookUntilMade({
   learnerId,
@@ -177,16 +190,22 @@ export function FirstWorkbookUntilMade({
   canMake: boolean;
 }) {
   const session = useSession();
+  const starting = usePracticeStarting();
+  const navigating = useRouterState({
+    select: (state) => state.status === "pending",
+  });
+  const held = starting || navigating;
   const ready =
     canMake && answered !== undefined && firstResultReached(answered);
   const any = useQuery({
     ...workbookHistoryOptions(session, learnerId),
-    enabled: ready,
+    enabled: ready && !held,
   });
   const [shown, setShown] = useState(false);
-  const show = shown || (ready && any.isSuccess && !any.data.workbooks.length);
+  const show =
+    shown || (ready && !held && any.isSuccess && !any.data.workbooks.length);
   // Latched in render (no effect): the card never leaves once shown.
   if (show && !shown) setShown(true);
   if (!show) return null;
-  return <FirstWorkbookCard learnerId={learnerId} />;
+  return <FirstWorkbookCard learnerId={learnerId} held={held} />;
 }
