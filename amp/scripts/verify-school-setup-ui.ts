@@ -503,7 +503,8 @@ async function journey(
   check(`${label} step in the URL`, page.url().endsWith("/import/columns"));
   await shot(page, "import-2-columns", width, theme);
   await page.getByRole("button", { name: "What Period holds" }).click();
-  const fields = page.getByRole("dialog");
+  // A select: its list anchored under the field, never a dialog.
+  const fields = page.getByRole("listbox");
   await fields.getByRole("option", { name: "Class", exact: true }).waitFor();
   await pause(page);
   await page.screenshot({
