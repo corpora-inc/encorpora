@@ -92,11 +92,11 @@ const budget = {
    * answer that brings one is given. Round qa/2026-12-03: measured 533.6 KB
    * (546,355 B), with `/try-it` sharing the workspace's chunks, and the
    * same after main's lib/practice-starting.ts.
-   * r2-select-overlays: 536.3 KB once the select opens an anchored list (a
+   * r2-select-overlays: 536.5 KB once the select opens an anchored list (a
    * Radix Popover; the old picker was a Radix Dialog that practice already
    * carried) with type-ahead and disabled choices, and the one scrim
-   * (ui/scrim.ts): +2.8 KB over the round's 533.5 KB. */
-  practiceJs: 536.5 * KB,
+   * (ui/scrim.ts): +2.9 KB over the round's 533.6 KB. */
+  practiceJs: 536.7 * KB,
 };
 
 const dist = process.argv[2]

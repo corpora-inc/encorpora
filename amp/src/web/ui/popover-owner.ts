@@ -12,8 +12,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
  *   SVG, plain text) can swallow it. A press inside its own zone is left to
  *   the zone, which toggles it (the same target again) or moves it.
  * - A scroll of the page or of any panel, a resize, Escape, Back and Forward,
- *   and a route change close it. A scroll inside it (a long list) does not. Escape closes only the top one, and focus
- *   returns to its trigger.
+ *   and a route change close it; a scroll inside it (a long list) does not.
+ *   Escape closes only the top one, and focus returns to its trigger.
  *
  * A modal (a dialog-style picker, the glossary card, a Radix menu) keeps its
  * own outside-press and Escape handling, focus trap and scroll lock: the layer

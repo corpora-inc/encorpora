@@ -104,14 +104,16 @@
    body holds it out of the flow, so nothing moves when the content replaces
    it. A screen's whole wait (`LoadingScreen`, overlay or not) anywhere in
    the body, and a small wait (`Loading`, `nav/LayerWait`) that is all the
-   body shows: its only content, or marked `whole`. The body is positioned only while it holds one, so nothing
-   else inside it changes what it is placed against. */
+   body shows: its only content, or classed `amp-loading-whole` (below a
+   line or a block held for what comes). The body is positioned only while
+   it holds one, so nothing else inside it changes what it is placed
+   against. */
 [data-layer-body]:has(
-    .app-loading,
-    .amp-loading-whole,
-    > .amp-loading:only-child,
-    > [data-layer-wait]:only-child
-  ) {
+  .app-loading,
+  .amp-loading-whole,
+  > .amp-loading:only-child,
+  > [data-layer-wait]:only-child
+) {
   position: relative;
 }
 [data-layer-body] .app-loading,

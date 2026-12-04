@@ -20,17 +20,12 @@ export function Wave() {
 export function Loading({
   children,
   inline = false,
-  whole = false,
   className = "",
 }: {
   children?: ReactNode;
   /** Inside a line of text or a heading, where a paragraph can't go. Whatever
    * holds it announces the wait. */
   inline?: boolean;
-  /** It is all its layer shows, below a line or a block held for what comes:
-   * it centres in the layer's body (a sheet's, a dialog's), as a wait that
-   * is the body's only content does by itself (`ui/loading.css`). */
-  whole?: boolean;
   className?: string;
 }) {
   if (inline)
@@ -41,11 +36,7 @@ export function Loading({
       </span>
     );
   return (
-    <p
-      className={`amp-loading ${whole ? "amp-loading-whole" : ""} ${className}`}
-      role="status"
-      aria-busy="true"
-    >
+    <p className={`amp-loading ${className}`} role="status" aria-busy="true">
       <Wave />
       {children && <span>{children}</span>}
     </p>
