@@ -1,4 +1,19 @@
-/** One payment choice across existing card and invoice routes, using synthetic accounts. */
+/**
+ * One plan choice across both ways to pay, in "Choose your plan" (the pay
+ * sheet, features/pay), with synthetic accounts: a returning parent and a
+ * paying parent's new child. Opened from an older address
+ * (`/continue/<learner>`), the sheet is for that learner; the plan chosen on
+ * Card is the plan on Education funds' Plan step and back again, through a
+ * reload at each; the invoice's name is the learner's. Both tabs fit every
+ * width and theme. A checkout in flight holds its plan, and a payment being
+ * confirmed offers no second purchase.
+ *
+ * The sheet's every way in, its steps and their geometry are
+ * verify-plans-ui's; this check is the choice carried between the methods.
+ *
+ *   AMP_TEST_DATABASE_URL=postgres://…/amp_test npx tsx scripts/verify-payment-method-ui.ts
+ *     (AMP_PAYMENT_METHOD_PORT, default 5086; AMP_PAYMENT_METHOD_OUTPUT)
+ */
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium as rawChromium, type Page } from "playwright";
@@ -12,31 +27,39 @@ const output =
   process.env.AMP_PAYMENT_METHOD_OUTPUT ?? "/tmp/amp-payment-method-ui";
 await mkdir(output, { recursive: true });
 const evidence: string[] = [];
-async function selected(page: Page, name: string) {
-  const choice = page
+
+const sheet = (page: Page) => page.locator('[data-pay="choose"]');
+const how = (page: Page) =>
+  sheet(page).getByRole("radiogroup", { name: "How to pay" });
+const funds = (page: Page) => page.locator('[data-method="esa"]');
+const card = (page: Page) => page.locator('[data-method="card"]');
+const step = (page: Page, n: 1 | 2 | 3) =>
+  funds(page).getByText(`Step ${n} of 3`, { exact: true }).waitFor();
+/** The plan chosen on the tab shown. */
+async function chosen(page: Page, scope: "card" | "esa", name: string) {
+  const choice = (scope === "card" ? card(page) : funds(page))
     .getByRole("radiogroup", { name: "Plan", exact: true })
     .getByRole("radio", { name: new RegExp(`^${name}`) });
   await choice.waitFor();
-  assert.equal(await choice.getAttribute("aria-checked"), "true");
+  assert.equal(
+    await choice.getAttribute("aria-checked"),
+    "true",
+    `${scope}: ${name} is the plan chosen`,
+  );
 }
-async function program(page: Page) {
-  await page
-    .getByRole("button", { name: "Funding program", exact: true })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("option", {
-      name: "Arizona Empowerment Scholarship Account",
-      exact: true,
-    })
-    .click();
+async function method(page: Page, name: "Card" | "Education funds") {
+  await how(page).waitFor();
+  await how(page).getByRole("radio", { name, exact: true }).click();
+  assert.equal(
+    await how(page)
+      .getByRole("radio", { name, exact: true })
+      .getAttribute("aria-checked"),
+    "true",
+  );
 }
-async function method(page: Page, name: "Card" | "Education funds (ESA)") {
-  const group = page.getByRole("radiogroup", { name: "Payment method" });
-  await group.waitFor();
-  assert.equal(await group.count(), 1, "one method chooser");
-  await group.getByRole("radio", { name, exact: true }).click();
-}
+const noSideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+
 try {
   for (const key of ["returning", "paid"]) {
     const parent = fixture.personas.find((entry) => entry.key === key)!;
@@ -52,6 +75,7 @@ try {
     );
     assert.equal(login.status(), 200);
     let learner = parent.learnerId;
+    let name = "Jordan";
     if (key === "paid") {
       const add = await context.request.post(
         fixture.origin + "/api/v1/learners",
@@ -62,49 +86,63 @@ try {
       );
       assert.equal(add.status(), 201, await add.text());
       learner = (await add.json()).id;
+      name = "Maya";
       assert.ok(learner);
     }
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    // An older address: the sheet, for that learner, on Card.
     await page.goto(`${fixture.origin}/continue/${learner}`);
-    await page.getByRole("radiogroup", { name: "Payment method" }).waitFor();
-    assert.equal(await page.locator("[data-app-bar='family']").count(), 1);
-    await page.getByRole("radio", { name: /^Monthly/ }).click();
-    await selected(page, "Monthly");
-    await method(page, "Education funds (ESA)");
-    await page.waitForURL(/\/purchase\/funded/);
-    assert.equal(new URL(page.url()).searchParams.get("learner"), learner);
-    assert.equal(new URL(page.url()).searchParams.get("interval"), "month");
-    await program(page);
-    await selected(page, "Monthly");
-    assert.equal(
-      await page.getByLabel("Student name on invoice").inputValue(),
-      key === "paid" ? "Maya" : "Jordan",
+    await how(page).waitFor();
+    // Over the learner's own page (or naming the learner): never another's.
+    const at = new URL(page.url()).pathname;
+    assert.ok(
+      at.includes(learner) && /\/pay(?:\/|$)/.test(at),
+      `the sheet is for the learner the address named: ${at}`,
     );
-    await page.reload();
-    await selected(page, "Monthly");
-    await page.getByRole("radio", { name: /^Annual/ }).click();
-    await page.reload();
-    await selected(page, "Annual");
-    await page.getByRole("radio", { name: /^Monthly/ }).click();
-    await page.reload();
-    await selected(page, "Monthly");
     await method(page, "Card");
-    await page.waitForURL(new RegExp(`/continue/${learner}`));
-    await selected(page, "Monthly");
-    assert.equal(await page.locator("[data-app-bar='family']").count(), 1);
-    await page.goBack();
-    await selected(page, "Monthly");
-    await page.goBack();
-    await selected(page, "Monthly");
-    assert.match(
-      new URL(page.url()).pathname,
-      new RegExp(`/continue/${learner}`),
+    await card(page).getByRole("radio", { name: /^Monthly/ }).click();
+    await chosen(page, "card", "Monthly");
+    // Education funds: the program, then the same plan on its Plan step.
+    await method(page, "Education funds");
+    await step(page, 1);
+    await funds(page)
+      .getByRole("radio", { name: /Arizona/ })
+      .click();
+    await step(page, 2);
+    await chosen(page, "esa", "Monthly");
+    await page.reload();
+    await step(page, 2);
+    await chosen(page, "esa", "Monthly");
+    await funds(page).getByRole("button", { name: "Continue" }).click();
+    await step(page, 3);
+    assert.equal(
+      await funds(page).getByLabel("Student’s name on the invoice").inputValue(),
+      name,
+      "the invoice's name is the learner's",
     );
+    assert.match(
+      await funds(page).locator("dl").innerText(),
+      /Monthly/,
+      "the funds summary names the plan chosen on Card",
+    );
+    // Annual on Education funds is Annual on Card, through a reload.
+    await funds(page).locator('[data-pay-change="plan"]').click();
+    await step(page, 2);
+    await funds(page).getByRole("radio", { name: /^Annual/ }).click();
+    await method(page, "Card");
+    await chosen(page, "card", "Annual");
+    await page.reload();
+    await how(page).waitFor();
+    await chosen(page, "card", "Annual");
+    await card(page).getByRole("radio", { name: /^Monthly/ }).click();
+    await page.reload();
+    await how(page).waitFor();
+    await chosen(page, "card", "Monthly");
     evidence.push(
-      `${key}: chosen learner and monthly plan survive both methods, reload, and Back`,
+      `${key}: the learner and the plan survive both methods and each reload`,
     );
     if (key === "returning") {
       for (const theme of ["light", "dark"])
@@ -116,32 +154,23 @@ try {
             theme,
           );
           await page.evaluate(() => document.fonts.ready);
-          assert(
-            await page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth + 1,
-            ),
-          );
+          await method(page, "Card");
+          await chosen(page, "card", "Monthly");
+          assert.ok(await noSideways(page), `card ${width} ${theme}`);
           await page.screenshot({
             path: `${output}/card-${width}-${theme}.png`,
-            fullPage: true,
           });
-          await method(page, "Education funds (ESA)");
-          await page
-            .getByRole("button", { name: "Funding program", exact: true })
-            .waitFor();
-          assert(
-            await page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth + 1,
-            ),
-          );
+          await method(page, "Education funds");
+          await funds(page).getByText(/^Step \d of 3$/).waitFor();
+          assert.ok(await noSideways(page), `funds ${width} ${theme}`);
           await page.screenshot({
             path: `${output}/funds-${width}-${theme}.png`,
-            fullPage: true,
           });
-          await method(page, "Card");
-          await selected(page, "Monthly");
         }
-      // In-flight enrollment must not race a new invoice choice.
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await method(page, "Card");
+      // A checkout in flight holds its plan: the plans and the action wait
+      // for it.
       let release!: () => void;
       const blocked = new Promise<void>((resolve) => {
         release = resolve;
@@ -161,29 +190,28 @@ try {
           new URL(request.url()).pathname,
         ),
       );
-      await page
+      await card(page)
         .getByRole("button", { name: "Continue to Stripe", exact: true })
         .click();
       await started;
-      await page.waitForFunction(() =>
-        [
-          ...document.querySelectorAll<HTMLButtonElement>(
-            'button[role="radio"]',
-          ),
-        ].some(
-          (button) =>
-            button.textContent?.includes("Education funds") && button.disabled,
-        ),
-      );
+      await card(page)
+        .getByRole("button", { name: "Opening secure checkout…" })
+        .waitFor();
       assert.equal(
-        await page
-          .getByRole("radio", { name: "Education funds (ESA)" })
+        await card(page)
+          .getByRole("radio", { name: /^Annual/ })
           .isDisabled(),
         true,
+        "no other plan while checkout opens",
       );
       release();
+      await card(page)
+        .getByRole("button", { name: "Continue to Stripe", exact: true })
+        .waitFor();
+      await chosen(page, "card", "Monthly");
+      evidence.push("a checkout in flight holds its plan until it answers");
     } else {
-      // Pending money stays in the existing recovery flow rather than inviting a second purchase.
+      // A payment being confirmed: no second purchase, only the way to it.
       await page.route(`**/api/v1/billing/status/${learner}`, (route) =>
         route.fulfill({
           json: {
@@ -195,29 +223,23 @@ try {
         }),
       );
       await page.reload();
-      await page.getByRole("button", { name: "Check again" }).waitFor();
+      await method(page, "Card");
+      await card(page)
+        .getByRole("link", { name: "See your payment", exact: true })
+        .waitFor();
       assert.equal(
-        await page.getByRole("radiogroup", { name: "Payment method" }).count(),
+        await card(page).getByRole("radiogroup", { name: "Plan" }).count(),
         0,
       );
-      evidence.push(
-        "processing card payment suppresses a competing invoice purchase",
+      assert.equal(
+        await card(page).getByRole("button", { name: /Stripe/ }).count(),
+        0,
       );
+      evidence.push("a card payment being confirmed offers no second purchase");
     }
     assert.deepEqual(errors, []);
     await context.close();
   }
-  const guest = await browser.newContext();
-  const page = await guest.newPage();
-  await page.goto(`${fixture.origin}/purchase/funded?interval=month`);
-  await method(page, "Card");
-  await page.waitForURL(/\/sign-in/);
-  assert.equal(
-    new URL(page.url()).searchParams.get("next"),
-    "/purchase/annual?interval=month",
-  );
-  evidence.push("guest card sign-in retains selected monthly term");
-  await guest.close();
   await writeFile(`${output}/evidence.json`, JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify({ passed: evidence, screenshots: output }));
 } finally {
