@@ -443,7 +443,7 @@ async function run(
       await page.waitForTimeout(120);
     }
     await page
-      .getByRole("region", { name: "Price" })
+      .getByRole("region", { name: "Buy now" })
       .getByRole("button", { name: "Buy AMP" })
       .waitFor();
     assert.ok((await overflow()) <= 1, `${tag}: no overflow at the end`);
@@ -464,7 +464,7 @@ async function run(
         await (
           closing
             ? page
-                .getByRole("region", { name: "Price" })
+                .getByRole("region", { name: "Buy now" })
                 .getByRole("button", { name })
             : page.getByRole("button", { name }).first()
         ).click();
