@@ -53,6 +53,8 @@ export async function startPersonaStack({
       AMP_PORT: String(apiPort),
       AMP_HOST: "127.0.0.1",
       NODE_ENV: "development",
+      // As production's build: no request samples a family (warmServer).
+      AMP_GUESS_CHANCES_BEFORE_LISTEN: "1",
     },
     stdio: ["ignore", log.fd, log.fd],
     // Its own process group, so stopping it stops npx's children too.

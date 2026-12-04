@@ -4,9 +4,9 @@
   "maker": "Russian School of Mathematics (RSM)",
   "category": "tutoring",
   "checked": "2026-11-22",
-  "benefit": "A level per part, not per class",
-  "line": "RSM places a child in one of three class levels for the grade. AMP keeps a level for the learner in each part of math.",
-  "description": "AMP vs Russian School of Mathematics: a weekly class at one of three levels for the grade. AMP keeps a level in each part of math, set by every answer.",
+  "benefit": "Practice fitted to one learner",
+  "line": "RSM is an after-school program of weekly math classes, at three levels per grade. AMP fits practice to one learner, in each part of math.",
+  "description": "RSM is an after-school program of weekly math classes, at three levels per grade. AMP fits practice to one learner, in each part of math.",
   "verdict": "Russian School of Mathematics teaches a weekly live class at a level set for the class, with homework between classes [1][2][5]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level in that part of math and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

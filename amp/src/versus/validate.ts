@@ -36,8 +36,8 @@ export type VersusFiles = {
 
 /** Counts are least and most; lengths are in characters. */
 export const versusLimits = {
-  /** The hub's line: two short sentences, the program's and AMP's. */
-  line: 120,
+  /** The hub's line: two short sentences, what the program is and why AMP. */
+  line: 140,
   description: [110, 160],
   benefit: 32,
   theirs: [1, 3],
@@ -552,8 +552,8 @@ function repetitionProblems(files: VersusFiles): VersusProblem[] {
         file: `pages/${file}`,
         path: line ? "line" : "benefit",
         message: line
-          ? `shares the AMP sentence "${words}" with ${sharing.length - 1} other lines; at most ${most} lines may share one: answer this program's own weak point`
-          : `heads ${sharing.length} of ${pages.length} pages with "${words}"; at most ${most}: name what AMP does that this program doesn't`,
+          ? `shares the AMP sentence "${words}" with ${sharing.length - 1} other lines; at most ${most} lines may share one: say why AMP as a whole, in words fitted to this program`
+          : `heads ${sharing.length} of ${pages.length} pages with "${words}"; at most ${most}: name the whole difference with this program in its own words`,
       });
   }
   return problems;

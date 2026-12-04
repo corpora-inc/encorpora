@@ -49,6 +49,7 @@ import styles from "./Family.module.css";
 import { PayLink } from "../pay/link";
 import { practiceParams } from "../spaces/identity";
 import { FirstWorkbookUntilMade } from "../workbooks/FirstWorkbook";
+import { startingPractice } from "../../lib/practice-starting";
 import { canMakeWorkbook } from "../workbooks/model";
 
 const count = (n: number, one: string, many = `${one}s`) =>
@@ -589,19 +590,19 @@ export function FamilyTodayScreen() {
             onClick={() => {
               if (startOwn.isPending) return;
               setOwnError("");
-              void startOwn
-                .mutateAsync(undefined)
-                .then((learner) => {
+              // Practice is starting from here (lib/practice-starting.ts).
+              void startingPractice(() =>
+                startOwn.mutateAsync(undefined).then((learner) => {
                   rememberPlace(session.accountId, "home");
                   return navigate({
                     to: "/$",
                     params: practiceParams(learner),
                   });
-                })
-                .catch((failure: unknown) => {
-                  console.error("Own practice didn’t start", failure);
-                  setOwnError("Practice didn’t start. Try again.");
-                });
+                }),
+              ).catch((failure: unknown) => {
+                console.error("Own practice didn’t start", failure);
+                setOwnError("Practice didn’t start. Try again.");
+              });
             }}
           >
             Practice

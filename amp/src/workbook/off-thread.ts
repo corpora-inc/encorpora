@@ -42,6 +42,7 @@ export function createWorkbookWorker(
   let nextId = 0;
   const pending = new Map<number, Pending>();
   const stats = { ran: 0, fellBack: 0 };
+  let guessChances: Readonly<Record<string, number>> | undefined;
 
   function settle(id: number) {
     const entry = pending.get(id);
@@ -66,6 +67,7 @@ export function createWorkbookWorker(
     });
     current.unref();
     worker = current;
+    if (guessChances) current.postMessage({ guessChances });
     ready = new Promise<void>((resolve) => {
       current.on("message", (message: Record<string, unknown>) => {
         if (message.ready) return resolve();
@@ -122,8 +124,14 @@ export function createWorkbookWorker(
       input: Parameters<typeof computeWorkbook.frontierState>[0],
     ) => run<string>("frontierState", input),
     /** Loads the worker before traffic, so the first workbook isn't delayed. A
-     * worker that can't start only costs that: the next task retries it. */
-    async warm() {
+     * worker that can't start only costs that: the next task retries it.
+     * `table`: guessing chances the server computed, which this worker and any
+     * that replaces it use rather than sample. */
+    async warm(table?: Readonly<Record<string, number>>) {
+      if (table) {
+        guessChances = table;
+        worker?.postMessage({ guessChances });
+      }
       if (!worker) start();
       let timer: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([

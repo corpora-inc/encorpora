@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { firstResultReached } from "../../../learning/first-result";
 import type { WorkbookSummary } from "../../../workbook/contracts";
 import { qk } from "../../lib/keys";
+import { usePracticeStarting } from "../../lib/practice-starting";
 import { meOptions } from "../../lib/query";
 import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
@@ -32,6 +34,9 @@ const FIRST_MINUTES = 45;
 export function useFirstWorkbook(
   learnerId: string,
   enabled = true,
+  /** No workbook of theirs exists, so none today: the preview is asked at
+   * once, with no read of the day before it. */
+  none = false,
   /** A workbook not yet made, even when one was made today: a checkpoint's
    * newly earned one (learning/checkpoints.ts). Once downloaded, that one. */
   fresh = false,
@@ -51,12 +56,13 @@ export function useFirstWorkbook(
   } as const;
   const history = useQuery({
     ...workbookHistoryOptions(session, learnerId, date),
-    enabled,
+    enabled: enabled && !none,
   });
+  // A download puts the one it made here, read or not.
   const made = fresh ? (issued ?? undefined) : history.data?.workbooks[0];
   const preview = useQuery({
     ...workbookPreviewOptions(session, learnerId, input),
-    enabled: enabled && history.isSuccess && !made,
+    enabled: enabled && (none || history.isSuccess) && !made,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -113,6 +119,8 @@ export function FirstWorkbookCard({
   learnerId,
   onDownload,
   title = "A workbook from these answers",
+  held = false,
+  none = false,
   fresh = false,
   inRow = false,
 }: {
@@ -124,12 +132,17 @@ export function FirstWorkbookCard({
   /** After the press, before the download (analytics). */
   onDownload?: () => void;
   title?: string;
+  /** Asks nothing more: the screen is being left. */
+  held?: boolean;
+  /** Known to have no workbook yet (`useFirstWorkbook`). */
+  none?: boolean;
   /** A workbook not yet made (`useFirstWorkbook`). */
   fresh?: boolean;
 }) {
   const { workbook, error, retry, download } = useFirstWorkbook(
     learnerId,
-    true,
+    !held,
+    none,
     fresh,
   );
   const failed = !workbook && error;
@@ -196,6 +209,11 @@ export function FirstWorkbookCard({
  * their first result (`answered`), while no workbook of theirs exists and
  * this reader may make one. Decided when it first shows: making the
  * workbook from it leaves it in place for the page's life.
+ *
+ * Held while practice starts from the screen (a child's hand-over, the
+ * adult's own; lib/practice-starting.ts) or the router is between screens:
+ * it asks nothing then, so a press is the screen's last word, and a start
+ * that fails lets it go. While practice starts it newly shows for nobody.
  */
 export function FirstWorkbookUntilMade({
   learnerId,
@@ -210,16 +228,32 @@ export function FirstWorkbookUntilMade({
   inRow?: boolean;
 }) {
   const session = useSession();
+  const starting = usePracticeStarting();
+  const navigating = useRouterState({
+    select: (state) => state.status === "pending",
+  });
+  const held = starting || navigating;
   const ready =
     canMake && answered !== undefined && firstResultReached(answered);
   const any = useQuery({
     ...workbookHistoryOptions(session, learnerId),
-    enabled: ready,
+    enabled: ready && !held,
   });
   const [shown, setShown] = useState(false);
-  const show = shown || (ready && any.isSuccess && !any.data.workbooks.length);
+  // A move only holds what it asks: a screen arriving (Back from practice)
+  // lays out with the card its cache already has, where the parent left it.
+  const show =
+    shown ||
+    (ready && !starting && any.isSuccess && !any.data.workbooks.length);
   // Latched in render (no effect): the card never leaves once shown.
   if (show && !shown) setShown(true);
   if (!show) return null;
-  return <FirstWorkbookCard learnerId={learnerId} inRow={inRow} />;
+  return (
+    <FirstWorkbookCard
+      learnerId={learnerId}
+      held={held}
+      none={any.data?.workbooks.length === 0}
+      inRow={inRow}
+    />
+  );
 }

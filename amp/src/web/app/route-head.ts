@@ -28,7 +28,7 @@ const schoolDescriptions: Readonly<Record<string, string>> = {
   "/schools/trust":
     "How AMP handles student data: what’s collected, what isn’t, who signs in, retention, export and deletion, and the student data agreement as schools accept it.",
   "/schools/study":
-    "Apply for your school or district to take part in AMP’s study, free. We reply to every application.",
+    "Join AMP’s study: use AMP free as a research partner. Tell us about your school or district and we’ll get back to you.",
   "/research":
     "The research behind AMP: each part of the program, the published evidence for it, and the studies that will measure AMP on a national test. Read AMP’s ESSA Tier 4 report online or as a PDF.",
   "/research/pilot":

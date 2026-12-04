@@ -95,6 +95,11 @@ export const supersededChecksums: Readonly<Record<string, readonly string[]>> =
     "0139-activation-milestones.sql": [
       "09ce2fa07301bbb0e7e379876abca75329c052d3ad16d21f90717f02080db8a5",
     ],
+    // Previews applied it before its header comment was reworded; the schema
+    // is the same.
+    "0165-school-study-applications.sql": [
+      "ee18ac9cd80a003a81dd53e3ccfe056c10cd1931d5d090c63f92d1b300117486",
+    ],
   };
 /** `lockTimeoutMs` bounds each transactional migration's wait for a table
  * lock; a concurrent index build waits for older transactions as long as they

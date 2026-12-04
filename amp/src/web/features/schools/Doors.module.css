@@ -1,5 +1,6 @@
 /* `/schools#ways`: the two doors, side by side from 720 px, each a card of
-   the same height with its action at the foot; the proof under both. */
+   the same height with its button at the foot, so the two buttons sit on one
+   line; the proof under both. */
 .ways {
   display: grid;
   gap: var(--space-5);
@@ -33,6 +34,11 @@
   font-size: var(--text-heading-2);
   line-height: 1.25;
   color: var(--color-on-surface);
+}
+.copy {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
 }
 .door p {
   margin: 0;

@@ -4,9 +4,9 @@
   "maker": "Imagine Learning",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "No benchmark tests",
-  "line": "Imagine Math tracks progress with placement and benchmark tests. AMP measures in ordinary practice and gives no tests.",
-  "description": "AMP vs Imagine Math: a placement test, lessons that end in a quiz, and benchmark tests. AMP gives no tests: every practice answer updates the learner's level.",
+  "benefit": "Practice is the measure",
+  "line": "Imagine Math is supplemental school software of lessons that end in quizzes. AMP is a full program where practice itself is the measure.",
+  "description": "AMP vs Imagine Math: Imagine Math is supplemental school software of lessons that end in quizzes. AMP is a full program where practice itself is the measure.",
   "verdict": "Imagine Math places a student with a placement assessment, then moves them along a pathway of lessons, each ending in a quiz [2][3]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

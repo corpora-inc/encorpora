@@ -16,6 +16,7 @@ import {
 import {
   STUDY_MAIL_TEMPLATE,
   studyApplicationSchema,
+  studyLabels,
   studyPage,
 } from "../src/research/school-application.js";
 import { INQUIRY_MAILBOX } from "../src/schools/share-routes.js";
@@ -104,7 +105,6 @@ const application = {
   signer: "Our principal",
   start: "2027-01",
   why: "Our students arrive years apart.\n\nWe want each at their own level.",
-  understood: true,
 };
 const post = (
   server: Awaited<ReturnType<typeof app>>["server"],
@@ -151,7 +151,7 @@ test("an application is saved and the company mailbox gets every answer", async 
     /Grades: 3–5, 6–8/,
     /Tests: MAP Growth, State test only, three or more times/,
     /Shares de-identified scores: Yes/,
-    /Some classes start later: Maybe/,
+    /Some classes could start later: Maybe/,
     /Can sign: No\. Who signs: Our principal/,
     /Could start: January 2027/,
     /Why: Our students arrive years apart\./,
@@ -230,21 +230,28 @@ test("past the hourly limit, applicants' confirmations stop", async () => {
 
 test("the applicant's mail says what is true, and nothing it may not", () => {
   const text = studyApplicantMail(ORIGIN).text;
-  assert.match(text, /We read every application and will reply\./);
-  assert.match(text, /A lottery decides which start first/);
-  assert.match(
+  assert.equal(
     text,
-    /Meets ESSA Tier 4\. Our logic model is published, and an independent study begins in January 2027\./,
+    [
+      "Thank you for applying to take part in AMP’s research. We’ll get back to you.",
+      "To add anything, write to support@corpora.inc.",
+      "Meets ESSA Tier 4. Our logic model is published.",
+    ].join("\n\n"),
   );
-  for (const page of [text, studyPage.lede, JSON.stringify(studyPage)])
-    assert.doesNotMatch(page, /certif|universit|guarantee|\$\d/i);
+  // Nothing of how the study will work, or when: its design isn't settled.
+  for (const page of [
+    text,
+    JSON.stringify(studyPage),
+    JSON.stringify(studyLabels),
+  ])
+    assert.doesNotMatch(
+      page,
+      /certif|universit|guarantee|\$\d|lottery|limited|take part fully|rostering|January 2027|begins/i,
+    );
   const email = linkedEmail(ORIGIN, studyApplicantMail(ORIGIN));
   assert.match(email.html, /^<!doctype html>/);
   // The proof, then the research it rests on.
-  assert.match(
-    email.text,
-    /January 2027\.\n\nhttps:\/\/amp\.example\/research\n/,
-  );
+  assert.match(email.text, /published\.\n\nhttps:\/\/amp\.example\/research\n/);
   assert.match(email.html, /Read the research/);
 });
 
@@ -278,10 +285,8 @@ test("a filled trap field is thanked and nothing is saved or sent", async () => 
 
 test("an application needs its answers, and only them", async () => {
   const { server, queries } = await app();
-  const { understood: _understood, ...ununderstood } = application;
   for (const body of [
-    ununderstood,
-    { ...application, understood: false },
+    { ...application, shareScores: undefined },
     { ...application, email: "not-an-address" },
     { ...application, bands: [] },
     { ...application, tests: [] },

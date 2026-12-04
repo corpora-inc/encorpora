@@ -379,7 +379,7 @@ test("automatic mail keeps its copy rules", () => {
   );
   const order = [
     "Next: start your child’s first session.",
-    "Meets ESSA Tier 4. Our logic model is published, and an independent study begins in January 2027.",
+    "Meets ESSA Tier 4. Our logic model is published.",
     "https://amp.corpora.inc/research",
     "An approved vendor for Arizona ESA, Arkansas EFA and New Hampshire EFA.",
     "Every lesson, counting to precalculus, in one library.",

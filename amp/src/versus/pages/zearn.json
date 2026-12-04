@@ -4,9 +4,9 @@
   "maker": "Zearn",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "Starts where the learner is",
-  "line": "Zearn begins at the grade's first lesson by default. AMP starts each learner where their first answers place them.",
-  "description": "AMP vs Zearn: one grade's lessons in a fixed order, from the first lesson, each ending in a quiz. AMP starts each learner where their first answers place them.",
+  "benefit": "The learner's level",
+  "line": "Zearn is K-8 school software of video lessons that follow the class's grade. AMP follows the learner, at a level in each part of math.",
+  "description": "AMP vs Zearn: Zearn is K-8 school software of video lessons that follow the class's grade. AMP follows the learner, at a level in each part of math.",
   "verdict": "By default, Zearn moves a student through one grade's lessons in a fixed order, and each lesson ends in a quiz that must be passed to open the next [1]. In AMP, assessment is continuous: every answer updates the learner's level and sets the next problem. Each problem carries its own hint, lesson and worked answer, and learned skills keep returning in practice.",
   "reasons": [
     {
