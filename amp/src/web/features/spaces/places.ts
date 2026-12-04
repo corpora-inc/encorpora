@@ -8,8 +8,11 @@ import {
 import type { AuthSession } from "../../auth";
 import type { FamilyPlaces } from "../../../family/projection-contracts";
 import { call, keyFor } from "../school/core-api";
+import type { SchoolOpening } from "../../../schools/opening";
 import { spaceWords } from "./words";
+import { openedAt } from "./tabs";
 import { parentHome } from "../family/parent-home";
+import { setupPath } from "../school/paths";
 
 /** Every place this account works, in one bounded request (docs/architecture
  * /spaces.md, "Place switcher"). Keyed by the account, so another account's
@@ -64,6 +67,21 @@ const roles = (list: readonly StaffRole[]) =>
 
 const count = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
+
+/** Where a school's entry leads: its setup until it is finished, then where
+ * it opens for them as the places read says (schools/opening.ts), never an
+ * address that sends them on. Without that read, its own address decides. */
+const opened = (org: {
+  id: string;
+  setupPending?: boolean;
+  opens?: SchoolOpening;
+  only?: { id: string };
+}) =>
+  org.setupPending
+    ? setupPath(org.id)
+    : org.opens
+      ? openedAt(org.id, org.opens, org.only?.id)
+      : `school/${org.id}`;
 
 /** Their own family's side: their children, or the way into it. */
 /** The adult's own name as they gave it (R12): their given name, else the
@@ -196,14 +214,17 @@ export function placeGroups(
         path: `family/${shared.orgId}`,
       });
   }
-  const orgs =
+  // Without the places read, where each school opens is its own address's
+  // to decide.
+  const orgs: (Omit<PlacesResource["orgs"][number], "opens" | "parentId"> & {
+    opens?: PlacesResource["orgs"][number]["opens"];
+  })[] =
     places?.orgs ??
     (me.staffOf ?? []).map((org) => ({
       id: org.orgId,
       kind: "school" as const,
       name: org.orgName,
       roles: [org.role],
-      lone: false,
       ...(org.setupPending ? { setupPending: true } : {}),
       ...(org.demo ? { demo: true as const } : {}),
     }));
@@ -219,20 +240,23 @@ export function placeGroups(
         id: `school:${org.id}`,
         name: org.name,
         detail: "Co-teacher",
-        path: `school/${org.id}`,
+        path: opened(org),
         ...demo,
       });
       continue;
     }
     const mine = classes.filter((klass) => klass.orgId === org.id);
     for (const klass of mine) classes.splice(classes.indexOf(klass), 1);
-    // A one-class school is that class (docs/design/ia.md).
-    if (org.lone && mine.length === 1) {
+    // A school that is its one class for them is that class, as its
+    // Teacher or Aide (docs/design/ia.md; schools/opening.ts).
+    if (org.opens === "class" && org.only && !org.setupPending) {
+      const only = org.only;
+      const taught = mine.find((klass) => klass.id === only.id);
       teaching.push({
-        id: `class:${org.id}:${mine[0]!.id}`,
-        name: mine[0]!.name,
-        detail: roleName[mine[0]!.role],
-        path: `school/${org.id}/classes/${mine[0]!.id}/today`,
+        id: `class:${org.id}:${only.id}`,
+        name: only.name,
+        detail: taught ? roleName[taught.role] : roles(org.roles),
+        path: opened(org),
         ...demo,
       });
       continue;
@@ -241,7 +265,7 @@ export function placeGroups(
       id: `school:${org.id}`,
       name: org.name,
       detail: org.setupPending ? "Finish setting up" : roles(org.roles),
-      path: `school/${org.id}`,
+      path: opened(org),
       ...demo,
     });
     for (const school of places?.schools ?? [])

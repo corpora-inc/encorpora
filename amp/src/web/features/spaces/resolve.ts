@@ -27,10 +27,12 @@ import {
   familyTabs,
   learnerTabs,
   meTabs,
+  openedAt,
   schoolTabs,
 } from "./tabs";
 import { spaceWords, type SpaceWords } from "./words";
 import { parentHome } from "../family/parent-home";
+import { schoolOpening } from "../../../schools/opening";
 
 /*
  * The resolution truth table (docs/architecture/spaces.md, "Resolution"):
@@ -999,7 +1001,14 @@ function teachingSpace(
   const onClass = frame.kind === "class";
   const org = resources.org ?? null;
   const classes = resources.classes ?? [];
-  const lone = org?.solo === true && classes.length <= 1;
+  const can = new Set(org?.can ?? []);
+  // Where the school opens for this person (schools/opening.ts), the rule
+  // its own address and the switcher follow.
+  const opens = schoolOpening({
+    solo: org?.solo === true,
+    overview: can.has("overview.read"),
+    classes: classes.length,
+  });
   const demo = org?.demo === true;
   const year = resources.year;
   const past = year?.past === true;
@@ -1030,15 +1039,14 @@ function teachingSpace(
       ? []
       : onClass
         ? classroomTabs(org.id, frame.classId, { past, can: year?.can ?? [] })
-        : schoolTabs(org, { lone });
-  const can = new Set(org?.can ?? []);
+        : schoolTabs(org, { lone: opens !== "overview" });
   const roles = new Set<StaffRole>(org?.roles ?? []);
   const orgRef: OrgRef = {
     id: orgId,
     name: org?.name ?? null,
     kind: org?.kind ?? null,
     demo,
-    lone,
+    lone: opens === "class",
   };
   const capabilities: TargetCapabilities[] = [
     ...(org
@@ -1052,26 +1060,34 @@ function teachingSpace(
   ];
   // The school above a class, for someone who administers or oversees it:
   // its license, staff, calendar and settings stay two taps away even when
-  // a one-class school collapses to its class. A teacher with only their
-  // own class's rights never gets the admin screens this way.
+  // the school is its one class for them. A teacher with only their own
+  // class's rights never gets the admin screens this way.
   const oversees = (
     ["overview.read", "staff.read", "license.read"] as const
   ).some((permission) => can.has(permission));
-  const schoolHome =
-    org && lone ? (schoolTabs(org, { lone })[0]?.path ?? null) : null;
-  // A teacher of a school with several classes reaches its Classes (their
-  // other classes, earlier years) the same way, without the admin screens.
-  // A family's tutoring group has no school above it: its classroom is
-  // the whole place.
+  // Where the School row leads: where the school opens for them, or, where
+  // that is their one class, the first of its tabs they read; never an
+  // address that would send them on.
+  const schoolHome = !org
+    ? `school/${orgId}`
+    : opens === "class"
+      ? (schoolTabs(org, { lone: true })[0]?.path ?? null)
+      : openedAt(orgId, opens);
+  // A teacher of several classes reaches its Classes (their other classes,
+  // earlier years) the same way, without the admin screens. Where the school
+  // is their one class, the class is the place: no School row, unless they
+  // oversee it. A family's tutoring group has no school above it: its
+  // classroom is the whole place.
   const school: Destination[] =
     status !== "unavailable" &&
+    !!schoolHome &&
     !(onClass && org?.kind === "family") &&
-    (!onClass || oversees || (!lone && can.has("classes.read")))
+    (!onClass || oversees || opens !== "class")
       ? [
           {
             id: "school",
             label: onClass ? "School" : (org?.name ?? "School"),
-            path: schoolHome ?? `school/${orgId}`,
+            path: schoolHome,
             icon: "school",
             ...(onClass && org ? { detail: org.name } : {}),
             current: !onClass,

@@ -1,5 +1,6 @@
 import { practicePath } from "./identity";
 import type { OrgResource } from "../../../schools/contracts";
+import type { SchoolOpening } from "../../../schools/opening";
 import type { TabItem } from "../../ui/Tabs";
 
 /**
@@ -104,10 +105,25 @@ export function classroomTabs(
   ).filter(allowed(can));
 }
 
+/** The address a school opens at (schools/opening.ts): its overview, its one
+ * class's Today, or its classes. */
+export const openedAt = (
+  org: string,
+  opens: SchoolOpening,
+  only?: string,
+): string =>
+  opens === "class" && only
+    ? `school/${org}/classes/${only}/today`
+    : opens === "overview"
+      ? `school/${org}`
+      : `school/${org}/classes`;
+
 /** A school, network or district: exactly what its API says this person may
- * read. A one-class school is that class, without the overview's weight. */
+ * read. Where the school doesn't open on its overview for them (`lone`,
+ * schools/opening.ts), it has none of the overview's weight; a one-class
+ * school's (`solo`) year is its class's Settings, so it has no Calendar. */
 export function schoolTabs(
-  org: Pick<OrgResource, "id" | "kind" | "can">,
+  org: Pick<OrgResource, "id" | "kind" | "can" | "solo">,
   { lone = false }: { lone?: boolean } = {},
 ): TabItem[] {
   const can = new Set<string>(org.can ?? []);
@@ -123,7 +139,7 @@ export function schoolTabs(
       // co-teacher to invite, the aide to add.
       ["staff", "Staff", "staff.read", true, true],
       ["license", "License", "license.read", true, true],
-      ["calendar", "Calendar", "calendar.read", false, true],
+      ["calendar", "Calendar", "calendar.read", false, org.solo !== true],
       ["privacy", "Privacy", "privacy.read", false, true],
       ["activity", "Activity", "activity.read", false, !lone],
       ["settings", "Settings", "settings.read", false, true],

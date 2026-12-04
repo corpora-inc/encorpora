@@ -47,7 +47,7 @@ const places: PlacesResource = {
       parentId: null,
       roles: ["teacher"],
       solo: false,
-      lone: false,
+      opens: "classes",
     },
     {
       id: ID(6),
@@ -56,7 +56,7 @@ const places: PlacesResource = {
       parentId: null,
       roles: ["viewer"],
       solo: false,
-      lone: false,
+      opens: "overview",
     },
     {
       id: ID(7),
@@ -65,7 +65,7 @@ const places: PlacesResource = {
       parentId: null,
       roles: ["teacher"],
       solo: false,
-      lone: false,
+      opens: "classes",
     },
     {
       id: ID(8),
@@ -74,7 +74,8 @@ const places: PlacesResource = {
       parentId: null,
       roles: ["admin"],
       solo: true,
-      lone: true,
+      opens: "class",
+      only: { id: ID(12), name: "Room 3" },
     },
   ],
   schools: [{ id: ID(9), name: "Cedar Elementary", parentId: ID(6) }],

@@ -100,6 +100,39 @@ test(
     );
     assert.ok(!places.schools.some((school) => school.id === cedar.parentId));
     assert.equal(places.more, false);
+    // Where each opens for them (schools/opening.ts): their two classes at
+    // Alder Grove, the district's overview.
+    assert.deepEqual(
+      places.orgs.map((org) => [org.name, org.opens, org.only]),
+      [
+        ["Alder Grove", "classes", undefined],
+        ["Lake District", "overview", undefined],
+      ],
+    );
+    // The founder's case: a teacher with one class at an ordinary school.
+    // The school is that class for them, never a place of its own.
+    const birch = await repo.createOrg({
+      kind: "school",
+      name: "Birch Lane School",
+      timezone: tz,
+    });
+    const room12 = await repo.createClass(birch.id, { name: "Room 12 Math" });
+    await repo.createClass(birch.id, { name: "Room 14 Math" });
+    await repo.addStaff({
+      orgId: birch.id,
+      role: "teacher",
+      givenName: "Owen",
+      accountId: "amp|places-one-class",
+      classId: room12.id,
+    });
+    const one = await readPlaces(
+      repo,
+      await loadActor(db, "amp|places-one-class"),
+    );
+    assert.deepEqual(
+      one.orgs.map((org) => [org.name, org.opens, org.only]),
+      [["Birch Lane School", "class", { id: room12.id, name: "Room 12 Math" }]],
+    );
 
     // Bounded: a limit cuts each list and says so.
     const cut = await readPlaces(repo, await loadActor(db, account), 1);

@@ -4,6 +4,7 @@ import {
   type OrgResource,
   type PlacesResource,
 } from "./contracts.js";
+import { opensByClasses, schoolOpening } from "./opening.js";
 import type { SchoolRepository } from "./repository.js";
 import { YEAR_IN_USE } from "./years.js";
 
@@ -56,19 +57,30 @@ export async function readPlaces(
       })
     : [];
   const orgs = mine.slice(0, limit);
-  // A school with one class shows as that class (docs/design/ia.md). Only a
-  // solo school can be one, so only those are counted, as the caller sees them.
-  const lone = await Promise.all(
+  // Where each opens for this account (schools/opening.ts), decided as the
+  // school's own address decides it: the overview needs no count; anything
+  // else is the one class they see there this year, or their classes.
+  const opening = await Promise.all(
     orgs.map(async (org) => {
-      if (org.solo !== true || org.kind === "family") return false;
       const role = actor.roles.find((entry) => entry.orgId === org.id);
-      const path = role?.path ?? [org.id];
+      const target = {
+        kind: "org" as const,
+        orgId: org.id,
+        path: role?.path ?? [org.id],
+      };
+      const solo = org.solo === true;
+      const overview = can(actor, "overview.read", target);
+      if (!opensByClasses({ solo, overview }))
+        return { opens: "overview" as const };
       const classes = await repository.classes(
         org.id,
-        rosterScope(actor, { kind: "org", orgId: org.id, path }),
+        rosterScope(actor, target),
         { limit: 2, offset: 0 },
       );
-      return classes.length <= 1;
+      const opens = schoolOpening({ solo, overview, classes: classes.length });
+      return opens === "class"
+        ? { opens, only: { id: classes[0]!.id, name: classes[0]!.name } }
+        : { opens };
     }),
   );
   // A district's or network's schools, where this account reads its overview.
@@ -125,7 +137,7 @@ export async function readPlaces(
       solo: org.solo === true,
       ...(org.setupPending ? { setupPending: true } : {}),
       ...demo(org),
-      lone: lone[index]!,
+      ...opening[index]!,
     })),
     schools: schools.slice(0, limit).map((row) => ({
       id: row.id,
