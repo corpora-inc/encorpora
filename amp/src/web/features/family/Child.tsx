@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { AskCard, useCheckpointAsk } from "../ask/AskCard";
+import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { reportable } from "../../../learning/level-check";
 import { z } from "zod";
 import {
@@ -93,7 +93,10 @@ export function ChildScreen() {
   const devices = useSheet("devices");
   // Their latest checkpoint in the free problems (features/ask), in an adult's
   // session only.
-  const checkpoint = useCheckpointAsk(place.me, learner);
+  const { ask: checkpoint, deciding } = useCheckpointAskDecision(
+    place.me,
+    learner,
+  );
   if (data && !child)
     return (
       <FamilyFrame place={place}>
@@ -124,7 +127,9 @@ export function ChildScreen() {
       place={place}
       title={child?.name}
       description={child?.birthYear ? `Born ${child.birthYear}` : undefined}
-      loading={!!child?.capabilities.readProgress && progress.isPending}
+      loading={
+        (!!child?.capabilities.readProgress && progress.isPending) || deciding
+      }
       area={
         record
           ? {

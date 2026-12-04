@@ -55,11 +55,12 @@ export type CheckpointAsk = {
  * learners that has one (`learnerId` undefined); null when none is due.
  * What its card shows (the price, the program, the progress line) is read
  * first, so the card lays out whole and never grows under the reader; until
- * then, and if none is due, null. */
-export function useCheckpointAsk(
+ * then `ask` is null and `deciding` true, and a screen with the card holds
+ * its loading state so the card never pushes what is under it. */
+export function useCheckpointAskDecision(
   me: SignedInMe | null | undefined,
   learnerId?: string,
-): CheckpointAsk | null {
+): { ask: CheckpointAsk | null; deciding: boolean } {
   const session = useSessionOrNull();
   const account = session?.accountId ?? "";
   const set = useAskStore((state) => state.dismissed[account]);
@@ -91,7 +92,7 @@ export function useCheckpointAsk(
   });
   const ready =
     !prices.isPending && !funds.pending && (!point || !progress.isPending);
-  return ready ? due : null;
+  return { ask: ready ? due : null, deciding: !!due && !ready };
 }
 
 /** "20" … "90". */

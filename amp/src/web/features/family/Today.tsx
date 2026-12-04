@@ -10,7 +10,7 @@ import { EmptyState } from "../../ui/EmptyState";
 import { Toast } from "../../ui/Toast";
 import { rememberContinuation } from "../continue/memory";
 import { lastPracticed } from "../learners/week-words";
-import { AskCard, useCheckpointAsk } from "../ask/AskCard";
+import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { LearnerRow } from "../learners/LearnerRow";
 import { SkillKey } from "../learners/SkillKey";
 import { Feed, type FeedEntry } from "../school/classes/today/Feed";
@@ -395,7 +395,7 @@ export function FamilyTodayScreen() {
   const navigate = useNavigate();
   const { starting, error, clearError, handOver } = useHandOver(session);
   // A child’s latest checkpoint in the free problems (features/ask), beside the week.
-  const checkpoint = useCheckpointAsk(me);
+  const { ask: checkpoint, deciding } = useCheckpointAskDecision(me);
   const [done, setDone] = useChecks(`family.${family}`, data?.today.date ?? "");
   // Their own devices and adding a child: sheets over Today, in history
   // state (nav/sheet.ts), never an address key.
@@ -639,8 +639,9 @@ export function FamilyTodayScreen() {
       place={place}
       width="wide"
       // The dashboard arrives with the route (its loader); a cold visit
-      // waits for it whole rather than drawing the children twice.
-      loading={children.length > 0 && dashboard.isPending}
+      // waits for it whole rather than drawing the children twice, and for
+      // a due checkpoint's card, which would otherwise push the side down.
+      loading={children.length > 0 && (dashboard.isPending || deciding)}
       title={data && <span data-today-title="">{fullDay(today)}</span>}
     >
       {data && (

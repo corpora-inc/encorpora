@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { measured } from "../../../learning/level-check";
 import { Link } from "@tanstack/react-router";
-import { AskCard, useCheckpointAsk } from "../ask/AskCard";
+import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { useRef, type ReactNode } from "react";
 import { strandNames } from "../../BirthYearPrompt";
 import { Button, buttonClass } from "../../ui/Button";
@@ -100,8 +100,11 @@ export function OwnRecordScreen() {
     : undefined;
   const left = freeLeft(own);
   // Their latest checkpoint in the free problems (features/ask), under the level.
-  const checkpoint = useCheckpointAsk(me?.signedIn ? me : null, own?.id ?? "");
-  if (record.isPending || (data && frontier.isPending))
+  const { ask: checkpoint, deciding } = useCheckpointAskDecision(
+    me?.signedIn ? me : null,
+    own?.id ?? "",
+  );
+  if (record.isPending || (data && frontier.isPending) || deciding)
     return (
       <OwnPage>
         <LoadingScreen overlay />
