@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { SignedInMe } from "../../../account/contracts";
 import { track } from "../../lib/analytics";
@@ -92,7 +92,14 @@ export function useCheckpointAskDecision(
   });
   const ready =
     !prices.isPending && !funds.pending && (!point || !progress.isPending);
-  return { ask: ready ? due : null, deciding: !!due && !ready };
+  // Decided once per moment: the card's own reads mounting again (a failed
+  // price list refetches on mount, and a read with no data goes back to
+  // pending) never take the card away or put its screen back to loading.
+  const key = due ? `${due.learnerId}:${due.moment}` : null;
+  const [decided, setDecided] = useState<string | null>(null);
+  if (ready && key && decided !== key) setDecided(key);
+  const settled = ready || (!!key && decided === key);
+  return { ask: settled ? due : null, deciding: !!due && !settled };
 }
 
 /** "20" … "90". */
