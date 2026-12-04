@@ -388,7 +388,7 @@ function GrownUpView({
   });
   return (
     <div
-      className={styles.body}
+      className={`${styles.body} ${styles.view}`}
       data-first-result={at === undefined ? "grown-up" : undefined}
       data-checkpoint={at === undefined ? undefined : "grown-up"}
       data-at={at}

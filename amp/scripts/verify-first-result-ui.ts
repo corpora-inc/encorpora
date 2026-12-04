@@ -19,7 +19,7 @@
  * "Send a link" otherwise (a share sheet for under-13, the panel's Copy and
  * Open email for the others), and nothing reaches AMP.
  *
- * Then the checkpoints after it (learning/checkpoints.ts), at 390 and 1280:
+ * Then the checkpoints after it (learning/checkpoints.ts), at 390, 768 and 1280:
  * an adult's own at 20, 30 and 90 (their lines, the workbook, the plan's one
  * line and price from the offers, Keep practicing); a child's at 20, 30 and
  * 90 on the parent's device, ending in See plans to the pay sheet in the
@@ -34,7 +34,7 @@
  * Today's first-workbook Download in one column with the rows' Practice.
  *
  * Run with AMP_TEST_DATABASE_URL, optional --widths, --themes, --personas,
- * --parts, --port, --shots <dir> (screenshots at 390 and 1280),
+ * --parts, --port, --shots <dir> (screenshots at 390 and 1280; the grown-up view also at 768),
  * --grown-up-shots <dir>. Synthetic accounts only. */
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -394,6 +394,8 @@ async function measured(page: Page, label: string) {
   check(`${label} CLS`, cls <= 0.01, { cls, shifts: shifts.slice(-6) });
 }
 const shoot = (width: number) => width === 390 || width === 1280;
+/** The grown-up view's shots: a tablet's too, where the sheet is at the side. */
+const shootGrownUp = (width: number) => shoot(width) || width === 768;
 async function shot(page: Page, name: string) {
   await settle(page, 400);
   await page.screenshot({ path: `${shots}/${name}.png` });
@@ -512,6 +514,53 @@ const pitch: Record<number, RegExp> = {
 };
 const grownUpShots = argument("--grown-up-shots") ?? `${shots}/grown-up-view`;
 await mkdir(grownUpShots, { recursive: true });
+
+/** The grown-up view's foot bar ends at the sheet body's bottom edge: the
+ * body's foot padding is the bar's own, and nothing blank sits below it,
+ * short content or long, scrolled or not. */
+async function footHeld(page: Page, label: string, state: string) {
+  const foot = await page.evaluate(() => {
+    const bar = document
+      .querySelector("[data-grown-up-view] [data-keep-going]")!
+      .parentElement!.getBoundingClientRect();
+    let scroller = document.querySelector<HTMLElement>(
+      "[data-grown-up-view]",
+    )!.parentElement!;
+    while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY))
+      scroller = scroller.parentElement!;
+    return {
+      bar: Math.round(bar.bottom * 10) / 10,
+      sheet: Math.round(scroller.getBoundingClientRect().bottom * 10) / 10,
+    };
+  });
+  check(
+    `${label} grown-up ${state}: the bar at the sheet's foot`,
+    Math.abs(foot.bar - foot.sheet) <= 1,
+    foot,
+  );
+}
+/** The levels fill their rows: each area's level reaches the sheet body's
+ * right padding, whatever the screen (a side sheet is as narrow as a phone). */
+async function chartFills(page: Page, label: string) {
+  const chart = await page.evaluate(() => {
+    const view = document.querySelector<HTMLElement>("[data-grown-up-view]")!;
+    let scroller = view.parentElement!;
+    while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY))
+      scroller = scroller.parentElement!;
+    const box = scroller.getBoundingClientRect();
+    const edge =
+      box.right - parseFloat(getComputedStyle(scroller).paddingRight);
+    const levels = [...view.querySelectorAll("[data-area] [role=img]")].map(
+      (el) => el.getBoundingClientRect().right,
+    );
+    return { edge, right: Math.max(...levels), lowest: Math.min(...levels) };
+  });
+  check(
+    `${label} grown-up: the levels fill each row to the sheet's padding`,
+    chart.edge - chart.right <= 1 && chart.edge - chart.lowest <= 1,
+    chart,
+  );
+}
 
 /**
  * The grown-up view of a family's child's sheet (FirstResult.tsx
@@ -655,6 +704,8 @@ async function grownUpView(
     fold,
   );
   await measured(page, `${label} grown-up`);
+  await chartFills(page, label);
+  await footHeld(page, label, "at its top");
   if (screenshot) await page.screenshot({ path: screenshot });
   // Scrolled to its end: the plan and the foot, measured and shot again.
   const scrolled = await page.evaluate(() => {
@@ -671,6 +722,7 @@ async function grownUpView(
   });
   if (scrolled) {
     await measured(page, `${label} grown-up, at its end`);
+    await footHeld(page, label, "at its end");
     if (screenshot)
       await page.screenshot({ path: screenshot.replace(/\.png$/, "-end.png") });
   }
@@ -681,6 +733,7 @@ async function grownUpView(
     share,
     null,
   );
+  await footHeld(page, label, "after Send a link");
 }
 
 /** See plans on a parent's device in the child's hands: the device goes back
@@ -1168,7 +1221,7 @@ async function journey(
     check(`${label} a reload keeps it`, (await dialog(page).count()) === 1);
   }
   if (!adult) {
-    if (shoot(width))
+    if (shootGrownUp(width))
       await page.screenshot({
         path: `${grownUpShots}/child-${persona}-first-result-${width}-${theme}.png`,
       });
@@ -1176,7 +1229,7 @@ async function journey(
       name,
       offer: persona === "handed" ? "take-back" : "link",
       share: persona === "under-13" ? "sheet" : "none",
-      screenshot: shoot(width)
+      screenshot: shootGrownUp(width)
         ? `${grownUpShots}/grown-up-${persona}-first-result-${width}-${theme}.png`
         : null,
     });
@@ -1258,7 +1311,7 @@ async function parentCard(
 }
 
 /* The checkpoints (learning/checkpoints.ts). */
-const checkpointWidths = (argument("--checkpoint-widths") ?? "390,1280")
+const checkpointWidths = (argument("--checkpoint-widths") ?? "390,768,1280")
   .split(",")
   .map(Number);
 const checkpointShots = argument("--checkpoint-shots") ?? shots;

@@ -70,7 +70,20 @@
   font-size: var(--text-label);
   line-height: 1.45;
 }
+/* The grown-up view fills the sheet's body (ui/Sheet.module.css `.body`,
+   a scroller of a fixed height) at least, so its bar sits at the foot
+   when the content is short, as it is held there when it scrolls. */
+.view {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+.view > * {
+  flex: none;
+}
 .grownUpActions {
+  margin-top: auto;
   /* The sheet's body keeps its foot's padding (ui/Sheet.module.css), which
      a sticky box stops above: the bar reaches down over it instead. */
   position: sticky;
