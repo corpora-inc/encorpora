@@ -4,8 +4,13 @@ import Fastify from "fastify";
 import { failureShape } from "../src/server/failure-shape.js";
 import {
   registerDatabaseHealth,
+  warmServer,
   watchRuntimeHealth,
 } from "../src/server/runtime-health.js";
+import { templates } from "../src/math/engine.js";
+import { historicalTemplates } from "../src/math/historical-templates.js";
+import { guessChanceOf } from "../src/math/guess-chance.js";
+import { workbookWorker } from "../src/workbook/off-thread.js";
 import { logSlowRequests } from "../src/server/slow-requests.js";
 
 test("the database health check says yes or no and nothing else", async () => {
@@ -85,4 +90,28 @@ test("a job failure shows what failed but never its message", () => {
     JSON.parse(failureShape({ code: "has spaces and secret" })),
     {},
   );
+});
+
+test("a check server computes every guessing chance before it listens, as a build does", async () => {
+  const lines: Record<string, unknown>[] = [];
+  const app = Fastify({
+    logger: {
+      stream: { write: (line: string) => void lines.push(JSON.parse(line)) },
+    },
+  });
+  const families = [...templates, ...historicalTemplates].map((t) => t.id);
+  process.env.AMP_GUESS_CHANCES_BEFORE_LISTEN = "1";
+  try {
+    await warmServer(app, { query: async () => ({ rows: [] }) } as never);
+  } finally {
+    delete process.env.AMP_GUESS_CHANCES_BEFORE_LISTEN;
+    await workbookWorker().close();
+  }
+  const warmed = lines.find((line) => line.msg === "server warmed");
+  assert.equal(warmed?.guessChances, new Set(families).size);
+  assert.equal(typeof warmed?.guessMs, "number");
+  // Sampling them takes seconds; a request now only reads them.
+  const started = performance.now();
+  for (const id of families) guessChanceOf(id);
+  assert.ok(performance.now() - started < 200);
 });
