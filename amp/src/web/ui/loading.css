@@ -100,36 +100,44 @@
 
 /* A wait inside a layer (a sheet, a dialog, the drawer, a layer frame's or
    a route sheet's panel, a practice panel: every one marks its body
-   `data-layer-body`) centres in that layer's body, never in the page: the
-   body holds it out of the flow, so nothing moves when the content replaces
-   it. A screen's whole wait (`LoadingScreen`, overlay or not) anywhere in
-   the body, and a small wait (`Loading`, `nav/LayerWait`) that is all the
-   body shows: its only content, or classed `amp-loading-whole` (below a
-   line or a block held for what comes). The body is positioned only while
-   it holds one, so nothing else inside it changes what it is placed
-   against. */
-[data-layer-body]:has(
-  .app-loading,
-  .amp-loading-whole,
-  > .amp-loading:only-child,
-  > [data-layer-wait]:only-child
-) {
+   `data-layer-body`) centres in that layer's body, never in the page.
+   - A screen's whole wait (`LoadingScreen`, overlay or not), anywhere in the
+     body, and a wait classed `amp-loading-whole` (below a line or a block
+     held for what comes): the body holds it out of the flow, so nothing
+     moves when the content replaces it. The body is positioned only while
+     it holds one, and keeps a body's height while a screen's wait is all
+     it has (a phone's sheet goes to its full height, ui/Sheet.module.css).
+   - A small wait (`Loading`, `nav/LayerWait`) that is all the body shows:
+     in the flow (so it gives the body its height), centred in whatever
+     height the body has. */
+[data-layer-body]:has(.app-loading, .amp-loading-whole) {
   position: relative;
 }
+[data-layer-body]:has(.app-loading) {
+  min-height: min(24rem, 50dvh);
+}
 [data-layer-body] .app-loading,
-[data-layer-body] .app-loading.app-loading-overlay {
+[data-layer-body] .app-loading.app-loading-overlay,
+[data-layer-body] .amp-loading-whole {
   position: absolute;
   inset: 0;
   min-height: 0;
   background: transparent;
 }
-[data-layer-body] .amp-loading-whole,
-[data-layer-body] > .amp-loading:only-child,
-[data-layer-body] > [data-layer-wait]:only-child {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
+[data-layer-body] .amp-loading-whole {
   justify-content: center;
+}
+[data-layer-body]:has(
+  > .amp-loading:only-child,
+  > [data-layer-wait]:only-child
+) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* The middle of the body, not of its padding's uneven rest (a phone's
+     safe area under it): nothing else is there to pad. */
+  padding-block: 0;
 }
 
 /* A pressed button keeps its size and its color; the wave takes the label's

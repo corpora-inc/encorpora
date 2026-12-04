@@ -74,8 +74,13 @@ const budget = {
    * new events' shapes (checkpoints, the visit, the school doors), the visit
    * this browser holds (features/try/visit-store.ts, read by "/start" to route
    * to "Who answered these?"), and the routes and titles of `/try-it`,
-   * `/start/keep` and `/schools/study`; their screens load on their own. */
-  entryJs: 299.2 * KB,
+   * `/start/keep` and `/schools/study`; their screens load on their own.
+   * r2-select-overlays: 306,330 to 306,405 B (the spread is the chunks'
+   * hashed names in the preload lists), +43 to +118 B over the round's
+   * 306,287 B: the one scrim's chunk in the lists of every layer that
+   * dims, a popover kept open by a scroll inside it, and a layer's wait
+   * left out of the page's arrival. */
+  entryJs: 299.3 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. */

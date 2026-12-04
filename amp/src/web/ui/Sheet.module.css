@@ -67,9 +67,12 @@
     animation-name: from-bottom;
   }
   /* A frame (ui/LayerFrame, nav/RouteSheet) whose panel asks for the full
-     height (`SheetPanel`'s `tall`) takes it while that panel shows. */
+     height (`SheetPanel`'s `tall`) takes it while that panel shows, and so
+     does a sheet waiting for a screen (ui/loading.css): its wait centres in
+     the height its content arrives into. */
   .tall,
-  .sheet:has(> * > [data-sheet-tall]) {
+  .sheet:has(> * > [data-sheet-tall]),
+  .sheet:has([data-layer-body] :global(.app-loading)) {
     height: 88dvh;
   }
   /* A phone's header is compact: the title a step down the type scale, the
