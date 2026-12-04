@@ -1,11 +1,22 @@
 /**
- * Plans and the asks to buy (docs/commerce-experience.md, "Asking"), on the
- * real routes with synthetic accounts: a card parent, a parent who pays with
- * an Arizona ESA, an adult learning for herself, a tutor and a teacher in a
- * pilot. At each width and theme: no sideways scroll, the asks where they
- * belong (and nowhere else), Plans' prices from the offers, the pay sheet
- * opening on Education funds for the ESA parent, the allowance pause with
- * its recap and offer, and the teacher's school card.
+ * "Choose your plan", the one sheet every way in opens (docs/commerce-
+ * experience.md, "Asking"), on the real routes with synthetic accounts: a
+ * parent with no program, a parent who pays with an Arizona ESA, an adult
+ * learning for herself, and a teacher in a pilot. At each width and theme:
+ *
+ * - every way in (the menu's Plans, an ask card's See plans, Settings'
+ *   Choose a plan, the pause's Continue with AMP, an older Plans address)
+ *   opens the same sheet, for the same learner;
+ * - the sheet opens on Card without a program and on Education funds, past
+ *   its Program step, with one; nothing of the other tab shows;
+ * - the education-funds wizard, Program → Plan → Name, with and without a
+ *   remembered program; changing the program mid-flow saves it to the
+ *   account; a refresh at each step restores the tab and the step;
+ * - no layout shift as it opens or as tabs and steps change, no sideways
+ *   scroll, and at 390 × 844 the first state's primary action is on screen
+ *   without scrolling, on both tabs;
+ * - loading and a failed save, as they look;
+ * - once, the card path's handoff to (the preview's) Stripe checkout.
  *
  *   AMP_TEST_DATABASE_URL=postgres://…/amp_test npx tsx scripts/verify-plans-ui.ts \
  *     [--widths 320,390,768,1280] [--themes light,dark] [--out dir] [--port 5096]
@@ -18,6 +29,7 @@ import {
   chromium as rawChromium,
   type Browser,
   type BrowserContext,
+  type Locator,
   type Page,
 } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
@@ -34,12 +46,16 @@ const WIDTHS = (argument("widths") ?? "320,390,768,1280")
 const THEMES = (argument("themes") ?? "light,dark").split(",");
 const OUT = argument("out") ?? "artifacts/plans-ui";
 await mkdir(OUT, { recursive: true });
+/** A phone held upright is 844 tall (the founder's rule is at 390 × 844). */
+const heightFor = (width: number) =>
+  width <= 430 ? 844 : width < 1024 ? 1024 : 900;
 
 const fixture = await purchasePreview(Number(argument("port") ?? 5096));
 const { db, origin, app, password } = fixture;
 const browser: Browser = await secureChromium(rawChromium).launch();
 const failures: string[] = [];
 const passed = new Set<string>();
+const shots: string[] = [];
 const check = (label: string, ok: boolean, detail: unknown = "") => {
   if (ok) passed.add(label);
   else failures.push(`${label}: ${JSON.stringify(detail).slice(0, 300)}`);
@@ -76,7 +92,6 @@ const used = async (accountId: string, problems: number, workbooks = 0) => {
     "UPDATE amp_learners SET free_online_used=$2,free_workbooks_used=$3 WHERE account_id=$1",
     [accountId, problems, workbooks],
   );
-  // Their practice today, as a screen that summarises the week reads it.
   await db.query(
     `INSERT INTO amp_active_days(learner_id,day,surface,active_ms)
      SELECT id,current_date,'practice',600000 FROM amp_learners WHERE account_id=$1
@@ -84,16 +99,30 @@ const used = async (accountId: string, problems: number, workbooks = 0) => {
     [accountId],
   );
 };
+/** The account's program, as the server keeps it (account/program.ts). */
+const programOf = async (accountId: string) =>
+  (
+    await db.query(
+      "SELECT program FROM amp_account_programs WHERE account_id=$1",
+      [accountId],
+    )
+  ).rows[0]?.program ?? null;
+const setProgram = async (accountId: string, program: string | null) => {
+  await db.query("DELETE FROM amp_account_programs WHERE account_id=$1", [
+    accountId,
+  ]);
+  if (program)
+    await db.query(
+      "INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,$2,'arrival')",
+      [accountId, program],
+    );
+};
 
-// The card parent and the ESA parent are the preview's own parents.
+// The parent without a program and the ESA parent are the preview's own.
 const card = fixture.personas.find((entry) => entry.key === "returning")!;
 const esa = fixture.personas.find((entry) => entry.key === "invoice")!;
 await used(card.accountId, 30, 1);
 await used(esa.accountId, 30);
-await db.query(
-  "INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,'az-esa','arrival') ON CONFLICT(account_id) DO UPDATE SET program='az-esa'",
-  [esa.accountId],
-);
 const adult = await account("adult");
 await start(adult.token, {
   as: "myself",
@@ -101,20 +130,6 @@ await start(adult.token, {
   start: "algebra-1",
 });
 await used(adult.accountId, 30);
-const tutor = await account("tutor");
-// "What brings you to AMP?": a tutor, as the first run records it.
-const chose = await app.inject({
-  method: "POST",
-  url: "/api/v1/start/choice",
-  headers: { origin, authorization: `Bearer ${tutor.token}` },
-  payload: { answer: "tutor" },
-});
-assert.equal(chose.statusCode, 204, chose.body);
-await start(tutor.token, {
-  as: "tutor",
-  students: [{ birthYear: 2014, nickname: "JB" }],
-});
-await used(tutor.accountId, 30);
 const teacher = await account("teacher");
 const schools = new SchoolRepository(db);
 const school = await schools.createOrg({
@@ -143,13 +158,9 @@ const pilot = await app.inject({
 });
 assert.ok(pilot.statusCode < 300, pilot.body);
 
-// Whether this server sells an additional child's plan (its Stripe prices).
-const prices = await app.inject({ method: "GET", url: "/api/v1/billing/prices" });
-const extraSold = !!prices.json().extraOffers?.length;
-
 async function signedIn(email: string, width: number, theme: string) {
   const context = await browser.newContext({
-    viewport: { width, height: 900 },
+    viewport: { width, height: heightFor(width) },
     colorScheme: theme as "light" | "dark",
   });
   const login = await context.request.post(`${origin}/api/auth/sign-in/email`, {
@@ -161,6 +172,18 @@ async function signedIn(email: string, width: number, theme: string) {
   page.setDefaultTimeout(30_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // Layout shift, from the first paint of every document.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shift: number };
+    w.__shift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as {
+        value: number;
+        hadRecentInput: boolean;
+      }[])
+        if (!entry.hadRecentInput) w.__shift += entry.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
   return { context, page, errors };
 }
 async function themed(page: Page, theme: string) {
@@ -188,71 +211,101 @@ async function settled(page: Page) {
       { timeout: 15_000 },
     )
     .catch(() => console.warn(`${page.url()}: something still loading`));
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(300);
 }
 async function shot(page: Page, name: string, width: number, theme: string) {
+  // No pointer resting on a control: its hover is not the state.
+  await page.mouse.move(1, 1);
   await settled(page);
-  await page.screenshot({
-    path: `${OUT}/${name}-${width}-${theme}.png`,
-    fullPage: true,
+  const path = `${OUT}/${name}-${width}-${theme}.png`;
+  await page.screenshot({ path });
+  shots.push(path);
+}
+/** The shift since the last reset (an action's own, without its input). */
+async function shiftSince(page: Page) {
+  await page.waitForTimeout(700);
+  return page.evaluate(() => {
+    const w = window as unknown as { __shift: number };
+    const value = w.__shift;
+    w.__shift = 0;
+    return value;
   });
 }
-/** A sheet whole: the window as tall as its content, for the picture. */
-async function sheetShot(
-  page: Page,
-  name: string,
-  width: number,
-  theme: string,
-) {
-  await settled(page);
-  const extra = await page.evaluate(() => {
-    let most = 0;
-    for (const el of document.querySelectorAll<HTMLElement>(
-      "[role=dialog] *",
-    ))
-      if (getComputedStyle(el).overflowY !== "visible")
-        most = Math.max(most, el.scrollHeight - el.clientHeight);
-    return most;
+const resetShift = (page: Page) =>
+  page.evaluate(() => {
+    (window as unknown as { __shift: number }).__shift = 0;
   });
-  await page.setViewportSize({ width, height: 900 + extra });
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${OUT}/${name}-${width}-${theme}.png` });
-  await page.setViewportSize({ width, height: 900 });
+
+const sheet = (page: Page) => page.locator('[data-pay="choose"]');
+const how = (page: Page) =>
+  page.getByRole("radiogroup", { name: "How to pay" });
+const tabOn = async (page: Page) =>
+  (await how(page)
+    .getByRole("radio", { name: "Education funds" })
+    .getAttribute("aria-checked")) === "true"
+    ? "esa"
+    : "card";
+const funds = (page: Page) => page.locator('[data-method="esa"]');
+const stepNow = async (page: Page) =>
+  (
+    await funds(page)
+      .getByText(/^Step \d of 3$/)
+      .textContent()
+  )?.trim();
+/** "Choose your plan" open and settled, its title and tabs in place. */
+async function opened(page: Page, label: string) {
+  await sheet(page).waitFor();
+  await how(page).waitFor();
+  await settled(page);
+  check(
+    `${label}: "Choose your plan"`,
+    (await page
+      .getByRole("dialog")
+      .getByRole("heading", { name: "Choose your plan" })
+      .count()) === 1,
+  );
+  return new URL(page.url()).pathname;
 }
-async function openPlansFromMenu(page: Page) {
+/** On screen whole, at its place, nothing over it: the window's own view,
+ * the sheet not scrolled. */
+async function onScreen(page: Page, target: Locator) {
+  return target.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    if (box.height === 0 || box.top < 0 || box.bottom > innerHeight)
+      return false;
+    for (let up = el.parentElement; up; up = up.parentElement)
+      if (up.scrollTop > 0) return false;
+    const hit = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+    );
+    return !!hit && (el === hit || el.contains(hit));
+  });
+}
+async function openFromMenu(page: Page) {
   await page.getByRole("button", { name: "Open AMP menu" }).first().click();
   await page
     .getByRole("dialog")
     .getByRole("link", { name: "Plans", exact: true })
     .click();
-  await page.locator("[data-plans]").waitFor();
 }
-/** The address's settled layout: what moves after the first paint. */
-async function shifts(page: Page) {
-  return page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        let total = 0;
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as unknown as {
-            value: number;
-            hadRecentInput: boolean;
-          }[])
-            if (!entry.hadRecentInput) total += entry.value;
-        }).observe({ type: "layout-shift", buffered: true });
-        setTimeout(() => resolve(total), 600);
-      }),
-  );
-}
+/** The education-funds step's primary action (Plan's, Name's). */
+const fundsPrimary = (page: Page) =>
+  funds(page).getByRole("button", { name: /^(Continue|Create invoice)$/ });
 
 let context: BrowserContext | null = null;
 try {
   for (const theme of THEMES)
     for (const width of WIDTHS) {
       const at = `${width} ${theme}`;
-      // The card parent: checkpoint 30's card on Today, Plans from it, the pay
-      // sheet on Card; the workbook ask; the pause at 100.
+      const phone = width === 390;
+
+      // The parent without a program: in from the checkpoint card, Card
+      // first, then the whole education-funds wizard, the program chosen
+      // and changed, a refresh at each step.
       {
+        await setProgram(card.accountId, null);
+        await used(card.accountId, 30, 1);
         const s = await signedIn(card.email, width, theme);
         context = s.context;
         const { page } = s;
@@ -260,213 +313,441 @@ try {
         const ask = page.locator('[data-ask="30"]');
         await ask.waitFor();
         await themed(page, theme);
-        check(
-          `${at} card parent: Today's checkpoint names the child`,
-          (await ask.innerText()).includes(
-            "Skills Jordan learns come back for review, so they stay learned.",
-          ),
-          await ask.innerText(),
-        );
-        check(
-          `${at} card parent: its price is the offers'`,
-          /\$599\sa\syear or \$59\sa\smonth/.test(await ask.innerText()),
-          await ask.innerText(),
-        );
-        await fits(page, `${at} Today`);
-        check(`${at} Today settles without a shift`, (await shifts(page)) < 0.01);
-        await shot(page, "today-checkpoint-card-parent", width, theme);
-        const todayPath = new URL(page.url()).pathname;
+        const today = new URL(page.url()).pathname;
         await ask.getByRole("link", { name: "See plans" }).click();
-        await page.locator("[data-plans]").waitFor();
+        const sheetAt = await opened(page, `${at} parent, from the card`);
         check(
-          `${at} Plans opens over Today`,
-          new URL(page.url()).pathname === `${todayPath}/plans`,
-          page.url(),
+          `${at} the card's See plans opens the sheet over Today, for Jordan`,
+          sheetAt === `${today}/pay/${card.learnerId}`,
+          sheetAt,
+        );
+        await themed(page, theme);
+        check(
+          `${at} no program: the sheet opens on Card`,
+          (await tabOn(page)) === "card",
+        );
+        const pitch = await sheet(page).locator("[data-pay-pitch]").innerText();
+        check(
+          `${at} for Jordan, his free problems left, then three lines, no price`,
+          (await page
+            .getByRole("dialog")
+            .getByText("For Jordan · 70 free problems left")
+            .count()) === 1 &&
+            (await sheet(page).locator("[data-pay-pitch] li").count()) === 3 &&
+            !/\$/.test(pitch),
+          pitch,
         );
         check(
-          `${at} card parent: Plans has the scholarship line`,
-          (await page.locator("[data-plans-scholarship]").count()) === 1,
+          `${at} the Card tab shows nothing of education funds`,
+          !(
+            await sheet(page).locator('[data-method="card"]').innerText()
+          ).match(/invoice|ESA|EFA/i),
+        );
+        await fits(page, `${at} sheet (card)`);
+        check(
+          `${at} the sheet opens without a shift`,
+          (await shiftSince(page)) < 0.01,
+        );
+        const toStripe = sheet(page).getByRole("button", {
+          name: /Continue to Stripe|Resume checkout/,
+        });
+        if (phone)
+          check(
+            `${at} Card's Continue to Stripe is on screen without scrolling`,
+            await onScreen(page, toStripe),
+          );
+        await shot(page, "card-tab-from-ask-card", width, theme);
+        // Education funds: Program first (no program to show).
+        await resetShift(page);
+        await how(page).getByRole("radio", { name: "Education funds" }).click();
+        await settled(page);
+        check(
+          `${at} no program: Education funds starts at Program`,
+          (await stepNow(page)) === "Step 1 of 3",
         );
         check(
-          `${at} card parent: the additional child's price, when one is sold`,
-          ((await page.locator("[data-additional-child]").count()) === 1) ===
-            extraSold,
+          `${at} no program is shown as chosen`,
+          (await funds(page)
+            .locator('[role=radio][aria-checked="true"]')
+            .count()) === 0,
         );
-        await fits(page, `${at} Plans (card parent)`);
-        await sheetShot(page, "plans-card-parent", width, theme);
-        await page.getByRole("button", { name: "Choose a plan" }).click();
-        await page.waitForURL(/\/pay\//);
-        const how = page.getByRole("radiogroup", { name: "How to pay" });
-        await how.waitFor();
         check(
-          `${at} card parent: the pay sheet opens on Card`,
-          (await how
-            .getByRole("radio", { name: "Card" })
-            .getAttribute("aria-checked")) === "true",
+          `${at} the funds tab shows nothing of the card plans`,
+          !/Stripe|Renews/.test(await funds(page).innerText()),
         );
-        await page.keyboard.press("Escape");
-        // After their first workbook: the workbook ask under today's day.
-        // The browser runs on this machine's clock and zone.
+        if (phone)
+          check(
+            `${at} Education funds' first choice is on screen without scrolling`,
+            await onScreen(page, funds(page).getByRole("radio").last()),
+          );
+        check(
+          `${at} switching tabs moves nothing`,
+          (await shiftSince(page)) < 0.01,
+        );
+        await fits(page, `${at} funds step 1`);
+        await shot(page, "funds-1-no-program", width, theme);
+        await page.reload();
+        await opened(page, `${at} refresh at Program`);
+        await themed(page, theme);
+        check(
+          `${at} a refresh at Program keeps the tab and step`,
+          (await tabOn(page)) === "esa" &&
+            (await stepNow(page)) === "Step 1 of 3",
+        );
+        check(
+          `${at} a cold sheet says the free problems left too`,
+          (await page
+            .getByRole("dialog")
+            .getByText("For Jordan · 70 free problems left")
+            .count()) === 1,
+        );
+        // Choose Arkansas: saved to the account, on to Plan.
+        await resetShift(page);
+        await funds(page)
+          .getByRole("radio", { name: /Arkansas/ })
+          .click();
+        await funds(page).getByText("Step 2 of 3").waitFor();
+        await settled(page);
+        check(
+          `${at} the Program step's choice is the account's`,
+          (await programOf(card.accountId)) === "ar-efa",
+        );
+        check(
+          `${at} Program to Plan moves nothing below`,
+          (await shiftSince(page)) < 0.01,
+        );
+        await shot(page, "funds-2-chose-program", width, theme);
+        await page.reload();
+        await opened(page, `${at} refresh at Plan`);
+        await themed(page, theme);
+        check(
+          `${at} a refresh at Plan keeps the tab, step and program`,
+          (await tabOn(page)) === "esa" &&
+            (await stepNow(page)) === "Step 2 of 3" &&
+            (
+              await funds(page).locator("[data-pay-program]").innerText()
+            ).includes("Arkansas EFA"),
+        );
+        await funds(page).getByRole("button", { name: "Continue" }).click();
+        await funds(page).getByText("Step 3 of 3").waitFor();
+        const name = await funds(page).innerText();
+        check(
+          `${at} Name: the program chosen, and access starts as the invoice is made`,
+          /Arkansas EFA/.test(name) &&
+            /full access\s+as soon as it’s created/.test(name),
+          name,
+        );
+        await fits(page, `${at} funds step 3`);
+        await shot(page, "funds-3-chose-program", width, theme);
+        await page.reload();
+        await opened(page, `${at} refresh at Name`);
+        await themed(page, theme);
+        check(
+          `${at} a refresh at Name keeps the step`,
+          (await stepNow(page)) === "Step 3 of 3",
+        );
+        // Change the program mid-flow: the Program step, New Hampshire.
+        await funds(page).getByRole("button", { name: "Program" }).click();
+        check(
+          `${at} the done Program step goes back, its choice shown`,
+          (await stepNow(page)) === "Step 1 of 3" &&
+            (await funds(page)
+              .getByRole("radio", { name: /Arkansas/ })
+              .getAttribute("aria-checked")) === "true",
+        );
+        await funds(page)
+          .getByRole("radio", { name: /New Hampshire/ })
+          .click();
+        await funds(page).getByText("Step 2 of 3").waitFor();
+        await funds(page).getByRole("button", { name: "Continue" }).click();
+        await funds(page).getByText("Step 3 of 3").waitFor();
+        check(
+          `${at} the program changed mid-flow is the one on the invoice and the account's`,
+          /New Hampshire EFA/.test(await funds(page).innerText()) &&
+            (await programOf(card.accountId)) === "nh-efa",
+        );
+        // Card never erases it.
+        await how(page).getByRole("radio", { name: "Card" }).click();
+        await how(page).getByRole("radio", { name: "Education funds" }).click();
+        check(
+          `${at} Card and back keeps the program`,
+          /New Hampshire EFA/.test(await funds(page).innerText()) &&
+            (await programOf(card.accountId)) === "nh-efa",
+        );
+        // A failed save: back to Program, said in its reserved line.
+        await funds(page).getByRole("button", { name: "Program" }).click();
+        await page.route("**/api/v1/me/funded-program", (route) =>
+          route.fulfill({ status: 503, body: "{}" }),
+        );
+        await resetShift(page);
+        await funds(page)
+          .getByRole("radio", { name: /Arizona/ })
+          .click();
+        await funds(page)
+          .getByText(/That didn’t save/)
+          .waitFor();
+        check(
+          `${at} a failed save stays on Program and moves nothing`,
+          (await stepNow(page)) === "Step 1 of 3" &&
+            (await shiftSince(page)) < 0.01 &&
+            (await programOf(card.accountId)) === "nh-efa",
+        );
+        await shot(page, "error-program-not-saved", width, theme);
+        await page.unroute("**/api/v1/me/funded-program");
+        check(`${at} parent: no page errors`, !s.errors.length, s.errors);
+        await context.close();
+      }
+
+      // The other ways in for the same parent, each to the same sheet.
+      {
+        await setProgram(card.accountId, null);
+        const s = await signedIn(card.email, width, theme);
+        context = s.context;
+        const { page } = s;
+        await page.goto(`${origin}/`);
+        await page.locator("main").waitFor();
+        await themed(page, theme);
+        const today = new URL(page.url()).pathname;
+        const family = today.split("/")[2]!;
+        const ways: [string, string, () => Promise<void>][] = [
+          ["menu", `${today}/pay/${card.learnerId}`, () => openFromMenu(page)],
+          [
+            "settings",
+            `/family/${family}/settings/pay/${card.learnerId}`,
+            async () => {
+              await page.goto(`${origin}/family/${family}/settings`);
+              await page.locator("[data-choose-plan]").click();
+            },
+          ],
+          [
+            "an older Plans address",
+            `${today}/pay/${card.learnerId}`,
+            () => page.goto(`${origin}${today}/plans`).then(() => undefined),
+          ],
+        ];
+        for (const [way, lands, go] of ways) {
+          if (way !== "menu") await page.goto(`${origin}${today}`);
+          await page.locator("main").waitFor();
+          await go();
+          const sheetAt = await opened(page, `${at} from ${way}`);
+          await themed(page, theme);
+          check(`${at} ${way} opens the one sheet`, sheetAt === lands, sheetAt);
+          await shot(page, `in-${way.replace(/\W+/g, "-")}`, width, theme);
+        }
+        // The workbook day's ask.
         const d = new Date();
-        const today = [
+        const day = [
           d.getFullYear(),
           String(d.getMonth() + 1).padStart(2, "0"),
           String(d.getDate()).padStart(2, "0"),
         ].join("-");
         await page.goto(
-          `${origin}/learners/${card.learnerId}/workbooks/${today}`,
+          `${origin}/learners/${card.learnerId}/workbooks/${day}`,
         );
-        const workbook = page.getByRole("dialog").locator('[data-ask="workbook"]');
+        const workbook = page
+          .getByRole("dialog")
+          .locator('[data-ask="workbook"]');
         await workbook.waitFor();
         await themed(page, theme);
-        await fits(page, `${at} workbook day`);
-        await sheetShot(page, "workbook-ask-card", width, theme);
-        // The pause at 100, as the parent sees it: recap, offer, guarantee.
+        await workbook.getByRole("link", { name: "See plans" }).click();
+        await opened(page, `${at} from the workbook ask`);
+        await shot(page, "in-workbook-ask", width, theme);
+        // The pause at 100: Continue with AMP is the way in.
         await used(card.accountId, 100, 1);
         await page.goto(`${origin}/practice/${card.learnerId}`);
         const pause = page
           .locator('[data-allowance-pause="problems"]')
           .filter({ visible: true });
         await pause.first().waitFor();
-        await page.locator("[data-pause-offer] p:not(.amp-skeleton)").first().waitFor();
+        await page
+          .locator("[data-pause-offer] p:not(.amp-skeleton)")
+          .first()
+          .waitFor();
         await themed(page, theme);
         const words = await pause.first().innerText();
         check(
-          `${at} parent pause: offer, guarantee, plans and the scholarship line`,
+          `${at} the pause: offer, guarantee, one way on, the scholarship line`,
           /\$599/.test(words) &&
             /money.back guarantee/.test(words) &&
-            /See plans/.test(words) &&
+            !/See plans/.test(words) &&
             /Cost in the way\?/.test(words),
           words,
         );
-        await fits(page, `${at} parent pause`);
         await shot(page, "pause-parent", width, theme);
+        await pause
+          .first()
+          .getByRole("button", { name: "Continue with AMP" })
+          .click();
+        await opened(page, `${at} from the pause`);
+        await themed(page, theme);
+        check(
+          `${at} the pause's sheet says no free problems are left`,
+          (await page
+            .getByRole("dialog")
+            .getByText("For Jordan · No free problems left")
+            .count()) === 1,
+        );
+        await shot(page, "in-pause", width, theme);
         await used(card.accountId, 30, 1);
-        check(`${at} card parent: no page errors`, !s.errors.length, s.errors);
+        // Loading: the sheet's reads held back on a cold open.
+        await page.route("**/api/v1/funding/**", async (route) => {
+          await new Promise((resolve) => setTimeout(resolve, 6_000));
+          await route.continue().catch(() => undefined);
+        });
+        await page.goto(`${origin}${today}/pay/${card.learnerId}`);
+        await page.waitForTimeout(2_500);
+        await themed(page, theme);
+        const path = `${OUT}/loading-${width}-${theme}.png`;
+        await page.screenshot({ path });
+        shots.push(path);
+        await resetShift(page);
+        await opened(page, `${at} after loading`);
+        check(
+          `${at} the loaded sheet replaces its wait without a shift`,
+          (await shiftSince(page)) < 0.01,
+        );
+        await page.unroute("**/api/v1/funding/**");
+        // Once, last (a started checkout says "Resume checkout" after):
+        // the card path to the Stripe handoff.
+        if (theme === THEMES.at(-1) && width === WIDTHS.at(-1)) {
+          await sheet(page)
+            .getByRole("button", { name: /Continue to Stripe|Resume checkout/ })
+            .click();
+          await page.waitForURL(/\/__checkout\?id=/);
+          check(
+            `${at} Continue to Stripe hands off to checkout`,
+            (await page.title()) === "Test checkout",
+          );
+        }
+        check(`${at} ways in: no page errors`, !s.errors.length, s.errors);
         await context.close();
       }
-      // The ESA parent: the program named on Today's card, Plans from the
-      // menu, and the pay sheet opening on Education funds.
+
+      // The ESA parent: the sheet opens on Education funds past Program.
       {
+        await setProgram(esa.accountId, "az-esa");
         const s = await signedIn(esa.email, width, theme);
         context = s.context;
         const { page } = s;
         await page.goto(`${origin}/`);
-        const ask = page.locator('[data-ask="30"]');
-        await ask.waitFor();
-        await page.locator("[data-ask-offer]:not(.amp-skeleton)").waitFor();
+        await page
+          .locator('[data-ask="30"] [data-ask-offer]:not(.amp-skeleton)')
+          .waitFor();
         check(
           `${at} ESA parent: the card names the program, by invoice`,
-          /paid from your Arizona ESA by invoice/.test(await ask.innerText()),
-          await ask.innerText(),
+          /paid from your Arizona ESA by invoice/.test(
+            await page.locator('[data-ask="30"]').innerText(),
+          ),
         );
-        await openPlansFromMenu(page);
+        await openFromMenu(page);
+        await opened(page, `${at} ESA parent`);
         await themed(page, theme);
         check(
-          `${at} ESA parent: the invoice leads Plans`,
-          (await page.locator('[data-plans-program="az-esa"]').count()) === 1,
+          `${at} ESA parent: the sheet opens on Education funds`,
+          (await tabOn(page)) === "esa",
         );
         check(
-          `${at} ESA parent: no scholarship line`,
-          (await page.locator("[data-plans-scholarship]").count()) === 0,
+          `${at} ESA parent: past Program, at Plan`,
+          (await stepNow(page)) === "Step 2 of 3",
         );
-        await fits(page, `${at} Plans (ESA parent)`);
-        await sheetShot(page, "plans-esa-parent", width, theme);
-        await page
-          .getByRole("button", { name: "Pay with your Arizona ESA" })
-          .click();
-        await page.waitForURL(/\/pay\//);
-        const how = page.getByRole("radiogroup", { name: "How to pay" });
-        await how.waitFor();
         check(
-          `${at} ESA parent: the pay sheet opens on Education funds`,
-          (await how
-            .getByRole("radio", { name: "Education funds" })
-            .getAttribute("aria-checked")) === "true",
+          `${at} ESA parent: Program is done and a tap back`,
+          (await funds(page)
+            .getByRole("button", { name: "Program" })
+            .count()) === 1,
         );
-        await themed(page, theme);
-        await fits(page, `${at} pay sheet (ESA)`);
-        await sheetShot(page, "pay-opens-on-funds", width, theme);
-        // A cold load of the pay sheet: Education funds from its first frame.
+        check(
+          `${at} ESA parent: the instant-access line under the steps`,
+          /Create the invoice[\s\S]*Start right away[\s\S]*Your program pays/.test(
+            await funds(page).locator("[data-pay-instant]").innerText(),
+          ),
+        );
+        if (phone)
+          check(
+            `${at} ESA parent: Plan's Continue is on screen without scrolling`,
+            await onScreen(page, fundsPrimary(page)),
+          );
+        check(
+          `${at} ESA parent: opens without a shift`,
+          (await shiftSince(page)) < 0.01,
+        );
+        await fits(page, `${at} funds step 2 (known)`);
+        await shot(page, "funds-2-known-program", width, theme);
         await page.reload();
-        await how.waitFor();
+        await opened(page, `${at} ESA parent: a cold sheet`);
+        await themed(page, theme);
         check(
-          `${at} ESA parent: a cold pay sheet opens on Education funds`,
-          (await how
-            .getByRole("radio", { name: "Education funds" })
+          `${at} ESA parent: a cold sheet opens on Education funds, at Plan`,
+          (await tabOn(page)) === "esa" &&
+            (await stepNow(page)) === "Step 2 of 3",
+        );
+        await funds(page).getByRole("button", { name: "Continue" }).click();
+        await funds(page).getByText("Step 3 of 3").waitFor();
+        check(
+          `${at} ESA parent: Name says Arizona ESA`,
+          /Arizona ESA/.test(await funds(page).innerText()),
+        );
+        await shot(page, "funds-3-known-program", width, theme);
+        await page.reload();
+        await opened(page, `${at} ESA parent: refresh at Name`);
+        await themed(page, theme);
+        check(
+          `${at} ESA parent: a refresh at Name keeps it`,
+          (await stepNow(page)) === "Step 3 of 3",
+        );
+        await funds(page).getByRole("button", { name: "Program" }).click();
+        check(
+          `${at} ESA parent: Program shows Arizona chosen`,
+          (await funds(page)
+            .getByRole("radio", { name: /Arizona/ })
             .getAttribute("aria-checked")) === "true",
         );
+        await shot(page, "funds-1-known-program", width, theme);
         check(`${at} ESA parent: no page errors`, !s.errors.length, s.errors);
         await context.close();
       }
-      // The adult: checkpoint 30's card on her record, Plans monthly first, the
-      // pause at 100 with her recap.
+
+      // The adult: her own checkpoint, the menu's Plans, monthly first.
       {
         await used(adult.accountId, 30);
         const s = await signedIn(adult.email, width, theme);
         context = s.context;
         const { page } = s;
         await page.goto(`${origin}/me`);
-        const ask = page.locator('[data-ask="30"]');
-        await ask.waitFor();
-        await page.locator("[data-ask-offer]:not(.amp-skeleton)").waitFor();
+        await page
+          .locator('[data-ask="30"] [data-ask-offer]:not(.amp-skeleton)')
+          .waitFor();
+        await themed(page, theme);
+        await openFromMenu(page);
+        const at_ = await opened(page, `${at} adult`);
         await themed(page, theme);
         check(
-          `${at} adult: her own checkpoint, monthly first`,
-          (await ask.innerText()).includes(
-            "Skills you learn come back for review, so they stay learned.",
-          ) &&
-            /\$59\sa\smonth, or \$599\sa\syear/.test(await ask.innerText()),
-          await ask.innerText(),
+          `${at} adult: over her account`,
+          /^\/account\/pay\//.test(at_),
+          at_,
         );
-        await fits(page, `${at} /me`);
-        await shot(page, "me-checkpoint-card-adult", width, theme);
-        await openPlansFromMenu(page);
-        await themed(page, theme);
         check(
-          `${at} adult: no additional child's price`,
-          (await page.locator("[data-additional-child]").count()) === 0,
+          `${at} adult: for her own practice`,
+          (await page
+            .getByRole("dialog")
+            .getByText("For your own practice")
+            .count()) > 0,
         );
-        await fits(page, `${at} Plans (adult)`);
-        await sheetShot(page, "plans-adult", width, theme);
-        await used(adult.accountId, 100);
-        await page.goto(`${origin}/me`);
-        const pause = page.locator('[data-allowance-pause="problems"]');
-        await pause.first().waitFor();
-        await page.locator("[data-pause-offer] p:not(.amp-skeleton)").first().waitFor();
-        await themed(page, theme);
-        check(
-          `${at} adult pause: the offer and the guarantee`,
-          /\$59/.test(await pause.first().innerText()) &&
-            /money.back guarantee/.test(await pause.first().innerText()),
-          await pause.first().innerText(),
-        );
-        await fits(page, `${at} adult pause`);
-        await shot(page, "pause-adult", width, theme);
+        if (phone)
+          check(
+            `${at} adult: Continue to Stripe on screen without scrolling`,
+            await onScreen(
+              page,
+              sheet(page).getByRole("button", {
+                name: /Continue to Stripe|Resume checkout/,
+              }),
+            ),
+          );
+        await shot(page, "card-tab-adult", width, theme);
         check(`${at} adult: no page errors`, !s.errors.length, s.errors);
         await context.close();
       }
-      // The tutor: Plans says each student's parent continues; no seat.
-      {
-        const s = await signedIn(tutor.email, width, theme);
-        context = s.context;
-        const { page } = s;
-        await page.goto(`${origin}/`);
-        await page.locator("main").waitFor();
-        await openPlansFromMenu(page);
-        await themed(page, theme);
-        const words = await page.locator("[data-plans]").innerText();
-        check(
-          `${at} tutor: the parent route, and no seat to buy`,
-          /Each student’s parent continues AMP/.test(words) &&
-            !/seat/i.test(words),
-          words,
-        );
-        await fits(page, `${at} Plans (tutor)`);
-        await sheetShot(page, "plans-tutor", width, theme);
-        check(`${at} tutor: no page errors`, !s.errors.length, s.errors);
-        await context.close();
-      }
+
       // The teacher in a pilot: the school card, and no plan ask.
       {
         const s = await signedIn(teacher.email, width, theme);
@@ -475,17 +756,18 @@ try {
         await page.goto(
           `${origin}/school/${school.id}/classes/${klass.id}/today`,
         );
-        const card = page.locator('[data-ask="school"]');
-        await card.waitFor();
-        await themed(page, theme);
+        const schoolCard = page.locator('[data-ask="school"]');
+        await schoolCard.waitFor();
         check(
           `${at} teacher: the school card, to the two doors on /schools`,
-          (await card
+          (await schoolCard
             .getByRole("link", { name: "For schools" })
             .getAttribute("href")) === "/schools#ways",
         );
-        await fits(page, `${at} class Today`);
-        await shot(page, "teacher-school-card", width, theme);
+        check(
+          `${at} teacher: no plan ask`,
+          (await page.locator("[data-ask-plans]").count()) === 0,
+        );
         check(`${at} teacher: no page errors`, !s.errors.length, s.errors);
         await context.close();
       }
@@ -498,9 +780,13 @@ try {
 }
 await writeFile(
   `${OUT}/evidence.json`,
-  JSON.stringify({ passed: [...passed], failures }, null, 2),
+  JSON.stringify({ passed: [...passed], failures, shots }, null, 2),
 );
 console.log(
-  JSON.stringify({ passed: passed.size, failures, screenshots: OUT }, null, 2),
+  JSON.stringify(
+    { passed: passed.size, failures, screenshots: shots.length, out: OUT },
+    null,
+    2,
+  ),
 );
 if (failures.length) process.exit(1);
