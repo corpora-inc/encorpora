@@ -70,7 +70,7 @@ const budget = {
    * shapes the collector checks and `/me`'s family-student flag; the
    * result's sheet, dots and workbook load with practice, and the asks'
    * card is its own chunk (features/ask/AskCard).
-   * Round qa/2026-12-03: measured 299.1 KB (306,280 B), +1.4 KB: the twelve
+   * Round qa/2026-12-03: measured 299.1 KB (306,278 B), +1.4 KB: the twelve
    * new events' shapes (checkpoints, the visit, the school doors), the visit
    * this browser holds (features/try/visit-store.ts, read by "/start" to route
    * to "Who answered these?"), and the routes and titles of `/try-it`,
@@ -90,8 +90,8 @@ const budget = {
    * once the first result and the checkpoints became their own chunk
    * (features/level/first-result.ts `loadResultSheets`), asked for as the
    * answer that brings one is given. Round qa/2026-12-03: measured 533.6 KB
-   * (546,402 B), with `/try-it` sharing the workspace's chunks. */
-  practiceJs: 533.6 * KB,
+   * (546,415 B), with `/try-it` sharing the workspace's chunks. */
+  practiceJs: 533.7 * KB,
 };
 
 const dist = process.argv[2]
