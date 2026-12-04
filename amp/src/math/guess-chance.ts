@@ -93,6 +93,13 @@ const cache = new Map<string, number>(built);
  * server means requests are paying to compute them. */
 export const builtGuessChances = built.length;
 
+/** Takes a table this process computed elsewhere, as if built in: a source-run
+ * check server hands its table to its workbook worker (`warmServer`), so
+ * neither thread samples a family on a request. */
+export function presetGuessChances(table: Readonly<Record<string, number>>) {
+  for (const [id, chance] of Object.entries(table)) cache.set(id, chance);
+}
+
 /** Uniform guessing among all permitted answers; multiple selections are sets.
  * Structured work needs its private rule to count valid orders and proofs
  * (`problemGuessChance`); from the public response alone it is unknown. */

@@ -164,7 +164,7 @@ export const researchPage = {
       {
         name: "Randomized trials",
         when: "Fall 2027 at the earliest",
-        what: "A lottery decides whether families and schools start AMP now or after the outcome test.",
+        what: "Families and schools are assigned at random to start AMP now or after the outcome test.",
       },
     ],
   },

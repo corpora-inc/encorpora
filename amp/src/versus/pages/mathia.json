@@ -4,9 +4,9 @@
   "maker": "Carnegie Learning",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "The answers decide what is next",
-  "line": "MATHia checks each step of assigned work, and the teacher decides what is next. In AMP, the learner's answers decide.",
-  "description": "AMP vs MATHia: MATHia tutors each step of work a teacher assigns, and the teacher decides what is next. In AMP, every answer sets the next problem.",
+  "benefit": "Next problem chosen for you",
+  "line": "MATHia is tutoring software that follows each step, for grades 6 to 12. AMP chooses each next problem itself, from counting to precalculus.",
+  "description": "AMP vs MATHia: MATHia is tutoring software that follows each step, for grades 6 to 12. AMP chooses each next problem itself, from counting to precalculus.",
   "verdict": "MATHia tutors each step of a problem inside workspaces a teacher assigns, and the teacher decides what comes next [1]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

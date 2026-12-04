@@ -12,12 +12,11 @@ import type { StudyApplication } from "../../../research/school-application";
 
 type Answers = Omit<
   StudyApplication,
-  "students" | "teachers" | "canSign" | "understood" | "website"
+  "students" | "teachers" | "canSign" | "website"
 > & {
   students: string;
   teachers: string;
   canSign: "yes" | "no";
-  understood: boolean;
 };
 export type StudyDraft = Partial<Answers>;
 export type DraftField = keyof Answers;

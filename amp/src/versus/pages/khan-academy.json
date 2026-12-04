@@ -4,9 +4,9 @@
   "maker": "Khan Academy",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "No course to plan",
-  "line": "At home, Khan Academy's learner or parent picks the work. AMP picks every problem, review included, from the answers.",
-  "description": "AMP vs Khan Academy: at home, the learner or parent picks the course and starts each review. AMP chooses every problem, review included, from the answers.",
+  "benefit": "One guided path",
+  "line": "Khan Academy is a library of video lessons and exercises, by course. AMP is one guided path: it picks each problem and brings skills back.",
+  "description": "AMP vs Khan Academy: Khan Academy is a library of video lessons and exercises, by course. AMP is one guided path: it picks each problem and brings skills back.",
   "verdict": "Khan Academy teaches through courses of videos, articles and exercises, and a skill's level moves with exercises, quizzes and tests [1][2]. At home, the parent or the learner chooses what to work on [3]. In AMP, assessment is continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

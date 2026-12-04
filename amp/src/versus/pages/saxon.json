@@ -4,9 +4,9 @@
   "maker": "HMH (Houghton Mifflin Harcourt)",
   "category": "books",
   "checked": "2026-11-22",
-  "benefit": "Review chosen for the learner",
-  "line": "Saxon's review is fixed in the book, the same for every student. AMP chooses each review from the learner's answers.",
-  "description": "AMP vs Saxon Math: one small idea a lesson, with review fixed in the book and a test every fifth lesson. AMP chooses each review from the learner's own answers.",
+  "benefit": "Order set by the learner",
+  "line": "Saxon Math is textbooks of small daily lessons and mixed review, in a fixed order. AMP sets lessons and review by each learner's answers.",
+  "description": "AMP vs Saxon Math: Saxon Math is textbooks of small daily lessons and mixed review, in a fixed order. AMP sets lessons and review by each learner's answers.",
   "verdict": "Saxon Math teaches one small idea a lesson from a printed book, mixes review of earlier lessons into every problem set, and tests after every fifth lesson, with the adult checking the work [1][6][8]. In AMP, assessment is continuous: every answer is checked at once, updates the learner's level and sets the next problem. Each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

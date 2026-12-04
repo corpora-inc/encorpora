@@ -124,11 +124,12 @@ export function PitchPage() {
         >
           <div className={styles.copy}>
             <h1 id="pitch-title" className={styles.title}>
-              Kids put in the time and AMP does the rest.
+              AMP + effort = mastery.
             </h1>
             <p className={styles.lede}>
-              AMP chooses every next math problem, from counting to precalculus,
-              explains each one, and brings back what needs more practice.
+              The learner puts in the time. AMP chooses every next math problem,
+              from counting to precalculus, explains each one, and brings back
+              what needs more practice.
             </p>
           </div>
           <div className={styles.start} data-first-action="">

@@ -19,11 +19,7 @@ test(
     const scoped = new URL(url);
     scoped.searchParams.set("options", `-c search_path=${schema}`);
     const pool = new Pool({ connectionString: scoped.href });
-    const {
-      website: _website,
-      understood: _understood,
-      ...application
-    } = studyApplicationSchema.parse({
+    const { website: _website, ...application } = studyApplicationSchema.parse({
       name: "Fixture Leader",
       role: "school-leader",
       email: "Leader@Fixture.example",
@@ -44,7 +40,6 @@ test(
       canSign: true,
       start: "unsure",
       why: "We want each student at their own level.",
-      understood: true,
     });
     try {
       await admin.query(`CREATE SCHEMA ${schema}`);

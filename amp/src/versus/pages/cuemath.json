@@ -3,9 +3,9 @@
   "name": "Cuemath",
   "category": "tutoring",
   "checked": "2026-11-22",
-  "benefit": "Placed with no evaluation",
-  "line": "Cuemath starts with an evaluation of about 65 minutes. AMP needs no evaluation: the first answers place the learner.",
-  "description": "AMP vs Cuemath: an evaluation of about 65 minutes, then a tutor teaches live classes. AMP places the learner from their first answers, with no test.",
+  "benefit": "Daily practice at home",
+  "line": "Cuemath is live online tutoring, one tutor teaching one learner a few times a week. AMP gives fitted, checked practice at home on any day.",
+  "description": "AMP vs Cuemath: Cuemath is live online tutoring, one tutor teaching one learner a few times a week. AMP gives fitted, checked practice at home on any day.",
   "verdict": "Cuemath's unit is the live class: after an evaluation, one tutor teaches a learner by video, usually twice a week, and decides what comes next [1][6]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

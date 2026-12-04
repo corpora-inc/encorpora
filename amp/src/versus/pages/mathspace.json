@@ -4,9 +4,9 @@
   "maker": "Mathspace Pty Ltd",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "Learned means without help",
-  "line": "Mathspace still rewards an answer given after a hint. In AMP, an answer after a hint does not count as learned.",
-  "description": "AMP vs Mathspace: assigned tasks, separate check-ins, and rewards even after hints. In AMP, an answer given after a hint is marked as helped and does not count.",
+  "benefit": "The program decides the work",
+  "line": "Mathspace is school software that checks each step of assigned work, with hints. AMP decides the work: what is next, and what comes back.",
+  "description": "AMP vs Mathspace: Mathspace is school software that checks each step of assigned work, with hints. AMP decides the work: what is next, and what comes back.",
   "verdict": "Mathspace is built around tasks a teacher assigns, with a separate adaptive test, the Skills Check-in, and each line of working checked as it is entered [2][1][8]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

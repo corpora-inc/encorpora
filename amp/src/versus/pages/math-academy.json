@@ -4,9 +4,9 @@
   "maker": "Math Academy, LLC",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "A hint when stuck",
-  "line": "Math Academy gives no hints, by design. AMP offers a hint with the first step, and marks the answer after it as helped.",
-  "description": "AMP vs Math Academy: a diagnostic, then lessons with worked examples and no hints. AMP offers a hint at each problem, and a helped answer does not count.",
+  "benefit": "For every learner, from counting",
+  "line": "Math Academy is an adaptive course for motivated learners, grade 4 and up. AMP serves every learner, from counting, with help at hand.",
+  "description": "AMP vs Math Academy: Math Academy is an adaptive course for motivated learners, grade 4 and up. AMP serves every learner, from counting, with help at hand.",
   "verdict": "Math Academy places a learner with a diagnostic, teaches in lessons that open with a worked example, gives no hints by design, and schedules review as tasks and timed quizzes [3][4][8]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

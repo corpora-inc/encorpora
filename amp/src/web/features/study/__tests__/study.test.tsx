@@ -53,7 +53,6 @@ const complete = {
   signer: "Our principal",
   start: "2027-01" as const,
   why: "We want each student at their own level.",
-  understood: true,
 };
 
 async function open() {
@@ -96,7 +95,6 @@ test("complete answers read as the server takes them; numbers as typed", () => {
     teachers: 4,
     canSign: false,
     signer: "Our principal",
-    understood: true,
   });
   // Who else signs is kept only when this person can't.
   expect(
@@ -110,15 +108,13 @@ test("each answer that won't do says so in its own words", () => {
     email: "nope",
     bands: [],
     students: "lots",
-    understood: false,
   });
   expect(read.errors).toEqual({
     email: studyErrors.email,
     bands: studyErrors.bands,
     students: studyErrors.students,
-    understood: studyErrors.understood,
   });
-  expect(Object.keys(readAnswers({}).errors ?? {})).toHaveLength(21);
+  expect(Object.keys(readAnswers({}).errors ?? {})).toHaveLength(20);
 });
 
 test("what AMP knows: the person, and the real school they lead before one they teach at", () => {
@@ -173,7 +169,7 @@ test("sending with nothing answered marks every question, and sends nothing", as
   fireEvent.click(screen.getByRole("button", { name: "Send the application" }));
   expect(await screen.findAllByText("Choose one.")).not.toHaveLength(0);
   expect(screen.getByText(studyErrors.name)).toBeTruthy();
-  expect(screen.getByText(studyErrors.understood)).toBeTruthy();
+  expect(screen.getByText(studyErrors.why)).toBeTruthy();
   expect(sendStudyApplication).not.toHaveBeenCalled();
 });
 

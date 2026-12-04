@@ -3,9 +3,9 @@
   "name": "UnLock Math",
   "category": "courses",
   "checked": "2026-11-22",
-  "benefit": "Review at growing intervals",
-  "line": "UnLock Math reviews the last ten lessons, the same for every student. In AMP, each learner's answers time the review.",
-  "description": "AMP vs UnLock Math: video lessons in course order, each reviewing the last ten lessons. In AMP, learned skills return at growing intervals, set by the answers.",
+  "benefit": "Review fitted to the answers",
+  "line": "UnLock Math is video lessons with practice and review, one course at a time. AMP fits each problem and each review to the learner's answers.",
+  "description": "AMP vs UnLock Math: UnLock Math is video lessons with practice and review, one course at a time. AMP fits each problem and each review to the learner's answers.",
   "verdict": "UnLock Math teaches in lessons: a short video, then practice and review, one lesson after another in a course the family chooses [2][3][6]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {
