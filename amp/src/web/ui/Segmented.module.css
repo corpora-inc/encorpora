@@ -156,6 +156,21 @@
   font-weight: 600;
 }
 
+/* A form field's control (ui/field-control.ts): exactly the field height,
+   one hairline and one pixel around 44 px segments, so it meets a text
+   field or a select beside it at top and bottom. */
+.compact.field {
+  padding: 1px;
+  border-color: var(--field-border);
+  border-radius: calc(var(--field-radius) + 1px);
+}
+.compact.field .segment {
+  box-sizing: border-box;
+  height: calc(var(--field-height) - 4px);
+  min-height: 0;
+  padding: 0 var(--space-2);
+}
+
 /* Four or more longer names on a phone: two rows, never one squeezed row. */
 @media (max-width: 479.98px) {
   .crowded {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FieldControl } from "../../ui/field-control";
 import { SelectField } from "../../ui/SelectField";
 import styles from "./FormParts.module.css";
 
@@ -19,7 +20,8 @@ export function Group({
       <span className={styles.groupLabel} aria-hidden="true">
         {label}
       </span>
-      {children}
+      {/* Its segments are a field's control, a field's height. */}
+      <FieldControl.Provider value={true}>{children}</FieldControl.Provider>
       <span className={styles.groupError} role={error ? "alert" : undefined}>
         {error}
       </span>

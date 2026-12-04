@@ -301,6 +301,67 @@ async function answerRest(page: Page) {
   await text("why", label.why, "Our students arrive years apart in math.");
 }
 
+/**
+ * Two fields side by side line up (the kit's one field height and one
+ * label gap, ui/tokens.css `--field-height`, `--field-label-gap`): in every
+ * row of two questions, the two controls' top and bottom edges are equal
+ * within 1 px, at 768 and 1280 px.
+ */
+async function rowsLineUp(page: Page, at: string) {
+  const viewport = page.viewportSize()!;
+  for (const width of [768, 1280]) {
+    await page.setViewportSize({ width, height: viewport.height });
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    const rows = await page.evaluate(() => {
+      const control = (part: Element) =>
+        part.querySelector<HTMLElement>(
+          'input:not([type="hidden"]), textarea, .premium-select, [role="radiogroup"]',
+        );
+      const parents = new Set(
+        [...document.querySelectorAll("[data-study]")].map(
+          (part) => part.parentElement!,
+        ),
+      );
+      return [...parents].flatMap((parent) => {
+        const parts = [...parent.children].filter((child) =>
+          child.matches("[data-study]"),
+        );
+        if (parts.length !== 2) return [];
+        const [a, b] = parts.map((part) => control(part));
+        if (!a || !b) return [];
+        const [ra, rb] = [a, b].map((el) => el.getBoundingClientRect());
+        // Side by side, not stacked.
+        if (Math.abs(ra!.left - rb!.left) < 1 || ra!.bottom <= rb!.top)
+          return [];
+        return [
+          {
+            fields: parts.map((part) => part.getAttribute("data-study")),
+            top: rb!.top - ra!.top,
+            bottom: rb!.bottom - ra!.bottom,
+          },
+        ];
+      });
+    });
+    check(
+      `${at} ${width}: rows of two fields`,
+      rows.length >= 4,
+      rows.map((row) => row.fields.join("+")),
+    );
+    for (const row of rows)
+      check(
+        `${at} ${width}: ${row.fields.join(" beside ")} line up`,
+        Math.abs(row.top) <= 1 && Math.abs(row.bottom) <= 1,
+        row,
+      );
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function journey(
   engine: "chromium" | "webkit",
   width: number,
@@ -415,6 +476,7 @@ async function journey(
     );
     await geometry(page, `${at} /schools/study empty`);
     await shot(page, "form-empty", width, theme);
+    await rowsLineUp(page, at);
 
     // Sent blank: every question says what it needs; nothing is sent.
     const send = page.getByRole("button", { name: studyPage.send });
