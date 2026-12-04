@@ -783,26 +783,23 @@ async function journeys(browser: Browser, engine: string) {
       name: "Print a group sheet",
     });
     await sheet.waitFor();
-    const href = new URL((await sheet.getAttribute("href"))!, origin)
-      .searchParams;
+    // The link names the screen only: the skill and the students are the
+    // view the click opens (features/school/ViewLink.tsx), never the
+    // address's query (amp/AGENTS.md, "URLs name screens, not state").
+    const stack = `/school/${fixture.org.id}/classes/${fixture.period.id}/workbooks`;
+    const href = new URL((await sheet.getAttribute("href"))!, origin);
     check(
-      `${label} sheet names the skill`,
-      href.get("skill") === fixture.gapSkill.id,
-    );
-    check(
-      `${label} sheet names the students`,
-      [...(href.get("students") ?? "").split(",")].sort().join() ===
-        fixture.others
-          .map((student) => student.personId)
-          .sort()
-          .join(),
-      href.get("students"),
+      `${label} sheet links the class's workbooks, no query`,
+      href.pathname === stack && href.search === "",
+      href.href,
     );
     await sheet.click();
-    await teacher.page.waitForURL(/\/workbooks\?/);
+    await teacher.page.waitForURL(`${origin}${stack}`);
     await heading(teacher.page, "Workbooks").waitFor();
+    // The skill chosen: the group's gap.
     await teacher.page
       .getByText("Group sheet: each workbook leans on")
+      .getByText(fixture.gapSkill.title, { exact: true })
       .waitFor();
     // The students chosen: Print says how many (the stack has no count
     // heading; the boxes show who).
