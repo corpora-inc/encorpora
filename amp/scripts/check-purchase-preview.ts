@@ -101,7 +101,9 @@ try {
   await page.getByRole("button", { name: "Continue to Stripe" }).click();
   await page.getByRole("heading", { name: "Test checkout" }).waitFor();
   let failedClaim = false;
+  let claims = 0;
   await page.route("**/api/v1/billing/enrollment/claim", async (route) => {
+    claims += 1;
     if (!failedClaim) {
       failedClaim = true;
       await route.fulfill({
@@ -112,10 +114,24 @@ try {
     } else await route.continue();
   });
   await page.getByRole("button", { name: "Complete test payment" }).click();
-  // Back in the sheet, the claim failed once: Check again, then the payment
-  // is received, and Done closes the sheet.
-  await page.getByRole("button", { name: "Check again", exact: true }).click();
+  // Back in the sheet, the claim failed once: Check again sends it once
+  // more, and the payment is received in the same document (no reload),
+  // and Done closes the sheet.
+  const again = page.getByRole("button", { name: "Check again", exact: true });
+  await again.waitFor();
+  assert.equal(claims, 1, "one claim on the way back from checkout");
+  await page.evaluate(() => {
+    (window as { __sameDocument?: boolean }).__sameDocument = true;
+  });
+  await again.click();
   await page.getByText(/^Payment received\./).waitFor();
+  assert.equal(claims, 2, "Check again sends exactly one new claim");
+  assert.ok(
+    await page.evaluate(
+      () => (window as { __sameDocument?: boolean }).__sameDocument === true,
+    ),
+    "Payment received follows Check again without a reload",
+  );
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.goto(`${origin}/account/billing`);
   await page.getByRole("button", { name: "Manage subscriptions" }).waitFor();
