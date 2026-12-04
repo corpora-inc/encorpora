@@ -98,6 +98,38 @@
   pointer-events: none;
 }
 
+/* A wait inside a layer (a sheet, a dialog, the drawer, a layer frame's or
+   a route sheet's panel, a practice panel: every one marks its body
+   `data-layer-body`) centres in that layer's body, never in the page: the
+   body holds it out of the flow, so nothing moves when the content replaces
+   it. A screen's whole wait (`LoadingScreen`, overlay or not) anywhere in
+   the body, and a small wait (`Loading`, `nav/LayerWait`) that is all the
+   body shows: its only content, or marked `whole`. The body is positioned only while it holds one, so nothing
+   else inside it changes what it is placed against. */
+[data-layer-body]:has(
+    .app-loading,
+    .amp-loading-whole,
+    > .amp-loading:only-child,
+    > [data-layer-wait]:only-child
+  ) {
+  position: relative;
+}
+[data-layer-body] .app-loading,
+[data-layer-body] .app-loading.app-loading-overlay {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  background: transparent;
+}
+[data-layer-body] .amp-loading-whole,
+[data-layer-body] > .amp-loading:only-child,
+[data-layer-body] > [data-layer-wait]:only-child {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  justify-content: center;
+}
+
 /* A pressed button keeps its size and its color; the wave takes the label's
    place. The text stays for assistive technology. */
 :where(button[aria-busy="true"], a[aria-busy="true"]) {

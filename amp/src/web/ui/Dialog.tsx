@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from "react";
 import styles from "./Dialog.module.css";
 import { CloseControl, useLayerEscape, useLayerPanel } from "./LayerControls";
 import { SheetPanel } from "./Sheet";
+import { scrimRef } from "./scrim";
 /** A modal reading sheet: fixed overlay, scrollable body, never moves the page. */
 export function Dialog(props: DialogProps) {
   // A layer inside a layer host's one overlay (ui/LayerFrame.tsx): its
@@ -63,6 +64,8 @@ function ModalDialog({
       <RadixDialog.Portal>
         <RadixDialog.Overlay
           className={`${styles.overlay} ${aboveNavigation ? styles.aboveNavigation : ""}`}
+          data-scrim=""
+          ref={scrimRef}
         />
         <RadixDialog.Content
           className={`${styles.content} ${aboveNavigation ? styles.aboveNavigation : ""} ${fullOnPhone ? styles.fullOnPhone : ""} ${tall ? styles.tall : ""} ${wide ? styles.wide : ""}`}
@@ -98,7 +101,9 @@ function ModalDialog({
             </RadixDialog.Title>
             <CloseControl />
           </header>
-          <div className={styles.body}>{children}</div>
+          <div className={styles.body} data-layer-body="">
+            {children}
+          </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

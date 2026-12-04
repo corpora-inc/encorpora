@@ -468,7 +468,7 @@ export function LmsSheet({
               )}
             />
           ) : (
-            <Loading />
+            <Loading whole />
           )
         ) : editing ? (
           <AssignmentForm

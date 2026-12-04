@@ -49,6 +49,11 @@ export function markArrival() {
  * yet) fades the page in as it leaves (`markArrival`); fading the root under
  * a frame would blink the bar that never left (practice's family icon did,
  * each time a child's first problem arrived).
+ *
+ * Inside a layer (a sheet, a dialog, the drawer, a route sheet's panel) it
+ * centres in that layer's body, never in the page behind it, whichever of
+ * the two it is (`ui/loading.css`, `data-layer-body`), and its leaving fades
+ * nothing but what replaces it there.
  */
 export function LoadingScreen({
   error = "",
@@ -80,10 +85,12 @@ export function LoadingScreen({
     };
     sync();
     const stop = onMediaChange("(prefers-reduced-motion: no-preference)", sync);
+    // Inside a layer (a sheet, a dialog), only the layer's body waits.
+    const layer = !!wave.current?.closest("[data-layer-body]");
     return () => {
       stop();
       // Over a frame, the frame stays put; only a whole screen arrives.
-      if (!overlay) markArrival();
+      if (!overlay && !layer) markArrival();
     };
   }, [error, overlay]);
   return (

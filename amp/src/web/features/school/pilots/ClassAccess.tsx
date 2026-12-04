@@ -738,7 +738,7 @@ function RequestSeatsSheet({
             between the form, the link and a wait. */}
         <div className={styles.seatsBody}>
           {existing.isPending ? (
-            <Loading>Opening the request</Loading>
+            <Loading whole>Opening the request</Loading>
           ) : existing.error ? (
             <div className={styles.sheetBody}>
               <p role="alert">The buyer request couldn’t load. Try again.</p>

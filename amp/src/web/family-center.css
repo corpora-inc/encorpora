@@ -162,9 +162,6 @@
   background: var(--color-surface-raised);
   box-shadow: 0 20px 80px var(--color-shadow);
 }
-.family-dialog::backdrop {
-  background: var(--color-scrim);
-}
 .family-dialog h2 {
   font-size: 27px;
   line-height: 1.2;

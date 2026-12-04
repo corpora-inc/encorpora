@@ -10,6 +10,7 @@ import {
 import sheet from "./Sheet.module.css";
 import styles from "./LayerFrame.module.css";
 import { LayerPanelProvider, type LayerPanelFrame } from "./LayerControls";
+import { scrimRef } from "./scrim";
 
 /** A step of the trail: a layer under the top one, or the top itself. */
 export type Crumb = { key: string; title: ReactNode };
@@ -92,6 +93,8 @@ export function LayerFrame({
           className={`${sheet.overlay} ${still} ${above ? styles.above : ""}`}
           data-layer-scrim=""
           data-above={above || undefined}
+          data-scrim=""
+          ref={scrimRef}
         />
         <Dialog.Content
           ref={content}
@@ -235,6 +238,7 @@ function Panel({
     <div
       className={styles.panel}
       data-layer-panel=""
+      data-layer-body=""
       data-motion={direction > 0 ? "in" : direction < 0 ? "out" : "none"}
     >
       {children}
