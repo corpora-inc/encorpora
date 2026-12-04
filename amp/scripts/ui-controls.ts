@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
-/** Choose in the app's select (ui/Select.tsx) as a person does: open the
- * field's list, press the option. */
+/** Choose in the app's pickers as a person does: a select (ui/Select.tsx)
+ * opens its list under the field; a year (ui/YearField.tsx) opens its
+ * dialog of tiles. Press the option. */
 export async function choose(locator: Locator, value: string) {
+  const opens = await locator.getAttribute("aria-haspopup");
   await locator.click();
+  const option = `[role="option"][data-value=${JSON.stringify(value)}]`;
+  if (opens === "dialog") {
+    await locator.page().getByRole("dialog").locator(option).click();
+    return;
+  }
   // The list this field opened (another listbox may share the page).
   const id = await locator.getAttribute("aria-controls");
   assert.ok(id, "the field opened no list");
   const list = locator.page().locator(`[id=${JSON.stringify(id)}]`);
-  await list
-    .locator(`[role="option"][data-value=${JSON.stringify(value)}]`)
-    .click();
+  await list.locator(option).click();
   await list.waitFor({ state: "detached" });
 }
 
