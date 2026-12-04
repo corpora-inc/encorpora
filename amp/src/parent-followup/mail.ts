@@ -116,7 +116,7 @@ function proof(origin: string, persona: MailPersona): EmailBlock[] {
         label: "Read the research",
         url: new URL("/research", origin).href,
       },
-      lead: "Meets ESSA Tier 4. Our logic model is published, and an independent study begins in January 2027.",
+      lead: "Meets ESSA Tier 4. Our logic model is published.",
     },
     schools
       ? "Rostering and sign-in through Clever."

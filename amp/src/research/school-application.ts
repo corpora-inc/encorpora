@@ -1,8 +1,8 @@
 /** The application to the AMP study from a school or district, at
- * `/schools/study` (docs/schools.md, "Two ways in"). Applying is not
- * enrolment: we choose who takes part, and a lottery decides who starts
- * first. The answers are what we need to judge fit, about a school and one
- * staff contact, never about a student. The page and the server share these
+ * `/schools/study` (docs/schools.md, "Two ways in"). It opens a
+ * conversation: the study's design isn't settled, so nothing here says how
+ * it will work. The answers tell us about fit, about a school and one staff
+ * contact, never about a student. The page and the server share these
  * choices and words, so a label and the value stored never drift apart. */
 import { z } from "zod";
 import { stateNames } from "../web/us-states.js";
@@ -98,58 +98,31 @@ export const studyApplicationSchema = z.strictObject({
   signer: line(200).optional(),
   start: z.enum(keys(startWhen)),
   why: text(STUDY_WHY_LIMIT),
-  /** "I understand taking part means…": the work, said and accepted. */
-  understood: z.literal(true),
   /** The trap field (ui/Honeypot): filled only by form fillers. */
   website: z.string().max(200).optional(),
 });
 export type StudyApplication = z.input<typeof studyApplicationSchema>;
 export type StudyApplicationRow = Omit<
   z.output<typeof studyApplicationSchema>,
-  "website" | "understood"
+  "website"
 >;
 export type StudyField = Exclude<keyof StudyApplication, "website">;
 
 /** The applicant's confirmation. It sends only once the founder has read it
  * and said go (`approve-template` in the acquisition pipeline, recorded in
  * `amp_mail_template_approvals`); a change to its words is a new version. */
-export const STUDY_MAIL_TEMPLATE = "study-application-v1";
+export const STUDY_MAIL_TEMPLATE = "study-application-v2";
 
 export { studyProof } from "./study-words.js";
 
 /** `/schools/study`'s words. */
 export const studyPage = {
-  title: "Apply to the AMP study",
-  lede: "A few schools and districts get AMP free for taking part in our study. Places are limited. We choose schools that can take part fully, and a lottery decides which start first. We reply to every application.",
-  privacy: "It asks about your school and you, never about a student.",
-  exchange: {
-    receive: {
-      label: "The school receives",
-      items: [
-        "AMP, free for the classes in the study",
-        "The published results, whatever they show",
-      ],
-    },
-    provide: {
-      label: "The school provides",
-      items: [
-        "Its classes rostered in AMP",
-        "A student data agreement",
-        "De-identified scores from a math test it already gives",
-        "Some classes starting later, if the lottery says so",
-      ],
-    },
-  },
-  form: {
-    heading: "Your application",
-    note: "About five minutes. Your answers stay on this device until you send them.",
-    understood:
-      "I understand taking part means rostering, a data agreement, sharing de-identified scores, and maybe starting later.",
-    send: "Send the application",
-  },
+  title: "Join the AMP study",
+  note: "About five minutes.",
+  send: "Send the application",
   sent: {
     heading: "We have your application.",
-    reply: "We read every one and will reply to",
+    reply: "We’ll get back to you at",
   },
 } as const;
 
@@ -171,14 +144,13 @@ export const studyLabels: Record<StudyField, string> = {
   devices: "Devices",
   tests: "Math tests you already give",
   frequency: "How often",
-  shareScores: "Would you share de-identified scores under a data agreement?",
+  shareScores: "Could you share de-identified test scores?",
   startLater:
-    "Some classes or schools may start later, chosen by lottery, so the study has a fair comparison. Would that work?",
+    "Could some classes start later than others, so results can be compared?",
   canSign: "Can you sign agreements for your school or district?",
   signer: "If someone else signs, who? (optional)",
   start: "When could you start?",
   why: "Why do you want to take part?",
-  understood: "",
 };
 
 /** What a field says when its answer won't do. */
@@ -205,5 +177,4 @@ export const studyErrors: Record<StudyField, string> = {
   signer: "Shorten this to one line.",
   start: "Choose one.",
   why: "Tell us in a few sentences.",
-  understood: "Tick this to apply.",
 };
