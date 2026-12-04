@@ -12,11 +12,17 @@
  *   2. A parent whose child practices also runs a school. `/` opens where they
  *      last worked, their family at first; Back and Forward between the
  *      school and the family reopen each, and a reload stays.
+ *   3. Birch Lane School, as the preview's teacher persona has it: a teacher
+ *      with one class, a teacher with two and its head. The school's own
+ *      address opens where it opens for each, and their switcher and drawer
+ *      offer only places that open where they say, never this screen again
+ *      (src/schools/opening.ts). Screenshots of each drawer and switcher go
+ *      to $AMP_LANDING_SHOTS.
  *
  * Chromium at 1280 and 390, WebKit at 390. Screenshots of the switcher and the
  * setup invitation, light and dark, go to docs/reviews/school-places/.
  *
- *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-places-ui.ts [--port 4432]
+ *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-places-ui.ts [--port 4432] [--landing]
  */
 import type { LinkedMessage } from "../src/email/email.js";
 import { CANCELLED_BY_NAVIGATION } from "./lib/cancelled-by-navigation";
@@ -58,12 +64,17 @@ const argument = (name: string) => {
   return at >= 0 ? process.argv[at + 1] : undefined;
 };
 const webPort = Number(argument("--port") ?? 4432);
+// `--landing`: only where Birch Lane School opens for each person (3.).
+const landingOnly = process.argv.includes("--landing");
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
 const committed = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-places";
 const scratch = "artifacts/school-places";
+// The drawer and switcher of each person at Birch Lane School.
+const landingShots = process.env.AMP_LANDING_SHOTS ?? scratch;
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
+await mkdir(landingShots, { recursive: true });
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 if (!url) throw new Error("AMP_TEST_DATABASE_URL is required");
@@ -637,6 +648,192 @@ async function practiceAndSchool(browser: Browser, width: number) {
   await context.close();
 }
 
+/** Birch Lane School, as the preview's teacher persona has it
+ * (scripts/design-personas.ts, "teacher-pilot"): an ordinary school with
+ * Room 12 Math and Room 14 Math. */
+async function birchLane() {
+  const org = await schools.createOrg({
+    name: "Birch Lane School",
+    kind: "school",
+    timezone: "America/New_York",
+  });
+  const twelve = await schools.createClass(org.id, { name: "Room 12 Math" });
+  const fourteen = await schools.createClass(org.id, { name: "Room 14 Math" });
+  return { org: org.id, twelve: twelve.id, fourteen: fourteen.id };
+}
+
+/** Where a school opens for each person, and every control that leads
+ * there (src/schools/opening.ts): the founder, a teacher with one class at
+ * an ordinary school, tapped "Birch Lane School" in the switcher and the
+ * drawer's School row and landed on Room 12 Math again. Each person's
+ * switcher and drawer offer only places that open where they say. */
+async function whereSchoolsOpen(
+  browser: Browser,
+  birch: Awaited<ReturnType<typeof birchLane>>,
+  width: number,
+) {
+  const school = `/school/${birch.org}`;
+  const room = (id: string) => `${school}/classes/${id}/today`;
+  const people = [
+    {
+      slug: "one-class-teacher",
+      role: "teacher" as const,
+      classes: [birch.twelve],
+      // The school is their one class: they land on it, and nothing offers
+      // the school as well.
+      lands: room(birch.twelve),
+      switcher: ["Room 12 Math Teacher"],
+      rows: [`Room 12 Math, Birch Lane School → ${room(birch.twelve)}`],
+    },
+    {
+      slug: "two-class-teacher",
+      role: "teacher" as const,
+      classes: [birch.twelve, birch.fourteen],
+      lands: `${school}/classes`,
+      switcher: [
+        "Birch Lane School Teacher",
+        "Room 12 Math Teacher",
+        "Room 14 Math Teacher",
+      ],
+      rows: [`Birch Lane School → ${school}/classes`],
+    },
+    {
+      slug: "head",
+      role: "admin" as const,
+      classes: [],
+      lands: school,
+      switcher: ["Birch Lane School Admin"],
+      rows: [`Birch Lane School → ${school}`],
+    },
+  ];
+  for (const person of people) {
+    const label = `${width} ${person.slug}`;
+    const context = await newContext(browser, width, "light");
+    const page = await context.newPage();
+    page.setDefaultTimeout(30_000);
+    last.page = page;
+    const email = `${person.slug}-${width}-${randomUUID().slice(0, 6)}@birch.example`;
+    const created = await context.request.post(
+      `${origin}/api/auth/sign-up/email`,
+      {
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        data: { email, password: PASSWORD, name: person.slug },
+      },
+    );
+    check(`${label} signs up`, created.ok(), created.status());
+    const accountId = await accountOf(context);
+    for (const classId of person.classes.length ? person.classes : [undefined])
+      await schools.addStaff({
+        orgId: birch.org,
+        role: person.role,
+        givenName: "Fixture",
+        familyName: person.slug,
+        accountId,
+        ...(classId ? { classId } : {}),
+      });
+    // The school's own address opens where it opens for them, in one hop.
+    await page.goto(`${origin}${school}`);
+    await page.waitForURL(`${origin}${person.lands}`);
+    await page.getByRole("heading", { level: 1 }).first().waitFor();
+    await settle(page, 300);
+    // The drawer's rows, each with where it leads.
+    await menuButton(page).click();
+    const drawer = page.getByRole("dialog");
+    await drawer.waitFor();
+    const rows = await drawer
+      .getByRole("navigation", { name: "AMP navigation" })
+      .getByRole("link")
+      .evaluateAll((links) =>
+        links.map(
+          (link) =>
+            `${link.getAttribute("aria-label")} → ${new URL((link as HTMLAnchorElement).href).pathname}`,
+        ),
+      );
+    check(
+      `${label} the drawer's rows`,
+      rows.join("|") === person.rows.join("|"),
+      rows,
+    );
+    check(
+      `${label} no row leads to the address that opened this screen`,
+      !rows.some((row) => row.endsWith(`→ ${school}`)) ||
+        person.lands === school,
+      rows,
+    );
+    await settle(page, 250);
+    await page.screenshot({
+      path: `${landingShots}/${person.slug}-drawer-${width}.png`,
+    });
+    const trigger = page
+      .getByRole("button", { name: /: switch place$/ })
+      .filter({ visible: true })
+      .first();
+    await trigger.click();
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    // Their teaching places (the Practice group is their own, elsewhere).
+    const items = (
+      await menu
+        .locator('[data-place^="school:"], [data-place^="class:"]')
+        .allInnerTexts()
+    ).map((item) => item.replace(/\s+/g, " ").replace(", open now", "").trim());
+    check(
+      `${label} the switcher's places`,
+      items.join("|") === person.switcher.join("|"),
+      items,
+    );
+    await settle(page, 250);
+    await page.screenshot({
+      path: `${landingShots}/${person.slug}-switcher-${width}.png`,
+    });
+    // Every other place opens where it says, never this screen again.
+    const here = path(page);
+    for (const name of person.switcher.slice(1)) {
+      const entry = menu.getByRole("menuitem", {
+        name: new RegExp(`^${name.split(" ").slice(0, -1).join(" ")}`),
+      });
+      await entry.click();
+      await page.waitForURL((url) => url.pathname !== here);
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
+      check(
+        `${label} ${name} opens elsewhere`,
+        path(page) !== here,
+        path(page),
+      );
+      await page.goto(`${origin}${here}`);
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
+      await settle(page, 200);
+      await menuButton(page).click();
+      await page.getByRole("dialog").waitFor();
+      await trigger.click();
+      await menu.waitFor();
+    }
+    // Nothing of the school is stranded for a one-class teacher: its
+    // Settings, Classes (earlier years) and Calendar stay a tap away from
+    // the class's Settings.
+    if (person.slug === "one-class-teacher") {
+      await page.goto(`${origin}${school}/classes/${birch.twelve}/settings`);
+      await page
+        .getByRole("link", { name: "Birch Lane School settings" })
+        .click();
+      await page.waitForURL(`${origin}${school}/settings`);
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
+      const tabs = await page
+        .getByRole("link")
+        .filter({ visible: true })
+        .allInnerTexts();
+      check(
+        `${label} the school's Classes and Calendar from the class's Settings`,
+        ["Classes", "Calendar", "Settings"].every((tab) =>
+          tabs.some((text) => text.trim() === tab),
+        ) || width < 768,
+        tabs,
+      );
+    }
+    await context.close();
+  }
+}
+
 /** `/school/new` makes nothing: without an invitation it's `/schools`. */
 async function noSelfServe(browser: Browser) {
   const context = await newContext(browser, 1280, "light");
@@ -683,16 +880,23 @@ async function noSelfServe(browser: Browser) {
 
 try {
   const browser = await chromium.launch();
-  await noSelfServe(browser);
-  for (const width of [1280, 390])
-    for (const theme of ["light", "dark"] as const)
-      await familyThenSchool(browser, "chromium", width, theme);
-  await practiceAndSchool(browser, 1280);
-  await practiceAndSchool(browser, 390);
+  if (!landingOnly) {
+    await noSelfServe(browser);
+    for (const width of [1280, 390])
+      for (const theme of ["light", "dark"] as const)
+        await familyThenSchool(browser, "chromium", width, theme);
+    await practiceAndSchool(browser, 1280);
+    await practiceAndSchool(browser, 390);
+  }
+  const birch = await birchLane();
+  await whereSchoolsOpen(browser, birch, 390);
+  await whereSchoolsOpen(browser, birch, 1280);
   await browser.close();
-  const safari = await webkit.launch();
-  await familyThenSchool(safari, "webkit", 390, "light");
-  await safari.close();
+  if (!landingOnly) {
+    const safari = await webkit.launch();
+    await familyThenSchool(safari, "webkit", 390, "light");
+    await safari.close();
+  }
 } catch (error) {
   await last.page?.screenshot({ path: `${scratch}/stuck.png` }).catch(() => {});
   console.error(`Stopped at ${last.page?.url()}`);
