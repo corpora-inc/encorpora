@@ -4,7 +4,6 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { useFieldControl } from "./field-control";
 import styles from "./Segmented.module.css";
 export type SegmentedOption<T extends string> = {
   value: T;
@@ -35,12 +34,6 @@ export function Segmented<T extends string>({
   dense?: boolean;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  // A form field's control: the field's height (ui/field-control.ts).
-  const field =
-    useFieldControl() &&
-    compact &&
-    !dense &&
-    !options.some((option) => option.badge || option.detail);
   // Four or more longer names can't share a phone's width in one row: below
   // 480 px they take two rows instead of spilling over each other, in a
   // dense toolbar group as much as anywhere.
@@ -70,7 +63,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       aria-disabled={disabled || undefined}
-      className={`${styles.group} ${compact ? styles.compact : ""} ${dense ? styles.dense : ""} ${field ? styles.field : ""} ${crowded ? styles.crowded : ""}`}
+      className={`${styles.group} ${compact ? styles.compact : ""} ${dense ? styles.dense : ""} ${crowded ? styles.crowded : ""}`}
       style={{ "--segments": options.length } as CSSProperties}
     >
       {options.map((option, index) => {

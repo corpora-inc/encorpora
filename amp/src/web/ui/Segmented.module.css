@@ -156,15 +156,17 @@
   font-weight: 600;
 }
 
-/* A form field's control (ui/field-control.ts): exactly the field height,
-   one hairline and one pixel around 44 px segments, so it meets a text
-   field or a select beside it at top and bottom. */
-.compact.field {
+/* A form field's control: inside a field wrapper marked
+   `data-field-control` (features/research/FormParts.tsx `Group`), a compact
+   group of plain names is exactly the field height, one hairline and one
+   pixel around 44 px segments, so it meets a text field or a select beside
+   it at top and bottom. */
+[data-field-control] .compact:not(.dense, :has(.badge, .detail)) {
   padding: 1px;
   border-color: var(--field-border);
   border-radius: calc(var(--field-radius) + 1px);
 }
-.compact.field .segment {
+[data-field-control] .compact:not(.dense, :has(.badge, .detail)) .segment {
   box-sizing: border-box;
   height: calc(var(--field-height) - 4px);
   min-height: 0;
