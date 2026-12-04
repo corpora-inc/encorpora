@@ -1,6 +1,10 @@
 /* A learner's five areas (AreaRows): one grid for the head and every row,
-   fixed heights (76 px on a phone, two lines; 44 px from 600 px, one). */
+   fixed heights (76 px where narrow, two lines; 44 px from 600 px, one).
+   The width is the rows' own, not the screen's: in a 450 px side sheet on
+   a wide screen they take the narrow layout, as on a phone, and the level
+   fills the row. */
 .areas {
+  container: area-rows / inline-size;
   display: grid;
   min-width: 0;
 }
@@ -135,7 +139,7 @@
   line-height: 1.4;
 }
 
-@media (min-width: 600px) {
+@container area-rows (min-width: 600px) {
   .head,
   .row {
     grid-template-columns:

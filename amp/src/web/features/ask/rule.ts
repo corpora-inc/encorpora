@@ -10,7 +10,11 @@ import { firstResultReached } from "../../../learning/first-result";
  * pure data: the menu is in the app's entry (scripts/check-bundle-budget.ts).
  *
  * - Only an adult's own session is asked: never a school student's, never a
- *   parent's device handed to a child (`child` below).
+ *   parent's device handed to a child (`child` below). One place differs:
+ *   a family's child's result sheet turned to its grown-up view ("Show a
+ *   grown-up"), where an adult asked to see it, shows the plan and its
+ *   price (`grownUpOffer`). The child's own view never shows a price or a
+ *   grade number, and a school class's student has no result sheet.
  * - Only a trial account: no learner of it has access (a card plan, a gift,
  *   an invoice's funded access). A paying family is never asked again, nor
  *   a family's second parent (the holder buys).
@@ -81,6 +85,26 @@ export function planAskPersona(
   if (me.account.asks) return null;
   if (!trialAccount(me) || !pastFirstResult(me)) return null;
   return accountPersona(me);
+}
+
+/**
+ * The plan in the grown-up view of a family's child's result sheet (the
+ * first result's or a checkpoint's, turned by "Show a grown-up"): an adult
+ * is looking, so the plan and its price show, and how it is reached depends
+ * on the device. `take-back`: a parent's device handed to the child, which
+ * goes back to the parent on the way to paying. `link`: the child's own
+ * sign-in, with no adult's session on this device: where plans are, and a
+ * link to send. Null: no plan here (a school's student, a covered learner,
+ * an account the operator marked for no asks).
+ */
+export function grownUpOffer(
+  me: SignedInMe,
+  learner: Pick<Learner, "hasAccess">,
+  { handed }: { handed: boolean },
+): "take-back" | "link" | null {
+  if (me.account.kind !== "student" || !me.school?.family) return null;
+  if (me.account.asks || learner.hasAccess) return null;
+  return handed ? "take-back" : "link";
 }
 
 /** Whether the school ask ("Bring AMP to your school") is shown to this

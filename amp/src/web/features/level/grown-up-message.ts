@@ -1,21 +1,22 @@
 import { publicOrigin } from "../../app/route-head";
 
 /*
- * What "Tell a grown-up" passes on (GrownUpSlot.tsx): one fixed message in
- * the learner's voice, for whoever they choose (a parent, a grandparent, a
- * teacher, a tutor). It carries no result, no level and no name, and its
- * link is AMP's home page with nothing after it. The child's own device
- * sends it (a share sheet, a copy, their mail app); AMP never sees where.
+ * What "Send a link" passes on (SendLink.tsx), from the grown-up view of a
+ * child's result sheet: one fixed message about AMP, for the adult holding
+ * the device to send to themselves or to another adult. It carries no
+ * result, no level and no name, and its link is AMP's home page with
+ * nothing after it. The device sends it (a share sheet, a copy, its own
+ * mail app); AMP never sees where.
  */
 
-/** The home page, production's, whatever host the child is on. */
+/** The home page, production's, whatever host the device is on. */
 export const GROWN_UP_LINK = `${publicOrigin}/`;
-export const GROWN_UP_SUBJECT = "Practicing math on AMP";
+export const GROWN_UP_SUBJECT = "AMP math practice";
 export const GROWN_UP_MESSAGE =
-  "I’m practicing math on AMP. Can we look at it together?";
+  "AMP finds a learner’s level in each part of math and picks every next problem from it.";
 /** The message with its link, as copied and as an email's body. */
 export const GROWN_UP_TEXT = `${GROWN_UP_MESSAGE} ${GROWN_UP_LINK}`;
-/** A draft in the child's own mail app, with no address. */
+/** A draft in the device's own mail app, with no address. */
 export const GROWN_UP_MAIL = `mailto:?subject=${encodeURIComponent(GROWN_UP_SUBJECT)}&body=${encodeURIComponent(GROWN_UP_TEXT)}`;
 /** For a device's share sheet: the link on its own, so an app that adds it
  * to the text never shows it twice. */

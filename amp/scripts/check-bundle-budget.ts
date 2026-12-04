@@ -91,7 +91,10 @@ const budget = {
    * (features/level/first-result.ts `loadResultSheets`), asked for as the
    * answer that brings one is given. Round qa/2026-12-03: measured 533.6 KB
    * (546,355 B), with `/try-it` sharing the workspace's chunks, and the
-   * same after main's lib/practice-starting.ts. */
+   * same after main's lib/practice-starting.ts. The grown-up view
+   * (round 2) stays under it: the dots' own stylesheet
+   * (level/LevelDots.module.css) keeps the result sheets' class names out
+   * of practice. */
   practiceJs: 533.7 * KB,
 };
 

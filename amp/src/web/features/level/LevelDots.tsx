@@ -1,13 +1,20 @@
 import { FIRST_RESULT_ANSWERS } from "./first-result";
-import styles from "./FirstResult.module.css";
+import styles from "./LevelDots.module.css";
 
 /** The first answers as dots: one fills per answer, right or wrong, until
  * the first result. */
-export function LevelDots({ answered }: { answered: number }) {
+export function LevelDots({
+  answered,
+  large = false,
+}: {
+  answered: number;
+  /** On its own, as on the child's first result. */
+  large?: boolean;
+}) {
   const filled = Math.min(FIRST_RESULT_ANSWERS, Math.max(0, answered));
   return (
     <span
-      className={styles.dots}
+      className={`${styles.dots} ${large ? styles.large : ""}`}
       role="img"
       aria-label={`${filled} of ${FIRST_RESULT_ANSWERS} answers`}
       data-level-dots={filled}

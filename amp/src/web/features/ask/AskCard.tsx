@@ -190,7 +190,6 @@ function PlanAsk({
     : askOffer(persona, prices.offers, funds.program, isCheckpoint(moment));
   // The program's refund terms and the scholarship line wait on the program.
   const fact = askFact(moment, persona, learner, funds);
-  const [before, after] = fact.split(SUPPORT_EMAIL);
   return (
     <section
       className={styles.card}
@@ -205,17 +204,7 @@ function PlanAsk({
           at={Number(moment) as Parameters<typeof checkpointOptions>[2]}
         />
       )}
-      <p className={styles.fact} data-ask-fact="">
-        {after === undefined ? (
-          fact
-        ) : (
-          <>
-            {before}
-            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-            {after}
-          </>
-        )}
-      </p>
+      <AskFact fact={fact} />
       {/* The line is held while the plans load, so nothing moves. */}
       <p
         className={`${styles.offer} ${waiting ? "amp-skeleton" : ""}`}
@@ -255,6 +244,24 @@ function PlanAsk({
         </Button>
       </div>
     </section>
+  );
+}
+
+/** An ask's one line, its support address a link to write to. */
+export function AskFact({ fact }: { fact: string }) {
+  const [before, after] = fact.split(SUPPORT_EMAIL);
+  return (
+    <p className={styles.fact} data-ask-fact="">
+      {after === undefined ? (
+        fact
+      ) : (
+        <>
+          {before}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          {after}
+        </>
+      )}
+    </p>
   );
 }
 

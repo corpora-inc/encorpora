@@ -60,9 +60,6 @@
   padding-bottom: var(--space-5);
   border-top: 1px solid var(--color-border-strong);
 }
-.list > [data-family-self] {
-  border-top: 1px solid var(--color-border-strong);
-}
 
 /* A child's week on their row. */
 .facts {
@@ -295,7 +292,11 @@
   margin-top: var(--space-2);
   text-align: start;
 }
+/* A row's button fills the row's first 44 px line, so a row under a
+   hairline starts a step below it, as `.block` does on the list: the button
+   never sits on the line. */
 .heroKids > li + li {
+  padding-top: var(--space-2);
   border-top: 1px solid var(--color-border);
 }
 /* A child's own access line under their row: room below it, so its link's

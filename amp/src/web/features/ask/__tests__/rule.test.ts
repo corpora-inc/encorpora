@@ -6,6 +6,7 @@ import {
 } from "../../../../learning/checkpoints";
 import {
   checkpointOf,
+  grownUpOffer,
   planAskPersona,
   schoolAskShown,
   trialAccount,
@@ -94,6 +95,39 @@ test("never a child, a paying family, a second parent, or an account left out", 
       demo: false,
     }),
   ).toBe(false);
+});
+
+test("the grown-up view of a family's child's sheet shows the plan, and only there", () => {
+  const child = (over: Parameters<typeof me>[1] = {}) =>
+    me([learner()], {
+      ...over,
+      account: { id: "school:p1", kind: "student", ...over.account },
+      school: { orgName: "Family", family: true, levels: "shown" },
+    } as Parameters<typeof me>[1]);
+  // A child's session is never asked on its own screens…
+  expect(planAskPersona(child(), { child: true })).toBeNull();
+  // …but an adult asked to see the grown-up view: the plan, and its way here.
+  expect(grownUpOffer(child(), learner(), { handed: true })).toBe("take-back");
+  expect(grownUpOffer(child(), learner(), { handed: false })).toBe("link");
+  // Not for a covered learner, nor a family the operator left out.
+  expect(
+    grownUpOffer(child(), learner({ hasAccess: true }), { handed: true }),
+  ).toBeNull();
+  expect(
+    grownUpOffer(child({ account: { asks: "none" } }), learner(), {
+      handed: true,
+    }),
+  ).toBeNull();
+  // A school class's student has no result sheet, and no plan here either.
+  const classStudent = me([learner()], {
+    account: { id: "school:p2", kind: "student" },
+    school: { orgName: "Fixture School", levels: "shown" },
+  } as Parameters<typeof me>[1]);
+  expect(grownUpOffer(classStudent, learner(), { handed: false })).toBeNull();
+  // An adult's own session has its own asks (planAskPersona), not this one.
+  expect(
+    grownUpOffer(me([learner()]), learner(), { handed: false }),
+  ).toBeNull();
 });
 
 test("Plans is in the menu of a trial account only", () => {

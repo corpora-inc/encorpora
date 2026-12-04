@@ -88,3 +88,8 @@
 :global([role="dialog"]) .card {
   margin-top: var(--space-5);
 }
+/* A part of the grown-up view of a child's result (GrownUpPlan.tsx): the
+   view's own gap sets it apart. */
+:global([role="dialog"]) .card.part {
+  margin-top: 0;
+}
