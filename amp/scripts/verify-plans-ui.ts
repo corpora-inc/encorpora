@@ -489,12 +489,12 @@ try {
             read,
           );
           check(
+            // A phone: equal columns, two lines each; wider: one line each.
             `${at} the strip's three parts are one shape`,
             read.tops <= 0.5 &&
-              read.widths <= 1 &&
               read.whole &&
               (read.phone
-                ? read.lines.every((n) => n === 2)
+                ? read.widths <= 1 && read.lines.every((n) => n === 2)
                 : read.lines.every((n) => n === 1)),
             read,
           );
