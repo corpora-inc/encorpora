@@ -99,7 +99,10 @@ test("anyone else with no school is offered a class", async () => {
     await screen.findByRole("heading", { name: "No school yet" }),
   ).toBeTruthy();
   expect(
-    screen.getByText("A class starts your free 30-day pilot."),
+    // A non-breaking hyphen and space: the line never breaks inside them.
+    screen.getByText("A class starts your free 30‑day pilot.", {
+      normalizer: (text) => text,
+    }),
   ).toBeTruthy();
   expect(screen.getByRole("link", { name: "Set up your class" })).toBeTruthy();
 });

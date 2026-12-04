@@ -39,7 +39,8 @@ export function ChooserScreen() {
             </Link>
           }
         >
-          A class starts your free 30-day pilot.
+          {/* Non-breaking: "30‑day" never splits, "pilot." never alone. */}
+          {"A class starts your free 30‑day pilot."}
         </EmptyState>
       </Page>
     );

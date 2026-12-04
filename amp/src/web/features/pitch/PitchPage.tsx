@@ -287,7 +287,9 @@ export function PitchPage() {
               <li>
                 School and district overviews, from one class to every school
               </li>
-              <li>Get started today with a free 30-day pilot</li>
+              {/* A non-breaking hyphen and space (billing/guarantee.ts):
+                  "30‑day" never splits, and "pilot" never sits alone. */}
+              <li>{"Get started today with a free 30‑day pilot"}</li>
             </ul>
             <p className={styles.clever}>
               <CleverBadge size="footer" />
