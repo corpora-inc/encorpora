@@ -11,23 +11,31 @@
  * through the screen. The 7th's feedback shows seven dots and never judges;
  * Next after the 8th opens the result over the next problem (none for the
  * class). The adult's result carries the first-result ask from its first
- * frame; a child's, and its grown-up view, carry no ask and no price (the
- * child's device: docs/commerce-experience.md, "Asking"). A child's carries
- * "Tell a grown-up": a share sheet (under-13) or the panel's Copy and Open
- * email (handed, own-device), and nothing reaches AMP. A child's practice
- * opened from an adult's session is handed over first, so a child who set
- * AMP up alone "as a parent" is the handed journey.
+ * frame. A child's has one action beside Keep going, "Show a grown-up", and
+ * no price; it turns to the grown-up view (title, what AMP does, the levels
+ * with grades above the fold, the workbook, the plan with the offers'
+ * price, Keep practicing in reach): See plans on the parent's device handed
+ * over, where plans are and "Send me a link" on the child's own sign-in,
+ * "Send a link" otherwise (a share sheet for under-13, the panel's Copy and
+ * Open email for the others), and nothing reaches AMP.
  *
  * Then the checkpoints after it (learning/checkpoints.ts), at 390 and 1280:
  * an adult's own at 20, 30 and 90 (their lines, the workbook, the plan's one
  * line and price from the offers, Keep practicing); a child's at 20, 30 and
- * 90 on the parent's device, and its grown-up view (no price, no ask); and an
- * Arizona ESA parent's Today card at 20, 30 and 90 (the program's invoice,
- * no scholarship line; Not now holds until the next checkpoint). Each fits a
- * phone held upright without scrolling. Run with
- * AMP_TEST_DATABASE_URL, optional --widths, --themes,
- * --personas, --port, --shots <dir> (screenshots of the result at 390 and
- * 1280). Synthetic accounts only. */
+ * 90 on the parent's device, ending in See plans to the pay sheet in the
+ * parent's session, and at 30 on their own sign-in, each with its grown-up
+ * view; and an Arizona ESA parent's Today card at 20, 30 and 90 (the
+ * program's invoice, no scholarship line; Not now holds until the next
+ * checkpoint). The child's and the adult's views fit a phone held upright
+ * without scrolling.
+ *
+ * Then the rows (--parts rows): a parent's Today, their child's page and
+ * /me, at every width, with no control within a spacing step of a line, and
+ * Today's first-workbook Download in one column with the rows' Practice.
+ *
+ * Run with AMP_TEST_DATABASE_URL, optional --widths, --themes, --personas,
+ * --parts, --port, --shots <dir> (screenshots at 390 and 1280),
+ * --grown-up-shots <dir>. Synthetic accounts only. */
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -80,15 +88,20 @@ const argument = (name: string) => {
   const at = process.argv.indexOf(name);
   return at >= 0 ? process.argv[at + 1] : undefined;
 };
-const PERSONAS = ["adult", "handed", "own-device", "under-13", "class"] as const;
+const PERSONAS = [
+  "adult",
+  "handed",
+  "own-device",
+  "under-13",
+  "class",
+] as const;
 type Persona = (typeof PERSONAS)[number];
 const webPort = Number(argument("--port") ?? 4490);
 const widths = (argument("--widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 const themes = (argument("--themes") ?? "light,dark").split(",") as (
-  | "light"
-  | "dark"
+  "light" | "dark"
 )[];
 const personas = (argument("--personas") ?? PERSONAS.join(",")).split(
   ",",
@@ -175,7 +188,11 @@ const school = await schools.createOrg({
   name: "Fixture School",
   parentId: district.id,
 });
-await schools.issueLicense({ orgId: district.id, seats: 500, endsAt: yearAhead });
+await schools.issueLicense({
+  orgId: district.id,
+  seats: 500,
+  endsAt: yearAhead,
+});
 const klass = await schools.createClass(school.id, { name: "Math Class" });
 
 const failures: string[] = [];
@@ -238,8 +255,27 @@ async function signUp(page: Page, email: string) {
   if (await fallback.isVisible()) await fallback.click();
   await page.getByLabel("Email").fill(email);
   await password.fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.waitForURL(/\/account\/ready|\/try|\/start|\/school/);
+  // The accounts server limits sign-ups from one address: a long run meets
+  // "Too many attempts", which asks for a minute's wait, then goes on.
+  for (let attempt = 0; ; attempt++) {
+    await page.getByRole("button", { name: "Create account" }).click();
+    const limited = page.getByText("Too many attempts");
+    const outcome = await Promise.race([
+      page.waitForURL(/\/account\/ready|\/try|\/start|\/school/).then(
+        () => "in" as const,
+        () => "stuck" as const,
+      ),
+      limited.waitFor().then(
+        () => "limited" as const,
+        () => "stuck" as const,
+      ),
+    ]);
+    if (outcome === "in") break;
+    if (outcome === "stuck")
+      throw new Error(`sign-up didn't finish: ${page.url()}`);
+    if (attempt === 3) throw new Error("sign-up stayed limited");
+    await page.waitForTimeout(61_000);
+  }
   const session = await (
     await page.context().request.get(`${origin}/api/auth/get-session`)
   ).json();
@@ -315,7 +351,17 @@ async function family(browser: Browser, birthYear: number, page?: Page) {
     parent,
     `parent-${randomUUID().slice(0, 8)}@first.example`,
   );
-  const child = await repository.create(account, undefined, birthYear);
+  const made = await repository.create(account, undefined, birthYear);
+  // Named as the design personas' child is (design-personas.ts), so the
+  // shots read as the founder's review sees them.
+  const renamed = await parent
+    .context()
+    .request.post(`${origin}/api/v1/family/learners/${made.id}/rename`, {
+      headers: { authorization: `Bearer ${token}` },
+      data: { name: "Wren" },
+    });
+  if (!renamed.ok()) throw new Error(`rename: ${await renamed.text()}`);
+  const child = { ...made, name: "Wren" };
   await openHome(parent, origin);
   await parent.waitForURL(/\/family\/[0-9a-f-]{36}$/);
   await todayTitle(parent);
@@ -355,26 +401,27 @@ async function shot(page: Page, name: string) {
 const dialog = (page: Page) => page.getByRole("dialog");
 
 /**
- * "Tell a grown-up" on a child's result (features/level/GrownUpSlot.tsx):
- * with a share sheet, it opens with the fixed message and AMP's home page
- * and says nothing after; without one, a panel in place with the message,
- * Copy (the exact text, then "Copied." in the button's own size) and Open
- * email (a draft with no address). Nothing reaches AMP: no request carries
- * the message, and nothing is posted, not even an event (a child's view is a
- * student's session, which sends none).
+ * "Send a link" in the grown-up view (features/level/SendLink.tsx): with a
+ * share sheet, it opens with the fixed message and AMP's home page and says
+ * nothing after; without one, a panel in the view with the message, Copy
+ * (the exact text, then "Copied." in the button's own size) and Open email
+ * (a draft with no address). Nothing reaches AMP: no request carries the
+ * message, and nothing is posted, not even an event (a child's result sheet
+ * is a student's session, which sends none).
  */
-async function tellGrownUp(
+async function sendLink(
   page: Page,
   label: string,
+  name: "Send a link" | "Send me a link",
   mode: ShareMode,
   screenshot: string | null,
 ) {
-  const tell = dialog(page).getByRole("button", { name: "Tell a grown-up" });
-  check(`${label} Tell a grown-up beside Show a grown-up`, await tell.isVisible());
+  const send = dialog(page).getByRole("button", { name, exact: true });
+  check(`${label} ${name} is there`, await send.isVisible());
   const posted: string[] = [];
   const listen = (request: import("playwright").Request) => {
     const body = request.postData() ?? "";
-    if (body.includes("practicing math") || body.includes("@"))
+    if (body.includes("picks every next problem") || body.includes("@"))
       posted.push(`${request.method()} ${request.url()} carries the message`);
     else if (request.method() !== "GET")
       posted.push(`${request.method()} ${request.url()}`);
@@ -382,7 +429,7 @@ async function tellGrownUp(
   page.on("request", listen);
   await resetRecord(page);
   if (mode === "sheet") {
-    await tell.click();
+    await send.click();
     await settle(page, 300);
     const given = await page.evaluate(
       () => (window as unknown as { __shared: unknown[] }).__shared,
@@ -394,32 +441,34 @@ async function tellGrownUp(
     );
     check(
       `${label} nothing said after the sheet`,
-      (await dialog(page).locator("[data-tell-panel]").count()) === 0 &&
+      (await dialog(page).locator("[data-send-panel]").count()) === 0 &&
         !/\bsent\b|copied/i.test(await dialog(page).innerText()),
       await dialog(page).innerText(),
     );
   } else {
     check(
-      `${label} Tell a grown-up folds a panel`,
-      (await tell.getAttribute("aria-expanded")) === "false",
+      `${label} ${name} folds a panel`,
+      (await send.getAttribute("aria-expanded")) === "false",
     );
-    await tell.click();
-    const panel = dialog(page).locator("[data-tell-panel]");
+    await send.click();
+    const panel = dialog(page).locator("[data-send-panel]");
     await panel.waitFor();
     check(
-      `${label} the panel's message`,
-      (await panel.locator("[data-tell-message]").innerText()).trim() === GROWN_UP_TEXT,
-      await panel.locator("[data-tell-message]").innerText(),
+      `${label} the panel's message, exactly`,
+      (await panel.locator("[data-send-message]").innerText()).trim() ===
+        GROWN_UP_TEXT,
+      await panel.locator("[data-send-message]").innerText(),
     );
-    const mail = panel.locator("[data-tell-mail]");
+    const mail = panel.locator("[data-send-mail]");
     check(
       `${label} Open email is a draft with no address`,
       (await mail.innerText()).trim() === "Open email" &&
         (await mail.getAttribute("href")) === GROWN_UP_MAIL,
       await mail.getAttribute("href"),
     );
+    await settle(page, 400);
     check(`${label} the panel is in view`, await panel.isVisible());
-    const copy = panel.locator("[data-tell-copy]");
+    const copy = panel.locator("[data-send-copy]");
     const box = async () => {
       const [a, b] = [await copy.boundingBox(), await mail.boundingBox()];
       return JSON.stringify([a, b]);
@@ -429,10 +478,14 @@ async function tellGrownUp(
     await copy.locator("[data-shown]", { hasText: "Copied." }).waitFor();
     check(
       `${label} Copy copies the exact text`,
-      (await page.evaluate(() => navigator.clipboard.readText())) === GROWN_UP_TEXT,
+      (await page.evaluate(() => navigator.clipboard.readText())) ===
+        GROWN_UP_TEXT,
       await page.evaluate(() => navigator.clipboard.readText()),
     );
-    check(`${label} Copied. moves nothing`, (await box()) === before, [before, await box()]);
+    check(`${label} Copied. moves nothing`, (await box()) === before, [
+      before,
+      await box(),
+    ]);
     check(
       `${label} never says sent`,
       !/\bsent\b/i.test(await dialog(page).innerText()),
@@ -442,13 +495,435 @@ async function tellGrownUp(
       `${label} panel: nothing to type`,
       (await panel.locator("input, textarea, select").count()) === 0,
     );
-    await measured(page, `${label} tell panel`);
+    await measured(page, `${label} send panel`);
   }
   if (screenshot) await page.screenshot({ path: screenshot });
   // Long enough for any batch the page would send.
   await settle(page, 2500);
-  check(`${label} tell: nothing posted`, posted.length === 0, posted);
+  check(`${label} send: nothing posted`, posted.length === 0, posted);
   page.off("request", listen);
+}
+
+const priceShown = /\$\s?\d|\ba\s(month|year)\b/i;
+const pitch: Record<number, RegExp> = {
+  20: /workbooks don’t run out/,
+  30: /come back for review, so they stay learned/,
+  90: /free problems left\./,
+};
+const grownUpShots = argument("--grown-up-shots") ?? `${shots}/grown-up-view`;
+await mkdir(grownUpShots, { recursive: true });
+
+/**
+ * The grown-up view of a family's child's sheet (FirstResult.tsx
+ * `GrownUpView`), turned by "Show a grown-up": the title with the child's
+ * name, one sentence on what AMP does, the levels by area with grades above
+ * the fold on a phone, what moved (a checkpoint's), the workbook, the plan
+ * with the offers' price, Keep practicing always in reach, and the way to
+ * plans on this device: See plans on the parent's device handed over
+ * (`take-back`), where plans are and Send me a link on the child's own
+ * sign-in (`link`). Nothing moves as it turns.
+ */
+async function grownUpView(
+  page: Page,
+  label: string,
+  {
+    name,
+    offer,
+    at,
+    share,
+    screenshot,
+  }: {
+    name: string;
+    offer: "take-back" | "link";
+    at?: number;
+    share: ShareMode;
+    screenshot: string | null;
+  },
+) {
+  const child = dialog(page);
+  check(
+    `${label} child's view: no price`,
+    !priceShown.test(await child.innerText()),
+    await child.innerText(),
+  );
+  check(
+    `${label} child's view: one action beside the primary`,
+    JSON.stringify(
+      await child
+        .locator("[data-first-result] button, [data-checkpoint] button")
+        .allInnerTexts(),
+    ) ===
+      JSON.stringify([
+        at === undefined ? "Keep going" : "Keep practicing",
+        "Show a grown-up",
+      ]),
+    await child.locator("button").allInnerTexts(),
+  );
+  await resetRecord(page);
+  await page.getByRole("button", { name: "Show a grown-up" }).click();
+  const view = dialog(page).locator("[data-grown-up-view]");
+  await view.waitFor();
+  await view.locator("[data-area]").first().waitFor();
+  await view.locator("[data-ask-offer]:not([aria-busy])").waitFor();
+  if (at !== undefined)
+    await view
+      .locator("[data-progress-lines] li:not([aria-hidden])")
+      .first()
+      .waitFor();
+  await view
+    .locator("[data-first-workbook] p")
+    .filter({ hasText: /\d+ problems · about \d+ min/ })
+    .waitFor();
+  const title = (await dialog(page).locator("h2").first().innerText()).trim();
+  check(`${label} grown-up title`, title === `${name}’s math so far`, title);
+  check(
+    `${label} grown-up: what AMP does, in one sentence`,
+    (await view.locator("[data-grown-up-about]").innerText()).trim() ===
+      `AMP finds ${name}’s level in each part of math and picks every next problem from it.`,
+  );
+  check(
+    `${label} grown-up: five areas with grades`,
+    (await view.locator("[data-area]").count()) === 5 &&
+      /Gr \d|\bK\b|Alg/.test(await view.innerText()),
+  );
+  const plan = view.locator(`[data-grown-up-plan="${offer}"]`);
+  const planText = (await plan.innerText()).replaceAll(" ", " ");
+  check(
+    `${label} grown-up: the plan's line and the offers' bare price`,
+    (at === undefined
+      ? new RegExp(`Keep ${name} going with a plan\\.`)
+      : pitch[at]!
+    ).test(planText) &&
+      /\$123\.45 a year or \$12\.34 a month\./.test(planText) &&
+      !/Unlimited practice/.test(planText),
+    planText,
+  );
+  if (offer === "take-back")
+    check(
+      `${label} grown-up: See plans; Send a link at the foot`,
+      (await plan.getByRole("button", { name: "See plans" }).isVisible()) &&
+        (await view
+          .getByRole("button", { name: "Send a link", exact: true })
+          .count()) === 1 &&
+        (await view.getByRole("button", { name: "Send me a link" }).count()) ===
+          0,
+    );
+  else
+    check(
+      `${label} grown-up: no pay button on the child's own sign-in; where plans are, and Send me a link at the foot`,
+      (await view.getByRole("button", { name: "See plans" }).count()) === 0 &&
+        (await view.getByRole("link", { name: "See plans" }).count()) === 0 &&
+        /Plans are on your own AMP page at amp\.corpora\.inc\./.test(
+          planText,
+        ) &&
+        (await view
+          .locator("[data-keep-going] ~ [data-send-link]")
+          .getByText("Send me a link")
+          .count()) === 1 &&
+        (await view
+          .getByRole("button", { name: "Send a link", exact: true })
+          .count()) === 0,
+      planText,
+    );
+  check(
+    `${label} grown-up: nothing to type`,
+    (await view.locator("input, textarea, select").count()) === 0,
+  );
+  // Above the fold on a phone: the title, the sentence and the levels; and
+  // Keep practicing is always in reach.
+  const keep = view.locator("[data-keep-going]");
+  const fold = await page.evaluate(() => {
+    const bar = document
+      .querySelector("[data-grown-up-view] [data-keep-going]")!
+      .parentElement!.getBoundingClientRect();
+    const areas = [
+      ...document.querySelectorAll("[data-grown-up-view] [data-area]"),
+    ];
+    const lastArea = areas[areas.length - 1]!.getBoundingClientRect();
+    return {
+      barTop: bar.top,
+      barBottom: bar.bottom,
+      levels: lastArea.bottom,
+      height: innerHeight,
+    };
+  });
+  check(
+    `${label} grown-up: the levels above the fold, Keep practicing in view`,
+    fold.levels <= fold.barTop + 1 &&
+      fold.barBottom <= fold.height + 1 &&
+      (await keep.isVisible()),
+    fold,
+  );
+  await measured(page, `${label} grown-up`);
+  if (screenshot) await page.screenshot({ path: screenshot });
+  // Scrolled to its end: the plan and the foot, measured and shot again.
+  const scrolled = await page.evaluate(() => {
+    const body = [
+      ...document.querySelectorAll<HTMLElement>("[role=dialog] *"),
+    ].find(
+      (el) =>
+        el.scrollHeight > el.clientHeight + 1 &&
+        /auto|scroll/.test(getComputedStyle(el).overflowY),
+    );
+    if (!body) return false;
+    body.scrollTop = body.scrollHeight;
+    return true;
+  });
+  if (scrolled) {
+    await measured(page, `${label} grown-up, at its end`);
+    if (screenshot)
+      await page.screenshot({ path: screenshot.replace(/\.png$/, "-end.png") });
+  }
+  await sendLink(
+    page,
+    `${label} grown-up`,
+    offer === "link" ? "Send me a link" : "Send a link",
+    share,
+    null,
+  );
+}
+
+/** See plans on a parent's device in the child's hands: the device goes back
+ * to the parent and paying opens over the child's page. */
+async function seePlans(
+  page: Page,
+  label: string,
+  family: string,
+  childId: string,
+) {
+  await dialog(page).getByRole("button", { name: "See plans" }).click();
+  await page.waitForURL(new RegExp(`/family/${family}/kids/${childId}/pay$`));
+  await page.locator("[data-pay]").waitFor();
+  check(
+    `${label} See plans: the pay sheet, in the parent's session`,
+    (await page.evaluate(() => sessionStorage.getItem("amp.student"))) === null,
+    page.url(),
+  );
+}
+
+/**
+ * The finish of a screen's rows (a family's Today, a child's page, /me): no
+ * control within a spacing step (8 px, `--space-2`) of a divider or a card's
+ * edge, above, below or beside it; and on Today, the first workbook's
+ * Download and each learner row's action are one column: the same right
+ * edge, width and height.
+ */
+async function rowsFinish(page: Page, label: string) {
+  await settle(page, 400);
+  const faults = await page.evaluate(() => {
+    const STEP = 8;
+    const main = document.querySelector("main") ?? document.body;
+    const controls = [
+      ...main.querySelectorAll<HTMLElement>("button, a[href], [role=button]"),
+    ].filter((control) => {
+      const box = control.getBoundingClientRect();
+      const style = getComputedStyle(control);
+      const clear = (color: string) =>
+        /rgba\(.*,\s*0\)$|transparent/.test(color);
+      // A control with a box of its own (a fill or an outline): a text link
+      // or a quiet button has no edge to touch a line with.
+      const boxed =
+        !clear(style.backgroundColor) ||
+        (parseFloat(style.borderTopWidth) > 0 && !clear(style.borderTopColor));
+      return (
+        boxed &&
+        control.checkVisibility({ contentVisibilityAuto: true }) &&
+        box.height >= 36 &&
+        box.width > 0 &&
+        style.visibility !== "hidden"
+      );
+    });
+    const lines: {
+      el: Element;
+      x1: number;
+      x2: number;
+      y1: number;
+      y2: number;
+      side: string;
+    }[] = [];
+    const seen = (color: string) => !/rgba\(.*,\s*0\)$|transparent/.test(color);
+    for (const el of main.querySelectorAll("*")) {
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const edge = (side: "Top" | "Bottom" | "Left" | "Right") =>
+        parseFloat(style[`border${side}Width`]) > 0 &&
+        style[`border${side}Style`] !== "none" &&
+        seen(style[`border${side}Color`]);
+      if (edge("Top"))
+        lines.push({
+          el,
+          x1: box.left,
+          x2: box.right,
+          y1: box.top,
+          y2: box.top,
+          side: "top",
+        });
+      if (edge("Bottom"))
+        lines.push({
+          el,
+          x1: box.left,
+          x2: box.right,
+          y1: box.bottom,
+          y2: box.bottom,
+          side: "bottom",
+        });
+      if (edge("Left"))
+        lines.push({
+          el,
+          x1: box.left,
+          x2: box.left,
+          y1: box.top,
+          y2: box.bottom,
+          side: "left",
+        });
+      if (edge("Right"))
+        lines.push({
+          el,
+          x1: box.right,
+          x2: box.right,
+          y1: box.top,
+          y2: box.bottom,
+          side: "right",
+        });
+    }
+    const name = (el: Element) =>
+      `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""} "${(el.textContent ?? "").trim().slice(0, 24)}"`;
+    const out: string[] = [];
+    for (const control of controls) {
+      const box = control.getBoundingClientRect();
+      for (const line of lines) {
+        if (
+          line.el === control ||
+          control.contains(line.el) ||
+          (line.el.contains(control) &&
+            line.el.getBoundingClientRect().width === box.width &&
+            line.el.getBoundingClientRect().height === box.height)
+        )
+          continue;
+        // A control's own group (a segmented row of buttons) frames it on purpose.
+        if (
+          line.el.matches(
+            "[role=tablist], [role=radiogroup], [role=group], fieldset, input, select, textarea, button, a[href]",
+          )
+        )
+          continue;
+        let gap: number | null = null;
+        if (line.y1 === line.y2) {
+          if (line.x2 <= box.left || line.x1 >= box.right) continue;
+          const y = line.y1;
+          gap =
+            y <= box.top ? box.top - y : y >= box.bottom ? y - box.bottom : 0;
+        } else {
+          if (line.y2 <= box.top || line.y1 >= box.bottom) continue;
+          const x = line.x1;
+          gap =
+            x <= box.left ? box.left - x : x >= box.right ? x - box.right : 0;
+        }
+        if (gap < STEP - 0.5)
+          out.push(
+            `${name(control)} ${gap.toFixed(1)}px from the ${line.side} line of ${name(line.el)}`,
+          );
+      }
+    }
+    // One column: Download and each learner row's action.
+    const align: string[] = [];
+    for (const list of document.querySelectorAll("[data-family-kids]")) {
+      const download = list.querySelector("[data-first-workbook] button");
+      if (!download) continue;
+      const d = download.getBoundingClientRect();
+      for (const action of list.querySelectorAll(
+        "[data-learner-row] > :last-child :is(a, button)",
+      )) {
+        const a = action.getBoundingClientRect();
+        if (
+          Math.abs(a.right - d.right) > 0.5 ||
+          Math.abs(a.width - d.width) > 0.5 ||
+          Math.abs(a.height - d.height) > 0.5
+        )
+          align.push(
+            `Download ${d.width.toFixed(1)}x${d.height.toFixed(1)} right ${d.right.toFixed(1)} vs ${name(action)} ${a.width.toFixed(1)}x${a.height.toFixed(1)} right ${a.right.toFixed(1)}`,
+          );
+      }
+    }
+    return { touching: [...new Set(out)], align };
+  });
+  check(
+    `${label} no control on a line`,
+    faults.touching.length === 0,
+    faults.touching.slice(0, 6),
+  );
+  check(
+    `${label} Download and Practice in one column`,
+    faults.align.length === 0,
+    faults.align,
+  );
+}
+
+/** A parent's Today and their child's page with the first workbook (a
+ * child past the first result, no workbook yet), and the adult's own record:
+ * their rows' finish, at every width. */
+async function rows(browser: Browser, width: number, theme: "light" | "dark") {
+  const context = await newContext(browser, width, theme);
+  await offersOn(context);
+  const page = await context.newPage();
+  last.page = page;
+  page.setDefaultTimeout(30_000);
+  const {
+    child,
+    personId,
+    token: parentToken,
+  } = await family(browser, 2016, page);
+  const { token } = await schools.issueStudentSession({
+    personId,
+    mode: "shared",
+  });
+  await seed(token, child.id, 9);
+  // The parent's own practice, for the "You" row and /me.
+  await api(parentToken, "/me/practice", {
+    birthYear: 1985,
+    timezone: "America/Chicago",
+  }).catch((error: unknown) => console.warn("own practice", error));
+  const label = `rows ${width} ${theme}`;
+  await page.reload();
+  await todayTitle(page);
+  const kids = page
+    .locator("[data-family-kids]")
+    .filter({ visible: true })
+    .first();
+  await kids
+    .locator("[data-first-workbook] p")
+    .filter({ hasText: /\d+ problems · about \d+ min/ })
+    .waitFor();
+  await rowsFinish(page, `${label} Today`);
+  await measured(page, `${label} Today`);
+  if (shoot(width)) {
+    await page.screenshot({
+      path: `${grownUpShots}/today-rows-${width}-${theme}.png`,
+      fullPage: true,
+    });
+  }
+  await page.goto(`${origin}${new URL(page.url()).pathname}/kids/${child.id}`);
+  await page.locator(`[data-child-page="${child.id}"]`).waitFor();
+  await page
+    .locator("[data-first-workbook] p")
+    .filter({ hasText: /\d+ problems · about \d+ min/ })
+    .waitFor();
+  await rowsFinish(page, `${label} child's page`);
+  await measured(page, `${label} child's page`);
+  if (shoot(width))
+    await page.screenshot({
+      path: `${grownUpShots}/child-page-${width}-${theme}.png`,
+      fullPage: true,
+    });
+  await page.goto(`${origin}/me`);
+  await page.locator("main").first().waitFor();
+  await settle(page, 1500);
+  await rowsFinish(page, `${label} /me`);
+  if (shoot(width))
+    await page.screenshot({ path: `${grownUpShots}/me-${width}-${theme}.png` });
+  await context.close();
 }
 
 async function journey(
@@ -534,6 +1009,7 @@ async function journey(
   }
   page.setDefaultTimeout(30_000);
   last.page = page;
+  await offersOn(context);
   await page.waitForURL(/\/practice/);
   await page.locator("[data-problem-id]").first().waitFor();
 
@@ -553,13 +1029,15 @@ async function journey(
     await finding.waitFor();
     check(
       `${label} 7th: seven dots`,
-      (await page.locator("[data-level-dots]").getAttribute("data-level-dots")) ===
-        "7",
+      (await page
+        .locator("[data-level-dots]")
+        .getAttribute("data-level-dots")) === "7",
       await finding.innerText(),
     );
     check(
       `${label} 7th: a miss is never judged`,
-      (await finding.innerText()).trim() === "Every answer helps find your level",
+      (await finding.innerText()).trim() ===
+        "Every answer helps find your level",
       await finding.innerText(),
     );
     await measured(page, `${label} feedback`);
@@ -577,15 +1055,21 @@ async function journey(
   else if (persona !== "class")
     check(
       `${label} 8th: eight dots`,
-      (await page.locator("[data-level-dots]").getAttribute("data-level-dots")) ===
-        "8",
+      (await page
+        .locator("[data-level-dots]")
+        .getAttribute("data-level-dots")) === "8",
     );
-  const before = await page.locator("[data-problem-id]").first().getAttribute("data-problem-id");
+  const before = await page
+    .locator("[data-problem-id]")
+    .first()
+    .getAttribute("data-problem-id");
   await page.locator(".next-action").click();
   if (persona === "class") {
     await page.waitForFunction(
       (id) =>
-        document.querySelector("[data-problem-id]")?.getAttribute("data-problem-id") !== id,
+        document
+          .querySelector("[data-problem-id]")
+          ?.getAttribute("data-problem-id") !== id,
       before,
     );
     await settle(page, 1500);
@@ -606,8 +1090,10 @@ async function journey(
   );
   check(
     `${label} the next problem is behind it`,
-    (await page.locator("[data-problem-id]").first().getAttribute("data-problem-id")) !==
-      before,
+    (await page
+      .locator("[data-problem-id]")
+      .first()
+      .getAttribute("data-problem-id")) !== before,
   );
   check(
     `${label} up next names a skill`,
@@ -655,8 +1141,9 @@ async function journey(
   } else {
     check(
       `${label} no grades for the child`,
-      !/\bGr \d|Grade \d|Algebra|Precalc|\bK\b/.test(await result.innerText()) &&
-        (await result.locator("[data-area]").count()) === 0,
+      !/\bGr \d|Grade \d|Algebra|Precalc|\bK\b/.test(
+        await result.innerText(),
+      ) && (await result.locator("[data-area]").count()) === 0,
       await result.innerText(),
     );
     check(
@@ -666,17 +1153,12 @@ async function journey(
   }
   await measured(page, `${label} result`);
   if (shoot(width)) await shot(page, `${persona}-result-${width}-${theme}`);
-  if (!adult)
-    await tellGrownUp(
-      page,
-      label,
-      persona === "under-13" ? "sheet" : "none",
-      shoot(width) ? `${shots}/${persona}-tell-${width}-${theme}.png` : null,
-    );
-  else
+  if (adult)
     check(
-      `${label} no Tell a grown-up for an adult`,
-      (await dialog(page).getByRole("button", { name: "Tell a grown-up" }).count()) === 0,
+      `${label} an adult's result: no grown-up view, no link`,
+      (await dialog(page)
+        .locator("[data-show-grown-up], [data-send-link]")
+        .count()) === 0,
     );
 
   // A reload keeps it open (history state); Back closes it.
@@ -686,33 +1168,18 @@ async function journey(
     check(`${label} a reload keeps it`, (await dialog(page).count()) === 1);
   }
   if (!adult) {
-    await page.getByRole("button", { name: "Show a grown-up" }).click();
-    await result.locator("[data-area]").first().waitFor();
-    const turned = (await dialog(page).locator("h2").first().innerText()).trim();
-    check(`${label} grown-up title`, turned === `Where ${name} starts`, turned);
-    check(
-      `${label} grown-up: no Tell a grown-up`,
-      (await dialog(page).getByRole("button", { name: "Tell a grown-up" }).count()) === 0,
-    );
-    check(
-      `${label} grown-up: five areas with grades`,
-      (await result.locator("[data-area]").count()) === 5 &&
-        /Gr \d|K|Alg/.test(await result.innerText()),
-    );
-    check(
-      `${label} grown-up: nothing to type`,
-      (await dialog(page).locator("input, textarea, select").count()) === 0,
-    );
-    // Still the child's device and session: no ask, no price.
-    check(
-      `${label} grown-up: no ask, no price`,
-      (await dialog(page).locator("[data-ask]").count()) === 0 &&
-        !/\$\s?\d|per (month|year)/i.test(await dialog(page).innerText()),
-      await dialog(page).innerText(),
-    );
-    await result.locator("[data-first-workbook]").waitFor();
-    await measured(page, `${label} grown-up`);
-    if (shoot(width)) await shot(page, `${persona}-grown-up-${width}-${theme}`);
+    if (shoot(width))
+      await page.screenshot({
+        path: `${grownUpShots}/child-${persona}-first-result-${width}-${theme}.png`,
+      });
+    await grownUpView(page, label, {
+      name,
+      offer: persona === "handed" ? "take-back" : "link",
+      share: persona === "under-13" ? "sheet" : "none",
+      screenshot: shoot(width)
+        ? `${grownUpShots}/grown-up-${persona}-first-result-${width}-${theme}.png`
+        : null,
+    });
   }
   if (width === 1280 && theme === "light") {
     const [download] = await Promise.all([
@@ -725,13 +1192,17 @@ async function journey(
       download.suggestedFilename(),
     );
   }
-  await page.getByRole("button", { name: "Keep going" }).click();
+  await page
+    .getByRole("button", { name: adult ? "Keep going" : "Keep practicing" })
+    .click();
   await dialog(page).waitFor({ state: "detached" });
   await page.locator("[data-problem-id]").first().waitFor();
   check(
     `${label} Keep going is the next problem`,
-    (await page.locator("[data-problem-id]").first().getAttribute("data-problem-id")) !==
-      before,
+    (await page
+      .locator("[data-problem-id]")
+      .first()
+      .getAttribute("data-problem-id")) !== before,
   );
   // The 9th answer: the dots are done.
   await answerOne(page, true);
@@ -744,7 +1215,11 @@ async function journey(
 
 /** A parent's Today and their child's page carry the first workbook once
  * the child has a result and no workbook. */
-async function parentCard(browser: Browser, width: number, theme: "light" | "dark") {
+async function parentCard(
+  browser: Browser,
+  width: number,
+  theme: "light" | "dark",
+) {
   const label = `parent card ${width} ${theme}`;
   const context = await newContext(browser, width, theme);
   const page = await context.newPage();
@@ -788,7 +1263,11 @@ const checkpointWidths = (argument("--checkpoint-widths") ?? "390,1280")
   .map(Number);
 const checkpointShots = argument("--checkpoint-shots") ?? shots;
 await mkdir(checkpointShots, { recursive: true });
-const firstResult = !process.argv.includes("--checkpoints-only");
+/** Which journeys run: `--parts first-result,checkpoints,rows` (all, by
+ * default). */
+const parts = new Set(
+  (argument("--parts") ?? "first-result,checkpoints,rows").split(","),
+);
 
 /** The plans' prices and the Arizona ESA invoice offer, as the server would
  * sell them: amounts no screen could have written in (only offers carry
@@ -858,15 +1337,12 @@ async function fits(page: Page, label: string) {
           node.scrollHeight > node.clientHeight + 2 &&
           /auto|scroll/.test(getComputedStyle(node).overflowY),
       )
-      .map((node) => `${node.className} ${node.scrollHeight}/${node.clientHeight}`),
+      .map(
+        (node) => `${node.className} ${node.scrollHeight}/${node.clientHeight}`,
+      ),
   );
   check(`${label} fits without scrolling`, scrolled.length === 0, scrolled);
 }
-const pitch: Record<number, RegExp> = {
-  20: /workbooks don’t run out/,
-  30: /come back for review, so they stay learned/,
-  90: /free problems left\./,
-};
 /** Answer once through the screen and press Next: the checkpoint at `at`
  * opens over the next problem. */
 async function reach(page: Page, at: number, label: string) {
@@ -879,29 +1355,51 @@ async function reach(page: Page, at: number, label: string) {
   await page.locator(".next-action").click();
   const sheet = page.locator(`[data-checkpoint][data-at="${at}"]`);
   await sheet.waitFor();
-  await sheet.locator("[data-progress-lines] li:not([aria-hidden])").first().waitFor();
+  await sheet
+    .locator("[data-progress-lines] li:not([aria-hidden])")
+    .first()
+    .waitFor();
   check(
     `${label} the next problem is behind it`,
-    (await page.locator("[data-problem-id]").first().getAttribute("data-problem-id")) !==
-      before,
+    (await page
+      .locator("[data-problem-id]")
+      .first()
+      .getAttribute("data-problem-id")) !== before,
   );
-  check(`${label} the address carries nothing`, !page.url().includes("?"), page.url());
+  check(
+    `${label} the address carries nothing`,
+    !page.url().includes("?"),
+    page.url(),
+  );
   const lines = await sheet.locator("[data-progress-lines] li").allInnerTexts();
-  check(`${label} one or two lines`, lines.length >= 1 && lines.length <= 2, lines);
+  check(
+    `${label} one or two lines`,
+    lines.length >= 1 && lines.length <= 2,
+    lines,
+  );
   return { sheet, lines, before };
 }
-async function keepPracticing(page: Page, label: string, before: string | null) {
+async function keepPracticing(
+  page: Page,
+  label: string,
+  before: string | null,
+) {
   await page.getByRole("button", { name: "Keep practicing" }).click();
   await dialog(page).waitFor({ state: "detached" });
   check(
     `${label} Keep practicing is the next problem`,
-    (await page.locator("[data-problem-id]").first().getAttribute("data-problem-id")) !==
-      before,
+    (await page
+      .locator("[data-problem-id]")
+      .first()
+      .getAttribute("data-problem-id")) !== before,
   );
 }
-const priceShown = /\$\s?\d|a\s(month|year)/i;
 
-async function adultCheckpoints(browser: Browser, width: number, theme: "light" | "dark") {
+async function adultCheckpoints(
+  browser: Browser,
+  width: number,
+  theme: "light" | "dark",
+) {
   const context = await newContext(browser, width, theme);
   await offersOn(context);
   const page = await context.newPage();
@@ -909,9 +1407,15 @@ async function adultCheckpoints(browser: Browser, width: number, theme: "light" 
   page.setDefaultTimeout(30_000);
   trackPracticeProblems(page);
   const events = sentEvents(page);
-  const { token } = await signUp(page, `adult-cp-${randomUUID().slice(0, 8)}@first.example`);
+  const { token } = await signUp(
+    page,
+    `adult-cp-${randomUUID().slice(0, 8)}@first.example`,
+  );
   const learnerId = (
-    await api(token, "/me/practice", { birthYear: 1988, timezone: "America/Chicago" })
+    await api(token, "/me/practice", {
+      birthYear: 1988,
+      timezone: "America/Chicago",
+    })
   ).learnerId as string;
   let used = 0;
   for (const at of [20, 30, 90]) {
@@ -922,10 +1426,18 @@ async function adultCheckpoints(browser: Browser, width: number, theme: "light" 
     const { sheet, lines, before } = await reach(page, at, label);
     const title = (await dialog(page).locator("h2").first().innerText()).trim();
     check(`${label} title`, title === `${at} problems done.`, title);
-    check(`${label} lines are the adult's`, lines.every((l) => /^You |more problems done/.test(l)), lines);
+    check(
+      `${label} lines are the adult's`,
+      lines.every((l) => /^You |more problems done/.test(l)),
+      lines,
+    );
     const ask = sheet.locator(`[data-ask="${at}"]`);
     await ask.locator("[data-ask-offer]:not([aria-busy])").waitFor();
-    check(`${label} its one line`, pitch[at]!.test(await ask.innerText()), await ask.innerText());
+    check(
+      `${label} its one line`,
+      pitch[at]!.test(await ask.innerText()),
+      await ask.innerText(),
+    );
     check(
       `${label} the price is the offers', bare`,
       /\$12\.34\sa\smonth, or \$123\.45\sa\syear\./.test(
@@ -935,9 +1447,12 @@ async function adultCheckpoints(browser: Browser, width: number, theme: "light" 
     );
     check(
       `${label} Keep practicing leads`,
-      (await sheet.locator("[data-keep-going]").getAttribute("class"))?.includes("primary") ===
-        true &&
-        !(await ask.locator("[data-ask-plans]").getAttribute("class"))?.includes("primary"),
+      (
+        await sheet.locator("[data-keep-going]").getAttribute("class")
+      )?.includes("primary") === true &&
+        !(
+          await ask.locator("[data-ask-plans]").getAttribute("class")
+        )?.includes("primary"),
     );
     if (at === 90) {
       check(
@@ -962,13 +1477,18 @@ async function adultCheckpoints(browser: Browser, width: number, theme: "light" 
     if (width < 720) await fits(page, label);
     await measured(page, label);
     await settle(page, 400);
-    await page.screenshot({ path: `${checkpointShots}/adult-${at}-${width}-${theme}.png` });
+    await page.screenshot({
+      path: `${checkpointShots}/adult-${at}-${width}-${theme}.png`,
+    });
     if (at === 20 && width === 1280 && theme === "light") {
       const [download] = await Promise.all([
         page.waitForEvent("download"),
         sheet.getByRole("button", { name: "Download" }).click(),
       ]);
-      check(`${label} the workbook downloads`, /\.(pdf|html)$/.test(download.suggestedFilename()));
+      check(
+        `${label} the workbook downloads`,
+        /\.(pdf|html)$/.test(download.suggestedFilename()),
+      );
     }
     await keepPracticing(page, label, before);
   }
@@ -976,12 +1496,19 @@ async function adultCheckpoints(browser: Browser, width: number, theme: "light" 
   for (const at of [20, 30, 90]) {
     check(
       `adult ${width} ${theme} checkpoint_view at ${at}`,
-      events.some((e) => e.event === "checkpoint_view" && e.props?.at === at && e.props?.for === "adult"),
+      events.some(
+        (e) =>
+          e.event === "checkpoint_view" &&
+          e.props?.at === at &&
+          e.props?.for === "adult",
+      ),
       events.map((e) => e.event),
     );
     check(
       `adult ${width} ${theme} ask_view at ${at}`,
-      events.some((e) => e.event === "ask_view" && e.props?.moment === String(at)),
+      events.some(
+        (e) => e.event === "ask_view" && e.props?.moment === String(at),
+      ),
     );
   }
   check(
@@ -991,26 +1518,59 @@ async function adultCheckpoints(browser: Browser, width: number, theme: "light" 
   await context.close();
 }
 
-async function childCheckpoints(browser: Browser, width: number, theme: "light" | "dark") {
-  const context = await newContext(browser, width, theme);
+/** A family's child's checkpoints: on the parent's device handed to them
+ * (`handed`, at 20, 30 and 90, See plans at the last) or on their own
+ * sign-in (`own`, at 30): the child's view, then the grown-up view. */
+async function childCheckpoints(
+  browser: Browser,
+  width: number,
+  theme: "light" | "dark",
+  mode: "handed" | "own",
+) {
+  let context: BrowserContext;
+  let page: Page;
+  let token: string;
+  let child: { id: string; name: string };
+  let familyId = "";
+  if (mode === "handed") {
+    context = await newContext(browser, width, theme);
+    page = await context.newPage();
+    const made = await family(browser, 2017, page);
+    child = made.child;
+    familyId = /\/family\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    token = (
+      await schools.issueStudentSession({
+        personId: made.personId,
+        mode: "shared",
+      })
+    ).token;
+  } else {
+    const made = await family(browser, 2017);
+    child = made.child;
+    const signedIn = await studentContext(browser, width, theme, made.personId);
+    context = signedIn.context;
+    token = signedIn.token;
+    page = await context.newPage();
+  }
   await offersOn(context);
-  const page = await context.newPage();
   last.page = page;
   page.setDefaultTimeout(30_000);
   trackPracticeProblems(page);
-  const { child, personId } = await family(browser, 2017, page);
-  const { token } = await schools.issueStudentSession({ personId, mode: "shared" });
+  const points = mode === "handed" ? [20, 30, 90] : [30];
   let used = 0;
-  let handed = false;
-  for (const at of [20, 30, 90]) {
-    const label = `child checkpoint ${at} ${width} ${theme}`;
+  let opened = false;
+  for (const at of points) {
+    const label = `child ${mode} checkpoint ${at} ${width} ${theme}`;
     await seed(token, child.id, at - 1 - used);
     used = at;
-    if (!handed) {
-      await page.getByRole("button", { name: `Practice with ${child.name}` }).click();
+    if (!opened && mode === "handed") {
+      await page
+        .getByRole("button", { name: `Practice with ${child.name}` })
+        .click();
       await page.waitForURL(/\/practice/);
-      handed = true;
-    } else await page.reload();
+    } else if (!opened) await page.goto(`${origin}/practice/${child.id}`);
+    else await page.reload();
+    opened = true;
     const { sheet, lines, before } = await reach(page, at, label);
     const title = (await dialog(page).locator("h2").first().innerText()).trim();
     check(`${label} title`, title === `${at} problems done.`, title);
@@ -1019,41 +1579,45 @@ async function childCheckpoints(browser: Browser, width: number, theme: "light" 
       !/\bGr \d|Grade \d|\bK\b/.test(lines.join(" ")) &&
         !priceShown.test(await dialog(page).innerText()) &&
         (await dialog(page).locator("[data-ask]").count()) === 0 &&
-        (await sheet.locator("[data-first-workbook], [data-workbooks-left]").count()) === 0,
+        (await sheet
+          .locator("[data-first-workbook], [data-workbooks-left]")
+          .count()) === 0,
       await dialog(page).innerText(),
     );
-    check(`${label} nothing to type`, (await dialog(page).locator("input, textarea, select").count()) === 0);
+    check(
+      `${label} nothing to type`,
+      (await dialog(page).locator("input, textarea, select").count()) === 0,
+    );
     if (width < 720) await fits(page, label);
     await measured(page, label);
-    await page.screenshot({ path: `${checkpointShots}/child-${at}-${width}-${theme}.png` });
-    if (at === 30) {
-      await tellGrownUp(page, label, "none", `${checkpointShots}/child-tell-${at}-${width}-${theme}.png`);
+    const shotOf = (view: string) =>
+      at === 30 || mode === "handed"
+        ? `${at === 30 ? grownUpShots : checkpointShots}/${view}-${mode}-checkpoint-${at}-${width}-${theme}.png`
+        : null;
+    const childShot = shotOf("child");
+    if (childShot) await page.screenshot({ path: childShot });
+    await grownUpView(page, label, {
+      name: child.name,
+      offer: mode === "handed" ? "take-back" : "link",
+      at,
+      share: "none",
+      screenshot: shotOf("grown-up"),
+    });
+    if (mode === "handed" && at === points[points.length - 1]) {
+      await seePlans(page, label, familyId, child.id);
+      break;
     }
-    await page.getByRole("button", { name: "Show a grown-up" }).click();
-    const turned = (await dialog(page).locator("h2").first().innerText()).trim();
-    check(`${label} grown-up title`, turned === `${child.name} after ${at} problems`, turned);
-    check(
-      `${label} grown-up: no Tell a grown-up`,
-      (await dialog(page).getByRole("button", { name: "Tell a grown-up" }).count()) === 0,
-    );
-    // Still the child's device: no ask, no price.
-    check(
-      `${label} grown-up: no ask, no price`,
-      (await dialog(page).locator("[data-ask]").count()) === 0 &&
-        !priceShown.test(await dialog(page).innerText()),
-      await dialog(page).innerText(),
-    );
-    if (at % 20 === 0) await sheet.locator("[data-first-workbook]").waitFor();
-    if (width < 720) await fits(page, `${label} grown-up`);
-    await measured(page, `${label} grown-up`);
-    await page.screenshot({ path: `${checkpointShots}/grown-up-${at}-${width}-${theme}.png` });
     await keepPracticing(page, label, before);
   }
   await context.close();
 }
 
 /** An Arizona ESA parent: Today's card for the child's latest checkpoint. */
-async function programParent(browser: Browser, width: number, theme: "light" | "dark") {
+async function programParent(
+  browser: Browser,
+  width: number,
+  theme: "light" | "dark",
+) {
   const context = await newContext(browser, width, theme);
   await offersOn(context);
   const page = await context.newPage();
@@ -1065,7 +1629,10 @@ async function programParent(browser: Browser, width: number, theme: "light" | "
     "INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,'az-esa','account') ON CONFLICT (account_id) DO UPDATE SET program='az-esa',source='account'",
     [account],
   );
-  const { token } = await schools.issueStudentSession({ personId, mode: "shared" });
+  const { token } = await schools.issueStudentSession({
+    personId,
+    mode: "shared",
+  });
   let used = 0;
   for (const at of [20, 30, 40, 90]) {
     const label = `ESA parent ${at} ${width} ${theme}`;
@@ -1101,17 +1668,25 @@ async function programParent(browser: Browser, width: number, theme: "light" | "
     );
     check(
       `${label} the program's invoice, never approval`,
-      /\$432\.10\sa\syear, paid from your Arizona ESA by invoice\./.test(text) &&
-        !/approved|covered/i.test(text),
+      /\$432\.10\sa\syear, paid from your Arizona ESA by invoice\./.test(
+        text,
+      ) && !/approved|covered/i.test(text),
       text,
     );
     if (at === 90)
-      check(`${label} no scholarship line`, !/Cost in the way/.test(text), text);
-    else if (at !== 40) check(`${label} its one line`, pitch[at]!.test(text), text);
+      check(
+        `${label} no scholarship line`,
+        !/Cost in the way/.test(text),
+        text,
+      );
+    else if (at !== 40)
+      check(`${label} its one line`, pitch[at]!.test(text), text);
     await card.scrollIntoViewIfNeeded();
     await measured(page, label);
     if (at !== 40)
-      await page.screenshot({ path: `${checkpointShots}/esa-parent-${at}-${width}-${theme}.png` });
+      await page.screenshot({
+        path: `${checkpointShots}/esa-parent-${at}-${width}-${theme}.png`,
+      });
     if (at === 30) {
       // Not now: aside until the next checkpoint, across a reload.
       await card.getByRole("button", { name: "Not now" }).click();
@@ -1119,7 +1694,10 @@ async function programParent(browser: Browser, width: number, theme: "light" | "
       await page.reload();
       await todayTitle(page);
       await settle(page, 800);
-      check(`${label} Not now holds`, (await page.locator("[data-ask]").count()) === 0);
+      check(
+        `${label} Not now holds`,
+        (await page.locator("[data-ask]").count()) === 0,
+      );
     }
   }
   await settle(page, 2500);
@@ -1134,23 +1712,26 @@ async function programParent(browser: Browser, width: number, theme: "light" | "
 let browser: Browser | undefined;
 try {
   browser = await chromium.launch();
-  if (firstResult)
+  if (parts.has("first-result"))
     for (const width of widths)
       for (const theme of themes) {
         for (const persona of personas)
           await journey(browser, persona, width, theme);
         await parentCard(browser, width, theme);
       }
-  for (const width of checkpointWidths)
-    for (const theme of themes) {
-      await adultCheckpoints(browser, width, theme);
-      await childCheckpoints(browser, width, theme);
-      await programParent(browser, width, theme);
-    }
+  if (parts.has("checkpoints"))
+    for (const width of checkpointWidths)
+      for (const theme of themes) {
+        await adultCheckpoints(browser, width, theme);
+        await childCheckpoints(browser, width, theme, "handed");
+        await childCheckpoints(browser, width, theme, "own");
+        await programParent(browser, width, theme);
+      }
+  if (parts.has("rows"))
+    for (const width of widths)
+      for (const theme of themes) await rows(browser, width, theme);
 } catch (error) {
-  await last.page
-    ?.screenshot({ path: `${shots}/stuck.png` })
-    .catch(() => {});
+  await last.page?.screenshot({ path: `${shots}/stuck.png` }).catch(() => {});
   console.error(`Stopped at ${last.page?.url()}`);
   throw error;
 } finally {
@@ -1166,7 +1747,9 @@ try {
 }
 console.log(`${passed.length} checks passed`);
 if (deferred.length)
-  console.log(`Dots deferred on a compact answer surface: ${deferred.join("; ")}`);
+  console.log(
+    `Dots deferred on a compact answer surface: ${deferred.join("; ")}`,
+  );
 if (failures.length) {
   for (const failure of failures.slice(0, 80)) console.error(failure);
   process.exit(1);
