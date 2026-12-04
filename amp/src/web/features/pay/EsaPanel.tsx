@@ -267,6 +267,8 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
             disabled={save.isPending}
             onChange={(id) => {
               if (!isProgramChoice(id)) return;
+              // The account's program again: on, nothing to save.
+              if (id === program?.id) return go("plan");
               // On to Plan once the account has it: the step never shows a
               // program the account doesn't.
               save.mutate({ program: id, shown: () => go("plan") });

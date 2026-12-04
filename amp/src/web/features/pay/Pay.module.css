@@ -91,6 +91,14 @@
   grid-template-columns: minmax(7.5em, auto) minmax(0, 1fr) auto;
   align-items: baseline;
 }
+/* A narrow phone: the term's column as wide as "Program", so a program's
+   name keeps its line. */
+@media (max-width: 400px) {
+  .summary > div.chosen {
+    grid-template-columns: 4.5em minmax(0, 1fr) auto;
+    gap: var(--space-3);
+  }
+}
 .summary .changeCell {
   margin: 0;
 }

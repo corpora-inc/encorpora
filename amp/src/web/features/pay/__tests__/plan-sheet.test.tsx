@@ -331,3 +331,22 @@ test("who it is for and their free problems left, then what a plan adds in three
   ).toBe("https://corpora.inc/legal/refund/");
   expect(pitch.textContent).not.toMatch(/\$/);
 });
+
+test("Change on a chosen row goes to its step; the same program again goes on, saved once", async () => {
+  seed({ program: { id: "ar-efa", source: "account" } });
+  open();
+  await how();
+  expect(stepNow()).toBe("Step 2 of 3");
+  fireEvent.click(
+    within(funds()).getByRole("button", { name: "Change program" }),
+  );
+  expect(stepNow()).toBe("Step 1 of 3");
+  expect(tile(/Arkansas/).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(tile(/Arkansas/));
+  expect(stepNow()).toBe("Step 2 of 3");
+  expect(saves).toEqual([]);
+  fireEvent.click(within(funds()).getByRole("button", { name: "Continue" }));
+  expect(stepNow()).toBe("Step 3 of 3");
+  fireEvent.click(within(funds()).getByRole("button", { name: "Change plan" }));
+  expect(stepNow()).toBe("Step 2 of 3");
+});

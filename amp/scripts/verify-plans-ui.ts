@@ -370,8 +370,18 @@ async function changeAligned(page: Page, step: "program" | "plan") {
     const range = document.createRange();
     range.selectNodeContents(button);
     const words = range.getBoundingClientRect();
-    const row = button.closest("div")!.getBoundingClientRect();
-    return Math.abs(words.right - right) <= 1.5 && row.height <= 56;
+    // The row as tall as its value needs: Change adds nothing, and the
+    // value keeps one line.
+    const row = button.closest("div")!;
+    const value = row.querySelector("dd")!;
+    const line = parseFloat(getComputedStyle(value).lineHeight);
+    const pad = parseFloat(getComputedStyle(row).paddingTop) * 2 + 1;
+    const tall = value.getBoundingClientRect().height;
+    return (
+      Math.abs(words.right - right) <= 1.5 &&
+      row.getBoundingClientRect().height <= tall + pad + 0.5 &&
+      tall < 2 * line
+    );
   }, tabs!.x + tabs!.width);
 }
 
@@ -597,7 +607,7 @@ try {
             (await nameField.inputValue()) === "Jordan Lee",
         );
         // Change the program: back to Program, Arkansas still chosen; the
-        // done Plan step then goes to Plan with Monthly kept.
+        // same program again goes on to Plan with Monthly kept.
         await change(page, "program").click();
         check(
           `${at} Change on Program goes to Program, its choice shown`,
@@ -606,6 +616,20 @@ try {
               .getByRole("radio", { name: /Arkansas/ })
               .getAttribute("aria-checked")) === "true",
         );
+        await funds(page)
+          .getByRole("radio", { name: /Arkansas/ })
+          .click();
+        await funds(page).getByText("Step 2 of 3").waitFor();
+        check(
+          `${at} the same program again goes on to Plan, Monthly kept`,
+          (await funds(page)
+            .getByRole("radio", { name: /Monthly/ })
+            .getAttribute("aria-checked")) === "true" &&
+            (await programOf(card.accountId)) === "ar-efa",
+        );
+        // From Name, the done Plan step goes to Plan too.
+        await funds(page).getByRole("button", { name: "Continue" }).click();
+        await funds(page).getByText("Step 3 of 3").waitFor();
         await doneStep(page, "Plan").click();
         check(
           `${at} the done Plan step goes to Plan, Monthly kept`,
