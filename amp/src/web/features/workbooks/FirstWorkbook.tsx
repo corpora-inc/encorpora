@@ -10,6 +10,7 @@ import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
 import {
   downloadWorkbook,
+  HISTORY_PATIENCE_MS,
   issueWorkbook,
   workbookHistoryOptions,
   workbookPreviewOptions,
@@ -79,8 +80,14 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
   });
   const made = history.data?.workbooks[0];
   const [place] = useState(() => crypto.randomUUID());
-  const previewKey = workbookPreviewOptions(session, learnerId, input).queryKey;
-  const settled = client.getQueryState(previewKey);
+  // A preview not answered in this long fails, so it leaves the line.
+  const previewOptions = workbookPreviewOptions(
+    session,
+    learnerId,
+    input,
+    HISTORY_PATIENCE_MS,
+  );
+  const settled = client.getQueryState(previewOptions.queryKey);
   // In the line while it wants a preview it has not had.
   const waiting =
     enabled &&
@@ -90,7 +97,7 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
     settled?.status !== "error";
   const turn = usePreviewTurn(place, waiting);
   const preview = useQuery({
-    ...workbookPreviewOptions(session, learnerId, input),
+    ...previewOptions,
     enabled: enabled && history.isSuccess && !made && turn,
     staleTime: Infinity,
     refetchOnWindowFocus: false,

@@ -14,8 +14,9 @@ import type { WorkbookSummary } from "../../../../workbook/contracts";
 import type { AuthSession } from "../../../auth";
 import { startingPractice } from "../../../lib/practice-starting";
 import { sessionOptions } from "../../../lib/query";
-import { workbookHistoryOptions } from "../api";
+import { workbookHistoryOptions, workbookPreviewOptions } from "../api";
 import { FirstWorkbookUntilMade } from "../FirstWorkbook";
+import { defaultPaper, defaultWorkbookChoices } from "../model";
 
 afterEach(() => {
   cleanup();
@@ -60,7 +61,7 @@ function renderCard(
 ) {
   const learners = start.learners ?? ["child-1"];
   const asked: { method: string; path: string }[] = [];
-  const waiting = new Map<string, () => void>();
+  const waiting = new Map<string, (status: number) => void>();
   vi.stubGlobal(
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
@@ -73,8 +74,12 @@ function renderCard(
         ? preview
         : { workbooks: [], pdf: true };
       return new Promise<Response>((resolve) =>
-        waiting.set(url.pathname + (url.search ? "?date" : ""), () =>
-          resolve(new Response(JSON.stringify(body), { status: 200 })),
+        waiting.set(url.pathname + (url.search ? "?date" : ""), (status) =>
+          resolve(
+            new Response(JSON.stringify(status === 200 ? body : {}), {
+              status,
+            }),
+          ),
         ),
       );
     }),
@@ -126,10 +131,10 @@ function renderCard(
     </QueryClientProvider>,
   );
   /** Answers the request waiting at `key`, once it has been asked. */
-  const answer = async (key: string) => {
+  const answer = async (key: string, status = 200) => {
     await vi.waitFor(() => expect(waiting.has(key)).toBe(true));
     await act(async () => {
-      waiting.get(key)!();
+      waiting.get(key)!(status);
       waiting.delete(key);
     });
   };
@@ -232,4 +237,48 @@ test("a screen's cards preview one workbook at a time", async () => {
   await card.answer(card.previews()[0]!.path);
   await vi.waitFor(() => expect(card.previews()).toHaveLength(2));
   expect(new Set(card.previews().map((entry) => entry.path)).size).toBe(2);
+});
+
+test("a preview that fails leaves the line: the next card's goes", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const card = renderCard({ learners: ["child-1", "child-2"] });
+  const other = "/api/v1/learners/child-2/workbooks";
+  for (const history of [HISTORY, other]) await card.answer(history);
+  for (const history of [HISTORY, other]) await card.answer(`${history}?date`);
+  await vi.waitFor(() => expect(card.previews()).toHaveLength(1));
+  await card.answer(card.previews()[0]!.path, 503);
+  await vi.waitFor(() => expect(card.previews()).toHaveLength(2));
+});
+
+test("with patience, a preview not answered in time is said to be slow, so its card leaves the line", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) =>
+          init?.signal?.addEventListener("abort", () =>
+            reject(init.signal!.reason),
+          ),
+        ),
+    ),
+  );
+  const options = workbookPreviewOptions(
+    session,
+    "child-1",
+    {
+      date: "2026-12-03",
+      minutes: 45,
+      paper: defaultPaper(),
+      choices: defaultWorkbookChoices,
+      requestId: "request-1",
+    },
+    20,
+  );
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  await expect(client.fetchQuery(options)).rejects.toMatchObject({
+    code: "history_slow",
+  });
 });
