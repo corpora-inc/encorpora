@@ -9,7 +9,8 @@ import {
 } from "../src/server/runtime-health.js";
 import { templates } from "../src/math/engine.js";
 import { historicalTemplates } from "../src/math/historical-templates.js";
-import { guessChanceOf } from "../src/math/guess-chance.js";
+import { guessChanceOf, presetGuessChances } from "../src/math/guess-chance.js";
+import { computeWorkbook } from "../src/workbook/compute.js";
 import { workbookWorker } from "../src/workbook/off-thread.js";
 import { logSlowRequests } from "../src/server/slow-requests.js";
 
@@ -100,18 +101,41 @@ test("a check server computes every guessing chance before it listens, as a buil
     },
   });
   const families = [...templates, ...historicalTemplates].map((t) => t.id);
+  // A value no generator produces, already known on this thread: the worker
+  // estimates with it only if the server's table reached it.
+  const family = templates.find((t) => t.requiredResponseCapability)!;
+  presetGuessChances({ [family.id]: 0.123 });
+  const task = {
+    stored: null,
+    observations: [
+      {
+        templateId: family.id,
+        correct: true,
+        assisted: false,
+        createdAt: new Date().toISOString(),
+        practiceRevision: 0,
+        sequence: "1",
+      },
+    ],
+    key: { epoch: 1, start: 3, strandStarts: {} },
+  };
+  const signature = (state: string) => JSON.parse(state).signature as string;
   process.env.AMP_GUESS_CHANCES_BEFORE_LISTEN = "1";
   try {
     await warmServer(app, { query: async () => ({ rows: [] }) } as never);
+    const warmed = lines.find((line) => line.msg === "server warmed");
+    assert.equal(warmed?.guessChances, new Set(families).size);
+    assert.equal(typeof warmed?.guessMs, "number");
+    // Sampling them takes seconds; a request now only reads them.
+    const started = performance.now();
+    for (const id of families) guessChanceOf(id);
+    assert.ok(performance.now() - started < 200);
+    assert.equal(
+      signature(await workbookWorker().frontierState(task)),
+      signature(computeWorkbook.frontierState(task)),
+    );
   } finally {
     delete process.env.AMP_GUESS_CHANCES_BEFORE_LISTEN;
     await workbookWorker().close();
   }
-  const warmed = lines.find((line) => line.msg === "server warmed");
-  assert.equal(warmed?.guessChances, new Set(families).size);
-  assert.equal(typeof warmed?.guessMs, "number");
-  // Sampling them takes seconds; a request now only reads them.
-  const started = performance.now();
-  for (const id of families) guessChanceOf(id);
-  assert.ok(performance.now() - started < 200);
 });

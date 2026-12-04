@@ -95,6 +95,12 @@ export async function warmServer(
 ) {
   const started = performance.now();
   try {
+    // First, so no other warm-up step's failure leaves requests sampling.
+    const guessChances =
+      !builtGuessChances && process.env.AMP_GUESS_CHANCES_BEFORE_LISTEN
+        ? guessChanceTable()
+        : undefined;
+    const guessMs = Math.round(performance.now() - started);
     await app.inject({ method: "GET", url: "/api/v1/catalog" });
     const step = Math.max(1, Math.ceil(templates.length / 24));
     for (let index = 0; index < templates.length; index += step)
@@ -102,12 +108,6 @@ export async function warmServer(
     // Also compiles the estimator, which most requests for problems run.
     estimatorFingerprint();
     await pool.query("SELECT 1");
-    const guessStarted = performance.now();
-    const guessChances =
-      !builtGuessChances && process.env.AMP_GUESS_CHANCES_BEFORE_LISTEN
-        ? guessChanceTable()
-        : undefined;
-    const guessMs = Math.round(performance.now() - guessStarted);
     await workbookWorker(app.log).warm(guessChances);
     if (import.meta.url.endsWith(".mjs") && !builtGuessChances)
       app.log.error(
