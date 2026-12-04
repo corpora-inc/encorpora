@@ -141,7 +141,7 @@
   right: 0;
 }
 /* A list laid over the page, on the menu surface: the disclosure's, and
-   ui/Select's anchored popover (Select.module.css sets its own height). It
+   ui/Select's anchored popover (`.anchored` sets its own height). It
    scrolls within itself (`data-listbox-scroll`), never the page. */
 .surface {
   box-sizing: border-box;
@@ -224,4 +224,39 @@
 }
 .disclosure .trigger * {
   font-weight: inherit;
+}
+
+/* The anchored list (ui/Select) on the menu surface (`.surface`): at least
+   as wide as its button, wider for its choices up to the room beside it, as
+   tall as the room on its side allows and never taller than a short list
+   needs, scrolling within. Above every layer it can open from (a sheet, the
+   drawer, a dialog over them). */
+.anchored {
+  z-index: 1300;
+  min-width: var(--radix-popover-trigger-width);
+  width: max-content;
+  max-width: min(
+    420px,
+    var(--radix-popover-content-available-width, calc(100vw - 16px))
+  );
+  --listbox-max-height: min(
+    360px,
+    var(--radix-popover-content-available-height, 360px)
+  );
+  outline: none;
+}
+/* It fades in where it stays: from its first frame it is in its place,
+   above its button or below it. */
+.anchored[data-state] {
+  animation-name: listbox-appear;
+}
+@keyframes listbox-appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anchored {
+    animation: none;
+  }
 }

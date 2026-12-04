@@ -95,6 +95,8 @@ test("the scrim's own rules: the top one dims, those beneath are clear", () => {
   )?.[1];
   expect(covered).toMatch(/background:\s*transparent/);
   expect(covered).toMatch(/backdrop-filter:\s*none/);
+  // Part of the app's stylesheet, so every layer finds it loaded.
+  expect(read(join(web, "theme.css"))).toMatch(/@import "\.\/ui\/scrim\.css";/);
 });
 
 test("held backdrops: only the most recent dims, at any depth, in any order of closing", () => {

@@ -145,6 +145,11 @@ async function selects(
       await page.screenshot({ path: `${shots}/${name}-${width}-${theme}.png` });
   };
   await open(page, "select");
+  await field(page, "Minutes a day").waitFor();
+  // The page's arrival has finished fading in.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((motion) => motion.playState !== "running"),
+  );
   await shot("select-closed");
   await recordShifts(page);
   const viewport = page.viewportSize()!;

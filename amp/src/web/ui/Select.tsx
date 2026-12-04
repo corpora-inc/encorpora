@@ -10,9 +10,13 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from "react";
-import { Listbox, listboxSurface, type ListboxOption } from "./Listbox";
+import {
+  Listbox,
+  listboxAnchored,
+  listboxSurface,
+  type ListboxOption,
+} from "./Listbox";
 import { usePopover } from "./popover-owner";
-import styles from "./Select.module.css";
 
 type OptionProps = {
   value?: string | number;
@@ -77,9 +81,9 @@ export function Select({
   const [host, setHost] = useState<HTMLElement | null>(null);
   const current = String(value ?? "");
   const all: ListboxOption[] = (
-    Children.toArray(children).filter(isValidElement) as ReactElement<
-      OptionProps
-    >[]
+    Children.toArray(children).filter(
+      isValidElement,
+    ) as ReactElement<OptionProps>[]
   ).map((option) => ({
     value: String(option.props.value ?? words(option.props.children)),
     label: words(option.props.children),
@@ -161,7 +165,7 @@ export function Select({
         <Popover.Content
           ref={placeList}
           role="presentation"
-          className={`${listboxSurface} ${styles.panel}`}
+          className={`${listboxSurface} ${listboxAnchored}`}
           data-listbox-scroll=""
           data-select-list=""
           side="bottom"

@@ -21,6 +21,10 @@ export type ListboxOption = {
 
 /** The menu surface a list laid over the page sits on (ui/Select). */
 export const listboxSurface = styles.surface;
+/** A list anchored to its button by ui/Select: its width, height and
+ * entrance (here, not a stylesheet of Select's own, so the list's chunk
+ * brings one sheet). */
+export const listboxAnchored = styles.anchored;
 
 /** Letters typed within this long of each other search as one word. */
 const TYPEAHEAD_MS = 600;
@@ -121,7 +125,10 @@ export function Listbox({
       ? found
       : selected >= 0
         ? selected
-        : Math.max(0, options.findIndex((_, index) => enabled(index)));
+        : Math.max(
+            0,
+            options.findIndex((_, index) => enabled(index)),
+          );
   const typed = useRef({ text: "", at: 0 });
   const choose = (index: number) => {
     const option = options[index];

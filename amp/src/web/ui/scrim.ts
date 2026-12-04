@@ -1,5 +1,3 @@
-import "./scrim.css";
-
 /**
  * One scrim, however many modal layers are open. A dialog over a sheet, a
  * glossary card over a hint, the drawer's confirmation over the drawer: the
@@ -14,11 +12,13 @@ import "./scrim.css";
  * fade in a second time. The scrims stay in place, clear or not, so a press
  * outside the top layer still lands on its own scrim.
  *
- * The color is painted only by `ui/scrim.css`; a layer chooses only its blur
- * and strength (`--scrim-blur`, `--scrim-strength`). `ui/__tests__/scrim.test`
- * fails on a backdrop painted anywhere else or a layer that does not
- * register, and `scripts/verify-overlay-layers-ui.ts` measures the page's
- * darkness under a dialog over a sheet against a sheet alone.
+ * The color is painted only by `ui/scrim.css`, part of the app's stylesheet
+ * (through theme.css, so no layer's chunk waits on a sheet of its own); a
+ * layer chooses only its blur and strength (`--scrim-blur`,
+ * `--scrim-strength`). `ui/__tests__/scrim.test` fails on a backdrop painted
+ * anywhere else or a layer that does not register, and
+ * `scripts/verify-overlay-layers-ui.ts` measures the page's darkness under a
+ * dialog over a sheet against a sheet alone.
  */
 const held: Element[] = [];
 

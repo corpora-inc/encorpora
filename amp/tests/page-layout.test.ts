@@ -87,7 +87,6 @@ const COMPONENTS: Allowed = {
     widths: ["620px", "680px"],
     why: "the feedback sheet",
   },
-  "premium-controls.css": { widths: ["420px"], why: "a popover of options" },
   "problem-flag.css": { widths: ["480px"], why: "the report-a-problem dialog" },
   "shape-composer.css": {
     widths: ["1000px", "30rem"],
