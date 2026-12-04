@@ -10,11 +10,16 @@
  * School, Room 12 Math): the school card on the class's Today opens the doors,
  * and the application finds their school and role filled in.
  *
- * Chromium at 1280 and WebKit at 390 by default; layout checks and no layout
- * shift on each screen. Screenshots of synthetic data only, to --out.
+ * The doors are balanced: the same height, buttons on one line, no paragraph
+ * past two lines, and no word of how the study will work.
+ *
+ * Chromium at 1280 and WebKit at 390, light and dark, by default; layout
+ * checks and no layout shift on each screen. Each browser applies from its
+ * own network address. Screenshots of synthetic data only, to --out.
  *
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-school-study-ui.ts \
- *       [--runs chromium:1280,webkit:390] [--out artifacts/school-study] [--port 4416]
+ *       [--runs chromium:1280,webkit:390] [--themes light,dark] \
+ *       [--out artifacts/school-study] [--port 4416]
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -60,6 +65,9 @@ const runs = (argument("--runs") ?? "chromium:1280,webkit:390")
     const [engine, width] = run.split(":");
     return { engine: engine as "chromium" | "webkit", width: Number(width) };
   });
+const themes = (argument("--themes") ?? "light,dark").split(",") as (
+  "light" | "dark"
+)[];
 const OUT = argument("--out") ?? "artifacts/school-study";
 const webPort = Number(argument("--port") ?? 4416),
   apiPort = webPort + 1,
@@ -95,7 +103,12 @@ const mailed: { to: string; subject: string; text: string }[] = [];
 const mail = async (to: string, { subject, text }: LinkedMessage) => {
   mailed.push({ to, subject, text });
 };
-const api = buildApp({ repository: learning, authenticate });
+// Each browser says which address it applies from (the per-address limit).
+const api = buildApp({
+  repository: learning,
+  authenticate,
+  trustedProxies: ["127.0.0.1"],
+});
 await registerFamilyRoutes(api, { pool: db, authenticate });
 await registerSchoolRoutes(api, {
   pool: db,
@@ -171,16 +184,20 @@ async function teacherInPilot(suffix: string) {
   return { org, klass, teacher };
 }
 
+let addresses = 0;
 async function device(
   browser: Browser,
   width: number,
+  theme: "light" | "dark",
   options: { account?: string; signedOut?: boolean } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width, height: width < 720 ? 844 : 900 },
-    ...(options.account
-      ? { extraHTTPHeaders: { "x-fixture-account": options.account } }
-      : {}),
+    colorScheme: theme,
+    extraHTTPHeaders: {
+      "x-forwarded-for": `198.51.100.${++addresses}`,
+      ...(options.account ? { "x-fixture-account": options.account } : {}),
+    },
   });
   await context.addInitScript(shiftRecorder);
   if (options.signedOut)
@@ -222,8 +239,11 @@ async function geometry(page: Page, name: string) {
   check(`${name}: CLS ≤ 0.01`, cls <= 0.01, cls);
   check(`${name}: nothing moved`, shifts.length === 0, shifts);
 }
-const shot = (page: Page, name: string, width: number) =>
-  page.screenshot({ path: `${OUT}/${name}-${width}.png`, fullPage: true });
+const shot = (page: Page, name: string, width: number, theme: string) =>
+  page.screenshot({
+    path: `${OUT}/${name}-${width}-${theme}.png`,
+    fullPage: true,
+  });
 
 const part = (page: Page, field: string) =>
   page.locator(`[data-study="${field}"]`);
@@ -279,18 +299,20 @@ async function answerRest(page: Page) {
   await pick("canSign", "Yes");
   await select("start", label.start, "2027-01");
   await text("why", label.why, "Our students arrive years apart in math.");
-  const understood = part(page, "understood").getByRole("checkbox");
-  if (!(await understood.isChecked())) await understood.check({ force: true });
 }
 
-async function journey(engine: "chromium" | "webkit", width: number) {
-  const at = `${engine} ${width}`;
+async function journey(
+  engine: "chromium" | "webkit",
+  width: number,
+  theme: "light" | "dark",
+) {
+  const at = `${engine} ${width} ${theme}`;
   const browser = await (
     engine === "webkit" ? webkit : secureChromium(rawChromium)
   ).launch();
   try {
     // A visitor, signed out: the doors.
-    const visitor = await device(browser, width, { signedOut: true });
+    const visitor = await device(browser, width, theme, { signedOut: true });
     const { page } = visitor;
     await page.goto(`${origin}/schools#ways`);
     const ways = page.locator("#ways");
@@ -302,7 +324,7 @@ async function journey(engine: "chromium" | "webkit", width: number) {
       top >= -2 && top < 200,
       top,
     );
-    for (const heading of ["Get AMP now", "Apply to the study"])
+    for (const heading of ["Get AMP now", "Join the study"])
       check(
         `${at} door "${heading}"`,
         await ways.getByRole("heading", { name: heading }).isVisible(),
@@ -313,14 +335,65 @@ async function journey(engine: "chromium" | "webkit", width: number) {
         .getByRole("link", { name: "Get a quote" })
         .getAttribute("href")) === "/schools#talk",
     );
+    const words = await ways.innerText();
     check(
-      `${at} the doors say how a school pays, and how the study chooses`,
-      /purchase order or invoice/.test(await ways.innerText()) &&
-        /a lottery decides which start first\. We reply to every application\./.test(
-          await ways.innerText(),
-        ),
+      `${at} the doors: a quote, or the study as a research partner`,
+      /Pay by purchase order or invoice\./.test(words) &&
+        /Use AMP free as a research partner\./.test(words) &&
+        /we’ll get back to you\./.test(words),
+      words,
     );
-    await ways.screenshot({ path: `${OUT}/doors-${width}.png` });
+    check(
+      `${at} the doors say nothing of how the study will work`,
+      !/lottery|limited|take part fully|rostering|January 2027/i.test(words),
+      words,
+    );
+    // Balanced: the cards the same height, the buttons on one line and the
+    // same kind, and no paragraph past two lines.
+    const balance = await ways.evaluate((section) => {
+      const cards = [...section.querySelectorAll("article")];
+      const box = (el: Element) => el.getBoundingClientRect();
+      const buttons = cards.map((card) => card.querySelector("a")!);
+      const lines = [...section.querySelectorAll("article p")].map((p) => {
+        const height = box(p).height;
+        const line = parseFloat(getComputedStyle(p).lineHeight);
+        return Math.round(height / line);
+      });
+      return {
+        heights: cards.map((card) => Math.round(box(card).height)),
+        tops: buttons.map((button) => Math.round(box(button).top)),
+        sideBySide: box(cards[0]!).top === box(cards[1]!).top,
+        // The look, not the class list: the router marks the link to this
+        // page "active".
+        kinds: buttons.map((button) => {
+          const style = getComputedStyle(button);
+          return `${style.backgroundColor} ${style.color} ${style.fontWeight} ${Math.round(box(button).height)}`;
+        }),
+        lines,
+      };
+    });
+    check(
+      `${at} doors: the same height`,
+      Math.abs(balance.heights[0]! - balance.heights[1]!) <= 1,
+      balance.heights,
+    );
+    if (balance.sideBySide)
+      check(
+        `${at} doors: buttons on one line`,
+        balance.tops[0] === balance.tops[1],
+        balance.tops,
+      );
+    check(
+      `${at} doors: the buttons carry equal weight`,
+      balance.kinds[0] === balance.kinds[1],
+      balance.kinds,
+    );
+    check(
+      `${at} doors: no paragraph past two lines`,
+      balance.lines.every((count) => count <= 2),
+      balance.lines,
+    );
+    await ways.screenshot({ path: `${OUT}/doors-${width}-${theme}.png` });
     await geometry(page, `${at} /schools`);
 
     // Apply: the application, empty.
@@ -331,14 +404,20 @@ async function journey(engine: "chromium" | "webkit", width: number) {
       .waitFor();
     await settled(page);
     check(
-      `${at} the application never asks about a student`,
-      await page.getByText(studyPage.privacy).isVisible(),
+      `${at} the application: its title and how long it takes, nothing more`,
+      await page.getByText(studyPage.note, { exact: true }).isVisible(),
+    );
+    check(
+      `${at} the application says nothing of how the study will work`,
+      !/lottery|limited|take part fully|rostering|I understand/i.test(
+        await page.locator("main").innerText(),
+      ),
     );
     await geometry(page, `${at} /schools/study empty`);
-    await shot(page, "form-empty", width);
+    await shot(page, "form-empty", width, theme);
 
     // Sent blank: every question says what it needs; nothing is sent.
-    const send = page.getByRole("button", { name: studyPage.form.send });
+    const send = page.getByRole("button", { name: studyPage.send });
     await send.click();
     await page
       .locator("[data-field-error]:not(:empty), [role=alert]:not(:empty)")
@@ -377,7 +456,7 @@ async function journey(engine: "chromium" | "webkit", width: number) {
       mailed.length === sentBefore,
       mailed.length,
     );
-    await shot(page, "form-errors", width);
+    await shot(page, "form-errors", width, theme);
 
     // Half answered, then a reload: every answer is still there.
     await page.getByLabel(label.name, { exact: true }).fill("Fixture Leader");
@@ -423,7 +502,7 @@ async function journey(engine: "chromium" | "webkit", width: number) {
       !(await page.locator("[data-field-error]:not(:empty)").count()),
     );
     await geometry(page, `${at} /schools/study half answered`);
-    await shot(page, "form-half-reloaded", width);
+    await shot(page, "form-half-reloaded", width, theme);
 
     // Sent: the thanks, the notice, the row, and no copy left behind.
     await answerRest(page);
@@ -434,8 +513,11 @@ async function journey(engine: "chromium" | "webkit", width: number) {
     await thanks.waitFor();
     await settled(page);
     check(
-      `${at} thanks names the address`,
-      /leader@fixture\.example/.test(await thanks.innerText()),
+      `${at} thanks: we'll get back to you at the address`,
+      /We’ll get back to you at leader@fixture\.example\./.test(
+        await thanks.innerText(),
+      ),
+      await thanks.innerText(),
     );
     const start = thanks.getByRole("link", { name: "start a class today" });
     check(
@@ -474,7 +556,7 @@ async function journey(engine: "chromium" | "webkit", width: number) {
     );
     check(`${at} this browser's copy cleared`, !Object.keys(left).length, left);
     await geometry(page, `${at} /schools/study sent`);
-    await shot(page, "confirmation", width);
+    await shot(page, "confirmation", width, theme);
     check(
       `${at} visitor: no page errors`,
       !visitor.errors.length,
@@ -484,8 +566,10 @@ async function journey(engine: "chromium" | "webkit", width: number) {
 
     // A teacher in a pilot: the school card opens the doors; the application
     // knows their school and role.
-    const fixture = await teacherInPilot(`${engine}-${width}`);
-    const teacher = await device(browser, width, { account: fixture.teacher });
+    const fixture = await teacherInPilot(`${engine}-${width}-${theme}`);
+    const teacher = await device(browser, width, theme, {
+      account: fixture.teacher,
+    });
     await teacher.page.goto(
       `${origin}/school/${fixture.org.id}/classes/${fixture.klass.id}/today`,
     );
@@ -526,14 +610,12 @@ async function journey(engine: "chromium" | "webkit", width: number) {
     );
     await settled(teacher.page);
     await geometry(teacher.page, `${at} /schools/study teacher`);
-    await shot(teacher.page, "teacher-prefilled", width);
+    await shot(teacher.page, "teacher-prefilled", width, theme);
     await answerRest(teacher.page);
     await teacher.page
       .getByLabel(label.email, { exact: true })
-      .fill(`owen-${engine}@fixture.example`);
-    await teacher.page
-      .getByRole("button", { name: studyPage.form.send })
-      .click();
+      .fill(`owen-${engine}-${theme}@fixture.example`);
+    await teacher.page.getByRole("button", { name: studyPage.send }).click();
     const sentToo = teacher.page
       .getByRole("status")
       .filter({ hasText: studyPage.sent.heading });
@@ -546,7 +628,7 @@ async function journey(engine: "chromium" | "webkit", width: number) {
     );
     const mine = await db.query(
       "SELECT account_id, institution FROM amp_school_study_applications WHERE email=$1",
-      [`owen-${engine}@fixture.example`],
+      [`owen-${engine}-${theme}@fixture.example`],
     );
     check(
       `${at} teacher: the application keeps their account`,
@@ -568,12 +650,13 @@ async function journey(engine: "chromium" | "webkit", width: number) {
 let sentBefore = 0;
 let exit = 0;
 try {
-  for (const { engine, width } of runs) {
-    sentBefore = mailed.length;
-    // Each run is a new visitor from the same address: a fresh database row.
-    await db.query("DELETE FROM amp_school_study_applications");
-    await journey(engine, width);
-  }
+  for (const { engine, width } of runs)
+    for (const theme of themes) {
+      sentBefore = mailed.length;
+      // Each run applies afresh with the same address: a new database row.
+      await db.query("DELETE FROM amp_school_study_applications");
+      await journey(engine, width, theme);
+    }
   // The doors and the application, counted (the collector flushes on a timer).
   const deadline = Date.now() + 15_000;
   let steps: string[] = [];

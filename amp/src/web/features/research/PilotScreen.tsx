@@ -40,7 +40,7 @@ export function PilotScreen() {
           </p>
           <p className={styles.status}>
             For a whole school or district,{" "}
-            <Link to="/schools/study">apply to the study</Link>.
+            <Link to="/schools/study">join the study</Link>.
           </p>
         </div>
 

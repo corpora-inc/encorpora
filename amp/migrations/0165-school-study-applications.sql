@@ -1,7 +1,7 @@
 -- Applications to the AMP study from schools and districts (`/schools/study`,
 -- docs/schools.md, "Two ways in"). One staff contact and facts about a school
--- or district: never a student. Not research data and not enrolment: we
--- choose who takes part, and a lottery decides who starts first.
+-- or district: never a student. Not research data and not enrolment: an
+-- application opens a conversation; the study's design isn't settled.
 --
 -- One row per address and school or district; applying again updates it.
 -- Kept until the account with the same address is deleted, or the applicant

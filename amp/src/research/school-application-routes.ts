@@ -35,14 +35,15 @@ export const APPLICATION_NOTICES_PER_HOUR = 60;
  * most once a day, and stops altogether past this. */
 export const APPLICANT_MAILS_PER_HOUR = 60;
 
-/** The applicant's confirmation (`study-application-v1`): fixed words only,
+/** The applicant's confirmation (`study-application-v2`): fixed words only,
  * so the form can't be used to send anyone a message of someone else's. */
 export function studyApplicantMail(origin: string): LinkedMessage {
   return {
     subject: "We have your application",
     text: [
-      "Thank you for applying to the AMP study. We read every application and will reply.",
-      "Places are limited. We choose schools that can take part fully: rostering students, a data agreement, and de-identified scores from a math test the school already gives. A lottery decides which start first, and which start later.",
+      "Thank you for applying to take part in AMP’s research. We’ll get back to you.",
+      // Account mail comes from a sender whose replies may not be read: the
+      // support address is the one that is.
       "To add anything, write to support@corpora.inc.",
       // The proof last, with the research it rests on as the one link.
       studyProof,
@@ -78,7 +79,7 @@ export function studyApplicationNotice(
         `Devices: ${studyDevices[a.devices]}`,
         `Tests: ${named(studyTests, a.tests)}, ${testFrequency[a.frequency].toLowerCase()}`,
         `Shares de-identified scores: ${willingness[a.shareScores]}`,
-        `Some classes start later: ${willingness[a.startLater]}`,
+        `Some classes could start later: ${willingness[a.startLater]}`,
         `Can sign: ${a.canSign ? "Yes" : `No${a.signer ? `. Who signs: ${a.signer}` : ""}`}`,
         `Could start: ${startWhen[a.start]}`,
       ].join("\n"),
@@ -214,11 +215,9 @@ export async function registerSchoolApplicationRoutes(
       "/api/v1/research/school-application",
       { ...limited, bodyLimit: 16384 },
       async (request, reply) => {
-        const {
-          website,
-          understood: _understood,
-          ...application
-        } = studyApplicationSchema.parse(request.body);
+        const { website, ...application } = studyApplicationSchema.parse(
+          request.body,
+        );
         if (website) return reply.code(204).send();
         if (
           !hourly.consume(`address:${request.ip}`, APPLICATIONS_PER_ADDRESS)

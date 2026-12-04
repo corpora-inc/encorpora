@@ -31,7 +31,6 @@ export const FIELD_ORDER: StudyField[] = [
   "signer",
   "start",
   "why",
-  "understood",
 ];
 
 const count = (typed: string | undefined) => {
@@ -76,7 +75,6 @@ export function readAnswers(
     ...(signer ? { signer } : {}),
     start: answers.start,
     why: (answers.why ?? "").trim(),
-    understood: answers.understood === true ? true : undefined,
   };
   const parsed = studyApplicationSchema.safeParse(candidate);
   if (parsed.success) return { application: candidate as StudyApplication };

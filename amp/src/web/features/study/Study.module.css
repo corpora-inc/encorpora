@@ -1,6 +1,6 @@
 /* `/schools/study`: one centred column in the school pages' frame
-   (PublicFrame): the title, what taking part means, then the application in
-   a card, in short sections. Pairs of short answers sit side by side from
+   (PublicFrame): the title and how long it takes, then the application in a
+   card, in short sections. Pairs of short answers sit side by side from
    720 px. */
 .main {
   box-sizing: border-box;
@@ -30,17 +30,16 @@
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
+/* Sent, how long it takes no longer applies. */
+.main:has([data-sent]) .lede {
+  display: none;
+}
 .lede {
   max-width: 40em;
   color: var(--color-muted-text);
   font-size: clamp(18px, 0.4vw + 16px, 20px);
   line-height: 1.5;
   text-wrap: pretty;
-}
-.quiet {
-  color: var(--color-muted-text);
-  font-size: var(--text-label);
-  line-height: 1.5;
 }
 .main a {
   color: var(--color-primary);
@@ -51,42 +50,6 @@
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-/* What taking part means: the two sides, beside each other where they fit. */
-.exchange {
-  display: grid;
-  gap: var(--space-4) var(--space-6);
-  color: var(--color-muted-text);
-  line-height: 1.55;
-}
-.side {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-}
-.side h2 {
-  margin: 0;
-  color: var(--color-on-surface);
-  font-size: var(--text-body);
-  font-weight: 700;
-}
-.side ul {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding-left: 1.2em;
-}
-.proof {
-  font-size: var(--text-label);
-}
-@media (min-width: 720px) {
-  .exchange {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .proof {
-    grid-column: 1 / -1;
-  }
 }
 
 /* The application, in a card. */
@@ -105,18 +68,6 @@
   .card {
     padding: var(--space-6);
   }
-}
-.cardHead {
-  display: grid;
-  gap: var(--space-2);
-}
-.cardHead h2 {
-  margin: 0;
-  color: var(--color-on-surface);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 28px;
-  line-height: 1.2;
 }
 .form {
   display: grid;
