@@ -83,7 +83,11 @@ async function shots(name: string) {
 try {
   await login("returning");
   await shots("billing-free");
-  await page.getByRole("link", { name: "Choose a plan", exact: true }).click();
+  // Billing's Choose a plan opens "Choose your plan" over the same hub.
+  await page
+    .getByRole("button", { name: "Choose a plan", exact: true })
+    .first()
+    .click();
   await page.getByRole("button", { name: "Continue to Stripe" }).waitFor();
   assert.equal(await page.getByRole("checkbox").count(), 0);
   await page.getByRole("radio", { name: /Monthly/ }).click();
@@ -108,10 +112,20 @@ try {
     } else await route.continue();
   });
   await page.getByRole("button", { name: "Complete test payment" }).click();
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
-  await page.waitForURL(`${origin}/account/billing`, { timeout: 30000 });
+  // Back in the sheet, the claim failed once: Check again, then the payment
+  // is received, and Done closes the sheet.
+  await page.getByRole("button", { name: "Check again", exact: true }).click();
+  await page.getByText(/^Payment received\./).waitFor();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.goto(`${origin}/account/billing`);
   await page.getByRole("button", { name: "Manage subscriptions" }).waitFor();
   await shots("billing-paid");
+  // The receipts are folded: open them (if Billing didn't), then one.
+  const fold = page.locator("details", {
+    has: page.locator("summary", { hasText: "Receipts" }),
+  });
+  if (!(await fold.evaluate((el) => (el as HTMLDetailsElement).open)))
+    await fold.locator("summary").click();
   await page
     .locator('section[aria-labelledby="receipts-title"] li button')
     .first()
@@ -140,18 +154,17 @@ try {
   await page.getByText("Sample Parent", { exact: true }).waitFor();
   await shots("profile");
   await login("invoice");
+  // An older address: "Choose your plan" on Education funds, from its
+  // Program step (this account has none yet), then Plan.
   await page.goto(`${origin}/purchase/funded`);
-  await page
-    .getByRole("button", { name: "Funding program", exact: true })
-    .click();
-  await page
-    .getByRole("option", {
-      name: "Arizona Empowerment Scholarship Account",
-      exact: true,
-    })
-    .click();
-  await page.getByRole("radio", { name: /Monthly/ }).click();
-  await page.getByLabel("Student name on invoice").fill("Casey Example");
+  const funds = page.locator('[data-method="esa"]');
+  await funds.getByText("Step 1 of 3", { exact: true }).waitFor();
+  await funds.getByRole("radio", { name: /Arizona/ }).click();
+  await funds.getByText("Step 2 of 3", { exact: true }).waitFor();
+  await funds.getByRole("radio", { name: /^Monthly/ }).click();
+  await funds.getByRole("button", { name: "Continue", exact: true }).click();
+  await funds.getByText("Step 3 of 3", { exact: true }).waitFor();
+  await funds.getByLabel("Student’s name on the invoice").fill("Casey Example");
   await shots("invoice-form");
   let failedInvoiceClaim = false;
   await page.route("**/api/v1/funding/invoices/*/claim", async (route) => {
@@ -164,13 +177,25 @@ try {
       });
     } else await route.continue();
   });
-  await page
-    .getByRole("button", { name: "Get invoice & start learning" })
-    .click();
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
-  await page.getByRole("heading", { name: "You’re ready to start" }).waitFor();
+  const create = funds.getByRole("button", {
+    name: "Create invoice",
+    exact: true,
+  });
+  await create.click();
+  // The claim failed: said under the action; pressing it again claims the
+  // same invoice, never a second.
+  await funds
+    .getByRole("alert")
+    .filter({ hasText: /\S/ })
+    .waitFor();
+  await create.click();
+  const download = page.getByRole("button", {
+    name: "Download invoice",
+    exact: true,
+  });
+  await download.waitFor();
   const invoiceDownload = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Download invoice PDF" }).click();
+  await download.click();
   const invoice = await invoiceDownload;
   await invoice.saveAs(`${output}/invoice.pdf`);
   assert.equal(await invoice.failure(), null);
