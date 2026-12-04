@@ -16,6 +16,7 @@ import {
   type PlaceGroup,
 } from "../spaces/places";
 import { logAhead } from "../../lib/ahead";
+import { practicePath } from "../spaces/identity";
 
 /** Where a signed-in person goes from `/`: each a final address. */
 export type Launch = {
@@ -43,16 +44,20 @@ export function launches(
   groups: readonly PlaceGroup[],
   remembered: string | null,
 ): Launch[] {
-  if (me.account.kind === "student")
+  // Their own learner's practice: bare `/practice` names nobody and would
+  // be a second hop (practice-mode.ts `practiceLearnerFor`).
+  if (me.account.kind === "student") {
+    const learner = me.learners[0]?.id;
     return [
       {
         id: "practice",
         label: "Continue practicing",
         name: "Your practice",
         action: "Continue",
-        path: "practice",
+        path: learner ? practicePath(learner).slice(1) : "practice",
       },
     ];
+  }
   // A gift waiting for a family none of whose children has access yet.
   if (
     me.next === "accept-gift" &&
