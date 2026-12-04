@@ -45,6 +45,8 @@ import {
 } from "../src/server/accounts";
 import { PostgresRepository } from "../src/server/repository";
 import { templates } from "../src/math/engine";
+import { skills } from "../src/curriculum/catalog";
+import { templateGrade } from "../src/server/mixed-practice";
 import { workbookWorker } from "../src/workbook/off-thread";
 import { localRenderer } from "../src/workbook/pdf";
 import { PDFDocument } from "pdf-lib";
@@ -54,6 +56,7 @@ import { assertTestDatabaseTarget } from "./test-database-preflight";
 
 const url = process.env.AMP_TEST_DATABASE_URL!;
 assertTestDatabaseTarget(url);
+const skillNodes = new Map(skills.map((skill) => [skill.id, skill]));
 const at = process.argv.indexOf("--port");
 const port = at >= 0 ? Number(process.argv[at + 1]) : 4954;
 const origin = `http://127.0.0.1:${port}`;
@@ -576,26 +579,40 @@ try {
     .click();
   // Straight to her class: no confirmation email in the way.
   await teacher.getByRole("heading", { name: "Set up your class" }).waitFor();
+  const classSetup = teacher.url();
   await teacher.goto(`${origin}/school/new`);
   await teacher.waitForURL(`${origin}/start/school`);
   await teacher.locator("[data-school-next=none]").waitFor();
   assert.equal(await count(teacher, "Sign in"), 0, "no Sign in when signed in");
   await capture(teacher, "first-run-none");
-  await teacher.goto(mail.at(-1)!);
+  await teacher.goto(classSetup);
   await teacher.getByRole("heading", { name: "Set up your class" }).waitFor();
   await teacher.getByLabel("School name").fill("Birchwood Elementary");
   await teacher.getByLabel("Class name").fill("Grade 4 Math");
-  if (await teacher.getByLabel("Your name", { exact: true }).count())
-    await teacher
-      .getByLabel("Your name", { exact: true })
-      .fill("Rosa Lindqvist");
   // The class's name suggests its course.
   await teacher
     .getByLabel("Course", { exact: true })
     .filter({ hasText: "Grade 4" })
     .waitFor();
-  await teacher.getByRole("checkbox").check();
+  // A picker among text fields is one of them: one field height.
+  const [nameBox, courseBox] = await Promise.all([
+    teacher.getByLabel("Class name").boundingBox(),
+    teacher.getByLabel("Course", { exact: true }).boundingBox(),
+  ]);
+  assert.equal(
+    courseBox!.height,
+    nameBox!.height,
+    `Course is ${courseBox!.height}px high beside Class name's ${nameBox!.height}px`,
+  );
   await capture(teacher, "class-setup");
+  // Step two: her students (later, here), her name and the agreement.
+  await teacher.getByRole("button", { name: "Next", exact: true }).click();
+  await teacher.getByRole("heading", { name: "Your students" }).waitFor();
+  await teacher
+    .getByLabel("Your name", { exact: true })
+    .fill("Rosa Lindqvist");
+  await teacher.getByRole("checkbox").check();
+  await capture(teacher, "class-agreement");
   await teacher
     .getByRole("button", { name: "Create class", exact: true })
     .click();
@@ -771,10 +788,7 @@ try {
     .locator('[data-code-slot="start"]')
     .getByRole("button", { name: "Start", exact: true })
     .click();
-  await other
-    .getByRole("link", { name: "Start class", exact: true })
-    .first()
-    .waitFor();
+  await other.locator('[data-code-slot="open"]').waitFor();
   await other.close();
   await noShift(teacher, "practice opening while Today is open", async () => {
     await teacher.bringToFront();
@@ -784,10 +798,7 @@ try {
       window.dispatchEvent(new Event("visibilitychange")),
     );
     await teacher.getByText(`${code.slice(0, 3)}-${code.slice(3)}`).waitFor();
-    await teacher
-      .getByRole("link", { name: "Start class", exact: true })
-      .first()
-      .waitFor();
+    await teacher.locator('[data-code-slot="open"]').waitFor();
   });
   assert.equal(await slot.getAttribute("data-code-slot"), "open");
   assert.deepEqual(
@@ -870,7 +881,8 @@ try {
   await student
     .getByRole("button", { name: "These are mine", exact: true })
     .click();
-  await student.waitForURL(`${origin}/practice`);
+  // Practice opens on its problem's own address (/practice/<id>).
+  await student.waitForURL(/\/practice(?:\/|$)/);
   // A problem is on screen (every kind has Skip; not every kind has Check).
   await student.getByRole("button", { name: /^Skip this problem/ }).waitFor();
   const ana = (
@@ -879,20 +891,22 @@ try {
     )
   ).rows[0].id as string;
   // A "Grade 4 Math" student with no birth year begins at the class's
-  // course band, never at early arithmetic (R14).
+  // course band (R14). The first problem is the warm start (practice-policy
+  // `warmup`): about two grades below grade 4, never more than three, as
+  // tests/course-band-start.integration.ts checks.
   const firstProblem = (await served)[0];
   assert.ok(firstProblem, "the server served a first problem");
-  const band = templates.find(
+  const template = templates.find(
     (entry) => entry.id === firstProblem.templateId,
-  )?.gradeBand;
+  );
   assert.ok(
-    band,
+    template,
     `the first problem's template is known (${firstProblem.templateId})`,
   );
-  assert.notEqual(
-    band,
-    "K–2",
-    `a grade 4 student starts at grade 4, not ${firstProblem.templateId}`,
+  const warmGrade = templateGrade(template, skillNodes);
+  assert.ok(
+    warmGrade >= 1 && warmGrade <= 3,
+    `a grade 4 student's first problem opens the warm start below grade 4: ${firstProblem.templateId} at grade ${warmGrade}`,
   );
   // Exactly the class's course, saved as the learner's own start.
   const anaLearner = (
@@ -1104,7 +1118,13 @@ try {
   await capture(teacher, "class-map-day1");
 
   // The buyer handoff, from the class.
-  await teacher.goto(`${classUrl}/today?seats=1`);
+  // The seats sheet lives in the history entry's state (nav/sheet.ts), never
+  // the address; a reload keeps it.
+  await teacher.goto(`${classUrl}/today`);
+  await teacher.evaluate(() =>
+    history.replaceState({ ...history.state, sheet: "seats" }, ""),
+  );
+  await teacher.reload();
   await teacher
     .getByRole("dialog")
     .getByRole("button", { name: "Get link" })
@@ -1626,7 +1646,8 @@ try {
   await principal.page
     .getByRole("link", { name: "Invite a co-teacher" })
     .click();
-  await principal.page.waitForURL(/\/staff\?class=/);
+  // The class rides in the screen's view (view-store.ts), not the address.
+  await principal.page.waitForURL((url) => url.pathname.endsWith("/staff"));
   assert.ok(
     await principal.page
       .getByRole("checkbox", { name: "Grade 6 Math" })
