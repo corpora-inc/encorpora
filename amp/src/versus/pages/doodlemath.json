@@ -4,9 +4,9 @@
   "maker": "DoodleLearning",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "Review in ordinary practice",
-  "line": "DoodleMath reviews weak areas in Power Ups about every 20 days. In AMP, learned skills return in ordinary practice.",
-  "description": "AMP vs DoodleMath: DoodleMath reviews weak areas in a Power Up about every 20 days. In AMP, learned skills return in ordinary practice, mixed with other math.",
+  "benefit": "Adaptive, through precalculus",
+  "line": "DoodleMath is a K-5 app that builds a daily work plan from a child's answers. AMP does that through precalculus, teaching at every problem.",
+  "description": "AMP vs DoodleMath: DoodleMath is a K-5 app that builds a daily work plan from a child's answers. AMP does that through precalculus, teaching at every problem.",
   "verdict": "DoodleMath's algorithm builds a work plan from a child's answers, opens each new topic with an explanation, and returns to weak areas in a Power Up about every 20 days [6][7][8]. In AMP, assessment, teaching and review are continuous. Every answer sets the next problem, each problem carries its own hint, lesson and worked answer, and learned skills come back in ordinary practice.",
   "reasons": [
     {

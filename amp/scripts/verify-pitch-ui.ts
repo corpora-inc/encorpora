@@ -491,7 +491,7 @@ async function viewports(browser: Browser, engine: string) {
         await page.goto(`${origin}/${query}`);
         await page
           .getByRole("heading", {
-            name: "Kids put in the time and AMP does the rest.",
+            name: "AMP + effort = mastery.",
           })
           .waitFor();
         await page.evaluate(() => document.fonts.ready);

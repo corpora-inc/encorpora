@@ -3,9 +3,9 @@
   "name": "CTCMath",
   "category": "courses",
   "checked": "2026-11-22",
-  "benefit": "Typed answers, checked exactly",
-  "line": "Most CTCMath worksheets are multiple choice. Many AMP problems take a typed number, a fraction or a plotted point.",
-  "description": "AMP vs CTCMath: a video tutorial, then mostly multiple-choice questions. Many AMP problems take a typed answer instead, and every answer is checked exactly.",
+  "benefit": "The problem first",
+  "line": "CTCMath is short video tutorials, each followed by a set of questions. AMP starts with the problem and brings the lesson when it is needed.",
+  "description": "AMP vs CTCMath: CTCMath is short video tutorials, each followed by a set of questions. AMP starts with the problem and brings the lesson when it is needed.",
   "verdict": "CTCMath teaches by video lesson: a short tutorial, then questions, in the course order or the lessons an adult assigns [1][5]. Review comes in weekly sets in grades 1 to 8 [7]. In AMP, assessment, teaching and review are continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {
