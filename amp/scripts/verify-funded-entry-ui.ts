@@ -119,6 +119,8 @@ function fresh(program = ar) {
     offer: true,
     failCreate: false,
     payloads: [] as Record<string, unknown>[],
+    /** The program the account pays with (PUT /me/funded-program). */
+    accountProgram: null as string | null,
   };
 }
 type State = ReturnType<typeof fresh>;
@@ -131,6 +133,9 @@ function me(state: State) {
       emailVerified: !state.confirm,
       confirmationRequired: state.confirm,
     },
+    ...(state.accountProgram
+      ? { fundedProgram: { id: state.accountProgram, source: "account" } }
+      : {}),
     consent: {
       status: state.consent ? "active" : "none",
       method: state.consent ? "verified" : null,
@@ -173,6 +178,14 @@ async function serve(page: Page, state: State, faults: string[]) {
         json: { offers: state.offer ? [presentOffer(state.program)] : [] },
       });
     if (path === "/me") return route.fulfill({ json: me(state) });
+    if (path === "/me/funded-program" && req.method() === "PUT") {
+      state.accountProgram = req.postDataJSON().program;
+      return route.fulfill({
+        json: {
+          fundedProgram: { id: state.accountProgram, source: "account" },
+        },
+      });
+    }
     if (path === "/events")
       return route.fulfill({ status: 202, json: { accepted: 1 } });
     if (path === "/events/context")
@@ -394,7 +407,8 @@ try {
         await context.close();
       }
   // Signed in, the older address is the learner's pay overlay, on its
-  // program's education-funds tab (features/pay/legacy.ts), in one hop.
+  // program's education-funds tab (features/pay/legacy.ts), in one hop;
+  // the program is the account's (features/pay/program.ts), not the tab's.
   for (const entry of entryPrograms) {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -415,10 +429,8 @@ try {
       new URL(page.url()).pathname.includes(learner.id),
       "the learner's own overlay",
     );
-    assert.deepEqual(await payChoice(page, learner.id), {
-      method: "esa",
-      program: entry.offer.programId,
-    });
+    assert.deepEqual(await payChoice(page, learner.id), { method: "esa" });
+    assert.equal(state.accountProgram, entry.offer.programId);
     assert.deepEqual(
       faults.filter((fault) => !fault.startsWith("Unexpected ")),
       [],

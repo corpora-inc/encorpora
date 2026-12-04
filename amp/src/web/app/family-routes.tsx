@@ -18,7 +18,6 @@ import { ownClassOf } from "../features/spaces/resolve";
 import { groupAddress } from "./family-redirect";
 import { OPEN_KEY, readStack } from "../nav/entities";
 import { layerScope, useLayerStore } from "../nav/layer-store";
-import { plansOverlay } from "./plans-routes";
 import { payOverlays } from "./pay-routes";
 import { accountOverlays } from "./account-overlays";
 import { logAhead } from "../lib/ahead";
@@ -312,15 +311,9 @@ export function familyRoutes(root: AnyRoute) {
     family.addChildren([
       // Today, with the pay overlay its "Continue with AMP" opens over it
       // (`pay/<learner>`, features/pay): Today stays mounted behind.
-      today.addChildren([
-        ...payOverlays(today, "pay/$learner"),
-        plansOverlay(today),
-      ]),
+      today.addChildren([...payOverlays(today, "pay/$learner")]),
       sessionReport,
-      childPage.addChildren([
-        ...payOverlays(childPage, "pay"),
-        plansOverlay(childPage),
-      ]),
+      childPage.addChildren([...payOverlays(childPage, "pay")]),
       // A child's workbook day and results: overlays over their page, at
       // their own addresses, closing (✕) back to it. Over the page, never a
       // page of their own: the page keeps its scroll (router.tsx overList).

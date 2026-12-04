@@ -1,4 +1,4 @@
-import { learnerOrigin, payOver } from "./address";
+import { isPayHost, learnerOrigin, payOver } from "./address";
 import type { SignedInMe } from "../../../account/contracts";
 
 /* Who a pay overlay is for, and where an older pay address goes. The
@@ -28,7 +28,9 @@ export function payLearnerFor(
   if (!learner?.simulation) return learner;
   const live = me.family.learners.filter((entry) => !entry.deletedAt);
   return (
-    live.find((entry) => !entry.adult && !entry.simulation && !entry.hasAccess) ??
+    live.find(
+      (entry) => !entry.adult && !entry.simulation && !entry.hasAccess,
+    ) ??
     live.find((entry) => entry.adult && !entry.simulation) ??
     learner
   );
@@ -41,6 +43,41 @@ export function payableLearners(me: SignedInMe) {
   );
   const children = all.filter((entry) => !entry.adult);
   return children.length ? children : all;
+}
+
+const CHILD_PAGE = /^\/family\/[^/]+\/kids\/([^/]+)$/;
+
+/**
+ * Where "Choose your plan" opens for the account (the menu's Plans, an ask
+ * card, Settings' plan): the pay sheet of `learnerId` when a plan is bought
+ * for them, else of the learner whose page this is, else of the account's
+ * first learner without a plan. Over this screen when it holds overlays
+ * (and isn't another child's page), else over `hub`, the account's
+ * settings. Null when no learner is waiting for a plan.
+ */
+export function planSheetHref(
+  me: SignedInMe,
+  pathname: string,
+  hub: string,
+  learnerId?: string,
+): string | null {
+  const waiting = payableLearners(me).filter((entry) => !entry.hasAccess);
+  const here = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const page = CHILD_PAGE.exec(here);
+  const pageOf = page ? decodeURIComponent(page[1]!) : undefined;
+  const named = learnerId ? payLearnerFor(me, learnerId)?.id : undefined;
+  const learner =
+    waiting.find((entry) => entry.id === named) ??
+    waiting.find((entry) => entry.id === pageOf) ??
+    waiting[0];
+  if (!learner) return null;
+  const over =
+    isPayHost(here) && (!pageOf || pageOf === learner.id)
+      ? here
+      : page
+        ? learnerOrigin(me, learner.id)
+        : hub;
+  return payOver(over, learner.id);
 }
 
 /** The one learner a link without one means, when there is exactly one. */
@@ -71,6 +108,9 @@ export function legacyPayTarget(
   const named = learner ? payLearnerFor(me, learner) : undefined;
   const target = named ?? onlyPayableLearner(me);
   return target
-    ? { href: payOver(learnerOrigin(me, target.id), target.id), learnerId: target.id }
+    ? {
+        href: payOver(learnerOrigin(me, target.id), target.id),
+        learnerId: target.id,
+      }
     : { href: "/account/billing" };
 }

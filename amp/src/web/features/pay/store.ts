@@ -5,9 +5,11 @@ import { appReturn } from "../spaces/returns";
 /*
  * The pay flow's client state, one owner (docs/architecture/web-app.md):
  * the screen and the learner live in the path (`/pay/<learner>`); what the
- * parent has chosen there (the method tab, the plan, the program) lives
- * here, keyed by account and learner. Switching is state, never a new URL
- * or history entry, and a refresh shows the same choices.
+ * parent has chosen there (the method tab, the plan, the education-funds
+ * step) lives here, keyed by account and learner. Switching is state, never
+ * a new URL or history entry, and a refresh shows the same choices. The
+ * program is not here: it is the account's (`/me` `fundedProgram`,
+ * account/program.ts; features/pay/program.ts changes it).
  * It is kept for this tab (sessionStorage): a refresh restores it, another
  * tab starts fresh. Nothing here is sent anywhere, and no billing name is
  * stored (docs/funded-campaign.md: names never go to browser storage).
@@ -27,8 +29,6 @@ export type LearnerChoice = {
   /** The education-funds step shown (its stepper). */
   esaStep?: EsaStep;
   interval?: PayInterval;
-  /** The education-funds program (`programId`, e.g. `az-esa`). */
-  program?: string;
 };
 
 /** Where the flow was opened from, and how far the purchase got: the
@@ -180,8 +180,18 @@ export const usePayStore = create<PayState>()(
     {
       name: "amp.pay.v1",
       storage,
-      version: 1,
+      version: 2,
       partialize: (state) => ({ accounts: state.accounts }),
+      // Version 1 kept a program per learner, a copy that outranked the
+      // account's own choice: it is dropped, so the account's is the one.
+      migrate: (kept, version) => {
+        const state = kept as { accounts?: Record<string, AccountPay> };
+        if (version < 2)
+          for (const account of Object.values(state.accounts ?? {}))
+            for (const choice of Object.values(account.learners ?? {}))
+              delete (choice as { program?: unknown }).program;
+        return state as PayState;
+      },
     },
   ),
 );

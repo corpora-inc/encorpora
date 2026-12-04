@@ -50,7 +50,7 @@ export function useStartOnward() {
     );
     if (!target) return;
     // A funded program's purchase is its tab of the learner's pay overlay.
-    const pay = me.signedIn ? fundedPayHref(session, me, target) : null;
+    const pay = me.signedIn ? await fundedPayHref(session, me, target) : null;
     if (pay) await navigate({ href: pay, replace: true });
     else await navigate({ ...startNavigation(target), replace: true });
   };

@@ -30,8 +30,12 @@ import {
   invoiceGivesAccess,
   RowsSkeleton,
 } from "./EsaPanel";
+import { takePayFrom } from "./opened-from";
 import { forWhom, whoName } from "./paths";
+import { freeLeft, Pitch } from "./Pitch";
 import { MethodTabs, useMethod } from "./PlanPicker";
+import type { AccountProgramId } from "../../../account/contracts";
+import { accountProgramId } from "../plans/offers";
 import { usePayStore } from "./store";
 import styles from "./Pay.module.css";
 
@@ -42,6 +46,10 @@ import styles from "./Pay.module.css";
  * screen behind. Its title says what is happening and who it is for; only
  * the body changes. The method tab and the education-funds step are state
  * in the pay store, never an address or a history entry.
+ *
+ * "Choose your plan" is the one place a plan is chosen: every way in (the
+ * menu's Plans, an ask card, Settings, the pause, a learner's own link)
+ * opens it (paths.ts `planSheetHref`, link.tsx).
  */
 
 const hasFull = (learner: PayLearner) =>
@@ -51,10 +59,13 @@ const hasFull = (learner: PayLearner) =>
  * known (the sheet is its full height from the start, so nothing moves). */
 function PayOverlay({
   title,
+  description = forWhom,
   screen,
   children,
 }: {
   title: (context: PayContext) => string;
+  /** Who it is for, and anything else the subtitle says about them. */
+  description?: (learner: PayLearner) => string;
   screen: string;
   children: () => ReactNode;
 }) {
@@ -73,7 +84,7 @@ function PayOverlay({
         if (!open) close();
       }}
       title={ready ? title(ready) : " "}
-      description={learner ? forWhom(learner) : " "}
+      description={learner ? description(learner) : " "}
     >
       <div className={styles.overlay} data-pay={screen}>
         {ready ? (
@@ -108,15 +119,24 @@ function PayOverlay({
   );
 }
 
-/** One `pay_open` per opening of the sheet, with the tab it shows first,
- * once that tab is settled (the programs have loaded). */
-function usePayOpened(method: "card" | "esa" | null) {
+/** One `pay_open` per opening of the sheet, once its tab is settled (the
+ * programs have loaded): the tab it shows first, how it was opened, and
+ * the account's program, if any. */
+function usePayOpened(
+  method: "card" | "esa" | null,
+  program: AccountProgramId | null,
+) {
   const sent = useRef(false);
   useEffect(() => {
     if (!method || sent.current) return;
     sent.current = true;
-    track("pay_open", { method });
-  }, [method]);
+    const from = takePayFrom();
+    track("pay_open", {
+      method,
+      ...(from ? { from } : {}),
+      ...(program ? { program } : {}),
+    });
+  }, [method, program]);
 }
 
 /* ---------- …/pay: choose ---------- */
@@ -127,6 +147,11 @@ export function PayScreen() {
       title={({ learner }) =>
         learner.hasAccess ? "Current plan" : "Choose your plan"
       }
+      // "For Pip · 63 free problems left": one line, before any choice.
+      description={(learner) => {
+        const left = learner.hasAccess ? null : freeLeft(learner);
+        return left ? `${forWhom(learner)} · ${left}` : forWhom(learner);
+      }}
       screen="choose"
     >
       {() => <Choose />}
@@ -143,19 +168,22 @@ function Choose() {
 }
 
 /**
- * The two ways to pay as tabs of this one overlay. Both panels are drawn in
- * the same place, the one not chosen hidden, so the area is always the
- * taller one's height and switching moves nothing.
+ * What a plan adds, then the two ways to pay as tabs of this one overlay.
+ * Both panels are drawn in the same place, the one not chosen hidden, so
+ * the area is always the taller one's height and switching moves nothing;
+ * nothing of the other way to pay shows.
  */
 function Methods() {
+  const { me } = usePay();
   const offers = useQuery(fundingOffersOptions);
   const funds = fundingPrograms(offers.data ?? []).length > 0;
   // Tabs while the programs load too, so their row never appears late.
   const tabs = funds || offers.isPending;
   const method = useMethod(tabs);
-  usePayOpened(offers.isPending ? null : method);
+  usePayOpened(offers.isPending ? null : method, accountProgramId(me));
   return (
-    <>
+    <div className={styles.choose}>
+      <Pitch />
       {tabs && <MethodTabs />}
       <div className={styles.panels}>
         <section
@@ -177,11 +205,11 @@ function Methods() {
             inert={method !== "esa"}
             aria-hidden={method !== "esa"}
           >
-            <EsaPanel />
+            <EsaPanel active={method === "esa"} />
           </section>
         )}
       </div>
-    </>
+    </div>
   );
 }
 

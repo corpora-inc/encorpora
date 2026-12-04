@@ -77,10 +77,12 @@ export function LearnerSteps({ me }: { me: SignedInMe }) {
       // The learner is set up: paying through the program continues, on
       // its tab of their pay overlay, and the pending setup is done.
       forgetFundedPurchase(session.accountId);
-      void payHref(session, learnerId, {
-        method: "esa",
-        program: fundedPrograms[fundedProgram].id,
-      })
+      void payHref(
+        session,
+        learnerId,
+        { method: "esa" },
+        fundedPrograms[fundedProgram].id,
+      )
         .then((href) => navigate({ href, replace: true }))
         .catch((error: unknown) =>
           console.error("The program's purchase didn’t open", error),

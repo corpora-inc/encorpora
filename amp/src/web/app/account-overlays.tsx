@@ -5,7 +5,6 @@ import {
 } from "@tanstack/react-router";
 import { queryClient, sessionOptions } from "../lib/query";
 import { payOverlays } from "./pay-routes";
-import { plansOverlay } from "./plans-routes";
 import { logAhead } from "../lib/ahead";
 
 /*
@@ -19,7 +18,6 @@ import { logAhead } from "../lib/ahead";
  *   <hub>/privacy          Privacy & data (its panels are disclosures)
  *   <hub>/security         Sign-in & security
  *   <hub>/delete-account   Delete account
- *   <hub>/plans            Plans (features/plans): what a plan adds and costs
  *   <hub>/pay/<learner>    Pay (features/pay), with `/done` and `/invoice/<id>`
  *
  * Each has its address because something returns into it (Stripe, a mailed
@@ -78,7 +76,6 @@ export function accountOverlays<Host extends AnyRoute>(host: Host) {
           );
       },
     ),
-    plansOverlay(host),
     // The index (the hub alone) and the pay overlay.
     ...payOverlays(host, "pay/$learner"),
   ] as const;
