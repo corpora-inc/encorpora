@@ -460,8 +460,11 @@ export const placesResource = z.object({
         demo: true,
       })
       .extend({
-        /** "Just my class" with at most one class: the class is the place. */
-        lone: z.boolean(),
+        /** Where it opens for this account (schools/opening.ts): its
+         * overview, its classes, or its one class, which is then the place. */
+        opens: z.enum(["overview", "class", "classes"]),
+        /** The one class it opens as, when it opens as one. */
+        only: z.object({ id: z.uuid(), name: z.string() }).optional(),
       }),
   ),
   schools: z.array(

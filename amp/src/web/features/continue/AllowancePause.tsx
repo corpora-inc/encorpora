@@ -5,6 +5,8 @@ import { meOptions, queryClient } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
 import { payLearnerFor } from "../pay/paths";
 import { learnerOrigin, payOver } from "../pay/address";
+import { openingPay } from "../pay/opened-from";
+import { takeBackToPay, type HandedDevice } from "../pay/take-back";
 import { TalkToUs } from "../schools/TalkToUs";
 import { Button, buttonClass } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
@@ -22,10 +24,7 @@ export type PauseViewer = "parent" | "adult" | "profile" | "student" | "staff";
  * practice opened by its address), as the practice screen that shows the
  * pause knows it: the child's page in their family, and how the parent
  * takes the device back (their sign-in, or null if it ended). */
-export type HandedPause = {
-  childPage: string;
-  takeBack: () => Promise<{ accountId: string } | null>;
-};
+export type HandedPause = HandedDevice;
 /** A parent or a child is the family's pause; a teacher is the class. */
 const pauseFor = {
   parent: "family",
@@ -170,7 +169,15 @@ export function AllowancePause({
               if (!continued.current) {
                 continued.current = true;
                 track("continue_click");
+                // The pause's ask (moment 100) leads to "Choose your plan".
+                if (offers)
+                  track("ask_click", {
+                    moment: "100",
+                    persona: offers === "parent" ? "parent" : "adult",
+                    to: "pay",
+                  });
               }
+              openingPay("pause");
               // A practice profile's plan is its family's (paths.ts).
               const me = queryClient.getQueryData(meOptions(session).queryKey);
               const payer =
@@ -201,25 +208,18 @@ export function AllowancePause({
           onClick={() => {
             if (returning) return;
             setReturning(true);
+            openingPay("pause");
             // The device goes back to the parent (a family hand-over ends,
             // as its way home ends it), and paying opens over the child's
-            // page on the parent's own sign-in.
-            void back
-              .takeBack()
-              .then((parent) => {
+            // page on the parent's own sign-in (pay/take-back.ts).
+            void takeBackToPay(back, learner.id, (to) =>
+              navigate({ to: to as never }),
+            )
+              .then(() => {
                 if (!continued.current) {
                   continued.current = true;
                   track("continue_click");
                 }
-                if (parent && !parent.accountId.startsWith("school:"))
-                  rememberContinuation({
-                    accountId: parent.accountId,
-                    learnerId: learner.id,
-                    returnTo: back.childPage,
-                  });
-                return navigate({
-                  to: payOver(back.childPage, learner.id) as never,
-                });
               })
               .catch((failure: unknown) => {
                 setReturning(false);
@@ -233,9 +233,7 @@ export function AllowancePause({
           Continue with AMP
         </Button>
       )}
-      {offers && learner && (
-        <PauseMore viewer={offers} learnerId={learner.id} />
-      )}
+      {offers && learner && <PauseMore viewer={offers} />}
       {errors.toast}
       {viewer === "staff" && (
         <TalkToUsButton variant="primary" className={styles.action} />

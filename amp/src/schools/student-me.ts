@@ -18,6 +18,8 @@ import { enrollmentSettings } from "./enrollment-settings.js";
 import { studentLevelVisibility } from "./settings.js";
 import { hasOpenBoard } from "./standings.js";
 import { goesByNumber } from "../learning/nickname.js";
+import { accountAsks } from "../account/asks.js";
+import { readAccountProgram } from "../account/program.js";
 import type { LevelVisibility } from "./settings.js";
 
 /**
@@ -122,6 +124,16 @@ export async function studentMe(
     // Unset (every learner before the switch existed) is on.
     practiceState?.gradeLevelShown !== false,
   );
+  // A family's child: the family's asks and program, for the grown-up view
+  // of their result sheet (web features/ask/rule.ts `grownUpOffer`), where
+  // an adult sees the plan and its price. Never a school's student's.
+  const familyHome = home.kind === "family";
+  const [asks, fundedProgram] = familyHome
+    ? await Promise.all([
+        accountAsks(pool, accountId),
+        readAccountProgram(pool, accountId),
+      ])
+    : [undefined, null];
   return meSchema.parse({
     signedIn: true,
     account: {
@@ -131,7 +143,9 @@ export async function studentMe(
       emailVerified: true,
       confirmationRequired: false,
       kind: "student",
+      ...(asks ? { asks } : {}),
     },
+    ...(familyHome ? { fundedProgram } : {}),
     // The school's agreement stands in for parent consent. A student never
     // acts on consent: when the agreement ends, `canPractice` and
     // `learningAllowed` go false and the app says to ask the teacher.

@@ -377,13 +377,23 @@ const seeds: Record<string, (session: Session) => Promise<void>> = {
       3,
     );
   },
-  // One child one answer from checkpoint 30: handed the device, the child
-  // sees their own view of it, "Show a grown-up" and "Tell a grown-up".
+  // One child, Wren, one answer from checkpoint 30: handed the device, the
+  // child sees their own view of it and "Show a grown-up", which turns it to
+  // the grown-up view with the plan. Named by the parent, so the grown-up
+  // view reads a child's name (the family persona's Wren; no new name).
   "parent-29": async (session) => {
     const { learnerId } = await start<Started>(session, {
       as: "parent",
       children: [{ birthYear: thisYear - 9 }],
     });
+    await call(
+      session,
+      "POST",
+      `/api/v1/family/learners/${learnerId!}/rename`,
+      {
+        name: "Wren",
+      },
+    );
     await freeSitting(
       "parent-29",
       learnerId!,

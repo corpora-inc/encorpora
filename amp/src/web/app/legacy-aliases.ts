@@ -225,6 +225,11 @@ const toPay =
   async (old: OldAddress) =>
     (await import("../features/pay/legacy")).legacyHop(hop, old);
 
+/** An older Plans address: "Choose your plan" over the same screen
+ * (features/pay/legacy.ts `plansHop`). */
+const toPlans = async (old: OldAddress) =>
+  (await import("../features/pay/legacy")).plansHop(old);
+
 /**
  * The separate free trial is retired: one product, one way in. Links to
  * `/try` from ads and email still work: signed out, they sign up (and the
@@ -666,6 +671,19 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
     about: `${program.id}'s entry`,
     to: toPay("program"),
   })),
+  // Plans, before "Choose your plan" took its place (features/pay).
+  { from: "/family/$family/plans", about: "Plans over Today", to: toPlans },
+  {
+    from: "/family/$family/kids/$learner/plans",
+    about: "Plans over a child's page",
+    to: toPlans,
+  },
+  {
+    from: "/family/$family/settings/plans",
+    about: "Plans over Settings",
+    to: toPlans,
+  },
+  { from: "/account/plans", about: "Plans over the account", to: toPlans },
 
   // Lessons and skills, from before layers.
   {

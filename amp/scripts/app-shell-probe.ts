@@ -258,13 +258,16 @@ export async function probe(page: Page): Promise<ShellProbe> {
       )
         truncated.push(describe(el));
     }
-    // Opaque feet stuck to the bottom of the screen, and where they begin.
+    // Opaque feet stuck to the bottom of the screen or a sheet, and where
+    // they begin.
     const stickyFeet = [...document.querySelectorAll<HTMLElement>("body *")]
       .filter((el) => {
         const st = getComputedStyle(el);
         return (
           st.position === "sticky" &&
-          st.bottom === "0px" &&
+          // Held to the bottom at any inset: 0, or below the edge over a
+          // sheet's foot padding (level/FirstResult.module.css).
+          st.bottom !== "auto" &&
           !/^(transparent|rgba\(\d+, \d+, \d+, 0\))$/.test(st.backgroundColor)
         );
       })

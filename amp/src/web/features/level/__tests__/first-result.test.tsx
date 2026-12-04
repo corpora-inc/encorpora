@@ -173,20 +173,22 @@ test("an adult's result: where they start by area, with grades, what's next, and
   });
 });
 
-test("a child's result names no grade; Show a grown-up turns it, collecting nothing", async () => {
+test("a child's result names no grade and has one action beside Keep going: Show a grown-up", async () => {
   await mount("child");
   expect(screen.getByText("8 answers done.")).toBeTruthy();
   expect(screen.getByText("Your practice is set.")).toBeTruthy();
   expect(document.querySelectorAll("[data-area]")).toHaveLength(0);
-  expect(document.body.textContent).not.toMatch(/\bGr(ade)? ?\d|\bK\b/);
+  expect(document.body.textContent).not.toMatch(/\bGr(ade)? ?\d|\bK\b|\$/);
   expect(screen.getByText("Adding fractions")).toBeTruthy();
-  // The child's own view has no place for an ask.
-  expect(document.querySelector("[data-ask]")).toBeNull();
-  // Beside Show a grown-up, for one who isn't in the room.
-  expect(screen.getByText("Tell a grown-up")).toBeTruthy();
+  // The child's own view has no place for an ask, nor a link to send.
+  expect(document.querySelector("[data-ask], [data-send-link]")).toBeNull();
+  const actions = [
+    ...document.querySelectorAll("[data-first-result] button"),
+  ].map((button) => button.textContent);
+  expect(actions).toEqual(["Keep going", "Show a grown-up"]);
   await act(async () => screen.getByText("Show a grown-up").click());
-  expect(screen.getByText("Where Kid starts")).toBeTruthy();
-  expect(screen.queryByText("Tell a grown-up")).toBeNull();
+  // The grown-up view (its own tests: grown-up-view.test.tsx).
+  expect(screen.getByText("Kid’s math so far")).toBeTruthy();
   expect(document.querySelectorAll("[data-area]")).toHaveLength(5);
   expect(document.querySelector("input, textarea")).toBeNull();
   expect(track).toHaveBeenCalledWith("show_grown_up", {});

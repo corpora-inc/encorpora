@@ -565,10 +565,11 @@ export function FamilyTodayScreen() {
       )}
     </p>
   );
-  const self = (practiceSelf || startSelf) && (
+  // The parent's own row, an item of the children's list like theirs: on
+  // Today's list a block under its hairline (`dash.block`), so its button
+  // starts the same distance below the line as every child's.
+  const selfRow = (practiceSelf || startSelf) && (
     <LearnerRow
-      as="li"
-      data-family-self=""
       name={<span className={styles.kidName}>You</span>}
       action={
         practiceSelf ? (
@@ -610,6 +611,12 @@ export function FamilyTodayScreen() {
       }
     />
   );
+  const self = (block: boolean) =>
+    selfRow && (
+      <li className={block ? dash.block : undefined} data-family-self="">
+        {selfRow}
+      </li>
+    );
   const sheets = (
     <>
       {own && manageDevices && (
@@ -683,7 +690,7 @@ export function FamilyTodayScreen() {
                     {accessLine(child)}
                   </li>
                 ))}
-                {self}
+                {self(false)}
               </ul>
               {sharedLine}
               {live}
@@ -752,6 +759,7 @@ export function FamilyTodayScreen() {
                           <ChildDashboard child={child} board={childBoard} />
                         )}
                         <FirstWorkbookUntilMade
+                          inRow
                           learnerId={child.id}
                           answered={childBoard?.level?.answered}
                           canMake={
@@ -762,7 +770,7 @@ export function FamilyTodayScreen() {
                       </li>
                     );
                   })}
-                  {self}
+                  {self(true)}
                 </ul>
               </section>
               <div className={dash.side}>

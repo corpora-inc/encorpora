@@ -22,6 +22,35 @@
     gap: var(--space-4);
   }
 }
+/* In a learner's block on a list of learner rows (a family's Today): a row
+   of the block rather than a card inside it, its Download in the rows'
+   action column (`--learner-action`, LearnerRow.module.css), so it and each
+   row's Practice share one right edge, width and height. Where the list
+   keeps a phone's two lines (`learner-rows` under 700 px), the words take
+   the line and Download sits under them in that column. */
+.inRow {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) var(--learner-action, auto);
+  grid-template-areas:
+    "mark text text"
+    ". . action";
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  min-width: 0;
+  padding-top: var(--space-4);
+}
+.inRow .download {
+  width: 100%;
+  /* The rows' 44 px line, as each row's action has it. */
+  height: 44px;
+  min-height: 0;
+}
+@container learner-rows (min-width: 700px) {
+  .inRow {
+    grid-template-areas: "mark text action";
+  }
+}
 .mark {
   grid-area: mark;
   width: 40px;

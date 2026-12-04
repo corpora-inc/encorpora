@@ -8,19 +8,22 @@ import {
 } from "../../lib/funded-entry";
 import { requireSignedIn, toOwnPlace } from "../../app/sign-in-gate";
 import { meOptions, queryClient, sessionOptions } from "../../lib/query";
+import { isProgramChoice } from "../../lib/program-choice";
 import { studentSession } from "../../lib/student-device";
 import { studentPracticeHref } from "../profiles/practice-mode";
 import { nativeRuntime } from "../../native-runtime";
 import { fundingOffersOptions, offerInterval } from "./api";
-import { legacyPayTarget, payableLearners } from "./paths";
+import { legacyPayTarget, payableLearners, planSheetHref } from "./paths";
+import { saveAccountProgram } from "./program";
 import { usePayStore, type LearnerChoice, type PayInterval } from "./store";
 import { stripeReturnTarget } from "./stripe-return";
 import { loadSettingsHub } from "../spaces/settings-hub";
 
 /* The one hop from each older pay address (app/legacy-aliases.ts), loaded
    only when one is opened. Each computes its target once from canonical
-   state, seeds the pay store with what the address carried, and the
-   address is never read again. */
+   state, seeds the pay store with what the address carried (a program goes
+   to the account, its one owner: program.ts), and the address is never
+   read again. */
 
 export type LegacyHop = "continue" | "card" | "choose" | "funds" | "program";
 type Input = {
@@ -111,9 +114,14 @@ async function fundsTarget(input: Input, programId?: string) {
   const target = legacyPayTarget(me, text(search.learner));
   if (named && !payableLearners(me).length)
     return fundedFirstRun(session.accountId, named.slug);
+  // The program this address was for is the account's choice now.
+  const program = offered?.program ?? named?.id;
+  if (isProgramChoice(program) && me.fundedProgram?.id !== program)
+    await saveAccountProgram(session, program).catch((error: unknown) =>
+      console.error("The address's program wasn’t kept for the account", error),
+    );
   carry(session, target.learnerId, {
     method: "esa",
-    program: offered?.program ?? named?.id,
     interval: offered?.interval ?? interval(search.interval),
   });
   return target.href;
@@ -156,4 +164,16 @@ export async function legacyHop(hop: LegacyHop, input: Input): Promise<string> {
       interval: interval(search.interval),
     });
   return target.href;
+}
+
+/** An older Plans address (`<screen>/plans`): "Choose your plan" over the
+ * same screen, for the learner it means (paths.ts `planSheetHref`); the
+ * screen alone when no learner is waiting for a plan. */
+export async function plansHop(input: Input): Promise<string> {
+  if (studentSession()) return studentPracticeHref();
+  if (nativeRuntime) return "/";
+  const { me } = await signedIn(input);
+  const screen =
+    input.pathname.replace(/\/+$/, "").replace(/\/plans$/, "") || "/";
+  return planSheetHref(me, screen, screen) ?? screen;
 }

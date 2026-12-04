@@ -141,7 +141,7 @@ test("what AMP knows: the person, and the real school they lead before one they 
     roles,
     parentId: null,
     solo: false,
-    lone: false,
+    opens: "overview",
     ...(demo ? { demo } : {}),
   });
   const places = {
