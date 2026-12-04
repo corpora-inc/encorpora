@@ -4,9 +4,9 @@
   "maker": "Teaching Textbooks, LLC",
   "category": "courses",
   "checked": "2026-11-22",
-  "benefit": "Fitted to every answer",
-  "line": "Teaching Textbooks is an app course of narrated lectures and graded problems. AMP sets every problem from the learner's answers.",
-  "description": "AMP vs Teaching Textbooks: Teaching Textbooks is an app course of narrated lectures and graded problems. AMP sets every problem from the learner's answers.",
+  "benefit": "Order set by the answers",
+  "line": "Teaching Textbooks is an app course of narrated lectures and problems, in a fixed order. AMP sets the order from each learner's answers.",
+  "description": "Teaching Textbooks is an app course of narrated lectures and problems, in a fixed order. AMP sets the order from each learner's answers.",
   "verdict": "Teaching Textbooks is a course of lessons in a fixed order. Each lesson opens with a narrated lecture and then a problem set, and the adult picks the level with a placement test [2][3][4]. In AMP, assessment, teaching and review are continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

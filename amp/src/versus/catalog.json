@@ -39,7 +39,7 @@
     "slug": "math-academy",
     "name": "Math Academy",
     "category": "adaptive",
-    "line": "Math Academy is an adaptive course for motivated learners, grade 4 to university. AMP starts at counting and helps when a learner is stuck."
+    "line": "Math Academy is an adaptive course for motivated learners, grade 4 and up. AMP serves every learner, from counting, with help at hand."
   },
   {
     "slug": "mathletics",
@@ -51,7 +51,7 @@
     "slug": "mathspace",
     "name": "Mathspace",
     "category": "adaptive",
-    "line": "Mathspace is a school program that checks each step of a student's work, with hints. AMP chooses all the work itself, from counting on."
+    "line": "Mathspace is school software that checks each step of assigned work, with hints. AMP decides the work: what is next, and what comes back."
   },
   {
     "slug": "dreambox-math",
@@ -63,7 +63,7 @@
     "slug": "exact-path",
     "name": "Exact Path",
     "category": "school",
-    "line": "Exact Path is school software that tests with a diagnostic, then assigns a path. In AMP, every answer teaches and measures at once."
+    "line": "Exact Path is school software that tests with a diagnostic, then assigns a path. AMP's path changes with every answer, with no diagnostic."
   },
   {
     "slug": "freckle-math",
@@ -147,7 +147,7 @@
     "slug": "teaching-textbooks",
     "name": "Teaching Textbooks",
     "category": "courses",
-    "line": "Teaching Textbooks is an app course of narrated lectures and graded problems. AMP sets every problem from the learner's answers."
+    "line": "Teaching Textbooks is an app course of narrated lectures and problems, in a fixed order. AMP sets the order from each learner's answers."
   },
   {
     "slug": "thinkwell",
@@ -333,7 +333,7 @@
     "slug": "sumdog",
     "name": "Sumdog",
     "category": "games",
-    "line": "Sumdog is math practice inside games, pitched by a diagnostic test. AMP teaches as well as practices, and needs no test."
+    "line": "Sumdog is math practice inside games, pitched by a diagnostic test. AMP is a course that teaches, with no game world around the math."
   },
   {
     "slug": "xtramath",

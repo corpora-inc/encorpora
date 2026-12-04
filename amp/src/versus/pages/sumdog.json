@@ -3,9 +3,9 @@
   "name": "Sumdog",
   "category": "games",
   "checked": "2026-11-22",
-  "benefit": "Teaching, not only games",
-  "line": "Sumdog is math practice inside games, pitched by a diagnostic test. AMP teaches as well as practices, and needs no test.",
-  "description": "AMP vs Sumdog: Sumdog is math practice inside games, pitched by a diagnostic test. AMP teaches as well as practices, and needs no test.",
+  "benefit": "A course, not a game",
+  "line": "Sumdog is math practice inside games, pitched by a diagnostic test. AMP is a course that teaches, with no game world around the math.",
+  "description": "AMP vs Sumdog: Sumdog is math practice inside games, pitched by a diagnostic test. AMP is a course that teaches, with no game world around the math.",
   "verdict": "Sumdog places a child with a diagnostic test at first login, then sets math questions inside games, pitched to the level the test found [2][3]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level in that part of math and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {
