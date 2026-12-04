@@ -250,19 +250,21 @@ try {
   for (const theme of THEMES)
     for (const width of WIDTHS) {
       const at = `${width} ${theme}`;
-      // The card parent: the milestone on Today, Plans from it, the pay
+      // The card parent: checkpoint 30's card on Today, Plans from it, the pay
       // sheet on Card; the workbook ask; the pause at 100.
       {
         const s = await signedIn(card.email, width, theme);
         context = s.context;
         const { page } = s;
         await page.goto(`${origin}/`);
-        const ask = page.locator('[data-ask="25"]');
+        const ask = page.locator('[data-ask="30"]');
         await ask.waitFor();
         await themed(page, theme);
         check(
-          `${at} card parent: Today's milestone names the child`,
-          (await ask.innerText()).includes("Jordan has used 30 of the 100"),
+          `${at} card parent: Today's checkpoint names the child`,
+          (await ask.innerText()).includes(
+            "Skills Jordan learns come back for review, so they stay learned.",
+          ),
           await ask.innerText(),
         );
         check(
@@ -272,7 +274,7 @@ try {
         );
         await fits(page, `${at} Today`);
         check(`${at} Today settles without a shift`, (await shifts(page)) < 0.01);
-        await shot(page, "today-milestone-card-parent", width, theme);
+        await shot(page, "today-checkpoint-card-parent", width, theme);
         const todayPath = new URL(page.url()).pathname;
         await ask.getByRole("link", { name: "See plans" }).click();
         await page.locator("[data-plans]").waitFor();
@@ -350,7 +352,7 @@ try {
         context = s.context;
         const { page } = s;
         await page.goto(`${origin}/`);
-        const ask = page.locator('[data-ask="25"]');
+        const ask = page.locator('[data-ask="30"]');
         await ask.waitFor();
         await page.locator("[data-ask-offer]:not(.amp-skeleton)").waitFor();
         check(
@@ -397,7 +399,7 @@ try {
         check(`${at} ESA parent: no page errors`, !s.errors.length, s.errors);
         await context.close();
       }
-      // The adult: the milestone on her record, Plans monthly first, the
+      // The adult: checkpoint 30's card on her record, Plans monthly first, the
       // pause at 100 with her recap.
       {
         await used(adult.accountId, 30);
@@ -405,18 +407,20 @@ try {
         context = s.context;
         const { page } = s;
         await page.goto(`${origin}/me`);
-        const ask = page.locator('[data-ask="25"]');
+        const ask = page.locator('[data-ask="30"]');
         await ask.waitFor();
         await page.locator("[data-ask-offer]:not(.amp-skeleton)").waitFor();
         await themed(page, theme);
         check(
-          `${at} adult: her own milestone, monthly first`,
-          (await ask.innerText()).includes("You’ve used 30 of the 100") &&
+          `${at} adult: her own checkpoint, monthly first`,
+          (await ask.innerText()).includes(
+            "Skills you learn come back for review, so they stay learned.",
+          ) &&
             /\$59\sa\smonth, or \$599\sa\syear/.test(await ask.innerText()),
           await ask.innerText(),
         );
         await fits(page, `${at} /me`);
-        await shot(page, "me-milestone-card-adult", width, theme);
+        await shot(page, "me-checkpoint-card-adult", width, theme);
         await openPlansFromMenu(page);
         await themed(page, theme);
         check(

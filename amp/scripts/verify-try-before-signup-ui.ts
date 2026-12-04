@@ -346,6 +346,10 @@ try {
       null,
       "kept: the browser holds the visit no longer",
     );
+    // The keep's event leaves with the next batch (lib/analytics.ts flushes
+    // a couple of seconds after an event), after practice has painted.
+    for (let i = 0; i < 100 && !events.includes("visit_carried"); i++)
+      await page.waitForTimeout(100);
     for (const event of [
       "try_click",
       "visit_start",
