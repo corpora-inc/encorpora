@@ -9,6 +9,7 @@ import type { AuthSession } from "../../auth";
 import type { FamilyPlaces } from "../../../family/projection-contracts";
 import { call, keyFor } from "../school/core-api";
 import { spaceWords } from "./words";
+import { classToday, openedAt } from "./tabs";
 import { parentHome } from "../family/parent-home";
 
 /** Every place this account works, in one bounded request (docs/architecture
@@ -65,7 +66,21 @@ const roles = (list: readonly StaffRole[]) =>
 const count = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
 
-/** Their own family's side: their children, or the way into it. */
+/** A demo place's mark: made-up students, there to explore. */
+const demoOf = (place: { demo?: boolean }) =>
+  place.demo ? { demo: true as const } : {};
+
+/** A family's entry's detail: its one child's name, how many children it
+ * has, or "Getting started". */
+function childrenDetail(children: SignedInMe["learners"]) {
+  const words = spaceWords("family");
+  return children.length === 1
+    ? children[0]!.name
+    : children.length > 1
+      ? count(children.length, words.learner, words.learners)
+      : "Getting started";
+}
+
 /** The adult's own name as they gave it (R12): their given name, else the
  * name they go by; null when they haven't given one. */
 export function adultName(me: SignedInMe): string | null {
@@ -73,6 +88,7 @@ export function adultName(me: SignedInMe): string | null {
   return name || null;
 }
 
+/** Their own family's side: their children, or the way into it. */
 function ownFamily(me: SignedInMe): PlaceEntry | null {
   const home =
     me.learners.length > 0 ||
@@ -81,17 +97,10 @@ function ownFamily(me: SignedInMe): PlaceEntry | null {
     !!me.unassignedPurchase ||
     !!me.availableAccessGrant;
   if (!home) return null;
-  const words = spaceWords("family");
-  const children = me.learners;
   return {
     id: "home",
     name: me.familyClass?.className ?? "Your family",
-    detail:
-      children.length === 1
-        ? children[0]!.name
-        : children.length > 1
-          ? count(children.length, words.learner, words.learners)
-          : "Getting started",
+    detail: childrenDetail(me.learners),
     // Its own address once it has one (a family's id is its class's org);
     // `/family` finds it otherwise.
     path: me.familyClass ? `family/${me.familyClass.orgId}` : "family",
@@ -120,7 +129,6 @@ export function placeGroups(
     ...(me.secondParentOf ?? []).map((shared) => shared.orgId),
   ]);
   if (families && Array.isArray(families.families)) {
-    const words = spaceWords("family");
     const children = me.learners;
     for (const entry of families.families) {
       known.add(entry.familyId);
@@ -137,7 +145,7 @@ export function placeGroups(
           // The class's own org, as the server names it.
           path:
             entry.teachingPlace && entry.orgId
-              ? `school/${entry.orgId}/classes/${entry.teachingPlace.classId}/today`
+              ? classToday(entry.orgId, entry.teachingPlace.classId)
               : `school/${entry.orgId ?? entry.familyId}`,
         });
         continue;
@@ -155,11 +163,7 @@ export function placeGroups(
           detail:
             entry.role === "second-parent"
               ? "Second parent"
-              : children.length === 1
-                ? children[0]!.name
-                : children.length > 1
-                  ? count(children.length, words.learner, words.learners)
-                  : "Getting started",
+              : childrenDetail(children),
           path: `family/${entry.familyId}`,
         });
       // Other families' children in this family's class: a tutoring group,
@@ -180,7 +184,7 @@ export function placeGroups(
           name: "Tutoring group",
           detail: entry.teachingPlace.displayName,
           path: org
-            ? `school/${org}/classes/${classId}/today`
+            ? classToday(org, classId)
             : `family/${entry.familyId}/group`,
         });
       }
@@ -196,22 +200,25 @@ export function placeGroups(
         path: `family/${shared.orgId}`,
       });
   }
-  const orgs =
+  // Without the places read, where each school opens is its own address's
+  // to decide.
+  const orgs: (Omit<PlacesResource["orgs"][number], "opens" | "parentId"> & {
+    opens?: PlacesResource["orgs"][number]["opens"];
+  })[] =
     places?.orgs ??
     (me.staffOf ?? []).map((org) => ({
       id: org.orgId,
       kind: "school" as const,
       name: org.orgName,
       roles: [org.role],
-      lone: false,
       ...(org.setupPending ? { setupPending: true } : {}),
-      ...(org.demo ? { demo: true as const } : {}),
+      ...demoOf(org),
     }));
   const teaching: PlaceEntry[] = [...groups];
   const classes = [...(places?.classes ?? [])];
   for (const org of orgs) {
     if (known.has(org.id)) continue;
-    const demo = org.demo ? { demo: true as const } : {};
+    const demo = demoOf(org);
     if (org.kind === "family") {
       // A family's class this account teaches: the family's place, theirs to
       // teach, its children never theirs.
@@ -219,20 +226,22 @@ export function placeGroups(
         id: `school:${org.id}`,
         name: org.name,
         detail: "Co-teacher",
-        path: `school/${org.id}`,
+        path: openedAt(org),
         ...demo,
       });
       continue;
     }
     const mine = classes.filter((klass) => klass.orgId === org.id);
     for (const klass of mine) classes.splice(classes.indexOf(klass), 1);
-    // A one-class school is that class (docs/design/ia.md).
-    if (org.lone && mine.length === 1) {
+    // A school that is its one class for them (`only`, schools/opening.ts)
+    // is that class, as their Teacher or Aide (docs/design/ia.md). Any class
+    // they teach there is that one.
+    if (org.only && !org.setupPending) {
       teaching.push({
-        id: `class:${org.id}:${mine[0]!.id}`,
-        name: mine[0]!.name,
-        detail: roleName[mine[0]!.role],
-        path: `school/${org.id}/classes/${mine[0]!.id}/today`,
+        id: `class:${org.id}:${org.only.id}`,
+        name: org.only.name,
+        detail: mine[0] ? roleName[mine[0].role] : roles(org.roles),
+        path: openedAt(org),
         ...demo,
       });
       continue;
@@ -241,7 +250,7 @@ export function placeGroups(
       id: `school:${org.id}`,
       name: org.name,
       detail: org.setupPending ? "Finish setting up" : roles(org.roles),
-      path: `school/${org.id}`,
+      path: openedAt(org),
       ...demo,
     });
     for (const school of places?.schools ?? [])
@@ -251,14 +260,14 @@ export function placeGroups(
           name: school.name,
           detail: `${roles(org.roles)}, ${org.name}`,
           path: `school/${school.id}`,
-          ...(school.demo ? { demo: true as const } : {}),
+          ...demoOf(school),
         });
     for (const klass of mine)
       teaching.push({
         id: `class:${org.id}:${klass.id}`,
         name: klass.name,
         detail: roleName[klass.role],
-        path: `school/${org.id}/classes/${klass.id}/today`,
+        path: classToday(org.id, klass.id),
         ...demo,
       });
   }
@@ -271,15 +280,15 @@ export function placeGroups(
         name: school.name,
         detail: "School",
         path: `school/${school.id}`,
-        ...(school.demo ? { demo: true as const } : {}),
+        ...demoOf(school),
       });
   for (const klass of classes)
     teaching.push({
       id: `class:${klass.orgId}:${klass.id}`,
       name: klass.name,
       detail: `${roleName[klass.role]}, ${klass.orgName}`,
-      path: `school/${klass.orgId}/classes/${klass.id}/today`,
-      ...(klass.demo ? { demo: true as const } : {}),
+      path: classToday(klass.orgId, klass.id),
+      ...demoOf(klass),
     });
   const practice: PlaceEntry[] = [
     ...(me.adultPractice?.learner

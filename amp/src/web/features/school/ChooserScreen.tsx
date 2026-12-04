@@ -6,7 +6,7 @@ import { Page } from "../../ui/Page";
 import frame from "./SchoolFrame.module.css";
 import { meOptions } from "../../lib/query";
 import { currentSession, orgsOptions } from "./api";
-import { orgHome } from "./paths";
+import { openedAt } from "../spaces/tabs";
 import { PageHead, roleNames } from "./parts";
 import styles from "./School.module.css";
 
@@ -48,10 +48,11 @@ export function ChooserScreen() {
       <PageHead title="Your schools" />
       <ul className={styles.chooserList}>
         {orgs.map((org) => {
-          const home = orgHome(org);
+          // Its own address, or its setup: its guard decides the rest.
+          const home = `/${openedAt(org)}`;
           return (
             <li key={org.id}>
-              <Link to={home.to as never} className={styles.chooserRow}>
+              <Link to={home as never} className={styles.chooserRow}>
                 <span className={styles.chooserName}>{org.name}</span>
                 <span className={styles.chooserRole}>
                   {org.setupPending

@@ -162,8 +162,9 @@ test("Classroom: the class, no family learner, no practice settings", () => {
   render(<DrawerContents close={() => {}} space={space} />);
   expect(screen.queryByText("Pip")).toBeNull();
   expect(screen.queryByRole("link", { name: /practice/i })).toBeNull();
-  // The class, and its school's classes: other classes, earlier years.
-  expect(links()).toEqual(["Grade 4 Math", "School, Alder Grove"]);
+  // Their one class is the place, named with its school: no School row
+  // that would open the class again (schools/opening.ts).
+  expect(links()).toEqual(["Grade 4 Math, Alder Grove"]);
   expect(screen.getByTestId("switcher").dataset.current).toBe(
     `class:${SCHOOL}:${ROOM}`,
   );

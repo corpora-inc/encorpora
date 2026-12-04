@@ -168,8 +168,8 @@ export function schoolRoutes(root: AnyRoute) {
       createRoute({
         getParentRoute: () => orgPlace,
         path: "/",
-        // A head or district reads the overview here. A teacher, and a lone
-        // teacher's one-class school, go straight to their classes: no admin weight.
+        // A head or district reads the overview here. Anyone else goes
+        // straight to their one class, or their classes: no admin weight.
         beforeLoad: guard("orgIndex"),
         loader: guard("orgIndexData"),
         component: screens.overview,
