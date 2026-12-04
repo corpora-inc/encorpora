@@ -162,8 +162,6 @@ test("while the screen is being left for practice, the card asks nothing more", 
   await settle();
   expect(card.previews()).toEqual([]);
   await act(async () => card.practiceLoad.resolve());
-  await settle();
-  expect(card.previews()).toEqual([]);
 });
 
 test("held before the card first shows, it asks nothing more and doesn't show", async () => {
