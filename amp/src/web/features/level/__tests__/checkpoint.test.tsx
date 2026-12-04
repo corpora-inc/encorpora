@@ -77,7 +77,7 @@ test("what moved, in at most two lines: a rise first, with grades for an adult o
 
 test("nothing moved: the answers right without help when most were, else what was practiced, never a judgment", () => {
   expect(progressLines(progress(), { kind: "own" })).toEqual([
-    "You got 6 of 9 right without help.",
+    "You got 6 of the last 9 right without help.",
     "You practiced Adding fractions and Angles.",
   ]);
   expect(progressLines(progress(), { kind: "child" })[0]).toBe(
@@ -140,7 +140,9 @@ async function mount(
 test("an adult at 20: their lines, a workbook from these answers, the quiet ask, and Keep practicing", async () => {
   const history = await mount("adult", 20, 20, 1);
   expect(screen.getByText("20 problems done.")).toBeTruthy();
-  expect(screen.getByText("You got 6 of 9 right without help.")).toBeTruthy();
+  expect(
+    screen.getByText("You got 6 of the last 9 right without help."),
+  ).toBeTruthy();
   expect(screen.getByText("A workbook from these answers")).toBeTruthy();
   const ask = document.querySelector("[data-ask]");
   expect(ask?.getAttribute("data-ask")).toBe("20");
