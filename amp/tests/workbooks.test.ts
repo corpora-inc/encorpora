@@ -13,6 +13,7 @@ import {
   type WorkbookRenderer,
 } from "../src/workbook/pdf.js";
 import { composableDate } from "../src/workbook/routes.js";
+import { workbookWorker } from "../src/workbook/off-thread.js";
 import { sampleLearners, simulateLearner } from "../src/workbook/synthetic.js";
 import { freeAllowance } from "../src/learning/free-allowance.js";
 import { randomUUID } from "node:crypto";
@@ -212,6 +213,149 @@ test("draft options and rolls do not issue workbooks; explicit issue is retry-sa
       404,
     );
   } finally {
+    await server.close();
+  }
+});
+
+test("a preview composes after the learner's transaction ends; an issue composes inside it", async () => {
+  // A parent's Today previews a first workbook for each child. Composing one
+  // takes about a second on the worker; held inside the learner's
+  // transaction, it kept the learner's row and the account's lock, and a
+  // hand-over to that child (the account's lock) and the child's page (their
+  // row) waited behind it.
+  const { repository } = memoryRepository();
+  let open = 0;
+  const watched = {
+    ...repository,
+    transaction: async <T>(
+      account: string,
+      id: string,
+      run: (tx: LearnerTransaction) => Promise<T>,
+    ) => {
+      open += 1;
+      try {
+        return await repository.transaction(account, id, run);
+      } finally {
+        open -= 1;
+      }
+    },
+  } as Repository;
+  const worker = workbookWorker();
+  const compose = worker.compose;
+  const composedWithin: number[] = [];
+  worker.compose = (input) => {
+    composedWithin.push(open);
+    return compose(input);
+  };
+  const server = app(watched);
+  try {
+    const draft = {
+      date: today,
+      minutes: 45,
+      paper: "letter",
+      requestId: randomUUID(),
+      choices: { areas: [], lean: "level", lesson: true },
+    };
+    const preview = await server.inject({
+      method: "POST",
+      url: `${url}/preview`,
+      headers,
+      payload: draft,
+    });
+    assert.equal(preview.statusCode, 200, preview.body);
+    assert.deepEqual(composedWithin, [0], "the preview composed after commit");
+    const issued = await server.inject({
+      method: "POST",
+      url: `${url}/issue`,
+      headers,
+      payload: draft,
+    });
+    assert.equal(issued.statusCode, 201, issued.body);
+    // Same plan, same workbook, wherever it was composed.
+    assert.equal(issued.json().code, preview.json().code);
+    assert.deepEqual(composedWithin, [0, 1], "the issue composed in turn");
+  } finally {
+    worker.compose = compose;
+    await server.close();
+  }
+});
+
+test("an account's previews take turns: the next is read and planned only once the one before is composed; another account's don't wait", async () => {
+  // A parent's Today asks a preview for each child at once. Planned all at
+  // once they only crowded the server ahead of its one compose at a time.
+  const { repository } = memoryRepository();
+  let opened = 0;
+  const watched = {
+    ...repository,
+    transaction: async <T>(
+      account: string,
+      id: string,
+      run: (tx: LearnerTransaction) => Promise<T>,
+    ) => {
+      opened += 1;
+      // Another family, with the same sample learner as theirs.
+      return repository.transaction(
+        account === "neighbour" ? "parent" : account,
+        id,
+        run,
+      );
+    },
+  } as Repository;
+  const worker = workbookWorker();
+  const compose = worker.compose;
+  const held: (() => void)[] = [];
+  const openedAtCompose: number[] = [];
+  worker.compose = (input) => {
+    openedAtCompose.push(opened);
+    return new Promise<void>((release) => held.push(release)).then(() =>
+      compose(input),
+    );
+  };
+  const waitFor = async (done: () => boolean) => {
+    for (let i = 0; i < 200 && !done(); i++)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.ok(done());
+  };
+  const server = app(watched);
+  try {
+    const ask = (account = "parent") =>
+      server.inject({
+        method: "POST",
+        url: `${url}/preview`,
+        headers: { authorization: `Bearer ${account}` },
+        payload: {
+          date: today,
+          minutes: 45,
+          paper: "letter",
+          requestId: randomUUID(),
+          choices: { areas: [], lean: "level", lesson: true },
+        },
+      });
+    const both = [ask(), ask()];
+    await waitFor(() => held.length === 1);
+    // The first is composing; the second has not been read yet.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(opened, 1, "the second waited its turn");
+    // Another family's goes at once.
+    const neighbour = ask("neighbour");
+    await waitFor(() => held.length === 2);
+    assert.deepEqual(openedAtCompose, [1, 2]);
+    held[1]!();
+    assert.equal((await neighbour).statusCode, 200);
+    held[0]!();
+    await waitFor(() => held.length === 3);
+    assert.deepEqual(openedAtCompose, [1, 2, 3]);
+    held[2]!();
+    for (const reply of await Promise.all(both))
+      assert.equal(reply.statusCode, 200, reply.body);
+    // A failed preview passes the turn on.
+    worker.compose = () => Promise.reject(new Error("worker and inline both failed"));
+    const failed = await ask();
+    assert.equal(failed.statusCode, 500);
+    worker.compose = compose;
+    assert.equal((await ask()).statusCode, 200);
+  } finally {
+    worker.compose = compose;
     await server.close();
   }
 });
