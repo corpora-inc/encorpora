@@ -1,7 +1,7 @@
 import type { OrgResource } from "../../../schools/contracts";
 import { schoolOpening } from "../../../schools/opening";
 import { openedAt } from "../spaces/tabs";
-import { orgPath, setupPath } from "./paths";
+import { orgPath } from "./paths";
 
 /* Where a school's addresses that send someone on open for this person,
    decided from what the guard reads (app/school-guards.ts): the org as
@@ -16,13 +16,12 @@ export function schoolLanding(
   org: Pick<OrgResource, "id" | "setupPending" | "solo" | "can">,
   classes: readonly { id: string }[],
 ): string {
-  if (org.setupPending) return `/${setupPath(org.id)}`;
   const opens = schoolOpening({
     solo: org.solo === true,
     overview: !!org.can?.includes("overview.read"),
     classes: classes.length,
   });
-  return `/${openedAt(org.id, opens, classes[0]?.id)}`;
+  return `/${openedAt({ ...org, opens, only: classes[0] })}`;
 }
 
 /** `/school/<org>/calendar`: a school's year is its Calendar; a one-class

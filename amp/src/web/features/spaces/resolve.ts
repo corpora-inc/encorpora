@@ -27,7 +27,6 @@ import {
   familyTabs,
   learnerTabs,
   meTabs,
-  openedAt,
   schoolTabs,
 } from "./tabs";
 import { spaceWords, type SpaceWords } from "./words";
@@ -1065,14 +1064,13 @@ function teachingSpace(
   const oversees = (
     ["overview.read", "staff.read", "license.read"] as const
   ).some((permission) => can.has(permission));
-  // Where the School row leads: where the school opens for them, or, where
-  // that is their one class, the first of its tabs they read; never an
-  // address that would send them on.
-  const schoolHome = !org
-    ? `school/${orgId}`
-    : opens === "class"
-      ? (schoolTabs(org, { lone: true })[0]?.path ?? null)
-      : openedAt(orgId, opens);
+  // Where the School row leads: the school's own address where it opens on
+  // its overview; else the first of its tabs they read (their Classes),
+  // never an address that would send them on.
+  const schoolHome =
+    !org || opens === "overview"
+      ? `school/${orgId}`
+      : (schoolTabs(org, { lone: true })[0]?.path ?? null);
   // A teacher of several classes reaches its Classes (their other classes,
   // earlier years) the same way, without the admin screens. Where the school
   // is their one class, the class is the place: no School row, unless they

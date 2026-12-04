@@ -9,7 +9,8 @@ import { linkRefused } from "../../../lib/link-carry";
 import { sheetState } from "../../../nav/sheet";
 import { Button, buttonClass } from "../../../ui/Button";
 import { classesOptions, orgOptions, orgsOptions, school } from "../api";
-import { forgetInvite, orgHome, rememberedInvite } from "../paths";
+import { forgetInvite, rememberedInvite } from "../paths";
+import { openedAt } from "../../spaces/tabs";
 import { inviteToken, schoolState } from "./school-state";
 
 /**
@@ -108,9 +109,10 @@ export function SchoolNext({
       </div>
     );
   const open = (org: OrgResource, label: string) => {
-    const home = orgHome(org);
+    // Its own address, or its setup: its guard decides the rest.
+    const home = `/${openedAt(org)}`;
     return (
-      <Link to={home.to as never} className={buttonClass("primary")}>
+      <Link to={home as never} className={buttonClass("primary")}>
         {label}
       </Link>
     );

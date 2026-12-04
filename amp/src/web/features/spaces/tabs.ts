@@ -1,6 +1,7 @@
 import { practicePath } from "./identity";
 import type { OrgResource } from "../../../schools/contracts";
 import type { SchoolOpening } from "../../../schools/opening";
+import { setupPath } from "../school/paths";
 import type { TabItem } from "../../ui/Tabs";
 
 /**
@@ -105,18 +106,32 @@ export function classroomTabs(
   ).filter(allowed(can));
 }
 
-/** The address a school opens at (schools/opening.ts): its overview, its one
- * class's Today, or its classes. */
-export const openedAt = (
-  org: string,
-  opens: SchoolOpening,
-  only?: string,
-): string =>
-  opens === "class" && only
-    ? `school/${org}/classes/${only}/today`
-    : opens === "overview"
-      ? `school/${org}`
-      : `school/${org}/classes`;
+/** A class's Today, its home. */
+export const classToday = (org: string, classId: string) =>
+  `school/${org}/classes/${classId}/today`;
+
+/** Where a school's entry leads (schools/opening.ts): its setup until it is
+ * finished, then its overview, its one class's Today or their classes,
+ * never an address that sends them on. Not knowing, its own address
+ * decides. */
+export const openedAt = ({
+  id,
+  setupPending,
+  opens,
+  only,
+}: {
+  id: string;
+  setupPending?: boolean;
+  opens?: SchoolOpening;
+  only?: { id: string };
+}): string =>
+  setupPending
+    ? setupPath(id)
+    : opens === "class" && only
+      ? classToday(id, only.id)
+      : opens === "classes"
+        ? `school/${id}/classes`
+        : `school/${id}`;
 
 /** A school, network or district: exactly what its API says this person may
  * read. Where the school doesn't open on its overview for them (`lone`,
@@ -139,7 +154,7 @@ export function schoolTabs(
       // co-teacher to invite, the aide to add.
       ["staff", "Staff", "staff.read", true, true],
       ["license", "License", "license.read", true, true],
-      ["calendar", "Calendar", "calendar.read", false, org.solo !== true],
+      ["calendar", "Calendar", "calendar.read", false, !org.solo],
       ["privacy", "Privacy", "privacy.read", false, true],
       ["activity", "Activity", "activity.read", false, !lone],
       ["settings", "Settings", "settings.read", false, true],
