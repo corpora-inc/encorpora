@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { firstResultReached } from "../../../learning/first-result";
 import type { WorkbookSummary } from "../../../workbook/contracts";
 import { qk } from "../../lib/keys";
@@ -10,7 +10,6 @@ import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
 import {
   downloadWorkbook,
-  HISTORY_PATIENCE_MS,
   issueWorkbook,
   workbookHistoryOptions,
   workbookPreviewOptions,
@@ -26,42 +25,19 @@ import styles from "./FirstWorkbook.module.css";
 /** The first workbook's length: the day screen's own default. */
 const FIRST_MINUTES = 45;
 
-/*
- * The cards on a screen preview one workbook at a time. A preview is the
- * server's slowest read (the learner's answers, then a compose on one
- * worker per process); asked all at once from a parent's Today, one per
- * child, they only queue there and hold back the screen the parent opens
- * next. Each card's box holds its height while it waits its turn.
- */
-const line: string[] = [];
-const turnListeners = new Set<() => void>();
-const lineChanged = () => turnListeners.forEach((listener) => listener());
-function usePreviewTurn(place: string, waiting: boolean): boolean {
-  useEffect(() => {
-    if (!waiting) return;
-    line.push(place);
-    lineChanged();
-    return () => {
-      line.splice(line.indexOf(place), 1);
-      lineChanged();
-    };
-  }, [place, waiting]);
-  return useSyncExternalStore(
-    (listener) => {
-      turnListeners.add(listener);
-      return () => turnListeners.delete(listener);
-    },
-    () => line[0] === place,
-  );
-}
-
 /**
  * Today's workbook, made from the learner's answers so far, with the
  * defaults (mixed, at level, the day's idea): the one already made today,
  * else a preview, which spends nothing. Downloading issues the preview
  * (one free workbook, when no plan covers them) and saves it.
  */
-export function useFirstWorkbook(learnerId: string, enabled = true) {
+export function useFirstWorkbook(
+  learnerId: string,
+  enabled = true,
+  /** No workbook of theirs exists, so none today: the preview is asked at
+   * once, with no read of the day before it. */
+  none = false,
+) {
   const session = useSession();
   const client = useQueryClient();
   const [date] = useState(localDate);
@@ -76,29 +52,13 @@ export function useFirstWorkbook(learnerId: string, enabled = true) {
   } as const;
   const history = useQuery({
     ...workbookHistoryOptions(session, learnerId, date),
-    enabled,
+    enabled: enabled && !none,
   });
+  // A download puts the one it made here, read or not.
   const made = history.data?.workbooks[0];
-  const [place] = useState(() => crypto.randomUUID());
-  // A preview not answered in this long fails, so it leaves the line.
-  const previewOptions = workbookPreviewOptions(
-    session,
-    learnerId,
-    input,
-    HISTORY_PATIENCE_MS,
-  );
-  const settled = client.getQueryState(previewOptions.queryKey);
-  // In the line while it wants a preview it has not had.
-  const waiting =
-    enabled &&
-    history.isSuccess &&
-    !made &&
-    settled?.data === undefined &&
-    settled?.status !== "error";
-  const turn = usePreviewTurn(place, waiting);
   const preview = useQuery({
-    ...previewOptions,
-    enabled: enabled && history.isSuccess && !made && turn,
+    ...workbookPreviewOptions(session, learnerId, input),
+    enabled: enabled && (none || history.isSuccess) && !made,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -149,16 +109,20 @@ export function FirstWorkbookCard({
   learnerId,
   onDownload,
   held = false,
+  none = false,
 }: {
   learnerId: string;
   /** After the press, before the download (analytics). */
   onDownload?: () => void;
   /** Asks nothing more: the screen is being left. */
   held?: boolean;
+  /** Known to have no workbook yet (`useFirstWorkbook`). */
+  none?: boolean;
 }) {
   const { workbook, error, retry, download } = useFirstWorkbook(
     learnerId,
     !held,
+    none,
   );
   const failed = !workbook && error;
   return (
@@ -257,5 +221,11 @@ export function FirstWorkbookUntilMade({
   // Latched in render (no effect): the card never leaves once shown.
   if (show && !shown) setShown(true);
   if (!show) return null;
-  return <FirstWorkbookCard learnerId={learnerId} held={held} />;
+  return (
+    <FirstWorkbookCard
+      learnerId={learnerId}
+      held={held}
+      none={any.data?.workbooks.length === 0}
+    />
+  );
 }

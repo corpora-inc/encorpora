@@ -97,14 +97,11 @@ export const workbookAreasOptions = (session: AuthSession, learnerId: string) =>
     staleTime: 5 * 60_000,
   });
 
-/** Preparing or changing a draft never issues a workbook or spends allowance.
- * With `patience`, a preview not answered in that long is said to be slow
- * (an error, which Try again asks anew) instead of awaited. */
+/** Preparing or changing a draft never issues a workbook or spends allowance. */
 export const workbookPreviewOptions = (
   session: AuthSession,
   learnerId: string,
   input: WorkbookDraft,
-  patience?: number,
 ) =>
   queryOptions({
     queryKey: qk.account(
@@ -114,27 +111,12 @@ export const workbookPreviewOptions = (
       "preview",
       input,
     ),
-    queryFn: async ({ signal }) => {
-      const late = patience ? AbortSignal.timeout(patience) : undefined;
-      try {
-        return await request(
-          `${workbookPath(learnerId)}/preview`,
-          workbookSummarySchema,
-          {
-            token: session.token,
-            signal: late ? AbortSignal.any([signal, late]) : signal,
-            body: input,
-          },
-        );
-      } catch (error) {
-        if (!signal.aborted && late?.aborted) {
-          const slow = historyTooSlow();
-          slow.log();
-          throw slow;
-        }
-        throw error;
-      }
-    },
+    queryFn: ({ signal }) =>
+      request(`${workbookPath(learnerId)}/preview`, workbookSummarySchema, {
+        token: session.token,
+        signal,
+        body: input,
+      }),
   });
 
 /** Download and Enter results issue the chosen draft once, including retries. */
