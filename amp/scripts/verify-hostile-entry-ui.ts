@@ -449,7 +449,7 @@ async function run(
       // ready to press, and no error.
       await page
         .getByRole("heading", { level: 1 })
-        .filter({ hasText: "Kids put in the time" })
+        .filter({ hasText: "AMP + effort = mastery" })
         .waitFor();
       assert.ok(
         await tryButton(page).first().isEnabled(),

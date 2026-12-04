@@ -287,7 +287,7 @@ const layout = (page: Page) =>
     }),
   );
 const boundaryText = /This screen could not be loaded|Something went wrong/;
-const heading = "Kids put in the time and AMP does the rest.";
+const heading = "AMP + effort = mastery.";
 
 async function run(
   browser: Browser,
