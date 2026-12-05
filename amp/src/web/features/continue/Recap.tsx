@@ -1,17 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
-import { gradeName } from "../../../learning/level-check";
+import { gradeName, measured } from "../../../learning/level-check";
+import { strandNames } from "../../BirthYearPrompt";
 import type { AuthSession } from "../../auth";
 import { meOptions } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
 import { childProgressOptions } from "../family/api";
-import { ownPracticeOptions } from "../me/api";
+import { learnerFrontierOptions } from "../../lib/learning-view";
 import { childFamily } from "../spaces/learner-urls";
 import styles from "./Continue.module.css";
 
-/** One line of what a learner has done so far, from their own record: the
- * problems answered, and where they work now and their strongest area (the
- * adult's own record, or a child's as their parent sees it). Null until
- * there is something true to say. */
+/** One line of what a learner has done so far: the problems answered, and
+ * where they work now and their strongest area. Null until there is
+ * something true to say.
+ *
+ * The level is the one the learner's own level page shows, read from the
+ * same record and named the same way (`gradeName` of its best guess, as
+ * ui/level-range's "Best guess"), so the line can never contradict the page
+ * beside it: the adult's own levels (`/me`) are their live estimate (the
+ * frontier); a child's page is their record as their parent reads it. */
 export function useRecap(
   session: AuthSession | null | undefined,
   learnerId?: string,
@@ -26,9 +32,9 @@ export function useRecap(
       ? me.data.family.learners.find((entry) => entry.id === learnerId)
       : undefined;
   const own = !!learner?.adult && !learner.simulation;
-  const record = useQuery({
-    ...ownPracticeOptions(session!),
-    enabled: !!session && own,
+  const frontier = useQuery({
+    ...learnerFrontierOptions(session!, learnerId ?? ""),
+    enabled: !!session && own && !!learnerId,
   });
   // A child's record is their family's, read by a parent's own sign-in.
   const family =
@@ -47,21 +53,24 @@ export function useRecap(
       `${answered.toLocaleString("en-US")} ${answered === 1 ? "problem" : "problems"} answered`,
     );
   const level = own
-    ? record.data?.record.level
+    ? frontier.data && measured(frontier.data.overall)
+      ? { overall: frontier.data.overall, strands: frontier.data.strands }
+      : null
     : family
       ? child.data?.level
       : null;
-  const strands = own ? record.data?.record.strands : child.data?.strands;
+  const label = (id: string) =>
+    own
+      ? strandNames[id]
+      : child.data?.strands.find((strand) => strand.id === id)?.label;
   if (level) {
     parts.push(`working at ${gradeName(level.overall.level)}`);
-    const strongest = Object.entries(level.strands).sort(
-      ([, a], [, b]) => b.level - a.level,
-    )[0];
-    const label = strands?.find(
-      (strand) => strand.id === strongest?.[0],
-    )?.label;
-    if (label && strongest && strongest[1].level - level.overall.level >= 0.3)
-      parts.push(`strongest in ${label}`);
+    const strongest = Object.entries(level.strands)
+      .filter(([, estimate]) => measured(estimate))
+      .sort(([, a], [, b]) => b.level - a.level)[0];
+    const name = strongest && label(strongest[0]);
+    if (name && strongest[1].level - level.overall.level >= 0.3)
+      parts.push(`strongest in ${name}`);
   }
   if (!parts.length) return null;
   const line = parts.join(" · ");
