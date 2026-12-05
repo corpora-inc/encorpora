@@ -19,7 +19,9 @@ import {
 import { signupNotice } from "../src/parent-followup/contracts.js";
 import { planFollowups } from "../src/parent-followup/planner.js";
 import {
+  deliverDue,
   deliverParentFollowup,
+  resendTransport,
   type Transport,
 } from "../src/parent-followup/worker.js";
 import type { FollowupMail } from "../src/parent-followup/mail.js";
@@ -710,5 +712,85 @@ test(
           .stopped_reason,
         "retired",
       );
+    }),
+);
+
+test(
+  "a 401 or 403 is our setup, not a refusal: the row waits, the run ends loudly; 400, 409 and 422 stop the row",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      for (const id of ["one", "two", "three"]) {
+        await signup(pool, id);
+        await persona(pool, id, "parent");
+      }
+      await planFollowups(pool);
+      const keyed = { ...config, apiKey: "re_synthetic_never_logged" };
+      const answers: number[] = [];
+      let calls = 0;
+      const realFetch = globalThis.fetch;
+      globalThis.fetch = async () => {
+        calls++;
+        return new Response("{}", { status: answers.shift()! });
+      };
+      const messages = async () =>
+        Object.fromEntries(
+          (
+            await pool.query(
+              "SELECT status,count(*)::int n FROM amp_acquisition_messages GROUP BY status",
+            )
+          ).rows.map((r) => [r.status, r.n]),
+        );
+      try {
+        for (const status of [401, 403]) {
+          answers.push(status);
+          calls = 0;
+          const logged: string[] = [];
+          const run = await deliverDue(pool, keyed, resendTransport(keyed), {
+            log: (line: string) => logged.push(line),
+          });
+          assert.equal(calls, 1, `the run ends at the first ${status}`);
+          assert.deepEqual(run, {
+            processed: 1,
+            sent: 0,
+            unclear: 1,
+            stopped: {},
+            halted: status,
+          });
+          assert.equal(logged.length, 1);
+          assert.match(logged[0]!, new RegExp(`"status":${status}`));
+          assert.doesNotMatch(logged[0]!, /re_synthetic_never_logged/);
+        }
+        // Neither row stopped; their messages wait, uncancelled, for a retry.
+        assert.deepEqual(
+          (
+            await pool.query(
+              "SELECT count(*)::int n FROM amp_parent_followup_outbox WHERE stopped_at IS NOT NULL",
+            )
+          ).rows[0].n,
+          0,
+        );
+        assert.deepEqual(await messages(), { sending: 2 });
+
+        // A real refusal still stops the row, and the run counts each reason.
+        await pool.query(
+          "UPDATE amp_parent_followup_outbox SET available_at=now()",
+        );
+        answers.push(400, 409, 422);
+        const run = await deliverDue(pool, keyed, resendTransport(keyed), {
+          log: () => assert.fail("a refusal is not a setup fault"),
+        });
+        assert.deepEqual(run, {
+          processed: 3,
+          sent: 0,
+          unclear: 0,
+          stopped: { "provider-400": 1, "provider-409": 1, "provider-422": 1 },
+          halted: null,
+        });
+        assert.deepEqual(await messages(), { cancelled: 3 });
+      } finally {
+        globalThis.fetch = realFetch;
+      }
     }),
 );

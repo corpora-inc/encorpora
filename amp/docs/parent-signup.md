@@ -53,11 +53,11 @@ Merged: migration 0167 dropped the 0072 trigger `amp_suppress_acquisition_follow
 
 Setting `ACQUISITION_MAIL_LIVE` back to false stops every automatic mail at its next row (`founder-managed`).
 
-Bounces and complaints are not read back yet; a provider refusal stops the row.
+Bounces and complaints are not read back yet. A provider refusal (400, 409, 422) stops the row. A 401 or 403 means our key or sending setup is wrong: the row is not stopped and retries under its usual limits, and the run ends at once.
 
 ## Operations
 
-Set `AMP_PARENT_FOLLOWUP=enabled`, the existing `AMP_ACCOUNTS_URL`, `AMP_MAIL_FROM`, `AMP_MAIL_RESEND_API_KEY`, and the company’s deliverable `AMP_PARENT_FOLLOWUP_POSTAL_ADDRESS` in private runtime configuration. Schedule `npm run parent:followup` every minute. The job queues what is due, sends at most 20 due messages per run and removes expired signup intents. Run only one production schedule; stage uses synthetic recipients and transport stubs.
+Set `AMP_PARENT_FOLLOWUP=enabled`, the existing `AMP_ACCOUNTS_URL`, `AMP_MAIL_FROM`, `AMP_MAIL_RESEND_API_KEY`, and the company’s deliverable `AMP_PARENT_FOLLOWUP_POSTAL_ADDRESS` in private runtime configuration. Schedule `npm run parent:followup` every minute. The job queues what is due, sends at most 20 due messages per run and removes expired signup intents. Its log line counts rows sent, unclear and stopped by reason. A 401 or 403 from the provider ends the run with an error line naming the status (`parent-followup-provider-setup`) and the job exits 1. Run only one production schedule; stage uses synthetic recipients and transport stubs.
 
 Google signup measurement uses `npm run advertising:signup` with private `AMP_GOOGLE_SIGNUP_CONFIG` and the existing `AMP_GOOGLE_MEASUREMENT_CREDENTIALS`. The signup destination must be a separate registration conversion action, with no purchase value. The job records new, verified parent registrations only, deduplicates them, retries with a stable transaction reference and checks provider processing status. Accepted ingestion is not proof of ad attribution. Ad collection withdrawals and expiry remove the associated export payloads. Purchases keep their separate measurement path.
 

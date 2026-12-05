@@ -20,7 +20,25 @@ import { FIRST_RESULT_MIN_ANSWERS } from "./planner.js";
 export type Transport = (
   mail: FollowupMail,
   id: string,
-) => Promise<{ accepted: string } | { stopped: string } | null>;
+) => Promise<
+  { accepted: string } | { stopped: string } | { setup: number } | null
+>;
+/** The provider refused our credentials or sending setup (HTTP 401 or 403):
+ * our fault, not the recipient's. The row is retried like any unclear
+ * outcome and the run ends at once, so one bad key costs one attempt. The
+ * message names the status, never the key. */
+export class ProviderSetupError extends Error {
+  constructor(readonly status: number) {
+    super(
+      `Mail provider refused our setup (HTTP ${status}): check the provider key and sending domain. Delivery stopped for this run; rows retry.`,
+    );
+    this.name = "ProviderSetupError";
+  }
+}
+/** What became of one row: sent with the provider's id, stopped with its
+ * reason, or unclear (retried later with the same key). */
+export type Delivery =
+  { sent: string } | { stopped: string } | { unclear: string };
 
 /**
  * Whether automatic mail may reach an acquisition contact. On since the
@@ -242,7 +260,7 @@ export async function deliverParentFollowup(
   config: MailConfig,
   send: Transport,
   { live = ACQUISITION_MAIL_LIVE }: { live?: boolean } = {},
-) {
+): Promise<Delivery | false> {
   const db = await pool.connect();
   let job;
   try {
@@ -268,7 +286,7 @@ export async function deliverParentFollowup(
         [row.id],
       );
       await db.query("COMMIT");
-      return true;
+      return { stopped: reason };
     }
     const mail: FollowupMail = row.payload ?? (await compose(db, config, row));
     const lease = randomUUID();
@@ -303,7 +321,7 @@ export async function deliverParentFollowup(
       "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
       [job.id],
     );
-    return true;
+    return { stopped: "preferences-changed" };
   }
   let result: Awaited<ReturnType<Transport>> = null;
   try {
@@ -313,6 +331,8 @@ export async function deliverParentFollowup(
   }
   const accepted = result && "accepted" in result ? result.accepted : null;
   const stopped = result && "stopped" in result ? result.stopped : null;
+  // A setup fault (401, 403) is an unclear outcome for the row: neither
+  // accepted nor stopped, same key next time, under the usual limits.
   const updated = await pool.query(
     `UPDATE amp_parent_followup_outbox SET accepted_at=CASE WHEN $2::text IS NOT NULL THEN now() ELSE NULL END,
     receipt=$2,stopped_at=CASE WHEN $3::text IS NOT NULL THEN now() ELSE NULL END,stopped_reason=$3,
@@ -334,7 +354,58 @@ export async function deliverParentFollowup(
       "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
       [job.id],
     );
-  return true;
+  if (result && "setup" in result) throw new ProviderSetupError(result.setup);
+  if (!updated.rowCount) return { unclear: "superseded" };
+  if (accepted) return { sent: accepted };
+  if (stopped) return { stopped };
+  return { unclear: "no-answer" };
+}
+
+/** One run of the job: up to `limit` due rows, and what became of each. A
+ * setup fault ends the run and is logged as an error with its status. */
+export async function deliverDue(
+  pool: Pool,
+  config: MailConfig,
+  send: Transport,
+  {
+    limit = 20,
+    log = (line: string) => console.error(line),
+  }: { limit?: number; log?: (line: string) => void } = {},
+) {
+  const run = {
+    processed: 0,
+    sent: 0,
+    unclear: 0,
+    stopped: {} as Record<string, number>,
+    halted: null as number | null,
+  };
+  while (run.processed < limit) {
+    let delivery: Delivery | false;
+    try {
+      delivery = await deliverParentFollowup(pool, config, send);
+    } catch (error) {
+      if (!(error instanceof ProviderSetupError)) throw error;
+      run.processed++;
+      run.unclear++;
+      run.halted = error.status;
+      log(
+        JSON.stringify({
+          event: "parent-followup-provider-setup",
+          severity: "ERROR",
+          status: error.status,
+          message: error.message,
+        }),
+      );
+      break;
+    }
+    if (!delivery) break;
+    run.processed++;
+    if ("sent" in delivery) run.sent++;
+    else if ("unclear" in delivery) run.unclear++;
+    else
+      run.stopped[delivery.stopped] = (run.stopped[delivery.stopped] ?? 0) + 1;
+  }
+  return run;
 }
 export function resendTransport(config: MailConfig): Transport {
   return async (mail, id) => {
@@ -353,7 +424,9 @@ export function resendTransport(config: MailConfig): Transport {
       const result = (await response.json()) as { id?: string };
       return typeof result.id === "string" ? { accepted: result.id } : null;
     }
-    return [400, 401, 403, 409, 422].includes(response.status)
+    if (response.status === 401 || response.status === 403)
+      return { setup: response.status };
+    return [400, 409, 422].includes(response.status)
       ? { stopped: `provider-${response.status}` }
       : null;
   };
