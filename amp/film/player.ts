@@ -111,11 +111,9 @@ export function mountFilmPlayer(
   scrub.step = "0.1";
   scrub.value = "0";
   scrub.setAttribute("aria-label", "Film position");
-  const time = el(
-    "span",
-    "live-time",
-    bar,
-    `0:00 / ${filmClock(options.duration ?? 0)}`,
+  const time = el("span", "live-time", bar);
+  const clock = time.appendChild(
+    document.createTextNode(`0:00 / ${filmClock(options.duration ?? 0)}`),
   );
   const controls = el("div", "live-tools", bar);
   const speedWrap = el("div", "live-speed-wrap", controls);
@@ -281,7 +279,12 @@ export function mountFilmPlayer(
       "aria-valuetext",
       `${filmClock(t)} of ${filmClock(duration)}`,
     );
-    time.textContent = `${filmClock(t)} / ${filmClock(duration)}`;
+    // The clock's own text changes, only when its reading does. Replacing the
+    // span's text every frame inserts a node into the page, and the app's
+    // :has() rules then restyle the whole document (every element of a large
+    // film) on every frame.
+    const reading = `${filmClock(t)} / ${filmClock(duration)}`;
+    if (clock.data !== reading) clock.data = reading;
     shell.classList.toggle("moved", t > 0.05);
   };
   let wasPlaying = false;
