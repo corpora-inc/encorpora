@@ -3,14 +3,20 @@ import re
 
 import yaml
 
-from amp_ci_plan import ROOT, plan
+from amp_ci_plan import COMPLETENESS_TEST, ROOT, SMOKE_CORE, plan
 
 
 def test_film_kit_uses_its_unit_job_without_application_or_media_work():
     for quick in (False, True):
-        result = plan(['amp/film/cast.ts', 'amp/film/lessons/rectangle-area.json'], quick=quick)
+        result = plan(['amp/film/make.ts', 'amp/film/lessons/rectangle-area.json'], quick=quick)
         assert not result['affected']
         assert not any(result[key] for key in ('core', 'database', 'build', 'browser', 'content', 'native'))
+        # The parts of the kit the app bundles (the player and what it draws
+        # with) are browser code too: the app's build and budget, nothing more.
+        bundled = plan(['amp/film/cast.ts'], quick=quick)
+        assert bundled['build'] and bundled['typecheck']
+        assert not any(bundled[key] for key in ('database', 'browser', 'content', 'native'))
+        assert set(bundled['core']) <= set(SMOKE_CORE) | {COMPLETENESS_TEST}
     workflow = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())
     jobs = workflow['jobs']
     film = jobs['amp-film']

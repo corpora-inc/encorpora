@@ -7,7 +7,7 @@ import subprocess
 import pytest
 import yaml
 
-from amp_ci_plan import COMPLETENESS_TEST, RATCHET_TEST, ROOT, browser_entries, plan, test_catalog as catalog
+from amp_ci_plan import COMPLETENESS_TEST, RATCHET_TEST, ROOT, browser_entries, browser_inputs, plan, test_catalog as catalog
 
 
 def test_single_database_regression_does_not_rebuild_or_sweep_unrelated_suites():
@@ -467,16 +467,56 @@ def test_browser_lanes_verify_configured_font_before_journeys():
         assert not steps[verify].get('continue-on-error')
 
 
-def test_publishing_lesson_films_checks_the_manifest_without_runtime_suites():
+def test_publishing_lesson_films_builds_the_app_and_checks_its_budget_without_runtime_suites():
+    # The manifest is bundled into the app's code (a chunk of its own, loaded
+    # where films are listed): a publish changes what browsers download, so
+    # it runs the build, whose last step is the bundle budget. The film's own
+    # lesson file is the film kit's alone.
     for quick in (True, False):
         result = plan(['amp/src/content/films/manifest.json', 'amp/film/lessons/x--sx.json'], quick=quick)
         assert 'tests/lesson-films.test.ts' in result['core']
-        assert result['typecheck']
+        assert result['typecheck'] and result['build']
         assert not result['database']
-        for key in ('build', 'colors', 'browser', 'browser_scripts', 'content', 'native'):
+        for key in ('colors', 'browser', 'browser_scripts', 'content', 'native'):
             assert not result[key], key
+        lessons_only = plan(['amp/film/lessons/x--sx.json'], quick=quick)
+        assert not lessons_only['build'] and not lessons_only['affected']
     assert (ROOT / 'amp/src/content/films/manifest.json').is_file()
     assert (ROOT / 'amp/tests/lesson-films.test.ts').is_file()
+    package = json.loads((ROOT / 'amp/package.json').read_text())['scripts']
+    assert 'check-bundle-budget.ts' in package['build:public-pathways']
+    assert 'npm run build:public-pathways' in package['build']
+
+
+def test_a_file_outside_src_that_the_app_bundles_runs_the_build():
+    # The film player is the film kit's, but the app bundles it (the film
+    # screen imports it): a change to it, or to anything it imports, is a
+    # change to the app's code and to its budget.
+    bundled = browser_inputs(ROOT)
+    assert 'amp/film/player.ts' in bundled and 'amp/film/stage.ts' in bundled
+    assert 'amp/src/content/films/manifest.json' in bundled
+    assert not any(path.startswith('amp/film/line/') or '/__tests__/' in path or '.test.' in path for path in bundled)
+    for quick in (True, False):
+        result = plan(['amp/film/player.ts'], quick=quick)
+        assert result['build'] and result['typecheck'], quick
+        assert not result['database'] and not result['content']
+
+
+def test_browser_inputs_follow_relative_imports_from_the_web_app(tmp_path):
+    for folder in ('amp/src/web/screens', 'amp/src/content/films', 'amp/kit', 'amp/tests', 'amp/scripts'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/src/web/screens/Screen.tsx').write_text(
+        'import { a } from "../../../kit/a";\nconst later = () => import("../../content/data");\n')
+    (tmp_path / 'amp/src/content/data.ts').write_text('import list from "./films/list.json";\nexport { list };\n')
+    (tmp_path / 'amp/src/content/films/list.json').write_text('{}')
+    (tmp_path / 'amp/kit/a.ts').write_text('export * from "./b";\n')
+    (tmp_path / 'amp/kit/b.ts').write_text('export const b = 1;\n')
+    (tmp_path / 'amp/kit/tool.ts').write_text('import "./b";\n')
+    (tmp_path / 'amp/src/web/screens/Screen.test.tsx').write_text('import "../../../kit/tool";\n')
+    bundled = browser_inputs(tmp_path)
+    assert {'amp/kit/a.ts', 'amp/kit/b.ts', 'amp/src/content/data.ts', 'amp/src/content/films/list.json'} <= bundled
+    assert 'amp/kit/tool.ts' not in bundled
 
 
 @pytest.mark.parametrize('path', ['amp/src/web/features/family/Today.tsx', 'amp/src/web/lib/api.ts'])
