@@ -199,7 +199,7 @@ async function firstRun(page: Page) {
   // Choosing the year saves the child; Next is tapped at once, while that
   // save is in flight, and goes on when it is done (never a dead button).
   await page
-    .getByRole("dialog", { name: "Birth year, Child 1" })
+    .getByRole("listbox", { name: "Birth year, Child 1" })
     .getByRole("option", { name: "2016", exact: true })
     .click();
   await forget(page);

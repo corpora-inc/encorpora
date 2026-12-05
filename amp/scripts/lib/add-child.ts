@@ -25,7 +25,7 @@ export async function addChildInSheet(
       response.request().method() === "POST",
   );
   await page
-    .getByRole("dialog", { name: label })
+    .getByRole("listbox", { name: label })
     .getByRole("option", { name: year, exact: true })
     .click();
   const response = await created;
