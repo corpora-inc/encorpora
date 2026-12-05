@@ -1,3 +1,4 @@
+import errno
 import json
 import os
 from pathlib import Path
@@ -517,6 +518,60 @@ def test_browser_inputs_follow_relative_imports_from_the_web_app(tmp_path):
     bundled = browser_inputs(tmp_path)
     assert {'amp/kit/a.ts', 'amp/kit/b.ts', 'amp/src/content/data.ts', 'amp/src/content/films/list.json'} <= bundled
     assert 'amp/kit/tool.ts' not in bundled
+
+
+def _web_tree(tmp_path, kit_source):
+    for folder in ('amp/src/web', 'amp/kit'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/src/web/App.tsx').write_text('import { count } from "../../kit/count";\n')
+    (tmp_path / 'amp/kit/count.ts').write_text(kit_source)
+    return tmp_path
+
+
+def test_browser_inputs_read_only_real_imports_not_the_word_from_in_code_text(tmp_path):
+    # The film source that once read as an import spanning many lines, then
+    # every way the word `from` or `import` turns up in code that imports nothing.
+    film = (Path(__file__).parent / 'fixtures/film-things-count.ts').read_text()
+    text = film + (
+        '// copied from "./secret" and from \'./secret\'\n'
+        '/* import "./secret"; export * from "./secret" */\n'
+        'const said = "pick one from \'./secret\'";\n'
+        "const note = 'from \"./secret\"';\n"
+        'const line = `from "./secret"`;\n'
+        'const tpl = `import("./secret") ${said} from "./secret"`;\n'
+        'const call = load(from "./secret");\n'
+        'import {\n  real,\n  type Other,\n} from "./real";\n'
+        "export { more } from './more.js';\n"
+        'import data from "./data.json" with { type: "json" };\n'
+        'import "./side";\n'
+        'const later = () => import(\n  "./later?url"\n);\n'
+    )
+    root = _web_tree(tmp_path, text)
+    for name in ('secret', 'real', 'more', 'side', 'later'):
+        (root / f'amp/kit/{name}.ts').write_text('export const x = 1;\n')
+    (root / 'amp/kit/data.json').write_text('{}')
+    bundled = browser_inputs(root)
+    assert {'amp/kit/count.ts', 'amp/kit/real.ts', 'amp/kit/more.ts', 'amp/kit/side.ts', 'amp/kit/later.ts', 'amp/kit/data.json'} <= bundled
+    assert 'amp/kit/secret.ts' not in bundled
+
+
+def test_browser_inputs_treat_a_path_the_filesystem_rejects_as_no_file(tmp_path, monkeypatch, capsys):
+    # A candidate the filesystem cannot even stat (on Linux, ENAMETOOLONG
+    # raises from Path.is_file before Python 3.14) is not a file; the plan goes on.
+    long = 'a' * 300
+    root = _web_tree(tmp_path, f'import "./{long}";\nimport "./b";\n')
+    (root / 'amp/kit/b.ts').write_text('export const b = 1;\n')
+    is_file = Path.is_file
+
+    def stat_or_raise(path):
+        if long in path.name:
+            raise OSError(errno.ENAMETOOLONG, 'File name too long', str(path))
+        return is_file(path)
+
+    monkeypatch.setattr(Path, 'is_file', stat_or_raise)
+    bundled = browser_inputs(root)
+    assert {'amp/kit/count.ts', 'amp/kit/b.ts'} <= bundled
+    assert 'File name too long' in capsys.readouterr().err
 
 
 @pytest.mark.parametrize('path', ['amp/src/web/features/family/Today.tsx', 'amp/src/web/lib/api.ts'])
