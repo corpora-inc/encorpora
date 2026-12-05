@@ -16,7 +16,8 @@
  *     closer than LOOSE is that word's. From LOOSE to DETACHED it is the word's
  *     own last sound come loose: removing it would say "square", so it is joined
  *     back instead, by cutting the silence between them down to JOIN (only silence
- *     is cut). The same for a word's first hiss ("six"). A breath is no hiss
+ *     is cut: a word's quiet murmur before it, MURMUR, stays). The same for a word's
+ *     first hiss ("six"). A breath is no hiss
  *     (SIBILANT) and is never joined;
  *   - but a noise within WORD_TAIL of such a word that the word's own timing covers
  *     (TAIL_CLAIM of it, in every timing there is) is the word's last sound even
@@ -36,7 +37,7 @@
  * takes: unstressed last syllables end 20 to 180 ms before that end; every loose
  * hiss, release and stray ends after it.
  */
-import { AUDIBLE_FOR, cutOut, EDGE, fadeAround, isHeard, isNoise, silence, sounds, SR, type Sound } from "./audio";
+import { AUDIBLE_FOR, cutOut, EDGE, envelope, fadeAround, isHeard, isNoise, lowEnergy, silence, sounds, SR, VOICE_LOW, type Sound } from "./audio";
 
 export type Span = { start: number; end: number };
 export type TimedWord = Span & { text: string };
@@ -65,6 +66,14 @@ export const SIBILANT = 0.025;
  * well inside GAP, so the joined hiss reads as part of the word on any 10 ms grid.
  */
 export const JOIN = 0.01;
+/**
+ * The quiet end of a word before its loose hiss, which a join keeps: the n of "tens" and
+ * "ones" stood as a murmur at -45 to -55 dBFS (under FLOOR, or in bits too short to count
+ * as heard) for 50 to 90 ms before 60 to 200 ms of near silence and the s. Cut with the
+ * silence, the film said "tess" and "once". So a join cuts only after the last voiced
+ * (VOICE_LOW) 10 ms window at or above this, -60 dBFS, between the word and its hiss.
+ */
+export const MURMUR = 0.001;
 /**
  * A word's own last sound that does not measure as a clean hiss. The "ce" of
  * "balance" and the "th" of "tenth" stood 80 ms after the voiced part of the word
@@ -308,12 +317,18 @@ export function repairTake(src: Int16Array, plan: Stray[]) {
     if (ia > 0) { pcm.fill(0, 0, ia); fadeAround(pcm, ia, false, true); }
     if (ib < pcm.length) { pcm.fill(0, ib); fadeAround(pcm, ib, true, false); }
   }
-  // join each loose hiss to its word: cut the silence between them down to JOIN, cutting only silence
-  const loose = plan.filter((s) => s.kind === "join");
-  const cuts = loose.map((s): [number, number] => {
-    const from = s.side === "after" ? s.sound.start - s.gap : s.sound.end;
-    return [from + JOIN / 2, from + s.gap - JOIN / 2];
+  // join each loose hiss to its word: cut the silence between them down to JOIN, cutting only silence.
+  // A word's murmur before its loose end is the word's (MURMUR): the cut starts after it.
+  let env: Float32Array | undefined;
+  const murmur = (w: number) => (env ??= envelope(pcm))[w]! >= MURMUR && lowEnergy(pcm, w / 100, (w + 1) / 100) >= VOICE_LOW;
+  const loose = plan.filter((s) => s.kind === "join").flatMap((s) => {
+    let from = s.side === "after" ? s.sound.start - s.gap : s.sound.end;
+    const to = from + s.gap;
+    if (s.side === "after") for (let w = Math.round(from * 100); w < Math.round(to * 100); w++) if (murmur(w)) from = (w + 1) / 100;
+    const cut: [number, number] = [from + JOIN / 2, to - JOIN / 2];
+    // a murmur that runs up to the hiss has joined it already: nothing to cut
+    return cut[1] - cut[0] > 1e-6 ? [{ s, cut }] : [];
   });
-  const out = cutOut(pcm, cuts);
-  return { pcm: out.pcm, map: out.map, joins: loose.map((s, k) => ({ at: out.map(cuts[k]![0]), word: s.word })) };
+  const out = cutOut(pcm, loose.map((j) => j.cut));
+  return { pcm: out.pcm, map: out.map, joins: loose.map(({ s, cut }) => ({ at: out.map(cut[0]), word: s.word, cut })) };
 }

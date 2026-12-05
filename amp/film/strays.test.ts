@@ -202,6 +202,33 @@ describe("what is part of a word", () => {
     expect(audioProblems(inSilence(fixed.pcm), fixed.joins.map((j) => ({ at: j.at + 0.45, what: "join", within: JOIN / 2 })))).toEqual([]);
   });
 
+  it("a join keeps the quiet nasal before the loose \"s\": \"tens\" is not cut to \"tess\"", () => {
+    // "thirty-one tens." as a cached take has it: the vowel, the n as a murmur under the floor
+    // (-45 to -55 dBFS), near silence, then the loose s. The join used to cut the murmur with the silence.
+    for (const [hum, db] of [[0.06, -50], [0.09, -53], [0.05, -46]] as const) {
+      const v = new Voice().rest(0.1).say(0.35).say(hum, db);
+      const humEnd = v.t;
+      v.rest(0.12);
+      const hissAt = v.t;
+      v.hiss(0.1, -36).rest(0.3);
+      const pcm = v.pcm(), words = [{ text: "tens.", start: 0.1, end: hissAt + 0.05 }];
+      const plan = strayPlan(pcm, words);
+      expect(plan.map((s) => [s.kind, s.word]), `${db} dBFS`).toEqual([["join", "tens."]]);
+      const fixed = repairTake(pcm, plan);
+      // the murmur is all there, sample for sample, up to the fade into the join
+      const keep = Math.round((humEnd - 0.01) * SR);
+      expect(fixed.pcm.slice(0, keep), `${db} dBFS`).toEqual(pcm.slice(0, keep));
+      // the silence after it is still closed to JOIN: the s follows the murmur at once
+      expect(fixed.map(hissAt), `${db} dBFS`).toBeLessThan(humEnd + JOIN + 0.011);
+      expect(loudest(fixed.pcm, fixed.map(hissAt), fixed.map(hissAt) + 0.1)).toBeGreaterThan(1000);
+      // nothing is left to cut: the murmur now runs into the s, and a second repair cuts nothing
+      const again = repairTake(fixed.pcm, strayPlan(fixed.pcm, words.map((w) => ({ ...w, end: fixed.map(w.end) }))));
+      expect(again.joins).toEqual([]);
+      expect(again.pcm.length).toBe(fixed.pcm.length);
+      expect(audioProblems(inSilence(fixed.pcm), fixed.joins.map((j) => ({ at: j.at + 0.45, what: "join", within: JOIN / 2 })))).toEqual([]);
+    }
+  });
+
   it("a breath beside such a word is no part of it: it is removed, not joined", () => {
     const v = new Voice().rest(0.1).say(0.35);
     const wordEnd = v.t;
