@@ -16,15 +16,18 @@ import { PracticeWorkspace } from "../PracticeWorkspace";
 import { generateProblem, templates } from "../../math/engine";
 import type { PublicProblem, TemplateMetadata } from "../../math/contracts";
 import { letteredOptions } from "../../math/figure-panels";
+import { compactAnswerQuery } from "../answer-sheet";
 import { mediaMatches } from "../../../tests/fixtures/viewport-media";
 
 /**
  * Every choice problem, drawn from every template's variants, shows the
- * learner what it asks them to choose. On a phone and in a narrow desktop
- * window (the try flow's 606 pixels), the page either lists every option as
- * a labelled checkbox or radio, or has one enabled answer action, named
- * for what is chosen, that opens them all. Options that only name the
- * figure's letters ("Prism $A$") are always on the page beside the figure.
+ * learner what it asks them to choose. On a phone, a short phone turned
+ * sideways and a narrow desktop window (the try flow's 606 pixels), the
+ * page either lists every option as a labelled checkbox or radio, or has
+ * one enabled answer action, named for what is chosen, that opens them
+ * all. Options that only name the figure's letters ("Prism $A$") are on the
+ * page under the figure, and where a short phone moves them to the sheet,
+ * the sheet shows the figure.
  *
  * It failed first on "Volume of a rectangular prism" (prism-volume-select):
  * six drawn prisms, no option on the page, and an action reading "Select 2
@@ -62,6 +65,7 @@ const SEEDS = 8;
 const viewports = [
   [390, 844],
   [606, 804],
+  [568, 320],
 ] as const;
 
 function viewport(width: number, height: number) {
@@ -147,11 +151,11 @@ test("every choice problem shows its options, or an answer action named for them
       try {
         const onPage = namedOptions(container).length;
         if (onPage >= r.options.length) continue;
-        if (
+        const letters =
           r.kind === "multi-select" &&
-          c.problem.figure &&
-          letteredOptions(r.options)
-        ) {
+          !!c.problem.figure &&
+          !!letteredOptions(r.options);
+        if (letters && !mediaMatches(compactAnswerQuery, width, height)) {
           faults.add(`${where}: figure letters behind the answer action`);
           continue;
         }
@@ -184,6 +188,13 @@ test("every choice problem shows its options, or an answer action named for them
           faults.add(
             `${where}: the answer action opens ${inSheet} of ${r.options.length} options`,
           );
+        if (
+          letters &&
+          !sheet?.querySelector(
+            "details[open] .choice-model .figure, details[open] .choice-model svg",
+          )
+        )
+          faults.add(`${where}: the sheet hides the figure its letters name`);
       } finally {
         unmount();
       }

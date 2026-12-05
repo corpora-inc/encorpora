@@ -66,7 +66,7 @@ import {
 } from "./FigureChoiceInput";
 import { figureChoiceName } from "../math/figure-choice";
 import { panelChoice } from "../math/figure-panels";
-import { answerSheetQuery } from "./answer-sheet";
+import { answerSheetQuery, figureLetterChoices } from "./answer-sheet";
 import { FigurePanelChoice } from "./FigurePanelChoice";
 import { ChoiceList } from "./ChoiceList";
 import {
@@ -996,7 +996,11 @@ export function PracticeWorkspace(props: Props) {
         >
           {includeContext ? (
             <div className="multi-select-context-scroll">
-              <details className="multi-select-question">
+              <details
+                className="multi-select-question"
+                // Letters ("Prism A") are chosen by looking at the figure.
+                open={figureLetterChoices(problem) || undefined}
+              >
                 <summary>Problem and diagram</summary>
                 {answerContext()}
               </details>

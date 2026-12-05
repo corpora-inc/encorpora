@@ -20,6 +20,17 @@ const answeredInProblem = new Set<PublicProblem["response"]["kind"]>([
   "shape-composer",
 ]);
 
+/** A multi-select whose options only name the figure's lettered parts
+ * ("Prism $A$" … "Prism $F$"): without the figure they say nothing. */
+export function figureLetterChoices(problem: PublicProblem): boolean {
+  const response = problem.response;
+  return (
+    response.kind === "multi-select" &&
+    !!problem.figure &&
+    !!letteredOptions(response.options)
+  );
+}
+
 /**
  * The media query under which a problem's answer moves into the answer
  * sheet, behind one answer action under the problem; null when it never
@@ -30,17 +41,16 @@ const answeredInProblem = new Set<PublicProblem["response"]["kind"]>([
  * counting, keep their answer in the sheet. Every other answer goes there
  * only on phones too short to dock it (compactAnswerQuery).
  *
- * A multi-select whose options only name the figure's lettered parts
- * ("Prism $A$" … "Prism $F$") never does: the sheet folds the figure away,
- * leaving letters with nothing to choose by, and short options sit under
- * the figure in a few rows anyway.
+ * Figure-letter choices are short and mean nothing apart from the figure,
+ * so they stay on the page under it like any other answer; on a phone too
+ * short for both, their sheet opens with the figure shown.
  */
 export function answerSheetQuery(problem: PublicProblem): string | null {
   const response = problem.response;
   if (answeredInProblem.has(response.kind) || panelChoice(problem)) return null;
-  if (response.kind === "multi-select" && problem.figure)
-    return letteredOptions(response.options) ? null : "(max-width: 899px)";
-  return response.kind === "unit-square-marking"
+  if (figureLetterChoices(problem)) return compactAnswerQuery;
+  return (response.kind === "multi-select" && problem.figure) ||
+    response.kind === "unit-square-marking"
     ? "(max-width: 899px)"
     : compactAnswerQuery;
 }

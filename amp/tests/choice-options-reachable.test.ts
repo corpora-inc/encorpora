@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { PublicProblem } from "../src/math/contracts";
 import { generateProblem, templates } from "../src/math/engine";
 import { letteredOptions } from "../src/math/figure-panels";
-import { answerSheetQuery } from "../src/web/answer-sheet";
+import { answerSheetQuery, compactAnswerQuery } from "../src/web/answer-sheet";
 import { mediaMatches, practiceViewports } from "./fixtures/viewport-media";
 
 /**
@@ -12,10 +12,13 @@ import { mediaMatches, practiceViewports } from "./fixtures/viewport-media";
  * offers more labelled options than it asks for; options that only name a
  * letter ("Prism $A$") name one the figure draws or the prompt defines; and
  * a multi-select whose options are figure letters keeps them on the page
- * beside the figure at every practice width. The multi-select answer sheet
- * folds the figure away, so those letters would be choices with nothing to
- * choose by, behind one action under the drawing (the try flow's "Volume of
- * a rectangular prism" at 606 pixels wide: six prisms and no options).
+ * under the figure wherever any answer is docked there: only a phone too
+ * short for both moves them to the sheet (which then shows the figure; the
+ * render test checks that). Below 900 pixels every other multi-select with
+ * a figure uses the sheet, whose figure starts folded away, so the letters
+ * were choices with nothing to choose by, behind one action under the
+ * drawing (the try flow's "Volume of a rectangular prism" at 606 pixels
+ * wide: six prisms and no options on the page).
  */
 
 const SEEDS = 8;
@@ -73,7 +76,7 @@ test("a lettered option names a letter the figure draws or the prompt defines", 
   assert.deepEqual(faults, []);
 });
 
-test("figure-letter multi-selects keep their options on the page at every width", () => {
+test("figure-letter multi-selects keep their options on the page wherever answers dock", () => {
   const faults = new Set<string>();
   for (const p of choiceProblems) {
     const r = p.response;
@@ -81,7 +84,10 @@ test("figure-letter multi-selects keep their options on the page at every width"
       continue;
     const query = answerSheetQuery(p);
     const hidden = practiceViewports.filter(
-      ([w, h]) => query !== null && mediaMatches(query, w, h),
+      ([w, h]) =>
+        query !== null &&
+        mediaMatches(query, w, h) &&
+        !mediaMatches(compactAnswerQuery, w, h),
     );
     if (hidden.length)
       faults.add(
