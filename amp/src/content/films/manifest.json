@@ -65,6 +65,28 @@
     ],
     "skill": "absolute-value-equations"
   },
+  "absolute-compound-inequality": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
+  },
   "absolute-value-affine-equation": {
     "id": "absolute-value-affine-equation--sa",
     "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
@@ -403,6 +425,28 @@
       }
     ],
     "skill": "angle-measure"
+  },
+  "affine-linear-inequality": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "angle-benchmark-estimate": {
     "id": "protractor-reading--sp",
@@ -1172,6 +1216,28 @@
     ],
     "skill": "two-step-equations"
   },
+  "border-or-cover-unit": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
   "both-sides-linear-equation": {
     "id": "grouped-both-sides-solve--sg",
     "version": "1092015819b91c412ebb772db42bcc58a130124e6c38d76449d414ce8390312a",
@@ -1240,11 +1306,11 @@
   },
   "bracket-steps": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -1252,10 +1318,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -1304,6 +1370,72 @@
       }
     ],
     "skill": "simple-inequalities"
+  },
+  "budget-items-steps": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
+  },
+  "budget-percent-share": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
+  "budget-whole-items": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "build-shape-by-count": {
     "id": "build-shape-sticks-balls--sb",
@@ -1373,6 +1505,28 @@
       }
     ],
     "skill": "represent-join-separate"
+  },
+  "cancelled-linear-inequality": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "categorical-summary": {
     "id": "picture-graph-questions--sp",
@@ -1801,6 +1955,29 @@
     ],
     "skill": "clock-half-hours"
   },
+  "clock-minute-match": {
+    "id": "clock-minute-match--sc",
+    "version": "3bf47257eb38ad50a024a503222379d5dface42c4052259ec264cb5aec6ed7d5",
+    "title": "Telling time to the minute",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/clock-minute-match--sc/3bf47257eb38ad50a024a503222379d5dface42c4052259ec264cb5aec6ed7d5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/clock-minute-match--sc/3bf47257eb38ad50a024a503222379d5dface42c4052259ec264cb5aec6ed7d5/audio.m4a",
+    "duration": 229.07,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/clock-minute-match--sc/3bf47257eb38ad50a024a503222379d5dface42c4052259ec264cb5aec6ed7d5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/clock-minute-match--sc/3bf47257eb38ad50a024a503222379d5dface42c4052259ec264cb5aec6ed7d5/audio.m4a",
+        "version": "3bf47257eb38ad50a024a503222379d5dface42c4052259ec264cb5aec6ed7d5",
+        "duration": 229.07
+      }
+    ],
+    "skill": "clock-minutes"
+  },
   "coin-name-and-cent-value": {
     "id": "compare-money-sets--sc",
     "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
@@ -1845,6 +2022,28 @@
         "duration": 133.01002267573696
       }
     ]
+  },
+  "combine-like-coefficient": {
+    "id": "combine-like-coefficient--sc",
+    "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+    "title": "Expanding and factoring keep the amount the same",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+    "duration": 550.12,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+        "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+        "duration": 550.12
+      }
+    ],
+    "skill": "linear-expressions"
   },
   "compare-capacity": {
     "id": "compare-lengths--sm",
@@ -1912,6 +2111,29 @@
       }
     ],
     "skill": "compare-decimals"
+  },
+  "compare-decimals-thousandths": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "compare-distributions-choice": {
     "id": "means-in-mads--sm",
@@ -2388,6 +2610,29 @@
       }
     ],
     "skill": "multiplicative-comparison"
+  },
+  "compatible-number-estimate": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
   },
   "complete-area-model": {
     "id": "area-model-product--sa",
@@ -2884,6 +3129,28 @@
     ],
     "skill": "unit-fractions"
   },
+  "constraint-feasible": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
+  },
   "context-domain-range": {
     "id": "graph-domain-range--sg",
     "version": "db4061281b33fce5d780ac34ad5bfd81c7d085c3c51fc4003fa3c4a53cbcb0ac",
@@ -3266,6 +3533,28 @@
     ],
     "skill": "count-to-20"
   },
+  "count-relation-chain": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
+  },
   "count-sequence-missing": {
     "id": "count-sequence-missing--fn",
     "version": "7241795a364e2d4cc194db6149ec098d611ff4004ab074d756a09d7c468fd1e2",
@@ -3332,6 +3621,28 @@
       }
     ],
     "skill": "rectangle-area"
+  },
+  "count-then-size-then-check": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
   },
   "count-unit-squares": {
     "id": "count-unit-squares--sc",
@@ -3444,6 +3755,29 @@
       }
     ],
     "skill": "solid-cross-sections"
+  },
+  "cube-layer-count": {
+    "id": "unit-cube-volume--su",
+    "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+    "title": "Volume in unit cubes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+    "duration": 313.5799546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+        "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+        "duration": 313.5799546485261
+      }
+    ],
+    "skill": "volume-cubes"
   },
   "customary-mixed-units": {
     "id": "metric-length-reverse--sm",
@@ -3647,6 +3981,29 @@
       }
     ],
     "skill": "linear-equations"
+  },
+  "decimal-digit-value": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "decimal-fraction-locate": {
     "id": "decimal-fraction-locate",
@@ -4409,11 +4766,11 @@
   },
   "division-remainder-story": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -4421,10 +4778,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -5149,6 +5506,51 @@
     ],
     "skill": "ratios"
   },
+  "equivalent-trinomial-select": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
+  },
+  "estimate-reasonableness": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
+  },
   "even-as-equal-addends": {
     "id": "pairing-leftover--so",
     "version": "71fdc7d790c18210afc23f0b497433964ee05bcc2894562c419deeb24f711330",
@@ -5195,6 +5597,74 @@
     ],
     "skill": "hundreds-place-value"
   },
+  "exhibit-same-area": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
+  "expanded-decimal": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
+  "expanded-decimal-slots": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
   "expanded-form-missing": {
     "id": "hundreds-model--sh",
     "version": "49530b5879c44af55f637e32c6ca64927b494e98eb20e49be6955bf707533c46",
@@ -5217,6 +5687,29 @@
       }
     ],
     "skill": "hundreds-place-value"
+  },
+  "expanded-sum-to-standard": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "expanded-whole-slots": {
     "id": "digit-value-ratio--sd",
@@ -5352,6 +5845,50 @@
     ],
     "skill": "numerical-expressions"
   },
+  "expression-form-insight": {
+    "id": "combine-like-coefficient--sc",
+    "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+    "title": "Expanding and factoring keep the amount the same",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+    "duration": 550.12,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+        "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+        "duration": 550.12
+      }
+    ],
+    "skill": "linear-expressions"
+  },
+  "expression-form-two-part": {
+    "id": "combine-like-coefficient--sc",
+    "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+    "title": "Expanding and factoring keep the amount the same",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+    "duration": 550.12,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+        "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+        "duration": 550.12
+      }
+    ],
+    "skill": "linear-expressions"
+  },
   "fact-equation-truth-select": {
     "id": "multiplication-division-equation-truth--sm",
     "version": "22ec1a420ba347118bedacf8702a0ec96d955bb1bc3620034ee1f8eef412fbb2",
@@ -5374,6 +5911,28 @@
       }
     ],
     "skill": "multiplication-division-equality"
+  },
+  "factor-large-trinomial": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
   },
   "factor-out-choice": {
     "id": "equivalent-expressions-check--se",
@@ -5511,6 +6070,72 @@
       }
     ],
     "skill": "whole-multiplication"
+  },
+  "fee-budget-inequality": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
+  },
+  "fee-budget-meaning": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
+  },
+  "fee-budget-number-line": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "fee-plan-chain": {
     "id": "linear-model-equation--sm",
@@ -6169,6 +6794,28 @@
       }
     ]
   },
+  "fraction-edge-volume": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
+  },
   "fraction-equivalence-choice": {
     "id": "equivalent-numerator--se",
     "version": "688fb56ee566436ae0ceb19432855b7212adfb055ed516e60a1c6a3f575ade25",
@@ -6552,6 +7199,29 @@
         "duration": 294.69
       }
     ]
+  },
+  "full-kits": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
   },
   "function-evaluation": {
     "id": "function-evaluation--sf",
@@ -7063,6 +7733,28 @@
       }
     ]
   },
+  "graph-of-inequality-number-line": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
+  },
   "graph-of-linear-rule": {
     "id": "linear-initial-value-meaning--sk",
     "version": "7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f",
@@ -7199,6 +7891,28 @@
     ],
     "skill": "gcf-lcm"
   },
+  "greatest-monomial-factor": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
+  },
   "gross-net-pay": {
     "id": "decimal-multiplication--sd",
     "version": "6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb",
@@ -7310,6 +8024,51 @@
       }
     ],
     "skill": "linear-equations"
+  },
+  "grouped-linear-inequality": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
+  },
+  "growing-shape-pattern": {
+    "id": "rule-pattern-term--sr",
+    "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+    "title": "Patterns that follow a rule",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+    "duration": 440.23002267573696,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+        "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+        "duration": 440.23002267573696
+      }
+    ],
+    "skill": "rule-patterns"
   },
   "hierarchy-statement": {
     "id": "quadrilateral-names--sq",
@@ -7539,6 +8298,28 @@
     ],
     "skill": "area-by-counting-squares"
   },
+  "incentive-compare": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
   "independence-test": {
     "id": "independence-test",
     "version": "3f44dadadd4117e82cfe519f3dbbad1aa2e1828fd2e663972b815462abe57a88",
@@ -7604,6 +8385,28 @@
       }
     ],
     "skill": "independent-events"
+  },
+  "inequality-both-sides-number-line": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "inequality-context-bound": {
     "id": "inequality-number-line-choice--si",
@@ -7692,6 +8495,28 @@
       }
     ],
     "skill": "simple-inequalities"
+  },
+  "inequality-solution-blanks": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "inequality-solution-set": {
     "id": "inequality-number-line-choice--si",
@@ -7849,6 +8674,29 @@
     ],
     "skill": "signed-data-summaries"
   },
+  "inverse-round-decimal": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
   "isolate-two-term-formula": {
     "id": "formula-isolate--sf",
     "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
@@ -7914,6 +8762,29 @@
       }
     ],
     "skill": "units-and-precision"
+  },
+  "kit-leftovers": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
   },
   "large-number-line-point": {
     "id": "digit-value-ratio--sd",
@@ -8610,11 +9481,11 @@
   },
   "long-division-quotient": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -8622,10 +9493,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -8925,6 +9796,28 @@
       }
     ],
     "skill": "multiplicative-comparison"
+  },
+  "mcas-cube-prism-statements": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
   },
   "mcas-cylinder-scaling-select": {
     "id": "cylinder-volume--sc",
@@ -9961,6 +10854,28 @@
       }
     ]
   },
+  "monic-quadratic-factorization": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
+  },
   "multidigit-digit-value": {
     "id": "digit-value-ratio--sd",
     "version": "c8913e1e15d63b4581b43de938c4d237c1410e0115265966420b0652fbccf3b3",
@@ -10374,6 +11289,29 @@
     ],
     "skill": "name-shapes"
   },
+  "named-unit-cube-choice": {
+    "id": "unit-cube-volume--su",
+    "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+    "title": "Volume in unit cubes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+    "duration": 313.5799546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+        "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+        "duration": 313.5799546485261
+      }
+    ],
+    "skill": "volume-cubes"
+  },
   "negative-coefficient-equation": {
     "id": "negative-coefficient-equation--su",
     "version": "6be360be82829be334a775119bd647b64061388e6fc5357a5a11ba5c8f01d8ab",
@@ -10528,6 +11466,28 @@
     ],
     "skill": "surface-area"
   },
+  "net-worth-statement": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
   "nonlinear-formula-isolate": {
     "id": "formula-isolate--sf",
     "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
@@ -10572,6 +11532,28 @@
       }
     ],
     "skill": "arithmetic-sequences"
+  },
+  "nonmonic-quadratic-factorization": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
   },
   "number-between-bounds": {
     "id": "digit-value-ratio--sd",
@@ -11071,6 +12053,75 @@
     ],
     "skill": "large-place-value"
   },
+  "pack-equals-product-picture": {
+    "id": "unit-cube-volume--su",
+    "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+    "title": "Volume in unit cubes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+    "duration": 313.5799546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+        "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+        "duration": 313.5799546485261
+      }
+    ],
+    "skill": "volume-cubes"
+  },
+  "pack-equals-product-select": {
+    "id": "unit-cube-volume--su",
+    "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+    "title": "Volume in unit cubes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+    "duration": 313.5799546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+        "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+        "duration": 313.5799546485261
+      }
+    ],
+    "skill": "volume-cubes"
+  },
+  "pack-equals-product-work": {
+    "id": "unit-cube-volume--su",
+    "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+    "title": "Volume in unit cubes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+    "duration": 313.5799546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+        "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+        "duration": 313.5799546485261
+      }
+    ],
+    "skill": "volume-cubes"
+  },
   "pairing-leftover": {
     "id": "pairing-leftover--so",
     "version": "71fdc7d790c18210afc23f0b497433964ee05bcc2894562c419deeb24f711330",
@@ -11336,6 +12387,52 @@
     ],
     "skill": "related-patterns"
   },
+  "pattern-rule-choice": {
+    "id": "rule-pattern-term--sr",
+    "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+    "title": "Patterns that follow a rule",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+    "duration": 440.23002267573696,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+        "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+        "duration": 440.23002267573696
+      }
+    ],
+    "skill": "rule-patterns"
+  },
+  "pattern-term-unknown-rule": {
+    "id": "rule-pattern-term--sr",
+    "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+    "title": "Patterns that follow a rule",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+    "duration": 440.23002267573696,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+        "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+        "duration": 440.23002267573696
+      }
+    ],
+    "skill": "rule-patterns"
+  },
   "pay-exact-coins": {
     "id": "pay-exact-coins--sp",
     "version": "439a749e449fb36c90d5335706b28c255433af19a8850ff6a43a00f9a10ed020",
@@ -11358,6 +12455,28 @@
       }
     ]
   },
+  "payroll-property-tax": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
   "percent-amounts-blanks": {
     "id": "percent-amounts-blanks",
     "version": "93040392980e401d9f15c5863137a2b2ec328c7a20e643879de5ab1d4b93fa3f",
@@ -11379,6 +12498,50 @@
       }
     ],
     "skill": "percentages"
+  },
+  "percent-change-multiplier-entry": {
+    "id": "combine-like-coefficient--sc",
+    "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+    "title": "Expanding and factoring keep the amount the same",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+    "duration": 550.12,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+        "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+        "duration": 550.12
+      }
+    ],
+    "skill": "linear-expressions"
+  },
+  "percent-change-multiplier-form": {
+    "id": "combine-like-coefficient--sc",
+    "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+    "title": "Expanding and factoring keep the amount the same",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+    "duration": 550.12,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+        "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+        "duration": 550.12
+      }
+    ],
+    "skill": "linear-expressions"
   },
   "percent-forms-and-parts": {
     "id": "percent-amounts-blanks",
@@ -11445,6 +12608,28 @@
       }
     ],
     "skill": "percentages"
+  },
+  "percent-rewrite-reasoning": {
+    "id": "combine-like-coefficient--sc",
+    "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+    "title": "Expanding and factoring keep the amount the same",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+    "duration": 550.12,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combine-like-coefficient--sc/78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31/audio.m4a",
+        "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
+        "duration": 550.12
+      }
+    ],
+    "skill": "linear-expressions"
   },
   "pi-as-ratio": {
     "id": "circle-estimate-blanks--sc",
@@ -11913,6 +13098,28 @@
       }
     ],
     "skill": "polynomial-arithmetic"
+  },
+  "polynomial-factoring-patterns": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
   },
   "polynomial-multiplication": {
     "id": "polynomial-multiplication--sp",
@@ -12404,6 +13611,29 @@
     ],
     "skill": "exponent-laws"
   },
+  "profit-cost-breakeven": {
+    "id": "profit-cost-breakeven--sp",
+    "version": "a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24",
+    "title": "Profit, cost and taxes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/audio.m4a",
+    "duration": 398.38997732426304,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/audio.m4a",
+        "version": "a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24",
+        "duration": 398.38997732426304
+      }
+    ],
+    "skill": "financial-literacy-elementary"
+  },
   "proportional-graph": {
     "id": "proportional-graph--sp",
     "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
@@ -12802,6 +14032,28 @@
       }
     ],
     "skill": "shape-hierarchy"
+  },
+  "quartic-factored-form": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
   },
   "quartile-list": {
     "id": "interquartile-range-data--si",
@@ -13337,6 +14589,50 @@
     ],
     "skill": "perimeter"
   },
+  "rectangle-formula-select": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
+  "rectangle-missing-area-side": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
   "rectangle-missing-border-side": {
     "id": "rectangle-border-length--sp",
     "version": "bf6b09c18cd49a454eb8f02247239d8b60405c60cb713f520e7056ee0b7e0327",
@@ -13610,6 +14906,28 @@
       }
     ],
     "skill": "exponent-laws"
+  },
+  "rg-factor-completely": {
+    "id": "monic-quadratic-factorization--sm",
+    "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+    "title": "Factoring finds the product hidden in a sum",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+    "duration": 561.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/monic-quadratic-factorization--sm/4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2/audio.m4a",
+        "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
+        "duration": 561.09
+      }
+    ],
+    "skill": "factor-quadratics"
   },
   "rg-parallelogram-perpendicular": {
     "id": "fl-trapezoid-consequences",
@@ -13941,6 +15259,52 @@
     ],
     "skill": "round-whole-numbers"
   },
+  "round-decimal": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
+  "round-decimal-blanks": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
   "round-large": {
     "id": "digit-value-ratio--sd",
     "version": "c8913e1e15d63b4581b43de938c4d237c1410e0115265966420b0652fbccf3b3",
@@ -14030,6 +15394,98 @@
     ],
     "skill": "round-whole-numbers"
   },
+  "rounds-to-select": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
+  "rule-pattern-feature": {
+    "id": "rule-pattern-term--sr",
+    "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+    "title": "Patterns that follow a rule",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+    "duration": 440.23002267573696,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+        "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+        "duration": 440.23002267573696
+      }
+    ],
+    "skill": "rule-patterns"
+  },
+  "rule-pattern-term": {
+    "id": "rule-pattern-term--sr",
+    "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+    "title": "Patterns that follow a rule",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+    "duration": 440.23002267573696,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+        "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+        "duration": 440.23002267573696
+      }
+    ],
+    "skill": "rule-patterns"
+  },
+  "rule-table-fill-slots": {
+    "id": "rule-pattern-term--sr",
+    "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+    "title": "Patterns that follow a rule",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+    "duration": 440.23002267573696,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rule-pattern-term--sr/389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0/audio.m4a",
+        "version": "389bbdc950a763788bc8935c3fe42d8e8a9c091c1387201bc74c056ff31ef9c0",
+        "duration": 440.23002267573696
+      }
+    ],
+    "skill": "rule-patterns"
+  },
   "ruler-length-difference": {
     "id": "shifted-ruler-length--sr",
     "version": "02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac",
@@ -14072,6 +15528,28 @@
         "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ruler-read-nearest-unit--ws/0ded1c40c00203e0f66cc9f9fae56b8313976f57531e0e405faaba981fd1890c/audio.m4a",
         "version": "0ded1c40c00203e0f66cc9f9fae56b8313976f57531e0e405faaba981fd1890c",
         "duration": 287.97
+      }
+    ]
+  },
+  "same-area-border-choice": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
       }
     ]
   },
@@ -14162,6 +15640,28 @@
         "duration": 119.44
       }
     ]
+  },
+  "sat-entry-inequality-integer": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "sat-entry-rate-numeric": {
     "id": "linear-model-equation--sm",
@@ -14563,6 +16063,29 @@
     ],
     "skill": "scientific-notation"
   },
+  "seats-needed": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
+  },
   "series-recursion": {
     "id": "arithmetic-distant-term--sq",
     "version": "7c8d6e169c2697fa7658e42fc371ea85a55320cd1d541d2345bbbbcdae75f7a1",
@@ -14765,6 +16288,28 @@
       }
     ],
     "skill": "percentages"
+  },
+  "show-work-rental-plans": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
   },
   "signed-context-order": {
     "id": "signed-context-order--ss",
@@ -15193,6 +16738,28 @@
     ],
     "skill": "formula-rearrangement"
   },
+  "solve-justify-inequality": {
+    "id": "affine-linear-inequality--sa",
+    "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+    "title": "Solving inequalities: why a negative flips the sign",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+    "duration": 484.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/affine-linear-inequality--sa/7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043/audio.m4a",
+        "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
+        "duration": 484.86
+      }
+    ],
+    "skill": "linear-inequalities"
+  },
   "solve-square-cube-equation": {
     "id": "root-between-integers--sr",
     "version": "a6558917548a915f96e05b459ffca03a141eb9202f4451a414e4ae2c88b11b1d",
@@ -15353,11 +16920,11 @@
   },
   "spot-the-error": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -15365,10 +16932,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -15484,6 +17051,29 @@
     ],
     "skill": "linear-equations"
   },
+  "staar-multistep-stories": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
+  },
   "staar-nested-grouping": {
     "id": "operation-order--so",
     "version": "f3f3856edc9fa328d37b61cca9c540d4ba770990faddcebfa9d4fd25b298119c",
@@ -15506,6 +17096,29 @@
       }
     ],
     "skill": "numerical-expressions"
+  },
+  "staar-number-word-form": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "staar-order-decimals": {
     "id": "compare-decimals-hundredths",
@@ -15751,6 +17364,29 @@
       }
     ],
     "skill": "multidigit-products"
+  },
+  "standard-to-expanded-choice": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "standard-to-scientific": {
     "id": "scientific-to-standard--ss",
@@ -16134,6 +17770,75 @@
     ],
     "skill": "addition-stories"
   },
+  "strategy-flaw": {
+    "id": "strategy-step-reason--ss",
+    "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+    "title": "Why a strategy works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+    "duration": 328.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+        "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+        "duration": 328.85
+      }
+    ],
+    "skill": "explain-strategies"
+  },
+  "strategy-step-reason": {
+    "id": "strategy-step-reason--ss",
+    "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+    "title": "Why a strategy works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+    "duration": 328.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+        "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+        "duration": 328.85
+      }
+    ],
+    "skill": "explain-strategies"
+  },
+  "strip-diagram-equation": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
+  },
   "strip-diagram-match": {
     "id": "delivery-then-use--sd",
     "version": "0a82af7092c6fd3b0793e0836d7a8d502eb425e5d1b852ee71030f8678190d72",
@@ -16405,6 +18110,29 @@
     ],
     "skill": "subtraction-within-20"
   },
+  "supply-price-choice": {
+    "id": "profit-cost-breakeven--sp",
+    "version": "a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24",
+    "title": "Profit, cost and taxes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/audio.m4a",
+    "duration": 398.38997732426304,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/audio.m4a",
+        "version": "a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24",
+        "duration": 398.38997732426304
+      }
+    ],
+    "skill": "financial-literacy-elementary"
+  },
   "system-crossing-estimate": {
     "id": "system-intersection-reason--sg",
     "version": "4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79",
@@ -16427,6 +18155,28 @@
       }
     ],
     "skill": "linear-systems"
+  },
+  "system-equation-choice": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
   },
   "system-expression-value": {
     "id": "system-intersection-reason--sg",
@@ -16496,6 +18246,28 @@
       }
     ],
     "skill": "linear-systems"
+  },
+  "system-model-value": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
   },
   "system-second-equation": {
     "id": "system-intersection-reason--sg",
@@ -16654,6 +18426,51 @@
       }
     ],
     "skill": "categorical-data"
+  },
+  "tax-bracket-owed": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
+  "tax-kinds-defined": {
+    "id": "profit-cost-breakeven--sp",
+    "version": "a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24",
+    "title": "Profit, cost and taxes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/audio.m4a",
+    "duration": 398.38997732426304,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/profit-cost-breakeven--sp/a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24/audio.m4a",
+        "version": "a6363505ec507d524624eaea73ee5e46d792a6c348c0182b2bd5e79f28edbb24",
+        "duration": 398.38997732426304
+      }
+    ],
+    "skill": "financial-literacy-elementary"
   },
   "teen-frame-compose": {
     "id": "teen-frame-compose--st",
@@ -16951,6 +18768,28 @@
       }
     ],
     "skill": "arithmetic-patterns"
+  },
+  "total-and-cost-equation": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
   },
   "transformation-composition-image": {
     "id": "identify-rigid-motion--si",
@@ -17751,6 +19590,51 @@
     ],
     "skill": "units-and-precision"
   },
+  "unit-cube-volume": {
+    "id": "unit-cube-volume--su",
+    "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+    "title": "Volume in unit cubes",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+    "duration": 313.5799546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-cube-volume--su/f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338/audio.m4a",
+        "version": "f22e0334d0a73ed4bdd31f640f1120e2c46f372b9c6cd1d9c035dfdd03774338",
+        "duration": 313.5799546485261
+      }
+    ],
+    "skill": "volume-cubes"
+  },
+  "unit-fraction-cube-packing": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
+  },
   "unit-fraction-division-slots": {
     "id": "unit-fraction-share--su",
     "version": "1f3937426ba0a9e1ce71f567df19d5987626a1ee5264a529fc991a9429e6cf14",
@@ -18203,6 +20087,73 @@
     ],
     "skill": "operation-properties"
   },
+  "whole-number-equality-choice": {
+    "id": "whole-number-equation-truth--sw",
+    "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+    "title": "True and false equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+    "duration": 288.18002267573695,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+        "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+        "duration": 288.18002267573695
+      }
+    ]
+  },
+  "whole-number-equation-truth": {
+    "id": "whole-number-equation-truth--sw",
+    "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+    "title": "True and false equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+    "duration": 288.18002267573695,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+        "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+        "duration": 288.18002267573695
+      }
+    ]
+  },
+  "whole-pack-ribbon-choice": {
+    "id": "seats-needed--ss",
+    "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+    "title": "Multi-step word problems",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+    "duration": 421.3199319727891,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/seats-needed--ss/d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d/audio.m4a",
+        "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
+        "duration": 421.3199319727891
+      }
+    ],
+    "skill": "multistep-whole-stories"
+  },
   "whole-sharing-fraction": {
     "id": "whole-sharing-fraction--sw",
     "version": "0ad213f337842559c418ebc9b8469de8db9ab21d4ab43d9044dadd8492a728b4",
@@ -18270,6 +20221,52 @@
       }
     ],
     "skill": "unit-fraction-division"
+  },
+  "written-method-meaning": {
+    "id": "strategy-step-reason--ss",
+    "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+    "title": "Why a strategy works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+    "duration": 328.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+        "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+        "duration": 328.85
+      }
+    ],
+    "skill": "explain-strategies"
+  },
+  "written-method-reason": {
+    "id": "strategy-step-reason--ss",
+    "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+    "title": "Why a strategy works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+    "duration": 328.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-step-reason--ss/0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a/audio.m4a",
+        "version": "0d34e592032760bf25304c5e65dba8089d8d42515a30d924481b340b89f9030a",
+        "duration": 328.85
+      }
+    ],
+    "skill": "explain-strategies"
   },
   "your-own-cut": {
     "id": "rectangle-area",
