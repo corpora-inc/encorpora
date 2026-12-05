@@ -91,12 +91,14 @@ test("nothing moved: the answers right without help when most were, else what wa
   expect(progressLines(progress({ independent: 2 }), { kind: "own" })).toEqual([
     "You practiced Adding fractions and Angles.",
   ]);
-  // Nothing at all to say but the count.
-  expect(
-    progressLines(progress({ independent: 0, answered: 0, practiced: [] }), {
-      kind: "child",
-    }),
-  ).toEqual(["10 more problems done."]);
+  // Nothing the title doesn't already say: no line at all, for any reader.
+  const still = progress({ independent: 0, answered: 0, practiced: [] });
+  for (const reader of [
+    { kind: "own" },
+    { kind: "child" },
+    { kind: "grown-up", name: "Pip" },
+  ] as const)
+    expect(progressLines(still, reader)).toEqual([]);
   expect(checkpointTitle(30)).toBe("30 problems done.");
   expect(grownUpTitle("Pip")).toBe("Pip’s math so far");
 });
@@ -195,4 +197,35 @@ test("a child's checkpoint: no grade, no workbook, no ask, no price; one action 
   ).toBeTruthy();
   expect(document.querySelector("input, textarea")).toBeNull();
   expect(track).toHaveBeenCalledWith("show_grown_up", { at: 30 });
+});
+
+/** A window where nothing moved: every answer skipped. */
+const still = (at: 20 | 30 | 90) =>
+  progress({
+    at,
+    since: at === 20 ? 8 : at - 10,
+    answered: 0,
+    independent: 0,
+    practiced: [],
+  });
+
+test("nothing moved: an adult's checkpoint is the title, the workbook and the offer, and no line under the title", async () => {
+  await mount("adult", 20, 20, 1, still(20));
+  expect(screen.getByText("20 problems done.")).toBeTruthy();
+  expect(screen.getByText("A workbook from these answers")).toBeTruthy();
+  expect(document.querySelector("[data-ask]")).toBeTruthy();
+  expect(screen.queryByText(/more problems done/)).toBeNull();
+  // No list at all, so the sheet's spacing holds no empty row.
+  expect(document.querySelector("[data-progress-lines]")).toBeNull();
+});
+
+test("nothing moved: a child's checkpoint, and the grown-up view from it, say no line", async () => {
+  await mount("child", 30, 30, 1, still(30));
+  expect(screen.getByText("30 problems done.")).toBeTruthy();
+  expect(screen.queryByText(/more problems done/)).toBeNull();
+  expect(document.querySelector("[data-progress-lines]")).toBeNull();
+  await act(async () => screen.getByText("Show a grown-up").click());
+  expect(screen.getByText("Pip’s math so far")).toBeTruthy();
+  expect(screen.queryByText(/more problems done/)).toBeNull();
+  expect(document.querySelector("[data-progress-lines]")).toBeNull();
 });
