@@ -71,8 +71,8 @@ export const JOIN = 0.01;
  * "ones" stood as a murmur at -45 to -55 dBFS (under FLOOR, or in bits too short to count
  * as heard) for 50 to 90 ms before 60 to 200 ms of near silence and the s. Cut with the
  * silence, the film said "tess" and "once". So a join keeps the voiced (VOICE_LOW) 10 ms
- * windows at or above this, -60 dBFS, that run on from the word, across dips shorter than
- * GAP, and cuts only after the last of them. A voiced crumb past a longer silence is cut.
+ * windows at or above this, -60 dBFS, that run on from the word, across dips under it of up
+ * to GAP, and cuts only after the last of them. A voiced crumb past a longer silence is cut.
  */
 export const MURMUR = 0.001;
 /**
@@ -321,13 +321,14 @@ export function repairTake(src: Int16Array, plan: Stray[]) {
   // join each loose hiss to its word: cut the silence between them down to JOIN, cutting only silence.
   // A word's murmur before its loose end is the word's (MURMUR): the cut starts after it.
   let env: Float32Array | undefined;
-  const murmur = (w: number) => (env ??= envelope(pcm))[w]! >= MURMUR && lowEnergy(pcm, w / 100, (w + 1) / 100) >= VOICE_LOW;
+  const level = (w: number) => (env ??= envelope(pcm))[w]!;
   const loose = plan.filter((s) => s.kind === "join").flatMap((s) => {
     let from = s.side === "after" ? s.sound.start - s.gap : s.sound.end;
     const to = from + s.gap;
-    // the murmur runs on from the word across dips shorter than GAP; past a longer silence it is not the word's
+    // the murmur runs on from the word across dips of silence up to GAP; past a longer silence it is not the word's
     if (s.side === "after") for (let w = Math.round(from * 100), quiet = 0; w < Math.round(to * 100); w++) {
-      if (murmur(w)) { from = (w + 1) / 100; quiet = 0; } else if (!below(++quiet / 100, GAP)) break;
+      if (level(w) < MURMUR) { if (!within(++quiet / 100, GAP)) break; }
+      else if (lowEnergy(pcm, w / 100, (w + 1) / 100) >= VOICE_LOW) { from = (w + 1) / 100; quiet = 0; }
     }
     const cut: [number, number] = [from + JOIN / 2, to - JOIN / 2];
     // a murmur that runs up to the hiss has joined it already: nothing to cut

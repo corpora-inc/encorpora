@@ -229,9 +229,9 @@ describe("what is part of a word", () => {
     }
   });
 
-  it("the murmur a join keeps runs on from the word: across a short dip, not past a silence", () => {
-    // "ones": the n murmur dips for 20 ms and comes back; it is kept whole
-    const v = new Voice().rest(0.1).say(0.35).say(0.04, -50).rest(0.02).say(0.05, -50);
+  it("the murmur a join keeps runs on from the word: across a dip of up to 30 ms, not past a longer silence", () => {
+    // "observations": the n murmur dips for 30 ms and comes back; it is kept whole
+    const v = new Voice().rest(0.1).say(0.35).say(0.04, -50).rest(0.03).say(0.05, -50);
     const humEnd = v.t;
     v.rest(0.12);
     const hissAt = v.t;
