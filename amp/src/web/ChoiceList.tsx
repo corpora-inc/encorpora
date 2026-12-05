@@ -13,10 +13,15 @@ const TWO_LINES = 1.6;
 export function ChoiceList({
   legend,
   count,
+  across = false,
   children,
 }: {
   legend: string;
   count: number;
+  /** Short options that name parts of the figure ("Prism A"): all in one
+   * row, or in two rows, wherever each fits on one line, so the figure
+   * they name keeps the height. */
+  across?: boolean;
   children: ReactNode;
 }) {
   const list = useRef<HTMLDivElement>(null);
@@ -36,17 +41,27 @@ export function ChoiceList({
         el.clientWidth -
         (parseFloat(style.paddingLeft) || 0) -
         (parseFloat(style.paddingRight) || 0);
-      const half = (inner - (parseFloat(style.columnGap) || 0)) / 2;
-      const fits = [...el.children].every((option) => {
+      const gap = parseFloat(style.columnGap) || 0;
+      const sizes = [...el.children].map((option) => {
         const whole = option.getBoundingClientRect().width;
         const text =
           option.querySelector(".choice-content")?.getBoundingClientRect()
             .width ?? whole;
-        const room = half - (whole - text);
-        return room > 0 && text <= TWO_LINES * room;
+        return { text, frame: whole - text };
       });
+      // Every option reads within `lines` at 1/n of the width.
+      const fitsIn = (n: number, lines: number) =>
+        sizes.every(({ text, frame }) => {
+          const room = (inner - gap * (n - 1)) / n - frame;
+          return room > 0 && text <= lines * room;
+        });
       el.removeAttribute("data-measure");
-      const next = fits ? "2" : "1";
+      const rows = across
+        ? [count, Math.ceil(count / 2)].filter((n) => n > 2)
+        : [];
+      const next = String(
+        rows.find((n) => fitsIn(n, 1)) ?? (fitsIn(2, TWO_LINES) ? 2 : 1),
+      );
       if (el.dataset.columns !== next) el.dataset.columns = next;
     };
     // The edges with more options past them, as the list scrolls.
@@ -77,7 +92,7 @@ export function ChoiceList({
       el.removeEventListener("scroll", scrolled);
       observer.disconnect();
     };
-  }, []);
+  }, [across]);
   return (
     <>
       <legend className="choice-legend">

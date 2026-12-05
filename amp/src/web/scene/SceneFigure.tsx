@@ -13,6 +13,7 @@ export function SceneFigure({
   medium = "screen",
   frame = "start",
   maxHeight,
+  fit,
 }: {
   scene: Scene;
   reveal?: boolean;
@@ -22,6 +23,9 @@ export function SceneFigure({
   frame?: "start" | "end";
   /** Relayout within a short answer sheet while retaining readable label sizes. */
   maxHeight?: number;
+  /** Lay out at this width and draw the whole at this height (the viewBox
+   * contained), as a figure fitted to the room a page leaves it. */
+  fit?: { width: number; height: number };
 }) {
   // Callers often rebuild an equal scene each render (legacy adapters, typed
   // answers re-rendering the workspace): key the layout on content.
@@ -29,6 +33,7 @@ export function SceneFigure({
   const fitted = {
     ...scene,
     ...(compact && { width: Math.min(scene.width ?? 360, COMPACT_WIDTH) }),
+    ...(fit && { width: fit.width }),
     ...(maxHeight !== undefined && {
       maxHeight: Math.min(scene.maxHeight ?? 320, maxHeight),
     }),
@@ -55,6 +60,7 @@ export function SceneFigure({
       kind={kind}
       medium={medium}
       states={states}
+      height={fit?.height}
     />
   );
 }

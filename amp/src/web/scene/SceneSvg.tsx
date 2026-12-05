@@ -314,10 +314,13 @@ export function SceneSvg({
   medium = "screen",
   states,
   className,
+  height,
 }: {
   layout: Layout;
   label: string;
   kind?: string;
+  /** Drawn at this height, its width following (the viewBox contained). */
+  height?: number;
   medium?: Medium;
   states?: Record<string, ItemState>;
   className?: string;
@@ -372,9 +375,10 @@ export function SceneSvg({
       aria-label={label}
       style={
         {
-          maxWidth: layout.width,
+          maxWidth: height === undefined ? layout.width : "100%",
           maxHeight: "none",
-          height: "auto",
+          height: height === undefined ? "auto" : height,
+          ...(height !== undefined && { width: "auto" }),
           aspectRatio: `${layout.width} / ${layout.height}`,
           ...(legible && {
             "--scene-legible-height": `${Math.ceil(legible * 10) / 10}px`,

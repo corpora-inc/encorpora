@@ -66,6 +66,11 @@ import {
 } from "./FigureChoiceInput";
 import { figureChoiceName } from "../math/figure-choice";
 import { panelChoice } from "../math/figure-panels";
+import { answerSheetQuery, figureLetterChoices } from "./answer-sheet";
+import { SceneFigure } from "./scene/SceneFigure";
+import { useCompact } from "./scene/useCompact";
+import { fitLetterFigure, floorLetterFigure } from "./scene/fit";
+import { LetterSheet } from "./LetterSheet";
 import { FigurePanelChoice } from "./FigurePanelChoice";
 import { ChoiceList } from "./ChoiceList";
 import {
@@ -233,9 +238,6 @@ type Props = {
   };
 };
 
-/** Phones too short to keep the keypad docked under the problem. Taller
- * phones, tablets and desktops answer inline with no extra tap. */
-export const compactAnswerQuery = "(max-width: 650px) and (max-height: 640px)";
 /** The two-column practice layout of practice-tablet.css. */
 const sideBySideQuery =
   "(orientation: landscape) and (min-width: 900px) and (min-height: 500px)";
@@ -331,7 +333,11 @@ export function PracticeWorkspace(props: Props) {
   // A choice among lettered panels of the problem's own figure ("Which
   // triangle is isosceles?") is made by tapping the panels; the dock holds
   // the selection readout and Check, as for figure cards.
-  const panels = useMemo(() => panelChoice(problem), [problem.id]);
+  const panelOptions = useMemo(() => panelChoice(problem), [problem.id]);
+  // A figure that did not draw its panels lists the choices instead, so the
+  // problem always has something to choose (FigurePanelChoice logs it).
+  const [undrawnPanels, setUndrawnPanels] = useState<string | null>(null);
+  const panels = undrawnPanels === problem.id ? null : panelOptions;
   // Structured work is built in the problem: steps or proof lines, with
   // the keypad over the dock; the dock holds progress, Clear and Check.
   const work =
@@ -403,29 +409,51 @@ export function PracticeWorkspace(props: Props) {
     props.next();
   }
   const [lessonError, setLessonError] = useState("");
-  // Diagram questions need room above a six-statement answer sheet. Below the
-  // side-by-side workspace width, keep that sheet behind a clear answer action.
-  const answerLayoutQuery =
-    (multiResponse && problem.figure) || marking
-      ? "(max-width: 899px)"
-      : compactAnswerQuery;
+  // Where the answer moves behind one answer action (answer-sheet.ts); a
+  // problem answered in place never does.
+  const sheetQuery = useMemo(() => answerSheetQuery(problem), [problem.id]);
+  const answerLayoutQuery = sheetQuery ?? "not all";
   const [compactQuery, setCompact] = useState(
     () => matchMedia(answerLayoutQuery).matches,
   );
-  // These answer in the problem itself and never use the answer dialog.
-  const answersInProblem =
-    !!plot ||
-    !!trend ||
-    !!lineBuild ||
-    !!parts ||
-    !!figures ||
-    !!panels ||
-    !!work ||
-    !!equalAddends ||
-    !!counters ||
-    !!pegs ||
-    !!shapes;
-  const compact = compactQuery && !answersInProblem;
+  // Figure-letter choices ("Prism A" … "Prism F") are made by looking at the
+  // figure, so it shows whole beside every option and Check: laid out to
+  // the height the page leaves it, and only where it cannot read there do
+  // the options move to the sheet, which then shows the figure first.
+  // Measured for each problem and window size (below), before paint.
+  const letterScene = useMemo(
+    () =>
+      figureLetterChoices(problem) && problem.figure?.kind === "scene"
+        ? problem.figure.scene
+        : null,
+    [problem.id],
+  );
+  const sceneCompact = useCompact();
+  const [windowSize, setWindowSize] = useState(
+    () => `${innerWidth}x${innerHeight}`,
+  );
+  useEffect(() => {
+    if (!letterScene) return;
+    const resized = () => setWindowSize(`${innerWidth}x${innerHeight}`);
+    addEventListener("resize", resized);
+    return () => removeEventListener("resize", resized);
+  }, [!!letterScene]);
+  const [letterFit, setLetterFit] = useState<{
+    key: string;
+    /** The figure's layout width and drawn height on the page; null when
+     * the sheet holds the options instead. */
+    figure: { width: number; height: number } | null;
+    /** With the options in the sheet, the figure fitted to the page that
+     * is left: the action takes far less height than the options. */
+    alone?: { width: number; height: number } | null;
+  } | null>(null);
+  // A prompt or option list that settles to a new size (its fonts arrive,
+  // the options take fewer columns) is measured again.
+  const [relaid, setRelaid] = useState(0);
+  const fitKey = `${problem.id}:${windowSize}:${relaid}`;
+  const fitted = letterScene && letterFit?.key === fitKey ? letterFit : null;
+  const lettersInSheet = !!fitted && fitted.figure === null;
+  const compact = letterScene ? lettersInSheet : compactQuery;
   // Side by side (practice-tablet.css), the feedback sheet has its own
   // column; stacked, it covers the dock only, so a plotted answer's grid and
   // its feedback overlay stay in view and the explanation opens on request.
@@ -533,6 +561,87 @@ export function PracticeWorkspace(props: Props) {
     return () => media.removeEventListener("change", changed);
   }, []);
   const stage = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Measured once with the options on the page; once more, when they
+    // moved to the sheet, for the figure alone.
+    if (!letterScene || (fitted && (fitted.figure || "alone" in fitted)))
+      return;
+    const host = stage.current;
+    const content = host?.querySelector<HTMLElement>(".problem-content");
+    const figure = content?.querySelector<HTMLElement>("[data-letter-figure]");
+    // Not laid out (a test document): the options stay on the page.
+    if (!host || !content || !figure || !host.clientWidth) return;
+    const px = (value: string) => parseFloat(value) || 0;
+    const outer = (e: Element) => {
+      const style = getComputedStyle(e);
+      return (
+        e.getBoundingClientRect().height +
+        px(style.marginTop) +
+        px(style.marginBottom)
+      );
+    };
+    // Everything in the problem but the figure: prompt, padding, margins.
+    const style = getComputedStyle(content);
+    let others = px(style.paddingTop) + px(style.paddingBottom);
+    for (const child of content.children)
+      others +=
+        child === figure
+          ? px(getComputedStyle(child).marginTop) +
+            px(getComputedStyle(child).marginBottom)
+          : outer(child);
+    // Options squeezed into a scrolling list give that height back first.
+    const list = host.parentElement?.querySelector<HTMLElement>(
+      ".answer-dock .choice-options",
+    );
+    const squeezed = list
+      ? Math.max(0, list.scrollHeight - list.clientHeight)
+      : 0;
+    // A window too short for the whole surface scrolls it: that much less.
+    const bottom = Math.max(
+      ...[...(host.parentElement?.children ?? [])].map(
+        (e) => e.getBoundingClientRect().bottom,
+      ),
+    );
+    const beyond = Math.max(0, bottom - innerHeight);
+    const room = Math.floor(host.clientHeight - others - squeezed - beyond - 4);
+    const fit = fitLetterFigure(letterScene, sceneCompact, room);
+    setLetterFit(
+      fitted
+        ? // The page keeps the whole figure in view even below 12 px
+          // labels: it reads at full size one tap away, in the sheet.
+          {
+            ...fitted,
+            alone: fit ?? {
+              width: floorLetterFigure(letterScene, sceneCompact).width,
+              height: Math.max(room, 1),
+            },
+          }
+        : { key: fitKey, figure: fit },
+    );
+  });
+  useEffect(() => {
+    const host = stage.current;
+    if (!letterScene || !host || typeof ResizeObserver === "undefined") return;
+    // The sizes seen so far; the first report of each is where it started.
+    const seen = new Map<Element, string>();
+    const observer = new ResizeObserver((entries) => {
+      let changed = false;
+      for (const entry of entries) {
+        const now = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`;
+        const was = seen.get(entry.target);
+        seen.set(entry.target, now);
+        if (was !== undefined && was !== now) changed = true;
+      }
+      if (changed) setRelaid((n) => n + 1);
+    });
+    for (const watched of [
+      host.querySelector(".problem-content .question"),
+      // Present only while the options are on the page.
+      host.parentElement?.querySelector(".answer-dock .choice-options"),
+    ])
+      if (watched) observer.observe(watched);
+    return () => observer.disconnect();
+  }, [letterScene, fitKey, lettersInSheet]);
   useLayoutEffect(() => {
     // Each problem starts at its prompt's first line, wherever the last one
     // was scrolled to.
@@ -968,6 +1077,7 @@ export function PracticeWorkspace(props: Props) {
           <ChoiceList
             legend={problem.response.label}
             count={problem.response.options.length}
+            across={!!letterScene}
           >
             {problem.response.options.map((option) => (
               <label
@@ -1007,7 +1117,16 @@ export function PracticeWorkspace(props: Props) {
             outcome ? advance() : submitAnswer();
           }}
         >
-          {includeContext ? (
+          {includeContext && letterScene ? (
+            // Letters are chosen by looking: the figure, then the options.
+            <LetterSheet
+              scene={letterScene}
+              problemId={problem.id}
+              compact={sceneCompact}
+            >
+              {optionFields}
+            </LetterSheet>
+          ) : includeContext ? (
             <div className="multi-select-context-scroll">
               <details className="multi-select-question">
                 <summary>Problem and diagram</summary>
@@ -1262,10 +1381,12 @@ export function PracticeWorkspace(props: Props) {
           {compact ? (
             <button
               className="compact-answer-action"
+              // Opens the choices: drawn as a button, not an empty answer slot.
+              data-choices={choice || undefined}
               disabled={busy}
               onClick={() => setEntering(true)}
             >
-              {compactAnswerLabel}
+              <MathText text={compactAnswerLabel} />
             </button>
           ) : (
             answerControls()
@@ -1695,7 +1816,8 @@ export function PracticeWorkspace(props: Props) {
     problem.response.kind === "multi-select"
       ? selectedIds.length
         ? `Review ${selectedIds.length} of ${problem.response.selectionCount} selected`
-        : `Select ${problem.response.selectionCount} statements`
+        : // The family's own words name what is chosen ("Choose 2 prisms").
+          problem.response.label
       : response
         ? choice
           ? "Review your choice"
@@ -1829,6 +1951,8 @@ export function PracticeWorkspace(props: Props) {
         <div
           className="problem-stage"
           data-shape-review={shapes && outcome && !sideBySide ? "" : undefined}
+          // Sized by its fitted figure, not a share of the screen.
+          data-letter-fit={letterScene ? "" : undefined}
           ref={stage}
           tabIndex={0}
           aria-label="Problem workspace"
@@ -1853,13 +1977,20 @@ export function PracticeWorkspace(props: Props) {
               // the figure.
               work?.diagram?.kind !== "area" &&
               work?.diagram?.kind !== "columns" &&
-              (choice ||
-              plot ||
-              trend ||
-              lineBuild ||
-              parts ||
-              figures ||
-              work ? (
+              (letterScene ? (
+                <div className="letter-figure" data-letter-figure="">
+                  <SceneFigure
+                    scene={letterScene}
+                    fit={fitted?.figure ?? fitted?.alone ?? undefined}
+                  />
+                </div>
+              ) : choice ||
+                plot ||
+                trend ||
+                lineBuild ||
+                parts ||
+                figures ||
+                work ? (
                 <ChoiceFigure
                   figure={problem.figure}
                   maxHeight={lineBuild ? 900 : undefined}
@@ -1880,6 +2011,7 @@ export function PracticeWorkspace(props: Props) {
                 choice={panels}
                 value={outcome ? outcome.response : response}
                 onChange={setResponse}
+                undrawn={() => setUndrawnPanels(problem.id)}
                 locked={locked}
                 review={
                   outcome && !outcome.skipped
@@ -2040,7 +2172,13 @@ export function PracticeWorkspace(props: Props) {
           ref={dock}
           // Where the answer moves behind the compact answer action. Browser
           // checks read it rather than keep a copy of these rules.
-          data-answer-dialog={answersInProblem ? undefined : answerLayoutQuery}
+          data-answer-dialog={
+            letterScene
+              ? lettersInSheet
+                ? "all"
+                : undefined
+              : (sheetQuery ?? undefined)
+          }
         >
           {sideBySide && (work || figures) && (
             <section
@@ -2179,7 +2317,10 @@ export function PracticeWorkspace(props: Props) {
                 ? "choice-entry-dialog"
                 : ""
           }
-          title="Your answer"
+          // Figure letters: the task the action named ("Choose 2 prisms").
+          title={
+            letterScene ? <MathText text={compactAnswerLabel} /> : "Your answer"
+          }
           close={() => setEntering(false)}
         >
           {!(multiResponse && problem.figure) && answerContext()}
