@@ -1,0 +1,7738 @@
+{
+  "id": "integer-addition--si",
+  "title": "Subtracting a number is adding its opposite",
+  "skill": "signed-addition",
+  "teaches": [
+    "signed-fraction-sum",
+    "signed-changes-sum"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6.3,
+          -3.4,
+          6.3,
+          7.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "L0": [
+            -5.4,
+            0
+          ],
+          "L1": [
+            -6.15,
+            0
+          ],
+          "R0": [
+            5.4,
+            0
+          ],
+          "R1": [
+            6.15,
+            0
+          ],
+          "D": [
+            -2,
+            0
+          ],
+          "e1": [
+            -3.7,
+            6.2
+          ],
+          "e2": [
+            -1.75,
+            6.2
+          ],
+          "e3": [
+            0.45,
+            6.2
+          ],
+          "e4": [
+            3.5,
+            6.2
+          ],
+          "opl": [
+            -2.35,
+            4.7
+          ],
+          "numl": [
+            1.45,
+            4.7
+          ],
+          "C0": [
+            2.5,
+            2.2
+          ],
+          "C1": [
+            -2.5,
+            2.2
+          ],
+          "z0": [
+            0,
+            -2.4
+          ],
+          "z1": [
+            0,
+            0
+          ],
+          "negp": [
+            -3,
+            -1.9
+          ],
+          "posp": [
+            3,
+            -1.9
+          ],
+          "ra": [
+            -3.5,
+            0
+          ],
+          "rb": [
+            0.6,
+            0
+          ],
+          "ral": [
+            -3.5,
+            0.2
+          ],
+          "rbl": [
+            0.6,
+            0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -5.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "endL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "endR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "zline",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "neg",
+            "label": "\\longleftarrow\\ \\text{negative}",
+            "at": "negp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "pos",
+            "label": "\\text{positive}\\ \\longrightarrow",
+            "at": "posp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "dot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 19,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "-2",
+            "at": "e1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "-",
+            "at": "e2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "(-5)",
+            "at": "e3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "=\\,?",
+            "at": "e4",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "opname",
+            "label": "\\text{subtract}",
+            "at": "opl",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "numname",
+            "label": "\\text{the number }{-5}",
+            "at": "numl",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "chg",
+            "vector": [
+              "C0",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "units",
+            "seg": [
+              "C0",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "ticks": 1,
+            "tickAt": [
+              0,
+              0.2,
+              0.4,
+              0.6,
+              0.8
+            ]
+          },
+          {
+            "id": "chgn",
+            "label": "\\text{5 units left}",
+            "at": "chg",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "far": 1.2
+          },
+          {
+            "id": "chga",
+            "label": "|{-5}|=5",
+            "at": "chg",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "far": 1.2
+          },
+          {
+            "id": "rda",
+            "dot": "ra",
+            "ink": "violet",
+            "r": 14
+          },
+          {
+            "id": "rdb",
+            "dot": "rb",
+            "ink": "violet",
+            "r": 14
+          },
+          {
+            "id": "rla",
+            "label": "-\\frac{7}{2}",
+            "at": "ral",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "rlb",
+            "label": "0.6",
+            "at": "rbl",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A number sits at negative two, to the left of zero. Now subtract negative five. Make a guess: can subtraction carry this number across zero, and make it positive?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Find $-2-(-5)$. Can subtracting make it positive?"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "sits",
+              "until": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x2",
+                "x3"
+              ],
+              "at": "subtract",
+              "until": "Can"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "carry",
+              "until": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": "x4",
+              "at": "positive"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "On a number line, positive numbers are right of zero, and negative numbers are left of it.",
+          "do": [
+            {
+              "do": "show",
+              "target": "pos",
+              "at": "positive"
+            },
+            {
+              "do": "text",
+              "text": "Right of $0$: positive. Left of $0$: negative.",
+              "at": "positive"
+            },
+            {
+              "do": "draw",
+              "target": "zline",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "neg",
+              "at": "negative"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Integers are the whole numbers and their negatives.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "integers",
+              "meaning": "$\\ldots,-2,-1,0,1,2,\\ldots$",
+              "at": "Integers"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "negatives"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "This problem has three minus signs, doing two different jobs. The sign on negative two and the sign on negative five belong to the numbers. Negative five means a change to the left, five units long.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2-(-5)",
+              "id": "q"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2",
+                "x3"
+              ],
+              "at": "three",
+              "until": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": "x2",
+              "at": "different",
+              "until": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": "x1",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "x3",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "numname",
+              "at": "belong"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "chg",
+                "units"
+              ],
+              "at": "change",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "$-5$: a change of $5$ units to the left",
+              "at": "means"
+            },
+            {
+              "do": "show",
+              "target": "chgn",
+              "at": "five",
+              "nth": 3
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "That length is the absolute value of negative five: its distance from zero, which is five.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "chg",
+                "units"
+              ],
+              "at": "length",
+              "until": "distance"
+            },
+            {
+              "do": "term",
+              "word": "absolute value",
+              "meaning": "A number's distance from $0$.",
+              "at": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": "zline",
+              "at": "distance",
+              "until": "which"
+            },
+            {
+              "do": "show",
+              "target": "chga",
+              "at": "which"
+            },
+            {
+              "do": "write",
+              "tex": "|{-5}|=5",
+              "fresh": true,
+              "at": "which"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The middle sign is the operation: subtract. It asks us to undo that change. First, watch the change being made.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2-(-5)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "x2",
+              "at": "middle"
+            },
+            {
+              "do": "show",
+              "target": "opname",
+              "at": "operation"
+            },
+            {
+              "do": "text",
+              "text": "The middle sign says subtract: undo the change of $-5$.",
+              "at": "undo"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.3,
+          -2.6,
+          6.3,
+          8
+        ],
+        "points": {
+          "L0": [
+            -5.4,
+            0
+          ],
+          "L1": [
+            -6.15,
+            0
+          ],
+          "R0": [
+            5.4,
+            0
+          ],
+          "R1": [
+            6.15,
+            0
+          ],
+          "D": [
+            3,
+            0
+          ],
+          "T0": [
+            3,
+            1.6
+          ],
+          "T1": [
+            3,
+            1.6
+          ],
+          "s0": [
+            3,
+            0
+          ],
+          "s1": [
+            3,
+            1.6
+          ],
+          "F0": [
+            3,
+            4.15
+          ],
+          "F1": [
+            -2,
+            4.15
+          ],
+          "G0": [
+            -2,
+            2.7
+          ],
+          "G1": [
+            3,
+            2.7
+          ],
+          "h0": [
+            -2,
+            0
+          ],
+          "h1": [
+            -2,
+            1.6
+          ],
+          "j0": [
+            -2,
+            2.7
+          ],
+          "j1": [
+            -2,
+            4.15
+          ],
+          "k0": [
+            3,
+            2.7
+          ],
+          "k1": [
+            3,
+            4.15
+          ],
+          "z0": [
+            0,
+            0
+          ],
+          "z1": [
+            0,
+            1.4
+          ],
+          "title": [
+            0,
+            6.9
+          ],
+          "under": [
+            0.5,
+            -1.9
+          ],
+          "m5": [
+            -5,
+            0
+          ],
+          "p5": [
+            5,
+            0
+          ],
+          "o5": [
+            0,
+            0
+          ],
+          "b1": [
+            -5,
+            -1.2
+          ],
+          "b0": [
+            0,
+            -1.2
+          ],
+          "b2": [
+            5,
+            -1.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -5.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "endL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "endR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "zline",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sline",
+            "seg": [
+              "s0",
+              "s1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "hline",
+            "seg": [
+              "h0",
+              "h1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "trail",
+            "vector": [
+              "T0",
+              "T1"
+            ],
+            "ink": "blue",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "dot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 19
+          },
+          {
+            "id": "t1",
+            "label": "3+(-5)",
+            "at": "title",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "t2",
+            "label": "-2-(-5)=\\,?",
+            "at": "title",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "t3",
+            "label": "-2-(-5)=3",
+            "at": "title",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "left5",
+            "label": "\\text{add }{-5}\\text{: 5 left}",
+            "at": "trail",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "fwd",
+            "vector": [
+              "F0",
+              "F1"
+            ],
+            "ink": "blue",
+            "w": 12
+          },
+          {
+            "id": "fwdn",
+            "label": "\\text{add }{-5}\\text{: 5 left}",
+            "at": "fwd",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "back",
+            "vector": [
+              "G0",
+              "G1"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "backn",
+            "label": "\\text{subtract }{-5}\\text{: 5 right}",
+            "at": "back",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "jl",
+            "seg": [
+              "j0",
+              "j1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "kl",
+            "seg": [
+              "k0",
+              "k1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "going",
+            "label": "\\text{going back: to the right}",
+            "at": "under",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "dm",
+            "dot": "m5",
+            "ink": "blue",
+            "r": 17
+          },
+          {
+            "id": "dp",
+            "dot": "p5",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "dimL",
+            "dim": [
+              "b1",
+              "b0"
+            ],
+            "side": "s",
+            "tex": "\\text{5 from }0",
+            "ink": "blue"
+          },
+          {
+            "id": "dimR",
+            "dim": [
+              "b0",
+              "b2"
+            ],
+            "side": "s",
+            "tex": "\\text{5 from }0",
+            "ink": "warm"
+          },
+          {
+            "id": "opp",
+            "label": "-5\\ \\text{ and }\\ 5\\ \\text{ are opposites}",
+            "at": "title",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start at three, and add negative five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3+(-5)",
+              "fresh": true,
+              "id": "a1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot",
+                "t1"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "sline",
+              "at": "three"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative five means five units left. Watch the arrow grow.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -2,
+                  0
+                ],
+                "T1": [
+                  -2,
+                  1.6
+                ]
+              },
+              "at": "Watch",
+              "dur": 2.6
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "It crossed zero, and landed at negative two. So three plus negative five equals negative two.",
+          "do": [
+            {
+              "do": "show",
+              "target": "left5",
+              "at": "crossed"
+            },
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "landed"
+            },
+            {
+              "do": "write",
+              "tex": "=-2",
+              "at": "So"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "You already know subtraction undoes addition: three plus four is seven, so seven minus four returns to three.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Subtracting takes a change back.",
+              "at": "undoes"
+            },
+            {
+              "do": "write",
+              "tex": "3+4=7",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "7-4=3",
+              "fresh": true,
+              "at": "seven",
+              "nth": 2
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding negative five took three to negative two. So negative two minus negative five must take that change back.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3+(-5)=-2",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "t1",
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "-2-(-5)=\\,?",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "left5",
+              "at": "back"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the dot retrace its path, while the leftward trail disappears behind it.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "dot",
+              "until": "retrace"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  3,
+                  0
+                ],
+                "T1": [
+                  3,
+                  1.6
+                ]
+              },
+              "at": "retrace",
+              "dur": 3.4
+            },
+            {
+              "do": "show",
+              "target": "going",
+              "at": "trail"
+            },
+            {
+              "do": "highlight",
+              "target": "going",
+              "at": "disappears"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Across zero, back to three. So yes: negative two minus negative five is three. Subtracting made a negative number positive.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "zline",
+              "at": "zero",
+              "until": "back"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "back",
+              "until": "yes"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "t2",
+                "going"
+              ],
+              "at": "yes"
+            },
+            {
+              "do": "show",
+              "target": "t3",
+              "at": "yes"
+            },
+            {
+              "do": "answer",
+              "tex": "-2-(-5)=3",
+              "at": "yes"
+            },
+            {
+              "do": "highlight",
+              "target": "t3",
+              "at": "three",
+              "nth": 2,
+              "until": "made"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "positive"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now hold the two trips side by side. Adding negative five went five units left. Subtracting negative five went five units right.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2-(-5)",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sline",
+                "hline",
+                "zline"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "jl",
+                "kl"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "fwd",
+              "at": "Adding",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "fwdn",
+              "at": "left"
+            },
+            {
+              "do": "draw",
+              "target": "back",
+              "at": "Subtracting",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "backn",
+              "at": "right"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five units right is exactly what adding five does. So subtracting negative five is the same as adding five, and we get three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "back",
+                "backn"
+              ],
+              "at": "Five",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "t3",
+              "at": "So",
+              "until": "same"
+            },
+            {
+              "do": "write",
+              "tex": "=-2+5",
+              "at": "same",
+              "id": "k1"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "we"
+            },
+            {
+              "do": "write",
+              "tex": "=3",
+              "at": "three"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five left and then five right is no change at all: negative five plus five equals zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fwd",
+                "fwdn"
+              ],
+              "at": "left",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "back",
+                "backn"
+              ],
+              "at": "right",
+              "until": "change"
+            },
+            {
+              "do": "write",
+              "tex": "-5+5=0",
+              "fresh": true,
+              "at": "negative"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two numbers that add to zero are called opposites, or additive inverses. They sit the same distance from zero, on opposite sides.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-5+5=0",
+              "fresh": true
+            },
+            {
+              "do": "term",
+              "word": "opposites (additive inverses)",
+              "meaning": "Two numbers whose sum is $0$, such as $-5$ and $5$.",
+              "at": "called"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fwd",
+                "fwdn",
+                "back",
+                "backn",
+                "t3",
+                "dot",
+                "jl",
+                "kl"
+              ],
+              "at": "called"
+            },
+            {
+              "do": "show",
+              "target": [
+                "opp",
+                "dm",
+                "dp"
+              ],
+              "at": "opposites"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dimL",
+                "dimR"
+              ],
+              "at": "distance"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -5.2,
+          6.5,
+          6.6
+        ],
+        "points": {
+          "t1": [
+            -0.45,
+            -3.8
+          ],
+          "t2": [
+            0.45,
+            -3.8
+          ],
+          "t3": [
+            0.45,
+            5.5
+          ],
+          "t4": [
+            -0.45,
+            5.5
+          ],
+          "bc": [
+            0,
+            -4.15
+          ],
+          "q1": [
+            -0.25,
+            -4.1
+          ],
+          "q2": [
+            0.25,
+            -4.1
+          ],
+          "q3": [
+            0.25,
+            3
+          ],
+          "q4": [
+            -0.25,
+            3
+          ],
+          "k5a": [
+            -0.45,
+            5
+          ],
+          "k5b": [
+            -0.95,
+            5
+          ],
+          "k4a": [
+            -0.45,
+            4
+          ],
+          "k4b": [
+            -0.75,
+            4
+          ],
+          "k3a": [
+            -0.45,
+            3
+          ],
+          "k3b": [
+            -0.95,
+            3
+          ],
+          "k2a": [
+            -0.45,
+            2
+          ],
+          "k2b": [
+            -0.75,
+            2
+          ],
+          "k1a": [
+            -0.45,
+            1
+          ],
+          "k1b": [
+            -0.75,
+            1
+          ],
+          "k0a": [
+            -0.45,
+            0
+          ],
+          "k0b": [
+            -0.95,
+            0
+          ],
+          "n1a": [
+            -0.45,
+            -1
+          ],
+          "n1b": [
+            -0.75,
+            -1
+          ],
+          "n2a": [
+            -0.45,
+            -2
+          ],
+          "n2b": [
+            -0.95,
+            -2
+          ],
+          "n3a": [
+            -0.45,
+            -3
+          ],
+          "n3b": [
+            -0.75,
+            -3
+          ],
+          "l5": [
+            -1.15,
+            5
+          ],
+          "l3": [
+            -1.15,
+            3
+          ],
+          "l0": [
+            -1.15,
+            0
+          ],
+          "ln2": [
+            -1.15,
+            -2
+          ],
+          "r3": [
+            0.45,
+            3
+          ],
+          "r3b": [
+            4.8,
+            3
+          ],
+          "rn2": [
+            0.45,
+            -2
+          ],
+          "rn2b": [
+            4.8,
+            -2
+          ],
+          "A0": [
+            1.7,
+            3
+          ],
+          "A1": [
+            1.7,
+            -2
+          ],
+          "B0": [
+            3.9,
+            -2
+          ],
+          "B1": [
+            3.9,
+            3
+          ],
+          "cap": [
+            0,
+            6.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "tube",
+            "poly": [
+              "t1",
+              "t2",
+              "t3",
+              "t4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "bulb",
+            "circle": "bc",
+            "r": 0.7,
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "liq",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "k5a",
+              "k5b"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "k4a",
+              "k4b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "k3a",
+              "k3b"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "k0a",
+              "k0b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "seg": [
+              "n1a",
+              "n1b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n2",
+            "seg": [
+              "n2a",
+              "n2b"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "seg": [
+              "n3a",
+              "n3b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "v5",
+            "label": "5",
+            "at": "l5",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "v3",
+            "label": "3",
+            "at": "l3",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "0",
+            "at": "l0",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "vn2",
+            "label": "-2",
+            "at": "ln2",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "r3",
+              "r3b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "rn2",
+              "rn2b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "fall",
+            "vector": [
+              "A0",
+              "A1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "falln",
+            "label": "-5",
+            "at": "fall",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "B0",
+              "B1"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "risen",
+            "label": "+5",
+            "at": "rise",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "deg",
+            "label": "\\text{degrees}",
+            "at": "cap",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A thermometer reads three degrees, and the temperature falls five degrees.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Start at $3^\\circ$. Fall $5^\\circ$, then rise $5^\\circ$."
+            },
+            {
+              "do": "draw",
+              "target": "fall",
+              "at": "falls",
+              "dur": 2.0
+            },
+            {
+              "do": "move",
+              "points": {
+                "q3": [
+                  0.25,
+                  -2
+                ],
+                "q4": [
+                  -0.25,
+                  -2
+                ]
+              },
+              "at": "falls",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": [
+                "g2",
+                "falln"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "3+(-5)=-2",
+              "fresh": true,
+              "at": "five"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it rises five, right back to three.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "rises",
+              "dur": 2.0
+            },
+            {
+              "do": "move",
+              "points": {
+                "q3": [
+                  0.25,
+                  3
+                ],
+                "q4": [
+                  -0.25,
+                  3
+                ]
+              },
+              "at": "rises",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "risen",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "-2+5=3",
+              "fresh": true,
+              "at": "back"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those opposite changes, together, make a change of zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fall",
+                "falln",
+                "rise",
+                "risen"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "answer",
+              "tex": "(-5)+5=0",
+              "at": "Together"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a1": [
+            2.1,
+            9.5
+          ],
+          "a2": [
+            5.2,
+            9.5
+          ],
+          "a3": [
+            8.7,
+            9.5
+          ],
+          "b1": [
+            2.1,
+            5.3
+          ],
+          "b2": [
+            5.2,
+            5.3
+          ],
+          "b3": [
+            8.7,
+            5.3
+          ],
+          "u1": [
+            2.1,
+            8.4
+          ],
+          "w1": [
+            2.1,
+            6.4
+          ],
+          "u2": [
+            5.2,
+            8.4
+          ],
+          "w2": [
+            5.2,
+            6.4
+          ],
+          "u3": [
+            8.7,
+            8.4
+          ],
+          "w3": [
+            8.7,
+            6.4
+          ],
+          "m0": [
+            0.6,
+            3.7
+          ],
+          "m1": [
+            11.4,
+            3.7
+          ],
+          "c1": [
+            6,
+            2.5
+          ],
+          "c2": [
+            6,
+            0.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "a",
+            "label": "-2",
+            "at": "a1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "o",
+            "label": "-",
+            "at": "a2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "n",
+            "label": "(-5)",
+            "at": "a3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "keep",
+            "vector": [
+              "u1",
+              "w1"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "keepn",
+            "label": "\\text{keep}",
+            "at": "keep",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ch1",
+            "vector": [
+              "u2",
+              "w2"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "ch1n",
+            "label": "\\text{change}",
+            "at": "ch1",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "ch2",
+            "vector": [
+              "u3",
+              "w3"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "ch2n",
+            "label": "\\text{change}",
+            "at": "ch2",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ra",
+            "label": "-2",
+            "at": "b1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "ro",
+            "label": "+",
+            "at": "b2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "rn",
+            "label": "5",
+            "at": "b3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "rule",
+            "seg": [
+              "m0",
+              "m1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "other1",
+            "label": "-16+15",
+            "at": "c1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "other2",
+            "label": "=\\;-16-(-15)",
+            "at": "c2",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "That return trip is the whole idea. For any rational numbers *p* and *q*, subtracting *q* gives the same result as adding the opposite of *q*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Subtracting a number is adding its opposite."
+            },
+            {
+              "do": "write",
+              "tex": "p-q=p+(-q)",
+              "fresh": true,
+              "at": "subtracting",
+              "id": "rl"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a",
+                "o",
+                "n"
+              ],
+              "at": "For"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Many students remember it as keep, change, change. Keep the first number, sign and all. Change subtract into add. And change the second number into its opposite.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Memory tip: Keep, change, change.",
+              "at": "keep"
+            },
+            {
+              "do": "draw",
+              "target": "keep",
+              "at": "Keep",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "keepn",
+                "ra"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "draw",
+              "target": "ch1",
+              "at": "Change",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "ch1n",
+                "ro"
+              ],
+              "at": "add"
+            },
+            {
+              "do": "draw",
+              "target": "ch2",
+              "at": "change",
+              "nth": 4
+            },
+            {
+              "do": "show",
+              "target": [
+                "ch2n",
+                "rn"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "-2-(-5)=-2+5",
+              "fresh": true,
+              "at": "opposite"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -10.4,
+          -3.6,
+          3.4,
+          7.6
+        ],
+        "points": {
+          "L0": [
+            -9.4,
+            0
+          ],
+          "L1": [
+            -10.2,
+            0
+          ],
+          "R0": [
+            2.4,
+            0
+          ],
+          "R1": [
+            3.2,
+            0
+          ],
+          "D": [
+            -2,
+            0
+          ],
+          "title": [
+            -3.5,
+            6.5
+          ],
+          "a0": [
+            0,
+            2.3
+          ],
+          "a1": [
+            -2,
+            2.3
+          ],
+          "a2": [
+            -7,
+            2.3
+          ],
+          "za": [
+            0,
+            0
+          ],
+          "zb": [
+            0,
+            4.9
+          ],
+          "d1": [
+            -7,
+            -1.35
+          ],
+          "d0": [
+            0,
+            -1.35
+          ],
+          "e0": [
+            0,
+            3.5
+          ],
+          "e1": [
+            -8,
+            3.5
+          ],
+          "f0": [
+            -8,
+            1.5
+          ],
+          "f1": [
+            -5,
+            1.5
+          ],
+          "c1": [
+            -8,
+            0.75
+          ],
+          "c2": [
+            -5,
+            0.75
+          ],
+          "c3": [
+            -5,
+            4.15
+          ],
+          "c4": [
+            -8,
+            4.15
+          ],
+          "cl": [
+            -6.5,
+            4.9
+          ],
+          "b1l": [
+            -1.6,
+            3.5
+          ],
+          "d5": [
+            -5,
+            -1.35
+          ],
+          "stay": [
+            -4.4,
+            2
+          ],
+          "g0": [
+            0,
+            3.5
+          ],
+          "g1": [
+            -3,
+            3.5
+          ],
+          "g2": [
+            -3,
+            1.35
+          ],
+          "g3": [
+            0,
+            1.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -9.4,
+              2.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "endL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "endR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "zline",
+            "seg": [
+              "za",
+              "zb"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "zone",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "A1",
+            "vector": [
+              "a0",
+              "a1"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "A1n",
+            "label": "\\text{2 left}",
+            "at": "A1",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "A2",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "violet",
+            "w": 11
+          },
+          {
+            "id": "A2n",
+            "label": "\\text{5 left}",
+            "at": "A2",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "dimA",
+            "dim": [
+              "d1",
+              "d0"
+            ],
+            "side": "s",
+            "tex": "2+5=7\\text{ units left}",
+            "ink": "accent"
+          },
+          {
+            "id": "B1",
+            "vector": [
+              "e0",
+              "e1"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "B1n",
+            "label": "\\text{8 left}",
+            "at": "b1l",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "C1",
+            "vector": [
+              "g0",
+              "g1"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "C1n",
+            "label": "\\text{3 left}",
+            "at": "C1",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "C2",
+            "vector": [
+              "g2",
+              "g3"
+            ],
+            "ink": "violet",
+            "w": 11
+          },
+          {
+            "id": "C2n",
+            "label": "\\text{3 right}",
+            "at": "C2",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "te",
+            "label": "-3+3",
+            "at": "title",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "B2",
+            "vector": [
+              "f0",
+              "f1"
+            ],
+            "ink": "violet",
+            "w": 11
+          },
+          {
+            "id": "B2n",
+            "label": "\\text{3 right}",
+            "at": "B2",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "cancel",
+            "label": "\\text{3 right cancels 3 left}",
+            "at": "cl",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "dimB",
+            "dim": [
+              "d5",
+              "d0"
+            ],
+            "side": "s",
+            "tex": "8-3=5\\text{ units left}",
+            "ink": "accent"
+          },
+          {
+            "id": "dot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 19,
+            "start": true
+          },
+          {
+            "id": "ta",
+            "label": "-2+(-5)",
+            "at": "title",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "tb",
+            "label": "-8+3",
+            "at": "title",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "tc",
+            "label": "-2+0",
+            "at": "title",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "stayn",
+            "label": "\\text{no arrow, no movement}",
+            "at": "stay",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So where does a sum end up? Start two units left of zero, at negative two, and add negative five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2+(-5)",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "A1",
+              "at": "Start"
+            },
+            {
+              "do": "show",
+              "target": "A1n",
+              "at": "units"
+            },
+            {
+              "do": "highlight",
+              "target": "ta",
+              "at": "add"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both changes point left, so their lengths join: two and five make seven. We land on negative seven.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "A2",
+              "at": "join",
+              "dur": 1.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -7,
+                  0
+                ]
+              },
+              "at": "join",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "A2n",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "dimA",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "-2+(-5)=-7",
+              "at": "land",
+              "id": "sa"
+            },
+            {
+              "do": "text",
+              "text": "Same direction: the lengths combine.",
+              "at": "land"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice: two minus signs here, and the answer is still negative. Both signs belong to numbers; nothing is subtracted. Both changes point left, so the sum is left of zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ta",
+              "at": "two",
+              "until": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "answer",
+              "until": "Both"
+            },
+            {
+              "do": "text",
+              "text": "Both signs belong to numbers: both changes point left.",
+              "at": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A1",
+                "A2"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "sum"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now start at negative eight: eight units left. Adding three turns around and comes back three to the right.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-8+3",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "A1",
+                "A1n",
+                "A2",
+                "A2n",
+                "dimA",
+                "ta"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "tb"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -8,
+                  0
+                ]
+              },
+              "at": "eight",
+              "dur": 0.9
+            },
+            {
+              "do": "draw",
+              "target": "B1",
+              "at": "eight",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "B1n",
+              "at": "left"
+            },
+            {
+              "do": "draw",
+              "target": "B2",
+              "at": "turns",
+              "dur": 1.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -5,
+                  0
+                ]
+              },
+              "at": "turns",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "B2n",
+              "at": "right"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The three rightward units cancel three of the eight leftward units. Five leftward units survive, so the sum is negative five.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "zone",
+                "cancel"
+              ],
+              "at": "cancel"
+            },
+            {
+              "do": "draw",
+              "target": "dimB",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "-8+3=-5",
+              "at": "sum"
+            },
+            {
+              "do": "text",
+              "text": "Opposite directions: what doesn't cancel survives.",
+              "at": "sum"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding zero is a change with no length: at negative two, the dot stays put.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2+0",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "B1",
+                "B1n",
+                "B2",
+                "B2n",
+                "zone",
+                "cancel",
+                "dimB",
+                "tb"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "tc"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -2,
+                  0
+                ]
+              },
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "stayn",
+              "at": "stays"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "stays"
+            },
+            {
+              "do": "write",
+              "tex": "-2+0=-2",
+              "at": "stays"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That gives the shortcut. Same signs: add the absolute values, and keep the sign.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Same"
+            },
+            {
+              "do": "text",
+              "text": "Same signs: add the absolute values. Keep the sign.",
+              "at": "Same"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tc",
+                "stayn"
+              ],
+              "at": "Same"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ta",
+                "A1",
+                "A1n",
+                "A2",
+                "A2n",
+                "dimA"
+              ],
+              "at": "Same"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -7,
+                  0
+                ]
+              },
+              "at": "Same",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": "dimA",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "-2+(-5)=-(2+5)=-7",
+              "fresh": true,
+              "at": "keep"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Different signs: subtract the smaller absolute value from the larger, and keep the sign of the number farther from zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Different signs: subtract the smaller absolute value from the larger. Keep the sign of the number farther from $0$.",
+              "at": "Different"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ta",
+                "A1",
+                "A1n",
+                "A2",
+                "A2n",
+                "dimA"
+              ],
+              "at": "Different"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tb",
+                "B1",
+                "B1n",
+                "B2",
+                "B2n",
+                "zone",
+                "dimB"
+              ],
+              "at": "Different"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -5,
+                  0
+                ]
+              },
+              "at": "Different",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "zone",
+                "B2",
+                "B2n"
+              ],
+              "at": "subtract",
+              "until": "keep"
+            },
+            {
+              "do": "write",
+              "tex": "-8+3=-(8-3)=-5",
+              "fresh": true,
+              "at": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B1",
+                "B1n"
+              ],
+              "at": "farther"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "When the two numbers are opposites, equal lengths in opposite directions cancel completely. Opposites add to zero: negative three plus three is zero.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tb",
+                "B1",
+                "B1n",
+                "B2",
+                "B2n",
+                "zone",
+                "dimB"
+              ],
+              "at": "When"
+            },
+            {
+              "do": "show",
+              "target": "te",
+              "at": "When"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -3,
+                  0
+                ]
+              },
+              "at": "equal",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "C1",
+              "at": "equal",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "C1n",
+              "at": "equal"
+            },
+            {
+              "do": "draw",
+              "target": "C2",
+              "at": "directions",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  0,
+                  0
+                ]
+              },
+              "at": "directions",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "C2n",
+              "at": "directions"
+            },
+            {
+              "do": "clear",
+              "at": "cancel"
+            },
+            {
+              "do": "text",
+              "text": "Equal lengths in opposite directions cancel: opposites add to $0$.",
+              "at": "cancel"
+            },
+            {
+              "do": "write",
+              "tex": "-3+3=0",
+              "fresh": true,
+              "at": "negative"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -0.45,
+          0.45,
+          1.28
+        ],
+        "points": {
+          "L0": [
+            -1.07,
+            0
+          ],
+          "L1": [
+            -1.16,
+            0
+          ],
+          "R0": [
+            0.32,
+            0
+          ],
+          "R1": [
+            0.41,
+            0
+          ],
+          "k4a": [
+            -1,
+            -0.035
+          ],
+          "k4b": [
+            -1,
+            0.035
+          ],
+          "k3a": [
+            -0.75,
+            -0.035
+          ],
+          "k3b": [
+            -0.75,
+            0.035
+          ],
+          "k2a": [
+            -0.5,
+            -0.035
+          ],
+          "k2b": [
+            -0.5,
+            0.035
+          ],
+          "k1a": [
+            -0.25,
+            -0.035
+          ],
+          "k1b": [
+            -0.25,
+            0.035
+          ],
+          "k0a": [
+            0,
+            -0.035
+          ],
+          "k0b": [
+            0,
+            0.035
+          ],
+          "kpa": [
+            0.25,
+            -0.035
+          ],
+          "kpb": [
+            0.25,
+            0.035
+          ],
+          "n4": [
+            -1,
+            -0.17
+          ],
+          "n3": [
+            -0.75,
+            -0.17
+          ],
+          "n2": [
+            -0.5,
+            -0.17
+          ],
+          "n1": [
+            -0.25,
+            -0.17
+          ],
+          "n0": [
+            0,
+            -0.17
+          ],
+          "np": [
+            0.25,
+            -0.17
+          ],
+          "a00": [
+            -0.25,
+            0.56
+          ],
+          "a01": [
+            0,
+            0.56
+          ],
+          "a02": [
+            0,
+            0.8
+          ],
+          "a03": [
+            -0.25,
+            0.8
+          ],
+          "a10": [
+            -0.5,
+            0.56
+          ],
+          "a11": [
+            -0.25,
+            0.56
+          ],
+          "a12": [
+            -0.25,
+            0.8
+          ],
+          "a13": [
+            -0.5,
+            0.8
+          ],
+          "a20": [
+            -0.75,
+            0.56
+          ],
+          "a21": [
+            -0.5,
+            0.56
+          ],
+          "a22": [
+            -0.5,
+            0.8
+          ],
+          "a23": [
+            -0.75,
+            0.8
+          ],
+          "h0": [
+            -0.75,
+            0.27
+          ],
+          "h1": [
+            -0.25,
+            0.27
+          ],
+          "h2": [
+            -0.25,
+            0.51
+          ],
+          "h3": [
+            -0.75,
+            0.51
+          ],
+          "b00": [
+            -0.75,
+            0.27
+          ],
+          "b01": [
+            -0.5,
+            0.27
+          ],
+          "b02": [
+            -0.5,
+            0.51
+          ],
+          "b03": [
+            -0.75,
+            0.51
+          ],
+          "b10": [
+            -0.5,
+            0.27
+          ],
+          "b11": [
+            -0.25,
+            0.27
+          ],
+          "b12": [
+            -0.25,
+            0.51
+          ],
+          "b13": [
+            -0.5,
+            0.51
+          ],
+          "ca0": [
+            -0.95,
+            0.68
+          ],
+          "cb0": [
+            -0.875,
+            0.39
+          ],
+          "va": [
+            0,
+            0.89
+          ],
+          "vb": [
+            -0.75,
+            0.89
+          ],
+          "wa": [
+            -0.75,
+            0.15
+          ],
+          "wb": [
+            -0.25,
+            0.15
+          ],
+          "m0": [
+            -0.75,
+            0
+          ],
+          "o0": [
+            0,
+            0
+          ],
+          "D": [
+            0,
+            0
+          ],
+          "title": [
+            -0.37,
+            1.18
+          ],
+          "c1": [
+            -0.625,
+            0.68
+          ],
+          "c2": [
+            -0.375,
+            0.68
+          ],
+          "c0": [
+            -0.125,
+            0.68
+          ],
+          "d1": [
+            -0.625,
+            0.39
+          ],
+          "d2": [
+            -0.375,
+            0.39
+          ],
+          "dh": [
+            -0.5,
+            0.39
+          ],
+          "ans": [
+            -0.25,
+            -0.34
+          ]
+        },
+        "parts": [
+          {
+            "id": "lineL",
+            "vector": [
+              "o0",
+              "L1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "o0",
+              "R1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tk4",
+            "seg": [
+              "k4a",
+              "k4b"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tk0",
+            "seg": [
+              "k0a",
+              "k0b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tk3",
+            "seg": [
+              "k3a",
+              "k3b"
+            ],
+            "w": 4
+          },
+          {
+            "id": "tk2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "w": 4
+          },
+          {
+            "id": "tk1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "w": 4
+          },
+          {
+            "id": "tkp",
+            "seg": [
+              "kpa",
+              "kpb"
+            ],
+            "w": 4
+          },
+          {
+            "id": "v4",
+            "label": "-1",
+            "at": "n4",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "0",
+            "at": "n0",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v3",
+            "label": "-\\frac{3}{4}",
+            "at": "n3",
+            "dir": "c",
+            "size": "s",
+            "group": "fl"
+          },
+          {
+            "id": "v2",
+            "label": "-\\frac{2}{4}",
+            "at": "n2",
+            "dir": "c",
+            "size": "s",
+            "group": "fl"
+          },
+          {
+            "id": "v1",
+            "label": "-\\frac{1}{4}",
+            "at": "n1",
+            "dir": "c",
+            "size": "s",
+            "group": "fl"
+          },
+          {
+            "id": "vp",
+            "label": "\\frac{1}{4}",
+            "at": "np",
+            "dir": "c",
+            "size": "s",
+            "group": "fl"
+          },
+          {
+            "id": "A0",
+            "poly": [
+              "a00",
+              "a01",
+              "a02",
+              "a03"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "A1",
+            "poly": [
+              "a10",
+              "a11",
+              "a12",
+              "a13"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "A2",
+            "poly": [
+              "a20",
+              "a21",
+              "a22",
+              "a23"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "H",
+            "poly": [
+              "h0",
+              "h1",
+              "h2",
+              "h3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "B0",
+            "poly": [
+              "b00",
+              "b01",
+              "b02",
+              "b03"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "B1",
+            "poly": [
+              "b10",
+              "b11",
+              "b12",
+              "b13"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "X2",
+            "poly": [
+              "a20",
+              "a21",
+              "a22",
+              "a23"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "X1",
+            "poly": [
+              "a10",
+              "a11",
+              "a12",
+              "a13"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "Y0",
+            "poly": [
+              "b00",
+              "b01",
+              "b02",
+              "b03"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "Y1",
+            "poly": [
+              "b10",
+              "b11",
+              "b12",
+              "b13"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "la0",
+            "label": "\\frac{1}{4}",
+            "at": "c0",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "la1",
+            "label": "\\frac{1}{4}",
+            "at": "c2",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "la2",
+            "label": "\\frac{1}{4}",
+            "at": "c1",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "lh",
+            "label": "\\frac{1}{2}",
+            "at": "dh",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "lb0",
+            "label": "\\frac{1}{4}",
+            "at": "d1",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "lb1",
+            "label": "\\frac{1}{4}",
+            "at": "d2",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "left",
+            "vector": [
+              "va",
+              "vb"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "leftn",
+            "label": "\\text{3 fourths left}",
+            "at": "left",
+            "dir": "n",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "right",
+            "vector": [
+              "wa",
+              "wb"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "dot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "z0",
+            "label": "\\text{cancels}",
+            "at": "ca0",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "title",
+            "label": "-\\frac{3}{4}+\\frac{1}{2}",
+            "at": "title",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "ansn",
+            "label": "\\text{lands on }{-\\frac{1}{4}}",
+            "at": "ans",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Fractions use the very same line. Fractions and their negatives are rational numbers: one integer divided by another, never dividing by zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{3}{4}+\\frac{1}{2}",
+              "fresh": true,
+              "id": "f0"
+            },
+            {
+              "do": "text",
+              "text": "Rational number: an integer divided by a nonzero integer.",
+              "at": "rational"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is negative three fourths plus one half. Cut each whole into fourths.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lineL",
+                "lineR"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tk3",
+                "tk2",
+                "tk1",
+                "tkp",
+                "v3",
+                "v2",
+                "v1",
+                "vp"
+              ],
+              "at": "Cut"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The denominator names the size of a piece, and the numerator counts pieces. Negative three fourths is three of those fourths, going left.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Denominator: size of the pieces. Numerator: how many.",
+              "at": "denominator"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v3",
+                "v2",
+                "v1",
+                "vp"
+              ],
+              "at": "size",
+              "until": "numerator"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tk3",
+                "tk2",
+                "tk1",
+                "tk0"
+              ],
+              "at": "counts",
+              "until": "Negative"
+            },
+            {
+              "do": "draw",
+              "target": "left",
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -0.75,
+                  0
+                ]
+              },
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "A0",
+                "la0"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "A1",
+                "la1"
+              ],
+              "at": "those"
+            },
+            {
+              "do": "show",
+              "target": [
+                "A2",
+                "la2",
+                "leftn"
+              ],
+              "at": "left"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding one half goes back to the right. Cut the half to match: it is two fourths.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "H",
+                "lh"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "draw",
+              "target": "right",
+              "at": "back",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  -0.25,
+                  0
+                ]
+              },
+              "at": "back",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "H",
+                "lh"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "B0",
+                "B1",
+                "lb0",
+                "lb1"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{3}{4}+\\frac{1}{2}=-\\frac{3}{4}+\\frac{2}{4}",
+              "at": "two"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those two cancel two going left, pair by pair. One fourth has no partner.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "X2",
+                "Y0"
+              ],
+              "at": "cancel"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "la2",
+                "lb0"
+              ],
+              "at": "cancel"
+            },
+            {
+              "do": "show",
+              "target": [
+                "X1",
+                "Y1"
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "la1",
+                "lb1"
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "show",
+              "target": "z0",
+              "at": "pair"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A0",
+                "la0"
+              ],
+              "at": "One"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the sum is negative one fourth. Only the count changes, negative three plus two. The denominator stays four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{3}{4}+\\frac{2}{4}",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "ansn",
+              "at": "sum"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A0",
+                "la0"
+              ],
+              "at": "Only",
+              "until": "denominator"
+            },
+            {
+              "do": "highlight",
+              "target": "v1",
+              "at": "denominator"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{-3+2}{4}=-\\frac{1}{4}",
+              "at": "count"
+            },
+            {
+              "do": "text",
+              "text": "Same denominator: add the numerators, keep the denominator.",
+              "at": "count"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "plus"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.5,
+          2.18,
+          1.9
+        ],
+        "points": {
+          "o": [
+            0,
+            0
+          ],
+          "L1": [
+            -0.17,
+            0
+          ],
+          "R1": [
+            2.15,
+            0
+          ],
+          "s0a": [
+            0,
+            -0.045
+          ],
+          "s0b": [
+            0,
+            0.045
+          ],
+          "s1a": [
+            0.16667,
+            -0.03
+          ],
+          "s1b": [
+            0.16667,
+            0.03
+          ],
+          "s2a": [
+            0.33333,
+            -0.03
+          ],
+          "s2b": [
+            0.33333,
+            0.03
+          ],
+          "s3a": [
+            0.5,
+            -0.03
+          ],
+          "s3b": [
+            0.5,
+            0.03
+          ],
+          "s4a": [
+            0.66667,
+            -0.03
+          ],
+          "s4b": [
+            0.66667,
+            0.03
+          ],
+          "s5a": [
+            0.83333,
+            -0.03
+          ],
+          "s5b": [
+            0.83333,
+            0.03
+          ],
+          "s6a": [
+            1,
+            -0.045
+          ],
+          "s6b": [
+            1,
+            0.045
+          ],
+          "s7a": [
+            1.16667,
+            -0.03
+          ],
+          "s7b": [
+            1.16667,
+            0.03
+          ],
+          "s8a": [
+            1.33333,
+            -0.03
+          ],
+          "s8b": [
+            1.33333,
+            0.03
+          ],
+          "s9a": [
+            1.5,
+            -0.03
+          ],
+          "s9b": [
+            1.5,
+            0.03
+          ],
+          "sAa": [
+            1.66667,
+            -0.03
+          ],
+          "sAb": [
+            1.66667,
+            0.03
+          ],
+          "sBa": [
+            1.83333,
+            -0.03
+          ],
+          "sBb": [
+            1.83333,
+            0.03
+          ],
+          "sCa": [
+            2,
+            -0.045
+          ],
+          "sCb": [
+            2,
+            0.045
+          ],
+          "n0": [
+            0,
+            -0.2
+          ],
+          "n6": [
+            1,
+            -0.2
+          ],
+          "nC": [
+            2,
+            -0.2
+          ],
+          "n7": [
+            1.16667,
+            -0.22
+          ],
+          "n9": [
+            1.5,
+            -0.22
+          ],
+          "n5": [
+            0.83333,
+            -0.22
+          ],
+          "D": [
+            1.16667,
+            0
+          ],
+          "g0": [
+            1.16667,
+            0.34
+          ],
+          "g1": [
+            0.83333,
+            0.34
+          ],
+          "r0": [
+            1.16667,
+            0.62
+          ],
+          "r1": [
+            1.5,
+            0.62
+          ],
+          "m8a": [
+            1.33333,
+            0.56
+          ],
+          "m8b": [
+            1.33333,
+            0.68
+          ],
+          "q1": [
+            1.25,
+            0.8
+          ],
+          "q2": [
+            1.41667,
+            0.8
+          ],
+          "qm": [
+            1.67,
+            0.62
+          ],
+          "u0": [
+            1.16667,
+            0
+          ],
+          "u1": [
+            1.16667,
+            0.62
+          ],
+          "w0": [
+            1.5,
+            0
+          ],
+          "w1": [
+            1.5,
+            1.27
+          ],
+          "x1a": [
+            0.16667,
+            1.07
+          ],
+          "x1b": [
+            0.16667,
+            1.27
+          ],
+          "x2a": [
+            0.33333,
+            1.07
+          ],
+          "x2b": [
+            0.33333,
+            1.27
+          ],
+          "x3a": [
+            0.5,
+            1.07
+          ],
+          "x3b": [
+            0.5,
+            1.27
+          ],
+          "x4a": [
+            0.66667,
+            1.07
+          ],
+          "x4b": [
+            0.66667,
+            1.27
+          ],
+          "x5a": [
+            0.83333,
+            1.07
+          ],
+          "x5b": [
+            0.83333,
+            1.27
+          ],
+          "x6a": [
+            1,
+            1.07
+          ],
+          "x6b": [
+            1,
+            1.27
+          ],
+          "x7a": [
+            1.16667,
+            1.07
+          ],
+          "x7b": [
+            1.16667,
+            1.27
+          ],
+          "x8a": [
+            1.33333,
+            1.07
+          ],
+          "x8b": [
+            1.33333,
+            1.27
+          ],
+          "done": [
+            0.75,
+            1.72
+          ],
+          "h00": [
+            0,
+            1.07
+          ],
+          "h01": [
+            0.5,
+            1.07
+          ],
+          "h02": [
+            0.5,
+            1.27
+          ],
+          "h03": [
+            0,
+            1.27
+          ],
+          "h10": [
+            0.5,
+            1.07
+          ],
+          "h11": [
+            1,
+            1.07
+          ],
+          "h12": [
+            1,
+            1.27
+          ],
+          "h13": [
+            0.5,
+            1.27
+          ],
+          "h20": [
+            1,
+            1.07
+          ],
+          "h21": [
+            1.5,
+            1.07
+          ],
+          "h22": [
+            1.5,
+            1.27
+          ],
+          "h23": [
+            1,
+            1.27
+          ],
+          "hl0": [
+            0.25,
+            1.42
+          ],
+          "hl1": [
+            0.75,
+            1.42
+          ],
+          "hl2": [
+            1.25,
+            1.42
+          ],
+          "six": [
+            0.58,
+            0.9
+          ],
+          "title": [
+            0.98,
+            1.74
+          ]
+        },
+        "parts": [
+          {
+            "id": "lineL",
+            "vector": [
+              "o",
+              "L1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "o",
+              "R1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s0",
+            "seg": [
+              "s0a",
+              "s0b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "s1a",
+              "s1b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "s2a",
+              "s2b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "s3a",
+              "s3b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "s4a",
+              "s4b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "s5a",
+              "s5b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s6",
+            "seg": [
+              "s6a",
+              "s6b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "s7",
+            "seg": [
+              "s7a",
+              "s7b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s8",
+            "seg": [
+              "s8a",
+              "s8b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s9",
+            "seg": [
+              "s9a",
+              "s9b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sA",
+            "seg": [
+              "sAa",
+              "sAb"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB",
+            "seg": [
+              "sBa",
+              "sBb"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sC",
+            "seg": [
+              "sCa",
+              "sCb"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "0",
+            "at": "n0",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v6",
+            "label": "1",
+            "at": "n6",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "vC",
+            "label": "2",
+            "at": "nC",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v7",
+            "label": "\\frac{7}{6}",
+            "at": "n7",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "v9",
+            "label": "\\frac{9}{6}",
+            "at": "n9",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent"
+          },
+          {
+            "id": "ug",
+            "seg": [
+              "u0",
+              "u1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "old",
+            "vector": [
+              "g0",
+              "g1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "oldn",
+            "label": "-\\frac{1}{3}",
+            "at": "g1",
+            "dir": "w",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "rev",
+            "vector": [
+              "r0",
+              "r1"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "revn",
+            "label": "+\\frac{1}{3}",
+            "at": "qm",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "mid",
+            "seg": [
+              "m8a",
+              "m8b"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "p1",
+            "label": "\\frac{1}{6}",
+            "at": "q1",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "p2",
+            "label": "\\frac{1}{6}",
+            "at": "q2",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "endg",
+            "seg": [
+              "w0",
+              "w1"
+            ],
+            "dash": true,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "nine",
+            "poly": [
+              "h00",
+              "h21",
+              "h22",
+              "h03"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "x1",
+            "seg": [
+              "x1a",
+              "x1b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x2",
+            "seg": [
+              "x2a",
+              "x2b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x3",
+            "seg": [
+              "x3a",
+              "x3b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x4",
+            "seg": [
+              "x4a",
+              "x4b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x5",
+            "seg": [
+              "x5a",
+              "x5b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x6",
+            "seg": [
+              "x6a",
+              "x6b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x7",
+            "seg": [
+              "x7a",
+              "x7b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x8",
+            "seg": [
+              "x8a",
+              "x8b"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "done",
+            "label": "\\frac{9}{6}=\\frac{3}{2}",
+            "at": "done",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nin",
+            "label": "\\text{9 sixths}",
+            "at": "six",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "H0",
+            "poly": [
+              "h00",
+              "h01",
+              "h02",
+              "h03"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "H1",
+            "poly": [
+              "h10",
+              "h11",
+              "h12",
+              "h13"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "H2",
+            "poly": [
+              "h20",
+              "h21",
+              "h22",
+              "h23"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "l0",
+            "label": "\\frac{1}{2}",
+            "at": "hl0",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "l1",
+            "label": "\\frac{1}{2}",
+            "at": "hl1",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "l2",
+            "label": "\\frac{1}{2}",
+            "at": "hl2",
+            "dir": "c",
+            "size": "s"
+          },
+          {
+            "id": "dot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "title",
+            "label": "\\frac{7}{6}-\\left(-\\frac{1}{3}\\right)",
+            "at": "title",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now take seven sixths, minus negative one third. Negative one third is a change pointing left.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{7}{6}-\\left(-\\frac{1}{3}\\right)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot",
+                "v7"
+              ],
+              "at": "seven",
+              "until": "minus"
+            },
+            {
+              "do": "draw",
+              "target": "old",
+              "at": "change",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "oldn",
+              "at": "left"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting it means doing the opposite. So we reverse the arrow: one third to the right. Keep, change, change.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "old",
+                "oldn"
+              ],
+              "at": "opposite",
+              "until": "reverse"
+            },
+            {
+              "do": "draw",
+              "target": "rev",
+              "at": "reverse",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "revn",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rev",
+                "revn"
+              ],
+              "at": "right",
+              "until": "Keep"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{7}{6}+\\frac{1}{3}",
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "change",
+              "nth": 2
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "To add, we need one size of piece. Six is the least common denominator, and one third splits into two sixths.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{7}{6}+\\frac{1}{3}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5"
+              ],
+              "at": "size",
+              "until": "Six"
+            },
+            {
+              "do": "text",
+              "text": "Common denominator: $6$",
+              "at": "Six"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "revn",
+                "old",
+                "oldn"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "draw",
+              "target": "mid",
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p1",
+                "p2"
+              ],
+              "at": "sixths"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{7}{6}+\\frac{2}{6}",
+              "fresh": true,
+              "at": "two"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two more sixths to the right of seven sixths lands on nine sixths.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  1.5,
+                  0
+                ]
+              },
+              "at": "right",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "v9",
+                "endg"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{9}{6}",
+              "at": "nine"
+            }
+          ],
+          "pause": 1.48
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here are those nine sixths, measured from zero. Bundle them in threes. Every three sixths make one half.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{9}{6}",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p1",
+                "p2",
+                "title"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "nine",
+                "nin",
+                "cuts"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "hide",
+              "target": "nin",
+              "at": "Bundle"
+            },
+            {
+              "do": "draw",
+              "target": "H0",
+              "at": "Bundle"
+            },
+            {
+              "do": "draw",
+              "target": "H1",
+              "at": "threes"
+            },
+            {
+              "do": "draw",
+              "target": "H2",
+              "at": "Every"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l0",
+                "l1",
+                "l2"
+              ],
+              "at": "half"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three halves, ending at the same point. On paper, divide top and bottom by three. Now it is in lowest terms.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "endg",
+                "dot"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{9}{6}=\\frac{9\\div 3}{6\\div 3}=\\frac{3}{2}",
+              "at": "divide"
+            },
+            {
+              "do": "show",
+              "target": "done",
+              "at": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac{7}{6}-\\left(-\\frac{1}{3}\\right)=\\frac{3}{2}",
+              "at": "Now"
+            }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -22.2,
+          -4.5,
+          2.4,
+          18
+        ],
+        "points": {
+          "o": [
+            0,
+            0
+          ],
+          "L0": [
+            -20.6,
+            0
+          ],
+          "L1": [
+            -21.8,
+            0
+          ],
+          "R1": [
+            1.8,
+            0
+          ],
+          "n20": [
+            -20,
+            -1.8
+          ],
+          "n0": [
+            0,
+            -1.8
+          ],
+          "n16": [
+            -16,
+            -1.8
+          ],
+          "k20a": [
+            -20,
+            -0.5
+          ],
+          "k20b": [
+            -20,
+            0.5
+          ],
+          "gt": [
+            -16,
+            12
+          ],
+          "gb": [
+            -16,
+            8
+          ],
+          "tl": [
+            -8,
+            13.3
+          ],
+          "bl": [
+            -11.2,
+            4.6
+          ],
+          "c1": [
+            -1,
+            5.8
+          ],
+          "c2": [
+            0,
+            5.8
+          ],
+          "c3": [
+            0,
+            8
+          ],
+          "c4": [
+            -1,
+            8
+          ],
+          "u1": [
+            -1,
+            9.8
+          ],
+          "u2": [
+            0,
+            9.8
+          ],
+          "u3": [
+            0,
+            12
+          ],
+          "u4": [
+            -1,
+            12
+          ],
+          "al": [
+            -3.4,
+            2.2
+          ],
+          "LD": [
+            -1,
+            0
+          ],
+          "lg0": [
+            -1,
+            0
+          ],
+          "lg1": [
+            -1,
+            9.8
+          ],
+          "title": [
+            -10,
+            16.4
+          ],
+          "z0": [
+            0,
+            0
+          ],
+          "z1": [
+            0,
+            12
+          ],
+          "x0": [
+            -16,
+            0
+          ],
+          "x1": [
+            -16,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 100,
+            "size": "m",
+            "xrange": [
+              -20.6,
+              0.8
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "o",
+              "R1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k20",
+            "seg": [
+              "k20a",
+              "k20b"
+            ],
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "v20",
+            "label": "-1",
+            "at": "n20",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "zl",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xl",
+            "seg": [
+              "x0",
+              "x1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "v16",
+            "label": "-\\frac{16}{20}",
+            "at": "n16",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "top",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "gt",
+            "size": [
+              1,
+              2.2
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "topn",
+            "label": "\\text{16 twentieths left}",
+            "at": "tl",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "bot",
+            "grid": [
+              15,
+              1
+            ],
+            "at": "gb",
+            "size": [
+              1,
+              2.2
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "botn",
+            "label": "\\text{15 twentieths right}",
+            "at": "bl",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "topx",
+            "grid": [
+              15,
+              1
+            ],
+            "at": "gt",
+            "size": [
+              1,
+              2.2
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "botx",
+            "grid": [
+              15,
+              1
+            ],
+            "at": "gb",
+            "size": [
+              1,
+              2.2
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "lone",
+            "poly": [
+              "u1",
+              "u2",
+              "u3",
+              "u4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "gap",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "lg",
+            "seg": [
+              "lg1",
+              "lg0"
+            ],
+            "dash": true,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "land",
+            "dot": "LD",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "lonen",
+            "label": "-\\frac{1}{20}",
+            "at": "al",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "title",
+            "label": "-\\frac{4}{5}+\\frac{3}{4}",
+            "at": "title",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes both fractions need new names. For negative four fifths plus three fourths, use twentieths: twenty is the smallest number that both five and four divide into.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{4}{5}+\\frac{3}{4}",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Common denominator: $20$, the least common multiple of $5$ and $4$",
+              "at": "twentieths"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the first by four over four: sixteen twentieths, going left.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-\\frac{4\\times 4}{5\\times 4}=-\\frac{16}{20}",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": [
+                "top",
+                "topn",
+                "xl",
+                "v16"
+              ],
+              "at": "sixteen"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the second by five over five: fifteen twentieths, coming back right.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{3\\times 5}{4\\times 5}=\\frac{15}{20}",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bot",
+                "botn"
+              ],
+              "at": "fifteen"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifteen twentieths right cancel fifteen twentieths left, pair by pair. One leftward twentieth survives. The sum is negative one twentieth.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-\\frac{16}{20}+\\frac{15}{20}",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "topx",
+                "botx"
+              ],
+              "at": "cancel"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{-16+15}{20}",
+              "at": "pair"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lone",
+                "gap"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "lone",
+              "at": "leftward",
+              "until": "sum"
+            },
+            {
+              "do": "draw",
+              "target": "lg",
+              "at": "survives"
+            },
+            {
+              "do": "show",
+              "target": [
+                "land",
+                "lonen"
+              ],
+              "at": "survives"
+            },
+            {
+              "do": "answer",
+              "tex": "-\\frac{4}{5}+\\frac{3}{4}=-\\frac{1}{20}",
+              "at": "sum"
+            }
+          ],
+          "pause": 2.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the steps: rewrite any subtraction as adding the opposite. Rename with a common denominator. Add the signed numerators. Simplify.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1. Subtraction? Add the opposite."
+            },
+            {
+              "do": "text",
+              "text": "2. Rename with a common denominator.",
+              "at": "Rename"
+            },
+            {
+              "do": "text",
+              "text": "3. Add the signed numerators.",
+              "at": "Add"
+            },
+            {
+              "do": "text",
+              "text": "4. Simplify to lowest terms.",
+              "at": "simplify"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.45,
+          -3.15,
+          3.15,
+          1.5
+        ],
+        "points": {
+          "t1": [
+            -0.14,
+            -2.5
+          ],
+          "t2": [
+            0.14,
+            -2.5
+          ],
+          "t3": [
+            0.14,
+            1.15
+          ],
+          "t4": [
+            -0.14,
+            1.15
+          ],
+          "bc": [
+            0,
+            -2.72
+          ],
+          "q1": [
+            -0.075,
+            -2.7
+          ],
+          "q2": [
+            0.075,
+            -2.7
+          ],
+          "q3": [
+            0.075,
+            0.6
+          ],
+          "q4": [
+            -0.075,
+            0.6
+          ],
+          "k1a": [
+            -0.14,
+            1
+          ],
+          "k1b": [
+            -0.36,
+            1
+          ],
+          "h1a": [
+            -0.14,
+            0.5
+          ],
+          "h1b": [
+            -0.26,
+            0.5
+          ],
+          "k0a": [
+            -0.14,
+            0
+          ],
+          "k0b": [
+            -0.36,
+            0
+          ],
+          "h2a": [
+            -0.14,
+            -0.5
+          ],
+          "h2b": [
+            -0.26,
+            -0.5
+          ],
+          "k2a": [
+            -0.14,
+            -1
+          ],
+          "k2b": [
+            -0.36,
+            -1
+          ],
+          "h3a": [
+            -0.14,
+            -1.5
+          ],
+          "h3b": [
+            -0.26,
+            -1.5
+          ],
+          "k3a": [
+            -0.14,
+            -2
+          ],
+          "k3b": [
+            -0.36,
+            -2
+          ],
+          "l1": [
+            -0.42,
+            1
+          ],
+          "l0": [
+            -0.42,
+            0
+          ],
+          "l2": [
+            -0.42,
+            -1
+          ],
+          "l3": [
+            -0.42,
+            -2
+          ],
+          "hi": [
+            0.14,
+            0.6
+          ],
+          "hie": [
+            2.65,
+            0.6
+          ],
+          "lo": [
+            0.14,
+            -1.9
+          ],
+          "loe": [
+            2.65,
+            -1.9
+          ],
+          "z0": [
+            0.14,
+            0
+          ],
+          "z1": [
+            2.65,
+            0
+          ],
+          "hit": [
+            1.55,
+            0.78
+          ],
+          "lot": [
+            1.55,
+            -2.1
+          ],
+          "A0": [
+            0.65,
+            0.6
+          ],
+          "A1": [
+            0.65,
+            -1.9
+          ],
+          "B0": [
+            0.65,
+            -1.9
+          ],
+          "B1": [
+            0.65,
+            0.6
+          ],
+          "d0": [
+            1.9,
+            0.6
+          ],
+          "dz": [
+            1.9,
+            0
+          ],
+          "d1": [
+            1.9,
+            -1.9
+          ],
+          "an": [
+            1.25,
+            -0.7
+          ],
+          "up": [
+            2.2,
+            0.3
+          ],
+          "dn": [
+            2.2,
+            -0.95
+          ],
+          "cap": [
+            0,
+            1.34
+          ]
+        },
+        "parts": [
+          {
+            "id": "tube",
+            "poly": [
+              "t1",
+              "t2",
+              "t3",
+              "t4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "bulb",
+            "circle": "bc",
+            "r": 0.27,
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "liq",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "h1a",
+              "h1b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "k0a",
+              "k0b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "h2a",
+              "h2b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "h3",
+            "seg": [
+              "h3a",
+              "h3b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "k3a",
+              "k3b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "v1",
+            "label": "1",
+            "at": "l1",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "v0",
+            "label": "0",
+            "at": "l0",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "v2",
+            "label": "-1",
+            "at": "l2",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "v3",
+            "label": "-2",
+            "at": "l3",
+            "dir": "w",
+            "size": "m",
+            "far": 0.3,
+            "start": true
+          },
+          {
+            "id": "cap",
+            "label": "^\\circ\\text{C}",
+            "at": "cap",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ghi",
+            "seg": [
+              "hi",
+              "hie"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "glo",
+            "seg": [
+              "lo",
+              "loe"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "gz",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "nhi",
+            "label": "0.6^\\circ\\text{C}",
+            "at": "hit",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "nlo",
+            "label": "-1.9^\\circ\\text{C}",
+            "at": "lot",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "down",
+            "vector": [
+              "A0",
+              "A1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "downn",
+            "label": "-2.5",
+            "at": "an",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "B0",
+              "B1"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "risen",
+            "label": "+2.5",
+            "at": "an",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dU",
+            "dim": [
+              "d0",
+              "dz"
+            ],
+            "side": "e",
+            "tex": "0.6",
+            "ink": "accent",
+            "far": 0.6
+          },
+          {
+            "id": "dL",
+            "dim": [
+              "dz",
+              "d1"
+            ],
+            "side": "e",
+            "tex": "1.9",
+            "ink": "accent",
+            "far": 0.6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Subtraction also measures change. A Celsius thermometer reads zero point six degrees, and later negative one point nine. What was the change?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The reading goes from $0.6^\\circ\\text{C}$ to $-1.9^\\circ\\text{C}$. What is the change?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghi",
+                "nhi"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "glo",
+                "nlo"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "gz",
+              "at": "change",
+              "nth": 2
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Change is where you end, minus where you started.",
+          "do": [
+            {
+              "do": "text",
+              "text": "change $=$ end $-$ start",
+              "at": "end"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nlo",
+                "glo"
+              ],
+              "at": "end",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nhi",
+                "ghi"
+              ],
+              "at": "started"
+            },
+            {
+              "do": "write",
+              "tex": "-1.9-0.6",
+              "fresh": true,
+              "at": "started"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep, change, change: negative one point nine, plus negative zero point six. Same signs, add and keep: negative two point five. The temperature fell two point five degrees.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=-1.9+(-0.6)",
+              "at": "plus"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "add",
+              "dur": 2.0
+            },
+            {
+              "do": "move",
+              "points": {
+                "q3": [
+                  0.075,
+                  -1.9
+                ],
+                "q4": [
+                  -0.075,
+                  -1.9
+                ]
+              },
+              "at": "add",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "downn",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "=-2.5^\\circ\\text{C}",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "The temperature fell $2.5^\\circ\\text{C}$.",
+              "at": "fell"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reverse the trip, up to the warmer reading: zero point six minus negative one point nine. That is zero point six plus one point nine, or positive two point five: the temperature rose two point five degrees.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Back up: from $-1.9^\\circ$ to $0.6^\\circ$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "down",
+                "downn"
+              ],
+              "at": "Reverse"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "up",
+              "dur": 2.0
+            },
+            {
+              "do": "move",
+              "points": {
+                "q3": [
+                  0.075,
+                  0.6
+                ],
+                "q4": [
+                  -0.075,
+                  0.6
+                ]
+              },
+              "at": "up",
+              "dur": 2.0
+            },
+            {
+              "do": "write",
+              "tex": "0.6-(-1.9)",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nlo",
+                "glo"
+              ],
+              "at": "negative",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "=0.6+1.9",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "=2.5^\\circ\\text{C}",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "risen",
+              "at": "positive"
+            },
+            {
+              "do": "text",
+              "text": "The temperature rose $2.5^\\circ\\text{C}$.",
+              "at": "rose"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only the direction flipped. The length is the same: zero point six above zero, one point nine below, two point five apart.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "risen",
+              "at": "direction",
+              "until": "length"
+            },
+            {
+              "do": "highlight",
+              "target": "rise",
+              "at": "length",
+              "until": "above"
+            },
+            {
+              "do": "draw",
+              "target": "dU",
+              "at": "above"
+            },
+            {
+              "do": "draw",
+              "target": "dL",
+              "at": "below"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dU",
+                "dL"
+              ],
+              "at": "apart"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the distance between two numbers is the absolute value of their difference. Subtract in either order: the absolute value is two point five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Distance between two numbers: the absolute value of their difference."
+            },
+            {
+              "do": "write",
+              "tex": "|{-1.9}-0.6|=2.5",
+              "fresh": true,
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "|0.6-({-1.9})|=2.5",
+              "fresh": true,
+              "at": "order"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dU",
+                "dL"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.2,
+          14.4,
+          13.2
+        ],
+        "points": {
+          "title": [
+            7.2,
+            12.65
+          ],
+          "tb": [
+            0.2,
+            12
+          ],
+          "a1": [
+            1.5,
+            7.05
+          ],
+          "a2": [
+            4.5,
+            7.05
+          ],
+          "a3": [
+            4.5,
+            8.55
+          ],
+          "a4": [
+            1.5,
+            8.55
+          ],
+          "ac": [
+            3,
+            7.8
+          ],
+          "b1": [
+            5.7,
+            7.05
+          ],
+          "b2": [
+            8.7,
+            7.05
+          ],
+          "b3": [
+            8.7,
+            8.55
+          ],
+          "b4": [
+            5.7,
+            8.55
+          ],
+          "bc": [
+            7.2,
+            7.8
+          ],
+          "c1": [
+            9.9,
+            7.05
+          ],
+          "c2": [
+            12.9,
+            7.05
+          ],
+          "c3": [
+            12.9,
+            8.55
+          ],
+          "c4": [
+            9.9,
+            8.55
+          ],
+          "cc": [
+            11.4,
+            7.8
+          ],
+          "d1": [
+            1.5,
+            4.75
+          ],
+          "d2": [
+            4.5,
+            4.75
+          ],
+          "d3": [
+            4.5,
+            6.25
+          ],
+          "d4": [
+            1.5,
+            6.25
+          ],
+          "dc": [
+            3,
+            5.5
+          ],
+          "e1": [
+            5.7,
+            4.75
+          ],
+          "e2": [
+            8.7,
+            4.75
+          ],
+          "e3": [
+            8.7,
+            6.25
+          ],
+          "e4": [
+            5.7,
+            6.25
+          ],
+          "ec": [
+            7.2,
+            5.5
+          ],
+          "f1": [
+            9.9,
+            4.75
+          ],
+          "f2": [
+            12.9,
+            4.75
+          ],
+          "f3": [
+            12.9,
+            6.25
+          ],
+          "f4": [
+            9.9,
+            6.25
+          ],
+          "fc": [
+            11.4,
+            5.5
+          ],
+          "zero": [
+            13.4,
+            7.8
+          ],
+          "rest": [
+            7.2,
+            2.8
+          ],
+          "gain": [
+            0.0,
+            5.6
+          ],
+          "loss": [
+            0.0,
+            3.2
+          ],
+          "gsum": [
+            13.35,
+            5.6
+          ],
+          "lsum": [
+            9.2,
+            3.2
+          ],
+          "total": [
+            7.2,
+            1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "cap",
+            "label": "\\text{Cars in a small lot: 20 at the start}",
+            "at": "title",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "tab",
+            "table": true,
+            "at": "tb",
+            "corner": "Day",
+            "head": [
+              "Mon",
+              "Tue",
+              "Wed",
+              "Thu",
+              "Fri",
+              "Sat"
+            ],
+            "rows": [
+              {
+                "label": "Change",
+                "cells": [
+                  "$+12$",
+                  "$+14$",
+                  "$-14$",
+                  "$+4$",
+                  "$+11$",
+                  "$-3$"
+                ]
+              }
+            ],
+            "cell": [
+              1.9,
+              1.25
+            ],
+            "labelW": 2.4,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "A",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "B",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "C",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "D",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "E",
+            "poly": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "F",
+            "poly": [
+              "f1",
+              "f2",
+              "f3",
+              "f4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "An",
+            "label": "+12",
+            "at": "ac",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "Bn",
+            "label": "+14",
+            "at": "bc",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "Cn",
+            "label": "-14",
+            "at": "cc",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "Dn",
+            "label": "+4",
+            "at": "dc",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "En",
+            "label": "+11",
+            "at": "ec",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "Fn",
+            "label": "-3",
+            "at": "fc",
+            "dir": "c",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "zn",
+            "label": "=0",
+            "at": "zero",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "restn",
+            "label": "12+4+11-3=24",
+            "at": "rest",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "gn",
+            "label": "\\text{gains}",
+            "at": "gain",
+            "dir": "e",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "ln",
+            "label": "\\text{losses}",
+            "at": "loss",
+            "dir": "e",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "gs",
+            "label": "=41",
+            "at": "gsum",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ls",
+            "label": "=-17",
+            "at": "lsum",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "tot",
+            "label": "41+(-17)=24",
+            "at": "total",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A small lot starts with twenty cars, and the table shows each day's change. Find the net change, and then how many cars are left at the end.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Start: $20$ cars. Find the net change, and the number of cars after Saturday."
+            },
+            {
+              "do": "highlight",
+              "target": "cap",
+              "at": "twenty",
+              "until": "table"
+            },
+            {
+              "do": "highlight",
+              "target": "tab.row.1",
+              "at": "change",
+              "until": "cars",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cap",
+              "at": "cars",
+              "nth": 2
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Net change is the total of all the changes. Carry each one with its sign: twelve, fourteen, negative fourteen, four, eleven, and negative three.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Net change: the total of all the changes",
+              "at": "total"
+            },
+            {
+              "do": "highlight",
+              "target": "tab.row.1",
+              "at": "Carry",
+              "until": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "A",
+                "An"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "B",
+                "Bn"
+              ],
+              "at": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "C",
+                "Cn"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "D",
+                "Dn"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "E",
+                "En"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "F",
+                "Fn"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "12+14+(-14)+4+11+(-3)",
+              "fresh": true,
+              "at": "three"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Before adding left to right, look for opposites. Positive fourteen and negative fourteen make zero. Slide them together, and they cancel.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "B",
+                "C"
+              ],
+              "at": "Positive",
+              "until": "Slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b1": [
+                  6.3,
+                  7.05
+                ],
+                "b2": [
+                  9.3,
+                  7.05
+                ],
+                "b3": [
+                  9.3,
+                  8.55
+                ],
+                "b4": [
+                  6.3,
+                  8.55
+                ],
+                "bc": [
+                  7.8,
+                  7.8
+                ],
+                "c1": [
+                  9.3,
+                  7.05
+                ],
+                "c2": [
+                  12.3,
+                  7.05
+                ],
+                "c3": [
+                  12.3,
+                  8.55
+                ],
+                "c4": [
+                  9.3,
+                  8.55
+                ],
+                "cc": [
+                  10.8,
+                  7.8
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "zn",
+              "at": "cancel"
+            },
+            {
+              "do": "write",
+              "tex": "14+(-14)=0",
+              "fresh": true,
+              "at": "cancel"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now only four changes are left. Twelve plus four plus eleven is twenty-seven, and adding negative three gives twenty-four.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "D",
+                "E",
+                "F"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "restn",
+              "at": "Twelve"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{net change}=+24\\text{ cars}",
+              "at": "gives"
+            }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -5.5,
+          49.5,
+          41
+        ],
+        "points": {
+          "o": [
+            0,
+            0
+          ],
+          "L1": [
+            -2.8,
+            0
+          ],
+          "R0": [
+            45.5,
+            0
+          ],
+          "R1": [
+            48.5,
+            0
+          ],
+          "title": [
+            22.5,
+            39
+          ],
+          "s12": [
+            0,
+            33
+          ],
+          "e12": [
+            12,
+            33
+          ],
+          "s14": [
+            12,
+            28
+          ],
+          "e14": [
+            26,
+            28
+          ],
+          "sm14": [
+            26,
+            23
+          ],
+          "em14": [
+            12,
+            23
+          ],
+          "s4": [
+            12,
+            18
+          ],
+          "e4": [
+            16,
+            18
+          ],
+          "s11": [
+            16,
+            13
+          ],
+          "e11": [
+            27,
+            13
+          ],
+          "sm3": [
+            27,
+            8
+          ],
+          "em3": [
+            24,
+            8
+          ],
+          "g0": [
+            24,
+            0
+          ],
+          "g1": [
+            24,
+            35
+          ],
+          "gl": [
+            24,
+            3.4
+          ],
+          "n0": [
+            20,
+            15
+          ],
+          "n1": [
+            44,
+            15
+          ],
+          "p20": [
+            20,
+            0
+          ],
+          "p44": [
+            44,
+            0
+          ],
+          "w20a": [
+            20,
+            0
+          ],
+          "w20b": [
+            20,
+            21
+          ],
+          "w44a": [
+            44,
+            0
+          ],
+          "w44b": [
+            44,
+            21
+          ],
+          "t20": [
+            18,
+            23.5
+          ],
+          "t44": [
+            42,
+            23.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 5,
+            "every": 10,
+            "size": "m",
+            "xrange": [
+              0,
+              45.5
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "endL",
+            "vector": [
+              "o",
+              "L1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "endR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cap",
+            "label": "\\text{Change in the number of cars}",
+            "at": "title",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "g",
+            "seg": [
+              "g0",
+              "g1"
+            ],
+            "dash": true,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "gn",
+            "label": "+24",
+            "at": "gl",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent",
+            "far": 0.5
+          },
+          {
+            "id": "a12",
+            "vector": [
+              "s12",
+              "e12"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "a14",
+            "vector": [
+              "s14",
+              "e14"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "am14",
+            "vector": [
+              "sm14",
+              "em14"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "a4",
+            "vector": [
+              "s4",
+              "e4"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "a11",
+            "vector": [
+              "s11",
+              "e11"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "am3",
+            "vector": [
+              "sm3",
+              "em3"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "l12",
+            "label": "+12",
+            "at": "a12",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "far": 0.4
+          },
+          {
+            "id": "l14",
+            "label": "+14",
+            "at": "a14",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "far": 0.4
+          },
+          {
+            "id": "lm14",
+            "label": "-14",
+            "at": "sm14",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "far": 0.4,
+            "flies": true
+          },
+          {
+            "id": "l4",
+            "label": "+4",
+            "at": "e4",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "far": 0.4,
+            "flies": true
+          },
+          {
+            "id": "l11",
+            "label": "+11",
+            "at": "e11",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "far": 0.4,
+            "flies": true
+          },
+          {
+            "id": "lm3",
+            "label": "-3",
+            "at": "sm3",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "far": 0.4
+          },
+          {
+            "id": "net",
+            "vector": [
+              "n0",
+              "n1"
+            ],
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "netn",
+            "label": "\\text{net change }{+24}",
+            "at": "net",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "w20",
+            "seg": [
+              "w20a",
+              "w20b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "w44",
+            "seg": [
+              "w44a",
+              "w44b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "d20",
+            "dot": "p20",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "d44",
+            "dot": "p44",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "n20",
+            "label": "\\text{start: 20}",
+            "at": "t20",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n44",
+            "label": "\\text{end: 44}",
+            "at": "t44",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Why may we move changes around? Here they are as arrows, in day order, starting from zero change. They finish at positive twenty-four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "In table order, the changes end at $+24$."
+            },
+            {
+              "do": "draw",
+              "target": "a12",
+              "at": "arrows",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "arrows"
+            },
+            {
+              "do": "draw",
+              "target": "a14",
+              "at": "day",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "l14",
+              "at": "day"
+            },
+            {
+              "do": "draw",
+              "target": "am14",
+              "at": "order",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "lm14",
+              "at": "order"
+            },
+            {
+              "do": "draw",
+              "target": "a4",
+              "at": "starting",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "starting"
+            },
+            {
+              "do": "draw",
+              "target": "a11",
+              "at": "change",
+              "nth": 1,
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "l11",
+              "at": "change"
+            },
+            {
+              "do": "draw",
+              "target": "am3",
+              "at": "finish",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "lm3",
+              "at": "finish"
+            },
+            {
+              "do": "draw",
+              "target": "g",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "gn",
+              "at": "positive"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now shuffle them: gains first, losses last. Each arrow keeps its length and its direction, so the moves are forty-one right and seventeen left, as before. The path differs, but it finishes in exactly the same place.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "s4": [
+                  26,
+                  23
+                ],
+                "e4": [
+                  30,
+                  23
+                ],
+                "s11": [
+                  30,
+                  18
+                ],
+                "e11": [
+                  41,
+                  18
+                ],
+                "sm14": [
+                  41,
+                  13
+                ],
+                "em14": [
+                  27,
+                  13
+                ]
+              },
+              "at": "shuffle",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a12",
+                "a14",
+                "a4",
+                "a11"
+              ],
+              "at": "gains",
+              "until": "losses"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "am14",
+                "am3"
+              ],
+              "at": "losses",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a12",
+                "a14",
+                "a4",
+                "a11"
+              ],
+              "at": "forty-one",
+              "until": "seventeen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "am14",
+                "am3"
+              ],
+              "at": "seventeen",
+              "until": "path"
+            },
+            {
+              "do": "write",
+              "tex": "41+(-17)=24",
+              "fresh": true,
+              "at": "forty-one"
+            },
+            {
+              "do": "highlight",
+              "target": "gn",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Gains first, losses last: still $+24$.",
+              "at": "same"
+            }
+          ],
+          "pause": 1.93
+        },
+        {
+          "speaker": "teacher",
+          "say": "Changing the order is the commutative property: four plus negative fourteen equals negative fourteen plus four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Commutative property: change the order, same sum.",
+              "at": "Changing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a4",
+                "am14"
+              ],
+              "at": "order"
+            },
+            {
+              "do": "write",
+              "tex": "4+(-14)=(-14)+4",
+              "fresh": true,
+              "at": "four"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Changing the grouping is the associative property: add twelve and fourteen first, or fourteen and negative fourteen first. Both give twelve. Neither moves the endpoint, as long as each number keeps its sign.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Associative property: change the grouping, same sum.",
+              "at": "Changing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a12",
+                "a14"
+              ],
+              "at": "twelve",
+              "until": "or"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a14",
+                "am14"
+              ],
+              "at": "fourteen",
+              "nth": 2,
+              "until": "Both"
+            },
+            {
+              "do": "write",
+              "tex": "(12+14)+(-14)=12+(14+(-14))",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "gn",
+              "at": "endpoint",
+              "until": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lm14",
+                "lm3"
+              ],
+              "at": "sign"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-four is the net change, not the number of cars. The lot started with twenty, so after Saturday it has twenty plus twenty-four: forty-four cars.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{net change}=+24\\text{ cars}",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "a12",
+                "a14",
+                "am14",
+                "a4",
+                "a11",
+                "am3",
+                "l12",
+                "l14",
+                "lm14",
+                "l4",
+                "l11",
+                "lm3",
+                "g",
+                "gn",
+                "cap"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "d20",
+                "w20",
+                "n20"
+              ],
+              "at": "started"
+            },
+            {
+              "do": "draw",
+              "target": "net",
+              "at": "plus",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "netn",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d44",
+                "w44",
+                "n44"
+              ],
+              "at": "forty-four"
+            },
+            {
+              "do": "write",
+              "tex": "20+24=44",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{after Saturday: }44\\text{ cars}",
+              "at": "forty-four"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.3,
+          -3.2,
+          6.3,
+          8
+        ],
+        "points": {
+          "L0": [
+            -5.4,
+            0
+          ],
+          "L1": [
+            -6.15,
+            0
+          ],
+          "R0": [
+            5.4,
+            0
+          ],
+          "R1": [
+            6.15,
+            0
+          ],
+          "D": [
+            -2,
+            0
+          ],
+          "T0": [
+            3,
+            1.3
+          ],
+          "T1": [
+            -2,
+            1.3
+          ],
+          "s0": [
+            3,
+            0
+          ],
+          "s1": [
+            3,
+            1.3
+          ],
+          "z0": [
+            0,
+            0
+          ],
+          "z1": [
+            0,
+            1.1
+          ],
+          "title": [
+            0,
+            6.6
+          ],
+          "tl": [
+            0.5,
+            2.5
+          ],
+          "under": [
+            0,
+            -2.1
+          ],
+          "fa0": [
+            3,
+            3.9
+          ],
+          "fa1": [
+            -2,
+            3.9
+          ],
+          "fb0": [
+            -2,
+            2.5
+          ],
+          "fb1": [
+            3,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -5.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "endL",
+            "vector": [
+              "L0",
+              "L1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "endR",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "zline",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sline",
+            "seg": [
+              "s0",
+              "s1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "trail",
+            "vector": [
+              "T0",
+              "T1"
+            ],
+            "ink": "blue",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "trn",
+            "label": "\\text{the change }{-5}",
+            "at": "tl",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dot",
+            "dot": "D",
+            "ink": "accent",
+            "r": 19,
+            "start": true
+          },
+          {
+            "id": "q",
+            "label": "-2-(-5)=\\,?",
+            "at": "title",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "a",
+            "label": "-2-(-5)=3",
+            "at": "title",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "un",
+            "label": "\\text{undo 5 left}=\\text{go 5 right}",
+            "at": "under",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "fa",
+            "vector": [
+              "fa0",
+              "fa1"
+            ],
+            "ink": "blue",
+            "w": 12
+          },
+          {
+            "id": "fan",
+            "label": "\\text{add }{-5}",
+            "at": "fa",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "fb",
+            "vector": [
+              "fb0",
+              "fb1"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "fbn",
+            "label": "\\text{subtract }{-5}",
+            "at": "fb",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the first question. The dot is at negative two, where adding negative five to three landed it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2-(-5)",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "dot",
+              "until": "where"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "trail",
+                "trn"
+              ],
+              "at": "adding"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract it, and we undo that trip: five units right, across zero, all the way to three.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "trn",
+              "at": "undo"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": [
+                  3,
+                  0
+                ],
+                "T1": [
+                  3,
+                  1.3
+                ]
+              },
+              "at": "undo",
+              "dur": 3.0
+            },
+            {
+              "do": "show",
+              "target": "un",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "=-2+5",
+              "at": "right"
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "a",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "=3",
+              "at": "three"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding negative five goes five units left. Subtracting negative five goes five units right, the same as adding five.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "fa",
+              "at": "Adding",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "fan",
+              "at": "Adding"
+            },
+            {
+              "do": "draw",
+              "target": "fb",
+              "at": "Subtracting",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "fbn",
+              "at": "Subtracting"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting a number is adding its opposite: *p* minus *q* equals *p* plus negative *q*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fb",
+                "fbn"
+              ],
+              "at": "Subtracting",
+              "until": "adding"
+            },
+            {
+              "do": "text",
+              "text": "Subtracting a number is adding its opposite.",
+              "at": "Subtracting"
+            },
+            {
+              "do": "write",
+              "tex": "p-q=p+(-q)",
+              "fresh": true,
+              "at": "p"
+            }
+          ],
+          "pause": 3.0
+        }
+      ]
+    }
+  ]
+}

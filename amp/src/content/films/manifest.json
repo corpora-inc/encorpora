@@ -197,6 +197,29 @@
     ],
     "skill": "absolute-value-equations"
   },
+  "add-fractions": {
+    "id": "add-fractions--sa",
+    "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+    "title": "Adding and subtracting unlike fractions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+    "duration": 492.3899546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+        "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+        "duration": 492.3899546485261
+      }
+    ],
+    "skill": "fraction-addition"
+  },
   "add-multidigit": {
     "id": "subtract-multidigit--ss",
     "version": "400ca3cb80384507bcaddd64e58a8a13ac8e8a89d71486c230400128839e414f",
@@ -1083,6 +1106,29 @@
       }
     ]
   },
+  "benchmark-fraction-estimate": {
+    "id": "add-fractions--sa",
+    "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+    "title": "Adding and subtracting unlike fractions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+    "duration": 492.3899546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+        "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+        "duration": 492.3899546485261
+      }
+    ],
+    "skill": "fraction-addition"
+  },
   "benchmark-length-estimate": {
     "id": "shifted-ruler-length--sr",
     "version": "02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac",
@@ -1572,6 +1618,28 @@
       }
     ],
     "skill": "linear-equations"
+  },
+  "check-register-balance": {
+    "id": "signed-quantity--ss",
+    "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+    "title": "Positive and negative numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+    "duration": 449,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+        "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+        "duration": 449
+      }
+    ],
+    "skill": "signed-numbers"
   },
   "check-register-blanks": {
     "id": "signed-story--ss",
@@ -5889,6 +5957,28 @@
     ],
     "skill": "linear-expressions"
   },
+  "expression-or-equation": {
+    "id": "substitute-linear-expression--ss",
+    "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+    "title": "One expression, many values",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+    "duration": 437.75,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+        "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+        "duration": 437.75
+      }
+    ],
+    "skill": "variable-expressions"
+  },
   "fact-equation-truth-select": {
     "id": "multiplication-division-equation-truth--sm",
     "version": "22ec1a420ba347118bedacf8702a0ec96d955bb1bc3620034ee1f8eef412fbb2",
@@ -6772,6 +6862,29 @@
     ],
     "skill": "like-fraction-addition"
   },
+  "fraction-distance-gap": {
+    "id": "add-fractions--sa",
+    "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+    "title": "Adding and subtracting unlike fractions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+    "duration": 492.3899546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+        "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+        "duration": 492.3899546485261
+      }
+    ],
+    "skill": "fraction-addition"
+  },
   "fraction-division-expression": {
     "id": "whole-sharing-fraction--sw",
     "version": "0ad213f337842559c418ebc9b8469de8db9ab21d4ab43d9044dadd8492a728b4",
@@ -7041,6 +7154,52 @@
         "duration": 234.10995464852607
       }
     ]
+  },
+  "fraction-term-chain": {
+    "id": "add-fractions--sa",
+    "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+    "title": "Adding and subtracting unlike fractions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+    "duration": 492.3899546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+        "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+        "duration": 492.3899546485261
+      }
+    ],
+    "skill": "fraction-addition"
+  },
+  "fraction-total-minus-parts": {
+    "id": "add-fractions--sa",
+    "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+    "title": "Adding and subtracting unlike fractions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+    "duration": 492.3899546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+        "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+        "duration": 492.3899546485261
+      }
+    ],
+    "skill": "fraction-addition"
   },
   "fraction-unit-count": {
     "id": "unit-piece-size--su",
@@ -8586,6 +8745,28 @@
     ],
     "skill": "linear-models"
   },
+  "integer-addition": {
+    "id": "integer-addition--si",
+    "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
+    "title": "Subtracting a number is adding its opposite",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/audio.m4a",
+    "duration": 620.18,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/audio.m4a",
+        "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
+        "duration": 620.18
+      }
+    ],
+    "skill": "signed-addition"
+  },
   "integer-power": {
     "id": "integer-power--si",
     "version": "bdf6b5f9eec2ab151ed20526d8f786514a090b0a62d833460b0fc27122434e8b",
@@ -8785,6 +8966,28 @@
       }
     ],
     "skill": "multistep-whole-stories"
+  },
+  "label-expression-parts": {
+    "id": "substitute-linear-expression--ss",
+    "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+    "title": "One expression, many values",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+    "duration": 437.75,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+        "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+        "duration": 437.75
+      }
+    ],
+    "skill": "variable-expressions"
   },
   "large-number-line-point": {
     "id": "digit-value-ratio--sd",
@@ -9954,6 +10157,28 @@
       }
     ],
     "skill": "fraction-multiplication"
+  },
+  "mcas-quadratic-zeros-select": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
   },
   "mcas-ratio-statements-select": {
     "id": "ratio-missing--sr",
@@ -11760,6 +11985,28 @@
     ],
     "skill": "represent-join-separate"
   },
+  "number-set-venn": {
+    "id": "signed-quantity--ss",
+    "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+    "title": "Positive and negative numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+    "duration": 449,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+        "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+        "duration": 449
+      }
+    ],
+    "skill": "signed-numbers"
+  },
   "numeral-for-quantity": {
     "id": "numeral-for-quantity--sn",
     "version": "55ddde076d192e4e6066a7cac147d87820a78d1719134f1ee651e9e8cd7f8c5b",
@@ -11963,6 +12210,28 @@
       }
     ],
     "skill": "multiplicative-stories"
+  },
+  "opposite-on-line": {
+    "id": "signed-quantity--ss",
+    "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+    "title": "Positive and negative numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+    "duration": 449,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+        "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+        "duration": 449
+      }
+    ],
+    "skill": "signed-numbers"
   },
   "order-fractions-slots": {
     "id": "compare-unlike-fractions",
@@ -13965,6 +14234,116 @@
       }
     ]
   },
+  "quadratic-expanded-solutions": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
+  "quadratic-factored-solutions": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
+  "quadratic-inequality-interval": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
+  "quadratic-negative-output": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
+  "quadratic-root-relations": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
   "quadratic-vertex": {
     "id": "quadratic-vertex",
     "version": "a2d7504cd11a6d41009616f2a34111171a33112e56d0671a41117f784d3ab198",
@@ -15663,6 +16042,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "sat-entry-quadratic-solution": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
   "sat-entry-rate-numeric": {
     "id": "linear-model-equation--sm",
     "version": "bf6e8269a75a6200d6a0d47fb5f46fff774a88e2ee5ecf42d8a8e4fe3bc3e68f",
@@ -15706,6 +16107,28 @@
       }
     ],
     "skill": "rational-equations"
+  },
+  "sat-entry-root-relations": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
   },
   "sat-entry-system-expression": {
     "id": "system-intersection-reason--sg",
@@ -16267,6 +16690,28 @@
     ],
     "skill": "expression-structure"
   },
+  "show-work-box-cost": {
+    "id": "substitute-linear-expression--ss",
+    "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+    "title": "One expression, many values",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+    "duration": 437.75,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+        "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+        "duration": 437.75
+      }
+    ],
+    "skill": "variable-expressions"
+  },
   "show-work-percent-count": {
     "id": "percent-amounts-blanks",
     "version": "93040392980e401d9f15c5863137a2b2ec328c7a20e643879de5ab1d4b93fa3f",
@@ -16311,6 +16756,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "signed-changes-sum": {
+    "id": "integer-addition--si",
+    "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
+    "title": "Subtracting a number is adding its opposite",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/audio.m4a",
+    "duration": 620.18,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/audio.m4a",
+        "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
+        "duration": 620.18
+      }
+    ],
+    "skill": "signed-addition"
+  },
   "signed-context-order": {
     "id": "signed-context-order--ss",
     "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
@@ -16333,6 +16800,28 @@
     ],
     "skill": "absolute-value"
   },
+  "signed-fraction-sum": {
+    "id": "integer-addition--si",
+    "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
+    "title": "Subtracting a number is adding its opposite",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/audio.m4a",
+    "duration": 620.18,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/integer-addition--si/430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a/audio.m4a",
+        "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
+        "duration": 620.18
+      }
+    ],
+    "skill": "signed-addition"
+  },
   "signed-jumps": {
     "id": "signed-story--ss",
     "version": "ed636cd8c5130c69dae8454ae539e9e2335fdd1f63533928882ab489720f28f8",
@@ -16354,6 +16843,28 @@
       }
     ],
     "skill": "rational-stories"
+  },
+  "signed-quantity": {
+    "id": "signed-quantity--ss",
+    "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+    "title": "Positive and negative numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+    "duration": 449,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+        "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+        "duration": 449
+      }
+    ],
+    "skill": "signed-numbers"
   },
   "signed-story": {
     "id": "signed-story--ss",
@@ -16760,6 +17271,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "solve-justify-quadratic": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
   "solve-square-cube-equation": {
     "id": "root-between-integers--sr",
     "version": "a6558917548a915f96e05b459ffca03a141eb9202f4451a414e4ae2c88b11b1d",
@@ -16940,6 +17473,28 @@
     ],
     "skill": "integer-division"
   },
+  "square-root-solutions-slots": {
+    "id": "quadratic-factored-solutions--sq",
+    "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+    "title": "Solving quadratic equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+    "duration": 764.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-factored-solutions--sq/4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84/audio.m4a",
+        "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
+        "duration": 764.73
+      }
+    ],
+    "skill": "quadratic-equations"
+  },
   "staar-dot-plot-threshold": {
     "id": "staar-dot-plot-threshold--rr",
     "version": "28b5ddd0e286f1145f11acc5b3dd031f62beccb0b52a9d6d2903a208eddba475",
@@ -17096,6 +17651,28 @@
       }
     ],
     "skill": "numerical-expressions"
+  },
+  "staar-number-sets": {
+    "id": "signed-quantity--ss",
+    "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+    "title": "Positive and negative numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+    "duration": 449,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-quantity--ss/d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3/audio.m4a",
+        "version": "d9512e1a0caebf03dd712d9606eb94b84cf1e787bc80d79c6276a773f2e6dac3",
+        "duration": 449
+      }
+    ],
+    "skill": "signed-numbers"
   },
   "staar-number-word-form": {
     "id": "decimal-digit-value--sd",
@@ -17926,6 +18503,28 @@
         "duration": 162.82
       }
     ]
+  },
+  "substitute-linear-expression": {
+    "id": "substitute-linear-expression--ss",
+    "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+    "title": "One expression, many values",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+    "duration": 437.75,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+        "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+        "duration": 437.75
+      }
+    ],
+    "skill": "variable-expressions"
   },
   "substitution-match-table": {
     "id": "grouped-both-sides-solve--sg",
@@ -19929,6 +20528,51 @@
       }
     ],
     "skill": "missing-factor"
+  },
+  "unlike-fraction-difference": {
+    "id": "add-fractions--sa",
+    "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+    "title": "Adding and subtracting unlike fractions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+    "duration": 492.3899546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/add-fractions--sa/7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253/audio.m4a",
+        "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
+        "duration": 492.3899546485261
+      }
+    ],
+    "skill": "fraction-addition"
+  },
+  "variable-in-situation": {
+    "id": "substitute-linear-expression--ss",
+    "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+    "title": "One expression, many values",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+    "duration": 437.75,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/substitute-linear-expression--ss/5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda/audio.m4a",
+        "version": "5f1945ad7d4a9bd6c23f40c6293d32d98c7573bcd0ea66d568582e2aace86bda",
+        "duration": 437.75
+      }
+    ],
+    "skill": "variable-expressions"
   },
   "variable-role-pair": {
     "id": "inequality-number-line-choice--si",
