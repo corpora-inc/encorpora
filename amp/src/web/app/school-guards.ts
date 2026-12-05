@@ -6,8 +6,8 @@ import {
   orgsOptions,
   preload,
 } from "../features/school/core-api";
+import { schoolCalendar, schoolLanding } from "../features/school/landing";
 import {
-  orgHome,
   setupPath,
   setupSteps,
   type SetupStep,
@@ -113,11 +113,7 @@ export const calendar = async (context: {
   const classes = await queryClient
     .ensureQueryData(classesOptions(result.session, orgId))
     .catch(logged("The school's classes", []));
-  return elsewhere(
-    classes[0]
-      ? `/school/${orgId}/classes/${classes[0].id}/settings`
-      : `/school/${orgId}/settings`,
-  );
+  return elsewhere(schoolCalendar(org, classes));
 };
 
 /** The frame's data, loaded with the screen so its navigation is whole. */
@@ -131,22 +127,15 @@ export async function frameData(session: AuthSession, orgId: string) {
   ]);
 }
 
-/** Where an org opens for this person, decided once: its setup until it
- * is finished; a teacher's, or a lone teacher's one-class school, its
- * classes (one class, its Today, never a list of one); else the overview. */
+/** Where an org opens for this person, decided once (`schoolLanding`): its
+ * setup until it is finished, its overview, its one class's Today (never a
+ * list of one), or their classes. */
 async function orgLanding(session: AuthSession, org: OrgResource) {
-  if (org.setupPending) return orgHome(org).to;
+  if (org.setupPending) return schoolLanding(org, []);
   const classes = await queryClient
     .ensureQueryData(classesOptions(session, org.id))
     .catch(logged("The school's classes", []));
-  if (
-    !org.can?.includes("overview.read") ||
-    (org.solo === true && classes.length <= 1)
-  )
-    return classes.length === 1
-      ? `/school/${org.id}/classes/${classes[0]!.id}/today`
-      : `/school/${org.id}/classes`;
-  return `/school/${org.id}`;
+  return schoolLanding(org, classes);
 }
 
 /** `/school`: one school opens it; more choose; none offers setup in place. */
@@ -213,8 +202,8 @@ export const setupStep = async ({
 // A student's home is their practice.
 export const invite = () => admit({ web: true, adults: true });
 
-/** `/school/<org>`: a head or district reads the overview; a teacher, and a
- * lone teacher's one-class school, go straight to their classes. */
+/** `/school/<org>`: a head or district reads the overview; anyone else goes
+ * straight to their one class, or their classes (`schoolLanding`). */
 export const orgIndex = async ({
   location,
   params,

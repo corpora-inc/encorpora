@@ -782,6 +782,10 @@
   /* One field style for every input-like control: a text field, a picker's
      trigger, a stepper, a code field (docs/design/ia.md, element finish). */
   --field-height: 48px;
+  /* A field's label to its control, the same in every field wrapper (a text
+     field, a select's, a form's group of segments or chips), so two fields
+     side by side start their controls on one line. */
+  --field-label-gap: var(--space-2);
   --field-radius: var(--radius-control);
   --field-padding-inline: var(--space-4);
   --field-surface: var(--color-surface);

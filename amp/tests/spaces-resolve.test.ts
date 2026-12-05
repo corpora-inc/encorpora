@@ -472,7 +472,8 @@ test("school and district tabs follow the server's capabilities exactly", () => 
   );
   assert.ok(ids(district).includes("schools"));
   assert.equal(district.active, "schools");
-  // A one-class school is its class: no overview or activity. Its staff
+  // A one-class school is its class: no overview or activity, and its year
+  // is the class's Settings (its Calendar address opens there). Its staff
   // stay, for whoever may read them.
   const lone = resolveSpace(at(`/school/${SCHOOL}/classes`), adult(staffOnly), {
     org: school({ solo: true }),
@@ -482,7 +483,6 @@ test("school and district tabs follow the server's capabilities exactly", () => 
     "classes",
     "staff",
     "license",
-    "calendar",
     "privacy",
     "settings",
     "integrations",
@@ -696,8 +696,28 @@ test("power user: each place looks right on its own terms, and nothing follows t
   expectSpace(room, "classroom");
   assert.ok(!("learner" in room));
   assert.ok(!JSON.stringify(room).includes("Pip"));
-  // Their class, and the school's classes (other classes, earlier years).
-  assert.deepEqual(destinations(room), ["Grade 4 Math", "School"]);
+  // Their one class is the place: no School row that opens it again
+  // (schools/opening.ts). A second class brings the school's Classes back.
+  assert.deepEqual(destinations(room), ["Grade 4 Math"]);
+  const rooms = resolveSpace(at(classPath(SCHOOL, ROOM)), adult(power, "pip"), {
+    org: school({
+      roles: ["teacher"],
+      teaches: [ROOM, ROOM_TWO],
+      can: ["org.read", "classes.read"],
+    }),
+    classes: [
+      klass(ROOM, SCHOOL, "Grade 4 Math"),
+      klass(ROOM_TWO, SCHOOL, "Grade 5 Math"),
+    ],
+    year: YEAR,
+  });
+  assert.deepEqual(
+    rooms.destinations.map((entry) => [entry.label, entry.path]),
+    [
+      ["Grade 4 Math", `school/${SCHOOL}/classes/${ROOM}/today`],
+      ["School", `school/${SCHOOL}/classes`],
+    ],
+  );
   const other = resolveSpace(
     at(classPath(OTHER_FAMILY, OTHER_FAMILY_CLASS)),
     adult(power, "pip"),

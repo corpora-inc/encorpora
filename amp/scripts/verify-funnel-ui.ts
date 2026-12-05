@@ -204,6 +204,14 @@ async function serve(page: Page, faults: string[]) {
           { id: "funnel-child", name: "Fox", birthYear: 2016 },
         ]),
       });
+    // Answering before an account is off here: Try it free goes to sign-up,
+    // the walk this check follows (verify-try-before-signup-ui walks /try-it).
+    if (path === "/visit" && req.method() === "GET")
+      return route.fulfill({ json: { available: false } });
+    // The account's education-funds invoices, as "Choose your plan" reads
+    // them: none.
+    if (path === "/funding/invoices" && req.method() === "GET")
+      return route.fulfill({ json: { invoices: [] } });
     if (path === "/billing/offer")
       return route.fulfill({
         json: { available: true, offer: offers[0], offers },

@@ -4,9 +4,9 @@
   "maker": "Mathspace Pty Ltd",
   "category": "adaptive",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Mathspace works in assigned tasks and separate tests. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs Mathspace: Mathspace works in assigned tasks and separate check-ins. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "The program decides the work",
+  "line": "Mathspace is school software that checks each step of assigned work, with hints. AMP decides the work: what is next, and what comes back.",
+  "description": "AMP vs Mathspace: Mathspace is school software that checks each step of assigned work, with hints. AMP decides the work: what is next, and what comes back.",
   "verdict": "Mathspace is built around tasks a teacher assigns, with a separate adaptive test, the Skills Check-in, and each line of working checked as it is entered [2][1][8]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

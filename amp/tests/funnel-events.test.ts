@@ -22,7 +22,33 @@ test("the transport contains the fixed milestones and separate engagement and ma
     Object.keys(funnelPropsSchemas).sort(),
     [...FUNNEL_EVENTS, "page_engagement", "site_action"].sort(),
   );
-  assert.equal(FUNNEL_EVENTS.length, 58);
+  assert.equal(FUNNEL_EVENTS.length, 72);
+});
+
+test("a visit's events carry only where it started and counts", () => {
+  assert.ok(
+    batch([
+      { event: "visit_start", at: 1, props: { start: "not-sure" } },
+      { event: "visit_answer", at: 2, props: { answered: 1 } },
+      { event: "visit_answer", at: 3, props: { answered: 8 } },
+      { event: "visit_result_view", at: 4 },
+      { event: "visit_keep_click", at: 5 },
+      { event: "visit_sign_in_click", at: 6 },
+      { event: "visit_resume", at: 7 },
+      { event: "visit_unavailable", at: 8, props: { reason: "busy" } },
+      { event: "visit_carried", at: 9, props: { answered: 8, as: "parent" } },
+    ]).success,
+  );
+  for (const bad of [
+    { event: "visit_start", at: 1, props: { start: "grade-3" } },
+    { event: "visit_start", at: 1 },
+    { event: "visit_answer", at: 1, props: { answered: 9 } },
+    { event: "visit_answer", at: 1, props: { answered: 0 } },
+    { event: "visit_result_view", at: 1, props: { level: 4 } },
+    { event: "visit_unavailable", at: 1, props: { reason: "error" } },
+    { event: "visit_carried", at: 1, props: { answered: 8, as: "tutor" } },
+  ])
+    assert.equal(batch([bad]).success, false, JSON.stringify(bad));
 });
 
 test("pitch events carry only their fixed choices", () => {
@@ -128,6 +154,29 @@ test("bounds the batch and the visitor ID", () => {
   );
 });
 
+test("the doors on /schools carry only their step", () => {
+  assert.ok(
+    batch(
+      ["quote", "study", "start", "sent"].map((step, at) => ({
+        event: "school_door",
+        at: at + 1,
+        props: { step },
+      })),
+    ).success,
+  );
+  for (const props of [
+    undefined,
+    { step: "buy" },
+    { step: "sent", school: "Fixture Middle School" },
+  ])
+    assert.equal(
+      batch([{ event: "school_door", at: 1, ...(props ? { props } : {}) }])
+        .success,
+      false,
+      JSON.stringify(props),
+    );
+});
+
 test("the database guard lists exactly the same vocabulary", () => {
   // The newest migration that sets the event check is the one in force.
   const directory = new URL("../migrations/", import.meta.url);
@@ -209,6 +258,37 @@ test("first-run and invoice steps carry only their fixed choices", () => {
   ])
     assert.equal(
       batch([{ event: "invoice_step", at: 1, props }]).success,
+      false,
+      JSON.stringify(props),
+    );
+});
+
+test("a checkpoint's events carry its place on the free meter and who it was for", () => {
+  assert.ok(
+    batch([
+      { event: "checkpoint_view", at: 1, props: { at: 20, for: "adult" } },
+      {
+        event: "checkpoint_keep_going",
+        at: 2,
+        props: { at: 90, for: "child" },
+      },
+      { event: "checkpoint_print", at: 3, props: { at: 40, for: "adult" } },
+      { event: "show_grown_up", at: 4, props: { at: 30 } },
+      { event: "show_grown_up", at: 5 },
+      { event: "ask_view", at: 6, props: { moment: "30", persona: "parent" } },
+      // The retired milestone card's moment, for one release.
+      { event: "ask_view", at: 7, props: { moment: "25", persona: "parent" } },
+    ]).success,
+  );
+  for (const props of [
+    { at: 25, for: "adult" },
+    { at: 100, for: "adult" },
+    { at: 8, for: "adult" },
+    { at: 20, for: "teacher" },
+    { at: 20, for: "adult", name: "Pip" },
+  ])
+    assert.equal(
+      batch([{ event: "checkpoint_view", at: 1, props }]).success,
       false,
       JSON.stringify(props),
     );

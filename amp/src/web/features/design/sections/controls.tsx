@@ -379,7 +379,7 @@ function ChoiceSection() {
           )}
         </Live>
       </Specimen>
-      <Specimen label="Select (opens a sheet of options)">
+      <Specimen label="Select (opens its list under it)">
         <Live initial={"30"}>
           {(value, set) => (
             <Select aria-label="Minutes" value={value} onValueChange={set}>

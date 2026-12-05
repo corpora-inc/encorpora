@@ -16,6 +16,7 @@ import {
 import { closeTo } from "../lib/return-to";
 import { LayerPanelProvider } from "../ui/LayerControls";
 import sheet from "../ui/Sheet.module.css";
+import { scrimRef } from "../ui/scrim";
 import styles from "./RouteSheet.module.css";
 
 /**
@@ -79,7 +80,12 @@ function RouteSheetFrame({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className={sheet.overlay} data-route-scrim="" />
+        <Dialog.Overlay
+          className={sheet.overlay}
+          data-route-scrim=""
+          data-scrim=""
+          ref={scrimRef}
+        />
         <Dialog.Content
           ref={content}
           className={`${sheet.sheet} ${styles.frame}`}
@@ -138,6 +144,7 @@ function Panel({
     <div
       className={styles.panel}
       data-route-panel=""
+      data-layer-body=""
       data-motion={swap ? "swap" : "none"}
     >
       {children}

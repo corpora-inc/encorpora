@@ -55,7 +55,25 @@ export function useCardOutcome(
     enabled: kind === "enrollment",
   });
   const claim = useClaimEnrollment(session);
+  // The purchase a claim was sent for, and whether one is in flight: one
+  // claim at a time, whoever asks (the effect on arrival, a press after).
   const claimed = useRef<string | null>(null);
+  const claiming = useRef(false);
+  const sendClaim = (purchaseId: string) => {
+    if (claiming.current) return;
+    claiming.current = true;
+    claimed.current = purchaseId;
+    claim.mutate(
+      { purchaseId, learnerId: learner.id },
+      {
+        onError: (error) =>
+          console.error("The paid plan wasn’t assigned", error),
+        onSettled: () => {
+          claiming.current = false;
+        },
+      },
+    );
+  };
   const purchase = enrollment.data?.purchase;
   const learnerPhase = status.data?.phase;
   // A verified result changes what `/me` says: refresh it once it lands.
@@ -70,14 +88,7 @@ export function useCardOutcome(
   useEffect(() => {
     if (kind !== "enrollment" || purchase?.phase !== "paid") return;
     if (claimed.current === purchase.id) return;
-    claimed.current = purchase.id;
-    claim.mutate(
-      { purchaseId: purchase.id, learnerId: learner.id },
-      {
-        onError: (error) =>
-          console.error("The paid plan wasn’t assigned", error),
-      },
-    );
+    sendClaim(purchase.id);
   }, [kind, purchase?.phase, purchase?.id]);
   useMetaPurchaseContext(
     session,
@@ -97,11 +108,16 @@ export function useCardOutcome(
         },
       );
   }, [returned?.checkoutId]);
+  // "Check again": a claim that failed is sent again from the press itself
+  // (the effect above runs once per purchase, so clearing what it remembers
+  // would send nothing); a failed read is read again. The server's claim is
+  // idempotent for its learner, and one is in flight at a time.
   const retry = () => {
-    claimed.current = null;
+    if (claiming.current) return;
+    if (claim.isError && kind === "enrollment" && purchase?.phase === "paid")
+      return sendClaim(purchase.id);
     claim.reset();
-    void status.refetch();
-    void enrollment.refetch();
+    void (kind === "learner" ? status : enrollment).refetch();
   };
   if (active) return { kind, outcome: { state: "active" }, retry };
   const error =

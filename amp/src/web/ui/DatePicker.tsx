@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { usePopover } from "./popover-owner";
 import styles from "./DatePicker.module.css";
+import { scrimRef } from "./scrim";
 
 const DAY = 86_400_000;
 const toTime = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
@@ -132,7 +133,11 @@ export function DatePicker({
           </button>
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className={styles.overlay} />
+          <Dialog.Overlay
+            className={styles.overlay}
+            data-scrim=""
+            ref={scrimRef}
+          />
           <Dialog.Content
             className={styles.calendar}
             aria-describedby={undefined}

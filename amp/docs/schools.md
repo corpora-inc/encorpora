@@ -35,7 +35,7 @@ What schools ask, and the product's answer:
 
 ### Routes (each a real URL)
 
-- **Public:** `/schools`, `/schools/scope-and-sequence`, `/schools/trust`
+- **Public:** `/schools`, `/schools/scope-and-sequence`, `/schools/trust`, `/schools/study`
 - **Family:** `/p#<token>`, one student's read-only progress
 - **Student:** `/join`, `/join/$code`, `/join/$code/$person`, `/c#<token>`, `/join/continue#<grant>`, then the existing `/practice`, plus `/standings` when a class turns it on
 - **Staff:** `/school`, `/school/new` (setup, for the admin of a school we issued; anyone else goes to `/schools`), `/school/invite` (the token is in the fragment, so it never reaches a server log or report), `/school/$org` (overview), `.../classes/$class` with tabs `today`, `map`, `gradebook`, `time`, `workbooks`, `roster`, `roster/cards`, `experience`, `start`; `.../students/$student`; `.../classes`, `.../staff`, `.../sign-in-help`, `.../calendar`, `.../year`, `.../experience`, `.../import`, `.../integrations`, `.../license`, `.../privacy`, `.../activity`; `.../schools` for districts
@@ -69,6 +69,30 @@ A teacher shares a buyer handoff with class count, learner count, participation 
 Negotiated purchases are recorded with `purchase-status` and activated with `activate-purchase`. Activation is idempotent and issues a license for the request's selected classes. `issue-license` also supports a school or district subtree. Each rostered learner consumes one school seat across overlapping scopes. Roster updates release invalid class seats; scheduled licenses and waiting learners are reconciled by the worker. Payment preserves all learner IDs and history.
 
 After pilot and grace expiry, new online practice and workbook creation pause. Reports, exports, issued workbooks and entry of their paper results stay available. Another valid pilot or grant wins over an expired one. `extend-pilot` records an explicit reason and operator reference. Connections with no remaining coverage enter an operational review queue; AMP never disconnects them automatically to enforce capacity.
+
+### Two ways in
+
+`/schools` offers a school or district two doors of equal weight, side by side (`#ways`, `src/web/features/schools/Doors.tsx`): each a heading, two short sentences and a button, the cards the same height with their buttons on one line. The school ask a teacher sees in a pilot lands there.
+
+1. **Get AMP now**: "Tell us how many students and we’ll send a quote. Pay by purchase order or invoice." The button leads to "Talk to us" (`#talk`), which mails the company mailbox and stores nothing. An operator records the sale with `purchase-status` (`quoted`, `awaiting_po`, `invoiced`) and `activate-purchase`, as above. No price is ever on the page.
+2. **Join the study**: "Use AMP free as a research partner. Tell us about your school and we’ll get back to you." The study's design is not settled, so nothing on the page, in the form or in the mail says how it will work, how schools are chosen, what taking part requires, or how many can take part; an application opens a conversation. `/schools/study` (`src/web/features/study/`, its own chunk) is the title "Join the AMP study", "About five minutes.", and the questions that tell us about fit: the person, the school or district, who would use AMP and how, the tests the school already gives, whether it could share de-identified test scores and start some classes later than others, who signs, when it could start, and why. It asks about a school and one staff contact, never about a student. Answers stay in the browser as they're typed (`draft.ts`, localStorage, cleared on sending); a signed-in teacher or leader finds their name, address, school and role filled in (`known.ts`). Sent, it says "We have your application. We’ll get back to you at <address>." and that any teacher can start a class today.
+
+The words and choices live in `src/research/school-application.ts`, shared by the page and the server. `POST /api/v1/research/school-application` (`school-application-routes.ts`) is public, refuses another site's post, takes a trap field, and allows five applications an hour from one network address. It saves one row per address and school or district in `amp_school_study_applications` (migration 0165; applying again updates it, and a signed-in applicant's account is kept with it), then mails a notice with every answer to the company mailbox, where Talk to us and the pilot list send theirs (at most 60 an hour; past that, applications are still saved).
+
+The applicant's confirmation (`study-application-v2`: thanks for applying to take part in AMP's research, we'll get back to you, the support address, the proof line and "Read the research") is fixed words, nothing anyone typed, so the form can't send anyone a message of someone else's. It goes only once the founder has read it (`npx tsx scripts/render-emails.ts <dir> study-`) and said go, recorded with the pipeline's `apply` (`npm run acquisition:pipeline -- apply`): `{"action":"approve-template","templateVersion":"study-application-v2","reference":"<where and when he said go>"}`. Until then every row reads `applicant_mail='held'` and the screen never says a mail was sent. Approved, it goes at most once a day to an address and at most 60 an hour in all. Rendered in `scripts/email-previews.ts` (`study-application-applicant`, and the notice, `study-application-notice`).
+
+Reading them needs no admin screen:
+
+```sql
+SELECT created_at::date AS applied, institution, applying_for, state, sector,
+       students, teachers, bands, tests, test_frequency, share_scores, start_later,
+       can_sign, signer, start_when, minutes, devices, program, name, role, email,
+       phone, why, status, replied_at, notice_sent_at, applicant_mail
+  FROM amp_school_study_applications
+ ORDER BY replied_at IS NULL DESC, created_at DESC;
+```
+
+Record a reply with `UPDATE amp_school_study_applications SET status='replied', replied_at=now() WHERE id=…` (and, once the study's design is settled, `chosen`, `waitlist` or `declined`). Rows go with the account that has the same address or made them (`account/delete-account.ts`) and on request; nothing else deletes them. `school_door` counts the doors chosen and the application started and sent (`step`: `quote`, `study`, `start`, `sent`). `npm run test:school-study-ui` walks both doors, the draft across a reload, the errors and the confirmation, signed out and as a teacher from the school ask.
 
 ### One account, several places
 

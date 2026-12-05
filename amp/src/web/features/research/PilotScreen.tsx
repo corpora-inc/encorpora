@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   pilotBands,
@@ -23,10 +17,10 @@ import { Chips } from "../../ui/Chips";
 import { Form } from "../../ui/Form";
 import { Honeypot } from "../../ui/Honeypot";
 import { Segmented } from "../../ui/Segmented";
-import { SelectField } from "../../ui/SelectField";
 import { TextField } from "../../ui/TextField";
 import { RootLink } from "../../nav/root";
 import { joinPilotList } from "./api";
+import { Choice, Group, options } from "./FormParts";
 import { ResearchFrame } from "./ResearchFrame";
 import styles from "./Pilot.module.css";
 
@@ -43,6 +37,10 @@ export function PilotScreen() {
           <p className={styles.lede}>{page.lede}</p>
           <p className={styles.status}>
             {page.status} <Link to="/research">The research behind AMP</Link>
+          </p>
+          <p className={styles.status}>
+            For a whole school or district,{" "}
+            <Link to="/schools/study">join the study</Link>.
           </p>
         </div>
 
@@ -78,11 +76,6 @@ type Field =
 type Role = keyof typeof pilotRoles;
 type Band = keyof typeof pilotBands;
 type Test = keyof typeof pilotTests;
-const options = <T extends string>(choices: Record<T, string>) =>
-  (Object.keys(choices) as T[]).map((value) => ({
-    value,
-    label: choices[value],
-  }));
 /** The states by name, with outside the US last. */
 const places = Object.entries(pilotPlaces)
   .filter(([code]) => code !== OUTSIDE_US)
@@ -263,61 +256,5 @@ function PilotForm() {
         </p>
       </div>
     </Form>
-  );
-}
-
-/** A labelled group of chips or segments, with its message line reserved so
- * a message moves nothing below it. */
-function Group({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string | undefined;
-  children: ReactNode;
-}) {
-  return (
-    <div className={styles.group}>
-      <span className={styles.groupLabel} aria-hidden="true">
-        {label}
-      </span>
-      {children}
-      <span className={styles.groupError} role={error ? "alert" : undefined}>
-        {error}
-      </span>
-    </div>
-  );
-}
-
-/** A picker with its message line, like a text field's. */
-function Choice({
-  label,
-  value,
-  onValueChange,
-  error,
-  children,
-}: {
-  label: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  error?: string | undefined;
-  children: ReactNode;
-}) {
-  return (
-    <div className={styles.group}>
-      <SelectField
-        label={label}
-        value={value}
-        onValueChange={onValueChange}
-        hideEmpty
-      >
-        <option value="">Choose</option>
-        {children}
-      </SelectField>
-      <span className={styles.groupError} role={error ? "alert" : undefined}>
-        {error}
-      </span>
-    </div>
   );
 }

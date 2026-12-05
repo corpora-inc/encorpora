@@ -3,9 +3,9 @@
   "name": "XtraMath",
   "category": "games",
   "checked": "2026-11-22",
-  "benefit": "Teaching at every problem",
-  "line": "XtraMath drills math facts as timed flashcards. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs XtraMath: XtraMath drills the facts of the four operations as adaptive flashcards. In AMP, teaching and review are continuous, at every problem.",
+  "benefit": "Teaching, not only drill",
+  "line": "XtraMath is timed flashcard drill of the four operations' facts. AMP teaches all of math, with a hint, a lesson and the worked answer.",
+  "description": "AMP vs XtraMath: XtraMath is timed flashcard drill of the four operations' facts. AMP teaches all of math, with a hint, a lesson and the worked answer.",
   "verdict": "XtraMath practices addition, subtraction, multiplication and division facts as an adaptive set of flashcards, each answered against a time limit, and its maker says it does not teach the strategies behind them [1][2][4]. In AMP, assessment and teaching are continuous across all of math. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

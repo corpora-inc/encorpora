@@ -61,6 +61,7 @@ import {
   type VersusPage,
 } from "../src/versus/types";
 import {
+  ampSentences,
   ampSetting,
   validateVersus,
   versusPriceTalk,
@@ -176,8 +177,8 @@ test("the validator names each kind of mistake, with its file and place", () => 
     ],
     [
       "a hub line that is too long",
-      (page) => (page.line = "x".repeat(121)),
-      /^pages\/sample\.json: line: is 121 characters; at most 120/,
+      (page) => (page.line = "x".repeat(141)),
+      /^pages\/sample\.json: line: is 141 characters; at most 140/,
     ],
     [
       "a hub line with a citation",
@@ -322,7 +323,7 @@ test("the validator names each kind of mistake, with its file and place", () => 
 
 test("the limits are exactly the writers' brief", () => {
   assert.deepEqual(versusLimits, {
-    line: 120,
+    line: 140,
     description: [110, 160],
     benefit: 32,
     theirs: [1, 3],
@@ -332,11 +333,13 @@ test("the limits are exactly the writers' brief", () => {
     evidenceOurs: [1, 3],
     rowWords: 30,
     questions: [2, 5],
+    sharedAmpSentence: 2,
+    sharedBenefit: 0.2,
   });
   // At each limit, a page is valid: citation markers are not words.
   assert.deepEqual(
     broken((page) => {
-      page.line = "x".repeat(120);
+      page.line = "x".repeat(140);
       page.rows.range = `${words(30)} [1][2].`;
       page.reasons = Array.from({ length: 8 }, (_, index) => ({
         title: `Reason ${index}`,
@@ -347,6 +350,88 @@ test("the limits are exactly the writers' brief", () => {
     }),
     [],
   );
+});
+
+test("the hub does not repeat itself: an AMP sentence in at most two lines, a heading on at most a fifth of the pages", () => {
+  /** Ten valid pages, each with its own line and heading, and their catalog. */
+  const pages = () =>
+    Array.from({ length: 10 }, (_, index): VersusPage => ({
+      ...sample(),
+      slug: `p${index}`,
+      name: `P${index}`,
+      line: `P${index} does one thing. In AMP, thing ${index} happens.`,
+      benefit: `Heading ${index}`,
+    }));
+  const problems = (change: (pages: VersusPage[]) => void) => {
+    const given = pages();
+    change(given);
+    return validateVersus({
+      catalog: versusCatalogFrom(given),
+      pages: given.map((data) => ({ file: `${data.slug}.json`, data })),
+    }).map(versusProblemLine);
+  };
+  assert.deepEqual(
+    problems(() => {}),
+    [],
+  );
+  const shared = "In AMP, assessment, teaching and review happen at every problem.";
+  // Two lines may share an AMP sentence; the third is one too many, and each
+  // page that shares it is named, whatever the case and spacing.
+  assert.deepEqual(
+    problems((given) => {
+      given[0]!.line = `P0 is one way. ${shared}`;
+      given[1]!.line = `P1 is another. ${shared}`;
+    }),
+    [],
+  );
+  assert.deepEqual(
+    problems((given) => {
+      given[0]!.line = `P0 is one way. ${shared}`;
+      given[1]!.line = `P1 is another. ${shared}`;
+      given[2]!.line = `P2 is a third. ${shared.replace("assessment", "Assessment").replace(/ /g, "  ")}`;
+    }),
+    ["p0", "p1", "p2"].map(
+      (slug) =>
+        `pages/${slug}.json: line: shares the AMP sentence "${shared}" with 2 other lines; at most 2 lines may share one: say why AMP as a whole, in words fitted to this program`,
+    ),
+  );
+  // The program's own sentence is theirs to repeat.
+  assert.deepEqual(
+    problems((given) => {
+      for (const page of given.slice(0, 4))
+        page.line = `It teaches a fixed lesson. ${page.line.split(". ")[1]}`;
+    }),
+    [],
+  );
+  // A heading on two of ten pages is a fifth; on three it is too many. A page
+  // without its own heading takes its category's.
+  assert.deepEqual(
+    problems((given) => {
+      given[0]!.benefit = given[1]!.benefit = "The problem is the unit";
+    }),
+    [],
+  );
+  assert.deepEqual(
+    problems((given) => {
+      given[0]!.benefit = given[1]!.benefit = "The problem is the unit";
+      given[2]!.benefit = "the problem  is the unit";
+    }),
+    ["p0", "p1", "p2"].map(
+      (slug) =>
+        `pages/${slug}.json: benefit: heads 3 of 10 pages with "The problem is the unit"; at most 2: name the whole difference with this program in its own words`,
+    ),
+  );
+  assert.deepEqual(
+    problems((given) => {
+      for (const page of given.slice(0, 3)) delete page.benefit;
+    }).length,
+    3,
+    "three pages on their category's heading",
+  );
+  // On disk: 67 different contrasts.
+  const { pages: onDisk } = readVersus();
+  const sentences = onDisk.flatMap((page) => ampSentences(page.line));
+  assert.equal(new Set(sentences).size, sentences.length, "no AMP sentence repeats on the hub");
 });
 
 test("the catalog is derived from the pages, in the hub's order", () => {

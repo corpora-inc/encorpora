@@ -16,8 +16,10 @@ import type { SpaceDescriptor } from "../spaces/resolve";
 import { menuLearner } from "./menu-learner";
 import { useLocationMatch, useSpace } from "../spaces/useSpace";
 import { useSettingsHref } from "../spaces/settings-hub";
-import { usePlansHref } from "../plans/href";
 import { trialAccount } from "../ask/rule";
+import { payAddress } from "../pay/address";
+import { openingPay } from "../pay/opened-from";
+import { planSheetHref } from "../pay/paths";
 import { childPath } from "../spaces/identity";
 import { childFamily } from "../spaces/learner-urls";
 import { clearInitialConsentChallenge } from "../../consent-entry";
@@ -110,7 +112,6 @@ export default function DrawerContents({
   const { groups, more } = usePlaces(account);
   // Where the account's settings are (features/spaces/settings-hub.ts).
   const settings = useSettingsHref();
-  const plans = usePlansHref();
   // Opening the drawer is the intent: each item's screen (its code and
   // data) loads now, so the one a tap chooses renders whole, at once.
   const router = useRouter();
@@ -135,9 +136,12 @@ export default function DrawerContents({
     {
       detail,
       current = false,
+      onOpen,
     }: {
       detail?: string;
       current?: boolean;
+      /** Before the drawer closes and the item opens. */
+      onOpen?: () => void;
     } = {},
   ) => (
     <Link
@@ -153,7 +157,10 @@ export default function DrawerContents({
       activeProps={{}}
       aria-label={detail ? `${title}, ${detail}` : title}
       aria-current={current ? "page" : undefined}
-      onClick={close}
+      onClick={() => {
+        onOpen?.();
+        close();
+      }}
     >
       <NavIcon kind={kind} />
       <span className={styles.navText}>
@@ -162,6 +169,12 @@ export default function DrawerContents({
       </span>
     </Link>
   );
+  // "Choose your plan" for the account, and whether it is open now.
+  const sheet =
+    account && !student && trialAccount(account)
+      ? planSheetHref(account, location.pathname, settings)
+      : null;
+  const choosing = payAddress(location.pathname)?.view.kind === "choose";
   const kind = space?.space ?? null;
   // One rule for every learner chooser (learner-choice.ts). A family's
   // screens choose their child in place (their pages, Pathways), so the
@@ -337,13 +350,13 @@ export default function DrawerContents({
           nav("/access", "Your gift of AMP", "plans", {
             detail: `${account.availableAccessGrant.months === 12 ? "A year" : "A month"} of access is ready`,
           })}
-        {/* Plans, while the account is on its free trial: over this
-            screen when it holds overlays, else over the settings hub. */}
-        {account &&
-          !student &&
-          trialAccount(account) &&
-          nav(plans, "Plans", "plans", {
-            current: location.pathname.endsWith("/plans"),
+        {/* Plans, while the account is on its free trial: "Choose your
+            plan" over this screen when it holds overlays, else over the
+            settings hub (features/pay/paths.ts). */}
+        {sheet &&
+          nav(sheet, "Plans", "plans", {
+            current: choosing,
+            onOpen: () => openingPay("menu"),
           })}
         {/* The account's settings, one entry: a family's parent's are
             their family's Settings (its hub), anyone else's the one
@@ -357,8 +370,7 @@ export default function DrawerContents({
             {
               current:
                 location.pathname === settings ||
-                (location.pathname.startsWith(`${settings}/`) &&
-                  !location.pathname.endsWith("/plans")),
+                (location.pathname.startsWith(`${settings}/`) && !choosing),
             },
           )}
       </nav>

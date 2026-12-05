@@ -3,402 +3,402 @@
     "slug": "aleks",
     "name": "ALEKS",
     "category": "adaptive",
-    "line": "ALEKS assesses in separate Knowledge Checks. In AMP, assessment, teaching and review happen at every problem."
+    "line": "ALEKS is adaptive software that tests what a student knows, then offers topics. AMP has no tests: practice places, teaches and reviews."
   },
   {
     "slug": "brilliant",
     "name": "Brilliant",
     "category": "adaptive",
-    "line": "Brilliant teaches in interactive concepts and tests at checks. In AMP, assessment, teaching and review are continuous."
+    "line": "Brilliant teaches math through short interactive puzzles, for independent learners. AMP is a full course from counting, set by every answer."
   },
   {
     "slug": "ck-12",
     "name": "CK-12",
     "category": "adaptive",
-    "line": "CK-12 pairs math textbooks with an AI chat tutor. In AMP, assessment, teaching and review happen at every problem."
+    "line": "CK-12 is a library of digital textbooks with an AI tutor to ask. AMP is a course: it chooses each problem and teaches it."
   },
   {
     "slug": "doodlemath",
     "name": "DoodleMath",
     "category": "adaptive",
-    "line": "DoodleMath reviews in Power Ups about every 20 days. In AMP, learned skills come back in ordinary practice."
+    "line": "DoodleMath is a K-5 app that builds a daily work plan from a child's answers. AMP does that through precalculus, teaching at every problem."
   },
   {
     "slug": "ixl",
     "name": "IXL",
     "category": "adaptive",
-    "line": "IXL practices one chosen skill at a time. In AMP, every answer sets the next problem, and learned skills come back."
+    "line": "IXL is a large bank of practice skills, picked one at a time. AMP picks every problem from the learner's answers and keeps old skills alive."
   },
   {
     "slug": "khan-academy",
     "name": "Khan Academy",
     "category": "adaptive",
-    "line": "Khan Academy teaches by course: videos, then exercises. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Khan Academy is a library of video lessons and exercises, by course. AMP is one guided path: it picks each problem and brings skills back."
   },
   {
     "slug": "math-academy",
     "name": "Math Academy",
     "category": "adaptive",
-    "line": "Math Academy places with a test and teaches by lesson. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Math Academy is an adaptive course for motivated learners, grade 4 and up. AMP serves every learner, from counting, with help at hand."
   },
   {
     "slug": "mathletics",
     "name": "Mathletics",
     "category": "adaptive",
-    "line": "Mathletics practices in activities, quests and races. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Mathletics is online practice in quests and timed races. AMP is a full course, teaching at each problem and keeping skills alive."
   },
   {
     "slug": "mathspace",
     "name": "Mathspace",
     "category": "adaptive",
-    "line": "Mathspace works in assigned tasks and separate tests. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Mathspace is school software that checks each step of assigned work, with hints. AMP decides the work: what is next, and what comes back."
   },
   {
     "slug": "dreambox-math",
     "name": "DreamBox Math",
     "category": "school",
-    "line": "DreamBox teaches in lessons with virtual models. In AMP, each problem carries its own hint, lesson and worked answer."
+    "line": "DreamBox is K-8 school software that teaches with virtual models. AMP adapts at every answer and goes on through precalculus."
   },
   {
     "slug": "exact-path",
     "name": "Exact Path",
     "category": "school",
-    "line": "Exact Path tests in a separate diagnostic, then delivers a path. In AMP, assessment, teaching and review are continuous."
+    "line": "Exact Path is school software that tests with a diagnostic, then assigns a path. AMP's path changes with every answer, with no diagnostic."
   },
   {
     "slug": "freckle-math",
     "name": "Freckle",
     "category": "school",
-    "line": "Freckle places a student with a test, then adapts. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Freckle is school practice software, placed by a test and steered by teachers. AMP places, teaches and reviews from the learner's answers."
   },
   {
     "slug": "happy-numbers",
     "name": "Happy Numbers",
     "category": "school",
-    "line": "Happy Numbers places with a test, then gives curriculum tasks. In AMP, assessment and teaching happen at every problem."
+    "line": "Happy Numbers is PreK-5 school software of interactive tasks, after a placement test. AMP needs no test and goes on to precalculus."
   },
   {
     "slug": "i-ready",
     "name": "i-Ready",
     "category": "school",
-    "line": "i-Ready tests three times a year and assigns lessons. In AMP, assessment, teaching and review happen at every problem."
+    "line": "i-Ready is school software that tests three times a year, then assigns lessons. AMP has no test days: every answer teaches and measures."
   },
   {
     "slug": "imagine-math",
     "name": "Imagine Math",
     "category": "school",
-    "line": "Imagine Math places by test, then teaches by the lesson. In AMP, assessment, teaching and review are at every problem."
+    "line": "Imagine Math is supplemental school software of lessons that end in quizzes. AMP is a full program where practice itself is the measure."
   },
   {
     "slug": "mathia",
     "name": "MATHia",
     "category": "school",
-    "line": "MATHia tutors each step inside workspaces a teacher assigns. In AMP, every answer sets the next problem."
+    "line": "MATHia is tutoring software that follows each step, for grades 6 to 12. AMP chooses each next problem itself, from counting to precalculus."
   },
   {
     "slug": "st-math",
     "name": "ST Math",
     "category": "school",
-    "line": "ST Math teaches with visual puzzles in a fixed order. In AMP, assessment, teaching and review happen at every problem."
+    "line": "ST Math is K-8 school software that teaches through visual puzzles. AMP adapts to every answer and explains each problem in full."
   },
   {
     "slug": "zearn",
     "name": "Zearn",
     "category": "school",
-    "line": "Zearn's unit is a lesson, checked by a quiz at its end. In AMP, the problem is the unit, and assessment is continuous."
+    "line": "Zearn is K-8 school software of video lessons that follow the class's grade. AMP follows the learner, at a level in each part of math."
   },
   {
     "slug": "ctcmath",
     "name": "CTCMath",
     "category": "courses",
-    "line": "CTCMath teaches by video lesson, then questions. In AMP, assessment, teaching and review happen at every problem."
+    "line": "CTCMath is short video tutorials, each followed by a set of questions. AMP starts with the problem and brings the lesson when it is needed."
   },
   {
     "slug": "derek-owens",
     "name": "Derek Owens",
     "category": "courses",
-    "line": "Derek Owens teaches by recorded lecture and graded papers. In AMP, assessment and teaching happen at every problem."
+    "line": "Derek Owens teaches courses by recorded lecture, with homework a person grades. AMP teaches and checks each answer the moment it is given."
   },
   {
     "slug": "mathhelp",
     "name": "MathHelp.com",
     "category": "courses",
-    "line": "MathHelp.com teaches lesson by lesson, by video. In AMP, assessment, teaching and review happen at every problem."
+    "line": "MathHelp.com is video lessons and quizzes, one course at a time. AMP puts practice first, with a lesson at hand for each problem."
   },
   {
     "slug": "mr-d-math",
     "name": "Mr. D Math",
     "category": "courses",
-    "line": "Mr. D Math teaches by video lesson, worksheet and quiz. In AMP, assessment and teaching happen at every problem."
+    "line": "Mr. D Math is an online school of video lessons, worksheets and quizzes. AMP chooses and checks every problem from the learner's answers."
   },
   {
     "slug": "shormann-math",
     "name": "Shormann Math",
     "category": "courses",
-    "line": "Shormann Math teaches by lecture and tests at set points. In AMP, assessment and teaching happen at every problem."
+    "line": "Shormann Math is recorded lectures in the Saxon style, Prealgebra to Calculus. AMP teaches at each problem and fits review to each learner."
   },
   {
     "slug": "tabletclass-math",
     "name": "TabletClass Math",
     "category": "courses",
-    "line": "TabletClass Math teaches by video, chapter by chapter. In AMP, assessment, teaching and review happen at every problem."
+    "line": "TabletClass Math is a teacher's video lessons with worksheets, course by course. AMP begins with a problem and teaches only what is needed."
   },
   {
     "slug": "teaching-textbooks",
     "name": "Teaching Textbooks",
     "category": "courses",
-    "line": "Teaching Textbooks teaches lesson by lesson, in a fixed order. In AMP, every answer sets the next problem."
+    "line": "Teaching Textbooks is an app course of narrated lectures and problems, in a fixed order. AMP sets the order from each learner's answers."
   },
   {
     "slug": "thinkwell",
     "name": "Thinkwell",
     "category": "courses",
-    "line": "Thinkwell teaches by video lecture in a set order. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Thinkwell is video courses taught by professors, graded by tests and exams. AMP teaches through problems, and every answer sets the level."
   },
   {
     "slug": "unlock-math",
     "name": "UnLock Math",
     "category": "courses",
-    "line": "UnLock Math teaches by video lesson, in course order. In AMP, assessment, teaching and review happen at every problem."
+    "line": "UnLock Math is video lessons with practice and review, one course at a time. AMP fits each problem and each review to the learner's answers."
   },
   {
     "slug": "connections-academy",
     "name": "Connections Academy",
     "category": "all-in-one",
-    "line": "Connections Academy, an online school, teaches math as a course. In AMP, assessment, teaching and review are continuous."
+    "line": "Connections Academy is a full-time online public school, math one course of many. AMP is math alone, fitted to the learner, nothing to plan."
   },
   {
     "slug": "easy-peasy",
     "name": "Easy Peasy All-in-One Homeschool",
     "category": "all-in-one",
-    "line": "Easy Peasy follows a fixed order of daily lessons. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Easy Peasy is an online all-subject homeschool plan of daily lessons. AMP is one math program that adapts to and checks every answer."
   },
   {
     "slug": "k12",
     "name": "K12",
     "category": "all-in-one",
-    "line": "K12, an online school, teaches math one course at a time. In AMP, assessment, teaching and review are continuous."
+    "line": "K12 runs online schools and courses, with math one subject among many. AMP is a math program that moves each part at the learner's pace."
   },
   {
     "slug": "miacademy",
     "name": "Miacademy",
     "category": "all-in-one",
-    "line": "Miacademy teaches math in video lessons at a grade the parent picks. In AMP, assessment and teaching are continuous."
+    "line": "Miacademy is an all-subject homeschool curriculum, with math in video lessons. AMP places the learner itself and teaches at every problem."
   },
   {
     "slug": "power-homeschool",
     "name": "Power Homeschool",
     "category": "all-in-one",
-    "line": "Power Homeschool teaches video lessons from the start of each course. In AMP, every answer sets the next problem."
+    "line": "Power Homeschool offers video courses in every subject, begun at lesson one. AMP starts math where the learner is and adapts at each answer."
   },
   {
     "slug": "study-com",
     "name": "Study.com",
     "category": "all-in-one",
-    "line": "Study.com teaches math in video lessons, in a set order. In AMP, the problem is the unit and every answer sets the next."
+    "line": "Study.com is video courses in every subject, with a quiz after each lesson. AMP is practice that teaches, checks and sets the next problem."
   },
   {
     "slug": "time4learning",
     "name": "Time4Learning",
     "category": "all-in-one",
-    "line": "Time4Learning teaches math in a fixed order at a grade the parent picks. In AMP, assessment and teaching are continuous."
+    "line": "Time4Learning is an online curriculum for every subject, at a grade the parent picks. AMP finds the level and plans every problem itself."
   },
   {
     "slug": "abeka",
     "name": "Abeka",
     "category": "books",
-    "line": "Abeka teaches a set daily lesson in a fixed order. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Abeka is a Christian textbook course, with video lessons, one grade a year. AMP teaches and grades each problem at the learner's level."
   },
   {
     "slug": "aops",
     "name": "Art of Problem Solving",
     "category": "books",
-    "line": "AoPS teaches hard problems one course at a time. In AMP, assessment, teaching and review happen at every problem."
+    "line": "AoPS teaches contest-style problem solving in books and weekly classes. AMP builds every part of math at the learner's level."
   },
   {
     "slug": "beast-academy",
     "name": "Beast Academy",
     "category": "books",
-    "line": "Beast Academy teaches by lesson and chapter, in a set order. In AMP, teaching and review happen at every problem."
+    "line": "Beast Academy is puzzle-rich math in comic books and online lessons, ages 6 to 13. AMP fits every problem to the learner, to precalculus."
   },
   {
     "slug": "bju-press",
     "name": "BJU Press Math",
     "category": "books",
-    "line": "BJU Press Math is a course of lessons for each grade. In AMP, assessment, teaching and review happen at every problem."
+    "line": "BJU Press Math is a Christian textbook course, taught by video or a parent. AMP teaches and grades itself, and paces each part of math."
   },
   {
     "slug": "christian-light",
     "name": "Christian Light Math",
     "category": "books",
-    "line": "Christian Light Math is printed lessons an adult teaches and checks. In AMP, both happen at every problem."
+    "line": "Christian Light Math is printed daily lessons an adult teaches and checks. AMP teaches and checks itself, at the learner's level."
   },
   {
     "slug": "horizons-math",
     "name": "Horizons Math",
     "category": "books",
-    "line": "In Horizons Math a parent teaches and grades a daily lesson. In AMP, teaching and checking happen at every problem."
+    "line": "Horizons Math is spiral workbooks a parent teaches one-on-one each day. AMP teaches, grades and plans the review, with no lesson to give."
   },
   {
     "slug": "life-of-fred",
     "name": "Life of Fred",
     "category": "books",
-    "line": "Life of Fred teaches math in chapters of a story, in one order. In AMP, teaching and review happen at every problem."
+    "line": "Life of Fred teaches math as a story, in books read in order. AMP teaches by working problems, checks each one and brings skills back."
   },
   {
     "slug": "master-books",
     "name": "Math Lessons for a Living Education",
     "category": "books",
-    "line": "A parent teaches and checks Math Lessons for a Living Education. In AMP, both happen at every problem."
+    "line": "Math Lessons for a Living Education is story-based workbooks a parent teaches. AMP teaches and checks, from counting to precalculus."
   },
   {
     "slug": "math-mammoth",
     "name": "Math Mammoth",
     "category": "books",
-    "line": "Math Mammoth teaches by worktext and chapter. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Math Mammoth is printable worktexts a learner works through and an adult checks. AMP checks each answer, teaches what is missed and reviews."
   },
   {
     "slug": "math-with-confidence",
     "name": "Math with Confidence",
     "category": "books",
-    "line": "In AMP, assessment, teaching and review are continuous. In Math with Confidence a parent teaches each lesson."
+    "line": "Math with Confidence is a scripted course a parent teaches with objects and games. AMP teaches and checks, at the learner's own pace."
   },
   {
     "slug": "math-u-see",
     "name": "Math-U-See",
     "category": "books",
-    "line": "Math-U-See is taught a lesson at a time, by video and a parent. In AMP, assessment, teaching and review are continuous."
+    "line": "Math-U-See is a mastery course taught by video, then a parent with blocks. AMP teaches at each problem and finds mastery from the answers."
   },
   {
     "slug": "rightstart",
     "name": "RightStart Mathematics",
     "category": "books",
-    "line": "In RightStart an adult teaches each lesson with an abacus. In AMP, teaching and assessment happen at every problem."
+    "line": "RightStart is a hands-on course an adult teaches with an abacus and card games. AMP teaches and checks on its own, fitted to each learner."
   },
   {
     "slug": "saxon",
     "name": "Saxon Math",
     "category": "books",
-    "line": "Saxon teaches from a book in a fixed order, and the adult checks the work. In AMP, every answer sets the next problem."
+    "line": "Saxon Math is textbooks of small daily lessons and mixed review, in a fixed order. AMP sets lessons and review by each learner's answers."
   },
   {
     "slug": "singapore-math",
     "name": "Singapore Math",
     "category": "books",
-    "line": "Singapore Math teaches by half-year book. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Singapore Math is a textbook series that moves from objects to pictures to symbols. AMP places the learner and teaches at each problem."
   },
   {
     "slug": "good-and-beautiful-math",
     "name": "The Good and the Beautiful Math",
     "category": "books",
-    "line": "The Good and the Beautiful Math is daily lessons an adult teaches and grades. In AMP, both happen at every problem."
+    "line": "The Good and the Beautiful Math is a course a parent teaches at the table. AMP teaches, grades and reviews, at the learner's own level."
   },
   {
     "slug": "adaptedmind",
     "name": "AdaptedMind",
     "category": "games",
-    "line": "AdaptedMind places with a pretest and explains misses on video. In AMP, assessment and teaching come at every problem."
+    "line": "AdaptedMind is K-6 game-based practice, with a video when a problem is missed. AMP teaches at each problem, through precalculus."
   },
   {
     "slug": "mathseeds",
     "name": "Mathseeds",
     "category": "games",
-    "line": "Mathseeds places a child, then moves lesson by lesson. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Mathseeds is animated lessons and activities for ages 3 to 9. AMP carries the same learner from counting all the way to precalculus."
   },
   {
     "slug": "matific",
     "name": "Matific",
     "category": "games",
-    "line": "Matific teaches in short games at one learning level. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Matific is short math games for K-9, at one level per student. AMP teaches all of math, with a level in each part."
   },
   {
     "slug": "prodigy-math",
     "name": "Prodigy Math",
     "category": "games",
-    "line": "Prodigy puts math questions inside a fantasy game. In AMP, the problem is the unit, and every answer sets the next."
+    "line": "Prodigy is a fantasy video game where math questions win battles. AMP is a full math course, with teaching at every problem."
   },
   {
     "slug": "reflex",
     "name": "Reflex",
     "category": "games",
-    "line": "Reflex builds fast recall of basic facts in games. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Reflex is a game app for fast recall of basic math facts. AMP teaches all of math, from counting through precalculus."
   },
   {
     "slug": "splashlearn",
     "name": "SplashLearn",
     "category": "games",
-    "line": "SplashLearn teaches in games with rewards, to grade 5. In AMP, assessment, teaching and review happen at every problem."
+    "line": "SplashLearn is game-based math practice with rewards, preschool to grade 5. AMP teaches and reviews every part of math, to precalculus."
   },
   {
     "slug": "sumdog",
     "name": "Sumdog",
     "category": "games",
-    "line": "Sumdog places with a test, then practice runs in games. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Sumdog is math practice inside games, pitched by a diagnostic test. AMP is a course that teaches, with no game world around the math."
   },
   {
     "slug": "xtramath",
     "name": "XtraMath",
     "category": "games",
-    "line": "XtraMath drills math facts as timed flashcards. In AMP, assessment, teaching and review happen at every problem."
+    "line": "XtraMath is timed flashcard drill of the four operations' facts. AMP teaches all of math, with a hint, a lesson and the worked answer."
   },
   {
     "slug": "cuemath",
     "name": "Cuemath",
     "category": "tutoring",
-    "line": "Cuemath teaches in live classes with one tutor. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Cuemath is live online tutoring, one tutor teaching one learner a few times a week. AMP gives fitted, checked practice at home on any day."
   },
   {
     "slug": "kumon",
     "name": "Kumon",
     "category": "tutoring",
-    "line": "Kumon repeats worksheet sets an instructor grades. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Kumon is a worksheet program at local centers, built on daily repetition. AMP teaches as it practices, and mixes old skills back in."
   },
   {
     "slug": "mathnasium",
     "name": "Mathnasium",
     "category": "tutoring",
-    "line": "Mathnasium teaches a learning plan in sessions. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Mathnasium is after-school math centers, where instructors teach in sessions. AMP brings fitted, patient practice home, any day."
   },
   {
     "slug": "outschool",
     "name": "Outschool",
     "category": "tutoring",
-    "line": "Outschool's unit is a class the family chooses. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Outschool is a platform of online classes by independent teachers. AMP is one math program that fits each problem to the learner."
   },
   {
     "slug": "russian-school-of-mathematics",
     "name": "Russian School of Mathematics",
     "category": "tutoring",
-    "line": "RSM teaches a weekly class at the level set for it. In AMP, assessment, teaching and review happen at every problem."
+    "line": "RSM is an after-school program of weekly math classes, at three levels per grade. AMP fits practice to one learner, in each part of math."
   },
   {
     "slug": "sylvan",
     "name": "Sylvan Learning",
     "category": "tutoring",
-    "line": "Sylvan tests, then teaches a plan in tutoring sessions. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Sylvan Learning is tutoring by a live teacher, at a center or online. AMP gives fitted, checked practice at home, with no sessions to book."
   },
   {
     "slug": "thinkster-math",
     "name": "Thinkster Math",
     "category": "tutoring",
-    "line": "Thinkster pairs AI-made worksheets with a live tutor. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Thinkster Math is online tutoring: worksheets made by AI, and a live tutor each week. AMP teaches and checks each answer as it comes."
   },
   {
     "slug": "chatgpt",
     "name": "ChatGPT",
     "category": "ai",
-    "line": "ChatGPT answers what a learner asks, in a chat. In AMP, assessment, teaching and review happen at every problem."
+    "line": "ChatGPT is an AI chatbot that answers what a learner asks. AMP is a course: the learner works, AMP checks exactly and picks what is next."
   },
   {
     "slug": "photomath",
     "name": "Photomath",
     "category": "ai",
-    "line": "Photomath solves the problem a learner scans. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Photomath is a phone app that solves a photographed problem step by step. AMP has the learner do the work, then checks and teaches it."
   },
   {
     "slug": "synthesis-tutor",
     "name": "Synthesis Tutor",
     "category": "ai",
-    "line": "Synthesis Tutor teaches in short lessons on one idea. In AMP, assessment, teaching and review happen at every problem."
+    "line": "Synthesis Tutor is a tutor app of short voiced lessons for ages 5 to 11. AMP carries on from counting to precalculus, with review built in."
   }
 ]

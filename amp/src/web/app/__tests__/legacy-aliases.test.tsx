@@ -90,6 +90,13 @@ vi.mock("../../features/home/destination", () => ({
 vi.mock("../../features/pay/legacy", () => ({
   legacyHop: async (hop: string, input: { params: Record<string, string> }) =>
     `/family/${FAMILY}/kids/${input.params.learnerId ?? CHILD}/pay${hop === "funds" || hop === "program" ? "/funds" : ""}`,
+  // "Choose your plan" over the screen Plans was over.
+  plansHop: async (input: { pathname: string }) => {
+    const screen = input.pathname.replace(/\/plans$/, "");
+    return screen.includes("/kids/")
+      ? `${screen}/pay`
+      : `${screen}/pay/${CHILD}`;
+  },
 }));
 vi.mock("../family-redirect", () => ({
   toFamilyAddress: async (
@@ -336,6 +343,18 @@ const EXAMPLES: Example[] = [
     from: `/purchase/${program}`,
     world: "family parent" as const,
     lands: `${FAMILY_PAY}/funds`,
+  })),
+  ...[
+    `/family/${FAMILY}`,
+    `/family/${FAMILY}/kids/${CHILD}`,
+    `/family/${FAMILY}/settings`,
+    "/account",
+  ].map((screen) => ({
+    from: `${screen}/plans`,
+    world: "family parent" as const,
+    lands: screen.includes("/kids/")
+      ? `${screen}/pay`
+      : `${screen}/pay/${CHILD}`,
   })),
 
   {

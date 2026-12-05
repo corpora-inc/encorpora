@@ -58,13 +58,22 @@ test("nothing remembered: the first place, in its group's order", () => {
   expect(launches(me(), groups, null)[0]!.path).toBe("family/f1");
 });
 
-test("a new account starts; a student's device practices", () => {
+test("a new account starts; a student's device practices, at its own address", () => {
   expect(launches(me({ next: "start" }), [], null)).toMatchObject([
     { id: "start", action: "Get started", path: "start" },
   ]);
+  // Their learner's practice, never bare /practice (a second hop).
+  expect(
+    launches(
+      me({ account: { id: "s", kind: "student" }, learners: [{ id: "l 1" }] }),
+      groups,
+      null,
+    )[0],
+  ).toMatchObject({ label: "Continue practicing", path: "practice/l%201" });
+  // No learner to name: practice finds them.
   expect(
     launches(me({ account: { id: "s", kind: "student" } }), groups, null)[0],
-  ).toMatchObject({ label: "Continue practicing", path: "practice" });
+  ).toMatchObject({ path: "practice" });
 });
 
 test("a waiting gift opens first only while no child has access", () => {

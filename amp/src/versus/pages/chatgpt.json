@@ -4,9 +4,9 @@
   "maker": "OpenAI",
   "category": "ai",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "ChatGPT answers what a learner asks, in a chat. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs ChatGPT: ChatGPT answers what a learner asks, in a chat. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "A course, not a chat",
+  "line": "ChatGPT is an AI chatbot that answers what a learner asks. AMP is a course: the learner works, AMP checks exactly and picks what is next.",
+  "description": "AMP vs ChatGPT: ChatGPT is an AI chatbot that answers what a learner asks. AMP is a course: the learner works, AMP checks exactly and picks what is next.",
   "verdict": "ChatGPT answers what a learner asks, in a conversation, and its study mode guides with questions, hints and quizzes inside that chat [1]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

@@ -4,9 +4,9 @@
   "maker": "Maria Miller",
   "category": "books",
   "checked": "2026-11-22",
-  "benefit": "Continuous assessment",
-  "line": "Math Mammoth teaches by worktext and chapter. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs Math Mammoth: a worktext the adult places, checks and reviews. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Checked, taught and reviewed",
+  "line": "Math Mammoth is printable worktexts a learner works through and an adult checks. AMP checks each answer, teaches what is missed and reviews.",
+  "description": "Math Mammoth is printable worktexts a learner works through and an adult checks. AMP checks each answer, teaches what is missed and reviews.",
   "verdict": "Math Mammoth is a set of worktexts: a learner reads a lesson, works the exercises on paper and takes a test at the end of each chapter, and the adult checks the work and decides what comes next [1][2]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

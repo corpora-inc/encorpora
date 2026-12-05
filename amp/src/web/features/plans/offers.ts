@@ -12,8 +12,8 @@ import {
 } from "../pay/api";
 
 /*
- * What every ask says about price and program, from the offers the server
- * sells (`/billing/prices`, `/funding/invoice-offers`) and the program the
+ * What every ask and "Choose your plan" (features/pay) say about price and
+ * program, from the offers the server sells (`/billing/prices`, `/funding/invoice-offers`) and the program the
  * account pays with (`/me` `fundedProgram`, account/program.ts). No price is
  * ever written in a screen.
  */
@@ -123,7 +123,3 @@ export function programRefundTerms(program: ProgramOnSale): string {
     ? offer.refundSummary
     : `Paid through ${program.name}, so its refund rules apply.`;
 }
-
-/** The card guarantee in one sentence, as the pitch says it. */
-export const CARD_GUARANTEE =
-  "If AMP isn’t right for you, tell us within 30 days and we’ll refund every cent. No questions asked.*";

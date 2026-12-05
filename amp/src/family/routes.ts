@@ -324,9 +324,9 @@ export async function registerFamilyRoutes(
         profileInput.parse(request.body),
       );
     });
-    // The education-funds program the account pays with, chosen on Plans
-    // (account/program.ts): a program, or none. An account's, never a
-    // school student's session or a school account's.
+    // The education-funds program the account pays with, chosen in the pay
+    // sheet's Program step (account/program.ts): a program, or none. An
+    // account's, never a school student's session or a school account's.
     scope.put(
       "/api/v1/me/funded-program",
       { bodyLimit: 1024 },

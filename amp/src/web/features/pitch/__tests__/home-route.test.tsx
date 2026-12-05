@@ -137,7 +137,7 @@ test("a signed-out visitor at / sees the pitch, with ad context kept", async () 
   expect(
     await screen.findByRole(
       "heading",
-      { name: "Kids put in the time and AMP does the rest." },
+      { name: "AMP + effort = mastery." },
       { timeout: 10_000 },
     ),
   ).toBeTruthy();
@@ -241,7 +241,7 @@ test("a signed-in parent at / sees the launcher, never a redirect", async () => 
   expect(await screen.findByRole("heading", { name: "Launcher" })).toBeTruthy();
   expect(router.state.location.pathname).toBe("/");
   expect(
-    screen.queryByText("Kids put in the time and AMP does the rest."),
+    screen.queryByText("AMP + effort = mastery."),
   ).toBeNull();
   expect(analytics.screenOf("/")).toBe("home");
 });
@@ -264,7 +264,7 @@ test("an unreadable session at / is the pitch unless an account was known", asyn
   expect(
     await screen.findByRole(
       "heading",
-      { name: "Kids put in the time and AMP does the rest." },
+      { name: "AMP + effort = mastery." },
       { timeout: 10_000 },
     ),
   ).toBeTruthy();
@@ -294,7 +294,7 @@ test("an unreadable session for a known account keeps the error, not the pitch",
   ).toBeTruthy();
   expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   expect(
-    screen.queryByText("Kids put in the time and AMP does the rest."),
+    screen.queryByText("AMP + effort = mastery."),
   ).toBeNull();
 }, 30_000);
 
@@ -309,7 +309,7 @@ test("an unreadable session just after a provider's sign-in is never the pitch",
     ),
   ).toBeTruthy();
   expect(
-    screen.queryByText("Kids put in the time and AMP does the rest."),
+    screen.queryByText("AMP + effort = mastery."),
   ).toBeNull();
 }, 30_000);
 

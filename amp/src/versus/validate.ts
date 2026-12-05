@@ -11,6 +11,7 @@
  * Every problem names its file and the place in it, so a writer can go
  * straight there. */
 import { researchPage } from "../research/report";
+import { versusCategory } from "./amp";
 import { citations, withoutCitations } from "./citations";
 import {
   versusCategoryIds,
@@ -35,8 +36,8 @@ export type VersusFiles = {
 
 /** Counts are least and most; lengths are in characters. */
 export const versusLimits = {
-  /** The hub's line: one sentence. */
-  line: 120,
+  /** The hub's line: two short sentences, what the program is and why AMP. */
+  line: 140,
   description: [110, 160],
   benefit: 32,
   theirs: [1, 3],
@@ -47,6 +48,12 @@ export const versusLimits = {
   /** A table cell, in words (citation markers are not words). */
   rowWords: 30,
   questions: [2, 5],
+  /** The most hub lines one AMP sentence may appear in: each line answers
+   * its own program, so the hub reads as different contrasts. */
+  sharedAmpSentence: 2,
+  /** The largest share of the pages one title heading may head (never
+   * fewer than two pages). */
+  sharedBenefit: 0.2,
 } as const;
 
 /** How to bring `catalog.json` back in step with the pages. */
@@ -492,10 +499,71 @@ function catalogProblems(files: VersusFiles): VersusProblem[] {
   ];
 }
 
+/** The sentences of a hub line that speak for AMP: "In AMP, …", "AMP …". */
+export function ampSentences(line: string): string[] {
+  return line
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => /\bAMP\b/.test(sentence));
+}
+
+/** Two strings that differ only in case and spacing are the same words. */
+const sameWords = (text: string) =>
+  text.toLowerCase().replace(/\s+/g, " ").trim();
+
+/** Where the hub repeats itself: an AMP sentence in more than
+ * `sharedAmpSentence` lines, or one title heading (a page's `benefit`, else
+ * its category's) on more than `sharedBenefit` of the pages. Each page that
+ * shares it is named. Issue #2685: one sentence had come to end 36 lines. */
+function repetitionProblems(files: VersusFiles): VersusProblem[] {
+  const pages = files.pages.filter(
+    (page): page is { file: string; data: Record<string, unknown> } =>
+      isRecord(page.data),
+  );
+  const shared = new Map<string, { words: string; files: string[] }>();
+  const add = (key: string, words: string, file: string) => {
+    const entry = shared.get(key) ?? { words, files: [] };
+    if (!entry.files.includes(file)) entry.files.push(file);
+    shared.set(key, entry);
+  };
+  for (const { file, data } of pages) {
+    if (typeof data.line === "string")
+      for (const sentence of ampSentences(data.line))
+        add(`line:${sameWords(sentence)}`, sentence, file);
+    const heading =
+      typeof data.benefit === "string"
+        ? data.benefit
+        : (versusCategoryIds as readonly unknown[]).includes(data.category)
+          ? versusCategory(data.category as VersusPage["category"]).benefit
+          : undefined;
+    if (heading !== undefined)
+      add(`benefit:${sameWords(heading)}`, heading, file);
+  }
+  const mostHeaded = Math.max(
+    2,
+    Math.floor(pages.length * versusLimits.sharedBenefit),
+  );
+  const problems: VersusProblem[] = [];
+  for (const [key, { words, files: sharing }] of shared) {
+    const line = key.startsWith("line:");
+    const most = line ? versusLimits.sharedAmpSentence : mostHeaded;
+    if (sharing.length <= most) continue;
+    for (const file of sharing)
+      problems.push({
+        file: `pages/${file}`,
+        path: line ? "line" : "benefit",
+        message: line
+          ? `shares the AMP sentence "${words}" with ${sharing.length - 1} other lines; at most ${most} lines may share one: say why AMP as a whole, in words fitted to this program`
+          : `heads ${sharing.length} of ${pages.length} pages with "${words}"; at most ${most}: name the whole difference with this program in its own words`,
+      });
+  }
+  return problems;
+}
+
 /** Everything wrong with the pages and the catalog. Empty when all is well. */
 export function validateVersus(files: VersusFiles): VersusProblem[] {
   return [
     ...files.pages.flatMap((page) => validateVersusPage(page.file, page.data)),
+    ...repetitionProblems(files),
     ...catalogProblems(files),
   ];
 }

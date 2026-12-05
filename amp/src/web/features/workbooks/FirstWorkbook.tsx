@@ -37,8 +37,12 @@ export function useFirstWorkbook(
   /** No workbook of theirs exists, so none today: the preview is asked at
    * once, with no read of the day before it. */
   none = false,
+  /** A workbook not yet made, even when one was made today: a checkpoint's
+   * newly earned one (learning/checkpoints.ts). Once downloaded, that one. */
+  fresh = false,
 ) {
   const session = useSession();
+  const [issued, setIssued] = useState<WorkbookSummary | null>(null);
   const client = useQueryClient();
   const [date] = useState(localDate);
   const [paper] = useState(defaultPaper);
@@ -55,7 +59,7 @@ export function useFirstWorkbook(
     enabled: enabled && !none,
   });
   // A download puts the one it made here, read or not.
-  const made = history.data?.workbooks[0];
+  const made = fresh ? (issued ?? undefined) : history.data?.workbooks[0];
   const preview = useQuery({
     ...workbookPreviewOptions(session, learnerId, input),
     enabled: enabled && (none || history.isSuccess) && !made,
@@ -66,14 +70,19 @@ export function useFirstWorkbook(
     mutationFn: async () => {
       const book = made ?? (await issueWorkbook(session, learnerId, input));
       if (!made) {
+        setIssued(book);
         client.setQueryData(
           workbookHistoryOptions(session, learnerId, date).queryKey,
-          (prior: { workbooks: WorkbookSummary[]; pdf: boolean } | undefined) => ({
+          (
+            prior: { workbooks: WorkbookSummary[]; pdf: boolean } | undefined,
+          ) => ({
             pdf: prior?.pdf ?? false,
             workbooks: [book, ...(prior?.workbooks ?? [])],
           }),
         );
-        void client.invalidateQueries({ queryKey: meOptions(session).queryKey });
+        void client.invalidateQueries({
+          queryKey: meOptions(session).queryKey,
+        });
         void client.invalidateQueries({
           queryKey: qk.account(session.accountId, "workbooks", learnerId),
         });
@@ -87,7 +96,8 @@ export function useFirstWorkbook(
       );
       return book;
     },
-    onError: (error) => console.error("AMP couldn’t download a first workbook", error),
+    onError: (error) =>
+      console.error("AMP couldn’t download a first workbook", error),
   });
   return {
     workbook: made ?? preview.data,
@@ -108,26 +118,37 @@ export function useFirstWorkbook(
 export function FirstWorkbookCard({
   learnerId,
   onDownload,
+  title = "A workbook from these answers",
   held = false,
   none = false,
+  fresh = false,
+  inRow = false,
 }: {
   learnerId: string;
+  /** In a learner's block on a list of learner rows (a family's Today): its
+   * Download takes the rows' action column (`--learner-action`), one
+   * column with each row's Practice. */
+  inRow?: boolean;
   /** After the press, before the download (analytics). */
   onDownload?: () => void;
+  title?: string;
   /** Asks nothing more: the screen is being left. */
   held?: boolean;
   /** Known to have no workbook yet (`useFirstWorkbook`). */
   none?: boolean;
+  /** A workbook not yet made (`useFirstWorkbook`). */
+  fresh?: boolean;
 }) {
   const { workbook, error, retry, download } = useFirstWorkbook(
     learnerId,
     !held,
     none,
+    fresh,
   );
   const failed = !workbook && error;
   return (
     <section
-      className={styles.card}
+      className={inRow ? styles.inRow : styles.card}
       aria-labelledby={`first-workbook-${learnerId}`}
       data-first-workbook=""
     >
@@ -136,7 +157,7 @@ export function FirstWorkbookCard({
       </svg>
       <div className={styles.text}>
         <h3 id={`first-workbook-${learnerId}`} className={styles.title}>
-          A workbook from these answers
+          {title}
         </h3>
         <p className={styles.meta} aria-live="polite">
           {failed ? (
@@ -149,7 +170,10 @@ export function FirstWorkbookCard({
           ) : workbook ? (
             `${workbook.problems} problems · about ${Math.round(workbook.estimatedMinutes)} min`
           ) : (
-            <span className={`${styles.pending} amp-skeleton`} aria-hidden="true" />
+            <span
+              className={`${styles.pending} amp-skeleton`}
+              aria-hidden="true"
+            />
           )}
         </p>
         {download.isError && (
@@ -195,10 +219,13 @@ export function FirstWorkbookUntilMade({
   learnerId,
   answered,
   canMake,
+  inRow = false,
 }: {
   learnerId: string;
   answered: number | undefined;
   canMake: boolean;
+  /** In a learner's block on a list of learner rows (`FirstWorkbookCard`). */
+  inRow?: boolean;
 }) {
   const session = useSession();
   const starting = usePracticeStarting();
@@ -226,6 +253,7 @@ export function FirstWorkbookUntilMade({
       learnerId={learnerId}
       held={held}
       none={any.data?.workbooks.length === 0}
+      inRow={inRow}
     />
   );
 }

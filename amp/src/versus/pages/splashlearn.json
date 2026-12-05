@@ -3,9 +3,9 @@
   "name": "SplashLearn",
   "category": "games",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "SplashLearn teaches in games with rewards, to grade 5. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs SplashLearn: SplashLearn teaches in games with rewards, to grade 5. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Teaching to precalculus",
+  "line": "SplashLearn is game-based math practice with rewards, preschool to grade 5. AMP teaches and reviews every part of math, to precalculus.",
+  "description": "AMP vs SplashLearn: SplashLearn is game-based math practice with rewards, preschool to grade 5. AMP teaches and reviews every part of math, to precalculus.",
   "verdict": "SplashLearn teaches preschool to grade 5 math through game-based activities with rewards [3], along a personalized learning path [4][6], and reviews past topics in a live class once a month [7]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level in that part of math and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

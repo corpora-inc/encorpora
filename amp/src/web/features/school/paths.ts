@@ -1,6 +1,5 @@
 import { dropCapability } from "../../capability-entry";
 import { carriedLink, carryLink, dropCarry } from "../../lib/link-carry";
-import type { OrgResource } from "../../../schools/contracts";
 
 /** Where each staff screen lives, without the leading slash. */
 export const orgPath = (orgId: string, rest = "") =>
@@ -28,14 +27,6 @@ export const setupPath = (
     orgId,
     `setup${step === "school" ? "" : `/${step}`}${method ? `/${method}` : ""}`,
   );
-
-/** A person's home in a school: setup until it's finished, then the school's own
- * address, which opens the overview or their classes as this person can see. */
-export function orgHome(org: Pick<OrgResource, "id" | "setupPending">) {
-  return org.setupPending
-    ? { to: `/${setupPath(org.id)}` }
-    : { to: `/school/${org.id}` };
-}
 
 const SIGNUP_COOKIE = "amp.school-signup";
 

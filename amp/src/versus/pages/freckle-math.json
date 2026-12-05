@@ -4,9 +4,9 @@
   "maker": "Renaissance",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Freckle places a student with a test, then adapts. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs Freckle: Freckle places a student with a test, then adapts practice. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Placed by practice itself",
+  "line": "Freckle is school practice software, placed by a test and steered by teachers. AMP places, teaches and reviews from the learner's answers.",
+  "description": "AMP vs Freckle: Freckle is school practice software, placed by a test and steered by teachers. AMP places, teaches and reviews from the learner's answers.",
   "verdict": "Freckle is a practice platform designed to be both student-paced and teacher-led. A student is placed by a brief assessment or a school's Star or FastBridge scores, then works an adaptive pathway and the skills or standards a teacher assigns [1][2][3]. In AMP, assessment, teaching and review are continuous: every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

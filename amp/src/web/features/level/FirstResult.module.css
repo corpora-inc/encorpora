@@ -36,61 +36,166 @@
   width: 100%;
 }
 @media (min-width: 640px) {
+  /* One row, wrapping rather than overflowing. */
   .actions {
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: start;
     align-items: center;
     gap: var(--space-3);
   }
   .go {
+    width: auto;
     min-width: 200px;
   }
 }
 
-/* Eight dots: one fills per answer. */
-.dots {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  flex: none;
+/* The grown-up view (FirstResult.tsx `GrownUpView`): its one sentence, the
+   levels with their caption, and its actions held at the sheet's foot, so
+   Keep practicing is always in reach however far the view scrolls. */
+.about {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
-.dots i {
-  width: 10px;
-  height: 10px;
-  box-sizing: border-box;
-  border: 1.5px solid var(--color-border-strong);
-  border-radius: 50%;
+.levels {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
 }
-.dots i[data-filled] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dots i[data-filled]:nth-last-child(1 of [data-filled]) {
-    animation: dot-fill 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
-  }
-}
-@keyframes dot-fill {
-  from {
-    transform: scale(0.3);
-  }
-}
-.body > .dots {
-  gap: 8px;
-}
-.body > .dots i {
-  width: 14px;
-  height: 14px;
-}
-
-/* Under an answer: the dots and one line, in one fixed 24 px row. */
-.finding {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 24px;
+.from {
   margin: 0;
   color: var(--color-muted-text);
   font-size: var(--text-label);
-  line-height: 1.4;
+  line-height: 1.45;
+}
+/* The grown-up view fills the sheet's body (ui/Sheet.module.css `.body`,
+   a scroller of a fixed height) at least, so its bar sits at the foot
+   when the content is short, as it is held there when it scrolls. */
+.view {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+.view > * {
+  flex: none;
+}
+.grownUpActions {
+  margin-top: auto;
+  /* The sheet's body keeps its foot's padding (ui/Sheet.module.css), which
+     a sticky box stops above: the bar reaches down over it instead. */
+  position: sticky;
+  bottom: calc(-1 * max(var(--space-6), env(safe-area-inset-bottom)));
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--space-5));
+  margin-bottom: calc(-1 * max(var(--space-6), env(safe-area-inset-bottom)));
+  padding: var(--space-3) var(--space-5)
+    max(var(--space-6), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+}
+/* Keep practicing fills the row on a phone; the link keeps its own width.
+   Where both don't fit (320), the link takes a row of its own. */
+.grownUpActions .go {
+  flex: 1 1 auto;
+  width: auto;
+}
+.grownUpActions > :not(.go) {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .grownUpActions {
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+}
+@media (min-width: 640px) {
+  .grownUpActions .go {
+    flex: 0 0 auto;
+  }
+}
+
+/* "Send a link" where there is no share sheet (SendLink.tsx): the message,
+   then Copy and Open email, in the view's content. Copied keeps the
+   button's size, so nothing moves once it is open. */
+.tell {
+  box-sizing: border-box;
+  /* Brought into view clear of the grown-up view's held actions, even
+     on two rows. */
+  scroll-margin-bottom: calc(
+    2 * 44px + 3 * var(--space-3) +
+      max(var(--space-6), env(safe-area-inset-bottom))
+  );
+  display: grid;
+  gap: var(--space-3);
+  flex-basis: 100%;
+  min-width: 0;
+}
+.tellMessage {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tellActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A checkpoint's lines (FirstResult.tsx `CheckpointResult`): at most two,
+   what moved since the last one. */
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.linesPending {
+  height: 2.9em;
+  border-radius: var(--radius-small);
+}
+.workbooksLeft {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+/* Compact: a checkpoint fits a phone held upright. */
+.body[data-at] {
+  gap: var(--space-4);
+}
+.tellWords {
+  display: inline-grid;
+}
+.tellWords > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.tellWords > span[data-shown] {
+  visibility: visible;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

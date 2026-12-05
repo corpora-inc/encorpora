@@ -1,6 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRef, useState, type ReactNode } from "react";
 import styles from "./Sheet.module.css";
+import { scrimRef } from "./scrim";
 import {
   CloseControl,
   LayerPanelReset,
@@ -77,6 +78,7 @@ export function SheetPanel({
       </div>
       <div
         className={bodyClass}
+        data-layer-body=""
         onScroll={(event) => {
           const now = event.currentTarget.scrollTop > 0;
           if (now !== scrolled) setScrolled(now);
@@ -125,7 +127,12 @@ function ModalSheet({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className={styles.overlay} data-sheet-scrim="" />
+        <Dialog.Overlay
+          className={styles.overlay}
+          data-sheet-scrim=""
+          data-scrim=""
+          ref={scrimRef}
+        />
         <Dialog.Content
           ref={content}
           className={`${styles.sheet} ${tall ? styles.tall : ""}`}
@@ -156,7 +163,9 @@ function ModalSheet({
             </div>
             <CloseControl />
           </div>
-          <div className={styles.body}>{children}</div>
+          <div className={styles.body} data-layer-body="">
+            {children}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -146,7 +146,7 @@ Not offered: reopening a closed term. A closed term is frozen with its evidence;
 
 An admin or viewer drilling into a class gets the classroom composition with their own role (`role: "admin" | "viewer"`): the class's tabs and records, the actions the server grants them, and nothing that makes them its teacher. Start practice belongs to the class's enrolled teacher (`teaches`); someone else reads "Waiting for the class's teacher to start practice".
 
-A one-class school (`solo`, one class) is its class: no Overview or Activity. Its Staff, License, Calendar, Privacy, Settings and Integrations stay, for whoever the server lets read them, behind the drawer's School.
+A school opens for each person where `src/schools/opening.ts` says: its overview; its one class, for someone who sees exactly one class there and can't read the overview or is at a solo school; else their Classes. The places read (`opens`), the school's guard (`features/school/landing.ts`) and the drawer use that one rule, and `tests/school-landing.test.ts` walks every entry, row and tab for each kind of person and fails on any that its guard would send on. Where a school is not its overview for someone, it has no Overview or Activity; a solo school's year is its class's Settings, so it has no Calendar tab. Its Staff, License, Privacy, Settings and Integrations stay, for whoever the server lets read them, behind the drawer's School for someone who oversees it, and behind the class's Settings for its teacher.
 
 ### School first runs
 

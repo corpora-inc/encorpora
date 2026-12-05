@@ -162,6 +162,7 @@ export const documentRoutePatterns: readonly string[] = [
   "^/schools/continue/?$",
   "^/schools/scope-and-sequence/?$",
   "^/schools/trust/?$",
+  "^/schools/study/?$",
   "^/research/?$",
   "^/research/pilot/?$",
   "^/versus/?$",
@@ -181,6 +182,7 @@ export const documentRoutePatterns: readonly string[] = [
   "^/start/verify-email/?$",
   "^/try/?$",
   "^/try/.*/?$",
+  "^/try-it/?$",
 ];
 const known = documentRoutePatterns.map((pattern) => new RegExp(pattern));
 export const knownDocumentPath = (path: string) =>

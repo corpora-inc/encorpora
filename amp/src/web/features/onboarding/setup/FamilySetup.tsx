@@ -69,7 +69,8 @@ export const stepUrl = (kind: SetupKind, id: string) =>
 const todayUrl = (place: { orgId: string; classId: string }) =>
   `/school/${place.orgId}/classes/${place.classId}/today`;
 /** A family's Today, at its own address (a family's id is its org's). */
-const familyToday = (place: { orgId: string }) => `/family/${place.orgId}`;
+export const familyToday = (place: { orgId: string }) =>
+  `/family/${place.orgId}`;
 
 /** Rows a parent or tutor is adding, kept in this tab's memory per account,
  * so Back, Forward and a refresh of the step keep what was typed. */
@@ -186,7 +187,7 @@ const setupDone = ({ kind, steps, index }: StepProps) =>
 /** Hands this device to a child: their first problem opens here, and the
  * parent's view returns when they sign out. Setup's last step is done then,
  * and measured before the hand-off: a child's session measures nothing. */
-function usePracticeHere(
+export function usePracticeHere(
   session: AuthSession,
   kind: SetupKind,
   /** Where the device returns when the child is done: known only once the

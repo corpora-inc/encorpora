@@ -468,7 +468,7 @@ export function LmsSheet({
               )}
             />
           ) : (
-            <Loading />
+            <Loading className="amp-loading-whole" />
           )
         ) : editing ? (
           <AssignmentForm

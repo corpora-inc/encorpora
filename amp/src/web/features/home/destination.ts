@@ -7,6 +7,8 @@ import { queryClient } from "../../lib/query-client";
 import { setHome } from "../../lib/home-place";
 import { familyPlacesOptions } from "../family/api";
 import { rememberedPlace } from "../onboarding/place-memory";
+import { keepsVisit } from "../onboarding/guard";
+import { clearVisit, heldVisit } from "../try/visit-store";
 import {
   placeGroups,
   placesOptions,
@@ -14,6 +16,7 @@ import {
   type PlaceGroup,
 } from "../spaces/places";
 import { logAhead } from "../../lib/ahead";
+import { practicePath } from "../spaces/identity";
 
 /** Where a signed-in person goes from `/`: each a final address. */
 export type Launch = {
@@ -41,16 +44,20 @@ export function launches(
   groups: readonly PlaceGroup[],
   remembered: string | null,
 ): Launch[] {
-  if (me.account.kind === "student")
+  // Their own learner's practice: bare `/practice` names nobody and would
+  // be a second hop (practice-mode.ts `practiceLearnerFor`).
+  if (me.account.kind === "student") {
+    const learner = me.learners[0]?.id;
     return [
       {
         id: "practice",
         label: "Continue practicing",
         name: "Your practice",
         action: "Continue",
-        path: "practice",
+        path: learner ? practicePath(learner).slice(1) : "practice",
       },
     ];
+  }
   // A gift waiting for a family none of whose children has access yet.
   if (
     me.next === "accept-gift" &&
@@ -127,6 +134,11 @@ export async function homeDestination(
   // answer then seeds the cache for the screen it opens.
   const me = known ?? (await readMe(session));
   if (!me.signedIn) return "/";
+  // Answers given here before signing up: a new account keeps them ("Who
+  // answered these?"); an account with a place starts clean, and this
+  // browser forgets them.
+  if (keepsVisit(me)) return "/start/keep";
+  if (heldVisit()) clearVisit();
   // A new account's destination needs no places: its first question.
   const groups = me.next === "start" ? [] : await loadPlaceGroups(session, me);
   const [first] = launches(me, groups, rememberedPlace(me.account.id));

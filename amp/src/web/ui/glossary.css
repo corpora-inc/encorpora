@@ -166,9 +166,6 @@
   background: transparent;
   color: var(--color-on-surface-raised);
 }
-.term-dialog::backdrop {
-  background: var(--color-scrim);
-}
 .term-card {
   position: absolute;
   right: 0;
@@ -306,7 +303,7 @@
 /* Beside the term from tablet width up: a card, placed by TermCard. */
 @media (min-width: 768px) {
   .term-dialog::backdrop {
-    background: color-mix(in srgb, var(--color-scrim) 35%, transparent);
+    --scrim-strength: 35%;
   }
   .term-card {
     right: auto;

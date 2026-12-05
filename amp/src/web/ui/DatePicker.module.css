@@ -52,7 +52,6 @@ button.trigger:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 1100;
-  background: var(--color-scrim);
 }
 .calendar {
   position: fixed;

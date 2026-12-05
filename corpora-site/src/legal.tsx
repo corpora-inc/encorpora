@@ -304,6 +304,17 @@ export function Legal({
             allowance does not delete their work.
           </p>
           <p>
+            A visitor can answer a few problems at /try-it before making an
+            account. Nothing identifying is kept until they do: AMP's servers
+            store none of these answers. The browser keeps them in its local
+            storage for up to 14 days: where practice starts, a random visit
+            identifier, the problems (sealed so their answers can't be read)
+            and the answers as AMP checked them. Making a free account and
+            saving them moves them to the new learner, whose records then follow
+            the rules above. Starting over, signing in to an existing account in
+            that browser, or 14 days passing clears them.
+          </p>
+          <p>
             The free assessment at /try provides a short placement followed by
             adaptive practice. It requires a parent account but no learner’s
             name. The app stores the supplied birth year, a derived

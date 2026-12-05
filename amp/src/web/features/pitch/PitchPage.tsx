@@ -75,7 +75,7 @@ export function PitchPage() {
   const tryFree = (variant: "primary" | "secondary") => (
     <TryFreeButton variant={variant} className={styles.tryButton} go={nav.go} />
   );
-  const freeNote = <FreeNote className={styles.note} />;
+  const freeNote = <FreeNote className={styles.note} go={nav.go} />;
   // The free trial, under Buy: the other way in, never left alone.
   const free = (
     <div className={styles.free} data-free-trial="">
@@ -124,11 +124,12 @@ export function PitchPage() {
         >
           <div className={styles.copy}>
             <h1 id="pitch-title" className={styles.title}>
-              Kids put in the time and AMP does the rest.
+              AMP + effort = mastery.
             </h1>
             <p className={styles.lede}>
-              AMP chooses every next math problem, from counting to precalculus,
-              explains each one, and brings back what needs more practice.
+              The learner puts in the time. AMP chooses every next math problem,
+              from counting to precalculus, explains each one, and brings back
+              what needs more practice.
             </p>
           </div>
           <div className={styles.start} data-first-action="">
@@ -286,7 +287,9 @@ export function PitchPage() {
               <li>
                 School and district overviews, from one class to every school
               </li>
-              <li>Get started today with a free 30-day pilot</li>
+              {/* A non-breaking hyphen and space (billing/guarantee.ts):
+                  "30‑day" never splits, and "pilot" never sits alone. */}
+              <li>{"Get started today with a free 30‑day pilot"}</li>
             </ul>
             <p className={styles.clever}>
               <CleverBadge size="footer" />

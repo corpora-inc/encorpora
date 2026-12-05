@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
 import { AppError } from "../../lib/AppError";
+import { track } from "../../lib/analytics";
+import { isProgramChoice } from "../../lib/program-choice";
 import { fundedPrograms } from "../../lib/funded-entry";
 import { recordPurchaseAction } from "../../lib/purchase-analytics";
 import { stateNames } from "../../us-states";
@@ -39,6 +41,7 @@ import { Panel, Retry } from "./CardPanel";
 import { usePay, usePayAddress, type PayLearner } from "./context";
 import { PlanPicker, useChosenInterval } from "./PlanPicker";
 import { accountProgramId } from "../plans/offers";
+import { useChooseProgram } from "./program";
 import {
   draftKey,
   useInvoiceDraft,
@@ -75,14 +78,21 @@ export const billingNameGuess = (learner: PayLearner) =>
     : learner.name;
 
 /**
- * The education-funds tab, a little wizard on one screen: the plan (the
- * same control and choice as card), the program, the student's name as the
+ * The education-funds tab, a little wizard on one screen: the program, the
+ * plan (the same control and choice as card), the student's name as the
  * program account has it, then Create invoice. Creating it gives the
  * learner access at once and emails the invoice; the invoice's own page
  * then shows how to submit it.
+ *
+ * The program is the account's (features/pay/program.ts), one owner: the
+ * Program step saves the choice there, and the wizard opens past it on
+ * Plan whenever the account has one. It is never guessed: a program the
+ * person didn't choose (or arrive through) is never shown as chosen.
+ * `active`: the tab is the one shown (the other is drawn, hidden).
  */
-export function EsaPanel() {
+export function EsaPanel({ active = true }: { active?: boolean }) {
   const { session, me, learner } = usePay();
+  const save = useChooseProgram(session);
   const offers = useQuery(fundingOffersOptions);
   const choice = useLearnerChoice(session.accountId, learner.id);
   const interval = useChosenInterval();
@@ -141,12 +151,10 @@ export function EsaPanel() {
     return (
       <Panel text="No education-funds program is taking invoices right now. Card works today." />
     );
-  // One program needs no choosing; the program the account pays with
-  // (account/program.ts) is already chosen.
-  const program =
-    programs.find(
-      (entry) => entry.id === (choice.program ?? accountProgramId(me)),
-    ) ?? (programs.length === 1 ? programs[0] : undefined);
+  // The program the account pays with (account/program.ts), when it is
+  // taking invoices; else the Program step asks.
+  const chosen = accountProgramId(me);
+  const program = programs.find((entry) => entry.id === chosen);
   const plans = (program ?? programs[0]!).offers;
   const offer =
     plans.find((entry) => offerInterval(entry) === interval) ?? plans[0]!;
@@ -244,37 +252,65 @@ export function EsaPanel() {
           if (!create.isPending) go(id as EsaStep);
         }}
       />
+      <Instant />
+      <StepShown step={step} active={active} />
       {step === "program" && (
-        <TileChoice
-          label="Your program"
-          className={styles.programs}
-          columns={{ narrow: 1, wide: 1 }}
-          value={program?.id ?? null}
-          onChange={(id) => {
-            if (id)
-              choose(session.accountId, learner.id, {
-                program: id,
-                esaStep: "plan",
-              });
-          }}
-          tiles={programs.map((entry) => ({
-            value: entry.id,
-            name: entry.name,
-            label: (
-              <span className={styles.program}>
-                <span className={styles.programName}>{shortName(entry)}</span>
-                <span className={styles.programMeta}>
-                  {entry.statusLabel ??
-                    stateNames[entry.jurisdiction] ??
-                    entry.name}
+        <div className={styles.form}>
+          <TileChoice
+            label="Your program"
+            className={styles.programs}
+            columns={{ narrow: 1, wide: 1 }}
+            // The tile tapped shows chosen while the account saves it.
+            value={
+              save.isPending ? save.variables.program : (program?.id ?? null)
+            }
+            disabled={save.isPending}
+            onChange={(id) => {
+              if (!isProgramChoice(id)) return;
+              // The account's program again: on, nothing to save.
+              if (id === program?.id) return go("plan");
+              // On to Plan once the account has it: the step never shows a
+              // program the account doesn't.
+              save.mutate({ program: id, shown: () => go("plan") });
+            }}
+            tiles={programs.map((entry) => ({
+              value: entry.id,
+              name: entry.name,
+              label: (
+                <span className={styles.program}>
+                  <span className={styles.programName}>{shortName(entry)}</span>
+                  <span className={styles.programMeta}>
+                    {entry.statusLabel ??
+                      stateNames[entry.jurisdiction] ??
+                      entry.name}
+                  </span>
                 </span>
-              </span>
-            ),
-          }))}
-        />
+              ),
+            }))}
+          />
+          {/* Reserved: a failure appears here without moving anything. */}
+          <p className={styles.error} role="alert">
+            {save.error
+              ? "That didn’t save. Check your connection, then choose again."
+              : ""}
+          </p>
+        </div>
       )}
       {step === "plan" && (
         <>
+          {/* The program this invoice is for, the Program step's choice. */}
+          <Chosen
+            program={program?.id}
+            disabled={create.isPending}
+            onChange={go}
+            rows={[
+              {
+                step: "program",
+                term: "Program",
+                value: program ? shortName(program) : "",
+              },
+            ]}
+          />
           <PlanPicker
             offers={plans.map(asPlan)}
             terms={<FundsTerms offer={offer} />}
@@ -316,19 +352,28 @@ export function EsaPanel() {
             });
           }}
         >
-          <dl className={styles.summary}>
-            <div>
-              <dt>Program</dt>
-              <dd>{program ? shortName(program) : ""}</dd>
-            </div>
-            <div>
-              <dt>Plan</dt>
-              <dd>
-                {offer.termMonths === 1 ? "Monthly" : "Annual"} ·{" "}
-                <strong>{money(offer.totalMinor)}</strong>
-              </dd>
-            </div>
-          </dl>
+          <Chosen
+            program={program?.id}
+            disabled={create.isPending}
+            onChange={go}
+            rows={[
+              {
+                step: "program",
+                term: "Program",
+                value: program ? shortName(program) : "",
+              },
+              {
+                step: "plan",
+                term: "Plan",
+                value: (
+                  <>
+                    {offer.termMonths === 1 ? "Monthly" : "Annual"} ·{" "}
+                    <strong>{money(offer.totalMinor)}</strong>
+                  </>
+                ),
+              },
+            ]}
+          />
           <div className={styles.field}>
             <TextField
               label="Student’s name on the invoice"
@@ -369,6 +414,103 @@ export function EsaPanel() {
         </Form>
       )}
     </div>
+  );
+}
+
+/** The education-funds choices made so far, a row each, and Change at
+ * each row's end: back to that step, as its done step in the stepper is
+ * (the later choices stay; there is no Back). */
+function Chosen({
+  rows,
+  program,
+  disabled,
+  onChange,
+}: {
+  rows: { step: EsaStep; term: string; value: ReactNode }[];
+  program?: string;
+  disabled: boolean;
+  onChange: (step: EsaStep) => void;
+}) {
+  return (
+    <dl className={styles.summary} data-pay-program={program}>
+      {rows.map((row) => (
+        <div key={row.step} className={styles.chosen}>
+          <dt>{row.term}</dt>
+          <dd>{row.value}</dd>
+          <dd className={styles.changeCell}>
+            <Button
+              type="button"
+              variant="quiet"
+              className={styles.change}
+              aria-label={`Change ${row.term.toLowerCase()}`}
+              data-pay-change={row.step}
+              disabled={disabled}
+              onClick={() => onChange(row.step)}
+            >
+              Change
+            </Button>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** One `pay_step` each time a step of the education-funds wizard shows on
+ * the tab in view. */
+function StepShown({ step, active }: { step: EsaStep; active: boolean }) {
+  const sent = useRef<EsaStep | null>(null);
+  useEffect(() => {
+    if (!active || sent.current === step) return;
+    sent.current = step;
+    track("pay_step", { step });
+  }, [active, step]);
+  return null;
+}
+
+/** How paying with education funds goes, under its steps: the invoice is
+ * made here, access starts with it, the program pays it later. */
+// Each in two lines on a phone, so the three read as one shape.
+const INSTANT = [
+  { id: "create", lines: ["Create the", "invoice"] },
+  { id: "start", lines: ["Start", "right away"] },
+  { id: "pays", lines: ["Your program", "pays"] },
+] as const;
+
+function Instant() {
+  return (
+    <ol
+      className={styles.instant}
+      aria-label="How it works"
+      data-pay-instant=""
+    >
+      {INSTANT.map((part) => (
+        <li key={part.id} data-part={part.id}>
+          <InstantIcon part={part.id} />
+          <span>
+            <span className={styles.line}>{part.lines[0]}</span>{" "}
+            <span className={styles.line}>{part.lines[1]}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function InstantIcon({ part }: { part: (typeof INSTANT)[number]["id"] }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {part === "create" ? (
+        <>
+          <path d="M7 3.5h7l4 4v13H7z" />
+          <path d="M14 3.5v4h4M10 12.5h5M10 16h5" />
+        </>
+      ) : part === "start" ? (
+        <path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12z" />
+      ) : (
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      )}
+    </svg>
   );
 }
 

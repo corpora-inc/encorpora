@@ -124,7 +124,7 @@ beforeEach(() => {
         name: "Birch Road School",
         parentId: null,
         roles: ["admin"],
-        lone: false,
+        opens: "overview",
       },
     ],
     schools: [],

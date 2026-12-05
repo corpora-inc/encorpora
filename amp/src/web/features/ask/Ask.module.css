@@ -20,6 +20,24 @@
   line-height: 1.4;
   text-wrap: pretty;
 }
+/* On a parent's screens, above the line: what the learner did since the
+   last checkpoint, one line held while it loads. */
+.progress {
+  margin: 0;
+  min-height: 1.45em;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.progress:global(.amp-skeleton) {
+  width: min(100%, 28ch);
+  border-radius: var(--radius-small);
+}
+.fact a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 /* One reserved line while the plans load; two at most once they show. */
 .offer {
   margin: 0;
@@ -69,4 +87,9 @@
 /* Under a sheet's own content (a workbook's day): set apart from it. */
 :global([role="dialog"]) .card {
   margin-top: var(--space-5);
+}
+/* A part of the grown-up view of a child's result (GrownUpPlan.tsx): the
+   view's own gap sets it apart. */
+:global([role="dialog"]) .card.part {
+  margin-top: 0;
 }

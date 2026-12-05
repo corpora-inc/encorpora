@@ -87,7 +87,6 @@ const COMPONENTS: Allowed = {
     widths: ["620px", "680px"],
     why: "the feedback sheet",
   },
-  "premium-controls.css": { widths: ["420px"], why: "a popover of options" },
   "problem-flag.css": { widths: ["480px"], why: "the report-a-problem dialog" },
   "shape-composer.css": {
     widths: ["1000px", "30rem"],
@@ -353,6 +352,8 @@ const ROUTES_EXEMPT: Record<string, string> = {
   "features/schools/index.ts#ScopeScreen":
     "the signed-out schools site, in its own PublicFrame",
   "features/schools/index.ts#TrustScreen":
+    "the signed-out schools site, in its own PublicFrame",
+  "features/study/index.ts#StudyScreen":
     "the signed-out schools site, in its own PublicFrame",
   "features/research/index.ts#ResearchScreen":
     "the public research page, in the homepage's frame (pitch/Pitch.module.css)",

@@ -414,14 +414,14 @@ nav button {
   display: flex;
   flex-direction: column;
 }
+/* Its color is the one scrim's (ui/scrim.css). */
 .practice-dialog::backdrop {
-  background: var(--color-scrim);
-  backdrop-filter: blur(3px);
+  --scrim-blur: 3px;
 }
 /* The problem stays legible behind its hint. */
 .practice-dialog.hint-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-scrim) 55%, transparent);
-  backdrop-filter: none;
+  --scrim-strength: 55%;
+  --scrim-blur: 0px;
 }
 .dialog-heading {
   display: flex;

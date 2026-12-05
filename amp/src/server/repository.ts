@@ -143,6 +143,9 @@ import type { SkillEvidence } from "./evidence.js";
 import type { LearnerSkillProgress } from "./progress";
 import type { GeneratedProblem, ProblemVariant } from "../math/contracts";
 import type { PracticeSkip } from "../learning/skip";
+import { checkpointSince, type Checkpoint } from "../learning/checkpoints";
+import type { CheckpointProgress } from "../learning/checkpoint-progress";
+import { checkpointProgress, type PlacedAttempt } from "./checkpoint";
 import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
@@ -152,6 +155,11 @@ import {
   type StartingBand,
   type PracticeStartingPoint,
 } from "../learning/starting-point";
+import {
+  isVisitStart,
+  visitPrior,
+  type VisitStart,
+} from "../learning/visit-start.js";
 export type Learner = {
   id: string;
   name: string;
@@ -279,6 +287,9 @@ export interface LearnerTransaction {
    * how the level moved (learning/level-check.ts). With `points`, the step
    * widens so a long record gives at most about that many. */
   frontierTrend(points?: number): Promise<TrendPoint[]>;
+  /** What moved from the checkpoint before `at` to `at` on the free meter
+   * (learning/checkpoints.ts, server/checkpoint.ts). */
+  checkpoint(at: Checkpoint): Promise<CheckpointProgress>;
   trialPaywall(): Promise<void>;
   /** The learner's birth year, or null when none was given. */
   birthYear(): Promise<number | null>;
@@ -301,7 +312,17 @@ export interface LearnerTransaction {
   paperResultCounts(): Promise<Map<string, number>>;
   /** Workbooks made in the last day, whose problems mixed practice holds back. */
   recentWorkbooks(): Promise<WorkbookRecord[]>;
+  /** A visit's answers become this new learner's first (server/visit). */
+  adoptVisit?(visit: AdoptedVisit): Promise<"adopted" | "already" | "refused">;
 }
+/** A visit's answers, checked, for the learner made from it. */
+export type AdoptedVisit = {
+  start: VisitStart;
+  /** Names the visit once (`amp_learners.visit_digest`). */
+  digest: string;
+  problems: readonly SavedProblem[];
+  outcomes: readonly Outcome[];
+};
 export interface Repository {
   /** The anonymous free-trial allowance and its placement length. */
   readonly limits?: TrialLimits;
@@ -758,6 +779,11 @@ export class PostgresRepository implements Repository {
     }
   }
 }
+/** The start a learner made from a visit keeps (migration 0164), if any. */
+function visitStartOf(learner: Record<string, unknown> | undefined) {
+  const start = learner?.visit_start;
+  return isVisitStart(start) ? start : null;
+}
 const observationColumns = `a.outcome->>'templateId' AS "templateId",(outcome->>'correct')::boolean AS correct,
         (outcome->>'assisted')::boolean AS assisted,outcome->>'createdAt' AS "createdAt",(outcome->>'evidenceWeight')::float8 AS "evidenceWeight", COALESCE((i.content->>'practiceRevision')::int,0) AS "practiceRevision"`;
 const workbookColumns = `id,to_char(workbook_date,'YYYY-MM-DD') AS date,number,minutes,paper,spec,code,created_at AS "createdAt"`;
@@ -1005,6 +1031,8 @@ export class PgTransaction implements LearnerTransaction {
   /** The reported level's prior width (`startingSd`): wide for an adult. */
   private async startingSd() {
     const learner = await this.learner();
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).startSd;
     return startingSd({
       birthYear: learner?.birth_year as number | null | undefined,
       adult: learner?.adult === true,
@@ -1016,6 +1044,8 @@ export class PgTransaction implements LearnerTransaction {
    * a birth year, or a start that came from the course of their class. */
   private async gradeStart(now: number) {
     const learner = await this.learner();
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).gradeStart;
     const birthYear = learner?.birth_year as number | null | undefined;
     if (birthYear != null) return startFromGrade({ birthYear });
     // The start is settled first: a course start is kept on the learner.
@@ -1062,6 +1092,10 @@ export class PgTransaction implements LearnerTransaction {
   }
   private async startingLevel(now: number) {
     const learner = await this.learner();
+    // A learner made from a visit starts where the visit did, ahead of a
+    // birth year: the level they saw before signing up is theirs.
+    const visit = visitStartOf(learner);
+    if (visit) return visitPrior(visit).start;
     if (
       learner &&
       "starting_course_level" in learner &&
@@ -1144,6 +1178,66 @@ export class PgTransaction implements LearnerTransaction {
         independent: 0,
       });
       return { answered: point.answered, level, sd, low, high };
+    });
+  }
+  async checkpoint(at: Checkpoint): Promise<CheckpointProgress> {
+    const since = checkpointSince(at);
+    // The free meter's steps in order: answers in the app and skips (never
+    // a workbook's results, which spend nothing: learning/free-allowance.ts).
+    const steps = (
+      await this.db.query<{ at: Date }>(
+        `SELECT at FROM (
+           SELECT created_at AS at FROM amp_attempts
+            WHERE learner_id=$1 AND outcome->>'evidenceSource' IS DISTINCT FROM 'paper'
+           UNION ALL
+           SELECT (content->>'skippedAt')::timestamptz FROM amp_instances
+            WHERE learner_id=$1 AND (content->>'skipped')::boolean AND content->>'skippedAt' IS NOT NULL
+         ) steps ORDER BY at`,
+        [this.learnerId],
+      )
+    ).rows;
+    // When the meter reached `n`; a meter not there yet reaches past now.
+    const reached = (n: number) =>
+      n > steps.length
+        ? Infinity
+        : n < 1
+          ? -Infinity
+          : steps[n - 1]!.at.getTime();
+    const start = reached(since);
+    const end = reached(at);
+    const { epoch } = await this.practiceSettings();
+    const { rows } = await this.db.query<{
+      outcome: Outcome;
+      at: Date;
+      current: boolean;
+    }>(
+      `SELECT a.outcome,a.created_at AS at,COALESCE((i.content->>'practiceEpoch')::int,0)=$2 AS current
+         FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id
+        WHERE a.learner_id=$1 ORDER BY a.evidence_sequence`,
+      [this.learnerId, epoch],
+    );
+    const placed = rows.map(({ outcome, at: time, current }) => {
+      const t = time.getTime();
+      const window: PlacedAttempt["window"] =
+        t <= start ? "before" : t <= end ? "in" : "after";
+      return { outcome, window, current };
+    });
+    // The level replays this practice's answers only (a reset starts anew).
+    const answers = (upTo: (window: PlacedAttempt["window"]) => boolean) =>
+      placed.filter((a) => a.current && upTo(a.window)).length;
+    const now = Date.now();
+    return checkpointProgress({
+      at,
+      since,
+      before: await this.frontier(
+        now,
+        answers((w) => w === "before"),
+      ),
+      after: await this.frontier(
+        now,
+        answers((w) => w !== "after"),
+      ),
+      attempts: placed,
     });
   }
   async recentAttempts() {
@@ -1469,6 +1563,33 @@ export class PgTransaction implements LearnerTransaction {
       freeAllowance(rows[0].free_online_used, rows[0].free_workbooks_used),
       (await schoolPilotAccess(this.db, this.learnerId)).managed,
     );
+  }
+  /**
+   * A visit's answers become this learner's first, as if answered here: each
+   * problem and answer stored in order (evidence, the free problems used and
+   * the activation milestones follow as for any answer), the visit's start
+   * kept so the level is the one it showed, and today's level saved. Only a
+   * learner with no answers takes a visit, and one visit makes one learner:
+   * a retry finds it already taken.
+   */
+  async adoptVisit(visit: AdoptedVisit) {
+    const learner = await this.learner();
+    if (learner?.visit_digest === visit.digest) return "already" as const;
+    if (learner?.visit_digest != null) return "refused" as const;
+    const answered = await this.db.query(
+      "SELECT 1 FROM amp_attempts WHERE learner_id=$1 LIMIT 1",
+      [this.learnerId],
+    );
+    if (answered.rowCount) return "refused" as const;
+    await this.db.query(
+      "UPDATE amp_learners SET visit_start=$2,visit_digest=$3 WHERE id=$1",
+      [this.learnerId, visit.start, visit.digest],
+    );
+    this.learnerRow = undefined;
+    await this.saveProblems(visit.problems);
+    for (const outcome of visit.outcomes) await this.saveAttempt(outcome);
+    await this.saveLevelDay(await this.frontier());
+    return "adopted" as const;
   }
   private async chargeFreeOnline() {
     if (await this.hasAccess()) return;

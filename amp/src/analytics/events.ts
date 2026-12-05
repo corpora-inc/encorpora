@@ -8,6 +8,7 @@ export { REFERRER_CATEGORIES, DEVICE_CLASSES } from "./entry-context.js";
 import { BROWSER_KINDS } from "./browser-kind.js";
 export { BROWSER_KINDS } from "./browser-kind.js";
 import { z } from "zod";
+import { visitStarts, VISIT_ANSWERS } from "../learning/visit-start.js";
 import { siteActionSchema } from "./site-actions.js";
 import { engagementSchema, TRAFFIC_KINDS, SCREENS } from "./engagement.js";
 
@@ -76,6 +77,20 @@ export const FUNNEL_EVENTS = [
   "first_result_print",
   "first_result_keep_going",
   "show_grown_up",
+  "checkpoint_view",
+  "checkpoint_keep_going",
+  "checkpoint_print",
+  "visit_start",
+  "visit_answer",
+  "visit_result_view",
+  "visit_keep_click",
+  "visit_sign_in_click",
+  "visit_resume",
+  "visit_unavailable",
+  "visit_carried",
+  "school_door",
+  "pay_method",
+  "pay_step",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -189,22 +204,40 @@ export const FIRST_RESULT_FOR = ["adult", "child"] as const;
  * teacher looking at a class is the class. */
 export const PAUSE_FOR = ["family", "adult", "class"] as const;
 /** The moments an ask to buy appears at (features/ask): the first result,
- * a workbook made, 25 and 50 free problems answered, and the pause at 100. */
+ * a workbook made, each checkpoint after the first result (20 to 90 free
+ * problems, learning/checkpoints.ts) and the pause at 100. "25" was the
+ * retired milestone card's (round 2026-12-02): valid for one release, so a
+ * tab still open on it is counted. */
 export const ASK_MOMENTS = [
   "first-result",
   "workbook",
+  "20",
   "25",
+  "30",
+  "40",
   "50",
+  "60",
+  "70",
+  "80",
+  "90",
   "100",
 ] as const;
 /** Who an ask speaks to. */
 export const ASK_PERSONAS = ["parent", "adult", "tutor", "teacher"] as const;
-/** Where an ask's action leads: Plans, the pay sheet, or /schools. */
+/** Where an ask's action leads: "Choose your plan" (the pay sheet), or
+ * /schools. "plans" was the retired Plans page's: kept, so an older tab's
+ * click still counts. */
 export const ASK_TARGETS = ["plans", "pay", "schools"] as const;
-/** How Plans was opened: the menu, an ask, Settings' plan, or the pause. */
-export const PLANS_FROM = ["menu", "ask", "settings", "pause"] as const;
+/** The two doors on `/schools` (quote, study), and the study application
+ * started and sent. */
+export const SCHOOL_DOOR_STEPS = ["quote", "study", "start", "sent"] as const;
+/** How "Choose your plan" was opened: the menu, an ask, Settings' plan, or
+ * the pause (the retired Plans page's `plans_view` said the same). */
+export const PAY_FROM = ["menu", "ask", "settings", "pause"] as const;
 /** The pay sheet's tab: card, or education funds. */
 export const PAY_METHODS = ["card", "esa"] as const;
+/** The education-funds steps of the pay sheet. */
+export const PAY_STEPS = ["program", "plan", "name"] as const;
 
 const index = z.number().int().min(0).max(100_000);
 /** An ask to buy: its moment and who it spoke to. */
@@ -213,6 +246,12 @@ const ask = z.strictObject({
   persona: z.enum(ASK_PERSONAS),
 });
 const none = z.strictObject({});
+/** A checkpoint's place on the free meter: 20, 30 … 90. */
+const checkpointAt = z.number().int().min(20).max(90).multipleOf(10);
+const checkpoint = z.strictObject({
+  at: checkpointAt,
+  for: z.enum(FIRST_RESULT_FOR),
+});
 
 export const funnelPropsSchemas = {
   page_engagement: engagementSchema,
@@ -251,8 +290,42 @@ export const funnelPropsSchemas = {
   first_result_print: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
   /** "Keep going" from it. */
   first_result_keep_going: z.strictObject({ for: z.enum(FIRST_RESULT_FOR) }),
-  /** A child's result turned to the grown-up's view. Collects nothing. */
-  show_grown_up: none,
+  /** A child's result turned to the grown-up's view, at a checkpoint when
+   * `at` says which. Collects nothing. */
+  show_grown_up: z.strictObject({ at: checkpointAt.optional() }),
+  /** A checkpoint over practice (learning/checkpoints.ts), shown after the
+   * answer or skip that reaches it, by who it is for. */
+  checkpoint_view: checkpoint,
+  /** "Keep practicing" from it. */
+  checkpoint_keep_going: checkpoint,
+  /** Its workbook downloaded. */
+  checkpoint_print: checkpoint,
+  /** Answering before an account (web/features/try): where it started. */
+  visit_start: z.strictObject({ start: z.enum(visitStarts) }),
+  /** A visit's answer, by its count (1 to the first result's). */
+  visit_answer: z.strictObject({
+    answered: z.number().int().min(1).max(VISIT_ANSWERS),
+  }),
+  /** The visit's result, after its last answer. */
+  visit_result_view: none,
+  /** "Create a free account" to keep a visit's answers. */
+  visit_keep_click: none,
+  /** "Sign in" from a visit. */
+  visit_sign_in_click: none,
+  /** A visit picked up again in a later page. */
+  visit_resume: none,
+  /** A visit couldn't start or go on: none on this server, or too many
+   * from one address. The visitor is offered sign-up instead. */
+  visit_unavailable: z.strictObject({
+    reason: z.enum(["unavailable", "busy"]),
+  }),
+  /** A visit's answers became a new learner's. */
+  visit_carried: z.strictObject({
+    answered: z.number().int().min(1).max(VISIT_ANSWERS),
+    as: z.enum(["myself", "parent"]),
+  }),
+  /** A door chosen on `/schools`, or the study application started or sent. */
+  school_door: z.strictObject({ step: z.enum(SCHOOL_DOOR_STEPS) }),
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */
@@ -381,15 +454,27 @@ export const funnelPropsSchemas = {
     daysSinceFirstVisit: z.number().int().min(0).max(3650),
   }),
   /** Plans opened, and the program the account pays with, if any. */
+  /** The retired Plans page, opened (round 2026-12-03): kept so an older
+   * tab's events still count; "Choose your plan" records `pay_open`. */
   plans_view: z.strictObject({
-    from: z.enum(PLANS_FROM),
+    from: z.enum(PAY_FROM),
     program: z.enum(PITCH_PROGRAMS).optional(),
   }),
   ask_view: ask,
   ask_click: ask.extend({ to: z.enum(ASK_TARGETS) }),
   ask_dismiss: ask,
-  /** The pay sheet opened, on the tab it shows first. */
-  pay_open: z.strictObject({ method: z.enum(PAY_METHODS) }),
+  /** "Choose your plan" opened: the tab it shows first, how it was opened
+   * (none: a learner's own link, a shared address), and the account's
+   * program, if any. */
+  pay_open: z.strictObject({
+    method: z.enum(PAY_METHODS),
+    from: z.enum(PAY_FROM).optional(),
+    program: z.enum(PITCH_PROGRAMS).optional(),
+  }),
+  /** The reader chose a tab of "Choose your plan". */
+  pay_method: z.strictObject({ method: z.enum(PAY_METHODS) }),
+  /** A step of its education-funds wizard, shown. */
+  pay_step: z.strictObject({ step: z.enum(PAY_STEPS) }),
   paywall_view: z.strictObject({ reason: z.enum(PAYWALL_REASONS) }),
   paywall_dismiss: z.strictObject({ reason: z.enum(PAYWALL_DISMISS_REASONS) }),
   plan_view: none,

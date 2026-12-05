@@ -287,7 +287,7 @@ const layout = (page: Page) =>
     }),
   );
 const boundaryText = /This screen could not be loaded|Something went wrong/;
-const heading = "Kids put in the time and AMP does the rest.";
+const heading = "AMP + effort = mastery.";
 
 async function run(
   browser: Browser,
@@ -443,7 +443,7 @@ async function run(
       await page.waitForTimeout(120);
     }
     await page
-      .getByRole("region", { name: "Price" })
+      .getByRole("region", { name: "Buy now" })
       .getByRole("button", { name: "Buy AMP" })
       .waitFor();
     assert.ok((await overflow()) <= 1, `${tag}: no overflow at the end`);
@@ -464,7 +464,7 @@ async function run(
         await (
           closing
             ? page
-                .getByRole("region", { name: "Price" })
+                .getByRole("region", { name: "Buy now" })
                 .getByRole("button", { name })
             : page.getByRole("button", { name }).first()
         ).click();

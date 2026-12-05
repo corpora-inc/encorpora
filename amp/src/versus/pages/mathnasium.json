@@ -4,9 +4,9 @@
   "maker": "Mathnasium Franchisor LLC",
   "category": "tutoring",
   "checked": "2026-11-22",
-  "benefit": "Continuous assessment",
-  "line": "Mathnasium teaches a learning plan in sessions. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs Mathnasium: Mathnasium teaches a plan set by assessment, in sessions. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "Patient practice at home",
+  "line": "Mathnasium is after-school math centers, where instructors teach in sessions. AMP brings fitted, patient practice home, any day.",
+  "description": "AMP vs Mathnasium: Mathnasium is after-school math centers, where instructors teach in sessions. AMP brings fitted, patient practice home, any day.",
   "verdict": "Mathnasium assesses a learner at enrollment, builds a learning plan from the result, and teaches it in sessions with a live instructor [1][2]. In AMP, assessment and teaching are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

@@ -69,10 +69,21 @@ const budget = {
    * result beside the asks. The 0.2 KB is the first result's four events'
    * shapes the collector checks and `/me`'s family-student flag; the
    * result's sheet, dots and workbook load with practice, and the asks'
-   * card is its own chunk (features/ask/AskCard). */
-  entryJs: 297.8 * KB,
+   * card is its own chunk (features/ask/AskCard).
+   * Round qa/2026-12-03: measured 299.1 KB (306,261 B), +1.4 KB: the twelve
+   * new events' shapes (checkpoints, the visit, the school doors), the visit
+   * this browser holds (features/try/visit-store.ts, read by "/start" to route
+   * to "Who answered these?"), and the routes and titles of `/try-it`,
+   * `/start/keep` and `/schools/study`; their screens load on their own.
+   * r2-select-overlays: 306,330 to 306,405 B (the spread is the chunks'
+   * hashed names in the preload lists), +43 to +118 B over the round's
+   * 306,287 B: the one scrim's chunk in the lists of every layer that
+   * dims, a popover kept open by a scroll inside it, and a layer's wait
+   * left out of the page's arrival. */
+  entryJs: 299.3 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
-   * (2026-11-15: 152 KB). */
+   * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
+   * for "Try it free" and the visit it resumes. */
   pitchJs: 160 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
@@ -80,11 +91,21 @@ const budget = {
   pathwaysJs: 15 * KB,
   /** Practice's code beyond the entry: the app screen and the practice
    * workspace with everything they import (2026-11-15: 525 KB; 696 KB
-   * while the coin and bill pictures were inside it).
-   * 2026-12-03: measured 539.8 KB on main (584395f0f), 540.1 KB with the
-   * first workbook's cards asking nothing while practice starts or the
-   * router moves (lib/practice-starting.ts). */
-  practiceJs: 540.3 * KB,
+   * while the coin and bill pictures were inside it). 2026-12-03: 533.2 KB
+   * once the first result and the checkpoints became their own chunk
+   * (features/level/first-result.ts `loadResultSheets`), asked for as the
+   * answer that brings one is given. Round qa/2026-12-03: measured 533.6 KB
+   * (546,355 B), with `/try-it` sharing the workspace's chunks, and the
+   * same after main's lib/practice-starting.ts. The grown-up view
+   * (round 2) stays under it: the dots' own stylesheet
+   * (level/LevelDots.module.css) keeps the result sheets' class names out
+   * of practice.
+   * r2-select-overlays: the select opens an anchored list (a Radix
+   * Popover; the old picker was a Radix Dialog that practice already
+   * carried) with type-ahead and disabled choices, and the one scrim
+   * (ui/scrim.ts): +2.9 KB over the round's 533.6 KB, then 534.9 KB once
+   * the round's plan sheet left practice's imports. */
+  practiceJs: 535.1 * KB,
 };
 
 const dist = process.argv[2]

@@ -4,9 +4,9 @@
   "maker": "Curriculum Associates",
   "category": "school",
   "checked": "2026-11-22",
-  "benefit": "Continuous assessment",
-  "line": "i-Ready tests three times a year and assigns lessons. In AMP, assessment, teaching and review happen at every problem.",
-  "description": "AMP vs i-Ready: i-Ready tests three times a year and assigns lessons. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "No test days",
+  "line": "i-Ready is school software that tests three times a year, then assigns lessons. AMP has no test days: every answer teaches and measures.",
+  "description": "AMP vs i-Ready: i-Ready is school software that tests three times a year, then assigns lessons. AMP has no test days: every answer teaches and measures.",
   "verdict": "i-Ready tests a student in fall, winter and spring and assigns a path of lessons from the result [8][10]. In AMP, assessment is continuous: every answer updates the learner's level and sets the next problem. Each problem carries its own hint, lesson and worked answer, and learned skills keep returning in practice.",
   "reasons": [
     {

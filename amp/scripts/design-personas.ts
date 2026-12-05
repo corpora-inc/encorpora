@@ -215,6 +215,30 @@ async function spendFree(learnerId: string) {
   );
 }
 
+/** One sitting yesterday of exactly `answers` free problems, the meter
+ * spent to match: one answer short of a checkpoint (learning/checkpoints.ts)
+ * when `answers` ends in 9. */
+async function freeSitting(
+  slug: string,
+  learnerId: string,
+  learner: Persona,
+  grade: number,
+) {
+  await history([{ learnerId, persona: learner }], { weeks: 0, grade });
+  await spendFree(learnerId);
+  const used = await countAnswers(learnerId);
+  if (used !== learner.answers)
+    throw new Error(`${slug}: ${used} answers, not ${learner.answers}`);
+}
+const sitting = (answers: number, minutes: number) => ({
+  answers,
+  minutes,
+  every: 1,
+  lastActive: 1,
+  joined: 1,
+  growth: 0,
+});
+
 const start = <T>(session: Session, body: unknown) =>
   call<T>(session, "POST", "/api/v1/start", body);
 type Started = { home: string; learnerId?: string };
@@ -295,6 +319,32 @@ const seeds: Record<string, (session: Session) => Promise<void>> = {
       [learnerId],
     );
   },
+  "adult-19": async (session) => {
+    const { learnerId } = await start<Started>(session, {
+      as: "myself",
+      timezone: ZONE,
+      birthYear: 1988,
+    });
+    await freeSitting(
+      "adult-19",
+      learnerId!,
+      persona("Adult", "Nineteen", 6.0, sitting(19, 18)),
+      6,
+    );
+  },
+  "adult-89": async (session) => {
+    const { learnerId } = await start<Started>(session, {
+      as: "myself",
+      timezone: ZONE,
+      birthYear: 1975,
+    });
+    await freeSitting(
+      "adult-89",
+      learnerId!,
+      persona("Adult", "Eightynine", 7.4, sitting(89, 70)),
+      8,
+    );
+  },
   "parent-new": async (session) => {
     await start(session, {
       as: "parent",
@@ -308,9 +358,9 @@ const seeds: Record<string, (session: Session) => Promise<void>> = {
     });
   },
   // Arrived through Arizona ESA (its sign-up named the program, which the
-  // account keeps: account/program.ts) with one child 30 problems into the
-  // free 100: the 25 card on Today and the child's page, Plans, and the pay
-  // sheet opening on Education funds.
+  // account keeps: account/program.ts) with one child 39 problems into the
+  // free 100: checkpoint 30's card on Today and the child's page, one answer
+  // from checkpoint 40, Plans, and the pay sheet opening on Education funds.
   "parent-esa": async (session) => {
     await pool.query(
       "INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,'az-esa','arrival')",
@@ -320,27 +370,36 @@ const seeds: Record<string, (session: Session) => Promise<void>> = {
       as: "parent",
       children: [{ birthYear: thisYear - 9 }],
     });
-    await history(
-      [
-        {
-          learnerId: learnerId!,
-          persona: persona("Child", "Fenn", 3.6, {
-            answers: 30,
-            minutes: 12,
-            every: 1,
-            lastActive: 1,
-            joined: 1,
-            growth: 0,
-          }),
-        },
-      ],
-      { weeks: 0, grade: 3 },
+    await freeSitting(
+      "parent-esa",
+      learnerId!,
+      persona("Child", "Fenn", 3.6, sitting(39, 24)),
+      3,
     );
-    await spendFree(learnerId!);
-    // Between the 25 and 50 cards.
-    const used = await countAnswers(learnerId!);
-    if (used < 25 || used >= 50)
-      throw new Error(`parent-esa: ${used} answers, not between 25 and 50`);
+  },
+  // One child, Wren, one answer from checkpoint 30: handed the device, the
+  // child sees their own view of it and "Show a grown-up", which turns it to
+  // the grown-up view with the plan. Named by the parent, so the grown-up
+  // view reads a child's name (the family persona's Wren; no new name).
+  "parent-29": async (session) => {
+    const { learnerId } = await start<Started>(session, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    await call(
+      session,
+      "POST",
+      `/api/v1/family/learners/${learnerId!}/rename`,
+      {
+        name: "Wren",
+      },
+    );
+    await freeSitting(
+      "parent-29",
+      learnerId!,
+      persona("Child", "Vale", 3.8, sitting(29, 20)),
+      3,
+    );
   },
   "parent-day1": async (session) => {
     const { learnerId } = await start<Started>(session, {

@@ -1,0 +1,29 @@
+/* The one scrim (ui/scrim.ts): the only rules that paint a modal layer's
+   backdrop. However many layers are open, only the top one's scrim dims;
+   the ones beneath it are clear, so the page is dimmed exactly once.
+   A layer sets only how it dims: `--scrim-blur` (a length) and
+   `--scrim-strength` (a percentage of the scrim color), on its overlay or,
+   for a native dialog, on its ::backdrop. */
+[data-scrim]:not(dialog),
+dialog[data-scrim]::backdrop {
+  background: color-mix(
+    in srgb,
+    var(--color-scrim) var(--scrim-strength, 100%),
+    transparent
+  );
+  -webkit-backdrop-filter: blur(var(--scrim-blur, 0px));
+  backdrop-filter: blur(var(--scrim-blur, 0px));
+}
+/* Beneath another layer: the scrim above dims for both. */
+[data-scrim][data-scrim-covered]:not(dialog),
+dialog[data-scrim][data-scrim-covered]::backdrop {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Opened over another layer: the page is already dimmed, so it takes over
+   at once rather than fading in from clear. */
+[data-scrim][data-scrim-over]:not(dialog),
+dialog[data-scrim][data-scrim-over]::backdrop {
+  animation: none;
+}

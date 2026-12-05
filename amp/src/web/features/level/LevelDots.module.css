@@ -1,0 +1,52 @@
+/* The first answers as dots (LevelDots.tsx): under an answer in practice,
+   and on the child's first result. Their own sheet, so practice carries
+   none of the result sheets' styles. */
+/* Eight dots: one fills per answer. */
+.dots {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  flex: none;
+}
+.dots i {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 50%;
+}
+.dots i[data-filled] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dots i[data-filled]:nth-last-child(1 of [data-filled]) {
+    animation: dot-fill 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+@keyframes dot-fill {
+  from {
+    transform: scale(0.3);
+  }
+}
+/* On the child's first result, the dots on their own: larger. */
+.large {
+  gap: 8px;
+}
+.large i {
+  width: 14px;
+  height: 14px;
+}
+
+/* Under an answer: the dots and one line, in one fixed 24 px row. */
+.finding {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 24px;
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+

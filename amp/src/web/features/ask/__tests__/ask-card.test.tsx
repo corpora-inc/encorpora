@@ -52,11 +52,19 @@ function seed({
   used = 30,
   program = null as null | "az-esa",
   asks,
-}: { used?: number; program?: null | "az-esa"; asks?: "none" | "school" } = {}) {
+}: {
+  used?: number;
+  program?: null | "az-esa";
+  asks?: "none" | "school";
+} = {}) {
   queryClient.setQueryData(["session"], SESSION);
   queryClient.setQueryData(meKey(SESSION.accountId), {
     signedIn: true,
-    account: { id: SESSION.accountId, kind: "provider", ...(asks ? { asks } : {}) },
+    account: {
+      id: SESSION.accountId,
+      kind: "provider",
+      ...(asks ? { asks } : {}),
+    },
     learners: [],
     fundedProgram: program ? { id: program, source: "arrival" } : null,
     family: {
@@ -71,7 +79,13 @@ function seed({
           hasAccess: false,
           freeAllowance: {
             problems: { total: 100, used, remaining: 100 - used },
-            workbooks: { total: 5, earned: 1, made: 1, available: 0, nextAt: null },
+            workbooks: {
+              total: 5,
+              earned: 1,
+              made: 1,
+              available: 0,
+              nextAt: null,
+            },
           },
         },
       ],
@@ -110,24 +124,65 @@ afterEach(() => {
   vi.mocked(track).mockClear();
 });
 
-test("a milestone card: the fact, the plans' own prices, and Plans over this screen", async () => {
+test("a checkpoint card: what moved, its one line, the plans' own prices bare, and Choose your plan for the learner over this screen", async () => {
   seed();
-  await at("/family/f1", <AskCard moment="25" learnerId="pip" />);
+  queryClient.setQueryData(
+    qk.account(SESSION.accountId, "checkpoint", "pip", 30),
+    {
+      at: 30,
+      since: 20,
+      answered: 9,
+      independent: 7,
+      rises: [{ area: "geometry", title: "Geometry", from: 3.2, to: 3.9 }],
+      learned: [],
+      practiced: [],
+    },
+  );
+  await at("/family/f1", <AskCard moment="30" learnerId="pip" progress />);
   expect(
-    await screen.findByText("Pip has used 30 of the 100 free problems."),
+    await screen.findByText("Pip moved up in Geometry: Grade 3 to Grade 4."),
   ).toBeTruthy();
   expect(
     screen.getByText(
-      "Unlimited practice and workbooks: $123.45 a year or $12.34 a month.",
+      "Skills Pip learns come back for review, so they stay learned.",
     ),
   ).toBeTruthy();
+  // The price alone: the line above says what a plan adds.
+  expect(screen.getByText("$123.45 a year or $12.34 a month.")).toBeTruthy();
+  expect(screen.queryByText(/Unlimited practice/)).toBeNull();
   expect(
     screen.getByRole("link", { name: "See plans" }).getAttribute("href"),
-  ).toBe("/family/f1/plans");
+  ).toBe("/family/f1/pay/pip");
   expect(track).toHaveBeenCalledWith("ask_view", {
-    moment: "25",
+    moment: "30",
     persona: "parent",
   });
+});
+
+test("a program account reads its refund terms and invoice, and no scholarship line", async () => {
+  seed({ program: "az-esa", used: 60 });
+  await at("/family/f1", <AskCard moment="60" learnerId="pip" />);
+  expect(
+    await screen.findByText(
+      "$432.10 a year, paid from your Arizona ESA by invoice.",
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText(/money‑back guarantee/)).toBeNull();
+  cleanup();
+  seed({ program: "az-esa", used: 92 });
+  await at("/family/f1", <AskCard moment="90" learnerId="pip" />);
+  expect(await screen.findByText("Pip has 8 free problems left.")).toBeTruthy();
+  expect(screen.queryByText(/Cost in the way/)).toBeNull();
+  cleanup();
+  seed({ used: 92 });
+  await at("/family/f1", <AskCard moment="90" learnerId="pip" />);
+  const fact = await screen.findByText(/Cost in the way\? Write to us at/);
+  expect(fact.textContent).toBe(
+    "Pip has 8 free problems left. Cost in the way? Write to us at support@corpora.inc.",
+  );
+  expect(fact.querySelector("a")?.getAttribute("href")).toBe(
+    "mailto:support@corpora.inc",
+  );
 });
 
 test("an account that pays with a program sees its invoice, never an approval", async () => {
@@ -141,7 +196,7 @@ test("an account that pays with a program sees its invoice, never an approval", 
   expect(screen.queryByText(/approved|covered|guarantee/i)).toBeNull();
 });
 
-test("Not now sets it aside for the day, and says so once", async () => {
+test("Not now sets it aside, and says so once", async () => {
   seed();
   await at("/family/f1", <AskCard moment="first-result" learnerId="pip" />);
   fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
@@ -157,8 +212,9 @@ test("nothing for an account the asks leave out, or the wrong milestone", async 
   await at("/family/f1", <AskCard moment="first-result" learnerId="pip" />);
   expect(screen.queryByText(/Keep Pip going/)).toBeNull();
   cleanup();
+  // Not the learner's checkpoint: at 30, the 50 card is not theirs.
   seed({ used: 30 });
   await at("/family/f1", <AskCard moment="50" learnerId="pip" />);
-  expect(screen.queryByText(/halfway/)).toBeNull();
+  expect(screen.queryByText(/free problems left/)).toBeNull();
   expect(track).not.toHaveBeenCalled();
 });

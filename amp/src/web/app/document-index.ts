@@ -3,6 +3,7 @@ export const publicDocumentPaths = [
   "/",
   "/schools",
   "/schools/trust",
+  "/schools/study",
   "/schools/scope-and-sequence",
   "/research",
   "/research/pilot",

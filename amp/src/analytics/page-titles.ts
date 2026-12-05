@@ -62,6 +62,7 @@ export const publicAppPageTitles: Readonly<Record<string, string>> = {
   "/purchase/arkansas-efa": "Pay with Arkansas EFA | AMP",
   "/purchase/arizona-esa": "Pay with Arizona ESA | AMP",
   "/purchase/new-hampshire-efa": "Pay with New Hampshire EFA | AMP",
+  "/try-it": "Try AMP Free | AMP",
   "/start/plan": "Choose Your Plan | AMP",
   "/start/purchase": "Complete Your Purchase | AMP",
   "/invoice/arkansas-efa": "Request an Arkansas EFA Invoice | AMP",
@@ -70,6 +71,7 @@ export const publicAppPageTitles: Readonly<Record<string, string>> = {
   "/schools": "AMP for Schools: a complete math curriculum",
   "/schools/scope-and-sequence": "Scope and Sequence | AMP for Schools",
   "/schools/trust": "Student Data | AMP for Schools",
+  "/schools/study": "Join the AMP Study | AMP for Schools",
   "/research": "The Research Behind AMP: ESSA Tier 4 Logic Model | AMP",
   "/research/pilot": "Join the AMP Pilot Study | AMP",
 };
@@ -101,6 +103,7 @@ const appScreenTitles: Readonly<Record<string, string>> = {
   "/start/tutor/ready": "Start | AMP",
   "/start/teacher": "Set Up Your Class | AMP",
   "/start/school": "AMP for Your School | AMP",
+  "/start/keep": "Who Answered These? | AMP",
   "/start/name": "Set Up Your Learner | AMP",
   "/start/birth-year": "Choose Your Learner’s Birth Year | AMP",
   "/start/consent": "Parent Consent | AMP",

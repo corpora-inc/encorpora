@@ -1,18 +1,3 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: var(--color-scrim);
-  backdrop-filter: blur(4px);
-}
-.content {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1001;
-  margin: 0;
-}
 .button {
   min-height: var(--target-size);
   padding: var(--space-3) var(--space-4);
@@ -120,6 +105,9 @@
 .input {
   box-sizing: border-box;
   min-height: var(--field-height);
+  /* The label's gap is the field's (`--field-label-gap`), never a legacy
+     rule's margin on an input inside a label (style.css). */
+  margin: 0;
   padding: var(--space-3) var(--field-padding-inline);
   border: 1px solid var(--field-border);
   border-radius: var(--field-radius);
@@ -132,6 +120,12 @@
   transition:
     border-color var(--motion-fast) var(--ease-standard),
     box-shadow var(--motion-fast) var(--ease-standard);
+}
+/* One line: exactly the field height, as a select's trigger and a field's
+   segments are, so controls side by side meet at top and bottom. */
+.input:not(textarea) {
+  height: var(--field-height);
+  padding-block: 0;
 }
 .input::placeholder {
   color: var(--field-placeholder);
@@ -160,7 +154,7 @@
 }
 .field {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--field-label-gap);
 }
 .fieldHint {
   color: var(--color-muted-text);

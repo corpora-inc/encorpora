@@ -1,17 +1,64 @@
+import * as Popover from "@radix-ui/react-popover";
 import {
   Children,
   isValidElement,
+  useCallback,
   useId,
   useRef,
   useState,
-  type SelectHTMLAttributes,
   type ReactElement,
+  type ReactNode,
+  type SelectHTMLAttributes,
 } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
+import {
+  Listbox,
+  listboxAnchored,
+  listboxSurface,
+  type ListboxOption,
+} from "./Listbox";
 import { usePopover } from "./popover-owner";
-import styles from "./Controls.module.css";
 
-/** A bounded, keyboard-accessible picker shared by family and purchase forms. */
+type OptionProps = {
+  value?: string | number;
+  children?: ReactNode;
+  disabled?: boolean;
+};
+
+/** An option's words, as a native select reads them. */
+function words(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(words).join("");
+  if (isValidElement<{ children?: ReactNode }>(node))
+    return words(node.props.children);
+  return "";
+}
+
+/** Scrolls a list so the row sits in its middle (or as near as the list's
+ * ends allow), before the list is painted. */
+function centre(list: HTMLElement, row: HTMLElement) {
+  const box = list.getBoundingClientRect();
+  const at = row.getBoundingClientRect();
+  const top = at.top - box.top - list.clientTop + list.scrollTop;
+  list.scrollTop = top - (list.clientHeight - at.height) / 2;
+}
+
+/**
+ * The app's picker, with a native select's API (`<option>` children,
+ * `value`, `onValueChange`). It behaves like a select, not a dialog: the
+ * button opens its choices in a list anchored to it, as wide as the button
+ * or wider for its choices, below it or above it where there is more room,
+ * scrolling inside itself when long. Nothing dims and nothing moves.
+ *
+ * The list is the kit's `Listbox` (roles, `aria-activedescendant`, arrows,
+ * Home, End, type-ahead, Enter and Space, disabled choices) in a Radix
+ * Popover: anchored by the Popper engine the kit's `Menu` uses, portalled
+ * so a sheet's or dialog's scrolling body never clips it, and a layer that
+ * a sheet's focus trap makes way for. It is one of the app's popovers
+ * (`popover-owner`): opening it closes any other, and a press outside, a
+ * scroll or resize, Escape or a route change close it. Escape and a choice
+ * return focus to the button; a press elsewhere leaves focus where it went.
+ */
 export function Select({
   children,
   value,
@@ -21,58 +68,88 @@ export function Select({
   ...props
 }: Omit<SelectHTMLAttributes<HTMLSelectElement>, "onChange"> & {
   onValueChange?: (value: string) => void;
+  /** Leave the empty choice ("Choose…") out of the list. */
   hideEmpty?: boolean;
 }) {
-  const id = useId(),
-    trigger = useRef<HTMLButtonElement>(null),
-    dialog = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const options = Children.toArray(children).filter(
-    isValidElement,
-  ) as ReactElement<{
-    value: string | number;
-    children: React.ReactNode;
-    disabled?: boolean;
-  }>[];
-  const selected = options.find((o) => String(o.props.value) === String(value));
-  const close = () => {
-    setOpen(false);
-    trigger.current?.focus();
-  };
+  // A native dialog is the top layer: the list opens inside it, never
+  // beneath it in the body.
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const current = String(value ?? "");
+  const all: ListboxOption[] = (
+    Children.toArray(children).filter(
+      isValidElement,
+    ) as ReactElement<OptionProps>[]
+  ).map((option) => ({
+    value: String(option.props.value ?? words(option.props.children)),
+    label: words(option.props.children),
+    disabled: option.props.disabled || undefined,
+  }));
+  const selected = all.find((option) => option.value === current);
+  const options = hideEmpty ? all.filter((option) => option.value !== "") : all;
   const label = props["aria-label"] ?? props.name ?? "Choose an option";
-  // A picker is modal: it dismisses itself, and joins the app's popover
-  // layer so opening it closes a tip or menu elsewhere.
+  const show = (next: boolean) => {
+    if (next) setHost(trigger.current?.closest("dialog") ?? null);
+    setOpen(next);
+  };
+  /** A choice, Escape or Tab: closed, with focus back on the button at once
+   * (never a frame on the page's body between them). A press elsewhere or a
+   * scroll closes it without moving focus. */
+  const settle = () => {
+    trigger.current?.focus({ preventScroll: true });
+    setOpen(false);
+  };
   usePopover(open, {
-    contains: (node) => !!dialog.current?.contains(node),
+    contains: (node) =>
+      !!panel.current?.contains(node) || !!trigger.current?.contains(node),
     anchor: () => trigger.current,
-    close: () => setOpen(false),
-    modal: true,
+    close: (reason) => (reason === "escape" ? settle() : setOpen(false)),
   });
+  // The list as it mounts: the chosen row in view from the first frame the
+  // list is seen, and again if placing it changes its height (the room left
+  // above or below).
+  const placeList = useCallback((box: HTMLDivElement | null) => {
+    panel.current = box;
+    if (!box) return;
+    const reveal = () => {
+      const row = box.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (row) centre(box, row);
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+      panel.current = null;
+    };
+  }, []);
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
+    <Popover.Root open={open} onOpenChange={show}>
+      <Popover.Trigger asChild>
         <button
           type="button"
           ref={trigger}
-          data-value={String(value ?? "")}
+          data-value={current}
           id={props.id}
           className={`premium-select ${props.className ?? ""}`}
           disabled={disabled}
           aria-label={label}
           aria-describedby={`${id}-value`}
-          aria-haspopup="dialog"
+          aria-haspopup="listbox"
           aria-expanded={open}
-          aria-controls={id}
-          onClick={() => {
-            setOpen(true);
-            requestAnimationFrame(() => {
-              dialog.current
-                ?.querySelector<HTMLElement>('[aria-selected="true"]')
-                ?.focus();
-            });
+          aria-controls={open ? `${id}-list` : undefined}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              show(true);
+            }
           }}
         >
-          <span id={`${id}-value`}>{selected?.props.children ?? "Choose"}</span>
+          <span id={`${id}-value`}>{selected?.label ?? "Choose"}</span>
           <svg
             viewBox="0 0 12 12"
             width="12"
@@ -83,77 +160,45 @@ export function Select({
             <path d="M2.5 4.5 6 8l3.5-3.5" />
           </svg>
         </button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className={styles.overlay} />
-        <Dialog.Content
-          ref={dialog}
-          className={`premium-options ${styles.content}`}
-          aria-describedby={undefined}
-          aria-label={String(label)}
+      </Popover.Trigger>
+      <Popover.Portal container={host ?? undefined}>
+        <Popover.Content
+          ref={placeList}
+          role="presentation"
+          className={`${listboxSurface} ${listboxAnchored}`}
+          data-listbox-scroll=""
+          data-select-list=""
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          collisionPadding={8}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            list.current?.focus({ preventScroll: true });
+          }}
+          // Focus has gone where it belongs already (`settle`); Radix's own
+          // return would scroll the page to the button.
+          onCloseAutoFocus={(event) => event.preventDefault()}
+          onKeyDown={(event) => {
+            // Tab leaves the list as it leaves a native select: closed, from
+            // the button.
+            if (event.key !== "Tab") return;
+            event.preventDefault();
+            settle();
+          }}
         >
-          <div className="premium-options-heading">
-            <Dialog.Title asChild>
-              <strong>{label}</strong>
-            </Dialog.Title>
-            <button type="button" onClick={close} aria-label="Close options">
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
-          </div>
-          <div
-            role="listbox"
-            id={id}
-            aria-label={label}
-            onKeyDown={(e) => {
-              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key))
-                return;
-              e.preventDefault();
-              const items = [
-                ...e.currentTarget.querySelectorAll<HTMLButtonElement>(
-                  "button:not(:disabled)",
-                ),
-              ];
-              const i = items.indexOf(
-                document.activeElement as HTMLButtonElement,
-              );
-              items[
-                e.key === "Home"
-                  ? 0
-                  : e.key === "End"
-                    ? items.length - 1
-                    : (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) %
-                      items.length
-              ]?.focus();
-            }}
-          >
-            {options
-              .filter((o) => !hideEmpty || String(o.props.value) !== "")
-              .map((o) => (
-                <button
-                  type="button"
-                  role="option"
-                  data-value={String(o.props.value)}
-                  aria-selected={String(o.props.value) === String(value)}
-                  disabled={o.props.disabled}
-                  key={String(o.props.value)}
-                  onClick={() => {
-                    onValueChange?.(String(o.props.value));
-                    close();
-                  }}
-                >
-                  {o.props.children}
-                </button>
-              ))}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+          <Listbox
+            id={`${id}-list`}
+            listRef={list}
+            label={String(label)}
+            options={options}
+            value={selected ? current : null}
+            onSettle={settle}
+            onDismiss={settle}
+            onChange={(next) => onValueChange?.(next)}
+          />
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

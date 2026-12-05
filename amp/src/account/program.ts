@@ -13,7 +13,7 @@ type Database = Pick<Pool | PoolClient, "query">;
  * The education-funds program an account pays with (migration 0161,
  * docs/funded-purchases.md, "The account's program"). One owner: this file.
  * `/me` reads it as `fundedProgram`; the pay sheet opens on Education funds
- * for it, and Plans lets the account change it.
+ * for it, and its Program step changes it (web/features/pay/program.ts).
  */
 
 /** The body of `PUT /api/v1/me/funded-program`. */
@@ -31,10 +31,12 @@ export async function readAccountProgram(
   accountId: string,
 ): Promise<AccountProgram | null> {
   const row = (
-    await db.query<{ program: AccountProgramId | null; source: AccountProgramSource }>(
-      "SELECT program,source FROM amp_account_programs WHERE account_id=$1",
-      [accountId],
-    )
+    await db.query<{
+      program: AccountProgramId | null;
+      source: AccountProgramSource;
+    }>("SELECT program,source FROM amp_account_programs WHERE account_id=$1", [
+      accountId,
+    ])
   ).rows[0];
   return row ? { id: row.program, source: row.source } : null;
 }
@@ -82,7 +84,8 @@ export async function rememberInvoiceProgram(
   );
 }
 
-/** The account's own choice on Plans: a program, or none. */
+/** The account’s own choice in the pay sheet’s Program step: a program, or
+ * none (the retired Plans page’s). */
 export async function chooseAccountProgram(
   db: Database,
   accountId: string,

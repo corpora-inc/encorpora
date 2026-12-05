@@ -4,9 +4,9 @@
   "maker": "Art of Problem Solving",
   "category": "books",
   "checked": "2026-11-22",
-  "benefit": "The problem is the unit",
-  "line": "Beast Academy teaches by lesson and chapter, in a set order. In AMP, teaching and review happen at every problem.",
-  "description": "AMP vs Beast Academy: Beast Academy teaches by lesson and chapter. In AMP, assessment, teaching and review are continuous, at every problem.",
+  "benefit": "A course for every learner",
+  "line": "Beast Academy is puzzle-rich math in comic books and online lessons, ages 6 to 13. AMP fits every problem to the learner, to precalculus.",
+  "description": "AMP vs Beast Academy: Beast Academy is puzzle-rich math in comic books and online lessons, ages 6 to 13. AMP fits every problem to the learner, to precalculus.",
   "verdict": "Beast Academy teaches by lesson and chapter: comic Guide pages and videos teach, a lesson's problems earn stars that open the next lesson, and a chapter test closes each chapter [2][4]. In AMP, assessment, teaching and review are continuous. Every answer updates the learner's level and sets the next problem, and each problem carries its own hint, lesson and worked answer.",
   "reasons": [
     {

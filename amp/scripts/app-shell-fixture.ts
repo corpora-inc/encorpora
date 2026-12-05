@@ -348,7 +348,7 @@ export function shellScenarios(f: ShellFixture): Scenario[] {
       id: "landing",
       path: "/",
       state: "guest",
-      ready: heading(/Kids put in the time and AMP does the rest/),
+      ready: heading(/AMP \+ effort = mastery/),
     },
     {
       id: "sign-in",

@@ -10,7 +10,7 @@ import { EmptyState } from "../../ui/EmptyState";
 import { Toast } from "../../ui/Toast";
 import { rememberContinuation } from "../continue/memory";
 import { lastPracticed } from "../learners/week-words";
-import { AskCard, useMilestoneAsk } from "../ask/AskCard";
+import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { LearnerRow } from "../learners/LearnerRow";
 import { SkillKey } from "../learners/SkillKey";
 import { Feed, type FeedEntry } from "../school/classes/today/Feed";
@@ -395,8 +395,8 @@ export function FamilyTodayScreen() {
   });
   const navigate = useNavigate();
   const { starting, error, clearError, handOver } = useHandOver(session);
-  // A child's milestone in the free problems (features/ask), beside the week.
-  const milestone = useMilestoneAsk(me);
+  // A child’s latest checkpoint in the free problems (features/ask), beside the week.
+  const { ask: checkpoint, deciding } = useCheckpointAskDecision(me);
   const [done, setDone] = useChecks(`family.${family}`, data?.today.date ?? "");
   // Their own devices and adding a child: sheets over Today, in history
   // state (nav/sheet.ts), never an address key.
@@ -565,10 +565,11 @@ export function FamilyTodayScreen() {
       )}
     </p>
   );
-  const self = (practiceSelf || startSelf) && (
+  // The parent's own row, an item of the children's list like theirs: on
+  // Today's list a block under its hairline (`dash.block`), so its button
+  // starts the same distance below the line as every child's.
+  const selfRow = (practiceSelf || startSelf) && (
     <LearnerRow
-      as="li"
-      data-family-self=""
       name={<span className={styles.kidName}>You</span>}
       action={
         practiceSelf ? (
@@ -610,6 +611,12 @@ export function FamilyTodayScreen() {
       }
     />
   );
+  const self = (block: boolean) =>
+    selfRow && (
+      <li className={block ? dash.block : undefined} data-family-self="">
+        {selfRow}
+      </li>
+    );
   const sheets = (
     <>
       {own && manageDevices && (
@@ -640,8 +647,9 @@ export function FamilyTodayScreen() {
       place={place}
       width="wide"
       // The dashboard arrives with the route (its loader); a cold visit
-      // waits for it whole rather than drawing the children twice.
-      loading={children.length > 0 && dashboard.isPending}
+      // waits for it whole rather than drawing the children twice, and for
+      // a due checkpoint's card, which would otherwise push the side down.
+      loading={children.length > 0 && (dashboard.isPending || deciding)}
       title={data && <span data-today-title="">{fullDay(today)}</span>}
     >
       {data && (
@@ -682,7 +690,7 @@ export function FamilyTodayScreen() {
                     {accessLine(child)}
                   </li>
                 ))}
-                {self}
+                {self(false)}
               </ul>
               {sharedLine}
               {live}
@@ -694,7 +702,7 @@ export function FamilyTodayScreen() {
                 entries.length > 0 ||
                 !!board ||
                 !!getIn ||
-                !!milestone ||
+                !!checkpoint ||
                 undefined
               }
             >
@@ -751,6 +759,7 @@ export function FamilyTodayScreen() {
                           <ChildDashboard child={child} board={childBoard} />
                         )}
                         <FirstWorkbookUntilMade
+                          inRow
                           learnerId={child.id}
                           answered={childBoard?.level?.answered}
                           canMake={
@@ -761,14 +770,15 @@ export function FamilyTodayScreen() {
                       </li>
                     );
                   })}
-                  {self}
+                  {self(true)}
                 </ul>
               </section>
               <div className={dash.side}>
-                {milestone && (
+                {checkpoint && (
                   <AskCard
-                    moment={milestone.moment}
-                    learnerId={milestone.learnerId}
+                    moment={checkpoint.moment}
+                    learnerId={checkpoint.learnerId}
+                    progress
                   />
                 )}
                 {entries.length > 0 && (

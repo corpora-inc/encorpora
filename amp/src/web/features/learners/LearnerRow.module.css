@@ -59,6 +59,14 @@
   justify-items: stretch;
   min-width: 0;
 }
+/* Every row's action is the row's 44 px line exactly, a link or a button,
+   so the rows' actions (and a block's first workbook beside them,
+   workbooks/FirstWorkbook.module.css) make one even column. */
+.action :is(a, button) {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 0;
+}
 
 @media (min-width: 600px) {
   .row {

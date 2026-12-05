@@ -1,15 +1,20 @@
 import type { SignedInMe } from "../../../account/contracts";
+import { checkpointAt, type Checkpoint } from "../../../learning/checkpoints";
 import { firstResultReached } from "../../../learning/first-result";
 
 /*
  * Who is asked to buy, and when (docs/commerce-experience.md, "Asking"). One
  * owner for the rule: the menu's Plans entry, every ask card and the
- * allowance pause read it. Pure, and its one import (the first result's
- * count, learning/first-result.ts) imports nothing: the menu is in the app's
- * entry (scripts/check-bundle-budget.ts).
+ * allowance pause read it. Pure, and its imports (the first result's count
+ * and the checkpoints', learning/first-result.ts and checkpoints.ts) are
+ * pure data: the menu is in the app's entry (scripts/check-bundle-budget.ts).
  *
  * - Only an adult's own session is asked: never a school student's, never a
- *   parent's device handed to a child (`child` below).
+ *   parent's device handed to a child (`child` below). One place differs:
+ *   a family's child's result sheet turned to its grown-up view ("Show a
+ *   grown-up"), where an adult asked to see it, shows the plan and its
+ *   price (`grownUpOffer`). The child's own view never shows a price or a
+ *   grade number, and a school class's student has no result sheet.
  * - Only a trial account: no learner of it has access (a card plan, a gift,
  *   an invoice's funded access). A paying family is never asked again, nor
  *   a family's second parent (the holder buys).
@@ -17,14 +22,14 @@ import { firstResultReached } from "../../../learning/first-result";
  *   (`account.asks` "none"); one marked school staff sees only the school
  *   ask (`asks` "school").
  * - No ask before the account's first result (the eighth answer): the
- *   first-result screen is the first place anyone sees one.
+ *   first-result screen is the first place anyone sees one. Then one at
+ *   each checkpoint (learning/checkpoints.ts), each saying one thing.
  */
 
 export type AskPersona = "parent" | "adult" | "tutor" | "teacher";
-export type AskMoment = "first-result" | "workbook" | "25" | "50" | "100";
-
-/** The milestones a card marks, highest first. */
-const MILESTONES = [50, 25] as const;
+/** A checkpoint's ask: "20" … "90". */
+export type CheckpointMoment = `${Checkpoint}`;
+export type AskMoment = "first-result" | "workbook" | CheckpointMoment | "100";
 
 type Learner = SignedInMe["family"]["learners"][number];
 
@@ -55,9 +60,7 @@ export function trialAccount(me: SignedInMe): boolean {
  * parent (a child of their own), or an adult learning for themselves. */
 export function accountPersona(me: SignedInMe): AskPersona {
   if (me.setup?.persona === "tutor") return "tutor";
-  return buyableLearners(me).some((entry) => !entry.adult)
-    ? "parent"
-    : "adult";
+  return buyableLearners(me).some((entry) => !entry.adult) ? "parent" : "adult";
 }
 
 /** Some learner of the account has reached their first result. */
@@ -84,6 +87,26 @@ export function planAskPersona(
   return accountPersona(me);
 }
 
+/**
+ * The plan in the grown-up view of a family's child's result sheet (the
+ * first result's or a checkpoint's, turned by "Show a grown-up"): an adult
+ * is looking, so the plan and its price show, and how it is reached depends
+ * on the device. `take-back`: a parent's device handed to the child, which
+ * goes back to the parent on the way to paying. `link`: the child's own
+ * sign-in, with no adult's session on this device: where plans are, and a
+ * link to send. Null: no plan here (a school's student, a covered learner,
+ * an account the operator marked for no asks).
+ */
+export function grownUpOffer(
+  me: SignedInMe,
+  learner: Pick<Learner, "hasAccess">,
+  { handed }: { handed: boolean },
+): "take-back" | "link" | null {
+  if (me.account.kind !== "student" || !me.school?.family) return null;
+  if (me.account.asks || learner.hasAccess) return null;
+  return handed ? "take-back" : "link";
+}
+
 /** Whether the school ask ("Bring AMP to your school") is shown to this
  * account, for a class it teaches in a school (never a demo). */
 export function schoolAskShown(
@@ -94,17 +117,21 @@ export function schoolAskShown(
   return me.account.asks !== "none";
 }
 
-/** The milestone a learner's free problems have reached: 50, 25, or none. */
-export function milestoneOf(
+/** The checkpoint card a screen an adult reads shows for a learner: the
+ * first result's from it until 20 free problems, then the latest
+ * checkpoint's, until the pause at 100 says it. */
+export function checkpointOf(
   learner: Pick<Learner, "freeAllowance" | "hasAccess">,
-): "25" | "50" | null {
-  if (learner.hasAccess) return null;
-  const used = learner.freeAllowance?.problems.used ?? 0;
-  const reached = MILESTONES.find((mark) => used >= mark);
-  // The pause at 100 says it, in place of a card.
-  return reached && used < (learner.freeAllowance?.problems.total ?? 100)
-    ? (String(reached) as "25" | "50")
-    : null;
+): "first-result" | CheckpointMoment | null {
+  const problems = learner.freeAllowance?.problems;
+  if (learner.hasAccess || !problems || problems.used >= problems.total)
+    return null;
+  const at = checkpointAt(problems.used, problems.total);
+  return at
+    ? `${at}`
+    : firstResultReached(problems.used)
+      ? "first-result"
+      : null;
 }
 
 /** A local calendar day ("2026-12-02"): a dismissed ask returns the next. */
