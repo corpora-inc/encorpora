@@ -1,0 +1,4914 @@
+{
+  "id": "affine-linear-inequality--sa",
+  "title": "Solving inequalities: why a negative flips the sign",
+  "skill": "linear-inequalities",
+  "teaches": [
+    "grouped-linear-inequality",
+    "cancelled-linear-inequality",
+    "fee-budget-number-line",
+    "fee-budget-meaning",
+    "fee-budget-inequality",
+    "graph-of-inequality-number-line",
+    "inequality-solution-blanks",
+    "budget-whole-items",
+    "inequality-both-sides-number-line",
+    "budget-items-steps",
+    "solve-justify-inequality"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -3.8,
+          15.4,
+          8.4
+        ],
+        "points": {
+          "TA": [
+            0,
+            4.4
+          ],
+          "TB": [
+            14,
+            4.4
+          ],
+          "b0": [
+            0,
+            4.2
+          ],
+          "b1": [
+            2,
+            4.2
+          ],
+          "b2": [
+            4,
+            4.2
+          ],
+          "b3": [
+            6,
+            4.2
+          ],
+          "b4": [
+            8,
+            4.2
+          ],
+          "b5": [
+            10,
+            4.2
+          ],
+          "b6": [
+            12,
+            4.2
+          ],
+          "b7": [
+            14,
+            4.2
+          ],
+          "t0": [
+            0,
+            4.6
+          ],
+          "t1": [
+            2,
+            4.6
+          ],
+          "t2": [
+            4,
+            4.6
+          ],
+          "t3": [
+            6,
+            4.6
+          ],
+          "t4": [
+            8,
+            4.6
+          ],
+          "t5": [
+            10,
+            4.6
+          ],
+          "t6": [
+            12,
+            4.6
+          ],
+          "t7": [
+            14,
+            4.6
+          ],
+          "Xm5": [
+            0,
+            4.4
+          ],
+          "Xm4": [
+            2,
+            4.4
+          ],
+          "Xm3": [
+            4,
+            4.4
+          ],
+          "Xm2": [
+            6,
+            4.4
+          ],
+          "Xm1": [
+            8,
+            4.4
+          ],
+          "X0": [
+            10,
+            4.4
+          ],
+          "X1": [
+            12,
+            4.4
+          ],
+          "X2": [
+            14,
+            4.4
+          ],
+          "V0": [
+            0,
+            0
+          ],
+          "V2": [
+            2,
+            0
+          ],
+          "V4": [
+            4,
+            0
+          ],
+          "V6": [
+            6,
+            0
+          ],
+          "V8": [
+            8,
+            0
+          ],
+          "V10": [
+            10,
+            0
+          ],
+          "V12": [
+            12,
+            0
+          ],
+          "V14": [
+            14,
+            0
+          ],
+          "IX": [
+            2,
+            4.4
+          ],
+          "RV": [
+            12,
+            0
+          ],
+          "BL": [
+            -0.6,
+            0
+          ],
+          "HT": [
+            7,
+            7.6
+          ],
+          "HB": [
+            7,
+            -3.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "xrange": [
+              -0.6,
+              14.6
+            ],
+            "start": true
+          },
+          {
+            "id": "topline",
+            "seg": [
+              "TA",
+              "TB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "extend": [
+              0.6,
+              0.6
+            ],
+            "start": true
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "b0",
+              "t0"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "b1",
+              "t1"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "b2",
+              "t2"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "b3",
+              "t3"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "b4",
+              "t4"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "b5",
+              "t5"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "b6",
+              "t6"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "k7",
+            "seg": [
+              "b7",
+              "t7"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "nxm5",
+            "label": "-5",
+            "at": "t0",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nxm4",
+            "label": "-4",
+            "at": "t1",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nxm3",
+            "label": "-3",
+            "at": "t2",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nxm2",
+            "label": "-2",
+            "at": "t3",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nxm1",
+            "label": "-1",
+            "at": "t4",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nx0",
+            "label": "0",
+            "at": "t5",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nx1",
+            "label": "1",
+            "at": "t6",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nx2",
+            "label": "2",
+            "at": "t7",
+            "dir": "n",
+            "far": 0.55,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ttop",
+            "label": "\\text{input } x",
+            "at": "HT",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tbot",
+            "label": "\\text{result } {-2x}+4",
+            "at": "HB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "f5",
+            "seg": [
+              "Xm5",
+              "V14"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "f4",
+            "seg": [
+              "Xm4",
+              "V12"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "f3",
+            "seg": [
+              "Xm3",
+              "V10"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "f2",
+            "seg": [
+              "Xm2",
+              "V8"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "f1",
+            "seg": [
+              "Xm1",
+              "V6"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "f0",
+            "seg": [
+              "X0",
+              "V4"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "fp1",
+            "seg": [
+              "X1",
+              "V2"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "fp2",
+            "seg": [
+              "X2",
+              "V0"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "group": "fan"
+          },
+          {
+            "id": "less",
+            "vector": [
+              "V10",
+              "BL"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "lesshole",
+            "circle": "V10",
+            "r": 0.3,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "conn",
+            "seg": [
+              "IX",
+              "RV"
+            ],
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "ixdot",
+            "dot": "IX",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "rvdot",
+            "dot": "RV",
+            "ink": "gold",
+            "r": 12
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can a bigger number give a smaller result?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Can a bigger input give a smaller result?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take a rule: multiply *x* by negative two, then add four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2x+4",
+              "note": "\\text{the rule}",
+              "at": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": "ttop",
+              "at": "multiply",
+              "until": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "tbot",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at *x* equals negative four. Negative two times negative four, plus four, is twelve.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ixdot",
+              "at": "Start"
+            },
+            {
+              "do": "draw",
+              "target": "conn",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "rvdot",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "-2(-4)+4=12",
+              "fresh": true,
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide *x* up to zero. The input grows, but the result falls, from twelve down to four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "IX": "X0",
+                "RV": "V4"
+              },
+              "at": "slide",
+              "dur": 3.2
+            },
+            {
+              "do": "write",
+              "tex": "-2(0)+4=4",
+              "fresh": true,
+              "at": "falls"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every input does this. The arrows cross: bigger in, smaller out. Multiplying by a negative number turns the order around.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "fan",
+              "at": "Every"
+            },
+            {
+              "do": "hide",
+              "target": "conn",
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": "fan",
+              "at": "cross",
+              "until": "Multiplying"
+            },
+            {
+              "do": "text",
+              "text": "Times a negative number: the order turns around.",
+              "at": "Multiplying"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So which inputs make the result less than ten?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-2x+4<10",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Which values of $x$ make this true?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "less",
+                "lesshole"
+              ],
+              "at": "less"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A comparison like this is an inequality. A solution is a value of *x* that makes it true.",
+          "do": [
+            {
+              "do": "term",
+              "word": "inequality",
+              "meaning": "A comparison using $<$, $>$, $\\le$ or $\\ge$.",
+              "at": "inequality"
+            },
+            {
+              "do": "term",
+              "word": "solution",
+              "meaning": "A value of $x$ that makes it true.",
+              "at": "solution"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero is a solution: its result is four, and four is less than ten.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=0:\\ \\ 4<10",
+              "note": "\\text{true}",
+              "at": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f0",
+                "rvdot"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative four is not: twelve is not less than ten.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=-4:\\ \\ 12<10",
+              "note": "\\text{false}",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "f4",
+              "at": "Negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The solution set is every value that works: every input whose arrow lands in the shaded part. Usually that is a whole stretch of numbers.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "term",
+              "word": "solution set",
+              "meaning": "Every value of $x$ that makes it true, and no others.",
+              "at": "solution"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f2",
+                "f1",
+                "f0",
+                "fp1",
+                "fp2"
+              ],
+              "at": "arrow",
+              "until": "Usually"
+            },
+            {
+              "do": "highlight",
+              "target": "less",
+              "at": "stretch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reading the signs: the open side faces the bigger number. Four is less than ten, and ten is greater than four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The open side faces the bigger number.",
+              "at": "Reading"
+            },
+            {
+              "do": "write",
+              "tex": "4<10",
+              "note": "\\text{4 is less than 10}",
+              "fresh": true,
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "10>4",
+              "note": "\\text{10 is greater than 4}",
+              "fresh": true,
+              "at": "ten",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A bar underneath lets equal count too: at most, or at least.",
+          "pause": 1.59,
+          "do": [
+            {
+              "do": "write",
+              "tex": "n\\le 20",
+              "note": "\\text{at most 20}",
+              "fresh": true,
+              "at": "bar"
+            },
+            {
+              "do": "write",
+              "tex": "n\\ge 30",
+              "note": "\\text{at least 30}",
+              "fresh": true,
+              "at": "least"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.2,
+          -3.6,
+          14.2,
+          8.2
+        ],
+        "points": {
+          "B": [
+            10,
+            0
+          ],
+          "L": [
+            -5.8,
+            0
+          ],
+          "P1": [
+            2,
+            0
+          ],
+          "P2": [
+            8,
+            0
+          ],
+          "P3": [
+            12,
+            0
+          ],
+          "T": [
+            4,
+            7.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "xrange": [
+              -5.8,
+              13.8
+            ],
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "B",
+              "L"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "hole",
+            "circle": "B",
+            "r": 0.32,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "d1",
+            "dot": "P1",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "d2",
+            "dot": "P2",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "d3",
+            "dot": "P3",
+            "ink": "violet",
+            "r": 12
+          },
+          {
+            "id": "l1",
+            "label": "x=1",
+            "at": "P1",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "blue",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "l2",
+            "label": "x=-2",
+            "at": "P2",
+            "dir": "n",
+            "far": 3.2,
+            "ink": "gold",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "l3",
+            "label": "x=-4",
+            "at": "P3",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "violet",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "lb",
+            "label": "@x",
+            "at": "B",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "t1",
+            "label": "\\text{value of } {-2x}+4",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true,
+            "start": true
+          },
+          {
+            "id": "t2",
+            "label": "\\text{value of } {-2x}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          },
+          {
+            "id": "t3",
+            "label": "\\text{value of } {-x}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put the results on their own number line, and shade everything less than ten. Ten itself fails, so its circle is open.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Shade every result less than 10."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ray",
+                "hole",
+                "lb"
+              ],
+              "at": "shade"
+            },
+            {
+              "do": "highlight",
+              "target": "hole",
+              "at": "open"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three inputs ride along: one, negative two, and negative four, which lands outside.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "l3"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract four from both sides.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2x<6",
+              "note": "\\text{subtract 4 from both sides}",
+              "at": "Subtract"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every value slides four to the left. Nothing passes anything, so the order holds, and the shading still points left.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  6,
+                  0
+                ],
+                "P1": [
+                  -2,
+                  0
+                ],
+                "P2": [
+                  4,
+                  0
+                ],
+                "P3": [
+                  8,
+                  0
+                ]
+              },
+              "at": "slides",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": "t1",
+              "at": "slides"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "slides"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "shading"
+            },
+            {
+              "do": "hide",
+              "target": "lb",
+              "at": "slides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by positive two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-x<3",
+              "note": "\\text{divide both sides by 2}",
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every value moves halfway to zero. The spacing shrinks, but again the order holds.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  3,
+                  0
+                ],
+                "P1": [
+                  -1,
+                  0
+                ],
+                "P2": [
+                  2,
+                  0
+                ],
+                "P3": [
+                  4,
+                  0
+                ]
+              },
+              "at": "halfway",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": "t2",
+              "at": "halfway"
+            },
+            {
+              "do": "show",
+              "target": "t3",
+              "at": "halfway"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "order"
+            },
+            {
+              "do": "hide",
+              "target": "lb",
+              "at": "halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But this tells us about negative *x*. We want *x* itself.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "We want $x$, not $-x$.",
+              "at": "want"
+            },
+            {
+              "do": "highlight",
+              "target": "t3",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "But"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.6,
+          -3.6,
+          6.6,
+          5.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Up": [
+            0,
+            1
+          ],
+          "M1": [
+            0,
+            -0.4
+          ],
+          "M2": [
+            0,
+            1.0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "L": [
+            -6.4,
+            0
+          ],
+          "P1": [
+            -1,
+            0
+          ],
+          "P2": [
+            2,
+            0
+          ],
+          "P3": [
+            4,
+            0
+          ],
+          "Q1": [
+            1,
+            0
+          ],
+          "Q2": [
+            -2,
+            0
+          ],
+          "Q3": [
+            -4,
+            0
+          ],
+          "Bm": [
+            -3,
+            0
+          ],
+          "T": [
+            0,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -6.4,
+              6.4
+            ],
+            "start": true
+          },
+          {
+            "id": "mirror",
+            "seg": [
+              "M1",
+              "M2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "B",
+              "L"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "hole",
+            "circle": "B",
+            "r": 0.22,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "P1",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "P2",
+            "ink": "gold",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "P3",
+            "ink": "violet",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "x=1",
+            "at": "P1",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "blue",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "x=-2",
+            "at": "P2",
+            "dir": "n",
+            "far": 3.2,
+            "ink": "gold",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l3",
+            "label": "x=-4",
+            "at": "P3",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "violet",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "3",
+            "at": "B",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "x=1",
+            "at": "Q1",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "m2",
+            "label": "x=-2",
+            "at": "Q2",
+            "dir": "n",
+            "far": 3.2,
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "m3",
+            "label": "x=-4",
+            "at": "Q3",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "mb",
+            "label": "-3",
+            "at": "Bm",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "t3",
+            "label": "\\text{value of } {-x}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true,
+            "start": true
+          },
+          {
+            "id": "t4",
+            "label": "\\text{value of } x",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To get *x*, take the opposite of every value: its mirror image across zero.",
+          "do": [
+            {
+              "do": "show",
+              "target": "mirror",
+              "at": "mirror"
+            },
+            {
+              "do": "highlight",
+              "target": "mirror",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the whole stretch turn over.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "l1",
+                "l2",
+                "l3",
+                "lb"
+              ],
+              "at": "Watch"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "ray",
+                "hole",
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "over": [
+                "O",
+                "Up"
+              ],
+              "at": "turn",
+              "dur": 2.8
+            },
+            {
+              "do": "hide",
+              "target": "t3",
+              "at": "over"
+            },
+            {
+              "do": "show",
+              "target": "t4",
+              "at": "over"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three lands on negative three. The shading that pointed left now points right.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "mb",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the dots. Blue was left of gold. Now blue is right of gold. Taking opposites reverses the order.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "at": "Look"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "Blue",
+              "until": "Taking"
+            },
+            {
+              "do": "highlight",
+              "target": "mirror",
+              "at": "reverses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And each dot lands on its own input: one, negative two, negative four.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "one",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "d2",
+              "at": "two",
+              "until": "negative",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The boundary stays open. The solution is every *x* greater than negative three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hole",
+              "at": "open"
+            },
+            {
+              "do": "write",
+              "tex": "x>-3",
+              "note": "\\text{take opposites: }{<}\\text{ becomes }{>}",
+              "at": "solution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is why the sign flips. The numbers turn over first, and the sign just reports it.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x>-3",
+              "at": "why"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.6,
+          -3.6,
+          6.6,
+          5.0
+        ],
+        "points": {
+          "B": [
+            -3,
+            0
+          ],
+          "R": [
+            6.4,
+            0
+          ],
+          "Z": [
+            0,
+            0
+          ],
+          "F": [
+            -4,
+            0
+          ],
+          "T": [
+            0,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -6.4,
+              6.4
+            ],
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "B",
+              "R"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "hole",
+            "circle": "B",
+            "r": 0.22,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "full",
+            "dot": "B",
+            "ink": "accent",
+            "r": 19
+          },
+          {
+            "id": "lb",
+            "label": "-3",
+            "at": "B",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dz",
+            "dot": "Z",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "lz",
+            "label": "x=0",
+            "at": "Z",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "df",
+            "dot": "F",
+            "ink": "violet",
+            "r": 12
+          },
+          {
+            "id": "lf",
+            "label": "x=-4",
+            "at": "F",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "t4",
+            "label": "\\text{value of } x",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The quick way does both steps at once: divide by negative two. That halves and reflects, so less than becomes greater than.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2x<6"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-2x}{-2}>\\frac{6}{-2}",
+              "note": "\\text{divide by }{-2}\\text{: flip}",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "x>-3",
+              "at": "becomes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rule to memorize: multiply or divide by a negative, flip the sign. Adding or subtracting never flips it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "watch",
+              "text": "Multiply or divide both sides by a negative: flip the sign. Add or subtract: never flip.",
+              "at": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "flip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check in the original. Zero gives four, and four is less than ten. True.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check in the original."
+            },
+            {
+              "do": "write",
+              "tex": "-2(0)+4=4",
+              "note": "4<10\\text{ true}",
+              "fresh": true,
+              "at": "Zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dz",
+                "lz"
+              ],
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative four gives twelve. False, and it sits outside the shading.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2(-4)+4=12",
+              "note": "12<10\\text{ false}",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "df",
+                "lf"
+              ],
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": "df",
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative three gives exactly ten, and ten is not less than ten. False, so the circle stays open.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-2(-3)+4=10",
+              "note": "10<10\\text{ false}",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "hole",
+              "at": "open"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Make it less than or equal to, and ten is allowed. The circle fills in: *x* is greater than or equal to negative three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-2x+4\\le 10",
+              "keep": true
+            },
+            {
+              "do": "write",
+              "tex": "-2(-3)+4=10",
+              "note": "10\\le 10\\text{ true}",
+              "at": "allowed"
+            },
+            {
+              "do": "show",
+              "target": "full",
+              "at": "fills"
+            },
+            {
+              "do": "hide",
+              "target": "hole",
+              "at": "fills"
+            },
+            {
+              "do": "answer",
+              "tex": "x\\ge -3",
+              "at": "greater"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tip: the line under the sign means or equal, so fill the circle. No line, open circle.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Line under the sign: filled circle. No line: open circle.",
+              "at": "Tip"
+            },
+            {
+              "do": "highlight",
+              "target": "full",
+              "at": "fill"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.6,
+          -3.6,
+          6.6,
+          5.0
+        ],
+        "points": {
+          "B": [
+            2,
+            0
+          ],
+          "L": [
+            -6.4,
+            0
+          ],
+          "P": [
+            1,
+            0
+          ],
+          "T": [
+            0,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -6.4,
+              6.4
+            ],
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "B",
+              "L"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "full",
+            "dot": "B",
+            "ink": "accent",
+            "r": 19
+          },
+          {
+            "id": "lb",
+            "label": "@x",
+            "at": "B",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "d",
+            "dot": "P",
+            "ink": "violet",
+            "r": 12
+          },
+          {
+            "id": "ld",
+            "label": "x=-4",
+            "at": "P",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "violet",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "ta",
+            "label": "\\text{value of } \\tfrac{x}{2}+3",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true,
+            "start": true
+          },
+          {
+            "id": "tb",
+            "label": "\\text{value of } \\tfrac{x}{2}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          },
+          {
+            "id": "tc",
+            "label": "\\text{value of } x",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next: *x* over two, plus three, is at most two. Shade up to two, with a filled circle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{x}{2}+3\\le 2"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ray",
+                "full",
+                "lb"
+              ],
+              "at": "Shade"
+            },
+            {
+              "do": "highlight",
+              "target": "full",
+              "at": "filled"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our dot is *x* equals negative four, which gives one.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d",
+                "ld"
+              ],
+              "at": "dot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract three: everything slides left, and the boundary lands on negative one.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{x}{2}\\le -1",
+              "note": "\\text{subtract 3}",
+              "at": "Subtract"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  -1,
+                  0
+                ],
+                "P": [
+                  -2,
+                  0
+                ]
+              },
+              "at": "slides",
+              "dur": 2.2
+            },
+            {
+              "do": "hide",
+              "target": "ta",
+              "at": "slides"
+            },
+            {
+              "do": "show",
+              "target": "tb",
+              "at": "slides"
+            },
+            {
+              "do": "hide",
+              "target": "lb",
+              "at": "slides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply by positive two: everything stretches away from zero. The boundary lands on negative two, and our dot on negative four.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x\\le -2",
+              "note": "\\text{multiply by 2}",
+              "at": "Multiply"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  -2,
+                  0
+                ],
+                "P": [
+                  -4,
+                  0
+                ]
+              },
+              "at": "stretches",
+              "dur": 2.4
+            },
+            {
+              "do": "hide",
+              "target": "tb",
+              "at": "stretches"
+            },
+            {
+              "do": "show",
+              "target": "tc",
+              "at": "stretches"
+            },
+            {
+              "do": "highlight",
+              "target": "d",
+              "at": "dot"
+            },
+            {
+              "do": "hide",
+              "target": "lb",
+              "at": "stretches"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No negative multiplier, so no flip, even though the answer is negative.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x\\le -2",
+              "at": "flip"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ray",
+                "full"
+              ],
+              "at": "answer"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "No"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -1.2,
+          7.6,
+          3.8
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "Bq": [
+            4,
+            0
+          ],
+          "Cq": [
+            4,
+            2
+          ],
+          "D": [
+            0,
+            2
+          ],
+          "E": [
+            6.5,
+            0
+          ],
+          "F": [
+            6.5,
+            2
+          ],
+          "S": [
+            0,
+            1
+          ],
+          "H1": [
+            2,
+            2
+          ],
+          "H2": [
+            5.25,
+            2.09
+          ],
+          "C1": [
+            2,
+            1
+          ],
+          "C2": [
+            5.25,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "cell1",
+            "poly": [
+              "A",
+              "Bq",
+              "Cq",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cell2",
+            "poly": [
+              "Bq",
+              "E",
+              "F",
+              "Cq"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "side",
+            "label": "-2",
+            "at": "S",
+            "dir": "w",
+            "size": "xl",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "top1",
+            "label": "2x",
+            "at": "H1",
+            "dir": "n",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "top2",
+            "label": "-3",
+            "at": "H2",
+            "dir": "n",
+            "size": "xl",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "prod1",
+            "label": "-4x",
+            "at": "C1",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "prod2",
+            "label": "+6",
+            "at": "C2",
+            "dir": "c",
+            "size": "xl"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now parentheses, with *x* on both sides.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-2(2x-3)+1>x+4",
+              "keep": true
+            },
+            {
+              "do": "highlight",
+              "target": "side",
+              "at": "parentheses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Distribute: multiply each term inside by negative two. Negative two times two *x* is negative four *x*. Negative two times negative three is positive six.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top1",
+                "top2"
+              ],
+              "at": "each",
+              "until": "Negative",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cell1",
+              "at": "times",
+              "until": "Negative",
+              "untilNth": 4
+            },
+            {
+              "do": "show",
+              "target": "prod1",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "cell2",
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "prod2",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "-4x+6+1>x+4",
+              "at": "six",
+              "note": "\\text{distributing rewrites one side: no flip}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Combine like terms: six plus one is seven.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-4x+7>x+4",
+              "at": "Combine"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract *x* from both sides, to gather the *x* terms.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-5x+7>4",
+              "at": "Subtract"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract seven from both sides.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "-5x+7>4",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "-5x>-3",
+              "at": "both"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by negative five. The divisor is negative, so flip: *x* is less than three fifths.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-5x \\div (-5) < -3 \\div (-5)",
+              "note": "\\text{divide by }{-5}\\text{: flip}",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "x<\\frac{3}{5}",
+              "at": "less"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.65,
+          -0.9,
+          1.65,
+          1.25
+        ],
+        "points": {
+          "B": [
+            0.6,
+            0
+          ],
+          "L": [
+            -1.6,
+            0
+          ],
+          "Z": [
+            0,
+            0
+          ],
+          "T": [
+            0,
+            1.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 0.2,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -1.6,
+              1.6
+            ],
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "B",
+              "L"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "hole",
+            "circle": "B",
+            "r": 0.055,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "lb",
+            "label": "\\frac{3}{5}",
+            "at": "B",
+            "dir": "n",
+            "far": 1.8,
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "lb2",
+            "label": "0.6",
+            "at": "B",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "dz",
+            "dot": "Z",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "lz",
+            "label": "x=0",
+            "at": "Z",
+            "dir": "n",
+            "far": 1.8,
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "t",
+            "label": "\\text{value of } x",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three fifths is zero point six. With each unit cut into fifths, that is the third tick past zero. Open circle, shading left.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "x<\\frac{3}{5}"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "lb2",
+              "at": "point"
+            },
+            {
+              "do": "draw",
+              "target": "hole",
+              "at": "third"
+            },
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "shading"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check zero in the original. The left side is seven, the right side is four, and seven is greater than four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dz",
+                "lz"
+              ],
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "-2(0-3)+1=7",
+              "fresh": true,
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "0+4=4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "7>4",
+              "note": "\\text{true}",
+              "fresh": true,
+              "at": "greater"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -3.1,
+          24.8,
+          14.4
+        ],
+        "points": {
+          "C1": [
+            0,
+            10.4
+          ],
+          "C2": [
+            15.2,
+            10.4
+          ],
+          "C3": [
+            15.2,
+            14.0
+          ],
+          "C4": [
+            0,
+            14.0
+          ],
+          "CA": [
+            7.6,
+            13.0
+          ],
+          "CB": [
+            7.6,
+            11.4
+          ],
+          "W": [
+            20.3,
+            13.0
+          ],
+          "A0": [
+            0,
+            5.5
+          ],
+          "A1": [
+            8.5,
+            5.5
+          ],
+          "A2": [
+            8.5,
+            8.5
+          ],
+          "A3": [
+            0,
+            8.5
+          ],
+          "G1": [
+            20,
+            5.5
+          ],
+          "G2": [
+            20,
+            8.5
+          ],
+          "K1": [
+            11,
+            5.5
+          ],
+          "K2": [
+            13.5,
+            5.5
+          ],
+          "K3": [
+            16,
+            5.5
+          ],
+          "K4": [
+            18.5,
+            5.5
+          ],
+          "K5": [
+            21,
+            5.5
+          ],
+          "U1": [
+            11,
+            8.5
+          ],
+          "U2": [
+            13.5,
+            8.5
+          ],
+          "U3": [
+            16,
+            8.5
+          ],
+          "U4": [
+            18.5,
+            8.5
+          ],
+          "U5": [
+            21,
+            8.5
+          ],
+          "AC": [
+            4.25,
+            7
+          ],
+          "RC": [
+            14.25,
+            7
+          ],
+          "M1": [
+            9.75,
+            7
+          ],
+          "M2": [
+            12.25,
+            7
+          ],
+          "M3": [
+            14.75,
+            7
+          ],
+          "M4": [
+            17.25,
+            7
+          ],
+          "M5": [
+            19.75,
+            7
+          ],
+          "NA": [
+            6,
+            0.0
+          ],
+          "NB": [
+            22.4,
+            0.0
+          ],
+          "NL": [
+            5.5,
+            0.0
+          ],
+          "Nm1": [
+            6,
+            0.0
+          ],
+          "N0": [
+            8.5,
+            0.0
+          ],
+          "N1": [
+            11,
+            0.0
+          ],
+          "N2": [
+            13.5,
+            0.0
+          ],
+          "N3": [
+            16,
+            0.0
+          ],
+          "N4": [
+            18.5,
+            0.0
+          ],
+          "N5": [
+            21,
+            0.0
+          ],
+          "Tb0": [
+            6,
+            -0.25
+          ],
+          "Tb1": [
+            8.5,
+            -0.25
+          ],
+          "Tb2": [
+            11,
+            -0.25
+          ],
+          "Tb3": [
+            13.5,
+            -0.25
+          ],
+          "Tb4": [
+            16,
+            -0.25
+          ],
+          "Tb5": [
+            18.5,
+            -0.25
+          ],
+          "Tb6": [
+            21,
+            -0.25
+          ],
+          "Tt0": [
+            6,
+            0.25
+          ],
+          "Tt1": [
+            8.5,
+            0.25
+          ],
+          "Tt2": [
+            11,
+            0.25
+          ],
+          "Tt3": [
+            13.5,
+            0.25
+          ],
+          "Tt4": [
+            16,
+            0.25
+          ],
+          "Tt5": [
+            18.5,
+            0.25
+          ],
+          "Tt6": [
+            21,
+            0.25
+          ],
+          "N46": [
+            20,
+            0.0
+          ],
+          "NT": [
+            2.2,
+            0.0
+          ],
+          "P20a": [
+            20,
+            8.5
+          ],
+          "P20b": [
+            20,
+            9.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "card",
+            "poly": [
+              "C1",
+              "C2",
+              "C3",
+              "C4"
+            ],
+            "fill": "paper",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "cardA",
+            "label": "\\text{Admission } \\$8.50",
+            "at": "CA",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "cardB",
+            "label": "\\text{Ride tickets } \\$2.50 \\text{ each}",
+            "at": "CB",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "wallet",
+            "label": "\\text{You have } \\$20",
+            "at": "W",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "budget",
+            "poly": [
+              "A0",
+              "G1",
+              "G2",
+              "A3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "t20",
+            "seg": [
+              "P20a",
+              "P20b"
+            ],
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "budl",
+            "label": "\\$20",
+            "at": "P20b",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "adm",
+            "poly": [
+              "A0",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "adml",
+            "label": "\\$8.50",
+            "at": "AC",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "rest",
+            "poly": [
+              "A1",
+              "G1",
+              "G2",
+              "A2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "restl",
+            "label": "\\$11.50\\text{ left}",
+            "at": "RC",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "k1",
+            "poly": [
+              "A1",
+              "K1",
+              "U1",
+              "A2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "k2",
+            "poly": [
+              "K1",
+              "K2",
+              "U2",
+              "U1"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "K2",
+              "K3",
+              "U3",
+              "U2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "k4",
+            "poly": [
+              "K3",
+              "K4",
+              "U4",
+              "U3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "k5",
+            "poly": [
+              "K4",
+              "K5",
+              "U5",
+              "U4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "k1l",
+            "label": "1",
+            "at": "M1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "k2l",
+            "label": "2",
+            "at": "M2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "k3l",
+            "label": "3",
+            "at": "M3",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "k4l",
+            "label": "4",
+            "at": "M4",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "k5l",
+            "label": "5",
+            "at": "M5",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "d4t",
+            "dim": [
+              "A1",
+              "K4"
+            ],
+            "side": "s",
+            "tex": "4\\text{ tickets} = \\$10",
+            "ink": "blue"
+          },
+          {
+            "id": "over",
+            "label": "\\$21",
+            "at": "U5",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nline",
+            "seg": [
+              "NA",
+              "NB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q0",
+            "seg": [
+              "Tb0",
+              "Tt0"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "Tb1",
+              "Tt1"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q2",
+            "seg": [
+              "Tb2",
+              "Tt2"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "Tb3",
+              "Tt3"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q4",
+            "seg": [
+              "Tb4",
+              "Tt4"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q5",
+            "seg": [
+              "Tb5",
+              "Tt5"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q6",
+            "seg": [
+              "Tb6",
+              "Tt6"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "nm1",
+            "label": "-1",
+            "at": "Tb0",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "Tb1",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "Tb2",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "Tb3",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "Tb4",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "Tb5",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "Tb6",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "ntitle",
+            "label": "n\\text{ tickets}",
+            "at": "NT",
+            "dir": "c",
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "G1",
+              "N46"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "nray",
+            "vector": [
+              "N46",
+              "NL"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "nend",
+            "dot": "N46",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "nendl",
+            "label": "4.6",
+            "at": "N46",
+            "dir": "ne",
+            "far": 1.9,
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "c0",
+            "dot": "N0",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "c1",
+            "dot": "N1",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "c2",
+            "dot": "N2",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "c3",
+            "dot": "N3",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "c4",
+            "dot": "N4",
+            "ink": "blue",
+            "r": 13
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "At a fair, admission is eight fifty, and ride tickets are two fifty each. You have twenty dollars. How many tickets can you buy?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many ride tickets can 20 dollars buy?"
+            },
+            {
+              "do": "problem",
+              "text": "Admission is 8.50 dollars. Ride tickets are 2.50 dollars each. You have 20 dollars. How many ride tickets can you buy?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "card",
+                "cardA"
+              ],
+              "at": "admission"
+            },
+            {
+              "do": "show",
+              "target": "cardB",
+              "at": "ride"
+            },
+            {
+              "do": "show",
+              "target": "wallet",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let *n* count the tickets. Eight fifty plus two fifty *n* must be at most twenty.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "8.50+2.50n\\le 20"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "budget",
+                "budl",
+                "t20"
+              ],
+              "at": "Let"
+            },
+            {
+              "do": "show",
+              "target": [
+                "adm",
+                "adml"
+              ],
+              "at": "Eight"
+            },
+            {
+              "do": "highlight",
+              "target": "budl",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract the admission: eleven fifty is left for tickets.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2.50n\\le 11.50",
+              "note": "\\text{subtract 8.50}",
+              "at": "Subtract"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rest",
+                "restl"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by two fifty, a positive number: *n* is at most four point six.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "n\\le 4.6",
+              "note": "\\text{divide by 2.50}",
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": "nl",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nend",
+                "nendl"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That point sits right under the twenty dollar mark. The ray covers everything to its left.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "guide",
+              "at": "under"
+            },
+            {
+              "do": "draw",
+              "target": "nray",
+              "at": "ray"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But *n* counts tickets: whole numbers, never negative. So only zero, one, two, three or four.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Whole tickets: 0, 1, 2, 3 or 4",
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": "c0",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nray",
+                "nend"
+              ],
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Admission plus one, two, three, four tickets: eighteen fifty. Admission plus a fifth ticket: twenty-one dollars. Too much.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "rest",
+                "restl"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k1l"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k2",
+                "k2l"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k3",
+                "k3l"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k4",
+                "k4l"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "clear",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "8.50+2.50(4)=18.50",
+              "fresh": true,
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k5",
+                "k5l",
+                "over"
+              ],
+              "at": "fifth"
+            },
+            {
+              "do": "write",
+              "tex": "8.50+2.50(5)=21",
+              "fresh": true,
+              "at": "fifth"
+            },
+            {
+              "do": "show",
+              "target": "d4t",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the answer is four tickets. Not four point six rounded up to five: there is no money for a fifth ticket. *n* is at most four point six, so take the greatest whole number up to it.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "4\\text{ tickets}",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "nendl",
+              "at": "point",
+              "until": "there"
+            },
+            {
+              "do": "highlight",
+              "target": "k5",
+              "at": "fifth"
+            },
+            {
+              "do": "highlight",
+              "target": "over",
+              "at": "fifth"
+            },
+            {
+              "do": "text",
+              "text": "$n \\le 4.6$: the greatest whole number up to $4.6$.",
+              "at": "Not"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2.1,
+          36.2,
+          12.6
+        ],
+        "points": {
+          "A0": [
+            0,
+            6.4
+          ],
+          "E1": [
+            14,
+            6.4
+          ],
+          "E2": [
+            14,
+            10.4
+          ],
+          "A3": [
+            0,
+            10.4
+          ],
+          "G1": [
+            30,
+            6.4
+          ],
+          "G2": [
+            30,
+            10.4
+          ],
+          "K1": [
+            16.5,
+            6.4
+          ],
+          "K2": [
+            19,
+            6.4
+          ],
+          "K3": [
+            21.5,
+            6.4
+          ],
+          "K4": [
+            24,
+            6.4
+          ],
+          "K5": [
+            26.5,
+            6.4
+          ],
+          "K6": [
+            29,
+            6.4
+          ],
+          "K7": [
+            31.5,
+            6.4
+          ],
+          "U1": [
+            16.5,
+            10.4
+          ],
+          "U2": [
+            19,
+            10.4
+          ],
+          "U3": [
+            21.5,
+            10.4
+          ],
+          "U4": [
+            24,
+            10.4
+          ],
+          "U5": [
+            26.5,
+            10.4
+          ],
+          "U6": [
+            29,
+            10.4
+          ],
+          "U7": [
+            31.5,
+            10.4
+          ],
+          "EC": [
+            7,
+            8.4
+          ],
+          "M1": [
+            15.25,
+            8.4
+          ],
+          "M2": [
+            17.75,
+            8.4
+          ],
+          "M3": [
+            20.25,
+            8.4
+          ],
+          "M4": [
+            22.75,
+            8.4
+          ],
+          "M5": [
+            25.25,
+            8.4
+          ],
+          "M6": [
+            27.75,
+            8.4
+          ],
+          "M7": [
+            30.25,
+            8.4
+          ],
+          "NA": [
+            11.5,
+            1
+          ],
+          "NB": [
+            35.5,
+            1
+          ],
+          "NR": [
+            36.0,
+            1
+          ],
+          "N7": [
+            31.5,
+            1
+          ],
+          "N8": [
+            34,
+            1
+          ],
+          "Tb0": [
+            14,
+            0.75
+          ],
+          "Tb1": [
+            16.5,
+            0.75
+          ],
+          "Tb2": [
+            19,
+            0.75
+          ],
+          "Tb3": [
+            21.5,
+            0.75
+          ],
+          "Tb4": [
+            24,
+            0.75
+          ],
+          "Tb5": [
+            26.5,
+            0.75
+          ],
+          "Tb6": [
+            29,
+            0.75
+          ],
+          "Tb7": [
+            31.5,
+            0.75
+          ],
+          "Tb8": [
+            34,
+            0.75
+          ],
+          "Tt0": [
+            14,
+            1.25
+          ],
+          "Tt1": [
+            16.5,
+            1.25
+          ],
+          "Tt2": [
+            19,
+            1.25
+          ],
+          "Tt3": [
+            21.5,
+            1.25
+          ],
+          "Tt4": [
+            24,
+            1.25
+          ],
+          "Tt5": [
+            26.5,
+            1.25
+          ],
+          "Tt6": [
+            29,
+            1.25
+          ],
+          "Tt7": [
+            31.5,
+            1.25
+          ],
+          "Tt8": [
+            34,
+            1.25
+          ],
+          "N64": [
+            30,
+            1
+          ],
+          "NT": [
+            6,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "goal",
+            "poly": [
+              "A0",
+              "G1",
+              "G2",
+              "A3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "goall",
+            "label": "\\text{goal } \\$30",
+            "at": "G2",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "earned",
+            "poly": [
+              "A0",
+              "E1",
+              "E2",
+              "A3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "earnedl",
+            "label": "\\$14\\text{ earned}",
+            "at": "EC",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "k1",
+            "poly": [
+              "E1",
+              "K1",
+              "U1",
+              "E2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "six"
+          },
+          {
+            "id": "k2",
+            "poly": [
+              "K1",
+              "K2",
+              "U2",
+              "U1"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "six"
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "K2",
+              "K3",
+              "U3",
+              "U2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "six"
+          },
+          {
+            "id": "k4",
+            "poly": [
+              "K3",
+              "K4",
+              "U4",
+              "U3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "six"
+          },
+          {
+            "id": "k5",
+            "poly": [
+              "K4",
+              "K5",
+              "U5",
+              "U4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "six"
+          },
+          {
+            "id": "k6",
+            "poly": [
+              "K5",
+              "K6",
+              "U6",
+              "U5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "six"
+          },
+          {
+            "id": "k7",
+            "poly": [
+              "K6",
+              "K7",
+              "U7",
+              "U6"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "k1l",
+            "label": "1",
+            "at": "M1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "six"
+          },
+          {
+            "id": "k2l",
+            "label": "2",
+            "at": "M2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "six"
+          },
+          {
+            "id": "k3l",
+            "label": "3",
+            "at": "M3",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "six"
+          },
+          {
+            "id": "k4l",
+            "label": "4",
+            "at": "M4",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "six"
+          },
+          {
+            "id": "k5l",
+            "label": "5",
+            "at": "M5",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "six"
+          },
+          {
+            "id": "k6l",
+            "label": "6",
+            "at": "M6",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "six"
+          },
+          {
+            "id": "k7l",
+            "label": "7",
+            "at": "M7",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "nline",
+            "seg": [
+              "NA",
+              "NB"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q0",
+            "seg": [
+              "Tb0",
+              "Tt0"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "Tb1",
+              "Tt1"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q2",
+            "seg": [
+              "Tb2",
+              "Tt2"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "Tb3",
+              "Tt3"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q4",
+            "seg": [
+              "Tb4",
+              "Tt4"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q5",
+            "seg": [
+              "Tb5",
+              "Tt5"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q6",
+            "seg": [
+              "Tb6",
+              "Tt6"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q7",
+            "seg": [
+              "Tb7",
+              "Tt7"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "q8",
+            "seg": [
+              "Tb8",
+              "Tt8"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "nl"
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "Tb0",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "Tb1",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "Tb2",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "Tb3",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "Tb4",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "Tb5",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "Tb6",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n7",
+            "label": "7",
+            "at": "Tb7",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "Tb8",
+            "dir": "s",
+            "far": 0.6,
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "ntitle",
+            "label": "n\\text{ kits}",
+            "at": "NT",
+            "dir": "c",
+            "size": "m",
+            "group": "nl"
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "G1",
+              "N64"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "nray",
+            "vector": [
+              "N64",
+              "NR"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "nend",
+            "dot": "N64",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "nendl",
+            "label": "6.4",
+            "at": "N64",
+            "dir": "nw",
+            "far": 1.9,
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "c7",
+            "dot": "N7",
+            "ink": "blue",
+            "r": 11
+          },
+          {
+            "id": "c8",
+            "dot": "N8",
+            "ink": "blue",
+            "r": 11
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a goal instead of a budget. Lena has earned fourteen dollars and gets two fifty for each craft kit she sells. Her goal is at least thirty dollars. How many kits must she sell?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many kits reach a goal of 30 dollars?"
+            },
+            {
+              "do": "problem",
+              "text": "Lena has earned 14 dollars. She gets 2.50 dollars for each craft kit she sells. Her goal is at least 30 dollars. How many kits must she sell?"
+            },
+            {
+              "do": "highlight",
+              "target": "goal",
+              "at": "goal",
+              "until": "Lena"
+            },
+            {
+              "do": "show",
+              "target": [
+                "earned",
+                "earnedl"
+              ],
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "goal",
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": "goall",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At least means greater than or equal to. Fourteen plus two fifty *n* is at least thirty.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "14+2.50n\\ge 30"
+            },
+            {
+              "do": "highlight",
+              "target": "earned",
+              "at": "Fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "goal",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract fourteen, then divide by two fifty: *n* is at least six point four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2.50n\\ge 16",
+              "note": "\\text{subtract 14}",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "n\\ge 6.4",
+              "note": "\\text{divide by 2.50}",
+              "at": "divide"
+            },
+            {
+              "do": "show",
+              "target": "nl",
+              "at": "divide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nend",
+                "nendl"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "guide",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Filled circle, shading to the right. The whole numbers on that ray start at seven.",
+          "pause": 0.84,
+          "do": [
+            {
+              "do": "draw",
+              "target": "nray",
+              "at": "shading"
+            },
+            {
+              "do": "text",
+              "text": "Whole kits: 7, 8, 9, and so on",
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c7",
+                "c8"
+              ],
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six kits reach only twenty-nine dollars. The seventh reaches thirty-one fifty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "six",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "14+2.50(6)=29",
+              "fresh": true,
+              "at": "reach"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k7",
+                "k7l"
+              ],
+              "at": "seventh"
+            },
+            {
+              "do": "write",
+              "tex": "14+2.50(7)=31.50",
+              "fresh": true,
+              "at": "seventh"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So she needs at least seven kits. The solved inequality picks the side. *n* is at least six point four, so take the smallest whole number on the ray. With *n* at most four point six, we took the greatest.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{at least } 7\\text{ kits}",
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "$n \\ge 6.4$: the smallest whole number on the ray.",
+              "at": "picks"
+            },
+            {
+              "do": "highlight",
+              "target": "nray",
+              "at": "ray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.6,
+          -3.6,
+          6.6,
+          5.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "RE": [
+            6.4,
+            0
+          ],
+          "LE": [
+            -6.4,
+            0
+          ],
+          "P": [
+            -4,
+            0
+          ],
+          "Q": [
+            -3,
+            0
+          ],
+          "T": [
+            0,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -6.4,
+              6.4
+            ],
+            "start": true
+          },
+          {
+            "id": "allr",
+            "vector": [
+              "O",
+              "RE"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "all"
+          },
+          {
+            "id": "alll",
+            "vector": [
+              "O",
+              "LE"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "all"
+          },
+          {
+            "id": "dp",
+            "dot": "P",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "dq",
+            "dot": "Q",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "lp",
+            "label": "2x+2",
+            "at": "P",
+            "dir": "n",
+            "far": 1.6,
+            "ink": "blue",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "lq",
+            "label": "2x+3",
+            "at": "Q",
+            "dir": "n",
+            "far": 3.4,
+            "ink": "gold",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "ta",
+            "label": "\\text{values of the two sides}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true,
+            "start": true
+          },
+          {
+            "id": "tb",
+            "label": "\\text{value of } x",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last: two times the quantity *x* plus one, is at most two *x* plus three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2(x+1)\\le 2x+3"
+            },
+            {
+              "do": "write",
+              "tex": "2(x+1)\\le 2x+3"
+            },
+            {
+              "do": "highlight",
+              "target": "ta",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Distribute, then subtract two *x* from both sides. *x* disappears, leaving two is at most three.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x+2\\le 2x+3",
+              "note": "\\text{distribute}",
+              "at": "Distribute"
+            },
+            {
+              "do": "write",
+              "tex": "2\\le 3",
+              "note": "\\text{subtract } 2x",
+              "at": "disappears"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is always true. Two *x* plus two is exactly one less than two *x* plus three, whatever *x* is.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dp",
+                "dq",
+                "lp",
+                "lq"
+              ],
+              "at": "always"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  4,
+                  0
+                ],
+                "Q": [
+                  5,
+                  0
+                ]
+              },
+              "at": "exactly",
+              "dur": 3.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So every number works, and the whole line lights up.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dp",
+                "dq",
+                "lp",
+                "lq",
+                "ta"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": "tb",
+              "at": "every"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{all real numbers}",
+              "at": "every"
+            },
+            {
+              "do": "draw",
+              "target": "all",
+              "at": "lights"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Change it to greater than, and the same work leaves two greater than three. That is never true. No number works.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "greater"
+            },
+            {
+              "do": "header",
+              "tex": "2(x+1)>2x+3",
+              "at": "greater"
+            },
+            {
+              "do": "write",
+              "tex": "2x+2>2x+3",
+              "at": "greater"
+            },
+            {
+              "do": "text",
+              "text": "This leaves $2 > 3$, which is never true.",
+              "at": "leaves"
+            },
+            {
+              "do": "hide",
+              "target": "all",
+              "at": "never"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{no solution}",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When *x* cancels, the answer is not *x* equals zero. Read what is left: always true means all numbers; never true means none.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "watch",
+              "text": "When $x$ cancels, read what is left: always true means all numbers, never true means none.",
+              "at": "cancels"
+            },
+            {
+              "do": "highlight",
+              "target": "tb",
+              "at": "Read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.6,
+          -3.6,
+          6.6,
+          5.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Up": [
+            0,
+            1
+          ],
+          "M1": [
+            0,
+            -0.4
+          ],
+          "M2": [
+            0,
+            1.0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "L": [
+            -6.4,
+            0
+          ],
+          "Bm": [
+            -3,
+            0
+          ],
+          "T": [
+            0,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "nl",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -6.4,
+              6.4
+            ],
+            "start": true
+          },
+          {
+            "id": "mirror",
+            "seg": [
+              "M1",
+              "M2"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "B",
+              "L"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "hole",
+            "circle": "B",
+            "r": 0.22,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "@x",
+            "at": "B",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "mb",
+            "label": "-3",
+            "at": "Bm",
+            "dir": "s",
+            "far": 2.1,
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "ta",
+            "label": "\\text{value of } {-2x}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true,
+            "start": true
+          },
+          {
+            "id": "tb",
+            "label": "\\text{value of } x",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          },
+          {
+            "id": "tc",
+            "label": "\\text{value of } {-x}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "pin": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more time: negative two *x* is less than six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A negative multiplier reverses the order.",
+              "keep": true
+            },
+            {
+              "do": "write",
+              "tex": "-2x<6"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by negative two. Every value is halved, then reflected across zero.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  3,
+                  0
+                ]
+              },
+              "at": "halved",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "mirror",
+              "at": "reflected"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "ray",
+                "hole"
+              ],
+              "over": [
+                "O",
+                "Up"
+              ],
+              "at": "reflected",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ta",
+                "lb"
+              ],
+              "at": "halved"
+            },
+            {
+              "do": "show",
+              "target": "tc",
+              "at": "halved"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The stretch points the other way, so the sign does too: *x* is greater than negative three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "tc",
+              "at": "stretch"
+            },
+            {
+              "do": "show",
+              "target": "tb",
+              "at": "stretch"
+            },
+            {
+              "do": "show",
+              "target": "mb",
+              "at": "stretch"
+            },
+            {
+              "do": "write",
+              "tex": "x>-3",
+              "note": "\\text{divide by }{-2}\\text{: flip}",
+              "at": "sign"
+            },
+            {
+              "do": "answer",
+              "tex": "x>-3",
+              "at": "greater"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "points"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So: do the same thing to both sides. Adding, subtracting, and positive multipliers keep the order. A negative multiplier or divisor reverses it, so reverse the comparison.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "overview",
+              "at": "So"
+            },
+            {
+              "do": "recap",
+              "text": "Do the same thing to both sides.",
+              "at": "same"
+            },
+            {
+              "do": "recap",
+              "text": "Add or subtract, or multiply or divide by a positive: order kept.",
+              "at": "Adding"
+            },
+            {
+              "do": "recap",
+              "text": "Multiply or divide both sides by a negative: flip the sign.",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your answer is every value that makes the original statement true.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "recap",
+              "text": "The answer: every value that makes the original true.",
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

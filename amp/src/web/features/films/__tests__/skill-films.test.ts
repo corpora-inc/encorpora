@@ -75,13 +75,13 @@ test("the skill's own film comes first, under its title, and only once", () => {
 
 test("the real catalogue: a skill's cards are its distinct films", () => {
   const types = templates.filter((t) => t.skillId === "count-to-20");
-  const cards = skillFilms(types);
+  const cards = skillFilms(types, lessonFilms);
   expect(cards.map((c) => c.templateId)).toEqual(["count-objects"]);
   const shapes = templates.filter((t) => t.skillId === "name-shapes");
   const distinct = new Set(
     shapes.filter((t) => lessonFilms[t.id]).map((t) => lessonFilms[t.id]!.id),
   );
-  expect(skillFilms(shapes)).toHaveLength(distinct.size);
+  expect(skillFilms(shapes, lessonFilms)).toHaveLength(distinct.size);
 });
 
 test("a film's length reads as a player shows it, and aloud", () => {

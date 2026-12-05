@@ -1,0 +1,4487 @@
+{
+  "id": "rectangle-missing-area-side--sr",
+  "title": "Area and perimeter",
+  "teaches": [
+    "border-or-cover-unit",
+    "same-area-border-choice",
+    "exhibit-same-area",
+    "rectangle-formula-select"
+  ],
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -5,
+          13.4,
+          3.2
+        ],
+        "points": {
+          "OA": [
+            0,
+            0.5
+          ],
+          "OB": [
+            3,
+            1
+          ],
+          "OC": [
+            4,
+            1.5
+          ],
+          "F1": [
+            0,
+            0.5
+          ],
+          "F2": [
+            12,
+            0.5
+          ],
+          "F3": [
+            12,
+            -0.5
+          ],
+          "F4": [
+            0,
+            -0.5
+          ],
+          "av0t": [
+            0,
+            0.5
+          ],
+          "av0b": [
+            0,
+            -0.5
+          ],
+          "av1t": [
+            1,
+            0.5
+          ],
+          "av1b": [
+            1,
+            -0.5
+          ],
+          "av2t": [
+            2,
+            0.5
+          ],
+          "av2b": [
+            2,
+            -0.5
+          ],
+          "av3t": [
+            3,
+            0.5
+          ],
+          "av3b": [
+            3,
+            -0.5
+          ],
+          "av4t": [
+            4,
+            0.5
+          ],
+          "av4b": [
+            4,
+            -0.5
+          ],
+          "av5t": [
+            5,
+            0.5
+          ],
+          "av5b": [
+            5,
+            -0.5
+          ],
+          "av6t": [
+            6,
+            0.5
+          ],
+          "av6b": [
+            6,
+            -0.5
+          ],
+          "av7t": [
+            7,
+            0.5
+          ],
+          "av7b": [
+            7,
+            -0.5
+          ],
+          "av8t": [
+            8,
+            0.5
+          ],
+          "av8b": [
+            8,
+            -0.5
+          ],
+          "av9t": [
+            9,
+            0.5
+          ],
+          "av9b": [
+            9,
+            -0.5
+          ],
+          "av10t": [
+            10,
+            0.5
+          ],
+          "av10b": [
+            10,
+            -0.5
+          ],
+          "av11t": [
+            11,
+            0.5
+          ],
+          "av11b": [
+            11,
+            -0.5
+          ],
+          "av12t": [
+            12,
+            0.5
+          ],
+          "av12b": [
+            12,
+            -0.5
+          ],
+          "ah0l": [
+            0,
+            0.5
+          ],
+          "ah0r": [
+            12,
+            0.5
+          ],
+          "ah1l": [
+            0,
+            -0.5
+          ],
+          "ah1r": [
+            12,
+            -0.5
+          ],
+          "bv0t": [
+            3,
+            1
+          ],
+          "bv0b": [
+            3,
+            -1
+          ],
+          "bv1t": [
+            4,
+            1
+          ],
+          "bv1b": [
+            4,
+            -1
+          ],
+          "bv2t": [
+            5,
+            1
+          ],
+          "bv2b": [
+            5,
+            -1
+          ],
+          "bv3t": [
+            6,
+            1
+          ],
+          "bv3b": [
+            6,
+            -1
+          ],
+          "bv4t": [
+            7,
+            1
+          ],
+          "bv4b": [
+            7,
+            -1
+          ],
+          "bv5t": [
+            8,
+            1
+          ],
+          "bv5b": [
+            8,
+            -1
+          ],
+          "bv6t": [
+            9,
+            1
+          ],
+          "bv6b": [
+            9,
+            -1
+          ],
+          "bh0l": [
+            3,
+            1
+          ],
+          "bh0r": [
+            9,
+            1
+          ],
+          "bh1l": [
+            3,
+            0
+          ],
+          "bh1r": [
+            9,
+            0
+          ],
+          "bh2l": [
+            3,
+            -1
+          ],
+          "bh2r": [
+            9,
+            -1
+          ],
+          "cv0t": [
+            4,
+            1.5
+          ],
+          "cv0b": [
+            4,
+            -1.5
+          ],
+          "cv1t": [
+            5,
+            1.5
+          ],
+          "cv1b": [
+            5,
+            -1.5
+          ],
+          "cv2t": [
+            6,
+            1.5
+          ],
+          "cv2b": [
+            6,
+            -1.5
+          ],
+          "cv3t": [
+            7,
+            1.5
+          ],
+          "cv3b": [
+            7,
+            -1.5
+          ],
+          "cv4t": [
+            8,
+            1.5
+          ],
+          "cv4b": [
+            8,
+            -1.5
+          ],
+          "ch0l": [
+            4,
+            1.5
+          ],
+          "ch0r": [
+            8,
+            1.5
+          ],
+          "ch1l": [
+            4,
+            0.5
+          ],
+          "ch1r": [
+            8,
+            0.5
+          ],
+          "ch2l": [
+            4,
+            -0.5
+          ],
+          "ch2r": [
+            8,
+            -0.5
+          ],
+          "ch3l": [
+            4,
+            -1.5
+          ],
+          "ch3r": [
+            8,
+            -1.5
+          ],
+          "TOP": [
+            6,
+            -2.1
+          ],
+          "BOT": [
+            6,
+            -3.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "gA",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "OA"
+          },
+          {
+            "id": "gB",
+            "grid": [
+              6,
+              2
+            ],
+            "at": "OB"
+          },
+          {
+            "id": "gC",
+            "grid": [
+              4,
+              3
+            ],
+            "at": "OC"
+          },
+          {
+            "id": "aV0",
+            "seg": [
+              "av0t",
+              "av0b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV1",
+            "seg": [
+              "av1t",
+              "av1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV2",
+            "seg": [
+              "av2t",
+              "av2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV3",
+            "seg": [
+              "av3t",
+              "av3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV4",
+            "seg": [
+              "av4t",
+              "av4b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV5",
+            "seg": [
+              "av5t",
+              "av5b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV6",
+            "seg": [
+              "av6t",
+              "av6b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV7",
+            "seg": [
+              "av7t",
+              "av7b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV8",
+            "seg": [
+              "av8t",
+              "av8b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV9",
+            "seg": [
+              "av9t",
+              "av9b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV10",
+            "seg": [
+              "av10t",
+              "av10b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV11",
+            "seg": [
+              "av11t",
+              "av11b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aV12",
+            "seg": [
+              "av12t",
+              "av12b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aH0",
+            "seg": [
+              "ah0l",
+              "ah0r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "aH1",
+            "seg": [
+              "ah1l",
+              "ah1r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl"
+          },
+          {
+            "id": "bV0",
+            "seg": [
+              "bv0t",
+              "bv0b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bV1",
+            "seg": [
+              "bv1t",
+              "bv1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bV2",
+            "seg": [
+              "bv2t",
+              "bv2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bV3",
+            "seg": [
+              "bv3t",
+              "bv3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bV4",
+            "seg": [
+              "bv4t",
+              "bv4b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bV5",
+            "seg": [
+              "bv5t",
+              "bv5b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bV6",
+            "seg": [
+              "bv6t",
+              "bv6b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bH0",
+            "seg": [
+              "bh0l",
+              "bh0r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bH1",
+            "seg": [
+              "bh1l",
+              "bh1r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "bH2",
+            "seg": [
+              "bh2l",
+              "bh2r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl"
+          },
+          {
+            "id": "cV0",
+            "seg": [
+              "cv0t",
+              "cv0b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cV1",
+            "seg": [
+              "cv1t",
+              "cv1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cV2",
+            "seg": [
+              "cv2t",
+              "cv2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cV3",
+            "seg": [
+              "cv3t",
+              "cv3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cV4",
+            "seg": [
+              "cv4t",
+              "cv4b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cH0",
+            "seg": [
+              "ch0l",
+              "ch0r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cH1",
+            "seg": [
+              "ch1l",
+              "ch1r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cH2",
+            "seg": [
+              "ch2l",
+              "ch2r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "cH3",
+            "seg": [
+              "ch3l",
+              "ch3r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl"
+          },
+          {
+            "id": "t",
+            "counters": "gA",
+            "n": 12,
+            "shape": "square",
+            "ink": "blue"
+          },
+          {
+            "id": "fence",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "p1",
+            "dot": "F1",
+            "ink": "warm"
+          },
+          {
+            "id": "p2",
+            "dot": "F2",
+            "ink": "warm"
+          },
+          {
+            "id": "p3",
+            "dot": "F3",
+            "ink": "warm"
+          },
+          {
+            "id": "p4",
+            "dot": "F4",
+            "ink": "warm"
+          },
+          {
+            "id": "dAt",
+            "dim": [
+              "F1",
+              "F2"
+            ],
+            "side": "n",
+            "tex": "12",
+            "ink": "ink"
+          },
+          {
+            "id": "dAr",
+            "dim": [
+              "F3",
+              "F2"
+            ],
+            "side": "e",
+            "tex": "1",
+            "ink": "ink"
+          },
+          {
+            "id": "dBt",
+            "dim": [
+              "F1",
+              "F2"
+            ],
+            "side": "n",
+            "tex": "6",
+            "ink": "ink"
+          },
+          {
+            "id": "dBr",
+            "dim": [
+              "F3",
+              "F2"
+            ],
+            "side": "e",
+            "tex": "2",
+            "ink": "ink"
+          },
+          {
+            "id": "dCt",
+            "dim": [
+              "F1",
+              "F2"
+            ],
+            "side": "n",
+            "tex": "4",
+            "ink": "ink"
+          },
+          {
+            "id": "dCr",
+            "dim": [
+              "F3",
+              "F2"
+            ],
+            "side": "e",
+            "tex": "3",
+            "ink": "ink"
+          },
+          {
+            "id": "lArea",
+            "label": "12\\text{ square feet}",
+            "at": "TOP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lF26",
+            "label": "26\\text{ feet}",
+            "at": "BOT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lF16",
+            "label": "16\\text{ feet}",
+            "at": "BOT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lF14",
+            "label": "14\\text{ feet}",
+            "at": "BOT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a garden plan, seen from above. Twelve square stepping tiles in a row, and a string fence all the way around them.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t",
+                "gAl"
+              ],
+              "at": "Twelve"
+            },
+            {
+              "do": "draw",
+              "target": "fence",
+              "at": "string"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "at": "string"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two questions about this garden. They sound alike, but they are not the same question.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t",
+                "fence",
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "at": "garden",
+              "until": "sound"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First: how many tiles cover the ground? Let's count them.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "tiles",
+              "until": "count"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "One, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve!",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t1",
+              "at": "One",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "t2",
+              "at": "two",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "t3",
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t4",
+              "at": "four",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "t5",
+              "at": "five",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "t6",
+              "at": "six",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "t7",
+              "at": "seven",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "t8",
+              "at": "eight",
+              "until": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "t9",
+              "at": "nine",
+              "until": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "t10",
+              "at": "ten",
+              "until": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": "t11",
+              "at": "eleven",
+              "until": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "t12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve unit squares cover the inside. That is the area. Each tile is one square foot, so the area is twelve square feet.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "term",
+              "word": "area",
+              "meaning": "the unit squares that cover the inside, counted in square feet",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": "lArea",
+              "at": "twelve",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second question: how much string goes around the edge? Not inside. Around.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "at": "around"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve feet along the top, one foot down the side, and the same coming back. That is twenty-six feet of fence.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "dAt",
+              "at": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": "dAr",
+              "at": "one"
+            },
+            {
+              "do": "clear",
+              "at": "twenty-six"
+            },
+            {
+              "do": "write",
+              "tex": "12+1+12+1=26",
+              "fresh": true,
+              "at": "twenty-six"
+            },
+            {
+              "do": "show",
+              "target": "lF26",
+              "at": "twenty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the perimeter: the length around the edge.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "term",
+              "word": "perimeter",
+              "meaning": "the length around the edge, measured in feet",
+              "at": "perimeter"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "at": "edge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Different questions, so different units. Tiles are counted in square feet. Fence is measured in plain feet.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t",
+                "lArea"
+              ],
+              "at": "Tiles",
+              "until": "Fence"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "lF26"
+              ],
+              "at": "Fence"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now watch. Same twelve tiles. I will slide them into two rows of six, and run the fence around them again.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "Same",
+              "until": "slide"
+            },
+            {
+              "do": "highlight",
+              "target": "fence",
+              "at": "fence"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Champ, will the fence still be twenty-six?",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "twenty-six"
+            },
+            {
+              "do": "write",
+              "tex": "12+1+12+1=26",
+              "fresh": true,
+              "at": "twenty-six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "lF26"
+              ],
+              "at": "twenty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Same tiles, same fence. Twenty-six!",
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let's see. Slide the tiles, and the fence follows.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dAt",
+                "dAr",
+                "lF26",
+                "gAl"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "move",
+              "at": "Slide",
+              "points": {
+                "t1": {
+                  "cell": [
+                    "gB",
+                    1
+                  ]
+                },
+                "t2": {
+                  "cell": [
+                    "gB",
+                    2
+                  ]
+                },
+                "t3": {
+                  "cell": [
+                    "gB",
+                    3
+                  ]
+                },
+                "t4": {
+                  "cell": [
+                    "gB",
+                    4
+                  ]
+                },
+                "t5": {
+                  "cell": [
+                    "gB",
+                    5
+                  ]
+                },
+                "t6": {
+                  "cell": [
+                    "gB",
+                    6
+                  ]
+                },
+                "t7": {
+                  "cell": [
+                    "gB",
+                    7
+                  ]
+                },
+                "t8": {
+                  "cell": [
+                    "gB",
+                    8
+                  ]
+                },
+                "t9": {
+                  "cell": [
+                    "gB",
+                    9
+                  ]
+                },
+                "t10": {
+                  "cell": [
+                    "gB",
+                    10
+                  ]
+                },
+                "t11": {
+                  "cell": [
+                    "gB",
+                    11
+                  ]
+                },
+                "t12": {
+                  "cell": [
+                    "gB",
+                    12
+                  ]
+                },
+                "F1": [
+                  3,
+                  1
+                ],
+                "F2": [
+                  9,
+                  1
+                ],
+                "F3": [
+                  9,
+                  -1
+                ],
+                "F4": [
+                  3,
+                  -1
+                ],
+                "TOP": [
+                  6,
+                  -2.6
+                ],
+                "BOT": [
+                  6,
+                  -3.85
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "dBt",
+                "dBr",
+                "gBl"
+              ],
+              "at": "follows"
+            },
+            {
+              "do": "show",
+              "target": "lF16",
+              "at": "follows"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Whoa! The fence got shorter!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "lF16"
+              ],
+              "at": "fence"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six along the top, two down the side: six plus two plus six plus two is sixteen. The same twelve tiles inside, and ten feet less fence.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dBt",
+              "at": "Six",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "dBr",
+              "at": "two",
+              "until": "six",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dBt",
+              "at": "six",
+              "nth": 2,
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "dBr",
+              "at": "two",
+              "nth": 2,
+              "until": "plus",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dBt",
+              "at": "six",
+              "nth": 3,
+              "until": "plus",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "dBr",
+              "at": "two",
+              "nth": 3,
+              "until": "is"
+            },
+            {
+              "do": "write",
+              "tex": "6+2+6+2=16",
+              "fresh": true,
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "twelve",
+              "until": "and"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Once more. Three rows of four.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dBt",
+                "dBr",
+                "lF16",
+                "gBl"
+              ],
+              "at": "Once"
+            },
+            {
+              "do": "move",
+              "at": "Three",
+              "points": {
+                "t1": {
+                  "cell": [
+                    "gC",
+                    1
+                  ]
+                },
+                "t2": {
+                  "cell": [
+                    "gC",
+                    2
+                  ]
+                },
+                "t3": {
+                  "cell": [
+                    "gC",
+                    3
+                  ]
+                },
+                "t4": {
+                  "cell": [
+                    "gC",
+                    4
+                  ]
+                },
+                "t5": {
+                  "cell": [
+                    "gC",
+                    5
+                  ]
+                },
+                "t6": {
+                  "cell": [
+                    "gC",
+                    6
+                  ]
+                },
+                "t7": {
+                  "cell": [
+                    "gC",
+                    7
+                  ]
+                },
+                "t8": {
+                  "cell": [
+                    "gC",
+                    8
+                  ]
+                },
+                "t9": {
+                  "cell": [
+                    "gC",
+                    9
+                  ]
+                },
+                "t10": {
+                  "cell": [
+                    "gC",
+                    10
+                  ]
+                },
+                "t11": {
+                  "cell": [
+                    "gC",
+                    11
+                  ]
+                },
+                "t12": {
+                  "cell": [
+                    "gC",
+                    12
+                  ]
+                },
+                "F1": [
+                  4,
+                  1.5
+                ],
+                "F2": [
+                  8,
+                  1.5
+                ],
+                "F3": [
+                  8,
+                  -1.5
+                ],
+                "F4": [
+                  4,
+                  -1.5
+                ],
+                "TOP": [
+                  6,
+                  -3.1
+                ],
+                "BOT": [
+                  6,
+                  -4.35
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "dCt",
+                "dCr",
+                "lF14",
+                "gCl"
+              ],
+              "at": "rows"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Even shorter!",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "lF14"
+              ],
+              "at": "shorter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four plus three plus four plus three is fourteen. The closer to a square, the less fence it takes.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4+3+4+3=14",
+              "fresh": true,
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve tiles every time. The area never moved. But the fence went twenty-six, sixteen, fourteen.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lArea",
+                "t"
+              ],
+              "at": "Twelve",
+              "until": "But"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{area:}\\hspace{0.4em}\\ 12,\\ 12,\\ 12",
+              "fresh": true,
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{fence: }26,\\ 16,\\ 14",
+              "fresh": true,
+              "at": "twenty-six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "lF14"
+              ],
+              "at": "fence"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "I thought more fence meant more tiles. But they are two different things!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t",
+                "fence"
+              ],
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two different things. One can change while the other stays put.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Same area, different perimeter.",
+              "at": "Two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -2.7,
+          5.8,
+          2.7
+        ],
+        "points": {
+          "O": [
+            0,
+            1.5
+          ],
+          "Q1": [
+            0,
+            1.5
+          ],
+          "Q2": [
+            4,
+            1.5
+          ],
+          "Q3": [
+            4,
+            -1.5
+          ],
+          "Q4": [
+            0,
+            -1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "g",
+            "grid": [
+              4,
+              3
+            ],
+            "at": "O",
+            "start": true
+          },
+          {
+            "id": "t",
+            "counters": "g",
+            "n": 12,
+            "shape": "square",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fence",
+            "poly": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "dT",
+            "dim": [
+              "Q1",
+              "Q2"
+            ],
+            "side": "n",
+            "tex": "4",
+            "ink": "ink"
+          },
+          {
+            "id": "dR",
+            "dim": [
+              "Q3",
+              "Q2"
+            ],
+            "side": "e",
+            "tex": "3",
+            "ink": "ink"
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "Q4",
+              "Q3"
+            ],
+            "side": "s",
+            "tex": "4",
+            "ink": "ink"
+          },
+          {
+            "id": "dL",
+            "dim": [
+              "Q4",
+              "Q1"
+            ],
+            "side": "w",
+            "tex": "3",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the three by four patch. How many squares cover it? Don't count one at a time. Look for rows.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A $3$ by $4$ patch of tiles",
+              "at": "Back"
+            },
+            {
+              "do": "show",
+              "target": "dL",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "squares",
+              "until": "Don't"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4"
+              ],
+              "at": "rows"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Four in the first row, four in the second, four in the third. Three rows of four!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4"
+              ],
+              "at": "Four",
+              "until": "four",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t5",
+                "t6",
+                "t7",
+                "t8"
+              ],
+              "at": "four",
+              "nth": 2,
+              "until": "four",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t9",
+                "t10",
+                "t11",
+                "t12"
+              ],
+              "at": "four",
+              "nth": 3,
+              "until": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times4=12",
+              "fresh": true,
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three times four is twelve square units. The length tells how many squares in a row. The width tells how many rows.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "length",
+              "until": "width"
+            },
+            {
+              "do": "highlight",
+              "target": "dL",
+              "at": "width",
+              "until": "rows"
+            },
+            {
+              "do": "text",
+              "text": "area $=$ length $\\times$ width",
+              "at": "length"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the fence. Walk around the edge, and add every side.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "fence",
+              "at": "Walk"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four across the top. Three down. Four along the bottom. Three back up.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "Four",
+              "until": "Three"
+            },
+            {
+              "do": "show",
+              "target": "dR",
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": "dR",
+              "at": "Three",
+              "until": "Four",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "Four",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "Four",
+              "nth": 2,
+              "until": "Three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dL",
+              "at": "Three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four plus three plus four plus three is fourteen units.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "4+3+4+3=14",
+              "fresh": true,
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "Four",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "dR",
+              "at": "three",
+              "until": "plus",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "four",
+              "nth": 2,
+              "until": "plus",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "dL",
+              "at": "three",
+              "nth": 2,
+              "until": "is"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Two fours and two threes! So two times four, plus two times three?",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "dB"
+              ],
+              "at": "fours",
+              "until": "threes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dR",
+                "dL"
+              ],
+              "at": "threes"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times4+2\\times3=14",
+              "fresh": true,
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. Eight plus six is fourteen again. Perimeter is two lengths plus two widths.",
+          "pause": 0.73,
+          "do": [
+            {
+              "do": "text",
+              "text": "perimeter $=$ 2 $\\times$ length",
+              "at": "Perimeter"
+            },
+            {
+              "do": "text",
+              "text": "+ 2 $\\times$ width",
+              "at": "plus",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the trap. Area multiplies, because squares fill a space. Perimeter adds, because it is a walk around.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "trap"
+            },
+            {
+              "do": "watch",
+              "text": "Area: multiply. Perimeter: add the sides.",
+              "at": "trap"
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "multiplies",
+              "until": "Perimeter"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "dR",
+                "dB",
+                "dL"
+              ],
+              "at": "adds"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -4.8,
+          8.4,
+          5
+        ],
+        "points": {
+          "O": [
+            0,
+            4
+          ],
+          "Q1": [
+            0,
+            4
+          ],
+          "Q2": [
+            6,
+            4
+          ],
+          "Q3": [
+            6,
+            -4
+          ],
+          "Q4": [
+            0,
+            -4
+          ],
+          "R1": [
+            7.2,
+            3.5
+          ],
+          "R2": [
+            7.2,
+            2.5
+          ],
+          "R3": [
+            7.2,
+            1.5
+          ],
+          "R4": [
+            7.2,
+            0.5
+          ],
+          "R5": [
+            7.2,
+            -0.5
+          ],
+          "R6": [
+            7.2,
+            -1.5
+          ],
+          "R7": [
+            7.2,
+            -2.5
+          ],
+          "R8": [
+            7.2,
+            -3.5
+          ],
+          "G1": [
+            0,
+            4
+          ],
+          "G2": [
+            0,
+            3
+          ],
+          "G3": [
+            0,
+            2
+          ],
+          "G4": [
+            0,
+            1
+          ],
+          "G5": [
+            0,
+            0
+          ],
+          "G6": [
+            0,
+            -1
+          ],
+          "G7": [
+            0,
+            -2
+          ],
+          "G8": [
+            0,
+            -3
+          ]
+        },
+        "parts": [
+          {
+            "id": "g",
+            "grid": [
+              6,
+              8
+            ],
+            "at": "O"
+          },
+          {
+            "id": "r1",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G1",
+            "size": 1,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "r2",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G2",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "r3",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G3",
+            "size": 1,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "r4",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G4",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "r5",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G5",
+            "size": 1,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "r6",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G6",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "r7",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G7",
+            "size": 1,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "r8",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "G8",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "room",
+            "poly": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "dT",
+            "dim": [
+              "Q1",
+              "Q2"
+            ],
+            "side": "n",
+            "tex": "6\\text{ ft}",
+            "ink": "ink"
+          },
+          {
+            "id": "dQ",
+            "dim": [
+              "Q4",
+              "Q1"
+            ],
+            "side": "w",
+            "tex": "?",
+            "ink": "warm"
+          },
+          {
+            "id": "d8",
+            "dim": [
+              "Q4",
+              "Q1"
+            ],
+            "side": "w",
+            "tex": "8\\text{ ft}",
+            "ink": "ink"
+          },
+          {
+            "id": "c1",
+            "label": "6",
+            "at": "R1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "c2",
+            "label": "12",
+            "at": "R2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "c3",
+            "label": "18",
+            "at": "R3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "c4",
+            "label": "24",
+            "at": "R4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "c5",
+            "label": "30",
+            "at": "R5",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "c6",
+            "label": "36",
+            "at": "R6",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "c7",
+            "label": "42",
+            "at": "R7",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "c8",
+            "label": "48",
+            "at": "R8",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A room's floor takes forty-eight square feet of flooring. The room is six feet long. How wide is it?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A room's floor takes $48$ square feet of flooring. The room is $6$ feet long. How wide is it?"
+            },
+            {
+              "do": "draw",
+              "target": "room",
+              "at": "room"
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "dQ",
+              "at": "wide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flooring covers the floor, so this is area: forty-eight squares. One row across the room holds six squares.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "r1",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area is length times width. So six times something is forty-eight. The something is the missing width.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "dT"
+              ],
+              "at": "length",
+              "until": "width"
+            },
+            {
+              "do": "text",
+              "text": "Area $=$ length $\\times$ width",
+              "at": "Area"
+            },
+            {
+              "do": "write",
+              "tex": "6\\times\\mathord{?}=48",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "dQ",
+              "at": "something",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Hmm. How many rows of six make forty-eight?",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dQ",
+              "at": "rows"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let's fill the floor and see. Six, twelve, eighteen, twenty-four, thirty, thirty-six, forty-two, forty-eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "Six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r2",
+                "c2"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r3",
+                "c3"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r4",
+                "c4"
+              ],
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r5",
+                "c5"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r6",
+                "c6"
+              ],
+              "at": "thirty-six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r7",
+                "c7"
+              ],
+              "at": "forty-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r8",
+                "c8"
+              ],
+              "at": "forty-eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight rows. The floor is covered exactly. So the room is eight feet wide.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dQ",
+              "at": "Eight",
+              "until": "The"
+            },
+            {
+              "do": "hide",
+              "target": "dQ",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "d8",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "wide"
+            },
+            {
+              "do": "write",
+              "tex": "48\\div6=8",
+              "fresh": true,
+              "at": "wide"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So I could just divide forty-eight by six!",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4",
+                "r5",
+                "r6",
+                "r7",
+                "r8"
+              ],
+              "at": "forty-eight",
+              "until": "by"
+            },
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "six"
+            },
+            {
+              "do": "text",
+              "text": "A missing factor: divide",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly. A missing factor is found by dividing. And check it: six times eight is forty-eight.",
+          "pause": 1.57,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6\\times8=48",
+              "fresh": true,
+              "at": "check"
+            },
+            {
+              "do": "answer",
+              "tex": "8\\text{ feet}",
+              "at": "forty-eight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -2.8,
+          12,
+          8.6
+        ],
+        "points": {
+          "P1": [
+            0,
+            0
+          ],
+          "P2": [
+            9,
+            0
+          ],
+          "P3": [
+            9,
+            6
+          ],
+          "P4": [
+            0,
+            6
+          ],
+          "C": [
+            4.5,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "rect",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "lAll",
+            "label": "\\text{fence}=30\\text{ m}",
+            "at": "C",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dT",
+            "dim": [
+              "P4",
+              "P3"
+            ],
+            "side": "n",
+            "tex": "9\\text{ m}",
+            "ink": "ink"
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "P1",
+              "P2"
+            ],
+            "side": "s",
+            "tex": "9\\text{ m}",
+            "ink": "ink"
+          },
+          {
+            "id": "dLq",
+            "dim": [
+              "P1",
+              "P4"
+            ],
+            "side": "w",
+            "tex": "?",
+            "ink": "accent"
+          },
+          {
+            "id": "dRq",
+            "dim": [
+              "P2",
+              "P3"
+            ],
+            "side": "e",
+            "tex": "?",
+            "ink": "accent"
+          },
+          {
+            "id": "dL6",
+            "dim": [
+              "P1",
+              "P4"
+            ],
+            "side": "w",
+            "tex": "6\\text{ m}",
+            "ink": "ink"
+          },
+          {
+            "id": "dR6",
+            "dim": [
+              "P2",
+              "P3"
+            ],
+            "side": "e",
+            "tex": "6\\text{ m}",
+            "ink": "ink"
+          },
+          {
+            "id": "sT",
+            "seg": [
+              "P4",
+              "P3"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "sB",
+            "seg": [
+              "P1",
+              "P2"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "sL",
+            "seg": [
+              "P1",
+              "P4"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "sR",
+            "seg": [
+              "P2",
+              "P3"
+            ],
+            "ink": "blue",
+            "w": 6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Thirty meters of fence go around a rectangle. One side is nine meters. How long is each of the other sides?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "$30$ meters of fence go around a rectangle. One side is $9$ meters. How long is each of the other sides?"
+            },
+            {
+              "do": "draw",
+              "target": "rect",
+              "at": "around"
+            },
+            {
+              "do": "show",
+              "target": "lAll",
+              "at": "Thirty"
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dLq",
+                "dRq"
+              ],
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fence is perimeter: all the way around. All four sides add up to thirty.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "rect",
+                "lAll"
+              ],
+              "at": "around"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This side is nine. The opposite side is the same, nine. Those two use up nine plus nine, eighteen meters.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "This",
+              "until": "opposite"
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "opposite",
+              "until": "Those"
+            },
+            {
+              "do": "clear",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "9+9=18",
+              "fresh": true,
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty meters in all, take away eighteen, leaves twelve for the other two sides.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "30-18=12",
+              "fresh": true,
+              "at": "take"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dLq",
+                "dRq"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dLq",
+                "dRq"
+              ],
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those two sides are equal, so share the twelve evenly. Twelve divided by two is six.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12\\div2=6",
+              "fresh": true,
+              "at": "Twelve"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dLq",
+                "dRq"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dL6",
+                "dR6"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Six meters each! Let me check by walking around: nine, six, nine, six.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "nine",
+              "until": "six",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dR6",
+              "at": "six",
+              "nth": 2,
+              "until": "nine",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "nine",
+              "nth": 2,
+              "until": "six",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "dL6",
+              "at": "six",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine plus six plus nine plus six is thirty. It fits.",
+          "pause": 1.14,
+          "do": [
+            {
+              "do": "write",
+              "tex": "9+6+9+6=30",
+              "fresh": true,
+              "at": "Nine"
+            },
+            {
+              "do": "answer",
+              "tex": "6\\text{ meters}",
+              "at": "thirty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -3.4,
+          10.6,
+          5.2
+        ],
+        "points": {
+          "A1": [
+            0,
+            3
+          ],
+          "B1": [
+            6,
+            3
+          ],
+          "B2": [
+            10,
+            3
+          ],
+          "B3": [
+            10,
+            0
+          ],
+          "B4": [
+            6,
+            0
+          ],
+          "HL": [
+            2,
+            4.3
+          ],
+          "HR": [
+            8,
+            4.3
+          ],
+          "L1": [
+            2,
+            -0.9
+          ],
+          "L2": [
+            2,
+            -2.1
+          ],
+          "M1": [
+            8,
+            -0.9
+          ],
+          "M2": [
+            8,
+            -2.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "gl",
+            "grid": [
+              4,
+              3
+            ],
+            "at": "A1",
+            "size": 1,
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "box",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "hl",
+            "label": "\\text{inside: tiles}",
+            "at": "HL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "hr",
+            "label": "\\text{around: fence}",
+            "at": "HR",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "label": "\\text{carpet}",
+            "at": "L1",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "k3",
+            "label": "\\text{wall paint}",
+            "at": "L2",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "k2",
+            "label": "\\text{ribbon}",
+            "at": "M1",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "k4",
+            "label": "\\text{baseboard}",
+            "at": "M2",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A quick round. For each one, does it need tiles, or does it need fence? Champ, you call it.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Tiles inside, or fence around?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gl",
+                "hl"
+              ],
+              "at": "tiles",
+              "until": "fence"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "box",
+                "hr"
+              ],
+              "at": "fence"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Carpet for a bedroom floor.",
+          "pause": 0.1,
+          "do": [
+            {
+              "do": "show",
+              "target": "k1",
+              "at": "Carpet"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Carpet covers the floor. Squares inside, so area!",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gl",
+                "hl",
+                "k1"
+              ],
+              "at": "Carpet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ribbon round the edge of a picture frame.",
+          "pause": 0.1,
+          "do": [
+            {
+              "do": "show",
+              "target": "k2",
+              "at": "Ribbon"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Ribbon goes around. Length around, so perimeter!",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "box",
+                "hr",
+                "k2"
+              ],
+              "at": "Ribbon"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Paint on a wall.",
+          "pause": 0.1,
+          "do": [
+            {
+              "do": "show",
+              "target": "k3",
+              "at": "Paint"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Paint covers the whole wall: area!",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gl",
+                "hl",
+                "k3"
+              ],
+              "at": "Paint"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A baseboard along the bottom of the walls.",
+          "pause": 0.1,
+          "do": [
+            {
+              "do": "show",
+              "target": "k4",
+              "at": "baseboard"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "It runs around the room, edge by edge: perimeter!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "box",
+                "hr",
+                "k4"
+              ],
+              "at": "runs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Covers means area. Goes around means perimeter.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Covers: area. Goes around: perimeter.",
+              "at": "Covers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -4,
+          8,
+          4
+        ],
+        "points": {
+          "O": [
+            0,
+            2.5
+          ],
+          "Q1": [
+            -0.2,
+            2.7
+          ],
+          "Q2": [
+            5.2,
+            2.7
+          ],
+          "Q3": [
+            5.2,
+            -2.7
+          ],
+          "Q4": [
+            -0.2,
+            -2.7
+          ],
+          "D1": [
+            0,
+            2.5
+          ],
+          "D2": [
+            5,
+            2.5
+          ],
+          "D3": [
+            5,
+            -2.5
+          ],
+          "D4": [
+            0,
+            -2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "g",
+            "grid": [
+              5,
+              5
+            ],
+            "at": "O",
+            "start": true
+          },
+          {
+            "id": "t",
+            "counters": "g",
+            "n": 25,
+            "shape": "square",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fence",
+            "poly": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "dT",
+            "dim": [
+              "D1",
+              "D2"
+            ],
+            "side": "n",
+            "tex": "5",
+            "ink": "ink",
+            "far": 1.8
+          },
+          {
+            "id": "dR",
+            "dim": [
+              "D3",
+              "D2"
+            ],
+            "side": "e",
+            "tex": "5",
+            "ink": "ink",
+            "far": 1.8
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "D4",
+              "D3"
+            ],
+            "side": "s",
+            "tex": "5",
+            "ink": "ink",
+            "far": 1.8
+          },
+          {
+            "id": "dL",
+            "dim": [
+              "D4",
+              "D1"
+            ],
+            "side": "w",
+            "tex": "5",
+            "ink": "ink",
+            "far": 1.8
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more: a square, five by five. What are its area and its perimeter?",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A square, $5$ by $5$: area and perimeter?",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT",
+                "dL"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Five rows of five is twenty-five square units!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5\\times5=25",
+              "fresh": true,
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the fence. A square has four equal sides, so four fives. Four times five is twenty units.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "fence",
+              "at": "fence"
+            },
+            {
+              "do": "show",
+              "target": "dR",
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "dR",
+                "dB",
+                "dL"
+              ],
+              "at": "fives",
+              "until": "Four",
+              "untilNth": 3
+            },
+            {
+              "do": "write",
+              "tex": "4\\times5=20",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "dR",
+                "dB",
+                "dL"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Both come from fives, but twenty-five squares and twenty units of fence are different answers.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4",
+                "t5",
+                "t6",
+                "t7",
+                "t8",
+                "t9",
+                "t10",
+                "t11",
+                "t12",
+                "t13",
+                "t14",
+                "t15",
+                "t16",
+                "t17",
+                "t18",
+                "t19",
+                "t20",
+                "t21",
+                "t22",
+                "t23",
+                "t24",
+                "t25"
+              ],
+              "at": "squares",
+              "until": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "dR",
+                "dB",
+                "dL"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Different answers, and different units. Square units inside. Plain units around.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Inside: $25$ square units",
+              "at": "Square"
+            },
+            {
+              "do": "text",
+              "text": "Around: $20$ units",
+              "at": "Plain"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4",
+                "t5",
+                "t6",
+                "t7",
+                "t8",
+                "t9",
+                "t10",
+                "t11",
+                "t12",
+                "t13",
+                "t14",
+                "t15",
+                "t16",
+                "t17",
+                "t18",
+                "t19",
+                "t20",
+                "t21",
+                "t22",
+                "t23",
+                "t24",
+                "t25"
+              ],
+              "at": "Square",
+              "until": "Plain"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "dR",
+                "dB",
+                "dL"
+              ],
+              "at": "Plain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -3.3,
+          13.3,
+          9.6
+        ],
+        "points": {
+          "GA": [
+            0,
+            9
+          ],
+          "GB": [
+            0,
+            2.4
+          ],
+          "GC": [
+            8,
+            3.4
+          ],
+          "FA1": [
+            0,
+            9
+          ],
+          "FA2": [
+            12,
+            9
+          ],
+          "FA3": [
+            12,
+            8
+          ],
+          "FA4": [
+            0,
+            8
+          ],
+          "FB1": [
+            0,
+            2.4
+          ],
+          "FB2": [
+            6,
+            2.4
+          ],
+          "FB3": [
+            6,
+            0.4
+          ],
+          "FB4": [
+            0,
+            0.4
+          ],
+          "FC1": [
+            8,
+            3.4
+          ],
+          "FC2": [
+            12,
+            3.4
+          ],
+          "FC3": [
+            12,
+            0.4
+          ],
+          "FC4": [
+            8,
+            0.4
+          ],
+          "av0t": [
+            0,
+            9
+          ],
+          "av0b": [
+            0,
+            8
+          ],
+          "av1t": [
+            1,
+            9
+          ],
+          "av1b": [
+            1,
+            8
+          ],
+          "av2t": [
+            2,
+            9
+          ],
+          "av2b": [
+            2,
+            8
+          ],
+          "av3t": [
+            3,
+            9
+          ],
+          "av3b": [
+            3,
+            8
+          ],
+          "av4t": [
+            4,
+            9
+          ],
+          "av4b": [
+            4,
+            8
+          ],
+          "av5t": [
+            5,
+            9
+          ],
+          "av5b": [
+            5,
+            8
+          ],
+          "av6t": [
+            6,
+            9
+          ],
+          "av6b": [
+            6,
+            8
+          ],
+          "av7t": [
+            7,
+            9
+          ],
+          "av7b": [
+            7,
+            8
+          ],
+          "av8t": [
+            8,
+            9
+          ],
+          "av8b": [
+            8,
+            8
+          ],
+          "av9t": [
+            9,
+            9
+          ],
+          "av9b": [
+            9,
+            8
+          ],
+          "av10t": [
+            10,
+            9
+          ],
+          "av10b": [
+            10,
+            8
+          ],
+          "av11t": [
+            11,
+            9
+          ],
+          "av11b": [
+            11,
+            8
+          ],
+          "av12t": [
+            12,
+            9
+          ],
+          "av12b": [
+            12,
+            8
+          ],
+          "ah0l": [
+            0,
+            9
+          ],
+          "ah0r": [
+            12,
+            9
+          ],
+          "ah1l": [
+            0,
+            8
+          ],
+          "ah1r": [
+            12,
+            8
+          ],
+          "bv0t": [
+            0,
+            2.4
+          ],
+          "bv0b": [
+            0,
+            0.4
+          ],
+          "bv1t": [
+            1,
+            2.4
+          ],
+          "bv1b": [
+            1,
+            0.4
+          ],
+          "bv2t": [
+            2,
+            2.4
+          ],
+          "bv2b": [
+            2,
+            0.4
+          ],
+          "bv3t": [
+            3,
+            2.4
+          ],
+          "bv3b": [
+            3,
+            0.4
+          ],
+          "bv4t": [
+            4,
+            2.4
+          ],
+          "bv4b": [
+            4,
+            0.4
+          ],
+          "bv5t": [
+            5,
+            2.4
+          ],
+          "bv5b": [
+            5,
+            0.4
+          ],
+          "bv6t": [
+            6,
+            2.4
+          ],
+          "bv6b": [
+            6,
+            0.4
+          ],
+          "bh0l": [
+            0,
+            2.4
+          ],
+          "bh0r": [
+            6,
+            2.4
+          ],
+          "bh1l": [
+            0,
+            1.4
+          ],
+          "bh1r": [
+            6,
+            1.4
+          ],
+          "bh2l": [
+            0,
+            0.4
+          ],
+          "bh2r": [
+            6,
+            0.4
+          ],
+          "cv0t": [
+            8,
+            3.4
+          ],
+          "cv0b": [
+            8,
+            0.4
+          ],
+          "cv1t": [
+            9,
+            3.4
+          ],
+          "cv1b": [
+            9,
+            0.4
+          ],
+          "cv2t": [
+            10,
+            3.4
+          ],
+          "cv2b": [
+            10,
+            0.4
+          ],
+          "cv3t": [
+            11,
+            3.4
+          ],
+          "cv3b": [
+            11,
+            0.4
+          ],
+          "cv4t": [
+            12,
+            3.4
+          ],
+          "cv4b": [
+            12,
+            0.4
+          ],
+          "ch0l": [
+            8,
+            3.4
+          ],
+          "ch0r": [
+            12,
+            3.4
+          ],
+          "ch1l": [
+            8,
+            2.4
+          ],
+          "ch1r": [
+            12,
+            2.4
+          ],
+          "ch2l": [
+            8,
+            1.4
+          ],
+          "ch2r": [
+            12,
+            1.4
+          ],
+          "ch3l": [
+            8,
+            0.4
+          ],
+          "ch3r": [
+            12,
+            0.4
+          ],
+          "LA1": [
+            6,
+            6.45
+          ],
+          "LA2": [
+            6,
+            5.0
+          ],
+          "LB1": [
+            3,
+            -1.15
+          ],
+          "LB2": [
+            3,
+            -2.6
+          ],
+          "LC1": [
+            10,
+            -1.15
+          ],
+          "LC2": [
+            10,
+            -2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "gA",
+            "grid": [
+              12,
+              1
+            ],
+            "at": "GA"
+          },
+          {
+            "id": "gB",
+            "grid": [
+              6,
+              2
+            ],
+            "at": "GB"
+          },
+          {
+            "id": "gC",
+            "grid": [
+              4,
+              3
+            ],
+            "at": "GC"
+          },
+          {
+            "id": "aV0",
+            "seg": [
+              "av0t",
+              "av0b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV1",
+            "seg": [
+              "av1t",
+              "av1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV2",
+            "seg": [
+              "av2t",
+              "av2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV3",
+            "seg": [
+              "av3t",
+              "av3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV4",
+            "seg": [
+              "av4t",
+              "av4b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV5",
+            "seg": [
+              "av5t",
+              "av5b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV6",
+            "seg": [
+              "av6t",
+              "av6b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV7",
+            "seg": [
+              "av7t",
+              "av7b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV8",
+            "seg": [
+              "av8t",
+              "av8b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV9",
+            "seg": [
+              "av9t",
+              "av9b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV10",
+            "seg": [
+              "av10t",
+              "av10b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV11",
+            "seg": [
+              "av11t",
+              "av11b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aV12",
+            "seg": [
+              "av12t",
+              "av12b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aH0",
+            "seg": [
+              "ah0l",
+              "ah0r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "aH1",
+            "seg": [
+              "ah1l",
+              "ah1r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gAl",
+            "start": true
+          },
+          {
+            "id": "bV0",
+            "seg": [
+              "bv0t",
+              "bv0b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bV1",
+            "seg": [
+              "bv1t",
+              "bv1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bV2",
+            "seg": [
+              "bv2t",
+              "bv2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bV3",
+            "seg": [
+              "bv3t",
+              "bv3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bV4",
+            "seg": [
+              "bv4t",
+              "bv4b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bV5",
+            "seg": [
+              "bv5t",
+              "bv5b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bV6",
+            "seg": [
+              "bv6t",
+              "bv6b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bH0",
+            "seg": [
+              "bh0l",
+              "bh0r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bH1",
+            "seg": [
+              "bh1l",
+              "bh1r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "bH2",
+            "seg": [
+              "bh2l",
+              "bh2r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gBl",
+            "start": true
+          },
+          {
+            "id": "cV0",
+            "seg": [
+              "cv0t",
+              "cv0b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cV1",
+            "seg": [
+              "cv1t",
+              "cv1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cV2",
+            "seg": [
+              "cv2t",
+              "cv2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cV3",
+            "seg": [
+              "cv3t",
+              "cv3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cV4",
+            "seg": [
+              "cv4t",
+              "cv4b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cH0",
+            "seg": [
+              "ch0l",
+              "ch0r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cH1",
+            "seg": [
+              "ch1l",
+              "ch1r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cH2",
+            "seg": [
+              "ch2l",
+              "ch2r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "cH3",
+            "seg": [
+              "ch3l",
+              "ch3r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "gCl",
+            "start": true
+          },
+          {
+            "id": "tA",
+            "counters": "gA",
+            "n": 12,
+            "shape": "square",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tB",
+            "counters": "gB",
+            "n": 12,
+            "shape": "square",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tC",
+            "counters": "gC",
+            "n": 12,
+            "shape": "square",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fA",
+            "poly": [
+              "FA1",
+              "FA2",
+              "FA3",
+              "FA4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "fB",
+            "poly": [
+              "FB1",
+              "FB2",
+              "FB3",
+              "FB4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "fC",
+            "poly": [
+              "FC1",
+              "FC2",
+              "FC3",
+              "FC4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "aA",
+            "label": "12\\text{ tiles}",
+            "at": "LA1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "aB",
+            "label": "12\\text{ tiles}",
+            "at": "LB1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "aC",
+            "label": "12\\text{ tiles}",
+            "at": "LC1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "pA",
+            "label": "\\text{fence }26",
+            "at": "LA2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "pB",
+            "label": "\\text{fence }16",
+            "at": "LB2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "pC",
+            "label": "\\text{fence }14",
+            "at": "LC2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are our three gardens together. Every one has twelve tiles.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Three gardens, $12$ tiles each",
+              "at": "gardens"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aA",
+                "aB",
+                "aC"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC"
+              ],
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the fences are twenty-six, sixteen, and fourteen.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "pA",
+              "at": "twenty-six"
+            },
+            {
+              "do": "highlight",
+              "target": "fA",
+              "at": "twenty-six",
+              "until": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "pB",
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "fB",
+              "at": "sixteen",
+              "until": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "pC",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "fC",
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Same area, different perimeter. Now I really see it!",
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area counts the squares inside: length times width.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Area: length $\\times$ width",
+              "at": "Area"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC"
+              ],
+              "at": "squares"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Perimeter measures around: add the sides.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Perimeter: add the sides",
+              "at": "Perimeter"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fA",
+                "fB",
+                "fC"
+              ],
+              "at": "around"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And either one, read backwards, finds a missing side.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Read backwards: find a missing side.",
+              "at": "backwards"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

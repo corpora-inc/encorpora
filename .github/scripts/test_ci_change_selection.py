@@ -98,9 +98,19 @@ def test_amp_content_change_runs_amp_and_its_film_and_site_consumers(tmp_path, r
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
 def test_film_only_change_runs_only_film_unit_tests(tmp_path, repo, event):
     base = repo.git('rev-parse', 'HEAD')
-    head = repo.commit(['amp/film/cast.ts', 'amp/film/lessons/rectangle-area.json'])
+    head = repo.commit(['amp/film/make.ts', 'amp/film/lessons/rectangle-area.json'])
     values = repo.select(tmp_path, event, base, head)
     assert on(values) == {'amp_film'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_film_file_the_app_bundles_also_runs_the_build_and_its_budget(tmp_path, repo, event):
+    # The film player and what it draws with are in the web app's bundle.
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['amp/film/cast.ts'])
+    values = repo.select(tmp_path, event, base, head)
+    # At most the planner's smoke tests besides; no database, browser or content work.
+    assert {'amp', 'amp_build', 'amp_film'} <= on(values) <= {'amp', 'amp_core', 'amp_build', 'amp_film'}
 
 
 def test_oracle_only_change_runs_its_consumer_tests_without_build_or_database(tmp_path, repo):

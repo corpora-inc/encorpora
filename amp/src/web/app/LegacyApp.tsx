@@ -47,7 +47,7 @@ import { useLoggedError, requestMessage } from "../feedback";
 import { Toast } from "../ui/Toast";
 import { AccountSessionChanged } from "../lib/account-session";
 import { loadFrontier } from "../lib/frontier-load";
-import { FILM_CAPABILITY } from "../../content/lesson-films";
+import { FILM_CAPABILITY } from "../../content/lesson-film-schema";
 import { noteActiveProblem } from "../lib/student-activity";
 import { forgetHelp, helpUsedBefore, noteHelp } from "../lib/help-events";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";

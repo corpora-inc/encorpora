@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { LessonFilm } from "../../../content/lesson-films";
+import type { LessonFilm } from "../../../content/lesson-film-schema";
 
 /** A film's length as a player shows it: 1:30. */
 export function filmDuration(seconds: number) {

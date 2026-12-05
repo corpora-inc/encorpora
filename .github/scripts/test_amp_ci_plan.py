@@ -1,3 +1,4 @@
+import errno
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,7 @@ import subprocess
 import pytest
 import yaml
 
-from amp_ci_plan import COMPLETENESS_TEST, RATCHET_TEST, ROOT, browser_entries, plan, test_catalog as catalog
+from amp_ci_plan import COMPLETENESS_TEST, RATCHET_TEST, ROOT, browser_entries, browser_inputs, plan, test_catalog as catalog
 
 
 def test_single_database_regression_does_not_rebuild_or_sweep_unrelated_suites():
@@ -467,16 +468,110 @@ def test_browser_lanes_verify_configured_font_before_journeys():
         assert not steps[verify].get('continue-on-error')
 
 
-def test_publishing_lesson_films_checks_the_manifest_without_runtime_suites():
+def test_publishing_lesson_films_builds_the_app_and_checks_its_budget_without_runtime_suites():
+    # The manifest is bundled into the app's code (a chunk of its own, loaded
+    # where films are listed): a publish changes what browsers download, so
+    # it runs the build, whose last step is the bundle budget. The film's own
+    # lesson file is the film kit's alone.
     for quick in (True, False):
         result = plan(['amp/src/content/films/manifest.json', 'amp/film/lessons/x--sx.json'], quick=quick)
         assert 'tests/lesson-films.test.ts' in result['core']
-        assert result['typecheck']
+        assert result['typecheck'] and result['build']
         assert not result['database']
-        for key in ('build', 'colors', 'browser', 'browser_scripts', 'content', 'native'):
+        for key in ('colors', 'browser', 'browser_scripts', 'content', 'native'):
             assert not result[key], key
+        lessons_only = plan(['amp/film/lessons/x--sx.json'], quick=quick)
+        assert not lessons_only['build'] and not lessons_only['affected']
     assert (ROOT / 'amp/src/content/films/manifest.json').is_file()
     assert (ROOT / 'amp/tests/lesson-films.test.ts').is_file()
+    package = json.loads((ROOT / 'amp/package.json').read_text())['scripts']
+    assert 'check-bundle-budget.ts' in package['build:public-pathways']
+    assert 'npm run build:public-pathways' in package['build']
+
+
+def test_a_file_outside_src_that_the_app_bundles_runs_the_build():
+    # The film player is the film kit's, but the app bundles it (the film
+    # screen imports it): a change to it, or to anything it imports, is a
+    # change to the app's code and to its budget.
+    bundled = browser_inputs(ROOT)
+    assert 'amp/film/player.ts' in bundled and 'amp/film/stage.ts' in bundled
+    assert 'amp/src/content/films/manifest.json' in bundled
+    assert not any(path.startswith('amp/film/line/') or '/__tests__/' in path or '.test.' in path for path in bundled)
+    for quick in (True, False):
+        result = plan(['amp/film/player.ts'], quick=quick)
+        assert result['build'] and result['typecheck'], quick
+        assert not result['database'] and not result['content']
+
+
+def test_browser_inputs_follow_relative_imports_from_the_web_app(tmp_path):
+    for folder in ('amp/src/web/screens', 'amp/src/content/films', 'amp/kit', 'amp/tests', 'amp/scripts'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/src/web/screens/Screen.tsx').write_text(
+        'import { a } from "../../../kit/a";\nconst later = () => import("../../content/data");\n')
+    (tmp_path / 'amp/src/content/data.ts').write_text('import list from "./films/list.json";\nexport { list };\n')
+    (tmp_path / 'amp/src/content/films/list.json').write_text('{}')
+    (tmp_path / 'amp/kit/a.ts').write_text('export * from "./b";\n')
+    (tmp_path / 'amp/kit/b.ts').write_text('export const b = 1;\n')
+    (tmp_path / 'amp/kit/tool.ts').write_text('import "./b";\n')
+    (tmp_path / 'amp/src/web/screens/Screen.test.tsx').write_text('import "../../../kit/tool";\n')
+    bundled = browser_inputs(tmp_path)
+    assert {'amp/kit/a.ts', 'amp/kit/b.ts', 'amp/src/content/data.ts', 'amp/src/content/films/list.json'} <= bundled
+    assert 'amp/kit/tool.ts' not in bundled
+
+
+def _web_tree(tmp_path, kit_source):
+    for folder in ('amp/src/web', 'amp/kit'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/src/web/App.tsx').write_text('import { count } from "../../kit/count";\n')
+    (tmp_path / 'amp/kit/count.ts').write_text(kit_source)
+    return tmp_path
+
+
+def test_browser_inputs_read_only_real_imports_not_the_word_from_in_code_text(tmp_path):
+    # The film source that once read as an import spanning many lines, then
+    # every way the word `from` or `import` turns up in code that imports nothing.
+    film = (Path(__file__).parent / 'fixtures/film-things-count.ts').read_text()
+    text = film + (
+        '// copied from "./secret" and from \'./secret\'\n'
+        '/* import "./secret"; export * from "./secret" */\n'
+        'const said = "pick one from \'./secret\'";\n'
+        "const note = 'from \"./secret\"';\n"
+        'const line = `from "./secret"`;\n'
+        'const tpl = `import("./secret") ${said} from "./secret"`;\n'
+        'const call = load(from "./secret");\n'
+        'import {\n  real,\n  type Other,\n} from "./real";\n'
+        "export { more } from './more.js';\n"
+        'import data from "./data.json" with { type: "json" };\n'
+        'import "./side";\n'
+        'const later = () => import(\n  "./later?url"\n);\n'
+    )
+    root = _web_tree(tmp_path, text)
+    for name in ('secret', 'real', 'more', 'side', 'later'):
+        (root / f'amp/kit/{name}.ts').write_text('export const x = 1;\n')
+    (root / 'amp/kit/data.json').write_text('{}')
+    bundled = browser_inputs(root)
+    assert {'amp/kit/count.ts', 'amp/kit/real.ts', 'amp/kit/more.ts', 'amp/kit/side.ts', 'amp/kit/later.ts', 'amp/kit/data.json'} <= bundled
+    assert 'amp/kit/secret.ts' not in bundled
+
+
+def test_browser_inputs_treat_a_path_the_filesystem_rejects_as_no_file(tmp_path, monkeypatch, capsys):
+    # A candidate the filesystem cannot even stat (on Linux, ENAMETOOLONG
+    # raises from Path.is_file before Python 3.14) is not a file; the plan goes on.
+    long = 'a' * 300
+    root = _web_tree(tmp_path, f'import "./{long}";\nimport "./b";\n')
+    (root / 'amp/kit/b.ts').write_text('export const b = 1;\n')
+    is_file = Path.is_file
+
+    def stat_or_raise(path):
+        if long in path.name:
+            raise OSError(errno.ENAMETOOLONG, 'File name too long', str(path))
+        return is_file(path)
+
+    monkeypatch.setattr(Path, 'is_file', stat_or_raise)
+    bundled = browser_inputs(root)
+    assert {'amp/kit/count.ts', 'amp/kit/b.ts'} <= bundled
+    assert 'File name too long' in capsys.readouterr().err
 
 
 @pytest.mark.parametrize('path', ['amp/src/web/features/family/Today.tsx', 'amp/src/web/lib/api.ts'])
