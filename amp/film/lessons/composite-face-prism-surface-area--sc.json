@@ -1,0 +1,8325 @@
+{
+  "id": "composite-face-prism-surface-area--sc",
+  "title": "Count every piece once: composite area, volume and surface area",
+  "skill": "composite-measurement",
+  "teaches": [
+    "composite-area",
+    "composite-face-prism-volume",
+    "geo-ring-area",
+    "ring-area-steps"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.9,
+          11.6,
+          8.5
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            7,
+            0
+          ],
+          "C": [
+            7,
+            2
+          ],
+          "D": [
+            4,
+            2
+          ],
+          "E": [
+            4,
+            6
+          ],
+          "F": [
+            0,
+            6
+          ],
+          "B2": [
+            8.3,
+            1
+          ],
+          "C2": [
+            8.3,
+            3
+          ],
+          "D2": [
+            5.3,
+            3
+          ],
+          "E2": [
+            5.3,
+            7
+          ],
+          "F2": [
+            1.3,
+            7
+          ],
+          "u1": [
+            9.4,
+            7.2
+          ],
+          "u2": [
+            10.4,
+            7.2
+          ],
+          "u3": [
+            10.4,
+            8.2
+          ],
+          "u4": [
+            9.4,
+            8.2
+          ],
+          "uL": [
+            9.9,
+            7.2
+          ],
+          "c1": [
+            9.4,
+            4.1
+          ],
+          "c2": [
+            10.4,
+            4.1
+          ],
+          "c3": [
+            10.4,
+            5.1
+          ],
+          "c4": [
+            9.4,
+            5.1
+          ],
+          "c5": [
+            11.05,
+            5.6
+          ],
+          "c6": [
+            10.05,
+            5.6
+          ],
+          "c7": [
+            11.05,
+            4.6
+          ],
+          "cL": [
+            9.9,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "top",
+            "poly": [
+              "F",
+              "E",
+              "E2",
+              "F2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wall",
+            "poly": [
+              "D",
+              "E",
+              "E2",
+              "D2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "floor",
+            "poly": [
+              "C",
+              "D",
+              "D2",
+              "C2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "right",
+            "poly": [
+              "B",
+              "C",
+              "C2",
+              "B2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "front",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "s",
+            "tex": "7"
+          },
+          {
+            "id": "d6",
+            "dim": [
+              "A",
+              "F"
+            ],
+            "side": "w",
+            "tex": "6"
+          },
+          {
+            "id": "d4",
+            "dim": [
+              "F2",
+              "E2"
+            ],
+            "side": "n",
+            "tex": "4"
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "B2",
+              "C2"
+            ],
+            "side": "e",
+            "tex": "2"
+          },
+          {
+            "id": "ddep",
+            "dim": [
+              "B",
+              "B2"
+            ],
+            "side": "se",
+            "tex": "2\\text{ deep}"
+          },
+          {
+            "id": "usq",
+            "poly": [
+              "u1",
+              "u2",
+              "u3",
+              "u4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "usqL",
+            "label": "1\\text{ cm}^2",
+            "at": "uL",
+            "dir": "s",
+            "far": 0.5,
+            "size": "s"
+          },
+          {
+            "id": "cf",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 1.5,
+            "group": "cube"
+          },
+          {
+            "id": "ct",
+            "poly": [
+              "c4",
+              "c3",
+              "c5",
+              "c6"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 1.5,
+            "group": "cube"
+          },
+          {
+            "id": "cs",
+            "poly": [
+              "c2",
+              "c7",
+              "c5",
+              "c3"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 1.5,
+            "group": "cube"
+          },
+          {
+            "id": "cubeL",
+            "label": "1\\text{ cm}^3",
+            "at": "cL",
+            "dir": "s",
+            "far": 0.5,
+            "size": "s",
+            "group": "cube"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a wooden block shaped like a capital L. Its front is seven centimeters across and six tall. The top edge is four, the right edge is two, and the block is two centimeters deep.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much wood? How much paper?"
+            },
+            {
+              "do": "text",
+              "text": "All lengths in cm."
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "wooden",
+              "until": "seven"
+            },
+            {
+              "do": "show",
+              "target": "d7",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "d6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "d4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "ddep",
+              "at": "deep"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There are three questions. First: how many square centimeters cover its flat front face? That is its area.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "wall",
+                "floor",
+                "right",
+                "front"
+              ],
+              "at": "three",
+              "until": "First"
+            },
+            {
+              "do": "show",
+              "target": [
+                "usq",
+                "usqL"
+              ],
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "flat"
+            },
+            {
+              "do": "text",
+              "text": "Area: squares covering a flat face, in $\\text{cm}^2$.",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second: how much wood is inside the block? That is its volume, counted in centimeter cubes.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "wall",
+                "floor",
+                "right",
+                "front"
+              ],
+              "at": "wood"
+            },
+            {
+              "do": "show",
+              "target": "cube",
+              "at": "cubes"
+            },
+            {
+              "do": "text",
+              "text": "Volume: cubes that fill the solid, in $\\text{cm}^3$.",
+              "at": "volume"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Third: how much paper wraps the whole outside: the front and the back, the top and the bottom, and all the sides? That is its surface area, counted in squares again.",
+          "pause": 1.75,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "wall",
+                "floor",
+                "right",
+                "front"
+              ],
+              "at": "outside",
+              "until": "front"
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "front",
+              "until": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "top",
+              "until": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "right",
+                "wall",
+                "floor"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "text",
+              "text": "Surface area: squares covering every outside face, in $\\text{cm}^2$.",
+              "at": "surface"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.9,
+          -1.9,
+          9.0,
+          7.7
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            7,
+            0
+          ],
+          "C": [
+            7,
+            2
+          ],
+          "D": [
+            4,
+            2
+          ],
+          "E": [
+            4,
+            6
+          ],
+          "F": [
+            0,
+            6
+          ],
+          "M": [
+            0,
+            2
+          ],
+          "kw1": [
+            4,
+            2
+          ],
+          "kw2": [
+            4,
+            6
+          ],
+          "kf1": [
+            4,
+            2
+          ],
+          "kf2": [
+            7,
+            2
+          ],
+          "n1": [
+            4,
+            2.8
+          ],
+          "n2": [
+            7,
+            2.8
+          ],
+          "n3": [
+            7,
+            6.8
+          ],
+          "n4": [
+            4,
+            6.8
+          ],
+          "nc": [
+            5.5,
+            4.8
+          ],
+          "r1c": [
+            3.5,
+            1
+          ],
+          "r2c": [
+            2,
+            4
+          ],
+          "qWp": [
+            4.6,
+            4
+          ],
+          "qFp": [
+            5.5,
+            2.55
+          ],
+          "gA": [
+            0,
+            2
+          ],
+          "gB": [
+            0,
+            6
+          ],
+          "t3p": [
+            5.5,
+            6.8
+          ],
+          "t4p": [
+            7,
+            4.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "Lw",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "R1",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "M"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5
+          },
+          {
+            "id": "R2",
+            "poly": [
+              "M",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2.5,
+            "group": "gR2"
+          },
+          {
+            "id": "split",
+            "seg": [
+              "M",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "rA",
+            "angle": [
+              "F",
+              "A",
+              "B"
+            ],
+            "right": true,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "rB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "B",
+              "C",
+              "D"
+            ],
+            "right": true,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "E",
+              "D",
+              "C"
+            ],
+            "right": true,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "rE",
+            "angle": [
+              "D",
+              "E",
+              "F"
+            ],
+            "right": true,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "rF",
+            "angle": [
+              "E",
+              "F",
+              "A"
+            ],
+            "right": true,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "l1",
+            "label": "7 \\times 2 = 14",
+            "at": "r1c",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "l2",
+            "label": "4 \\times 4 = 16",
+            "at": "r2c",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "group": "gR2",
+            "flies": true
+          },
+          {
+            "id": "d7",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "s",
+            "tex": "7",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dim": [
+              "A",
+              "F"
+            ],
+            "side": "w",
+            "tex": "6",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dim": [
+              "F",
+              "E"
+            ],
+            "side": "n",
+            "tex": "4",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "B",
+              "C"
+            ],
+            "side": "e",
+            "tex": "2",
+            "start": true
+          },
+          {
+            "id": "cW",
+            "seg": [
+              "kw1",
+              "kw2"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "mvW",
+            "start": true
+          },
+          {
+            "id": "cF",
+            "seg": [
+              "kf1",
+              "kf2"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "mvF",
+            "start": true
+          },
+          {
+            "id": "qW",
+            "label": "?",
+            "at": "qWp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "mvW",
+            "start": true
+          },
+          {
+            "id": "aW",
+            "label": "4",
+            "at": "qWp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "mvW"
+          },
+          {
+            "id": "qF",
+            "label": "?",
+            "at": "qFp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "mvF",
+            "start": true
+          },
+          {
+            "id": "aF",
+            "label": "3",
+            "at": "qFp",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "mvF"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2.5,
+            "solid": true,
+            "group": "gT"
+          },
+          {
+            "id": "lt3",
+            "label": "3",
+            "at": "t3p",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "group": "gT"
+          },
+          {
+            "id": "lt4",
+            "label": "4",
+            "at": "t4p",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "group": "gT"
+          },
+          {
+            "id": "lt12",
+            "label": "12",
+            "at": "nc",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "group": "gT"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start with the front face. It is a composite figure, built here from rectangles. Every corner is a square corner, but two edges have no labels.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the area of the L-shaped face."
+            },
+            {
+              "do": "term",
+              "word": "composite figure",
+              "meaning": "A shape made of simpler shapes that don't overlap."
+            },
+            {
+              "do": "highlight",
+              "target": "Lw",
+              "at": "front",
+              "until": "composite"
+            },
+            {
+              "do": "draw",
+              "target": "split",
+              "at": "rectangles"
+            },
+            {
+              "do": "show",
+              "target": "rights",
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cW",
+                "cF",
+                "qW",
+                "qF"
+              ],
+              "at": "two",
+              "until": "labels"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the wall of the notch over to the right edge. Together they match the left side, six. So the wall is six minus two, which is four.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "rights",
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "mvW",
+              "by": [
+                3,
+                0
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cW",
+                "d2"
+              ],
+              "at": "Together",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "d6",
+              "at": "left",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "6 - 2 = \\cw{4}",
+              "note": "\\text{wall}",
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "qW",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "aW",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide the floor of the notch up beside the top edge. Together they match the bottom, seven. So the floor is seven minus four, which is three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": "mvF",
+              "by": [
+                0,
+                4
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cF",
+                "d4"
+              ],
+              "at": "Together",
+              "until": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "d7",
+              "at": "bottom",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "7 - 4 = \\cw{3}",
+              "note": "\\text{floor}",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "qF",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "aF",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the four and the three back on the notch. Now every edge is known.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "slide",
+              "target": "mvW",
+              "by": [
+                -3,
+                0
+              ],
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "mvF",
+              "by": [
+                0,
+                -4
+              ],
+              "at": "Put"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cW",
+                "cF"
+              ],
+              "at": "known"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aW",
+                "aF"
+              ],
+              "at": "known"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The face splits into two rectangles. The bottom one is seven by two: fourteen. The top one is four by four: sixteen.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Split it into two rectangles."
+            },
+            {
+              "do": "show",
+              "target": [
+                "R1",
+                "R2"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Lw",
+                "split"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "gR2",
+                "d4",
+                "aW"
+              ],
+              "by": [
+                0,
+                0.8
+              ],
+              "at": "rectangles"
+            },
+            {
+              "do": "highlight",
+              "target": "R1",
+              "at": "bottom",
+              "until": "top"
+            },
+            {
+              "do": "write",
+              "tex": "7 \\times 2 + 4 \\times 4",
+              "fresh": true,
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "R2",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourteen plus sixteen is thirty square centimeters.",
+          "pause": 1.15,
+          "do": [
+            {
+              "do": "slide",
+              "target": [
+                "gR2",
+                "d4",
+                "aW"
+              ],
+              "by": [
+                0,
+                -0.8
+              ],
+              "at": "Fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "= 14 + 16 = 30",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is a second way. Fill the notch with a three by four tile, and the L becomes a full seven by six rectangle: forty two square centimeters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Or: fill the notch, then take it away."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l1",
+                "l2",
+                "aW",
+                "aF"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tile",
+                "lt3",
+                "lt4"
+              ],
+              "at": "Fill"
+            },
+            {
+              "do": "slide",
+              "target": "gT",
+              "by": [
+                0,
+                -0.8
+              ],
+              "at": "tile"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lt3",
+                "lt4"
+              ],
+              "at": "three",
+              "until": "full"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "R1",
+                "R2",
+                "tile"
+              ],
+              "at": "full"
+            },
+            {
+              "do": "write",
+              "tex": "7 \\times 6 = 42",
+              "fresh": true,
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But forty two also counts the empty notch: seven times six alone is a common slip.",
+          "pause": 0.81,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "notch",
+              "until": "Seven"
+            },
+            {
+              "do": "watch",
+              "text": "$7 \\times 6$ counts the empty notch: take it away.",
+              "at": "slip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lift the tile back out. It is three by four, twelve. Forty two minus twelve leaves thirty square centimeters: the same area.",
+          "pause": 1.77,
+          "do": [
+            {
+              "do": "slide",
+              "target": "gT",
+              "by": [
+                0.9,
+                0.8
+              ],
+              "at": "lift"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "7 \\times 6 - 3 \\times 4",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lt12",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "= 42 - 12 = 30",
+              "at": "Forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "R1",
+                "R2"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "answer",
+              "tex": "30\\text{ cm}^2",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.9,
+          10.2,
+          8.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            7,
+            0
+          ],
+          "C": [
+            7,
+            2
+          ],
+          "D": [
+            4,
+            2
+          ],
+          "E": [
+            4,
+            6
+          ],
+          "F": [
+            0,
+            6
+          ],
+          "bB": [
+            7,
+            0
+          ],
+          "bC": [
+            7,
+            2
+          ],
+          "bD": [
+            4,
+            2
+          ],
+          "bE": [
+            4,
+            6
+          ],
+          "bF": [
+            0,
+            6
+          ],
+          "t1": [
+            1,
+            6
+          ],
+          "t2": [
+            2,
+            6
+          ],
+          "t3": [
+            3,
+            6
+          ],
+          "f1": [
+            5,
+            2
+          ],
+          "f2": [
+            6,
+            2
+          ],
+          "r1": [
+            7,
+            1
+          ],
+          "w1": [
+            4,
+            3
+          ],
+          "w2": [
+            4,
+            4
+          ],
+          "w3": [
+            4,
+            5
+          ],
+          "m1": [
+            1,
+            6
+          ],
+          "m2": [
+            2,
+            6
+          ],
+          "m3": [
+            3,
+            6
+          ],
+          "m4": [
+            5,
+            2
+          ],
+          "m5": [
+            6,
+            2
+          ],
+          "m6": [
+            7,
+            1
+          ],
+          "m7": [
+            4,
+            3
+          ],
+          "m8": [
+            4,
+            4
+          ],
+          "m9": [
+            4,
+            5
+          ],
+          "s1": [
+            0.65,
+            6.5
+          ],
+          "s2": [
+            4.65,
+            6.5
+          ],
+          "s3": [
+            4.65,
+            2.5
+          ],
+          "s4": [
+            7.65,
+            2.5
+          ],
+          "s5": [
+            7.65,
+            0.5
+          ],
+          "gA": [
+            0,
+            2
+          ],
+          "gB": [
+            0,
+            6
+          ],
+          "sl1": [
+            0,
+            0
+          ],
+          "sl2": [
+            7,
+            0
+          ],
+          "sl3": [
+            7,
+            2
+          ],
+          "sl4": [
+            4,
+            2
+          ],
+          "sl5": [
+            4,
+            6
+          ],
+          "sl6": [
+            0,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "top",
+            "poly": [
+              "F",
+              "E",
+              "bE",
+              "bF"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wall",
+            "poly": [
+              "D",
+              "E",
+              "bE",
+              "bD"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "floor",
+            "poly": [
+              "C",
+              "D",
+              "bD",
+              "bC"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "right",
+            "poly": [
+              "B",
+              "C",
+              "bC",
+              "bB"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "front",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "g1",
+            "grid": [
+              7,
+              2
+            ],
+            "at": "gA",
+            "fill": "wood",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "g2",
+            "grid": [
+              4,
+              4
+            ],
+            "at": "gB",
+            "fill": "wood",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "dl1",
+            "seg": [
+              "t1",
+              "m1"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl2",
+            "seg": [
+              "t2",
+              "m2"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl3",
+            "seg": [
+              "t3",
+              "m3"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl4",
+            "seg": [
+              "f1",
+              "m4"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl5",
+            "seg": [
+              "f2",
+              "m5"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl6",
+            "seg": [
+              "r1",
+              "m6"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl7",
+            "seg": [
+              "w1",
+              "m7"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl8",
+            "seg": [
+              "w2",
+              "m8"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dl9",
+            "seg": [
+              "w3",
+              "m9"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "sm1",
+            "seg": [
+              "s1",
+              "s2"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "group": "seams"
+          },
+          {
+            "id": "sm2",
+            "seg": [
+              "s3",
+              "s2"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "group": "seams"
+          },
+          {
+            "id": "sm3",
+            "seg": [
+              "s3",
+              "s4"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "group": "seams"
+          },
+          {
+            "id": "sm4",
+            "seg": [
+              "s5",
+              "s4"
+            ],
+            "ink": "paper",
+            "w": 1.2,
+            "group": "seams"
+          },
+          {
+            "id": "slc",
+            "poly": [
+              "sl1",
+              "sl2",
+              "sl3",
+              "sl4",
+              "sl5",
+              "sl6"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "ddep",
+            "dim": [
+              "B",
+              "bB"
+            ],
+            "side": "se",
+            "tex": "2\\text{ deep}"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now give the face some depth. Push each of the thirty squares straight back one centimeter, and each one becomes a centimeter cube.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the volume of the L-shaped block."
+            },
+            {
+              "do": "text",
+              "text": "Squares become 1 cm cubes."
+            },
+            {
+              "do": "move",
+              "at": "back",
+              "points": {
+                "bB": [
+                  7.65,
+                  0.5
+                ],
+                "bC": [
+                  7.65,
+                  2.5
+                ],
+                "bD": [
+                  4.65,
+                  2.5
+                ],
+                "bE": [
+                  4.65,
+                  6.5
+                ],
+                "bF": [
+                  0.65,
+                  6.5
+                ],
+                "m1": [
+                  1.65,
+                  6.5
+                ],
+                "m2": [
+                  2.65,
+                  6.5
+                ],
+                "m3": [
+                  3.65,
+                  6.5
+                ],
+                "m4": [
+                  5.65,
+                  2.5
+                ],
+                "m5": [
+                  6.65,
+                  2.5
+                ],
+                "m6": [
+                  7.65,
+                  1.5
+                ],
+                "m7": [
+                  4.65,
+                  3.5
+                ],
+                "m8": [
+                  4.65,
+                  4.5
+                ],
+                "m9": [
+                  4.65,
+                  5.5
+                ]
+              }
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "wall",
+                "floor",
+                "right"
+              ],
+              "at": "cube"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One centimeter deep: one layer of thirty cubes.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "One layer: 30 cubes.",
+              "at": "layer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The block is two centimeters deep, so a second layer of thirty fits right behind the first.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "seams",
+              "at": "second"
+            },
+            {
+              "do": "move",
+              "at": "second",
+              "points": {
+                "bB": [
+                  8.3,
+                  1
+                ],
+                "bC": [
+                  8.3,
+                  3
+                ],
+                "bD": [
+                  5.3,
+                  3
+                ],
+                "bE": [
+                  5.3,
+                  7
+                ],
+                "bF": [
+                  1.3,
+                  7
+                ],
+                "m1": [
+                  2.3,
+                  7
+                ],
+                "m2": [
+                  3.3,
+                  7
+                ],
+                "m3": [
+                  4.3,
+                  7
+                ],
+                "m4": [
+                  6.3,
+                  3
+                ],
+                "m5": [
+                  7.3,
+                  3
+                ],
+                "m6": [
+                  8.3,
+                  2
+                ],
+                "m7": [
+                  5.3,
+                  4
+                ],
+                "m8": [
+                  5.3,
+                  5
+                ],
+                "m9": [
+                  5.3,
+                  6
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "ddep",
+              "at": "behind"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two layers of thirty: thirty times two is sixty cubes.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "30 \\times 2 = 60",
+              "note": "\\text{two layers}",
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A solid like this is called a right prism: two matching ends, here the front L and the back L, joined straight back by rectangles.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "wall",
+                "floor",
+                "right",
+                "front"
+              ],
+              "at": "solid",
+              "until": "prism"
+            },
+            {
+              "do": "clear",
+              "at": "prism"
+            },
+            {
+              "do": "term",
+              "word": "right prism",
+              "meaning": "Two matching ends joined straight back by rectangles.",
+              "at": "prism"
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "front",
+              "until": "back"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "wall",
+                "floor",
+                "right"
+              ],
+              "at": "rectangles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut it anywhere parallel to the front, and the slice is the same L. So the volume is the face area times the depth.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "slc",
+              "at": "Cut"
+            },
+            {
+              "do": "move",
+              "at": "parallel",
+              "dur": 1.5,
+              "points": {
+                "sl1": [
+                  0.65,
+                  0.5
+                ],
+                "sl2": [
+                  7.65,
+                  0.5
+                ],
+                "sl3": [
+                  7.65,
+                  2.5
+                ],
+                "sl4": [
+                  4.65,
+                  2.5
+                ],
+                "sl5": [
+                  4.65,
+                  6.5
+                ],
+                "sl6": [
+                  0.65,
+                  6.5
+                ]
+              }
+            },
+            {
+              "do": "highlight",
+              "target": "slc",
+              "at": "same",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "face",
+              "until": "depth"
+            },
+            {
+              "do": "highlight",
+              "target": "ddep",
+              "at": "depth"
+            },
+            {
+              "do": "hide",
+              "target": "slc",
+              "at": "depth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Textbooks write V equals B h. B is the base area, here the L face. h is the height, the distance between the two L faces: here the depth, two centimeters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "V = Bh",
+              "label": "Volume of a right prism",
+              "at": "Textbooks"
+            },
+            {
+              "do": "text",
+              "text": "$B$: base area, the L face. $h$: depth between bases, 2 cm.",
+              "tone": "muted",
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "front",
+              "at": "base",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "ddep",
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "B h is thirty times two: the volume of the block is sixty cubic centimeters.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "V = 30 \\times 2 = 60",
+              "at": "thirty",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "60\\text{ cm}^3",
+              "at": "volume"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          6.95,
+          1.9,
+          19.05,
+          12.1
+        ],
+        "points": {
+          "A": [
+            8.85,
+            3.5
+          ],
+          "B": [
+            15.85,
+            3.5
+          ],
+          "C": [
+            15.85,
+            5.5
+          ],
+          "D": [
+            12.85,
+            5.5
+          ],
+          "E": [
+            12.85,
+            9.5
+          ],
+          "F": [
+            8.85,
+            9.5
+          ],
+          "A2": [
+            10.15,
+            4.5
+          ],
+          "B2": [
+            17.15,
+            4.5
+          ],
+          "C2": [
+            17.15,
+            6.5
+          ],
+          "D2": [
+            14.15,
+            6.5
+          ],
+          "E2": [
+            14.15,
+            10.5
+          ],
+          "F2": [
+            10.15,
+            10.5
+          ],
+          "p1a": [
+            8.85,
+            3.5
+          ],
+          "p1b": [
+            15.85,
+            3.5
+          ],
+          "p1c": [
+            17.15,
+            4.5
+          ],
+          "p1d": [
+            10.15,
+            4.5
+          ],
+          "p2a": [
+            15.85,
+            3.5
+          ],
+          "p2b": [
+            15.85,
+            5.5
+          ],
+          "p2c": [
+            17.15,
+            6.5
+          ],
+          "p2d": [
+            17.15,
+            4.5
+          ],
+          "p3a": [
+            15.85,
+            5.5
+          ],
+          "p3b": [
+            12.85,
+            5.5
+          ],
+          "p3c": [
+            14.15,
+            6.5
+          ],
+          "p3d": [
+            17.15,
+            6.5
+          ],
+          "p4a": [
+            12.85,
+            5.5
+          ],
+          "p4b": [
+            12.85,
+            9.5
+          ],
+          "p4c": [
+            14.15,
+            10.5
+          ],
+          "p4d": [
+            14.15,
+            6.5
+          ],
+          "p5a": [
+            12.85,
+            9.5
+          ],
+          "p5b": [
+            8.85,
+            9.5
+          ],
+          "p5c": [
+            10.15,
+            10.5
+          ],
+          "p5d": [
+            14.15,
+            10.5
+          ],
+          "p6a": [
+            8.85,
+            9.5
+          ],
+          "p6b": [
+            8.85,
+            3.5
+          ],
+          "p6c": [
+            10.15,
+            4.5
+          ],
+          "p6d": [
+            10.15,
+            10.5
+          ],
+          "k1": [
+            13,
+            7
+          ],
+          "k2": [
+            13,
+            7
+          ],
+          "k3": [
+            13,
+            7
+          ],
+          "k4": [
+            13,
+            7
+          ],
+          "k5": [
+            13,
+            7
+          ],
+          "k6": [
+            13,
+            7
+          ],
+          "z0": [
+            13,
+            7
+          ],
+          "z26": [
+            13,
+            7
+          ],
+          "z2": [
+            13,
+            7
+          ],
+          "qA": [
+            13,
+            7
+          ],
+          "qB": [
+            13,
+            7
+          ],
+          "qC": [
+            13,
+            7
+          ],
+          "qD": [
+            13,
+            7
+          ],
+          "qE": [
+            13,
+            7
+          ],
+          "qF": [
+            13,
+            7
+          ],
+          "lp7": [
+            13,
+            7
+          ],
+          "lp2": [
+            13,
+            7
+          ],
+          "lp3": [
+            13,
+            7
+          ],
+          "lp4a": [
+            13,
+            7
+          ],
+          "lp4b": [
+            13,
+            7
+          ],
+          "lp6": [
+            13,
+            7
+          ],
+          "fa30": [
+            13,
+            7
+          ],
+          "ba30": [
+            13,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "backL",
+            "poly": [
+              "A2",
+              "B2",
+              "C2",
+              "D2",
+              "E2",
+              "F2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "gBack",
+            "start": true
+          },
+          {
+            "id": "wtop",
+            "poly": [
+              "F",
+              "E",
+              "E2",
+              "F2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wwall",
+            "poly": [
+              "D",
+              "E",
+              "E2",
+              "D2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wfloor",
+            "poly": [
+              "C",
+              "D",
+              "D2",
+              "C2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wright",
+            "poly": [
+              "B",
+              "C",
+              "C2",
+              "B2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wfront",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "P1",
+            "poly": [
+              "p1a",
+              "p1b",
+              "p1c",
+              "p1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "P6",
+            "poly": [
+              "p6a",
+              "p6b",
+              "p6c",
+              "p6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "P3",
+            "poly": [
+              "p3a",
+              "p3b",
+              "p3c",
+              "p3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "P4",
+            "poly": [
+              "p4a",
+              "p4b",
+              "p4c",
+              "p4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "P2",
+            "poly": [
+              "p2a",
+              "p2b",
+              "p2c",
+              "p2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "P5",
+            "poly": [
+              "p5a",
+              "p5b",
+              "p5c",
+              "p5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "frontL",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "gFront",
+            "start": true
+          },
+          {
+            "id": "e1",
+            "seg": [
+              "qA",
+              "qB"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "e2",
+            "seg": [
+              "qB",
+              "qC"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "e3",
+            "seg": [
+              "qC",
+              "qD"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "e4",
+            "seg": [
+              "qD",
+              "qE"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "e5",
+            "seg": [
+              "qE",
+              "qF"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "e6",
+            "seg": [
+              "qF",
+              "qA"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "L7",
+            "label": "7",
+            "at": "lp7",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "L2",
+            "label": "2",
+            "at": "lp2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "L3",
+            "label": "3",
+            "at": "lp3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "L4a",
+            "label": "4",
+            "at": "lp4a",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "L4b",
+            "label": "4",
+            "at": "lp4b",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "L6",
+            "label": "6",
+            "at": "lp6",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "S7",
+            "label": "7",
+            "at": "k1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "S2",
+            "label": "2",
+            "at": "k2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "S3",
+            "label": "3",
+            "at": "k3",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "S4a",
+            "label": "4",
+            "at": "k4",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "S4b",
+            "label": "4",
+            "at": "k5",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "S6",
+            "label": "6",
+            "at": "k6",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "dS26",
+            "dim": [
+              "z0",
+              "z26"
+            ],
+            "side": "s",
+            "tex": "26"
+          },
+          {
+            "id": "dS2",
+            "dim": [
+              "z0",
+              "z2"
+            ],
+            "side": "w",
+            "tex": "2"
+          },
+          {
+            "id": "fA30",
+            "label": "30",
+            "at": "fa30",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "bA30",
+            "label": "30",
+            "at": "ba30",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "sA52",
+            "dim": [
+              "z0",
+              "z26"
+            ],
+            "side": "s",
+            "tex": "26 \\times 2 = 52"
+          },
+          {
+            "id": "hP3",
+            "poly": [
+              "p3a",
+              "p3b",
+              "p3c",
+              "p3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "sheer": true
+          },
+          {
+            "id": "hP4",
+            "poly": [
+              "p4a",
+              "p4b",
+              "p4c",
+              "p4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "sheer": true
+          },
+          {
+            "id": "hWF",
+            "poly": [
+              "C",
+              "D",
+              "D2",
+              "C2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "sheer": true
+          },
+          {
+            "id": "hWW",
+            "poly": [
+              "D",
+              "E",
+              "E2",
+              "D2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "sheer": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the paper. Imagine the block wrapped exactly, with no gaps and no overlaps.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the surface area of the L-shaped block."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frontL",
+                "P2",
+                "P3",
+                "P4",
+                "P5"
+              ],
+              "at": "paper"
+            },
+            {
+              "do": "text",
+              "text": "No gaps, no overlaps.",
+              "at": "gaps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To measure the paper, peel it off and lay it flat. First the two L-shaped ends come away: the front, and the back.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "frontL",
+              "at": "peel",
+              "until": "First"
+            },
+            {
+              "do": "view",
+              "to": [
+                -1.2,
+                -3.1,
+                27.2,
+                11.4
+              ],
+              "at": "peel"
+            },
+            {
+              "do": "move",
+              "at": "peel",
+              "dur": 0.05,
+              "points": {
+                "k1": [
+                  3.5,
+                  0.5
+                ],
+                "k2": [
+                  8,
+                  0.5
+                ],
+                "k3": [
+                  10.5,
+                  0.5
+                ],
+                "k4": [
+                  14,
+                  0.5
+                ],
+                "k5": [
+                  18,
+                  0.5
+                ],
+                "k6": [
+                  23,
+                  0.5
+                ],
+                "z0": [
+                  0,
+                  -0.5
+                ],
+                "z26": [
+                  26,
+                  -0.5
+                ],
+                "z2": [
+                  0,
+                  1.5
+                ],
+                "qA": [
+                  0,
+                  3.5
+                ],
+                "qB": [
+                  7,
+                  3.5
+                ],
+                "qC": [
+                  7,
+                  5.5
+                ],
+                "qD": [
+                  4,
+                  5.5
+                ],
+                "qE": [
+                  4,
+                  9.5
+                ],
+                "qF": [
+                  0,
+                  9.5
+                ],
+                "lp7": [
+                  3.5,
+                  2.5
+                ],
+                "lp2": [
+                  7.75,
+                  4.5
+                ],
+                "lp3": [
+                  5.6,
+                  6.5
+                ],
+                "lp4a": [
+                  4.75,
+                  7.9
+                ],
+                "lp4b": [
+                  2,
+                  10.5
+                ],
+                "lp6": [
+                  -0.75,
+                  6.5
+                ],
+                "fa30": [
+                  2,
+                  7.5
+                ],
+                "ba30": [
+                  21,
+                  7.5
+                ]
+              }
+            },
+            {
+              "do": "text",
+              "text": "Two L-shaped ends.",
+              "at": "ends"
+            },
+            {
+              "do": "slide",
+              "target": "gFront",
+              "by": [
+                -8.85,
+                0
+              ],
+              "at": "front"
+            },
+            {
+              "do": "slide",
+              "target": "gBack",
+              "by": [
+                8.85,
+                -1
+              ],
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the side rectangles unfold, one for every edge of the face: the bottom, the right side, the floor of the notch, the wall of the notch, the top, and the left side.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6"
+              ],
+              "at": "rectangles",
+              "until": "bottom"
+            },
+            {
+              "do": "move",
+              "at": "bottom",
+              "points": {
+                "p1a": [
+                  0,
+                  -0.5
+                ],
+                "p1b": [
+                  7,
+                  -0.5
+                ],
+                "p1c": [
+                  7,
+                  1.5
+                ],
+                "p1d": [
+                  0,
+                  1.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "S7",
+              "at": "bottom"
+            },
+            {
+              "do": "move",
+              "at": "right",
+              "points": {
+                "p2a": [
+                  7,
+                  -0.5
+                ],
+                "p2b": [
+                  7,
+                  1.5
+                ],
+                "p2c": [
+                  9,
+                  1.5
+                ],
+                "p2d": [
+                  9,
+                  -0.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "S2",
+              "at": "right"
+            },
+            {
+              "do": "move",
+              "at": "floor",
+              "points": {
+                "p3a": [
+                  12,
+                  -0.5
+                ],
+                "p3b": [
+                  9,
+                  -0.5
+                ],
+                "p3c": [
+                  9,
+                  1.5
+                ],
+                "p3d": [
+                  12,
+                  1.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "S3",
+              "at": "floor"
+            },
+            {
+              "do": "move",
+              "at": "wall",
+              "points": {
+                "p4a": [
+                  16,
+                  -0.5
+                ],
+                "p4b": [
+                  12,
+                  -0.5
+                ],
+                "p4c": [
+                  12,
+                  1.5
+                ],
+                "p4d": [
+                  16,
+                  1.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "S4a",
+              "at": "wall"
+            },
+            {
+              "do": "move",
+              "at": "top",
+              "points": {
+                "p5a": [
+                  20,
+                  -0.5
+                ],
+                "p5b": [
+                  16,
+                  -0.5
+                ],
+                "p5c": [
+                  16,
+                  1.5
+                ],
+                "p5d": [
+                  20,
+                  1.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "S4b",
+              "at": "top"
+            },
+            {
+              "do": "move",
+              "at": "left",
+              "points": {
+                "p6a": [
+                  20,
+                  -0.5
+                ],
+                "p6b": [
+                  26,
+                  -0.5
+                ],
+                "p6c": [
+                  26,
+                  1.5
+                ],
+                "p6d": [
+                  20,
+                  1.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "S6",
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "P1",
+              "at": "bottom",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "P2",
+              "at": "right",
+              "until": "floor"
+            },
+            {
+              "do": "highlight",
+              "target": "P3",
+              "at": "floor",
+              "until": "wall"
+            },
+            {
+              "do": "highlight",
+              "target": "P4",
+              "at": "wall",
+              "until": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "P5",
+              "at": "top",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "P6",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice the two panels tucked inside the notch: the floor and the wall. They are easy to miss, but the paper covers them too.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "hWF",
+                "hP3"
+              ],
+              "at": "floor"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hWW",
+                "hP4"
+              ],
+              "at": "wall"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "S3",
+                "S4a"
+              ],
+              "at": "easy"
+            },
+            {
+              "do": "watch",
+              "text": "Include the notch panels.",
+              "at": "miss"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left in the middle is bare wood, not paper. The paper is just two L shapes and one long strip.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wtop",
+                "wwall",
+                "wfloor",
+                "wright",
+                "wfront"
+              ],
+              "at": "bare",
+              "until": "not"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wtop",
+                "wwall",
+                "wfloor",
+                "wright",
+                "wfront",
+                "hWF",
+                "hWW"
+              ],
+              "at": "paper"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frontL",
+                "backL"
+              ],
+              "at": "two",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6"
+              ],
+              "at": "strip"
+            },
+            {
+              "do": "text",
+              "text": "Ends and strip: all the paper.",
+              "at": "strip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How long is the strip? Walk around the front face. The distance around a shape is its perimeter: seven, two, three, four, four, six.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "perimeter"
+            },
+            {
+              "do": "text",
+              "text": "Perimeter: the distance around.",
+              "at": "perimeter"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "hWF",
+                "hP3",
+                "hWW",
+                "hP4"
+              ],
+              "at": "How"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6"
+              ],
+              "at": "strip",
+              "until": "Walk"
+            },
+            {
+              "do": "draw",
+              "target": "e1",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "L7",
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": "e2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "L2",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "e3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "L3",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "e4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "L4a",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "e5",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "L4b",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "e6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "L6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Added up, the perimeter of the face is twenty six centimeters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "7+2+3+4+4+6",
+              "fresh": true,
+              "at": "Added"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6"
+              ],
+              "at": "perimeter"
+            },
+            {
+              "do": "write",
+              "tex": "= 26",
+              "note": "\\text{perimeter}",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The strip is that boundary straightened out: twenty six long, and two wide, the depth. Its area is twenty six times two, fifty two square centimeters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6"
+              ],
+              "at": "boundary",
+              "until": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "dS26",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "dS2",
+              "at": "wide"
+            },
+            {
+              "do": "write",
+              "tex": "26 \\times 2 = 52",
+              "fresh": true,
+              "at": "fifty"
+            },
+            {
+              "do": "hide",
+              "target": "dS26",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "sA52",
+              "at": "fifty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the two L faces, thirty square centimeters each, and the strip: sixty plus fifty two, one hundred twelve square centimeters.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Paper: two L faces and the strip."
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{2 \\times 30} + \\cg{26 \\times 2}",
+              "fresh": true,
+              "id": "saW"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frontL",
+                "backL"
+              ],
+              "at": "faces",
+              "until": "strip"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fA30",
+                "bA30"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6",
+                "sA52"
+              ],
+              "at": "strip"
+            },
+            {
+              "do": "write",
+              "tex": "= 60 + 52 = 112",
+              "at": "sixty",
+              "id": "saN"
+            },
+            {
+              "do": "answer",
+              "tex": "112\\text{ cm}^2",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any right prism, the paper is S equals two B plus P h: two base areas, plus the base's perimeter times the height, the distance between the bases.",
+          "pause": 0.89,
+          "do": [
+            {
+              "do": "clear",
+              "at": "paper"
+            },
+            {
+              "do": "write",
+              "tex": "S = \\cb{2B} + \\cg{Ph}",
+              "fresh": true,
+              "at": "paper",
+              "id": "saS"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frontL",
+                "backL"
+              ],
+              "at": "base",
+              "until": "perimeter"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6"
+              ],
+              "at": "perimeter",
+              "until": "height"
+            },
+            {
+              "do": "text",
+              "text": "$P$: perimeter of the base. $h$: distance between the bases.",
+              "tone": "muted",
+              "at": "perimeter",
+              "id": "saK"
+            },
+            {
+              "do": "highlight",
+              "target": "dS2",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here B is thirty, P is twenty six, and h is two: two times thirty plus twenty six times two, the same one hundred twelve.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "S = \\cb{2B} + \\cg{Ph}",
+              "fresh": true,
+              "at": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frontL",
+                "backL",
+                "fA30",
+                "bA30"
+              ],
+              "at": "thirty",
+              "until": "P"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6"
+              ],
+              "at": "twenty",
+              "until": "h"
+            },
+            {
+              "do": "highlight",
+              "target": "dS2",
+              "at": "two",
+              "until": "times"
+            },
+            {
+              "do": "write",
+              "tex": "= \\cb{2 \\times 30} + \\cg{26 \\times 2}",
+              "at": "times",
+              "id": "saI"
+            },
+            {
+              "do": "write",
+              "tex": "= 112",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold it all back up, and every piece finds its place. Nothing is missing, and nothing is counted twice.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "wtop",
+                "wwall",
+                "wfloor",
+                "wright",
+                "wfront"
+              ],
+              "at": "Fold"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6",
+                "L7",
+                "L2",
+                "L3",
+                "L4a",
+                "L4b",
+                "L6",
+                "S7",
+                "S2",
+                "S3",
+                "S4a",
+                "S4b",
+                "S6",
+                "dS26",
+                "dS2",
+                "fA30",
+                "bA30",
+                "sA52"
+              ],
+              "at": "Fold"
+            },
+            {
+              "do": "move",
+              "at": "Fold",
+              "points": {
+                "p1a": [
+                  8.85,
+                  3.5
+                ],
+                "p1b": [
+                  15.85,
+                  3.5
+                ],
+                "p1c": [
+                  17.15,
+                  4.5
+                ],
+                "p1d": [
+                  10.15,
+                  4.5
+                ],
+                "p2a": [
+                  15.85,
+                  3.5
+                ],
+                "p2b": [
+                  15.85,
+                  5.5
+                ],
+                "p2c": [
+                  17.15,
+                  6.5
+                ],
+                "p2d": [
+                  17.15,
+                  4.5
+                ],
+                "p3a": [
+                  15.85,
+                  5.5
+                ],
+                "p3b": [
+                  12.85,
+                  5.5
+                ],
+                "p3c": [
+                  14.15,
+                  6.5
+                ],
+                "p3d": [
+                  17.15,
+                  6.5
+                ],
+                "p4a": [
+                  12.85,
+                  5.5
+                ],
+                "p4b": [
+                  12.85,
+                  9.5
+                ],
+                "p4c": [
+                  14.15,
+                  10.5
+                ],
+                "p4d": [
+                  14.15,
+                  6.5
+                ],
+                "p5a": [
+                  12.85,
+                  9.5
+                ],
+                "p5b": [
+                  8.85,
+                  9.5
+                ],
+                "p5c": [
+                  10.15,
+                  10.5
+                ],
+                "p5d": [
+                  14.15,
+                  10.5
+                ],
+                "p6a": [
+                  8.85,
+                  9.5
+                ],
+                "p6b": [
+                  8.85,
+                  3.5
+                ],
+                "p6c": [
+                  10.15,
+                  4.5
+                ],
+                "p6d": [
+                  10.15,
+                  10.5
+                ]
+              }
+            },
+            {
+              "do": "slide",
+              "target": "gBack",
+              "by": [
+                -8.85,
+                1
+              ],
+              "at": "up"
+            },
+            {
+              "do": "slide",
+              "target": "gFront",
+              "by": [
+                8.85,
+                0
+              ],
+              "at": "every"
+            },
+            {
+              "do": "view",
+              "to": [
+                6.95,
+                1.9,
+                19.05,
+                12.1
+              ],
+              "at": "Nothing"
+            },
+            {
+              "do": "move",
+              "at": "Nothing",
+              "dur": 0.05,
+              "points": {
+                "k1": [
+                  13,
+                  7
+                ],
+                "k2": [
+                  13,
+                  7
+                ],
+                "k3": [
+                  13,
+                  7
+                ],
+                "k4": [
+                  13,
+                  7
+                ],
+                "k5": [
+                  13,
+                  7
+                ],
+                "k6": [
+                  13,
+                  7
+                ],
+                "z0": [
+                  13,
+                  7
+                ],
+                "z26": [
+                  13,
+                  7
+                ],
+                "z2": [
+                  13,
+                  7
+                ],
+                "qA": [
+                  13,
+                  7
+                ],
+                "qB": [
+                  13,
+                  7
+                ],
+                "qC": [
+                  13,
+                  7
+                ],
+                "qD": [
+                  13,
+                  7
+                ],
+                "qE": [
+                  13,
+                  7
+                ],
+                "qF": [
+                  13,
+                  7
+                ],
+                "lp7": [
+                  13,
+                  7
+                ],
+                "lp2": [
+                  13,
+                  7
+                ],
+                "lp3": [
+                  13,
+                  7
+                ],
+                "lp4a": [
+                  13,
+                  7
+                ],
+                "lp4b": [
+                  13,
+                  7
+                ],
+                "lp6": [
+                  13,
+                  7
+                ],
+                "fa30": [
+                  13,
+                  7
+                ],
+                "ba30": [
+                  13,
+                  7
+                ]
+              }
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frontL",
+                "P2",
+                "P3",
+                "P4",
+                "P5"
+              ],
+              "at": "Nothing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.9,
+          -1.9,
+          12.3,
+          8.6
+        ],
+        "points": {
+          "Ta": [
+            2,
+            0
+          ],
+          "Tb": [
+            5,
+            0
+          ],
+          "Tc": [
+            5,
+            4
+          ],
+          "Td": [
+            9,
+            4
+          ],
+          "Te": [
+            9,
+            6
+          ],
+          "Tf": [
+            0,
+            6
+          ],
+          "Tg": [
+            0,
+            4
+          ],
+          "Th": [
+            2,
+            4
+          ],
+          "Tb2": [
+            6.3,
+            1
+          ],
+          "Tc2": [
+            6.3,
+            5
+          ],
+          "Td2": [
+            10.3,
+            5
+          ],
+          "Te2": [
+            10.3,
+            7
+          ],
+          "Tf2": [
+            1.3,
+            7
+          ],
+          "To1": [
+            5,
+            6
+          ],
+          "To2": [
+            2,
+            6
+          ],
+          "p2u": [
+            1,
+            3.45
+          ],
+          "p4s": [
+            1.4,
+            2
+          ],
+          "p4r": [
+            6.95,
+            2.1
+          ],
+          "pq": [
+            7.65,
+            3.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "sTop",
+            "poly": [
+              "Tf",
+              "Te",
+              "Te2",
+              "Tf2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "sBarR",
+            "poly": [
+              "Td",
+              "Te",
+              "Te2",
+              "Td2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "sStemR",
+            "poly": [
+              "Tb",
+              "Tc",
+              "Tc2",
+              "Tb2"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "Tface",
+            "poly": [
+              "Ta",
+              "Tb",
+              "Tc",
+              "Td",
+              "Te",
+              "Tf",
+              "Tg",
+              "Th"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "bar",
+            "poly": [
+              "Tg",
+              "Td",
+              "Te",
+              "Tf"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "stem",
+            "poly": [
+              "Ta",
+              "Tb",
+              "Tc",
+              "Th"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "ovL",
+            "poly": [
+              "Tg",
+              "Th",
+              "To2",
+              "Tf"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "ovR",
+            "poly": [
+              "Tc",
+              "Td",
+              "Te",
+              "To1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "te1",
+            "seg": [
+              "Ta",
+              "Tb"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "te2",
+            "seg": [
+              "Tb",
+              "Tc"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "te3",
+            "seg": [
+              "Tc",
+              "Td"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "te4",
+            "seg": [
+              "Td",
+              "Te"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "te5",
+            "seg": [
+              "Te",
+              "Tf"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "te6",
+            "seg": [
+              "Tf",
+              "Tg"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "te7",
+            "seg": [
+              "Tg",
+              "Th"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "te8",
+            "seg": [
+              "Th",
+              "Ta"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "d9",
+            "dim": [
+              "Tf2",
+              "Te2"
+            ],
+            "side": "n",
+            "tex": "9",
+            "start": true
+          },
+          {
+            "id": "d2r",
+            "dim": [
+              "Td2",
+              "Te2"
+            ],
+            "side": "e",
+            "tex": "2",
+            "start": true
+          },
+          {
+            "id": "d2l",
+            "dim": [
+              "Tg",
+              "Tf"
+            ],
+            "side": "w",
+            "tex": "2",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dim": [
+              "Ta",
+              "Tb"
+            ],
+            "side": "s",
+            "tex": "3",
+            "start": true
+          },
+          {
+            "id": "ddep",
+            "dim": [
+              "Tb",
+              "Tb2"
+            ],
+            "side": "se",
+            "tex": "2\\text{ deep}"
+          },
+          {
+            "id": "l2u",
+            "label": "2",
+            "at": "p2u",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l4s",
+            "label": "4",
+            "at": "p4s",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l4r",
+            "label": "4",
+            "at": "p4r",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lq",
+            "label": "?",
+            "at": "pq",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l4q",
+            "label": "4",
+            "at": "pq",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a second block, a T, also two centimeters deep. Its front is a bar nine long and two tall, on a stem three wide and four tall.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much paper does a T-shaped block need?",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Bar 9 by 2 on a stem 3 by 4, 2 cm deep."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Tface",
+                "sTop",
+                "sBarR",
+                "sStemR"
+              ],
+              "at": "block",
+              "until": "deep"
+            },
+            {
+              "do": "show",
+              "target": "ddep",
+              "at": "deep"
+            },
+            {
+              "do": "show",
+              "target": "bar",
+              "at": "bar"
+            },
+            {
+              "do": "highlight",
+              "target": "d9",
+              "at": "nine",
+              "until": "two",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2l",
+                "d2r"
+              ],
+              "at": "two",
+              "nth": 2,
+              "until": "stem"
+            },
+            {
+              "do": "show",
+              "target": "stem",
+              "at": "stem"
+            },
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l4s",
+                "l4r"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look straight at its front face. The bar sticks out past the stem on both sides: those parts are the overhangs. The left one is two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ddep",
+              "at": "Look"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Tb2": "Tb",
+                "Tc2": "Tc",
+                "Td2": "Td",
+                "Te2": "Te",
+                "Tf2": "Tf",
+                "p4r": [
+                  5.6,
+                  2
+                ]
+              },
+              "at": "Look",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "Tface",
+              "at": "front",
+              "until": "bar"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ovL",
+                "ovR"
+              ],
+              "at": "sticks"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ovL",
+                "ovR"
+              ],
+              "at": "overhangs",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ovL",
+                "l2u"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right one has no label. The top is nine, and underneath, that width splits into the left overhang, the stem and the right overhang. So the right one is nine minus two minus three: four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ovR",
+                "lq"
+              ],
+              "at": "right",
+              "until": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "d9",
+              "at": "top",
+              "until": "underneath"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ovL",
+                "l2u"
+              ],
+              "at": "left",
+              "until": "stem"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "stem",
+                "d3"
+              ],
+              "at": "stem",
+              "until": "right",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ovR",
+                "lq"
+              ],
+              "at": "right",
+              "nth": 2,
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "9 - 2 - 3 = \\cw{4}",
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "lq",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l4q",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ovR",
+                "l4q"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area of its face is nine times two plus three times four: eighteen plus twelve, thirty square centimeters, the same as the L. So the volume is the same too: thirty times two, sixty cubic centimeters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ovL",
+                "ovR"
+              ],
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "bar",
+              "at": "nine",
+              "until": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{9 \\times 2} + \\cv{3 \\times 4}",
+              "fresh": true,
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "stem",
+              "at": "three",
+              "until": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "= 18 + 12 = 30",
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Tface",
+                "sTop",
+                "sBarR",
+                "sStemR"
+              ],
+              "at": "volume"
+            },
+            {
+              "do": "write",
+              "tex": "30 \\times 2 = 60",
+              "fresh": true,
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "ddep",
+              "at": "sixty"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Tb2": [
+                  6.3,
+                  1
+                ],
+                "Tc2": [
+                  6.3,
+                  5
+                ],
+                "Td2": [
+                  10.3,
+                  5
+                ],
+                "Te2": [
+                  10.3,
+                  7
+                ],
+                "Tf2": [
+                  1.3,
+                  7
+                ],
+                "p4r": [
+                  6.95,
+                  2.1
+                ]
+              },
+              "at": "volume",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same wood as the L. The L needed one hundred twelve square centimeters of paper. Does the T need the same? Make a guess.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "bar",
+                "stem"
+              ],
+              "at": "wood"
+            },
+            {
+              "do": "clear",
+              "at": "needed"
+            },
+            {
+              "do": "text",
+              "text": "L: $112\\text{ cm}^2$ of paper.",
+              "at": "needed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Tface",
+                "sTop",
+                "sBarR",
+                "sStemR"
+              ],
+              "at": "T"
+            },
+            {
+              "do": "text",
+              "text": "T: more, less, or the same?",
+              "at": "Does"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Walk around its face: three, four, four, two, that is thirteen. Then nine, two, two, four, that is seventeen.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "te1",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "te2",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "te3",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "te4",
+              "at": "two"
+            },
+            {
+              "do": "clear",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "3+4+4+2 = 13",
+              "fresh": true,
+              "at": "thirteen"
+            },
+            {
+              "do": "draw",
+              "target": "te5",
+              "at": "nine"
+            },
+            {
+              "do": "draw",
+              "target": "te6",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "te7",
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "draw",
+              "target": "te8",
+              "at": "four",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "9+2+2+4 = 17",
+              "fresh": true,
+              "at": "seventeen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirteen plus seventeen is thirty centimeters: the T's perimeter.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "13 + 17 = 30",
+              "note": "\\text{perimeter}",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "te1",
+                "te2",
+                "te3",
+                "te4",
+                "te5",
+                "te6",
+                "te7",
+                "te8"
+              ],
+              "at": "perimeter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -1.3,
+          32.8,
+          14.2
+        ],
+        "points": {
+          "fLa": [
+            3,
+            7.5
+          ],
+          "fLb": [
+            10,
+            7.5
+          ],
+          "fLc": [
+            10,
+            9.5
+          ],
+          "fLd": [
+            7,
+            9.5
+          ],
+          "fLe": [
+            7,
+            13.5
+          ],
+          "fLf": [
+            3,
+            13.5
+          ],
+          "fL30": [
+            5,
+            11.5
+          ],
+          "fTa": [
+            18,
+            7.5
+          ],
+          "fTb": [
+            21,
+            7.5
+          ],
+          "fTc": [
+            21,
+            11.5
+          ],
+          "fTd": [
+            25,
+            11.5
+          ],
+          "fTe": [
+            25,
+            13.5
+          ],
+          "fTf": [
+            16,
+            13.5
+          ],
+          "fTg": [
+            16,
+            11.5
+          ],
+          "fTh": [
+            18,
+            11.5
+          ],
+          "fT30": [
+            19.5,
+            9.5
+          ],
+          "ls0": [
+            0,
+            3.2
+          ],
+          "ls26": [
+            26,
+            3.2
+          ],
+          "ls26t": [
+            26,
+            5.2
+          ],
+          "ls0t": [
+            0,
+            5.2
+          ],
+          "lx7b": [
+            7,
+            3.2
+          ],
+          "lx7t": [
+            7,
+            5.2
+          ],
+          "lx9b": [
+            9,
+            3.2
+          ],
+          "lx9t": [
+            9,
+            5.2
+          ],
+          "lx12b": [
+            12,
+            3.2
+          ],
+          "lx12t": [
+            12,
+            5.2
+          ],
+          "lx16b": [
+            16,
+            3.2
+          ],
+          "lx16t": [
+            16,
+            5.2
+          ],
+          "lx20b": [
+            20,
+            3.2
+          ],
+          "lx20t": [
+            20,
+            5.2
+          ],
+          "lk1": [
+            3.5,
+            4.2
+          ],
+          "lk2": [
+            8,
+            4.2
+          ],
+          "lk3": [
+            10.5,
+            4.2
+          ],
+          "lk4": [
+            14,
+            4.2
+          ],
+          "lk5": [
+            18,
+            4.2
+          ],
+          "lk6": [
+            23,
+            4.2
+          ],
+          "lend": [
+            26.2,
+            4.2
+          ],
+          "ltag": [
+            -1.4,
+            4.2
+          ],
+          "ts0": [
+            0,
+            0
+          ],
+          "ts30": [
+            30,
+            0
+          ],
+          "ts30t": [
+            30,
+            2
+          ],
+          "ts0t": [
+            0,
+            2
+          ],
+          "tx3b": [
+            3,
+            0
+          ],
+          "tx3t": [
+            3,
+            2
+          ],
+          "tx7b": [
+            7,
+            0
+          ],
+          "tx7t": [
+            7,
+            2
+          ],
+          "tx11b": [
+            11,
+            0
+          ],
+          "tx11t": [
+            11,
+            2
+          ],
+          "tx13b": [
+            13,
+            0
+          ],
+          "tx13t": [
+            13,
+            2
+          ],
+          "tx22b": [
+            22,
+            0
+          ],
+          "tx22t": [
+            22,
+            2
+          ],
+          "tx24b": [
+            24,
+            0
+          ],
+          "tx24t": [
+            24,
+            2
+          ],
+          "tx26b": [
+            26,
+            0
+          ],
+          "tx26t": [
+            26,
+            2
+          ],
+          "tk1": [
+            1.5,
+            1
+          ],
+          "tk2": [
+            5,
+            1
+          ],
+          "tk3": [
+            9,
+            1
+          ],
+          "tk4": [
+            12,
+            1
+          ],
+          "tk5": [
+            17.5,
+            1
+          ],
+          "tk6": [
+            23,
+            1
+          ],
+          "tk7": [
+            25,
+            1
+          ],
+          "tk8": [
+            28,
+            1
+          ],
+          "tend": [
+            30.2,
+            1
+          ],
+          "ttag": [
+            -1.4,
+            1
+          ],
+          "xd0": [
+            26,
+            -0.6
+          ],
+          "xd1": [
+            26,
+            5.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "fL",
+            "poly": [
+              "fLa",
+              "fLb",
+              "fLc",
+              "fLd",
+              "fLe",
+              "fLf"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "fLlab",
+            "label": "30",
+            "at": "fL30",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fT",
+            "poly": [
+              "fTa",
+              "fTb",
+              "fTc",
+              "fTd",
+              "fTe",
+              "fTf",
+              "fTg",
+              "fTh"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "fTlab",
+            "label": "30",
+            "at": "fT30",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "Lstrip",
+            "poly": [
+              "ls0",
+              "ls26",
+              "ls26t",
+              "ls0t"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "lstr"
+          },
+          {
+            "id": "ld1",
+            "seg": [
+              "lx7b",
+              "lx7t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "lstr"
+          },
+          {
+            "id": "ld2",
+            "seg": [
+              "lx9b",
+              "lx9t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "lstr"
+          },
+          {
+            "id": "ld3",
+            "seg": [
+              "lx12b",
+              "lx12t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "lstr"
+          },
+          {
+            "id": "ld4",
+            "seg": [
+              "lx16b",
+              "lx16t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "lstr"
+          },
+          {
+            "id": "ld5",
+            "seg": [
+              "lx20b",
+              "lx20t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "lstr"
+          },
+          {
+            "id": "lsl1",
+            "label": "7",
+            "at": "lk1",
+            "dir": "c",
+            "size": "m",
+            "group": "lstr"
+          },
+          {
+            "id": "lsl2",
+            "label": "2",
+            "at": "lk2",
+            "dir": "c",
+            "size": "m",
+            "group": "lstr"
+          },
+          {
+            "id": "lsl3",
+            "label": "3",
+            "at": "lk3",
+            "dir": "c",
+            "size": "m",
+            "group": "lstr"
+          },
+          {
+            "id": "lsl4",
+            "label": "4",
+            "at": "lk4",
+            "dir": "c",
+            "size": "m",
+            "group": "lstr"
+          },
+          {
+            "id": "lsl5",
+            "label": "4",
+            "at": "lk5",
+            "dir": "c",
+            "size": "m",
+            "group": "lstr"
+          },
+          {
+            "id": "lsl6",
+            "label": "6",
+            "at": "lk6",
+            "dir": "c",
+            "size": "m",
+            "group": "lstr"
+          },
+          {
+            "id": "ltagL",
+            "label": "\\text{L}",
+            "at": "ltag",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "lstr"
+          },
+          {
+            "id": "lsum",
+            "label": "26",
+            "at": "lend",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "Tstrip",
+            "poly": [
+              "ts0",
+              "ts30",
+              "ts30t",
+              "ts0t"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "tstr"
+          },
+          {
+            "id": "td1",
+            "seg": [
+              "tx3b",
+              "tx3t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "tstr"
+          },
+          {
+            "id": "td2",
+            "seg": [
+              "tx7b",
+              "tx7t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "tstr"
+          },
+          {
+            "id": "td3",
+            "seg": [
+              "tx11b",
+              "tx11t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "tstr"
+          },
+          {
+            "id": "td4",
+            "seg": [
+              "tx13b",
+              "tx13t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "tstr"
+          },
+          {
+            "id": "td5",
+            "seg": [
+              "tx22b",
+              "tx22t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "tstr"
+          },
+          {
+            "id": "td6",
+            "seg": [
+              "tx24b",
+              "tx24t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "tstr"
+          },
+          {
+            "id": "td7",
+            "seg": [
+              "tx26b",
+              "tx26t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "group": "tstr"
+          },
+          {
+            "id": "tsl1",
+            "label": "3",
+            "at": "tk1",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "tsl2",
+            "label": "4",
+            "at": "tk2",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "tsl3",
+            "label": "4",
+            "at": "tk3",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "tsl4",
+            "label": "2",
+            "at": "tk4",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "tsl5",
+            "label": "9",
+            "at": "tk5",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "tsl6",
+            "label": "2",
+            "at": "tk6",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "tsl7",
+            "label": "2",
+            "at": "tk7",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "tsl8",
+            "label": "4",
+            "at": "tk8",
+            "dir": "c",
+            "size": "m",
+            "group": "tstr"
+          },
+          {
+            "id": "ttagT",
+            "label": "\\text{T}",
+            "at": "ttag",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "tstr"
+          },
+          {
+            "id": "tsum",
+            "label": "30",
+            "at": "tend",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "extra",
+            "poly": [
+              "tx26b",
+              "ts30",
+              "ts30t",
+              "tx26t"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "xdash",
+            "seg": [
+              "xd0",
+              "xd1"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now unroll both strips and lay them side by side. Both are two wide. The L's strip is twenty six long; the T's is thirty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Both strips are 2 cm wide."
+            },
+            {
+              "do": "show",
+              "target": "lstr",
+              "at": "unroll"
+            },
+            {
+              "do": "show",
+              "target": "tstr",
+              "at": "side"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Lstrip",
+                "Tstrip"
+              ],
+              "at": "Both",
+              "until": "twenty",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "lsum",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "Lstrip",
+              "at": "twenty",
+              "until": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "tsum",
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": "Tstrip",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same face area, same volume, but the T's strip is four centimeters longer.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fLlab",
+                "fTlab"
+              ],
+              "at": "Same",
+              "until": "but"
+            },
+            {
+              "do": "draw",
+              "target": "xdash",
+              "at": "but"
+            },
+            {
+              "do": "show",
+              "target": "extra",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "extra",
+              "at": "longer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the T needs two faces of thirty square centimeters, plus a strip thirty centimeters long and two wide: sixty plus sixty, one hundred twenty square centimeters.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\underbrace{\\cb{2 \\times 30}}_{\\text{two faces}} + \\underbrace{\\cg{30 \\times 2}}_{\\text{strip}}",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fT",
+                "fTlab"
+              ],
+              "at": "faces",
+              "until": "strip"
+            },
+            {
+              "do": "highlight",
+              "target": "Tstrip",
+              "at": "strip",
+              "until": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "= 60 + 60 = 120",
+              "at": "sixty"
+            },
+            {
+              "do": "answer",
+              "tex": "120\\text{ cm}^2",
+              "at": "hundred"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          20.5,
+          -0.9,
+          32.5,
+          6
+        ],
+        "points": {
+          "la": [
+            22,
+            3.2
+          ],
+          "lb": [
+            26,
+            3.2
+          ],
+          "lc": [
+            26,
+            5.2
+          ],
+          "ld": [
+            22,
+            5.2
+          ],
+          "ta": [
+            22,
+            0
+          ],
+          "tb": [
+            30,
+            0
+          ],
+          "tc": [
+            30,
+            2
+          ],
+          "td": [
+            22,
+            2
+          ],
+          "t24b": [
+            24,
+            0
+          ],
+          "t24t": [
+            24,
+            2
+          ],
+          "t26b": [
+            26,
+            0
+          ],
+          "t26t": [
+            26,
+            2
+          ],
+          "xd0": [
+            26,
+            -0.6
+          ],
+          "xd1": [
+            26,
+            5.8
+          ],
+          "pL": [
+            21.2,
+            4.2
+          ],
+          "pT": [
+            21.2,
+            1
+          ],
+          "p2a": [
+            23,
+            1
+          ],
+          "p2b": [
+            25,
+            1
+          ],
+          "p4": [
+            28,
+            1
+          ],
+          "eL": [
+            26.2,
+            4.2
+          ],
+          "eT": [
+            30.2,
+            1
+          ],
+          "eLd": [
+            21.2,
+            4.2
+          ],
+          "eTd": [
+            21.2,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "Lstrip",
+            "poly": [
+              "la",
+              "lb",
+              "lc",
+              "ld"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "Tstrip",
+            "poly": [
+              "ta",
+              "tb",
+              "tc",
+              "td"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "td5",
+            "seg": [
+              "t24b",
+              "t24t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "td6",
+            "seg": [
+              "t26b",
+              "t26t"
+            ],
+            "ink": "gold",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "extra",
+            "poly": [
+              "t26b",
+              "tb",
+              "tc",
+              "t26t"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "xsq",
+            "grid": [
+              4,
+              2
+            ],
+            "at": "t26t",
+            "size": 1,
+            "fill": "none",
+            "ink": "warm"
+          },
+          {
+            "id": "xdash",
+            "seg": [
+              "xd0",
+              "xd1"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "tagL",
+            "label": "\\text{L}",
+            "at": "pL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "tagT",
+            "label": "\\text{T}",
+            "at": "pT",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l2a",
+            "label": "2",
+            "at": "p2a",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l2b",
+            "label": "2",
+            "at": "p2b",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "p4",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lsum",
+            "label": "\\text{L: }26",
+            "at": "eL",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tsum",
+            "label": "\\text{T: }30",
+            "at": "eT",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "moreL",
+            "label": "\\cdots",
+            "at": "eLd",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "moreT",
+            "label": "\\cdots",
+            "at": "eTd",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Look closely at the ends of the two strips. The extra paper is only the piece past the dashed line: four centimeters by two, eight squares.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Close-up: the ends of the strips.",
+              "tone": "muted",
+              "at": "closely"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Lstrip",
+                "Tstrip"
+              ],
+              "at": "ends",
+              "until": "extra"
+            },
+            {
+              "do": "highlight",
+              "target": "extra",
+              "at": "piece",
+              "until": "four"
+            },
+            {
+              "do": "hide",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "xsq",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{4 \\times 2 = 8}",
+              "note": "\\text{extra}",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "extra",
+                "xsq"
+              ],
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "say": "Same wood, eight more squares of paper: one hundred twelve plus eight is one hundred twenty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "extra",
+                "xsq"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "112 + \\cw{8} = 120",
+              "fresh": true,
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same volume does not mean same surface area. With the same face area and depth, a longer perimeter needs more paper.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Same volume does not mean same surface area.",
+              "at": "Same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Lstrip",
+                "Tstrip"
+              ],
+              "at": "face",
+              "until": "depth"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Tstrip",
+                "extra"
+              ],
+              "at": "longer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -1.9,
+          12.4,
+          6.9
+        ],
+        "points": {
+          "K1": [
+            0,
+            0
+          ],
+          "K2": [
+            10,
+            0
+          ],
+          "K3": [
+            10,
+            2
+          ],
+          "K4": [
+            2,
+            5
+          ],
+          "K5": [
+            0,
+            5
+          ],
+          "M2": [
+            10,
+            5
+          ],
+          "c1": [
+            2,
+            5
+          ],
+          "c2": [
+            10,
+            5
+          ],
+          "c3": [
+            10,
+            2
+          ],
+          "H": [
+            6,
+            3.5
+          ],
+          "rL": [
+            4.4,
+            2.75
+          ],
+          "p8": [
+            6,
+            5.55
+          ],
+          "p3": [
+            10.6,
+            3.5
+          ],
+          "p12": [
+            7.7,
+            4.05
+          ],
+          "N1": [
+            5,
+            2.5
+          ],
+          "N2": [
+            5,
+            2.5
+          ],
+          "N3": [
+            5,
+            2.5
+          ],
+          "NF": [
+            5,
+            2.5
+          ],
+          "GM": [
+            5,
+            2.5
+          ],
+          "pgb": [
+            5,
+            2.5
+          ],
+          "pgh": [
+            5,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "fig",
+            "poly": [
+              "K1",
+              "K2",
+              "K3",
+              "K4",
+              "K5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "missing",
+            "poly": [
+              "K4",
+              "M2",
+              "K3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "gt",
+            "seg": [
+              "K4",
+              "M2"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "gr",
+            "seg": [
+              "M2",
+              "K3"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "ra",
+            "angle": [
+              "K4",
+              "M2",
+              "K3"
+            ],
+            "right": true,
+            "ink": "warm"
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true,
+            "solid": true
+          },
+          {
+            "id": "rlab",
+            "label": "8 \\times 3 = 24",
+            "at": "H",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "d10",
+            "dim": [
+              "K1",
+              "K2"
+            ],
+            "side": "s",
+            "tex": "10",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dim": [
+              "K1",
+              "K5"
+            ],
+            "side": "w",
+            "tex": "5",
+            "start": true
+          },
+          {
+            "id": "dt2",
+            "dim": [
+              "K5",
+              "K4"
+            ],
+            "side": "n",
+            "tex": "2",
+            "start": true
+          },
+          {
+            "id": "dr2",
+            "dim": [
+              "K2",
+              "K3"
+            ],
+            "side": "e",
+            "tex": "2",
+            "start": true
+          },
+          {
+            "id": "l8",
+            "label": "8",
+            "at": "p8",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "p3",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "p12",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "gtri",
+            "poly": [
+              "N1",
+              "N2",
+              "N3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "gcopy",
+            "poly": [
+              "N1",
+              "N2",
+              "N3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true,
+            "solid": true
+          },
+          {
+            "id": "gh",
+            "seg": [
+              "N3",
+              "NF"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "gra",
+            "angle": [
+              "N3",
+              "NF",
+              "N2"
+            ],
+            "right": true,
+            "ink": "warm"
+          },
+          {
+            "id": "gb",
+            "label": "b",
+            "at": "pgb",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "glh",
+            "label": "h",
+            "at": "pgh",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This rectangle is ten centimeters by five, with one corner cut off by a straight line. Two centimeters of the top and two of the right side remain.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the area of the clipped rectangle."
+            },
+            {
+              "do": "highlight",
+              "target": "d10",
+              "at": "ten",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "d5",
+              "at": "five",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "fig",
+              "at": "corner",
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "dt2",
+              "at": "top",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "dr2",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "$10$ by $5$, one corner cut off.",
+              "at": "corner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Complete the rectangle. The missing corner is a right triangle: its two legs meet at a square corner.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "gt",
+                "gr"
+              ],
+              "at": "Complete"
+            },
+            {
+              "do": "show",
+              "target": "missing",
+              "at": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": "missing",
+              "at": "triangle",
+              "until": "legs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gt",
+                "gr"
+              ],
+              "at": "legs"
+            },
+            {
+              "do": "show",
+              "target": "ra",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Across the top, ten minus two is eight. Down the side, five minus two is three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gt",
+              "at": "top",
+              "until": "Down"
+            },
+            {
+              "do": "write",
+              "tex": "10 - 2 = 8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "l8",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "gr",
+              "at": "side"
+            },
+            {
+              "do": "write",
+              "tex": "5 - 2 = 3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn a copy of the triangle around: together, the two make an eight by three rectangle, twenty four square centimeters.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "missing",
+              "at": "triangle",
+              "until": "around"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "copy"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "H",
+              "deg": 180,
+              "at": "around"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "missing",
+                "copy"
+              ],
+              "at": "rectangle"
+            },
+            {
+              "do": "write",
+              "tex": "8 \\times 3 = 24",
+              "note": "\\text{rectangle}",
+              "fresh": true,
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "say": "So one triangle is half of that: one half times eight times three, twelve square centimeters.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "missing",
+              "at": "triangle",
+              "until": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2} \\times 8 \\times 3 = 12",
+              "fresh": true,
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "copy",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "say": "Eight is the base: a side of the triangle. Three is the height: the distance from the base to the opposite corner, at a right angle to the base. In this right triangle, they are the two legs.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$b$: base, a side. $h$: height, at a right angle to $b$.",
+              "tone": "muted",
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gt",
+                "l8"
+              ],
+              "at": "Eight",
+              "until": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gr",
+                "l3"
+              ],
+              "at": "Three",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ra",
+                "gr",
+                "l3"
+              ],
+              "at": "right",
+              "until": "legs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gt",
+                "gr",
+                "l8",
+                "l3"
+              ],
+              "at": "legs"
+            }
+          ]
+        },
+        {
+          "say": "Any triangle and a turned copy make a parallelogram with the same base and height, like this rectangle. So every triangle's area is one half times base times height.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "move",
+              "at": "Any",
+              "dur": 0.05,
+              "points": {
+                "N1": [
+                  1.4,
+                  -7.4
+                ],
+                "N2": [
+                  7.4,
+                  -7.4
+                ],
+                "N3": [
+                  3.2,
+                  -3.0
+                ],
+                "NF": [
+                  3.2,
+                  -7.4
+                ],
+                "GM": [
+                  5.3,
+                  -5.2
+                ],
+                "pgb": [
+                  4.4,
+                  -8.1
+                ],
+                "pgh": [
+                  2.7,
+                  -5.2
+                ]
+              }
+            },
+            {
+              "do": "view",
+              "to": [
+                -1.8,
+                -8.8,
+                12.4,
+                6.9
+              ],
+              "at": "Any"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gtri",
+                "gb",
+                "gh",
+                "gra",
+                "glh"
+              ],
+              "at": "Any"
+            },
+            {
+              "do": "show",
+              "target": "gcopy",
+              "at": "Any"
+            },
+            {
+              "do": "turn",
+              "target": "gcopy",
+              "about": "GM",
+              "deg": 180,
+              "at": "triangle",
+              "dur": 1.0
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gtri",
+                "gcopy"
+              ],
+              "at": "parallelogram",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gb",
+                "gh",
+                "glh"
+              ],
+              "at": "same",
+              "until": "like"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "like"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "missing",
+                "copy"
+              ],
+              "at": "rectangle",
+              "until": "So"
+            },
+            {
+              "do": "hide",
+              "target": "copy",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gtri",
+                "missing"
+              ],
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "A = \\tfrac{1}{2}bh",
+              "fresh": true,
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The whole rectangle is ten times five, fifty. Take the triangle away: fifty minus twelve is thirty eight square centimeters.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "view",
+              "to": [
+                -1.8,
+                -1.9,
+                12.4,
+                6.9
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gtri",
+                "gcopy",
+                "gb",
+                "gh",
+                "gra",
+                "glh"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fig",
+                "missing"
+              ],
+              "at": "whole",
+              "until": "Take"
+            },
+            {
+              "do": "clear",
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "10 \\times 5 = 50",
+              "fresh": true,
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "missing",
+                "l12"
+              ],
+              "at": "triangle",
+              "nth": 1,
+              "until": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "50 - 12 = 38",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": "fig",
+              "at": "thirty"
+            },
+            {
+              "do": "answer",
+              "tex": "38\\text{ cm}^2",
+              "at": "square"
+            },
+            {
+              "do": "move",
+              "at": "Take",
+              "dur": 0.05,
+              "points": {
+                "N1": [
+                  5,
+                  2.5
+                ],
+                "N2": [
+                  5,
+                  2.5
+                ],
+                "N3": [
+                  5,
+                  2.5
+                ],
+                "NF": [
+                  5,
+                  2.5
+                ],
+                "GM": [
+                  5,
+                  2.5
+                ],
+                "pgb": [
+                  5,
+                  2.5
+                ],
+                "pgh": [
+                  5,
+                  2.5
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -1.9,
+          11.4,
+          10.8
+        ],
+        "points": {
+          "Q1": [
+            0,
+            0
+          ],
+          "Q2": [
+            9,
+            0
+          ],
+          "Q3": [
+            9,
+            5
+          ],
+          "Q4": [
+            0,
+            5
+          ],
+          "Z1": [
+            6,
+            9
+          ],
+          "Z2": [
+            3,
+            9
+          ],
+          "H1": [
+            6,
+            5
+          ],
+          "H2": [
+            0,
+            9
+          ],
+          "R9": [
+            9,
+            9
+          ],
+          "ph1": [
+            6.55,
+            7
+          ],
+          "ph2": [
+            -0.55,
+            7
+          ],
+          "c24": [
+            4.5,
+            6.5
+          ],
+          "c45": [
+            4.5,
+            2.5
+          ],
+          "M7": [
+            3,
+            7
+          ],
+          "cq1": [
+            0,
+            5
+          ],
+          "cq2": [
+            6,
+            9
+          ],
+          "cq3": [
+            3,
+            9
+          ]
+        },
+        "parts": [
+          {
+            "id": "rect",
+            "poly": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "trap",
+            "poly": [
+              "Q4",
+              "Q3",
+              "Z1",
+              "Z2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "Q4",
+              "Q3",
+              "Z1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "Q4",
+              "Z1",
+              "Z2"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "pb",
+            "seg": [
+              "Q4",
+              "Q3"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "pt",
+            "seg": [
+              "Z2",
+              "Z1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "diag",
+            "seg": [
+              "Q4",
+              "Z1"
+            ],
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "Z1",
+              "H1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "ra1",
+            "angle": [
+              "Z1",
+              "H1",
+              "Q3"
+            ],
+            "right": true,
+            "ink": "accent"
+          },
+          {
+            "id": "ext",
+            "seg": [
+              "H2",
+              "Z2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "Q4",
+              "H2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "ra2",
+            "angle": [
+              "Q4",
+              "H2",
+              "Z2"
+            ],
+            "right": true,
+            "ink": "accent"
+          },
+          {
+            "id": "lh1",
+            "label": "4",
+            "at": "ph1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "lh2",
+            "label": "4",
+            "at": "ph2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "d9",
+            "dim": [
+              "Q1",
+              "Q2"
+            ],
+            "side": "s",
+            "tex": "9",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dim": [
+              "Q1",
+              "Q4"
+            ],
+            "side": "w",
+            "tex": "5",
+            "start": true
+          },
+          {
+            "id": "dtop",
+            "dim": [
+              "Z2",
+              "Z1"
+            ],
+            "side": "n",
+            "tex": "3",
+            "start": true
+          },
+          {
+            "id": "dh",
+            "dim": [
+              "Q3",
+              "R9"
+            ],
+            "side": "e",
+            "tex": "4",
+            "start": true
+          },
+          {
+            "id": "l24",
+            "label": "24",
+            "at": "c24",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "l45",
+            "label": "45",
+            "at": "c45",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "copyT",
+            "poly": [
+              "cq1",
+              "cq2",
+              "cq3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "sheer": true,
+            "solid": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find the area of this whole figure: a trapezoid on a nine by five centimeter rectangle. A trapezoid has exactly one pair of parallel sides: here, nine and three. It is four centimeters tall.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the area of the whole figure."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rect",
+                "trap"
+              ],
+              "at": "whole",
+              "until": "trapezoid"
+            },
+            {
+              "do": "highlight",
+              "target": "trap",
+              "at": "trapezoid",
+              "until": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "d9",
+              "at": "nine",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "d5",
+              "at": "five",
+              "until": "trapezoid",
+              "untilNth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "pb",
+                "pt"
+              ],
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pb",
+                "d9"
+              ],
+              "at": "nine",
+              "nth": 2,
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pt",
+                "dtop"
+              ],
+              "at": "three",
+              "until": "tall"
+            },
+            {
+              "do": "highlight",
+              "target": "dh",
+              "at": "tall"
+            },
+            {
+              "do": "text",
+              "text": "Trapezoid: exactly one pair of parallel sides.",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the trapezoid along a diagonal. Now it is two triangles.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "pb",
+                "pt"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "draw",
+              "target": "diag",
+              "at": "diagonal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "at": "triangles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each triangle's height is measured at a right angle to its base. The bottom triangle has base nine and height four. One half times nine times four is eighteen.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "h1",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ra1",
+                "lh1"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "t1",
+              "at": "bottom"
+            },
+            {
+              "do": "clear",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{\\tfrac{1}{2} \\times 9 \\times 4 = 18}",
+              "fresh": true,
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top triangle has base three. Its height falls outside it, but it is the same four: the gap between the parallel sides.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t2",
+              "at": "top"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ext",
+                "h2"
+              ],
+              "at": "outside"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ra2",
+                "lh2"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn a copy of it around: the two make a parallelogram, base three and height four. Its area is three times four, twelve, and the triangle is half: one half times three times four is six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "copyT",
+              "at": "copy"
+            },
+            {
+              "do": "turn",
+              "target": "copyT",
+              "about": "M7",
+              "deg": 180,
+              "at": "around"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t2",
+                "copyT"
+              ],
+              "at": "parallelogram",
+              "until": "base"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dtop",
+                "t2"
+              ],
+              "at": "base",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h2",
+                "lh2"
+              ],
+              "at": "height",
+              "until": "Its"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t2",
+                "copyT"
+              ],
+              "at": "Its",
+              "until": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": "t2",
+              "at": "triangle"
+            },
+            {
+              "do": "write",
+              "tex": "\\cv{\\tfrac{1}{2} \\times 3 \\times 4 = 6}",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "copyT",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together, eighteen plus six is twenty four square centimeters.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "18 + 6 = 24",
+              "fresh": true,
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "say": "Both triangles have height four, so add the two bases first: one half times the sum of nine and three, times four, is also twenty four.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lh1",
+                "lh2"
+              ],
+              "at": "height",
+              "until": "add"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{2}(\\cg{9} + \\cv{3}) \\times 4 = 24",
+              "at": "half",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d9",
+                "dtop"
+              ],
+              "at": "nine",
+              "until": "times",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lh1",
+                "lh2"
+              ],
+              "at": "four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "say": "That is the trapezoid rule. b one and b two are the two parallel sides, and h is the height between them.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "A = \\tfrac{1}{2}(\\cg{b_1} + \\cv{b_2})h",
+              "fresh": true,
+              "at": "rule"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "pb",
+                "pt"
+              ],
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pb",
+                "pt",
+                "d9",
+                "dtop"
+              ],
+              "at": "parallel",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "dh",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rectangle is nine times five, forty five square centimeters. The whole figure is forty five plus twenty four: sixty nine square centimeters.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "t1",
+                "t2",
+                "diag",
+                "h1",
+                "h2",
+                "ext",
+                "ra1",
+                "ra2",
+                "lh1",
+                "lh2",
+                "pb",
+                "pt"
+              ],
+              "at": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": "rect",
+              "at": "rectangle"
+            },
+            {
+              "do": "clear",
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "9 \\times 5 = 45",
+              "fresh": true,
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "l45",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "l24",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rect",
+                "trap"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "write",
+              "tex": "45 + 24 = 69",
+              "fresh": true,
+              "at": "sixty"
+            },
+            {
+              "do": "answer",
+              "tex": "69\\text{ cm}^2",
+              "at": "square",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.8,
+          13.2,
+          11.4
+        ],
+        "points": {
+          "G1": [
+            0,
+            0
+          ],
+          "G2": [
+            4,
+            0
+          ],
+          "G3": [
+            4,
+            4
+          ],
+          "G4": [
+            0,
+            4
+          ],
+          "G5": [
+            6.6,
+            2
+          ],
+          "G6": [
+            6.6,
+            6
+          ],
+          "G7": [
+            2.6,
+            6
+          ],
+          "S1": [
+            1.65,
+            7.5
+          ],
+          "S2": [
+            3.65,
+            7.5
+          ],
+          "S3": [
+            3.65,
+            9.5
+          ],
+          "S4": [
+            1.65,
+            9.5
+          ],
+          "S5": [
+            4.95,
+            8.5
+          ],
+          "S6": [
+            4.95,
+            10.5
+          ],
+          "S7": [
+            2.95,
+            10.5
+          ],
+          "P1": [
+            1.65,
+            4.5
+          ],
+          "P2": [
+            3.65,
+            4.5
+          ],
+          "P3": [
+            4.95,
+            5.5
+          ],
+          "P4": [
+            2.95,
+            5.5
+          ],
+          "B1": [
+            1.65,
+            7.5
+          ],
+          "B2": [
+            3.65,
+            7.5
+          ],
+          "B3": [
+            4.95,
+            8.5
+          ],
+          "B4": [
+            2.95,
+            8.5
+          ],
+          "cb": [
+            7.1,
+            3.0
+          ],
+          "cs": [
+            5.6,
+            7.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "bigF",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "bigT",
+            "poly": [
+              "G4",
+              "G3",
+              "G6",
+              "G7"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "bigR",
+            "poly": [
+              "G2",
+              "G5",
+              "G6",
+              "G3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "patch",
+            "poly": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2.5
+          },
+          {
+            "id": "smF",
+            "poly": [
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2.5,
+            "group": "small",
+            "start": true
+          },
+          {
+            "id": "smT",
+            "poly": [
+              "S4",
+              "S3",
+              "S6",
+              "S7"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2.5,
+            "group": "small",
+            "start": true
+          },
+          {
+            "id": "smR",
+            "poly": [
+              "S2",
+              "S5",
+              "S6",
+              "S3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2.5,
+            "group": "small",
+            "start": true
+          },
+          {
+            "id": "under",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "sheer": true,
+            "group": "small"
+          },
+          {
+            "id": "dB",
+            "dim": [
+              "G1",
+              "G2"
+            ],
+            "side": "s",
+            "tex": "4",
+            "start": true
+          },
+          {
+            "id": "dBd",
+            "dim": [
+              "G2",
+              "G5"
+            ],
+            "side": "se",
+            "tex": "4",
+            "start": true
+          },
+          {
+            "id": "dS",
+            "dim": [
+              "S1",
+              "S4"
+            ],
+            "side": "w",
+            "tex": "2",
+            "group": "small",
+            "start": true
+          },
+          {
+            "id": "dSd",
+            "dim": [
+              "S2",
+              "S5"
+            ],
+            "side": "se",
+            "tex": "2",
+            "group": "small",
+            "start": true
+          },
+          {
+            "id": "lb96",
+            "label": "\\cb{\\text{6 faces: }96}",
+            "at": "cb",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ls24",
+            "label": "\\cg{\\text{6 faces: }24}",
+            "at": "cs",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now two cubes. All edges of a cube are equal: four centimeters on the big one, and two on the small one hovering above.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the surface area of the stacked cubes."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "dBd"
+              ],
+              "at": "four",
+              "until": "small"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bigF",
+                "bigT",
+                "bigR"
+              ],
+              "at": "big",
+              "until": "small"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "smF",
+                "smT",
+                "smR",
+                "dS",
+                "dSd"
+              ],
+              "at": "small"
+            },
+            {
+              "do": "text",
+              "text": "Edges: big cube 4 cm, small cube 2 cm.",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Apart, each cube is covered all over: six square faces. The big one: six times four squared, six times sixteen, ninety six.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "bigF",
+                "bigT",
+                "bigR",
+                "smF",
+                "smT",
+                "smR"
+              ],
+              "at": "covered",
+              "until": "big"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bigF",
+                "bigT",
+                "bigR"
+              ],
+              "at": "big"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "four",
+              "until": "ninety"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{6 \\times 4^2 = 96}",
+              "at": "ninety",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "lb96",
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The small one: six times two squared, which is six times four, twenty four.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "smF",
+                "smT",
+                "smR"
+              ],
+              "at": "small"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{6 \\times 2^2 = 24}",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "ls24",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch where it lands: a two by two square on the big cube's top. The small cube's bottom is the same square.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "patch",
+              "at": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": "patch",
+              "at": "square",
+              "until": "small"
+            },
+            {
+              "do": "show",
+              "target": "under",
+              "at": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "under",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now it settles. The two squares press together and are hidden, one on each cube: two squares of four, eight square centimeters.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dS",
+                "dSd"
+              ],
+              "at": "settles"
+            },
+            {
+              "do": "slide",
+              "target": "small",
+              "by": [
+                0,
+                -3
+              ],
+              "at": "settles"
+            },
+            {
+              "do": "highlight",
+              "target": "under",
+              "at": "hidden"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{2 \\times 2^2 = 8}",
+              "fresh": true,
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take away the two hidden squares: ninety six plus twenty four minus eight is one hundred twelve square centimeters. The big cube's bottom still counts: surface area covers the whole outside.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "96 + 24 - 8 = 112",
+              "fresh": true,
+              "at": "Take"
+            },
+            {
+              "do": "answer",
+              "tex": "112\\text{ cm}^2",
+              "at": "hundred"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "dBd"
+              ],
+              "at": "bottom",
+              "until": "surface"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bigF",
+                "bigT",
+                "bigR",
+                "smF",
+                "smT",
+                "smR"
+              ],
+              "at": "surface"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -14.8,
+          -14.8,
+          14.8,
+          14.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Dl": [
+            -10,
+            0
+          ],
+          "Dr": [
+            10,
+            0
+          ],
+          "P10": [
+            7.66,
+            6.428
+          ],
+          "P12": [
+            9.193,
+            7.713
+          ],
+          "pl": [
+            0,
+            -4.5
+          ],
+          "wl": [
+            -8.8,
+            -8.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "walk",
+            "circle": "O",
+            "r": 12,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "hole",
+            "circle": "O",
+            "r": 10,
+            "fill": "paper",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "pool",
+            "circle": "O",
+            "r": 10,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "gPool",
+            "start": true
+          },
+          {
+            "id": "diam",
+            "seg": [
+              "Dl",
+              "Dr"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "gPool",
+            "start": true
+          },
+          {
+            "id": "d20",
+            "label": "20\\text{ ft}",
+            "at": "diam",
+            "dir": "s",
+            "size": "m",
+            "halo": true,
+            "group": "gPool",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "pl100",
+            "label": "\\pi \\cdot 10^2",
+            "at": "pl",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "gPool",
+            "flies": true
+          },
+          {
+            "id": "dotO",
+            "dot": "O",
+            "ink": "ink"
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "P10"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "l10",
+            "label": "10",
+            "at": "rad",
+            "dir": "nw",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ext",
+            "seg": [
+              "P10",
+              "P12"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "ext",
+            "dir": "se",
+            "size": "s",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "l12",
+            "label": "r = 12",
+            "at": "P12",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "wlab",
+            "label": "\\text{walkway}",
+            "at": "wl",
+            "dir": "sw",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a pool: a circle twenty feet across, with a walkway two feet wide all around it. How much ground does the walkway cover?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the area of the walkway."
+            },
+            {
+              "do": "highlight",
+              "target": "pool",
+              "at": "pool",
+              "until": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "diam",
+              "at": "across",
+              "until": "walkway"
+            },
+            {
+              "do": "show",
+              "target": "wlab",
+              "at": "walkway"
+            },
+            {
+              "do": "text",
+              "text": "Pool: 20 ft across. Walkway: 2 ft wide.",
+              "at": "walkway"
+            },
+            {
+              "do": "highlight",
+              "target": "walk",
+              "at": "around"
+            },
+            {
+              "do": "draw",
+              "target": "ext",
+              "at": "wide"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "wide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Circle area uses the radius, from the center to the edge: half the diameter, the distance across. Twenty divided by two is ten feet.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Radius: center to edge. Diameter: across.",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "dotO",
+              "at": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "dotO",
+              "at": "center"
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "edge"
+            },
+            {
+              "do": "highlight",
+              "target": "diam",
+              "at": "diameter"
+            },
+            {
+              "do": "write",
+              "tex": "20 \\div 2 = 10",
+              "note": "\\text{pool}",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "l10",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The walkway adds two feet beyond the pool's edge, so the big radius is ten plus two, twelve feet. A radius crosses the walkway once, so add the width once.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ext",
+              "at": "adds"
+            },
+            {
+              "do": "highlight",
+              "target": "l2",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "walk",
+              "at": "big",
+              "until": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "10 + 2 = 12",
+              "note": "\\text{big}",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "ext",
+              "at": "crosses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A circle's area is pi times the radius squared. Pi is how many diameters fit around a circle: a little more than three, about three point one four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A = \\pi r^2",
+              "label": "Area of a circle",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "l12",
+              "at": "radius",
+              "until": "Pi",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "diam",
+              "at": "diameters",
+              "until": "around"
+            },
+            {
+              "do": "highlight",
+              "target": "walk",
+              "at": "around"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi \\approx 3.14",
+              "fresh": true,
+              "at": "about"
+            },
+            {
+              "do": "text",
+              "text": "Circumference, the distance around: $\\pi$ × diameter.",
+              "tone": "muted",
+              "at": "around"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lift the pool's disk out of the big disk. What is left is the walkway: a ring.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "view",
+              "to": [
+                -13.6,
+                -29.6,
+                29.6,
+                13.6
+              ],
+              "at": "lift"
+            },
+            {
+              "do": "show",
+              "target": "hole",
+              "at": "lift"
+            },
+            {
+              "do": "slide",
+              "target": "gPool",
+              "by": [
+                18,
+                -18
+              ],
+              "at": "lift"
+            },
+            {
+              "do": "show",
+              "target": "pl100",
+              "at": "big"
+            },
+            {
+              "do": "highlight",
+              "target": "walk",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Walkway equals big disk minus pool: pi times twelve squared, minus pi times ten squared. That is one hundred forty four pi minus one hundred pi: forty four pi.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\pi \\cdot 12^2 - \\pi \\cdot 10^2",
+              "fresh": true,
+              "at": "Walkway"
+            },
+            {
+              "do": "highlight",
+              "target": "walk",
+              "at": "big",
+              "until": "pool"
+            },
+            {
+              "do": "highlight",
+              "target": "pool",
+              "at": "pool",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "= 144\\pi - 100\\pi",
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "= 44\\pi",
+              "at": "forty",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With pi as three point one four, that is about one hundred thirty eight point one six. To the nearest square foot, the walkway covers one hundred thirty eight square feet.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Walkway: $44\\pi$, with $\\pi \\approx 3.14$.",
+              "at": "With"
+            },
+            {
+              "do": "write",
+              "tex": "44 \\times 3.14 = 138.16",
+              "fresh": true,
+              "at": "about"
+            },
+            {
+              "do": "highlight",
+              "target": "walk",
+              "at": "nearest"
+            },
+            {
+              "do": "answer",
+              "tex": "\\approx 138\\text{ ft}^2",
+              "at": "covers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A common slip is to square the width: pi times two squared, about twelve point six. That is a small circle of radius two feet, not a ring around the pool. Subtract the two circle areas.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ext",
+                "l2"
+              ],
+              "at": "width",
+              "until": "ring"
+            },
+            {
+              "do": "clear",
+              "at": "pi"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi \\cdot 2^2 \\approx 12.6",
+              "fresh": true,
+              "id": "slip",
+              "at": "pi"
+            },
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "small"
+            },
+            {
+              "do": "highlight",
+              "target": "walk",
+              "at": "ring"
+            },
+            {
+              "do": "watch",
+              "text": "Subtract the two circle areas.",
+              "at": "subtract"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "say": "So: a missing side is the full side minus the parts along it. For area, add the pieces, or fill the gap and subtract it, as with the ring around the pool.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "overview",
+              "of": "saS"
+            },
+            {
+              "do": "recap",
+              "text": "Missing side: full side minus the parts.",
+              "at": "missing"
+            },
+            {
+              "do": "recap",
+              "text": "Area: add the pieces, or fill and subtract.",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "say": "A triangle is one half b h; a trapezoid, one half of b one plus b two, times h.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "recap",
+              "text": "Triangle $\\tfrac12 bh$. Trapezoid $\\tfrac12(b_1+b_2)h$.",
+              "at": "triangle"
+            }
+          ]
+        },
+        {
+          "say": "A right prism holds B h. Its paper is two B plus P h. So the same volume can need different paper, as the L and the T showed.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "recap",
+              "text": "Prism: $V = Bh$, $S = 2B + Ph$.",
+              "at": "right",
+              "marks": [
+                "saS"
+              ]
+            },
+            {
+              "do": "recap",
+              "text": "Same volume can need different paper.",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
