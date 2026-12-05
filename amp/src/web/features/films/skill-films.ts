@@ -1,4 +1,4 @@
-import { lessonFilms, type LessonFilm } from "../../../content/lesson-films";
+import type { LessonFilm } from "../../../content/lesson-film-schema";
 
 /** A film a skill's sheet offers: what it plays and how it is named. */
 export type SkillFilm = {
@@ -10,8 +10,9 @@ export type SkillFilm = {
 };
 
 /**
- * Every film a skill has, from the film catalogue (content/films), in the
- * order its sheet offers them: the skill's own film first (a film that
+ * Every film a skill has, from the film catalogue (content/films, loaded by
+ * film-catalogue.ts), in the order its sheet offers them: the skill's own
+ * film first (a film that
  * claims the whole skill, `skill`), then each problem type's, in the
  * catalog's order of its types. One film teaches several problem types at
  * times: it is offered once, under its own title, and plays from the first
@@ -21,7 +22,7 @@ export function skillFilms(
   types: readonly { id: string; title?: string }[],
   films: Readonly<
     Record<string, Pick<LessonFilm, "id" | "title" | "duration" | "skill">>
-  > = lessonFilms,
+  >,
   skill?: string,
 ): SkillFilm[] {
   type Film = (typeof films)[string];
