@@ -1,0 +1,513 @@
+/**
+ * The open library's skill pages in a real browser, from the production
+ * build as nginx serves it (lib/dist-server.ts). Three skills: an early
+ * grade with a film, a middle grade with math, a high-school course.
+ *
+ * At 320, 390, 768 and 1280, light and dark:
+ * - no horizontal overflow, no layout shift (CLS 0) through the whole page,
+ *   with its film's poster, fonts and math;
+ * - every control at least 44 px tall;
+ * - no accessibility violations (WCAG 2.1 AA);
+ * - the ask card is never on the first screen of a phone.
+ *
+ * Then, on one page, what each visitor gets:
+ * - a reader: the card on the first page of the day, kept on a reload, on
+ *   no other page that day; "Not now" folds it and quiets it, with no shift;
+ * - a signed-in browser: no card, "Practice in AMP", a plain link;
+ * - a student's device: no card and no events;
+ * - a browser holding a visit: "Pick up where you left off", or "See your
+ *   result";
+ * - Try it free: to `/try-it` where answers are taken before an account,
+ *   else to sign-up, which learns why; no visit request before the click;
+ * - events: first-party, catalog ids and fixed words only; none under GPC;
+ * - JavaScript off: the whole page reads, Check opens, the links work;
+ * - "See it on the map" boots the app at the same address, and a refresh
+ *   there boots it at once;
+ * - the legacy `/pathways?skill=` address serves the skill's page;
+ * - nothing is requested from another origin but the film's poster and
+ *   captions.
+ *
+ * The API is synthetic; nothing leaves the machine but the poster's and
+ * captions' GETs.
+ *
+ *     npm run build && npx tsx scripts/verify-library-ui.ts
+ *       [--port 4821] [--dist dist] [--widths 320,390,768,1280]
+ *       [--shots <dir>]
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { existsSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import {
+  chromium as rawChromium,
+  type Browser,
+  type BrowserContextOptions,
+  type Page,
+} from "playwright";
+import { secureChromium } from "../browser-security.mjs";
+import { visitStarts, VISIT_ANSWERS } from "../src/learning/visit-start";
+import { LIBRARY_STORAGE_KEY } from "../src/library/contract";
+import { distServer } from "./lib/dist-server";
+
+const chromium = secureChromium(rawChromium);
+const argument = (name: string) => {
+  const at = process.argv.indexOf(`--${name}`);
+  return at > 0 ? process.argv[at + 1] : undefined;
+};
+const port = Number(argument("port") ?? 4821);
+const dist = resolve(argument("dist") ?? "dist");
+const widths = (argument("widths") ?? "320,390,768,1280").split(",").map(Number);
+const shots = argument("shots");
+const themes = ["light", "dark"] as const;
+/** Early grade with a film; middle grade with math; high school. */
+const skills = ["fraction-addition", "exponent-laws", "complex-numbers"];
+const CDN = "d38iwc9748jekz.cloudfront.net";
+
+if (!existsSync(join(dist, "pathways", skills[0]!, "index.html")))
+  throw new Error(`${dist} has no library pages: run \`npm run build\` first`);
+if (shots) await mkdir(shots, { recursive: true });
+
+const failures: string[] = [];
+let passed = 0;
+function check(label: string, ok: boolean, detail: unknown = "") {
+  if (ok) passed++;
+  else failures.push(`${label}: ${JSON.stringify(detail)}`);
+}
+
+// What the synthetic API was asked and sent.
+type Sent = { path: string; body: string };
+let sent: Sent[] = [];
+let visitAvailable = true;
+const server = distServer({
+  dist,
+  port,
+  api: (request, response, body) => {
+    const path = new URL(request.url ?? "/", "http://x").pathname;
+    sent.push({ path, body });
+    const json = (status: number, value: unknown) =>
+      response
+        .writeHead(status, { "Content-Type": "application/json" })
+        .end(JSON.stringify(value));
+    if (path === "/api/v1/events") return json(202, { accepted: 1 });
+    if (path === "/api/v1/visit")
+      return visitAvailable
+        ? json(200, { available: true })
+        : json(503, { error: "busy" });
+    if (path === "/api/v1/auth-config")
+      return json(200, { mode: "accounts", passwords: true, providers: [] });
+    if (path === "/api/auth/get-session") return json(200, null);
+    response.writeHead(204).end();
+  },
+});
+await server.listen();
+const origin = server.origin;
+
+/** Every request this context makes from another origin. */
+let foreign: string[] = [];
+async function open(
+  browser: Browser,
+  options: BrowserContextOptions & {
+    storage?: { local?: Record<string, string>; session?: Record<string, string> };
+    gpc?: boolean;
+  } = {},
+) {
+  const { storage, gpc, ...contextOptions } = options;
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    ...contextOptions,
+  });
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) return route.continue();
+    foreign.push(`${route.request().resourceType()} ${url.host}${url.pathname}`);
+    // The film's poster and captions are public GETs; its video is never
+    // preloaded.
+    if (
+      url.host === CDN &&
+      ["image", "texttrack"].includes(route.request().resourceType())
+    )
+      return route.continue();
+    return route.abort();
+  });
+  // tsx names functions with `__name`; pages don't have it.
+  await context.addInitScript("globalThis.__name ??= (f) => f;");
+  await context.addInitScript(
+    ({ storage, gpc }) => {
+      // Layout shifts, from the first paint on.
+      const w = window as unknown as { __cls: number; __shifts: string[] };
+      w.__cls = 0;
+      w.__shifts = [];
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as unknown as {
+          value: number;
+          hadRecentInput: boolean;
+          sources?: { node?: Node }[];
+        }[]) {
+          if (entry.hadRecentInput) continue;
+          w.__cls += entry.value;
+          w.__shifts.push(
+            (entry.sources ?? [])
+              .map((s) => (s.node as Element | undefined)?.className ?? "?")
+              .join(","),
+          );
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+      if (gpc)
+        Object.defineProperty(navigator, "globalPrivacyControl", { value: true });
+      if (storage && !sessionStorage.getItem("__seeded")) {
+        sessionStorage.setItem("__seeded", "1");
+        for (const [k, v] of Object.entries(storage.local ?? {}))
+          localStorage.setItem(k, v);
+        for (const [k, v] of Object.entries(storage.session ?? {}))
+          sessionStorage.setItem(k, v);
+      }
+    },
+    { storage, gpc },
+  );
+  return context;
+}
+
+/** Closes a context, and lets what it sent as it closed arrive, so the next
+ * check's record starts clean. */
+async function done(context: { close: () => Promise<void> }) {
+  await context.close();
+  await new Promise((settled) => setTimeout(settled, 300));
+}
+
+async function load(page: Page, path: string) {
+  await page.goto(`${origin}${path}`, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** Scrolls the whole page, so every poster, font and figure has drawn, and
+ * returns what shifted. */
+async function shifted(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+      scrollTo(0, y);
+      await new Promise((done) => setTimeout(done, 40));
+    }
+    scrollTo(0, 0);
+    await new Promise((done) => setTimeout(done, 200));
+  });
+  return page.evaluate(() => {
+    const w = window as unknown as { __cls: number; __shifts: string[] };
+    return { cls: w.__cls, shifts: w.__shifts };
+  });
+}
+
+const html = (page: Page, name: string) =>
+  page.evaluate((name) => document.documentElement.getAttribute(name), name);
+const visible = (page: Page, selector: string) =>
+  page.locator(selector).first().isVisible();
+const tryWords = (page: Page) =>
+  page
+    .locator("a[data-try='page'] [data-try-label]")
+    .evaluateAll((labels) =>
+      labels
+        .filter((label) => getComputedStyle(label).display !== "none")
+        .map((label) => label.textContent),
+    );
+const events = () =>
+  sent
+    .filter((request) => request.path === "/api/v1/events")
+    .flatMap(
+      (request) =>
+        (JSON.parse(request.body) as { events: { event: string; props: unknown }[] })
+          .events,
+    );
+
+async function layout(page: Page, tag: string) {
+  const found = await page.evaluate(() => {
+    const clipped = (element: Element) => {
+      for (let at = element.parentElement; at; at = at.parentElement) {
+        const overflow = getComputedStyle(at).overflowX;
+        if (overflow !== "visible") return true;
+      }
+      return false;
+    };
+    const wide = [...document.querySelectorAll("body *")]
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        return (
+          box.width > 0 &&
+          (box.right > innerWidth + 1 || box.left < -1) &&
+          !clipped(element)
+        );
+      })
+      .slice(0, 5)
+      .map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}`);
+    const small = [
+      ...document.querySelectorAll(
+        "button, summary, .library-button, header a, footer a, .library-crumbs a, .library-links a, .library-film-watch a",
+      ),
+    ]
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && box.height < 44;
+      })
+      .slice(0, 5)
+      .map((e) => `${e.tagName}.${String(e.className).slice(0, 30)} "${e.textContent?.slice(0, 20)}"`);
+    const slot = document.querySelector("[data-ask-slot]")?.getBoundingClientRect();
+    return {
+      page: document.documentElement.scrollWidth - innerWidth,
+      wide,
+      small,
+      askTop: slot ? slot.top + scrollY : null,
+      viewport: innerHeight,
+    };
+  });
+  check(`${tag} no horizontal overflow`, found.page <= 0 && !found.wide.length, found);
+  check(`${tag} controls at least 44 px`, !found.small.length, found.small);
+  return found;
+}
+
+async function accessible(page: Page, tag: string) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  check(
+    `${tag} accessible`,
+    violations.length === 0,
+    violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`,
+    ),
+  );
+}
+
+const browser = await chromium.launch();
+try {
+  // ---- Every width and theme ------------------------------------------------
+  for (const skill of skills)
+    for (const theme of themes)
+      for (const width of widths) {
+        const tag = `${skill} ${width} ${theme}`;
+        const context = await open(browser, {
+          viewport: { width, height: width < 600 ? 800 : 900 },
+          colorScheme: theme,
+        });
+        const page = await context.newPage();
+        const errors: string[] = [];
+        page.on("pageerror", (error) => errors.push(String(error)));
+        await load(page, `/pathways/${skill}`);
+        check(`${tag} the card shows to a new reader`, (await html(page, "data-ask")) === "card");
+        const found = await layout(page, tag);
+        if (width < 600)
+          check(`${tag} the card is below the first screen`, (found.askTop ?? 0) > found.viewport, found.askTop);
+        const motion = await shifted(page);
+        check(`${tag} no layout shift`, motion.cls === 0, motion);
+        if (width === 390 || width === 1280) await accessible(page, tag);
+        check(`${tag} no script errors`, !errors.length, errors);
+        if (shots)
+          await page.screenshot({
+            path: join(shots, `${skill}-${width}-${theme}.png`),
+            fullPage: true,
+          });
+        await done(context);
+      }
+
+  const skill = skills[0]!;
+  const path = `/pathways/${skill}`;
+
+  // ---- A reader's ask --------------------------------------------------------
+  {
+    sent = [];
+    const context = await open(browser);
+    const page = await context.newPage();
+    await load(page, path);
+    check("reader: card", (await html(page, "data-ask")) === "card");
+    check("reader: no visit request before a click", !sent.some((r) => r.path === "/api/v1/visit"));
+    check("reader: Try it free", (await tryWords(page)).join() === "Try it free", await tryWords(page));
+    await page.reload({ waitUntil: "load" });
+    check("reader: a reload keeps the card", (await html(page, "data-ask")) === "card");
+    await load(page, "/pathways/exponent-laws");
+    check("reader: no card on a second page that day", (await html(page, "data-ask")) === "off");
+    check("reader: the slot takes no room", !(await visible(page, "[data-ask-slot]")));
+    const off = await shifted(page);
+    check("reader: no shift with the card off", off.cls === 0, off);
+    await load(page, path);
+    const card = page.locator("[data-ask-slot]");
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    if (shots) await card.screenshot({ path: join(shots, "ask-shown.png") });
+    const before = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    await page.getByRole("button", { name: "Not now" }).click();
+    await page.waitForTimeout(600);
+    check("reader: Not now folds the card", !(await card.isVisible()));
+    const memory = JSON.parse(
+      (await page.evaluate((key) => localStorage.getItem(key), LIBRARY_STORAGE_KEY))!,
+    );
+    check("reader: Not now is kept for 14 days", memory.quietUntil - memory.shownDay === 14, memory);
+    const after = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    check("reader: folding counts as no shift (it follows a click)", after === before, { before, after });
+    await page.reload({ waitUntil: "load" });
+    check("reader: quiet after Not now", (await html(page, "data-ask")) === "off");
+    if (shots) {
+      await page.locator(".library-handoff").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(shots, "ask-quieted.png") });
+    }
+    await page.waitForTimeout(2500);
+    const names = events().map((e) => e.event);
+    for (const name of ["landing_view", "library_view", "library_ask_view", "library_ask_dismiss"])
+      check(`reader: ${name} recorded`, names.includes(name), names);
+    await done(context);
+  }
+
+  // ---- Try it free -----------------------------------------------------------
+  for (const available of [true, false]) {
+    sent = [];
+    visitAvailable = available;
+    const context = await open(browser);
+    const page = await context.newPage();
+    await load(page, path);
+    await page.locator(".library-problem details[data-check='1'] summary").click();
+    await page.locator("a[data-try='page']").click();
+    await page.waitForURL(available ? `${origin}/try-it` : `${origin}/sign-up`);
+    const intent = await page.evaluate(() => sessionStorage.getItem("amp.sign-up-entry"));
+    check(`try (${available ? "on" : "off"}): sign-up learns why`, intent === '{"entry":"pitch-try","free":true}', intent);
+    await page.waitForTimeout(500);
+    const recorded = events();
+    const tried = recorded.find((e) => e.event === "try_click");
+    check(`try (${available ? "on" : "off"}): try_click from the library`, JSON.stringify(tried?.props) === JSON.stringify({ place: "library", skill }), tried);
+    check(`try: library_check recorded`, recorded.some((e) => e.event === "library_check" && JSON.stringify(e.props) === JSON.stringify({ skill, index: 1 })), recorded);
+    if (!available)
+      check("try (off): visit_unavailable recorded", recorded.some((e) => e.event === "visit_unavailable"), recorded);
+    await done(context);
+  }
+  visitAvailable = true;
+
+  // ---- What events carry -----------------------------------------------------
+  {
+    const bodies = sent.filter((r) => r.path === "/api/v1/events").map((r) => JSON.parse(r.body));
+    const allowed = new Set(["visitorId", "context", "traffic", "events"]);
+    check("events: only the envelope's fields", bodies.every((b) => Object.keys(b).every((k) => allowed.has(k))), bodies.map((b) => Object.keys(b)));
+    const text = JSON.stringify(bodies);
+    check("events: no address or query", !/https?:|\?|127\.0\.0\.1/.test(text), text.slice(0, 300));
+  }
+
+  // ---- A signed-in browser ---------------------------------------------------
+  {
+    sent = [];
+    const context = await open(browser, { storage: { local: { "amp.signed-in": "1" } } });
+    const page = await context.newPage();
+    await load(page, path);
+    check("signed in: no ask", (await html(page, "data-ask")) === "member");
+    check("signed in: no card", !(await visible(page, "[data-ask-slot]")));
+    check("signed in: Practice in AMP", (await tryWords(page)).join() === "Practice in AMP", await tryWords(page));
+    if (shots) {
+      await page.locator(".library-handoff").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(shots, "signed-in-handoff.png") });
+    }
+    await page.locator("a[data-try='page']").click();
+    await page.waitForURL(`${origin}/try-it`);
+    check("signed in: a plain link, no visit request", !sent.some((r) => r.path === "/api/v1/visit"));
+    await done(context);
+  }
+
+  // ---- A student's device ----------------------------------------------------
+  {
+    sent = [];
+    const context = await open(browser, { storage: { session: { "amp.student": "a-session" } } });
+    const page = await context.newPage();
+    await load(page, path);
+    check("student: no ask", (await html(page, "data-ask")) === "off");
+    await page.locator(".library-problem details[data-check='1'] summary").click();
+    await page.waitForTimeout(2500);
+    check("student: no events", !sent.some((r) => r.path === "/api/v1/events"), sent.map((r) => r.path));
+    await done(context);
+  }
+
+  // ---- Global Privacy Control ------------------------------------------------
+  {
+    sent = [];
+    const context = await open(browser, { gpc: true });
+    const page = await context.newPage();
+    await load(page, path);
+    await page.waitForTimeout(2500);
+    check("GPC: no events", !sent.some((r) => r.path === "/api/v1/events"));
+    await done(context);
+  }
+
+  // ---- A held visit ----------------------------------------------------------
+  for (const [answered, words] of [
+    [3, "Pick up where you left off"],
+    [VISIT_ANSWERS, "See your result"],
+  ] as const) {
+    const visit = {
+      start: visitStarts[0],
+      nonce: `n.${Math.floor(Date.now() / 1000).toString(36)}`,
+      entries: Array.from({ length: answered }, () => ({ problem: "p", digest: "d", record: "r", mac: "m" })),
+      open: null,
+    };
+    const context = await open(browser, { storage: { local: { "amp.visit.v1": JSON.stringify(visit) } } });
+    const page = await context.newPage();
+    await load(page, path);
+    check(`visit ${answered}: ${words}`, (await tryWords(page)).join() === words, await tryWords(page));
+    const motion = await shifted(page);
+    check(`visit ${answered}: no shift`, motion.cls === 0, motion);
+    await done(context);
+  }
+
+  // ---- JavaScript off --------------------------------------------------------
+  {
+    const context = await open(browser, { javaScriptEnabled: false });
+    const page = await context.newPage();
+    await load(page, path);
+    check("no JS: the heading", (await page.locator("h1").textContent()) !== null);
+    check("no JS: three problems", (await page.locator(".library-problem").count()) === 3);
+    await page.locator(".library-problem details[data-check='1'] summary").click();
+    check("no JS: Check opens", await page.locator(".library-problem details[data-check='1']").evaluate((d) => (d as HTMLDetailsElement).open));
+    check("no JS: the card, as a plain link", await visible(page, "[data-ask-slot] a[href='/try-it']"));
+    check("no JS: no Not now, no map button", !(await visible(page, "[data-ask-dismiss]")) && !(await visible(page, "[data-map-boot]")));
+    check("no JS: Try it free", (await tryWords(page)).join() === "Try it free");
+    if (shots) await page.screenshot({ path: join(shots, "no-javascript-390.png"), fullPage: true });
+    await done(context);
+  }
+
+  // ---- The map, over the page ------------------------------------------------
+  {
+    const context = await open(browser);
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    await load(page, path);
+    await page.getByRole("button", { name: "See it on the map" }).click();
+    await page.waitForFunction(() => document.documentElement.hasAttribute("data-amp-runtime"), null, { timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    check("map: same address", page.url() === `${origin}${path}`, page.url());
+    check("map: the library steps aside", !(await page.locator(".library-page").isVisible()));
+    check("map: the app drew", (await page.locator("#root *").count()) > 5);
+    await page.reload({ waitUntil: "load" });
+    check("map: a refresh there boots the app", (await html(page, "data-boot")) === "app");
+    await page.waitForFunction(() => document.documentElement.hasAttribute("data-amp-runtime"), null, { timeout: 20_000 });
+    check("map: no script errors", !errors.length, errors);
+    if (shots) await page.screenshot({ path: join(shots, "map-booted-390.png") });
+    await done(context);
+  }
+
+  // ---- Addresses -------------------------------------------------------------
+  {
+    const context = await open(browser);
+    const page = await context.newPage();
+    const legacy = await page.goto(`${origin}/pathways?skill=${skill}`);
+    check("legacy ?skill= serves the skill's page", legacy?.status() === 200 && (await page.locator("main[data-library-skill]").getAttribute("data-library-skill")) === skill);
+    const missing = await page.goto(`${origin}/pathways/not-a-skill`);
+    check("an unknown skill is a 404", missing?.status() === 404, missing?.status());
+    await done(context);
+  }
+
+  const elsewhere = [...new Set(foreign)].filter(
+    (request) => !/^(image|texttrack) /.test(request) || !request.includes(CDN),
+  );
+  check("nothing from another origin but the film's poster and captions", !elsewhere.length, elsewhere);
+} finally {
+  await browser.close();
+  await server.close();
+}
+
+console.log(`${passed} checks passed.`);
+if (failures.length) {
+  console.error(`${failures.length} failed:\n${failures.join("\n")}`);
+  process.exit(1);
+}
+console.log("Library UI verified.");

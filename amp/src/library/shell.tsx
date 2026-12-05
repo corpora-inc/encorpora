@@ -8,7 +8,12 @@ import {
   type Crumb,
   type LibraryPageBase,
 } from "./catalog";
-import { DATA, LIBRARY_CLASS, type VisitLabel } from "./contract";
+import {
+  DATA,
+  LIBRARY_CLASS,
+  type LibraryKind,
+  type VisitLabel,
+} from "./contract";
 import { WaveMark } from "../web/ui/WaveMark";
 
 /*
@@ -55,10 +60,10 @@ export function visitAnswersWord(): string {
 export const jsonLdText = (data: object) =>
   JSON.stringify(data).replace(/</g, "\\u003c");
 
-/** The words of the hand-off to `/try-it`, one per visitor: the gate shows
- * the one this browser's visit calls for before first paint
- * (`html[data-visit]`, `html[data-ask="member"]`), so it never changes
- * under the reader. Without JavaScript, "Try it free". */
+/** The words of the hand-off to `/try-it`, one per visitor, chosen by
+ * `html[data-ask="member"]` (the gate, before first paint) and
+ * `html[data-visit]` (the library script; the hand-offs sit below the first
+ * screen). Without JavaScript, "Try it free". */
 const tryLabels: readonly [VisitLabel | "member", string][] = [
   ["fresh", "Try it free"],
   ["resume", "Pick up where you left off"],
@@ -148,6 +153,15 @@ export function breadcrumbData(page: LibraryPageBase) {
     })),
   };
 }
+
+/** The skip link's words: where it lands on each kind of page. */
+const skipWords: Record<LibraryKind, string> = {
+  hub: "Skip to the skills",
+  grade: "Skip to the skills",
+  skill: "Skip to the lesson",
+  film: "Skip to the film",
+  worksheet: "Skip to the worksheet",
+};
 
 /** A whole library document. `children` is the page's `<main>` content. */
 export function LibraryDocument({
@@ -239,7 +253,7 @@ export function LibraryDocument({
       </head>
       <body className={LIBRARY_CLASS}>
         <a className="library-skip" href="#main">
-          Skip to the lesson
+          {skipWords[page.kind]}
         </a>
         <header className="library-header">
           <div className="library-bar">

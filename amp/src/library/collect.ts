@@ -1,10 +1,9 @@
 import { currentBrowserKind } from "../analytics/browser-kind";
-import { deviceClass, referrerCategory } from "../analytics/entry-categories";
+import { deviceClass, referrerCategory } from "../analytics/entry-context";
 import {
   browserEnvironment,
-  internalTraffic,
-  visitorIdIn,
-} from "../analytics/visitor-id";
+  createVisitorIdentity,
+} from "../analytics/browser-identity";
 import type {
   LibraryEvent,
   LibraryEventProps,
@@ -42,7 +41,7 @@ export function measurementAllowed(): boolean {
   );
 }
 
-let visitor: string | undefined;
+let identity: ReturnType<typeof createVisitorIdentity> | undefined;
 
 /** Where this browser came from, as categories only: a library page reads
  * no query, so no campaign label. Sent as it is, not kept here: the
@@ -64,12 +63,11 @@ function flush(leaving = false) {
   if (!queue.length) return;
   const events = queue.splice(0, MAX_BATCH);
   try {
-    const here = browserEnvironment();
-    visitor = visitorIdIn(here, visitor);
+    identity ??= createVisitorIdentity(browserEnvironment());
     const body = JSON.stringify({
-      visitorId: visitor,
+      visitorId: identity.visitor(),
       context: context(),
-      traffic: internalTraffic(here)
+      traffic: identity.internal()
         ? "internal"
         : navigator.webdriver
           ? "automated"

@@ -6,8 +6,9 @@
  * the contract in library/contract.ts.
  *
  * Nothing here moves after first paint: the ask slot and the hand-off's
- * words are decided by `html[data-ask]` and `html[data-visit]`, which the
- * gate sets before the body is parsed.
+ * words are decided by `html[data-ask]`, which the gate sets before the
+ * body is parsed, and `html[data-visit]` (the library script, for words
+ * below the first screen).
  */
 
 /* ---- The page ---------------------------------------------------------- */
@@ -310,6 +311,15 @@ body.library {
   color: var(--color-on-surface);
   font-weight: 600;
 }
+/* Its own line, and a whole target. */
+.library-film-watch {
+  margin: 0 !important;
+}
+.library-film-watch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
 
 /* ---- Problems to try ------------------------------------------------------ */
 
@@ -437,7 +447,9 @@ body.library {
   margin: 0 !important;
 }
 
-/* The hand-off's words: one shows, chosen before first paint. */
+/* The hand-off's words: one shows. "Practice in AMP" is the gate's, before
+   first paint; a held visit's words are the library script's, set before
+   the hand-off (below the first screen) is seen. */
 [data-try-label] {
   display: none;
 }

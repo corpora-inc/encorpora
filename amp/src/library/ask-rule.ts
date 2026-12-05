@@ -1,4 +1,3 @@
-import { localDay } from "../web/features/ask/rule";
 import {
   ASK_QUIET_DAYS,
   LIBRARY_STORAGE_KEY,
@@ -24,31 +23,37 @@ import { deviceHere } from "./device";
  * The gate's budget is half a kilobyte, so this is written small.
  */
 
+/** Days are local day numbers (`localDayNumber`): whole days since 1970 in
+ * this browser's time zone, so "Not now" is plain addition. */
 export type AskMemory = {
-  /** The local day the card last showed. */
-  shownDay?: string;
+  /** The day the card last showed. */
+  shownDay?: number;
   /** The page it showed on that day: a reload there keeps it. */
   shownPath?: string;
-  /** No card before this local day ("Not now"). */
-  quietUntil?: string;
+  /** No card before this day ("Not now"). */
+  quietUntil?: number;
 };
+
+/** This browser's local day, as a number: whole days since 1970-01-01. */
+export const localDayNumber = (at = new Date()) =>
+  Math.floor((+at - at.getTimezoneOffset() * 60_000) / 86_400_000);
 
 /** Who this device is (library/device.ts): a school student's or a child's
  * handed device, a browser whose last session check found someone signed
  * in, or a reader. */
 export type Device = "student" | "member" | "reader";
 
-/** What the slot shows on this page today. Local days compare as text. */
+/** What the slot shows on this page today. */
 export function decideAsk(
   memory: AskMemory,
   device: Device,
-  today: string,
+  today: number,
   path: string,
 ): AskState {
   return device === "member"
     ? "member"
     : device === "student" ||
-        (memory.quietUntil ?? "") > today ||
+        (memory.quietUntil ?? 0) > today ||
         (memory.shownDay === today && memory.shownPath !== path)
       ? "off"
       : "card";
@@ -68,7 +73,7 @@ export function askGate(path: string, now?: Date): AskState {
     const storage = localStorage;
     const device = deviceHere();
     const memory = readAskMemory(storage);
-    const today = localDay(now);
+    const today = localDayNumber(now);
     const state = decideAsk(memory, device, today, path);
     if (state === "card")
       storage.setItem(
@@ -83,12 +88,6 @@ export function askGate(path: string, now?: Date): AskState {
   }
 }
 
-/** `today` plus `days`, as a local day. */
-export function addDays(today: string, days: number): string {
-  const [year, month, date] = today.split("-").map(Number);
-  return localDay(new Date(year!, month! - 1, date! + days));
-}
-
 /** "Not now": the card stays quiet for ASK_QUIET_DAYS days. Returns
  * whether that was kept. */
 export function dismissAsk(now = new Date()): boolean {
@@ -98,7 +97,7 @@ export function dismissAsk(now = new Date()): boolean {
       LIBRARY_STORAGE_KEY,
       JSON.stringify({
         ...readAskMemory(storage),
-        quietUntil: addDays(localDay(now), ASK_QUIET_DAYS),
+        quietUntil: localDayNumber(now) + ASK_QUIET_DAYS,
       }),
     );
     return true;

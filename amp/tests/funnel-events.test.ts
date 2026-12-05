@@ -12,6 +12,7 @@ import {
   eventBatchSchema,
   funnelPropsSchemas,
 } from "../src/analytics/events";
+import { STORED_EVENTS } from "../src/analytics/library-events";
 
 const visitorId = "5b0a4c1e-8f43-4f0e-9a51-1c2d3e4f5a6b";
 const batch = (events: unknown[]) =>
@@ -194,7 +195,7 @@ test("the database guard lists exactly the same vocabulary", () => {
   assert.ok(list);
   assert.deepEqual(
     list.split(",").map((name) => name.trim().replaceAll("'", "")),
-    [...FUNNEL_EVENTS],
+    STORED_EVENTS,
   );
 });
 
@@ -292,4 +293,34 @@ test("a checkpoint's events carry its place on the free meter and who it was for
       false,
       JSON.stringify(props),
     );
+});
+
+test("the collector takes the open library's events, with public ids only", async () => {
+  const { collectorBatchSchema } = await import(
+    "../src/analytics/library-events"
+  );
+  const parse = (events: unknown[]) =>
+    collectorBatchSchema.safeParse({ visitorId, events }).success;
+  assert.ok(
+    parse([
+      { event: "library_view", at: 1, props: { kind: "skill", band: "5", skill: "fraction-addition" } },
+      { event: "library_check", at: 2, props: { skill: "fraction-addition", index: 3 } },
+      { event: "library_video", at: 3, props: { film: "fraction-addition", place: "skill", step: "play" } },
+      { event: "library_ask_view", at: 4, props: { kind: "skill" } },
+      { event: "library_ask_click", at: 5, props: { kind: "skill" } },
+      { event: "library_ask_dismiss", at: 6, props: { kind: "skill" } },
+      { event: "try_click", at: 7, props: { place: "library", skill: "fraction-addition" } },
+      // The pitch's, as before.
+      { event: "try_click", at: 8 },
+    ]),
+  );
+  for (const props of [
+    { kind: "skill", skill: "not-a-skill" },
+    { kind: "skill", band: "13" },
+    { kind: "skill", query: "x" },
+    { kind: "page" },
+  ])
+    assert.equal(parse([{ event: "library_view", at: 1, props }]), false, JSON.stringify(props));
+  assert.equal(parse([{ event: "library_check", at: 1, props: { skill: "fraction-addition", index: 4 } }]), false);
+  assert.equal(parse([{ event: "try_click", at: 1, props: { place: "pitch" } }]), false);
 });

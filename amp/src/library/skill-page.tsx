@@ -70,16 +70,13 @@ function Film({ film }: { film: LibraryFilm }) {
       </div>
       <p className="library-film-meta">
         <span>{film.title}</span>
-        <span>
-          {time(film.durationSeconds)} · English captions
-          {hasPage(watch) && (
-            <>
-              {" · "}
-              <a href={watch}>Watch with transcript</a>
-            </>
-          )}
-        </span>
+        <span>{time(film.durationSeconds)} · English captions</span>
       </p>
+      {hasPage(watch) && (
+        <p className="library-film-watch">
+          <a href={watch}>Watch with transcript</a>
+        </p>
+      )}
     </section>
   );
 }

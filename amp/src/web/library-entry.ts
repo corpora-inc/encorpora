@@ -64,11 +64,14 @@ function bootApp(): Promise<void> {
             }),
         ),
       );
-      // The library's own sheets would restyle the app's elements.
+      // The library's own sheets would restyle the app's elements; its
+      // content steps aside (its sheet hid it already on a refresh).
       for (const link of document.querySelectorAll<HTMLLinkElement>(
         "link[data-library-css]",
       ))
         link.disabled = true;
+      for (const child of document.body.children)
+        (child as HTMLElement).hidden = true;
       document.body.classList.remove(LIBRARY_CLASS);
       const root = document.createElement("div");
       root.id = "root";
@@ -78,6 +81,8 @@ function bootApp(): Promise<void> {
       console.error("AMP library: the map didn’t open", error);
       html.removeAttribute(BOOT_ATTR);
       document.getElementById("root")?.remove();
+      for (const child of document.body.children)
+        (child as HTMLElement).hidden = false;
       document.body.classList.add(LIBRARY_CLASS);
       for (const link of document.querySelectorAll<HTMLLinkElement>(
         "link[data-library-css]",

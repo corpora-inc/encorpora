@@ -2,7 +2,8 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import type { Authenticator } from "../server/auth.js";
 import { ApiError } from "../server/repository.js";
 import type { Pool } from "pg";
-import { MAX_BATCH_BYTES, eventBatchSchema } from "./events.js";
+import { MAX_BATCH_BYTES } from "./events.js";
+import { collectorBatchSchema } from "./library-events.js";
 import { recordEventBatch } from "./repository.js";
 import { MARKETING_SCREENS } from "./site-actions.js";
 import { studentBearer } from "../schools/principal.js";
@@ -31,7 +32,7 @@ export async function registerAnalyticsRoutes(
   ) => {
     if (request.headers["sec-gpc"] === "1" || studentBearer(request))
       return reply.code(204).send();
-    const parsed = eventBatchSchema.safeParse(request.body);
+    const parsed = collectorBatchSchema.safeParse(request.body);
     if (!parsed.success)
       return reply.code(400).send({ error: "invalid_events" });
     if (

@@ -1,4 +1,4 @@
-import { SIGNED_IN_KEY } from "./device-keys";
+import { SIGNED_IN_KEY as key } from "./device-keys";
 
 /**
  * Whether this browser's last session check found someone signed in. Only a
@@ -7,7 +7,6 @@ import { SIGNED_IN_KEY } from "./device-keys";
  * to show the pitch. The session check itself always decides; a wrong or
  * missing hint costs a moment, never a wrong screen.
  */
-const key = SIGNED_IN_KEY;
 
 export function noteSignedIn(signedIn: boolean) {
   try {

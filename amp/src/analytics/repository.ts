@@ -4,10 +4,10 @@ import { engagementSchema } from "./engagement.js";
 import { trialTokenHash } from "../server/trials.js";
 import {
   AGE_BANDS,
-  type EventBatch,
   parseFunnelProps,
   visitorIdSchema,
 } from "./events.js";
+import type { CollectorBatch } from "./library-events.js";
 
 type Queryable = Pick<PoolClient, "query">;
 
@@ -37,7 +37,8 @@ export function ageBandFromBirthYear(
  */
 export async function recordEventBatch(
   pool: Pool,
-  batch: EventBatch,
+  /** The funnel's events and the open library's. */
+  batch: CollectorBatch,
   now = new Date(),
   accountId: string | null = null,
 ): Promise<number> {
