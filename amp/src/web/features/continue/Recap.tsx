@@ -5,7 +5,7 @@ import type { AuthSession } from "../../auth";
 import { meOptions } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
 import { childProgressOptions } from "../family/api";
-import { learnerFrontierOptions } from "../../lib/learning-view";
+import { learnerFrontierOptions } from "../../lib/frontier-query";
 import { childFamily } from "../spaces/learner-urls";
 import styles from "./Continue.module.css";
 
