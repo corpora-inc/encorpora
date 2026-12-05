@@ -1,0 +1,8062 @@
+{
+  "id": "geometric-rule-forms--sg",
+  "title": "Rules for a geometric sequence",
+  "skill": "geometric-sequences",
+  "teaches": [
+    "geometric-sequence-rule",
+    "geometric-sequence",
+    "geometric-sequence-as-function",
+    "depreciation-recursion",
+    "geometric-signed-term"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1.6,
+          9.5,
+          8.5
+        ],
+        "points": {
+          "tile0x0A": [
+            0.2,
+            4.4
+          ],
+          "tile0x0B": [
+            0.74,
+            4.4
+          ],
+          "tile0x0C": [
+            0.74,
+            3.72
+          ],
+          "tile0x0D": [
+            0.2,
+            3.72
+          ],
+          "tile0x1A": [
+            0.82,
+            4.4
+          ],
+          "tile0x1B": [
+            1.36,
+            4.4
+          ],
+          "tile0x1C": [
+            1.36,
+            3.72
+          ],
+          "tile0x1D": [
+            0.82,
+            3.72
+          ],
+          "tile0x2A": [
+            1.44,
+            4.4
+          ],
+          "tile0x2B": [
+            1.98,
+            4.4
+          ],
+          "tile0x2C": [
+            1.98,
+            3.72
+          ],
+          "tile0x2D": [
+            1.44,
+            3.72
+          ],
+          "tile1x0A": [
+            0.2,
+            4.4
+          ],
+          "tile1x0B": [
+            0.74,
+            4.4
+          ],
+          "tile1x0C": [
+            0.74,
+            3.72
+          ],
+          "tile1x0D": [
+            0.2,
+            3.72
+          ],
+          "tile1x1A": [
+            0.82,
+            4.4
+          ],
+          "tile1x1B": [
+            1.36,
+            4.4
+          ],
+          "tile1x1C": [
+            1.36,
+            3.72
+          ],
+          "tile1x1D": [
+            0.82,
+            3.72
+          ],
+          "tile1x2A": [
+            1.44,
+            4.4
+          ],
+          "tile1x2B": [
+            1.98,
+            4.4
+          ],
+          "tile1x2C": [
+            1.98,
+            3.72
+          ],
+          "tile1x2D": [
+            1.44,
+            3.72
+          ],
+          "tile2x0A": [
+            0.2,
+            4.4
+          ],
+          "tile2x0B": [
+            0.74,
+            4.4
+          ],
+          "tile2x0C": [
+            0.74,
+            3.72
+          ],
+          "tile2x0D": [
+            0.2,
+            3.72
+          ],
+          "tile2x1A": [
+            0.82,
+            4.4
+          ],
+          "tile2x1B": [
+            1.36,
+            4.4
+          ],
+          "tile2x1C": [
+            1.36,
+            3.72
+          ],
+          "tile2x1D": [
+            0.82,
+            3.72
+          ],
+          "tile2x2A": [
+            1.44,
+            4.4
+          ],
+          "tile2x2B": [
+            1.98,
+            4.4
+          ],
+          "tile2x2C": [
+            1.98,
+            3.72
+          ],
+          "tile2x2D": [
+            1.44,
+            3.72
+          ],
+          "tile3x0A": [
+            2.3,
+            4.4
+          ],
+          "tile3x0B": [
+            2.84,
+            4.4
+          ],
+          "tile3x0C": [
+            2.84,
+            3.72
+          ],
+          "tile3x0D": [
+            2.3,
+            3.72
+          ],
+          "tile3x1A": [
+            2.92,
+            4.4
+          ],
+          "tile3x1B": [
+            3.46,
+            4.4
+          ],
+          "tile3x1C": [
+            3.46,
+            3.72
+          ],
+          "tile3x1D": [
+            2.92,
+            3.72
+          ],
+          "tile3x2A": [
+            3.54,
+            4.4
+          ],
+          "tile3x2B": [
+            4.08,
+            4.4
+          ],
+          "tile3x2C": [
+            4.08,
+            3.72
+          ],
+          "tile3x2D": [
+            3.54,
+            3.72
+          ],
+          "tile4x0A": [
+            0.2,
+            4.4
+          ],
+          "tile4x0B": [
+            0.74,
+            4.4
+          ],
+          "tile4x0C": [
+            0.74,
+            3.72
+          ],
+          "tile4x0D": [
+            0.2,
+            3.72
+          ],
+          "tile4x1A": [
+            0.82,
+            4.4
+          ],
+          "tile4x1B": [
+            1.36,
+            4.4
+          ],
+          "tile4x1C": [
+            1.36,
+            3.72
+          ],
+          "tile4x1D": [
+            0.82,
+            3.72
+          ],
+          "tile4x2A": [
+            1.44,
+            4.4
+          ],
+          "tile4x2B": [
+            1.98,
+            4.4
+          ],
+          "tile4x2C": [
+            1.98,
+            3.72
+          ],
+          "tile4x2D": [
+            1.44,
+            3.72
+          ],
+          "tile5x0A": [
+            2.3,
+            4.4
+          ],
+          "tile5x0B": [
+            2.84,
+            4.4
+          ],
+          "tile5x0C": [
+            2.84,
+            3.72
+          ],
+          "tile5x0D": [
+            2.3,
+            3.72
+          ],
+          "tile5x1A": [
+            2.92,
+            4.4
+          ],
+          "tile5x1B": [
+            3.46,
+            4.4
+          ],
+          "tile5x1C": [
+            3.46,
+            3.72
+          ],
+          "tile5x1D": [
+            2.92,
+            3.72
+          ],
+          "tile5x2A": [
+            3.54,
+            4.4
+          ],
+          "tile5x2B": [
+            4.08,
+            4.4
+          ],
+          "tile5x2C": [
+            4.08,
+            3.72
+          ],
+          "tile5x2D": [
+            3.54,
+            3.72
+          ],
+          "tile6x0A": [
+            0.2,
+            3.3000000000000003
+          ],
+          "tile6x0B": [
+            0.74,
+            3.3000000000000003
+          ],
+          "tile6x0C": [
+            0.74,
+            2.62
+          ],
+          "tile6x0D": [
+            0.2,
+            2.62
+          ],
+          "tile6x1A": [
+            0.82,
+            3.3000000000000003
+          ],
+          "tile6x1B": [
+            1.36,
+            3.3000000000000003
+          ],
+          "tile6x1C": [
+            1.36,
+            2.62
+          ],
+          "tile6x1D": [
+            0.82,
+            2.62
+          ],
+          "tile6x2A": [
+            1.44,
+            3.3000000000000003
+          ],
+          "tile6x2B": [
+            1.98,
+            3.3000000000000003
+          ],
+          "tile6x2C": [
+            1.98,
+            2.62
+          ],
+          "tile6x2D": [
+            1.44,
+            2.62
+          ],
+          "tile7x0A": [
+            2.3,
+            3.3000000000000003
+          ],
+          "tile7x0B": [
+            2.84,
+            3.3000000000000003
+          ],
+          "tile7x0C": [
+            2.84,
+            2.62
+          ],
+          "tile7x0D": [
+            2.3,
+            2.62
+          ],
+          "tile7x1A": [
+            2.92,
+            3.3000000000000003
+          ],
+          "tile7x1B": [
+            3.46,
+            3.3000000000000003
+          ],
+          "tile7x1C": [
+            3.46,
+            2.62
+          ],
+          "tile7x1D": [
+            2.92,
+            2.62
+          ],
+          "tile7x2A": [
+            3.54,
+            3.3000000000000003
+          ],
+          "tile7x2B": [
+            4.08,
+            3.3000000000000003
+          ],
+          "tile7x2C": [
+            4.08,
+            2.62
+          ],
+          "tile7x2D": [
+            3.54,
+            2.62
+          ],
+          "tile8x0A": [
+            0.2,
+            4.4
+          ],
+          "tile8x0B": [
+            0.74,
+            4.4
+          ],
+          "tile8x0C": [
+            0.74,
+            3.72
+          ],
+          "tile8x0D": [
+            0.2,
+            3.72
+          ],
+          "tile8x1A": [
+            0.82,
+            4.4
+          ],
+          "tile8x1B": [
+            1.36,
+            4.4
+          ],
+          "tile8x1C": [
+            1.36,
+            3.72
+          ],
+          "tile8x1D": [
+            0.82,
+            3.72
+          ],
+          "tile8x2A": [
+            1.44,
+            4.4
+          ],
+          "tile8x2B": [
+            1.98,
+            4.4
+          ],
+          "tile8x2C": [
+            1.98,
+            3.72
+          ],
+          "tile8x2D": [
+            1.44,
+            3.72
+          ],
+          "tile9x0A": [
+            2.3,
+            4.4
+          ],
+          "tile9x0B": [
+            2.84,
+            4.4
+          ],
+          "tile9x0C": [
+            2.84,
+            3.72
+          ],
+          "tile9x0D": [
+            2.3,
+            3.72
+          ],
+          "tile9x1A": [
+            2.92,
+            4.4
+          ],
+          "tile9x1B": [
+            3.46,
+            4.4
+          ],
+          "tile9x1C": [
+            3.46,
+            3.72
+          ],
+          "tile9x1D": [
+            2.92,
+            3.72
+          ],
+          "tile9x2A": [
+            3.54,
+            4.4
+          ],
+          "tile9x2B": [
+            4.08,
+            4.4
+          ],
+          "tile9x2C": [
+            4.08,
+            3.72
+          ],
+          "tile9x2D": [
+            3.54,
+            3.72
+          ],
+          "tile10x0A": [
+            0.2,
+            3.3000000000000003
+          ],
+          "tile10x0B": [
+            0.74,
+            3.3000000000000003
+          ],
+          "tile10x0C": [
+            0.74,
+            2.62
+          ],
+          "tile10x0D": [
+            0.2,
+            2.62
+          ],
+          "tile10x1A": [
+            0.82,
+            3.3000000000000003
+          ],
+          "tile10x1B": [
+            1.36,
+            3.3000000000000003
+          ],
+          "tile10x1C": [
+            1.36,
+            2.62
+          ],
+          "tile10x1D": [
+            0.82,
+            2.62
+          ],
+          "tile10x2A": [
+            1.44,
+            3.3000000000000003
+          ],
+          "tile10x2B": [
+            1.98,
+            3.3000000000000003
+          ],
+          "tile10x2C": [
+            1.98,
+            2.62
+          ],
+          "tile10x2D": [
+            1.44,
+            2.62
+          ],
+          "tile11x0A": [
+            2.3,
+            3.3000000000000003
+          ],
+          "tile11x0B": [
+            2.84,
+            3.3000000000000003
+          ],
+          "tile11x0C": [
+            2.84,
+            2.62
+          ],
+          "tile11x0D": [
+            2.3,
+            2.62
+          ],
+          "tile11x1A": [
+            2.92,
+            3.3000000000000003
+          ],
+          "tile11x1B": [
+            3.46,
+            3.3000000000000003
+          ],
+          "tile11x1C": [
+            3.46,
+            2.62
+          ],
+          "tile11x1D": [
+            2.92,
+            2.62
+          ],
+          "tile11x2A": [
+            3.54,
+            3.3000000000000003
+          ],
+          "tile11x2B": [
+            4.08,
+            3.3000000000000003
+          ],
+          "tile11x2C": [
+            4.08,
+            2.62
+          ],
+          "tile11x2D": [
+            3.54,
+            2.62
+          ],
+          "tile12x0A": [
+            4.4,
+            4.4
+          ],
+          "tile12x0B": [
+            4.94,
+            4.4
+          ],
+          "tile12x0C": [
+            4.94,
+            3.72
+          ],
+          "tile12x0D": [
+            4.4,
+            3.72
+          ],
+          "tile12x1A": [
+            5.02,
+            4.4
+          ],
+          "tile12x1B": [
+            5.56,
+            4.4
+          ],
+          "tile12x1C": [
+            5.56,
+            3.72
+          ],
+          "tile12x1D": [
+            5.02,
+            3.72
+          ],
+          "tile12x2A": [
+            5.64,
+            4.4
+          ],
+          "tile12x2B": [
+            6.18,
+            4.4
+          ],
+          "tile12x2C": [
+            6.18,
+            3.72
+          ],
+          "tile12x2D": [
+            5.64,
+            3.72
+          ],
+          "tile13x0A": [
+            6.5,
+            4.4
+          ],
+          "tile13x0B": [
+            7.04,
+            4.4
+          ],
+          "tile13x0C": [
+            7.04,
+            3.72
+          ],
+          "tile13x0D": [
+            6.5,
+            3.72
+          ],
+          "tile13x1A": [
+            7.12,
+            4.4
+          ],
+          "tile13x1B": [
+            7.66,
+            4.4
+          ],
+          "tile13x1C": [
+            7.66,
+            3.72
+          ],
+          "tile13x1D": [
+            7.12,
+            3.72
+          ],
+          "tile13x2A": [
+            7.74,
+            4.4
+          ],
+          "tile13x2B": [
+            8.28,
+            4.4
+          ],
+          "tile13x2C": [
+            8.28,
+            3.72
+          ],
+          "tile13x2D": [
+            7.74,
+            3.72
+          ],
+          "tile14x0A": [
+            4.4,
+            3.3000000000000003
+          ],
+          "tile14x0B": [
+            4.94,
+            3.3000000000000003
+          ],
+          "tile14x0C": [
+            4.94,
+            2.62
+          ],
+          "tile14x0D": [
+            4.4,
+            2.62
+          ],
+          "tile14x1A": [
+            5.02,
+            3.3000000000000003
+          ],
+          "tile14x1B": [
+            5.56,
+            3.3000000000000003
+          ],
+          "tile14x1C": [
+            5.56,
+            2.62
+          ],
+          "tile14x1D": [
+            5.02,
+            2.62
+          ],
+          "tile14x2A": [
+            5.64,
+            3.3000000000000003
+          ],
+          "tile14x2B": [
+            6.18,
+            3.3000000000000003
+          ],
+          "tile14x2C": [
+            6.18,
+            2.62
+          ],
+          "tile14x2D": [
+            5.64,
+            2.62
+          ],
+          "tile15x0A": [
+            6.5,
+            3.3000000000000003
+          ],
+          "tile15x0B": [
+            7.04,
+            3.3000000000000003
+          ],
+          "tile15x0C": [
+            7.04,
+            2.62
+          ],
+          "tile15x0D": [
+            6.5,
+            2.62
+          ],
+          "tile15x1A": [
+            7.12,
+            3.3000000000000003
+          ],
+          "tile15x1B": [
+            7.66,
+            3.3000000000000003
+          ],
+          "tile15x1C": [
+            7.66,
+            2.62
+          ],
+          "tile15x1D": [
+            7.12,
+            2.62
+          ],
+          "tile15x2A": [
+            7.74,
+            3.3000000000000003
+          ],
+          "tile15x2B": [
+            8.28,
+            3.3000000000000003
+          ],
+          "tile15x2C": [
+            8.28,
+            2.62
+          ],
+          "tile15x2D": [
+            7.74,
+            2.62
+          ],
+          "pos0P": [
+            0,
+            7.6
+          ],
+          "val0P": [
+            0,
+            6.3
+          ],
+          "gap0A": [
+            0.6,
+            6.3
+          ],
+          "gap0B": [
+            1.5,
+            6.3
+          ],
+          "gap0LP": [
+            1.05,
+            5.35
+          ],
+          "pos1P": [
+            2.1,
+            7.6
+          ],
+          "val1P": [
+            2.1,
+            6.3
+          ],
+          "gap1A": [
+            2.605,
+            6.3
+          ],
+          "gap1B": [
+            3.505,
+            6.3
+          ],
+          "gap1LP": [
+            3.055,
+            5.35
+          ],
+          "pos2P": [
+            4.2,
+            7.6
+          ],
+          "val2P": [
+            4.2,
+            6.3
+          ],
+          "gap2A": [
+            4.8,
+            6.3
+          ],
+          "gap2B": [
+            5.7,
+            6.3
+          ],
+          "gap2LP": [
+            5.25,
+            5.35
+          ],
+          "pos3P": [
+            6.300000000000001,
+            7.6
+          ],
+          "val3P": [
+            6.300000000000001,
+            6.3
+          ],
+          "gap3A": [
+            6.9,
+            6.3
+          ],
+          "gap3B": [
+            7.8,
+            6.3
+          ],
+          "gap3LP": [
+            7.35,
+            5.35
+          ],
+          "pos4P": [
+            8.4,
+            7.6
+          ],
+          "val4P": [
+            8.4,
+            6.3
+          ],
+          "positionsP": [
+            4.2,
+            8.5
+          ],
+          "powerP": [
+            4.2,
+            -0.6
+          ],
+          "copiesP": [
+            4.2,
+            -0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "tile0x0",
+            "poly": [
+              "tile0x0A",
+              "tile0x0B",
+              "tile0x0C",
+              "tile0x0D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": true,
+            "group": "copy0"
+          },
+          {
+            "id": "tile0x1",
+            "poly": [
+              "tile0x1A",
+              "tile0x1B",
+              "tile0x1C",
+              "tile0x1D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": true,
+            "group": "copy0"
+          },
+          {
+            "id": "tile0x2",
+            "poly": [
+              "tile0x2A",
+              "tile0x2B",
+              "tile0x2C",
+              "tile0x2D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": true,
+            "group": "copy0"
+          },
+          {
+            "id": "tile1x0",
+            "poly": [
+              "tile1x0A",
+              "tile1x0B",
+              "tile1x0C",
+              "tile1x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy1"
+          },
+          {
+            "id": "tile1x1",
+            "poly": [
+              "tile1x1A",
+              "tile1x1B",
+              "tile1x1C",
+              "tile1x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy1"
+          },
+          {
+            "id": "tile1x2",
+            "poly": [
+              "tile1x2A",
+              "tile1x2B",
+              "tile1x2C",
+              "tile1x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy1"
+          },
+          {
+            "id": "tile2x0",
+            "poly": [
+              "tile2x0A",
+              "tile2x0B",
+              "tile2x0C",
+              "tile2x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy2"
+          },
+          {
+            "id": "tile2x1",
+            "poly": [
+              "tile2x1A",
+              "tile2x1B",
+              "tile2x1C",
+              "tile2x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy2"
+          },
+          {
+            "id": "tile2x2",
+            "poly": [
+              "tile2x2A",
+              "tile2x2B",
+              "tile2x2C",
+              "tile2x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy2"
+          },
+          {
+            "id": "tile3x0",
+            "poly": [
+              "tile3x0A",
+              "tile3x0B",
+              "tile3x0C",
+              "tile3x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy3"
+          },
+          {
+            "id": "tile3x1",
+            "poly": [
+              "tile3x1A",
+              "tile3x1B",
+              "tile3x1C",
+              "tile3x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy3"
+          },
+          {
+            "id": "tile3x2",
+            "poly": [
+              "tile3x2A",
+              "tile3x2B",
+              "tile3x2C",
+              "tile3x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy3"
+          },
+          {
+            "id": "tile4x0",
+            "poly": [
+              "tile4x0A",
+              "tile4x0B",
+              "tile4x0C",
+              "tile4x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy4"
+          },
+          {
+            "id": "tile4x1",
+            "poly": [
+              "tile4x1A",
+              "tile4x1B",
+              "tile4x1C",
+              "tile4x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy4"
+          },
+          {
+            "id": "tile4x2",
+            "poly": [
+              "tile4x2A",
+              "tile4x2B",
+              "tile4x2C",
+              "tile4x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy4"
+          },
+          {
+            "id": "tile5x0",
+            "poly": [
+              "tile5x0A",
+              "tile5x0B",
+              "tile5x0C",
+              "tile5x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy5"
+          },
+          {
+            "id": "tile5x1",
+            "poly": [
+              "tile5x1A",
+              "tile5x1B",
+              "tile5x1C",
+              "tile5x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy5"
+          },
+          {
+            "id": "tile5x2",
+            "poly": [
+              "tile5x2A",
+              "tile5x2B",
+              "tile5x2C",
+              "tile5x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy5"
+          },
+          {
+            "id": "tile6x0",
+            "poly": [
+              "tile6x0A",
+              "tile6x0B",
+              "tile6x0C",
+              "tile6x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy6"
+          },
+          {
+            "id": "tile6x1",
+            "poly": [
+              "tile6x1A",
+              "tile6x1B",
+              "tile6x1C",
+              "tile6x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy6"
+          },
+          {
+            "id": "tile6x2",
+            "poly": [
+              "tile6x2A",
+              "tile6x2B",
+              "tile6x2C",
+              "tile6x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy6"
+          },
+          {
+            "id": "tile7x0",
+            "poly": [
+              "tile7x0A",
+              "tile7x0B",
+              "tile7x0C",
+              "tile7x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy7"
+          },
+          {
+            "id": "tile7x1",
+            "poly": [
+              "tile7x1A",
+              "tile7x1B",
+              "tile7x1C",
+              "tile7x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy7"
+          },
+          {
+            "id": "tile7x2",
+            "poly": [
+              "tile7x2A",
+              "tile7x2B",
+              "tile7x2C",
+              "tile7x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy7"
+          },
+          {
+            "id": "tile8x0",
+            "poly": [
+              "tile8x0A",
+              "tile8x0B",
+              "tile8x0C",
+              "tile8x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy8"
+          },
+          {
+            "id": "tile8x1",
+            "poly": [
+              "tile8x1A",
+              "tile8x1B",
+              "tile8x1C",
+              "tile8x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy8"
+          },
+          {
+            "id": "tile8x2",
+            "poly": [
+              "tile8x2A",
+              "tile8x2B",
+              "tile8x2C",
+              "tile8x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy8"
+          },
+          {
+            "id": "tile9x0",
+            "poly": [
+              "tile9x0A",
+              "tile9x0B",
+              "tile9x0C",
+              "tile9x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy9"
+          },
+          {
+            "id": "tile9x1",
+            "poly": [
+              "tile9x1A",
+              "tile9x1B",
+              "tile9x1C",
+              "tile9x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy9"
+          },
+          {
+            "id": "tile9x2",
+            "poly": [
+              "tile9x2A",
+              "tile9x2B",
+              "tile9x2C",
+              "tile9x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy9"
+          },
+          {
+            "id": "tile10x0",
+            "poly": [
+              "tile10x0A",
+              "tile10x0B",
+              "tile10x0C",
+              "tile10x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy10"
+          },
+          {
+            "id": "tile10x1",
+            "poly": [
+              "tile10x1A",
+              "tile10x1B",
+              "tile10x1C",
+              "tile10x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy10"
+          },
+          {
+            "id": "tile10x2",
+            "poly": [
+              "tile10x2A",
+              "tile10x2B",
+              "tile10x2C",
+              "tile10x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy10"
+          },
+          {
+            "id": "tile11x0",
+            "poly": [
+              "tile11x0A",
+              "tile11x0B",
+              "tile11x0C",
+              "tile11x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy11"
+          },
+          {
+            "id": "tile11x1",
+            "poly": [
+              "tile11x1A",
+              "tile11x1B",
+              "tile11x1C",
+              "tile11x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy11"
+          },
+          {
+            "id": "tile11x2",
+            "poly": [
+              "tile11x2A",
+              "tile11x2B",
+              "tile11x2C",
+              "tile11x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy11"
+          },
+          {
+            "id": "tile12x0",
+            "poly": [
+              "tile12x0A",
+              "tile12x0B",
+              "tile12x0C",
+              "tile12x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy12"
+          },
+          {
+            "id": "tile12x1",
+            "poly": [
+              "tile12x1A",
+              "tile12x1B",
+              "tile12x1C",
+              "tile12x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy12"
+          },
+          {
+            "id": "tile12x2",
+            "poly": [
+              "tile12x2A",
+              "tile12x2B",
+              "tile12x2C",
+              "tile12x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy12"
+          },
+          {
+            "id": "tile13x0",
+            "poly": [
+              "tile13x0A",
+              "tile13x0B",
+              "tile13x0C",
+              "tile13x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy13"
+          },
+          {
+            "id": "tile13x1",
+            "poly": [
+              "tile13x1A",
+              "tile13x1B",
+              "tile13x1C",
+              "tile13x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy13"
+          },
+          {
+            "id": "tile13x2",
+            "poly": [
+              "tile13x2A",
+              "tile13x2B",
+              "tile13x2C",
+              "tile13x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy13"
+          },
+          {
+            "id": "tile14x0",
+            "poly": [
+              "tile14x0A",
+              "tile14x0B",
+              "tile14x0C",
+              "tile14x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy14"
+          },
+          {
+            "id": "tile14x1",
+            "poly": [
+              "tile14x1A",
+              "tile14x1B",
+              "tile14x1C",
+              "tile14x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy14"
+          },
+          {
+            "id": "tile14x2",
+            "poly": [
+              "tile14x2A",
+              "tile14x2B",
+              "tile14x2C",
+              "tile14x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy14"
+          },
+          {
+            "id": "tile15x0",
+            "poly": [
+              "tile15x0A",
+              "tile15x0B",
+              "tile15x0C",
+              "tile15x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy15"
+          },
+          {
+            "id": "tile15x1",
+            "poly": [
+              "tile15x1A",
+              "tile15x1B",
+              "tile15x1C",
+              "tile15x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy15"
+          },
+          {
+            "id": "tile15x2",
+            "poly": [
+              "tile15x2A",
+              "tile15x2B",
+              "tile15x2C",
+              "tile15x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "copy15"
+          },
+          {
+            "id": "pos0",
+            "label": "1",
+            "at": "pos0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val0",
+            "label": "3",
+            "at": "val0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gap0",
+            "vector": [
+              "gap0A",
+              "gap0B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "gap0L",
+            "label": "\\times2",
+            "at": "gap0LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": false,
+            "flies": true
+          },
+          {
+            "id": "pos1",
+            "label": "2",
+            "at": "pos1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val1",
+            "label": "6",
+            "at": "val1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "gap1",
+            "vector": [
+              "gap1A",
+              "gap1B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "gap1L",
+            "label": "\\times2",
+            "at": "gap1LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": false,
+            "flies": true
+          },
+          {
+            "id": "pos2",
+            "label": "3",
+            "at": "pos2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val2",
+            "label": "12",
+            "at": "val2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "gap2",
+            "vector": [
+              "gap2A",
+              "gap2B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "gap2L",
+            "label": "\\times2",
+            "at": "gap2LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": false,
+            "flies": true
+          },
+          {
+            "id": "pos3",
+            "label": "4",
+            "at": "pos3P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val3",
+            "label": "24",
+            "at": "val3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "gap3",
+            "vector": [
+              "gap3A",
+              "gap3B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": false
+          },
+          {
+            "id": "gap3L",
+            "label": "\\times2",
+            "at": "gap3LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": false,
+            "flies": true
+          },
+          {
+            "id": "pos4",
+            "label": "5",
+            "at": "pos4P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val4",
+            "label": "48",
+            "at": "val4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "positions",
+            "label": "\\text{Position}",
+            "at": "positionsP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "power",
+            "label": "3\\times2^4",
+            "at": "powerP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "copies",
+            "label": "16\\text{ copies of }3",
+            "at": "copiesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start with three tiles. Copy the strip beside itself: six. Double again: twelve. How many tiles in arrangement ten?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "header",
+              "text": "How many tiles are in arrangement 10?"
+            },
+            {
+              "do": "write",
+              "tex": "3,\\ 6,\\ 12,\\ldots",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "copy1",
+              "at": "Copy"
+            },
+            {
+              "do": "slide",
+              "target": "copy1",
+              "by": [
+                2.1,
+                0
+              ],
+              "at": "beside"
+            },
+            {
+              "do": "draw",
+              "target": "gap0",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap0L",
+                "val1"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "copy2",
+                "copy3"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "copy2",
+                "copy3"
+              ],
+              "by": [
+                0,
+                -1.1
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "draw",
+              "target": "gap1",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap1L",
+                "val2"
+              ],
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Make a guess before calculating.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Guess first, then calculate.",
+              "at": "guess"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A sequence is an ordered list of numbers. Each number is a term. A geometric sequence uses the same multiplier at every step.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Sequence: an ordered list of numbers.",
+              "at": "sequence"
+            },
+            {
+              "do": "text",
+              "text": "Term: a number in the list.",
+              "at": "term"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "val0",
+                "val1",
+                "val2"
+              ],
+              "at": "number",
+              "until": "geometric"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap0L",
+                "gap1L"
+              ],
+              "at": "multiplier"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The common ratio, *r*, is the repeated multiplier. Divide consecutive nonzero terms: six over three is two; twelve over six is also two.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "header",
+              "text": "Geometric: the same multiplier each step",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "r=\\frac63=2",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "r=\\frac{12}{6}=2",
+              "at": "Twelve",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "gap0L",
+              "at": "six",
+              "until": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "gap1L",
+              "at": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap0L",
+                "gap1L"
+              ],
+              "at": "ratio",
+              "until": "Divide"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Position is the place in the list; value is the number there. Write *a* sub *n* for the value at position *n*. Position one has value three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Position and value"
+            },
+            {
+              "do": "text",
+              "text": "Position: the place in the list. Value: the number there.",
+              "at": "place"
+            },
+            {
+              "do": "write",
+              "tex": "a_n:\\ \\text{value at position }n",
+              "at": "write"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=3",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "pos0",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "val0",
+              "at": "three"
+            }
+          ],
+          "pause": 1.83
+        },
+        {
+          "speaker": "teacher",
+          "say": "Double twelve to get twenty-four. Double twenty-four to get forty-eight. Each arrow records one multiplication by two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Continue doubling"
+            },
+            {
+              "do": "write",
+              "tex": "12\\times2=24",
+              "at": "twenty-four"
+            },
+            {
+              "do": "write",
+              "tex": "24\\times2=48",
+              "at": "forty-eight"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times2\\times2\\times2\\times2",
+              "at": "Each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "copy4",
+                "copy5",
+                "copy6",
+                "copy7"
+              ]
+            },
+            {
+              "do": "slide",
+              "target": [
+                "copy4",
+                "copy5",
+                "copy6",
+                "copy7"
+              ],
+              "by": [
+                4.2,
+                0
+              ],
+              "at": "twenty-four"
+            },
+            {
+              "do": "draw",
+              "target": "gap2",
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap2L",
+                "val3"
+              ],
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "copy8",
+                "copy9",
+                "copy10",
+                "copy11",
+                "copy12",
+                "copy13",
+                "copy14",
+                "copy15"
+              ],
+              "at": "forty-eight"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "copy8",
+                "copy9",
+                "copy10",
+                "copy11",
+                "copy12",
+                "copy13",
+                "copy14",
+                "copy15"
+              ],
+              "by": [
+                0,
+                -2.2
+              ],
+              "at": "forty-eight"
+            },
+            {
+              "do": "draw",
+              "target": "gap3",
+              "at": "forty-eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap3L",
+                "val4"
+              ],
+              "at": "forty-eight"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Gather the four multiplications into a power: two to the fourth. Five positions have four gaps. Each gap means one multiplication.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "copies"
+            },
+            {
+              "do": "move",
+              "points": {
+                "gap0LP": [
+                  2.1,
+                  -0.6
+                ],
+                "gap1LP": [
+                  3.5,
+                  -0.6
+                ],
+                "gap2LP": [
+                  4.9,
+                  -0.6
+                ],
+                "gap3LP": [
+                  6.299999999999999,
+                  -0.6
+                ]
+              },
+              "at": "Gather"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gap0L",
+                "gap1L",
+                "gap2L",
+                "gap3L"
+              ],
+              "at": "power"
+            },
+            {
+              "do": "show",
+              "target": "power",
+              "at": "power"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times2^4=48",
+              "at": "power"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap0",
+                "gap1",
+                "gap2",
+                "gap3"
+              ],
+              "at": "gaps"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1.6,
+          9.5,
+          8.5
+        ],
+        "points": {
+          "tile0x0A": [
+            0.2,
+            4.4
+          ],
+          "tile0x0B": [
+            0.74,
+            4.4
+          ],
+          "tile0x0C": [
+            0.74,
+            3.72
+          ],
+          "tile0x0D": [
+            0.2,
+            3.72
+          ],
+          "tile0x1A": [
+            0.82,
+            4.4
+          ],
+          "tile0x1B": [
+            1.36,
+            4.4
+          ],
+          "tile0x1C": [
+            1.36,
+            3.72
+          ],
+          "tile0x1D": [
+            0.82,
+            3.72
+          ],
+          "tile0x2A": [
+            1.44,
+            4.4
+          ],
+          "tile0x2B": [
+            1.98,
+            4.4
+          ],
+          "tile0x2C": [
+            1.98,
+            3.72
+          ],
+          "tile0x2D": [
+            1.44,
+            3.72
+          ],
+          "tile1x0A": [
+            2.3,
+            4.4
+          ],
+          "tile1x0B": [
+            2.84,
+            4.4
+          ],
+          "tile1x0C": [
+            2.84,
+            3.72
+          ],
+          "tile1x0D": [
+            2.3,
+            3.72
+          ],
+          "tile1x1A": [
+            2.92,
+            4.4
+          ],
+          "tile1x1B": [
+            3.46,
+            4.4
+          ],
+          "tile1x1C": [
+            3.46,
+            3.72
+          ],
+          "tile1x1D": [
+            2.92,
+            3.72
+          ],
+          "tile1x2A": [
+            3.54,
+            4.4
+          ],
+          "tile1x2B": [
+            4.08,
+            4.4
+          ],
+          "tile1x2C": [
+            4.08,
+            3.72
+          ],
+          "tile1x2D": [
+            3.54,
+            3.72
+          ],
+          "tile2x0A": [
+            0.2,
+            3.3000000000000003
+          ],
+          "tile2x0B": [
+            0.74,
+            3.3000000000000003
+          ],
+          "tile2x0C": [
+            0.74,
+            2.62
+          ],
+          "tile2x0D": [
+            0.2,
+            2.62
+          ],
+          "tile2x1A": [
+            0.82,
+            3.3000000000000003
+          ],
+          "tile2x1B": [
+            1.36,
+            3.3000000000000003
+          ],
+          "tile2x1C": [
+            1.36,
+            2.62
+          ],
+          "tile2x1D": [
+            0.82,
+            2.62
+          ],
+          "tile2x2A": [
+            1.44,
+            3.3000000000000003
+          ],
+          "tile2x2B": [
+            1.98,
+            3.3000000000000003
+          ],
+          "tile2x2C": [
+            1.98,
+            2.62
+          ],
+          "tile2x2D": [
+            1.44,
+            2.62
+          ],
+          "tile3x0A": [
+            2.3,
+            3.3000000000000003
+          ],
+          "tile3x0B": [
+            2.84,
+            3.3000000000000003
+          ],
+          "tile3x0C": [
+            2.84,
+            2.62
+          ],
+          "tile3x0D": [
+            2.3,
+            2.62
+          ],
+          "tile3x1A": [
+            2.92,
+            3.3000000000000003
+          ],
+          "tile3x1B": [
+            3.46,
+            3.3000000000000003
+          ],
+          "tile3x1C": [
+            3.46,
+            2.62
+          ],
+          "tile3x1D": [
+            2.92,
+            2.62
+          ],
+          "tile3x2A": [
+            3.54,
+            3.3000000000000003
+          ],
+          "tile3x2B": [
+            4.08,
+            3.3000000000000003
+          ],
+          "tile3x2C": [
+            4.08,
+            2.62
+          ],
+          "tile3x2D": [
+            3.54,
+            2.62
+          ],
+          "tile4x0A": [
+            4.4,
+            4.4
+          ],
+          "tile4x0B": [
+            4.94,
+            4.4
+          ],
+          "tile4x0C": [
+            4.94,
+            3.72
+          ],
+          "tile4x0D": [
+            4.4,
+            3.72
+          ],
+          "tile4x1A": [
+            5.02,
+            4.4
+          ],
+          "tile4x1B": [
+            5.56,
+            4.4
+          ],
+          "tile4x1C": [
+            5.56,
+            3.72
+          ],
+          "tile4x1D": [
+            5.02,
+            3.72
+          ],
+          "tile4x2A": [
+            5.64,
+            4.4
+          ],
+          "tile4x2B": [
+            6.18,
+            4.4
+          ],
+          "tile4x2C": [
+            6.18,
+            3.72
+          ],
+          "tile4x2D": [
+            5.64,
+            3.72
+          ],
+          "tile5x0A": [
+            6.5,
+            4.4
+          ],
+          "tile5x0B": [
+            7.04,
+            4.4
+          ],
+          "tile5x0C": [
+            7.04,
+            3.72
+          ],
+          "tile5x0D": [
+            6.5,
+            3.72
+          ],
+          "tile5x1A": [
+            7.12,
+            4.4
+          ],
+          "tile5x1B": [
+            7.66,
+            4.4
+          ],
+          "tile5x1C": [
+            7.66,
+            3.72
+          ],
+          "tile5x1D": [
+            7.12,
+            3.72
+          ],
+          "tile5x2A": [
+            7.74,
+            4.4
+          ],
+          "tile5x2B": [
+            8.28,
+            4.4
+          ],
+          "tile5x2C": [
+            8.28,
+            3.72
+          ],
+          "tile5x2D": [
+            7.74,
+            3.72
+          ],
+          "tile6x0A": [
+            4.4,
+            3.3000000000000003
+          ],
+          "tile6x0B": [
+            4.94,
+            3.3000000000000003
+          ],
+          "tile6x0C": [
+            4.94,
+            2.62
+          ],
+          "tile6x0D": [
+            4.4,
+            2.62
+          ],
+          "tile6x1A": [
+            5.02,
+            3.3000000000000003
+          ],
+          "tile6x1B": [
+            5.56,
+            3.3000000000000003
+          ],
+          "tile6x1C": [
+            5.56,
+            2.62
+          ],
+          "tile6x1D": [
+            5.02,
+            2.62
+          ],
+          "tile6x2A": [
+            5.64,
+            3.3000000000000003
+          ],
+          "tile6x2B": [
+            6.18,
+            3.3000000000000003
+          ],
+          "tile6x2C": [
+            6.18,
+            2.62
+          ],
+          "tile6x2D": [
+            5.64,
+            2.62
+          ],
+          "tile7x0A": [
+            6.5,
+            3.3000000000000003
+          ],
+          "tile7x0B": [
+            7.04,
+            3.3000000000000003
+          ],
+          "tile7x0C": [
+            7.04,
+            2.62
+          ],
+          "tile7x0D": [
+            6.5,
+            2.62
+          ],
+          "tile7x1A": [
+            7.12,
+            3.3000000000000003
+          ],
+          "tile7x1B": [
+            7.66,
+            3.3000000000000003
+          ],
+          "tile7x1C": [
+            7.66,
+            2.62
+          ],
+          "tile7x1D": [
+            7.12,
+            2.62
+          ],
+          "tile7x2A": [
+            7.74,
+            3.3000000000000003
+          ],
+          "tile7x2B": [
+            8.28,
+            3.3000000000000003
+          ],
+          "tile7x2C": [
+            8.28,
+            2.62
+          ],
+          "tile7x2D": [
+            7.74,
+            2.62
+          ],
+          "tile8x0A": [
+            0.2,
+            2.2
+          ],
+          "tile8x0B": [
+            0.74,
+            2.2
+          ],
+          "tile8x0C": [
+            0.74,
+            1.52
+          ],
+          "tile8x0D": [
+            0.2,
+            1.52
+          ],
+          "tile8x1A": [
+            0.82,
+            2.2
+          ],
+          "tile8x1B": [
+            1.36,
+            2.2
+          ],
+          "tile8x1C": [
+            1.36,
+            1.52
+          ],
+          "tile8x1D": [
+            0.82,
+            1.52
+          ],
+          "tile8x2A": [
+            1.44,
+            2.2
+          ],
+          "tile8x2B": [
+            1.98,
+            2.2
+          ],
+          "tile8x2C": [
+            1.98,
+            1.52
+          ],
+          "tile8x2D": [
+            1.44,
+            1.52
+          ],
+          "tile9x0A": [
+            2.3,
+            2.2
+          ],
+          "tile9x0B": [
+            2.84,
+            2.2
+          ],
+          "tile9x0C": [
+            2.84,
+            1.52
+          ],
+          "tile9x0D": [
+            2.3,
+            1.52
+          ],
+          "tile9x1A": [
+            2.92,
+            2.2
+          ],
+          "tile9x1B": [
+            3.46,
+            2.2
+          ],
+          "tile9x1C": [
+            3.46,
+            1.52
+          ],
+          "tile9x1D": [
+            2.92,
+            1.52
+          ],
+          "tile9x2A": [
+            3.54,
+            2.2
+          ],
+          "tile9x2B": [
+            4.08,
+            2.2
+          ],
+          "tile9x2C": [
+            4.08,
+            1.52
+          ],
+          "tile9x2D": [
+            3.54,
+            1.52
+          ],
+          "tile10x0A": [
+            0.2,
+            1.1
+          ],
+          "tile10x0B": [
+            0.74,
+            1.1
+          ],
+          "tile10x0C": [
+            0.74,
+            0.42000000000000004
+          ],
+          "tile10x0D": [
+            0.2,
+            0.42000000000000004
+          ],
+          "tile10x1A": [
+            0.82,
+            1.1
+          ],
+          "tile10x1B": [
+            1.36,
+            1.1
+          ],
+          "tile10x1C": [
+            1.36,
+            0.42000000000000004
+          ],
+          "tile10x1D": [
+            0.82,
+            0.42000000000000004
+          ],
+          "tile10x2A": [
+            1.44,
+            1.1
+          ],
+          "tile10x2B": [
+            1.98,
+            1.1
+          ],
+          "tile10x2C": [
+            1.98,
+            0.42000000000000004
+          ],
+          "tile10x2D": [
+            1.44,
+            0.42000000000000004
+          ],
+          "tile11x0A": [
+            2.3,
+            1.1
+          ],
+          "tile11x0B": [
+            2.84,
+            1.1
+          ],
+          "tile11x0C": [
+            2.84,
+            0.42000000000000004
+          ],
+          "tile11x0D": [
+            2.3,
+            0.42000000000000004
+          ],
+          "tile11x1A": [
+            2.92,
+            1.1
+          ],
+          "tile11x1B": [
+            3.46,
+            1.1
+          ],
+          "tile11x1C": [
+            3.46,
+            0.42000000000000004
+          ],
+          "tile11x1D": [
+            2.92,
+            0.42000000000000004
+          ],
+          "tile11x2A": [
+            3.54,
+            1.1
+          ],
+          "tile11x2B": [
+            4.08,
+            1.1
+          ],
+          "tile11x2C": [
+            4.08,
+            0.42000000000000004
+          ],
+          "tile11x2D": [
+            3.54,
+            0.42000000000000004
+          ],
+          "tile12x0A": [
+            4.4,
+            2.2
+          ],
+          "tile12x0B": [
+            4.94,
+            2.2
+          ],
+          "tile12x0C": [
+            4.94,
+            1.52
+          ],
+          "tile12x0D": [
+            4.4,
+            1.52
+          ],
+          "tile12x1A": [
+            5.02,
+            2.2
+          ],
+          "tile12x1B": [
+            5.56,
+            2.2
+          ],
+          "tile12x1C": [
+            5.56,
+            1.52
+          ],
+          "tile12x1D": [
+            5.02,
+            1.52
+          ],
+          "tile12x2A": [
+            5.64,
+            2.2
+          ],
+          "tile12x2B": [
+            6.18,
+            2.2
+          ],
+          "tile12x2C": [
+            6.18,
+            1.52
+          ],
+          "tile12x2D": [
+            5.64,
+            1.52
+          ],
+          "tile13x0A": [
+            6.5,
+            2.2
+          ],
+          "tile13x0B": [
+            7.04,
+            2.2
+          ],
+          "tile13x0C": [
+            7.04,
+            1.52
+          ],
+          "tile13x0D": [
+            6.5,
+            1.52
+          ],
+          "tile13x1A": [
+            7.12,
+            2.2
+          ],
+          "tile13x1B": [
+            7.66,
+            2.2
+          ],
+          "tile13x1C": [
+            7.66,
+            1.52
+          ],
+          "tile13x1D": [
+            7.12,
+            1.52
+          ],
+          "tile13x2A": [
+            7.74,
+            2.2
+          ],
+          "tile13x2B": [
+            8.28,
+            2.2
+          ],
+          "tile13x2C": [
+            8.28,
+            1.52
+          ],
+          "tile13x2D": [
+            7.74,
+            1.52
+          ],
+          "tile14x0A": [
+            4.4,
+            1.1
+          ],
+          "tile14x0B": [
+            4.94,
+            1.1
+          ],
+          "tile14x0C": [
+            4.94,
+            0.42000000000000004
+          ],
+          "tile14x0D": [
+            4.4,
+            0.42000000000000004
+          ],
+          "tile14x1A": [
+            5.02,
+            1.1
+          ],
+          "tile14x1B": [
+            5.56,
+            1.1
+          ],
+          "tile14x1C": [
+            5.56,
+            0.42000000000000004
+          ],
+          "tile14x1D": [
+            5.02,
+            0.42000000000000004
+          ],
+          "tile14x2A": [
+            5.64,
+            1.1
+          ],
+          "tile14x2B": [
+            6.18,
+            1.1
+          ],
+          "tile14x2C": [
+            6.18,
+            0.42000000000000004
+          ],
+          "tile14x2D": [
+            5.64,
+            0.42000000000000004
+          ],
+          "tile15x0A": [
+            6.5,
+            1.1
+          ],
+          "tile15x0B": [
+            7.04,
+            1.1
+          ],
+          "tile15x0C": [
+            7.04,
+            0.42000000000000004
+          ],
+          "tile15x0D": [
+            6.5,
+            0.42000000000000004
+          ],
+          "tile15x1A": [
+            7.12,
+            1.1
+          ],
+          "tile15x1B": [
+            7.66,
+            1.1
+          ],
+          "tile15x1C": [
+            7.66,
+            0.42000000000000004
+          ],
+          "tile15x1D": [
+            7.12,
+            0.42000000000000004
+          ],
+          "tile15x2A": [
+            7.74,
+            1.1
+          ],
+          "tile15x2B": [
+            8.28,
+            1.1
+          ],
+          "tile15x2C": [
+            8.28,
+            0.42000000000000004
+          ],
+          "tile15x2D": [
+            7.74,
+            0.42000000000000004
+          ],
+          "pos0P": [
+            0,
+            7.6
+          ],
+          "val0P": [
+            0,
+            6.3
+          ],
+          "gap0A": [
+            0.6,
+            6.3
+          ],
+          "gap0B": [
+            1.5,
+            6.3
+          ],
+          "gap0LP": [
+            1.05,
+            5.35
+          ],
+          "pos1P": [
+            2.1,
+            7.6
+          ],
+          "val1P": [
+            2.1,
+            6.3
+          ],
+          "gap1A": [
+            2.605,
+            6.3
+          ],
+          "gap1B": [
+            3.505,
+            6.3
+          ],
+          "gap1LP": [
+            3.055,
+            5.35
+          ],
+          "pos2P": [
+            4.2,
+            7.6
+          ],
+          "val2P": [
+            4.2,
+            6.3
+          ],
+          "gap2A": [
+            4.8,
+            6.3
+          ],
+          "gap2B": [
+            5.7,
+            6.3
+          ],
+          "gap2LP": [
+            5.25,
+            5.35
+          ],
+          "pos3P": [
+            6.300000000000001,
+            7.6
+          ],
+          "val3P": [
+            6.300000000000001,
+            6.3
+          ],
+          "gap3A": [
+            6.9,
+            6.3
+          ],
+          "gap3B": [
+            7.8,
+            6.3
+          ],
+          "gap3LP": [
+            7.35,
+            5.35
+          ],
+          "pos4P": [
+            8.4,
+            7.6
+          ],
+          "val4P": [
+            8.4,
+            6.3
+          ],
+          "positionsP": [
+            4.2,
+            8.5
+          ],
+          "powerP": [
+            4.2,
+            -0.6
+          ],
+          "copiesP": [
+            4.2,
+            -0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "tile0x0",
+            "poly": [
+              "tile0x0A",
+              "tile0x0B",
+              "tile0x0C",
+              "tile0x0D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": true,
+            "group": "copy0"
+          },
+          {
+            "id": "tile0x1",
+            "poly": [
+              "tile0x1A",
+              "tile0x1B",
+              "tile0x1C",
+              "tile0x1D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": true,
+            "group": "copy0"
+          },
+          {
+            "id": "tile0x2",
+            "poly": [
+              "tile0x2A",
+              "tile0x2B",
+              "tile0x2C",
+              "tile0x2D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": true,
+            "group": "copy0"
+          },
+          {
+            "id": "tile1x0",
+            "poly": [
+              "tile1x0A",
+              "tile1x0B",
+              "tile1x0C",
+              "tile1x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy1"
+          },
+          {
+            "id": "tile1x1",
+            "poly": [
+              "tile1x1A",
+              "tile1x1B",
+              "tile1x1C",
+              "tile1x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy1"
+          },
+          {
+            "id": "tile1x2",
+            "poly": [
+              "tile1x2A",
+              "tile1x2B",
+              "tile1x2C",
+              "tile1x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy1"
+          },
+          {
+            "id": "tile2x0",
+            "poly": [
+              "tile2x0A",
+              "tile2x0B",
+              "tile2x0C",
+              "tile2x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy2"
+          },
+          {
+            "id": "tile2x1",
+            "poly": [
+              "tile2x1A",
+              "tile2x1B",
+              "tile2x1C",
+              "tile2x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy2"
+          },
+          {
+            "id": "tile2x2",
+            "poly": [
+              "tile2x2A",
+              "tile2x2B",
+              "tile2x2C",
+              "tile2x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy2"
+          },
+          {
+            "id": "tile3x0",
+            "poly": [
+              "tile3x0A",
+              "tile3x0B",
+              "tile3x0C",
+              "tile3x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy3"
+          },
+          {
+            "id": "tile3x1",
+            "poly": [
+              "tile3x1A",
+              "tile3x1B",
+              "tile3x1C",
+              "tile3x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy3"
+          },
+          {
+            "id": "tile3x2",
+            "poly": [
+              "tile3x2A",
+              "tile3x2B",
+              "tile3x2C",
+              "tile3x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy3"
+          },
+          {
+            "id": "tile4x0",
+            "poly": [
+              "tile4x0A",
+              "tile4x0B",
+              "tile4x0C",
+              "tile4x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy4"
+          },
+          {
+            "id": "tile4x1",
+            "poly": [
+              "tile4x1A",
+              "tile4x1B",
+              "tile4x1C",
+              "tile4x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy4"
+          },
+          {
+            "id": "tile4x2",
+            "poly": [
+              "tile4x2A",
+              "tile4x2B",
+              "tile4x2C",
+              "tile4x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy4"
+          },
+          {
+            "id": "tile5x0",
+            "poly": [
+              "tile5x0A",
+              "tile5x0B",
+              "tile5x0C",
+              "tile5x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy5"
+          },
+          {
+            "id": "tile5x1",
+            "poly": [
+              "tile5x1A",
+              "tile5x1B",
+              "tile5x1C",
+              "tile5x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy5"
+          },
+          {
+            "id": "tile5x2",
+            "poly": [
+              "tile5x2A",
+              "tile5x2B",
+              "tile5x2C",
+              "tile5x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy5"
+          },
+          {
+            "id": "tile6x0",
+            "poly": [
+              "tile6x0A",
+              "tile6x0B",
+              "tile6x0C",
+              "tile6x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy6"
+          },
+          {
+            "id": "tile6x1",
+            "poly": [
+              "tile6x1A",
+              "tile6x1B",
+              "tile6x1C",
+              "tile6x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy6"
+          },
+          {
+            "id": "tile6x2",
+            "poly": [
+              "tile6x2A",
+              "tile6x2B",
+              "tile6x2C",
+              "tile6x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy6"
+          },
+          {
+            "id": "tile7x0",
+            "poly": [
+              "tile7x0A",
+              "tile7x0B",
+              "tile7x0C",
+              "tile7x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy7"
+          },
+          {
+            "id": "tile7x1",
+            "poly": [
+              "tile7x1A",
+              "tile7x1B",
+              "tile7x1C",
+              "tile7x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy7"
+          },
+          {
+            "id": "tile7x2",
+            "poly": [
+              "tile7x2A",
+              "tile7x2B",
+              "tile7x2C",
+              "tile7x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy7"
+          },
+          {
+            "id": "tile8x0",
+            "poly": [
+              "tile8x0A",
+              "tile8x0B",
+              "tile8x0C",
+              "tile8x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy8"
+          },
+          {
+            "id": "tile8x1",
+            "poly": [
+              "tile8x1A",
+              "tile8x1B",
+              "tile8x1C",
+              "tile8x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy8"
+          },
+          {
+            "id": "tile8x2",
+            "poly": [
+              "tile8x2A",
+              "tile8x2B",
+              "tile8x2C",
+              "tile8x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy8"
+          },
+          {
+            "id": "tile9x0",
+            "poly": [
+              "tile9x0A",
+              "tile9x0B",
+              "tile9x0C",
+              "tile9x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy9"
+          },
+          {
+            "id": "tile9x1",
+            "poly": [
+              "tile9x1A",
+              "tile9x1B",
+              "tile9x1C",
+              "tile9x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy9"
+          },
+          {
+            "id": "tile9x2",
+            "poly": [
+              "tile9x2A",
+              "tile9x2B",
+              "tile9x2C",
+              "tile9x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy9"
+          },
+          {
+            "id": "tile10x0",
+            "poly": [
+              "tile10x0A",
+              "tile10x0B",
+              "tile10x0C",
+              "tile10x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy10"
+          },
+          {
+            "id": "tile10x1",
+            "poly": [
+              "tile10x1A",
+              "tile10x1B",
+              "tile10x1C",
+              "tile10x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy10"
+          },
+          {
+            "id": "tile10x2",
+            "poly": [
+              "tile10x2A",
+              "tile10x2B",
+              "tile10x2C",
+              "tile10x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy10"
+          },
+          {
+            "id": "tile11x0",
+            "poly": [
+              "tile11x0A",
+              "tile11x0B",
+              "tile11x0C",
+              "tile11x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy11"
+          },
+          {
+            "id": "tile11x1",
+            "poly": [
+              "tile11x1A",
+              "tile11x1B",
+              "tile11x1C",
+              "tile11x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy11"
+          },
+          {
+            "id": "tile11x2",
+            "poly": [
+              "tile11x2A",
+              "tile11x2B",
+              "tile11x2C",
+              "tile11x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy11"
+          },
+          {
+            "id": "tile12x0",
+            "poly": [
+              "tile12x0A",
+              "tile12x0B",
+              "tile12x0C",
+              "tile12x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy12"
+          },
+          {
+            "id": "tile12x1",
+            "poly": [
+              "tile12x1A",
+              "tile12x1B",
+              "tile12x1C",
+              "tile12x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy12"
+          },
+          {
+            "id": "tile12x2",
+            "poly": [
+              "tile12x2A",
+              "tile12x2B",
+              "tile12x2C",
+              "tile12x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy12"
+          },
+          {
+            "id": "tile13x0",
+            "poly": [
+              "tile13x0A",
+              "tile13x0B",
+              "tile13x0C",
+              "tile13x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy13"
+          },
+          {
+            "id": "tile13x1",
+            "poly": [
+              "tile13x1A",
+              "tile13x1B",
+              "tile13x1C",
+              "tile13x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy13"
+          },
+          {
+            "id": "tile13x2",
+            "poly": [
+              "tile13x2A",
+              "tile13x2B",
+              "tile13x2C",
+              "tile13x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy13"
+          },
+          {
+            "id": "tile14x0",
+            "poly": [
+              "tile14x0A",
+              "tile14x0B",
+              "tile14x0C",
+              "tile14x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy14"
+          },
+          {
+            "id": "tile14x1",
+            "poly": [
+              "tile14x1A",
+              "tile14x1B",
+              "tile14x1C",
+              "tile14x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy14"
+          },
+          {
+            "id": "tile14x2",
+            "poly": [
+              "tile14x2A",
+              "tile14x2B",
+              "tile14x2C",
+              "tile14x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy14"
+          },
+          {
+            "id": "tile15x0",
+            "poly": [
+              "tile15x0A",
+              "tile15x0B",
+              "tile15x0C",
+              "tile15x0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy15"
+          },
+          {
+            "id": "tile15x1",
+            "poly": [
+              "tile15x1A",
+              "tile15x1B",
+              "tile15x1C",
+              "tile15x1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy15"
+          },
+          {
+            "id": "tile15x2",
+            "poly": [
+              "tile15x2A",
+              "tile15x2B",
+              "tile15x2C",
+              "tile15x2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "copy15"
+          },
+          {
+            "id": "pos0",
+            "label": "1",
+            "at": "pos0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val0",
+            "label": "3",
+            "at": "val0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gap0",
+            "vector": [
+              "gap0A",
+              "gap0B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gap0L",
+            "label": "\\times2",
+            "at": "gap0LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "pos1",
+            "label": "2",
+            "at": "pos1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val1",
+            "label": "6",
+            "at": "val1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gap1",
+            "vector": [
+              "gap1A",
+              "gap1B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gap1L",
+            "label": "\\times2",
+            "at": "gap1LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "pos2",
+            "label": "3",
+            "at": "pos2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val2",
+            "label": "12",
+            "at": "val2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gap2",
+            "vector": [
+              "gap2A",
+              "gap2B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gap2L",
+            "label": "\\times2",
+            "at": "gap2LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "pos3",
+            "label": "4",
+            "at": "pos3P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val3",
+            "label": "24",
+            "at": "val3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gap3",
+            "vector": [
+              "gap3A",
+              "gap3B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gap3L",
+            "label": "\\times2",
+            "at": "gap3LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "pos4",
+            "label": "5",
+            "at": "pos4P",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "val4",
+            "label": "48",
+            "at": "val4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "positions",
+            "label": "\\text{Position}",
+            "at": "positionsP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "power",
+            "label": "3\\times2^4",
+            "at": "powerP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "copies",
+            "label": "16\\text{ copies of }3",
+            "at": "copiesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A recursive rule gives a start and one step. Start at three. Subscript *n* plus one means next: multiply the current term by two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Recursive: start and one step"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=3",
+              "at": "Start"
+            },
+            {
+              "do": "write",
+              "tex": "a_{n+1}=2a_n",
+              "at": "next"
+            },
+            {
+              "do": "text",
+              "text": "$n=1,2,3,\\ldots$",
+              "at": "next"
+            },
+            {
+              "do": "highlight",
+              "target": "gap0L",
+              "at": "multiply"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "An explicit rule gives a term directly from its position. Start at three; multiply by two for each of the *n* minus one gaps.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Explicit: start and all the steps"
+            },
+            {
+              "do": "write",
+              "tex": "a_n=3\\times2^{n-1}",
+              "at": "explicit"
+            },
+            {
+              "do": "text",
+              "text": "Position minus 1 counts the gaps.",
+              "at": "gaps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pos4",
+                "val4"
+              ],
+              "at": "position",
+              "until": "Start"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap0",
+                "gap1",
+                "gap2",
+                "gap3"
+              ],
+              "at": "gaps"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Position one has zero gaps. Two to the zero is one, leaving the original three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "a_1=3\\times2^0=3",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "copy0",
+              "at": "original"
+            },
+            {
+              "do": "text",
+              "text": "Zero gaps: multiply by 2 no times, so $2^0=1$.",
+              "at": "Two"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Arrangement ten is position ten: nine multiplications. A calculator gives two to the ninth as five hundred twelve. Multiply by three: one thousand five hundred thirty-six tiles.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many tiles in arrangement 10?"
+            },
+            {
+              "do": "write",
+              "tex": "a_{10}=3\\times2^9",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\times512",
+              "at": "hundred"
+            },
+            {
+              "do": "answer",
+              "tex": "a_{10}=1536\\text{ tiles}",
+              "at": "thirty-six"
+            },
+            {
+              "do": "text",
+              "text": "Compare with your guess.",
+              "at": "tiles"
+            }
+          ],
+          "pause": 3.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "In an explicit rule, read the first term outside the power and the ratio as its base. Use both to write the recursive rule.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "explicit"
+            },
+            {
+              "do": "header",
+              "text": "Translate using the start and ratio",
+              "at": "explicit"
+            },
+            {
+              "do": "write",
+              "tex": "a_n=\\cg{3}\\times\\ca{2}^{n-1}",
+              "at": "explicit"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=\\cg{3}",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "a_{n+1}=\\ca{2}a_n",
+              "at": "recursive"
+            },
+            {
+              "do": "highlight",
+              "target": "copy0",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": "gap0L",
+              "at": "base"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -17,
+          6,
+          59
+        ],
+        "points": {
+          "xnameP": [
+            2.7,
+            -13
+          ],
+          "ynameP": [
+            0.7,
+            55
+          ],
+          "P0": [
+            1,
+            3
+          ],
+          "P1": [
+            2,
+            6
+          ],
+          "P2": [
+            3,
+            12
+          ],
+          "P3": [
+            4,
+            24
+          ],
+          "P4": [
+            5,
+            48
+          ],
+          "Q": [
+            4,
+            30
+          ],
+          "R": [
+            5,
+            30
+          ],
+          "thirtyLP": [
+            5.4,
+            30
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 12,
+            "yevery": 12,
+            "xrange": [
+              0,
+              5.4
+            ],
+            "yrange": [
+              0,
+              50
+            ],
+            "start": true,
+            "size": "m"
+          },
+          {
+            "id": "xname",
+            "label": "\\text{Position }n",
+            "at": "xnameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "a(n)",
+            "at": "ynameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dot0",
+            "dot": "P0",
+            "r": 11,
+            "ink": "blue"
+          },
+          {
+            "id": "dot1",
+            "dot": "P1",
+            "r": 11,
+            "ink": "blue"
+          },
+          {
+            "id": "dot2",
+            "dot": "P2",
+            "r": 11,
+            "ink": "blue"
+          },
+          {
+            "id": "dot3",
+            "dot": "P3",
+            "r": 11,
+            "ink": "blue"
+          },
+          {
+            "id": "dot4",
+            "dot": "P4",
+            "r": 11,
+            "ink": "blue"
+          },
+          {
+            "id": "thirty",
+            "seg": [
+              "Q",
+              "R"
+            ],
+            "dash": true,
+            "ink": "warm"
+          },
+          {
+            "id": "thirtyL",
+            "label": "30",
+            "at": "thirtyLP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          }
+        ],
+        "stretch": true
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A function gives one value per input. Plot position across and value up: one, three; two, six; three, twelve; four, twenty-four; five, forty-eight.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Position in, value out"
+            },
+            {
+              "do": "write",
+              "tex": "(n,a(n))",
+              "at": "Plot"
+            },
+            {
+              "do": "show",
+              "target": "dot0",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "dot1",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "dot2",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "dot3",
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": "dot4",
+              "at": "forty-eight"
+            },
+            {
+              "do": "write",
+              "tex": "(1,3),\\ (2,6),\\ (3,12)",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "(4,24),\\ (5,48)",
+              "at": "forty-eight"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*a* of four means the same as *a* sub four. Substitute four: three times two cubed is twenty-four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What is a(4)?"
+            },
+            {
+              "do": "write",
+              "tex": "a(4)=a_4=3\\times2^{4-1}"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\times8=24",
+              "at": "twenty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "dot3",
+              "at": "twenty-four"
+            }
+          ],
+          "pause": 1.76
+        },
+        {
+          "speaker": "teacher",
+          "say": "The domain is the counting numbers: one, two, three, and so on. No position two point five exists here. Do not connect the dots.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The domain is 1, 2, 3, …"
+            },
+            {
+              "do": "write",
+              "tex": "a(2.5)\\text{ is undefined}",
+              "at": "no"
+            },
+            {
+              "do": "text",
+              "text": "Counting numbers: $1,2,3,\\ldots$",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot1",
+                "dot2"
+              ],
+              "at": "connect"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is thirty a term? It lies between consecutive values twenty-four and forty-eight. No position lies between four and five, so this increasing sequence skips thirty.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is 30 a term?"
+            },
+            {
+              "do": "write",
+              "tex": "24<30<48",
+              "at": "lies"
+            },
+            {
+              "do": "draw",
+              "target": "thirty",
+              "at": "lies"
+            },
+            {
+              "do": "show",
+              "target": "thirtyL",
+              "at": "lies"
+            },
+            {
+              "do": "text",
+              "text": "The list jumps from 24 to 48.",
+              "at": "consecutive"
+            },
+            {
+              "do": "text",
+              "text": "30 is not a term.",
+              "at": "skips"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot3",
+                "dot4"
+              ],
+              "at": "consecutive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot3",
+                "dot4"
+              ],
+              "at": "position"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2,
+          -1,
+          12,
+          8
+        ],
+        "points": {
+          "row1P": [
+            -1.35,
+            7
+          ],
+          "row2P": [
+            -1.35,
+            4.5
+          ],
+          "row3P": [
+            -1.35,
+            2
+          ],
+          "middle0A": [
+            2,
+            4.9
+          ],
+          "middle0B": [
+            4,
+            4.9
+          ],
+          "middle0C": [
+            4,
+            4
+          ],
+          "middle0D": [
+            2,
+            4
+          ],
+          "small0A": [
+            2,
+            2.4
+          ],
+          "small0B": [
+            4,
+            2.4
+          ],
+          "small0C": [
+            4,
+            1.5
+          ],
+          "small0D": [
+            2,
+            1.5
+          ],
+          "first0A": [
+            2,
+            7.4
+          ],
+          "first0B": [
+            5,
+            7.4
+          ],
+          "first0C": [
+            5,
+            6.5
+          ],
+          "first0D": [
+            2,
+            6.5
+          ],
+          "middle1A": [
+            4,
+            4.9
+          ],
+          "middle1B": [
+            6,
+            4.9
+          ],
+          "middle1C": [
+            6,
+            4
+          ],
+          "middle1D": [
+            4,
+            4
+          ],
+          "small1A": [
+            4,
+            2.4
+          ],
+          "small1B": [
+            6,
+            2.4
+          ],
+          "small1C": [
+            6,
+            1.5
+          ],
+          "small1D": [
+            4,
+            1.5
+          ],
+          "first1A": [
+            5,
+            7.4
+          ],
+          "first1B": [
+            8,
+            7.4
+          ],
+          "first1C": [
+            8,
+            6.5
+          ],
+          "first1D": [
+            5,
+            6.5
+          ],
+          "middle2A": [
+            6,
+            4.9
+          ],
+          "middle2B": [
+            8,
+            4.9
+          ],
+          "middle2C": [
+            8,
+            4
+          ],
+          "middle2D": [
+            6,
+            4
+          ],
+          "first2A": [
+            8,
+            7.4
+          ],
+          "first2B": [
+            11,
+            7.4
+          ],
+          "first2C": [
+            11,
+            6.5
+          ],
+          "first2D": [
+            8,
+            6.5
+          ],
+          "nineP": [
+            3.5,
+            6.95
+          ],
+          "nineBP": [
+            6.5,
+            6.95
+          ],
+          "nineCP": [
+            9.5,
+            6.95
+          ],
+          "firstKnownP": [
+            -1.35,
+            7
+          ],
+          "six0P": [
+            3,
+            4.45
+          ],
+          "six1P": [
+            5,
+            4.45
+          ],
+          "six2P": [
+            7,
+            4.45
+          ],
+          "smallSix0P": [
+            3,
+            1.95
+          ],
+          "smallSix1P": [
+            5,
+            1.95
+          ],
+          "middleNine0A": [
+            2,
+            4.9
+          ],
+          "middleNine0B": [
+            5,
+            4.9
+          ],
+          "middleNine0C": [
+            5,
+            4
+          ],
+          "middleNine0D": [
+            2,
+            4
+          ],
+          "midNineLabel0P": [
+            3.5,
+            4.45
+          ],
+          "middleNine1A": [
+            5,
+            4.9
+          ],
+          "middleNine1B": [
+            8,
+            4.9
+          ],
+          "middleNine1C": [
+            8,
+            4
+          ],
+          "middleNine1D": [
+            5,
+            4
+          ],
+          "midNineLabel1P": [
+            6.5,
+            4.45
+          ],
+          "smallNineA": [
+            2,
+            2.4
+          ],
+          "smallNineB": [
+            5,
+            2.4
+          ],
+          "smallNineC": [
+            5,
+            1.5
+          ],
+          "smallNineD": [
+            2,
+            1.5
+          ],
+          "smallThreeA": [
+            5,
+            2.4
+          ],
+          "smallThreeB": [
+            6,
+            2.4
+          ],
+          "smallThreeC": [
+            6,
+            1.5
+          ],
+          "smallThreeD": [
+            5,
+            1.5
+          ],
+          "smallNineLabelP": [
+            3.5,
+            1.95
+          ],
+          "smallThreeLabelP": [
+            5.5,
+            1.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "row1",
+            "label": "a_1={?}",
+            "at": "row1P",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "far": 0
+          },
+          {
+            "id": "row2",
+            "label": "a_2=18",
+            "at": "row2P",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "far": 0
+          },
+          {
+            "id": "row3",
+            "label": "a_3=12",
+            "at": "row3P",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "far": 0
+          },
+          {
+            "id": "middle0",
+            "poly": [
+              "middle0A",
+              "middle0B",
+              "middle0C",
+              "middle0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "small0",
+            "poly": [
+              "small0A",
+              "small0B",
+              "small0C",
+              "small0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "first0",
+            "poly": [
+              "first0A",
+              "first0B",
+              "first0C",
+              "first0D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "middle1",
+            "poly": [
+              "middle1A",
+              "middle1B",
+              "middle1C",
+              "middle1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "small1",
+            "poly": [
+              "small1A",
+              "small1B",
+              "small1C",
+              "small1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "first1",
+            "poly": [
+              "first1A",
+              "first1B",
+              "first1C",
+              "first1D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "middle2",
+            "poly": [
+              "middle2A",
+              "middle2B",
+              "middle2C",
+              "middle2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "first2",
+            "poly": [
+              "first2A",
+              "first2B",
+              "first2C",
+              "first2D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "nine",
+            "label": "9",
+            "at": "nineP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "nineB",
+            "label": "9",
+            "at": "nineBP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "nineC",
+            "label": "9",
+            "at": "nineCP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "firstKnown",
+            "label": "a_1=27",
+            "at": "firstKnownP",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "six0",
+            "label": "6",
+            "at": "six0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "six1",
+            "label": "6",
+            "at": "six1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "six2",
+            "label": "6",
+            "at": "six2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "smallSix0",
+            "label": "6",
+            "at": "smallSix0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "smallSix1",
+            "label": "6",
+            "at": "smallSix1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "middleNine0",
+            "poly": [
+              "middleNine0A",
+              "middleNine0B",
+              "middleNine0C",
+              "middleNine0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "midNineLabel0",
+            "label": "9",
+            "at": "midNineLabel0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "middleNine1",
+            "poly": [
+              "middleNine1A",
+              "middleNine1B",
+              "middleNine1C",
+              "middleNine1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "midNineLabel1",
+            "label": "9",
+            "at": "midNineLabel1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "smallNine",
+            "poly": [
+              "smallNineA",
+              "smallNineB",
+              "smallNineC",
+              "smallNineD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "smallThree",
+            "poly": [
+              "smallThreeA",
+              "smallThreeB",
+              "smallThreeC",
+              "smallThreeD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "smallNineLabel",
+            "label": "9",
+            "at": "smallNineLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "smallThreeLabel",
+            "label": "3",
+            "at": "smallThreeLabelP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Suppose the second term is eighteen and the third is twelve. Find both rules. The first term is not given.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find both rules"
+            },
+            {
+              "do": "problem",
+              "text": "Given $a_2=18,\\ \\ a_3=12$"
+            },
+            {
+              "do": "write",
+              "tex": "r=\\frac{\\text{later}}{\\text{earlier}}"
+            },
+            {
+              "do": "highlight",
+              "target": "row3",
+              "at": "third",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": "row1",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": "row2",
+              "at": "second",
+              "until": "third"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve divided by eighteen is two thirds. Split eighteen into three equal parts and keep two. That gives twelve.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "r=\\frac{12}{18}=\\frac23",
+              "at": "Twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "middle0",
+                "middle1"
+              ],
+              "at": "keep"
+            },
+            {
+              "do": "show",
+              "target": [
+                "small0",
+                "small1",
+                "smallSix0",
+                "smallSix1"
+              ],
+              "at": "gives"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen is two thirds of the first term. Regroup it into two equal pieces of nine. Restore a third nine: twenty-seven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Recover the first term"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "middle0",
+                "middle1",
+                "middle2",
+                "six0",
+                "six1",
+                "six2",
+                "small0",
+                "small1",
+                "smallSix0",
+                "smallSix1"
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac23\\text{ of }a_1=18",
+              "at": "thirds",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "middleNine0",
+                "middleNine1",
+                "smallNine",
+                "smallThree"
+              ],
+              "at": "Regroup"
+            },
+            {
+              "do": "show",
+              "target": [
+                "midNineLabel0",
+                "midNineLabel1",
+                "smallNineLabel",
+                "smallThreeLabel",
+                "first0",
+                "first1",
+                "nine",
+                "nineB"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "18\\div2=9",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "first2",
+                "nineC"
+              ],
+              "at": "Restore"
+            },
+            {
+              "do": "text",
+              "text": "Add the missing third piece of 9.",
+              "at": "Restore"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times3=27",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "hide",
+              "target": "row1",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "show",
+              "target": "firstKnown",
+              "at": "twenty-seven"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: multiply by the reciprocal. Flip two thirds to three halves.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Multiply by the reciprocal"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=18\\div\\frac23",
+              "at": "reciprocal"
+            },
+            {
+              "do": "write",
+              "tex": "=18\\times\\frac32",
+              "at": "halves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This means dividing by two, then multiplying by three. A nonzero ratio lets us reverse the step.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=27",
+              "at": "multiplying"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "first0",
+                "first1",
+                "first2"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "middleNine0",
+                "middleNine1"
+              ],
+              "at": "dividing",
+              "until": "multiplying"
+            },
+            {
+              "do": "text",
+              "text": "Dividing by $\\frac23$ undoes multiplying by $\\frac23$.",
+              "at": "reverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The recursive rule starts at twenty-seven and multiplies by two thirds. The explicit rule uses one factor of two thirds per gap.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Rules for the same sequence"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=27",
+              "at": "starts"
+            },
+            {
+              "do": "write",
+              "tex": "a_{n+1}=\\frac23a_n",
+              "at": "multiplies"
+            },
+            {
+              "do": "write",
+              "tex": "a_n=27\\left(\\frac23\\right)^{n-1}",
+              "at": "explicit",
+              "fresh": true
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check the givens. Position two gives twenty-seven times two thirds: eighteen. Position three uses two factors of two thirds, giving four ninths: twelve.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check the given terms"
+            },
+            {
+              "do": "write",
+              "tex": "a_n=27\\left(\\frac23\\right)^{n-1}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "a_2=27\\times\\frac23=18",
+              "at": "eighteen",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "a_3=27\\times\\frac49=12",
+              "at": "twelve",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "row2",
+                "middleNine0",
+                "middleNine1"
+              ],
+              "at": "eighteen",
+              "until": "Position",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "row3",
+                "smallNine",
+                "smallThree"
+              ],
+              "at": "twelve"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8,
+          -5,
+          10,
+          5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "End": [
+            -3,
+            0
+          ],
+          "readP": [
+            1,
+            3
+          ],
+          "negativeP": [
+            -4,
+            -3.5
+          ],
+          "positiveP": [
+            5,
+            -3.5
+          ],
+          "BL": [
+            0,
+            -0.3
+          ],
+          "TL": [
+            0,
+            0.3
+          ],
+          "BR": [
+            -3,
+            -0.3
+          ],
+          "TR": [
+            -3,
+            0.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 3,
+            "every": 6,
+            "xrange": [
+              -54,
+              30
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "signed",
+            "poly": [
+              "TL",
+              "TR",
+              "BR",
+              "BL"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "read",
+            "label": "-3",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "start": true,
+            "ink": "violet",
+            "group": "readouts",
+            "pin": true
+          },
+          {
+            "id": "negative",
+            "label": "\\text{negative}",
+            "at": "negativeP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true,
+            "pin": true
+          },
+          {
+            "id": "positive",
+            "label": "\\text{positive}",
+            "at": "positiveP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true,
+            "pin": true
+          },
+          {
+            "id": "read0",
+            "group": "readouts",
+            "label": "6",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          },
+          {
+            "id": "read1",
+            "group": "readouts",
+            "label": "-12",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          },
+          {
+            "id": "read2",
+            "group": "readouts",
+            "label": "24",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          },
+          {
+            "id": "read3",
+            "group": "readouts",
+            "label": "-48",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          },
+          {
+            "id": "read4",
+            "group": "readouts",
+            "label": "96",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          },
+          {
+            "id": "read5",
+            "group": "readouts",
+            "label": "-6",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          },
+          {
+            "id": "read6",
+            "group": "readouts",
+            "label": "16",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          },
+          {
+            "id": "read7",
+            "group": "readouts",
+            "label": "-16",
+            "at": "readP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "pin": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find the fifth term, starting at negative three with ratio negative two. Each multiplication doubles the distance from zero and flips the sign. The second term is six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the fifth term"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=-3,\\quad r=-2"
+            },
+            {
+              "do": "highlight",
+              "target": "signed",
+              "at": "three",
+              "until": "Each"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  6,
+                  0
+                ],
+                "TR": [
+                  6,
+                  0.3
+                ],
+                "BR": [
+                  6,
+                  -0.3
+                ]
+              },
+              "at": "six"
+            },
+            {
+              "do": "hide",
+              "target": "read",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "read0",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "signed",
+              "at": "doubles"
+            },
+            {
+              "do": "text",
+              "text": "Second term: $a_2=-3\\times(-2)=6$.",
+              "at": "six"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next: negative twelve, then positive twenty-four. The fifth term needs four multiplications from the start.",
+          "do": [
+            {
+              "do": "view",
+              "to": [
+                -56,
+                -22,
+                32,
+                22
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "TR": [
+                  6,
+                  1.4
+                ],
+                "BR": [
+                  6,
+                  -1.4
+                ],
+                "TL": [
+                  0,
+                  1.4
+                ],
+                "BL": [
+                  0,
+                  -1.4
+                ]
+              }
+            },
+            {
+              "do": "text",
+              "text": "$-3,\\ 6,\\ -12,\\ 24,\\ ?$",
+              "at": "twenty-four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  -12,
+                  0
+                ],
+                "TR": [
+                  -12,
+                  1.4
+                ],
+                "BR": [
+                  -12,
+                  -1.4
+                ]
+              },
+              "at": "twelve"
+            },
+            {
+              "do": "hide",
+              "target": "read0",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "read1",
+              "at": "twelve"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  24,
+                  0
+                ],
+                "TR": [
+                  24,
+                  1.4
+                ],
+                "BR": [
+                  24,
+                  -1.4
+                ]
+              },
+              "at": "twenty-four"
+            },
+            {
+              "do": "hide",
+              "target": "read1",
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": "read2",
+              "at": "twenty-four"
+            },
+            {
+              "do": "write",
+              "tex": "a_5=-3(-2)^4",
+              "at": "four"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Parentheses make negative two the base. Four negative factors multiply to positive sixteen. Multiply by the starting negative three: negative forty-eight.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Evaluate the power first"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)^4=(-2)(-2)(-2)(-2)",
+              "at": "base"
+            },
+            {
+              "do": "write",
+              "tex": "=16",
+              "at": "sixteen"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  16,
+                  0
+                ],
+                "TR": [
+                  16,
+                  1.4
+                ],
+                "BR": [
+                  16,
+                  -1.4
+                ]
+              },
+              "at": "sixteen"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "read",
+                "read0",
+                "read1",
+                "read2",
+                "read3",
+                "read4",
+                "read5",
+                "read6",
+                "read7"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "read6",
+              "at": "sixteen"
+            },
+            {
+              "do": "answer",
+              "tex": "a_5=-3\\times16=-48",
+              "at": "forty-eight"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  -48,
+                  0
+                ],
+                "TR": [
+                  -48,
+                  1.4
+                ],
+                "BR": [
+                  -48,
+                  -1.4
+                ]
+              },
+              "at": "forty-eight"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "read",
+                "read0",
+                "read1",
+                "read2",
+                "read3",
+                "read4",
+                "read5",
+                "read6",
+                "read7"
+              ],
+              "at": "forty-eight"
+            },
+            {
+              "do": "show",
+              "target": "read3",
+              "at": "forty-eight"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Without parentheses, the exponent applies only to two; the minus stays outside. This expression is negative sixteen.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The base depends on parentheses"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  16,
+                  0
+                ],
+                "TR": [
+                  16,
+                  1.4
+                ],
+                "BR": [
+                  16,
+                  -1.4
+                ]
+              }
+            },
+            {
+              "do": "hide",
+              "target": [
+                "read",
+                "read0",
+                "read1",
+                "read2",
+                "read3",
+                "read4",
+                "read5",
+                "read6",
+                "read7"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "read6"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)^4=16"
+            },
+            {
+              "do": "write",
+              "tex": "-2^4=-(2^4)=-16",
+              "at": "outside"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  -16,
+                  0
+                ],
+                "TR": [
+                  -16,
+                  1.4
+                ],
+                "BR": [
+                  -16,
+                  -1.4
+                ]
+              },
+              "at": "sixteen"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "read",
+                "read0",
+                "read1",
+                "read2",
+                "read3",
+                "read4",
+                "read5",
+                "read6",
+                "read7"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "read7",
+              "at": "sixteen"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "With a positive ratio, signs stay the same: negative three, negative six, negative twelve. A negative ratio causes alternation.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A positive ratio preserves the sign"
+            },
+            {
+              "do": "hide",
+              "target": "signed"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  -3,
+                  0
+                ],
+                "TR": [
+                  -3,
+                  1.4
+                ],
+                "BR": [
+                  -3,
+                  -1.4
+                ],
+                "TL": [
+                  0,
+                  1.4
+                ],
+                "BL": [
+                  0,
+                  -1.4
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "signed",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "-3\\xrightarrow{\\times2}-6\\xrightarrow{\\times2}-12"
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  -6,
+                  0
+                ],
+                "TR": [
+                  -6,
+                  1.4
+                ],
+                "BR": [
+                  -6,
+                  -1.4
+                ]
+              },
+              "at": "six",
+              "dur": 0.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "End": [
+                  -12,
+                  0
+                ],
+                "TR": [
+                  -12,
+                  1.4
+                ],
+                "BR": [
+                  -12,
+                  -1.4
+                ]
+              },
+              "at": "twelve",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": [
+                "read",
+                "read0",
+                "read1",
+                "read2",
+                "read3",
+                "read4",
+                "read5",
+                "read6",
+                "read7"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "read",
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "read",
+                "read0",
+                "read1",
+                "read2",
+                "read3",
+                "read4",
+                "read5",
+                "read6",
+                "read7"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "read5",
+              "at": "six"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "read",
+                "read0",
+                "read1",
+                "read2",
+                "read3",
+                "read4",
+                "read5",
+                "read6",
+                "read7"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "read1",
+              "at": "twelve"
+            },
+            {
+              "do": "text",
+              "text": "Negative ratio: alternating signs.",
+              "at": "alternation"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          10,
+          5
+        ],
+        "points": {
+          "term0P": [
+            0,
+            2
+          ],
+          "term1P": [
+            4.5,
+            2
+          ],
+          "term2P": [
+            9,
+            2
+          ],
+          "step1A": [
+            0.86,
+            2
+          ],
+          "step1B": [
+            3.64,
+            2
+          ],
+          "step1LP": [
+            2.25,
+            2.6
+          ],
+          "step2A": [
+            5.36,
+            2
+          ],
+          "step2B": [
+            8.14,
+            2
+          ],
+          "step2LP": [
+            6.75,
+            2.6
+          ],
+          "knownP": [
+            4.5,
+            2
+          ],
+          "r1P": [
+            2.25,
+            3.2
+          ],
+          "r2P": [
+            6.75,
+            3.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "term0",
+            "label": "12",
+            "at": "term0P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "term1",
+            "label": "?",
+            "at": "term1P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "term2",
+            "label": "27",
+            "at": "term2P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "step1",
+            "vector": [
+              "step1A",
+              "step1B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "step1L",
+            "label": "\\times r",
+            "at": "step1LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "step2",
+            "vector": [
+              "step2A",
+              "step2B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "step2L",
+            "label": "\\times r",
+            "at": "step2LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "known",
+            "label": "18",
+            "at": "knownP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "r1",
+            "label": "\\times\\frac32",
+            "at": "r1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "r2",
+            "label": "\\times\\frac32",
+            "at": "r2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find the missing middle: twelve, unknown, twenty-seven. Positive terms, two gaps: twelve times the ratio squared equals twenty-seven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the missing positive term"
+            },
+            {
+              "do": "write",
+              "tex": "12r^2=27",
+              "at": "twelve",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "step1",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "step2",
+              "at": "gaps"
+            },
+            {
+              "do": "highlight",
+              "target": "term1",
+              "at": "unknown",
+              "until": "Positive"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by twelve, then reduce by three: nine fourths.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "r^2=\\frac{27}{12}=\\frac{27\\div3}{12\\div3}=\\frac94",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What number squared gives nine fourths? Both signs of three halves work.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "term1",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "r=\\pm\\frac32",
+              "at": "Both"
+            },
+            {
+              "do": "text",
+              "text": "$r=-\\frac32$ gives $12,\\ -18,\\ 27$.",
+              "at": "work"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Positive terms require the positive ratio.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Positive terms: $r=\\frac32$.",
+              "at": "Positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One step: twelve times three halves is eighteen. Check the next step: eighteen times three halves is twenty-seven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check both multiplication gaps"
+            },
+            {
+              "do": "write",
+              "tex": "12\\times\\frac32=18"
+            },
+            {
+              "do": "write",
+              "tex": "18\\times\\frac32=27",
+              "at": "Check"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "term1",
+                "step1L",
+                "step2L"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "known",
+                "r1",
+                "r2"
+              ]
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          12,
+          6
+        ],
+        "points": {
+          "term0P": [
+            0,
+            2.5
+          ],
+          "term1P": [
+            3.4,
+            2.5
+          ],
+          "term2P": [
+            6.8,
+            2.5
+          ],
+          "term3P": [
+            10.63,
+            2.5
+          ],
+          "gap0A": [
+            0.935,
+            2.5
+          ],
+          "gap0B": [
+            2.535,
+            2.5
+          ],
+          "gap0LP": [
+            1.735,
+            3.5
+          ],
+          "gap1A": [
+            4.3,
+            2.5
+          ],
+          "gap1B": [
+            5.9,
+            2.5
+          ],
+          "gap1LP": [
+            5.1,
+            3.5
+          ],
+          "gap2A": [
+            7.7,
+            2.5
+          ],
+          "gap2B": [
+            9.3,
+            2.5
+          ],
+          "gap2LP": [
+            8.5,
+            3.5
+          ],
+          "index0P": [
+            0,
+            4.4
+          ],
+          "index1P": [
+            3.4,
+            4.4
+          ],
+          "index2P": [
+            6.8,
+            4.4
+          ],
+          "index3P": [
+            10.63,
+            4.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "term0",
+            "label": "4",
+            "at": "term0P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "term1",
+            "label": "?",
+            "at": "term1P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "term2",
+            "label": "?",
+            "at": "term2P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "term3",
+            "label": "32",
+            "at": "term3P",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gap0",
+            "vector": [
+              "gap0A",
+              "gap0B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gap0L",
+            "label": "\\times r",
+            "at": "gap0LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "gap1",
+            "vector": [
+              "gap1A",
+              "gap1B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gap1L",
+            "label": "\\times r",
+            "at": "gap1LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "gap2",
+            "vector": [
+              "gap2A",
+              "gap2B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gap2L",
+            "label": "\\times r",
+            "at": "gap2LP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "index0",
+            "label": "a_2",
+            "at": "index0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "index1",
+            "label": "a_3",
+            "at": "index1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "index2",
+            "label": "a_4",
+            "at": "index2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "index3",
+            "label": "a_5",
+            "at": "index3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find the explicit rule from term two, four, and term five, thirty-two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Explicit rule from $a_2=4$, $a_5=32$"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three gaps mean three factors of *r*: *r* cubed.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5-2=3\\text{ gaps: }r\\times r\\times r=r^3",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap0",
+                "gap1",
+                "gap2"
+              ],
+              "at": "gaps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap0L",
+                "gap1L",
+                "gap2L"
+              ],
+              "at": "factors"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing thirty-two by four gives eight.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "r^3=\\frac{32}{4}=8",
+              "at": "dividing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two cubed is eight, so the ratio is two. Step back: four divided by two gives the first term, two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2^3=8\\ \\Rightarrow\\ r=2",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=4\\div2=2",
+              "at": "back"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The explicit rule uses start two and ratio two. Check position five: two times sixteen is thirty-two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Write the rule and check"
+            },
+            {
+              "do": "write",
+              "tex": "a_n=2\\times2^{n-1}",
+              "at": "explicit"
+            },
+            {
+              "do": "write",
+              "tex": "a_5=2\\times16=32",
+              "at": "thirty-two"
+            },
+            {
+              "do": "highlight",
+              "target": "term3",
+              "at": "thirty-two"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          14,
+          12
+        ],
+        "points": {
+          "bodyA": [
+            3,
+            11
+          ],
+          "bodyB": [
+            7,
+            11
+          ],
+          "bodyC": [
+            7,
+            8.8
+          ],
+          "bodyD": [
+            3,
+            8.8
+          ],
+          "finderA": [
+            3.7,
+            11.5
+          ],
+          "finderB": [
+            5,
+            11.5
+          ],
+          "finderC": [
+            5,
+            11
+          ],
+          "finderD": [
+            3.7,
+            11
+          ],
+          "Lens": [
+            5.3,
+            9.9
+          ],
+          "purchaseP": [
+            5,
+            8
+          ],
+          "bar0p0A": [
+            0,
+            6
+          ],
+          "bar0p0B": [
+            0.892,
+            6
+          ],
+          "bar0p0C": [
+            0.892,
+            5.3
+          ],
+          "bar0p0D": [
+            0,
+            5.3
+          ],
+          "bar0p1A": [
+            1.012,
+            6
+          ],
+          "bar0p1B": [
+            1.904,
+            6
+          ],
+          "bar0p1C": [
+            1.904,
+            5.3
+          ],
+          "bar0p1D": [
+            1.012,
+            5.3
+          ],
+          "bar0p2A": [
+            2.024,
+            6
+          ],
+          "bar0p2B": [
+            2.916,
+            6
+          ],
+          "bar0p2C": [
+            2.916,
+            5.3
+          ],
+          "bar0p2D": [
+            2.024,
+            5.3
+          ],
+          "bar0p3A": [
+            3.036,
+            6
+          ],
+          "bar0p3B": [
+            3.928,
+            6
+          ],
+          "bar0p3C": [
+            3.928,
+            5.3
+          ],
+          "bar0p3D": [
+            3.036,
+            5.3
+          ],
+          "bar0p4A": [
+            4.048,
+            6
+          ],
+          "bar0p4B": [
+            4.94,
+            6
+          ],
+          "bar0p4C": [
+            4.94,
+            5.3
+          ],
+          "bar0p4D": [
+            4.048,
+            5.3
+          ],
+          "bar0p5A": [
+            5.06,
+            6
+          ],
+          "bar0p5B": [
+            5.952,
+            6
+          ],
+          "bar0p5C": [
+            5.952,
+            5.3
+          ],
+          "bar0p5D": [
+            5.06,
+            5.3
+          ],
+          "bar0p6A": [
+            6.072,
+            6
+          ],
+          "bar0p6B": [
+            6.964,
+            6
+          ],
+          "bar0p6C": [
+            6.964,
+            5.3
+          ],
+          "bar0p6D": [
+            6.072,
+            5.3
+          ],
+          "bar0p7A": [
+            7.084,
+            6
+          ],
+          "bar0p7B": [
+            7.976,
+            6
+          ],
+          "bar0p7C": [
+            7.976,
+            5.3
+          ],
+          "bar0p7D": [
+            7.084,
+            5.3
+          ],
+          "bar0p8A": [
+            8.096,
+            6
+          ],
+          "bar0p8B": [
+            8.988,
+            6
+          ],
+          "bar0p8C": [
+            8.988,
+            5.3
+          ],
+          "bar0p8D": [
+            8.096,
+            5.3
+          ],
+          "bar0p9A": [
+            9.108,
+            6
+          ],
+          "bar0p9B": [
+            10,
+            6
+          ],
+          "bar0p9C": [
+            10,
+            5.3
+          ],
+          "bar0p9D": [
+            9.108,
+            5.3
+          ],
+          "year0P": [
+            0,
+            6.8
+          ],
+          "value0P": [
+            12.2,
+            5.7
+          ],
+          "elapsed0P": [
+            0,
+            6.8
+          ],
+          "bar1p0A": [
+            0,
+            3.5
+          ],
+          "bar1p0B": [
+            0.792,
+            3.5
+          ],
+          "bar1p0C": [
+            0.792,
+            2.8
+          ],
+          "bar1p0D": [
+            0,
+            2.8
+          ],
+          "bar1p1A": [
+            0.912,
+            3.5
+          ],
+          "bar1p1B": [
+            1.704,
+            3.5
+          ],
+          "bar1p1C": [
+            1.704,
+            2.8
+          ],
+          "bar1p1D": [
+            0.912,
+            2.8
+          ],
+          "bar1p2A": [
+            1.824,
+            3.5
+          ],
+          "bar1p2B": [
+            2.616,
+            3.5
+          ],
+          "bar1p2C": [
+            2.616,
+            2.8
+          ],
+          "bar1p2D": [
+            1.824,
+            2.8
+          ],
+          "bar1p3A": [
+            2.736,
+            3.5
+          ],
+          "bar1p3B": [
+            3.528,
+            3.5
+          ],
+          "bar1p3C": [
+            3.528,
+            2.8
+          ],
+          "bar1p3D": [
+            2.736,
+            2.8
+          ],
+          "bar1p4A": [
+            3.648,
+            3.5
+          ],
+          "bar1p4B": [
+            4.44,
+            3.5
+          ],
+          "bar1p4C": [
+            4.44,
+            2.8
+          ],
+          "bar1p4D": [
+            3.648,
+            2.8
+          ],
+          "bar1p5A": [
+            4.56,
+            3.5
+          ],
+          "bar1p5B": [
+            5.352,
+            3.5
+          ],
+          "bar1p5C": [
+            5.352,
+            2.8
+          ],
+          "bar1p5D": [
+            4.56,
+            2.8
+          ],
+          "bar1p6A": [
+            5.472,
+            3.5
+          ],
+          "bar1p6B": [
+            6.264,
+            3.5
+          ],
+          "bar1p6C": [
+            6.264,
+            2.8
+          ],
+          "bar1p6D": [
+            5.472,
+            2.8
+          ],
+          "bar1p7A": [
+            6.384,
+            3.5
+          ],
+          "bar1p7B": [
+            7.176,
+            3.5
+          ],
+          "bar1p7C": [
+            7.176,
+            2.8
+          ],
+          "bar1p7D": [
+            6.384,
+            2.8
+          ],
+          "bar1p8A": [
+            7.296,
+            3.5
+          ],
+          "bar1p8B": [
+            8.088,
+            3.5
+          ],
+          "bar1p8C": [
+            8.088,
+            2.8
+          ],
+          "bar1p8D": [
+            7.296,
+            2.8
+          ],
+          "bar1p9A": [
+            8.208,
+            3.5
+          ],
+          "bar1p9B": [
+            9,
+            3.5
+          ],
+          "bar1p9C": [
+            9,
+            2.8
+          ],
+          "bar1p9D": [
+            8.208,
+            2.8
+          ],
+          "year1P": [
+            0,
+            4.3
+          ],
+          "value1P": [
+            12.2,
+            3.2
+          ],
+          "elapsed1P": [
+            0,
+            4.3
+          ],
+          "bar2p0A": [
+            0,
+            1
+          ],
+          "bar2p0B": [
+            0.702,
+            1
+          ],
+          "bar2p0C": [
+            0.702,
+            0.30000000000000004
+          ],
+          "bar2p0D": [
+            0,
+            0.30000000000000004
+          ],
+          "bar2p1A": [
+            0.822,
+            1
+          ],
+          "bar2p1B": [
+            1.524,
+            1
+          ],
+          "bar2p1C": [
+            1.524,
+            0.30000000000000004
+          ],
+          "bar2p1D": [
+            0.822,
+            0.30000000000000004
+          ],
+          "bar2p2A": [
+            1.644,
+            1
+          ],
+          "bar2p2B": [
+            2.346,
+            1
+          ],
+          "bar2p2C": [
+            2.346,
+            0.30000000000000004
+          ],
+          "bar2p2D": [
+            1.644,
+            0.30000000000000004
+          ],
+          "bar2p3A": [
+            2.466,
+            1
+          ],
+          "bar2p3B": [
+            3.168,
+            1
+          ],
+          "bar2p3C": [
+            3.168,
+            0.30000000000000004
+          ],
+          "bar2p3D": [
+            2.466,
+            0.30000000000000004
+          ],
+          "bar2p4A": [
+            3.288,
+            1
+          ],
+          "bar2p4B": [
+            3.99,
+            1
+          ],
+          "bar2p4C": [
+            3.99,
+            0.30000000000000004
+          ],
+          "bar2p4D": [
+            3.288,
+            0.30000000000000004
+          ],
+          "bar2p5A": [
+            4.11,
+            1
+          ],
+          "bar2p5B": [
+            4.812,
+            1
+          ],
+          "bar2p5C": [
+            4.812,
+            0.30000000000000004
+          ],
+          "bar2p5D": [
+            4.11,
+            0.30000000000000004
+          ],
+          "bar2p6A": [
+            4.932,
+            1
+          ],
+          "bar2p6B": [
+            5.634,
+            1
+          ],
+          "bar2p6C": [
+            5.634,
+            0.30000000000000004
+          ],
+          "bar2p6D": [
+            4.932,
+            0.30000000000000004
+          ],
+          "bar2p7A": [
+            5.754,
+            1
+          ],
+          "bar2p7B": [
+            6.456,
+            1
+          ],
+          "bar2p7C": [
+            6.456,
+            0.30000000000000004
+          ],
+          "bar2p7D": [
+            5.754,
+            0.30000000000000004
+          ],
+          "bar2p8A": [
+            6.576,
+            1
+          ],
+          "bar2p8B": [
+            7.278,
+            1
+          ],
+          "bar2p8C": [
+            7.278,
+            0.30000000000000004
+          ],
+          "bar2p8D": [
+            6.576,
+            0.30000000000000004
+          ],
+          "bar2p9A": [
+            7.398,
+            1
+          ],
+          "bar2p9B": [
+            8.1,
+            1
+          ],
+          "bar2p9C": [
+            8.1,
+            0.30000000000000004
+          ],
+          "bar2p9D": [
+            7.398,
+            0.30000000000000004
+          ],
+          "year2P": [
+            0,
+            1.8
+          ],
+          "value2P": [
+            12.2,
+            0.7
+          ],
+          "elapsed2P": [
+            0,
+            1.8
+          ],
+          "loss1P": [
+            12.2,
+            4.55
+          ],
+          "loss2P": [
+            12.2,
+            2.05
+          ],
+          "bar0p9ALoss": [
+            9.108,
+            6
+          ],
+          "bar0p9BLoss": [
+            10,
+            6
+          ],
+          "bar0p9CLoss": [
+            10,
+            5.3
+          ],
+          "bar0p9DLoss": [
+            9.108,
+            5.3
+          ],
+          "bar1p9ALoss": [
+            8.208,
+            3.5
+          ],
+          "bar1p9BLoss": [
+            9,
+            3.5
+          ],
+          "bar1p9CLoss": [
+            9,
+            2.8
+          ],
+          "bar1p9DLoss": [
+            8.208,
+            2.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "bodyA",
+              "bodyB",
+              "bodyC",
+              "bodyD"
+            ],
+            "fill": "wood",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "finder",
+            "poly": [
+              "finderA",
+              "finderB",
+              "finderC",
+              "finderD"
+            ],
+            "fill": "wood",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "lens",
+            "circle": "Lens",
+            "r": 0.8,
+            "fill": "blue-fill",
+            "ink": "paper",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "glass",
+            "circle": "Lens",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "purchase",
+            "label": "\\text{Purchase: }\\$2000",
+            "at": "purchaseP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "bar0p0",
+            "poly": [
+              "bar0p0A",
+              "bar0p0B",
+              "bar0p0C",
+              "bar0p0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p1",
+            "poly": [
+              "bar0p1A",
+              "bar0p1B",
+              "bar0p1C",
+              "bar0p1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p2",
+            "poly": [
+              "bar0p2A",
+              "bar0p2B",
+              "bar0p2C",
+              "bar0p2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p3",
+            "poly": [
+              "bar0p3A",
+              "bar0p3B",
+              "bar0p3C",
+              "bar0p3D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p4",
+            "poly": [
+              "bar0p4A",
+              "bar0p4B",
+              "bar0p4C",
+              "bar0p4D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p5",
+            "poly": [
+              "bar0p5A",
+              "bar0p5B",
+              "bar0p5C",
+              "bar0p5D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p6",
+            "poly": [
+              "bar0p6A",
+              "bar0p6B",
+              "bar0p6C",
+              "bar0p6D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p7",
+            "poly": [
+              "bar0p7A",
+              "bar0p7B",
+              "bar0p7C",
+              "bar0p7D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p8",
+            "poly": [
+              "bar0p8A",
+              "bar0p8B",
+              "bar0p8C",
+              "bar0p8D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "bar0p9",
+            "poly": [
+              "bar0p9A",
+              "bar0p9B",
+              "bar0p9C",
+              "bar0p9D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": true,
+            "group": "bar0"
+          },
+          {
+            "id": "year0",
+            "label": "\\text{Start of year }1",
+            "at": "year0P",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": true,
+            "far": 0
+          },
+          {
+            "id": "value0",
+            "label": "\\$2000",
+            "at": "value0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "elapsed0",
+            "label": "0\\text{ completed years}",
+            "at": "elapsed0P",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "bar1p0",
+            "poly": [
+              "bar1p0A",
+              "bar1p0B",
+              "bar1p0C",
+              "bar1p0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p1",
+            "poly": [
+              "bar1p1A",
+              "bar1p1B",
+              "bar1p1C",
+              "bar1p1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p2",
+            "poly": [
+              "bar1p2A",
+              "bar1p2B",
+              "bar1p2C",
+              "bar1p2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p3",
+            "poly": [
+              "bar1p3A",
+              "bar1p3B",
+              "bar1p3C",
+              "bar1p3D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p4",
+            "poly": [
+              "bar1p4A",
+              "bar1p4B",
+              "bar1p4C",
+              "bar1p4D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p5",
+            "poly": [
+              "bar1p5A",
+              "bar1p5B",
+              "bar1p5C",
+              "bar1p5D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p6",
+            "poly": [
+              "bar1p6A",
+              "bar1p6B",
+              "bar1p6C",
+              "bar1p6D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p7",
+            "poly": [
+              "bar1p7A",
+              "bar1p7B",
+              "bar1p7C",
+              "bar1p7D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p8",
+            "poly": [
+              "bar1p8A",
+              "bar1p8B",
+              "bar1p8C",
+              "bar1p8D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "bar1p9",
+            "poly": [
+              "bar1p9A",
+              "bar1p9B",
+              "bar1p9C",
+              "bar1p9D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar1"
+          },
+          {
+            "id": "year1",
+            "label": "\\text{Start of year }2",
+            "at": "year1P",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "value1",
+            "label": "\\$1800",
+            "at": "value1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "elapsed1",
+            "label": "1\\text{ completed year}",
+            "at": "elapsed1P",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "bar2p0",
+            "poly": [
+              "bar2p0A",
+              "bar2p0B",
+              "bar2p0C",
+              "bar2p0D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p1",
+            "poly": [
+              "bar2p1A",
+              "bar2p1B",
+              "bar2p1C",
+              "bar2p1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p2",
+            "poly": [
+              "bar2p2A",
+              "bar2p2B",
+              "bar2p2C",
+              "bar2p2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p3",
+            "poly": [
+              "bar2p3A",
+              "bar2p3B",
+              "bar2p3C",
+              "bar2p3D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p4",
+            "poly": [
+              "bar2p4A",
+              "bar2p4B",
+              "bar2p4C",
+              "bar2p4D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p5",
+            "poly": [
+              "bar2p5A",
+              "bar2p5B",
+              "bar2p5C",
+              "bar2p5D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p6",
+            "poly": [
+              "bar2p6A",
+              "bar2p6B",
+              "bar2p6C",
+              "bar2p6D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p7",
+            "poly": [
+              "bar2p7A",
+              "bar2p7B",
+              "bar2p7C",
+              "bar2p7D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p8",
+            "poly": [
+              "bar2p8A",
+              "bar2p8B",
+              "bar2p8C",
+              "bar2p8D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "bar2p9",
+            "poly": [
+              "bar2p9A",
+              "bar2p9B",
+              "bar2p9C",
+              "bar2p9D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1,
+            "start": false,
+            "group": "bar2"
+          },
+          {
+            "id": "year2",
+            "label": "\\text{Start of year }3",
+            "at": "year2P",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "value2",
+            "label": "\\$1620",
+            "at": "value2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "elapsed2",
+            "label": "2\\text{ completed years}",
+            "at": "elapsed2P",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "loss1",
+            "label": "-\\$200",
+            "at": "loss1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "loss2",
+            "label": "-\\$180",
+            "at": "loss2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "lossPiece0",
+            "poly": [
+              "bar0p9ALoss",
+              "bar0p9BLoss",
+              "bar0p9CLoss",
+              "bar0p9DLoss"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1,
+            "start": false
+          },
+          {
+            "id": "lossPiece1",
+            "poly": [
+              "bar1p9ALoss",
+              "bar1p9BLoss",
+              "bar1p9CLoss",
+              "bar1p9DLoss"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1,
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A two-thousand-dollar camera loses ten percent of its current value yearly. Write both rules. Term one is its value at purchase.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Write rules for the camera’s value"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=2000",
+              "at": "purchase"
+            },
+            {
+              "do": "highlight",
+              "target": "bar0",
+              "at": "current"
+            }
+          ],
+          "pause": 2.12
+        },
+        {
+          "speaker": "teacher",
+          "say": "Losing ten percent keeps ninety percent. Ninety percent is zero point nine, the multiplier. The first loss is two hundred dollars; eighteen hundred remains.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Losing 10% keeps 90%"
+            },
+            {
+              "do": "write",
+              "tex": "100\\%-10\\%=90\\%"
+            },
+            {
+              "do": "slide",
+              "target": "lossPiece0",
+              "by": [
+                0,
+                -0.8
+              ],
+              "at": "loss"
+            },
+            {
+              "do": "show",
+              "target": "loss1",
+              "at": "loss"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bar1",
+                "year1",
+                "value1"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "2000\\times0.9=1800",
+              "at": "eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bar0p0",
+                "bar0p1",
+                "bar0p2",
+                "bar0p3",
+                "bar0p4",
+                "bar0p5",
+                "bar0p6",
+                "bar0p7",
+                "bar0p8"
+              ],
+              "at": "multiplier"
+            },
+            {
+              "do": "show",
+              "target": "lossPiece0",
+              "at": "loss"
+            },
+            {
+              "do": "write",
+              "tex": "90\\%=0.9",
+              "at": "Ninety"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second loss is ten percent of eighteen hundred: one hundred eighty dollars, not another two hundred. Keeping ninety percent gives sixteen hundred twenty.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Each loss uses the current value"
+            },
+            {
+              "do": "write",
+              "tex": "1800\\times0.1=180"
+            },
+            {
+              "do": "slide",
+              "target": "lossPiece1",
+              "by": [
+                0,
+                -0.8
+              ],
+              "at": "eighty"
+            },
+            {
+              "do": "show",
+              "target": "loss2",
+              "at": "eighty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bar2",
+                "year2",
+                "value2"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "1800\\times0.9=1620",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "lossPiece1",
+              "at": "eighty"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The recursive rule starts at two thousand. Each next term is zero point nine times the current term.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Recursive: start and one yearly step"
+            },
+            {
+              "do": "write",
+              "tex": "a_1=2000",
+              "at": "starts"
+            },
+            {
+              "do": "write",
+              "tex": "a_{n+1}=0.9a_n",
+              "at": "next"
+            },
+            {
+              "do": "text",
+              "text": "$n=1,2,3,\\ldots$",
+              "at": "current"
+            }
+          ],
+          "pause": 1.78
+        },
+        {
+          "speaker": "teacher",
+          "say": "The explicit rule counts the years since purchase. At the start of year three, two years have passed, so the exponent is two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Explicit: count yearly multiplications"
+            },
+            {
+              "do": "write",
+              "tex": "a_n=2000(0.9)^{n-1}"
+            },
+            {
+              "do": "write",
+              "tex": "a_3=2000(0.9)^2=1620",
+              "at": "two"
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Geometric sequences repeat one multiplier. Recursive: start and one step. Explicit: start and all the multiplications.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Geometric: the same multiplier each step"
+            },
+            {
+              "do": "write",
+              "tex": "a_{n+1}=ra_n",
+              "at": "recursive",
+              "id": "recursive"
+            },
+            {
+              "do": "write",
+              "tex": "a_n=a_1r^{n-1}",
+              "at": "explicit",
+              "id": "explicit"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Position ten takes nine doublings from three: one thousand five hundred thirty-six tiles.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "explicit",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "a_{10}=3\\times2^9=1536",
+              "at": "thirty-six",
+              "id": "payoff"
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start, multiplier, and the number of gaps: one fewer than the position.",
+          "do": [
+            {
+              "do": "overview"
+            },
+            {
+              "do": "recap",
+              "text": "Start: first term $a_1$.",
+              "marks": [
+                "explicit"
+              ],
+              "at": "Start"
+            },
+            {
+              "do": "recap",
+              "text": "Multiplier: ratio $r$.",
+              "marks": [
+                "recursive"
+              ],
+              "at": "multiplier"
+            },
+            {
+              "do": "recap",
+              "text": "Position $n$: $n-1$ gaps.",
+              "marks": [
+                "explicit",
+                "payoff"
+              ],
+              "at": "fewer"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

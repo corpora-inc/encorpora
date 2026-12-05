@@ -1128,6 +1128,28 @@
     ],
     "skill": "unit-rates"
   },
+  "binomial-area-product": {
+    "id": "binomial-area-product--sb",
+    "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+    "title": "Terms, factors, and the same quantity",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+    "duration": 558.1,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+        "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+        "duration": 558.1
+      }
+    ],
+    "skill": "expression-structure"
+  },
   "booth-equation-slots": {
     "id": "two-step-word-problem",
     "version": "27c7d6edffd35faf2f80b05bf91827da5b4ea2499584cceabc68af1f54d2d60c",
@@ -1260,6 +1282,28 @@
       }
     ],
     "skill": "decimal-arithmetic"
+  },
+  "budget-inequality-slots": {
+    "id": "inequality-number-line-choice--si",
+    "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+    "title": "Every number that works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+    "duration": 416.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+        "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+        "duration": 416.52
+      }
+    ],
+    "skill": "simple-inequalities"
   },
   "build-shape-by-count": {
     "id": "build-shape-sticks-balls--sb",
@@ -2570,6 +2614,72 @@
       }
     ],
     "skill": "compose-shapes"
+  },
+  "composite-area": {
+    "id": "composite-face-prism-surface-area--sc",
+    "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+    "title": "Count every piece once: composite area, volume and surface area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+    "duration": 750.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+        "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+        "duration": 750.52
+      }
+    ],
+    "skill": "composite-measurement"
+  },
+  "composite-face-prism-surface-area": {
+    "id": "composite-face-prism-surface-area--sc",
+    "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+    "title": "Count every piece once: composite area, volume and surface area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+    "duration": 750.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+        "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+        "duration": 750.52
+      }
+    ],
+    "skill": "composite-measurement"
+  },
+  "composite-face-prism-volume": {
+    "id": "composite-face-prism-surface-area--sc",
+    "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+    "title": "Count every piece once: composite area, volume and surface area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+    "duration": 750.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+        "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+        "duration": 750.52
+      }
+    ],
+    "skill": "composite-measurement"
   },
   "composite-prism-volume": {
     "id": "prism-volume-edges--sp",
@@ -3893,6 +4003,28 @@
     ],
     "skill": "dependent-variables"
   },
+  "depreciation-recursion": {
+    "id": "geometric-rule-forms--sg",
+    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "title": "Rules for a geometric sequence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+    "duration": 455.22,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+        "duration": 455.22
+      }
+    ],
+    "skill": "geometric-sequences"
+  },
   "derive-line-equation": {
     "id": "derive-line-equation--sd",
     "version": "04ff2ee62a221d152039992063a869e9d1fe9b1711535c2dfab07638f08438d3",
@@ -4091,6 +4223,28 @@
       }
     ],
     "skill": "describe-distributions"
+  },
+  "distributive-expression-choice": {
+    "id": "equivalent-expressions-check--se",
+    "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+    "title": "Equivalent expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+    "duration": 526.41,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+        "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+        "duration": 526.41
+      }
+    ],
+    "skill": "expression-properties"
   },
   "divide-by-one-digit": {
     "id": "division-area-model--sd",
@@ -4342,6 +4496,50 @@
       }
     ],
     "skill": "fraction-plot-arithmetic"
+  },
+  "dot-plot-iqr": {
+    "id": "dot-plot-mad--sd",
+    "version": "8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f",
+    "title": "How much do the waits vary?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/audio.m4a",
+    "duration": 518.239977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/audio.m4a",
+        "version": "8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f",
+        "duration": 518.239977324263
+      }
+    ],
+    "skill": "variability"
+  },
+  "dot-plot-mad": {
+    "id": "dot-plot-mad--sd",
+    "version": "8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f",
+    "title": "How much do the waits vary?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/audio.m4a",
+    "duration": 518.239977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/audio.m4a",
+        "version": "8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f",
+        "duration": 518.239977324263
+      }
+    ],
+    "skill": "variability"
   },
   "dot-plot-mean": {
     "id": "measure-meaning-choice--sm",
@@ -4816,6 +5014,50 @@
     ],
     "skill": "fraction-equivalence"
   },
+  "equivalent-expressions-check": {
+    "id": "equivalent-expressions-check--se",
+    "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+    "title": "Equivalent expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+    "duration": 526.41,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+        "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+        "duration": 526.41
+      }
+    ],
+    "skill": "expression-properties"
+  },
+  "equivalent-expressions-table": {
+    "id": "equivalent-expressions-check--se",
+    "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+    "title": "Equivalent expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+    "duration": 526.41,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+        "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+        "duration": 526.41
+      }
+    ],
+    "skill": "expression-properties"
+  },
   "equivalent-fractions-number-line": {
     "id": "equivalent-numerator--se",
     "version": "688fb56ee566436ae0ceb19432855b7212adfb055ed516e60a1c6a3f575ade25",
@@ -5132,6 +5374,28 @@
       }
     ],
     "skill": "multiplication-division-equality"
+  },
+  "factor-out-choice": {
+    "id": "equivalent-expressions-check--se",
+    "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+    "title": "Equivalent expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+    "duration": 526.41,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equivalent-expressions-check--se/46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11/audio.m4a",
+        "version": "46668b1a95be996677d14f73afceb2708cd25efe12445f0fc923ccb13d35cd11",
+        "duration": 526.41
+      }
+    ],
+    "skill": "expression-properties"
   },
   "factor-pairs-select": {
     "id": "list-all-pairs--sl",
@@ -6490,6 +6754,28 @@
     ],
     "skill": "parallelogram-proofs"
   },
+  "geo-ring-area": {
+    "id": "composite-face-prism-surface-area--sc",
+    "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+    "title": "Count every piece once: composite area, volume and surface area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+    "duration": 750.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+        "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+        "duration": 750.52
+      }
+    ],
+    "skill": "composite-measurement"
+  },
   "geo-section-impossible": {
     "id": "cross-section-shape--sc",
     "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
@@ -6533,6 +6819,116 @@
       }
     ],
     "skill": "curved-solid-volume"
+  },
+  "geometric-rule-forms": {
+    "id": "geometric-rule-forms--sg",
+    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "title": "Rules for a geometric sequence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+    "duration": 455.22,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+        "duration": 455.22
+      }
+    ],
+    "skill": "geometric-sequences"
+  },
+  "geometric-sequence": {
+    "id": "geometric-rule-forms--sg",
+    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "title": "Rules for a geometric sequence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+    "duration": 455.22,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+        "duration": 455.22
+      }
+    ],
+    "skill": "geometric-sequences"
+  },
+  "geometric-sequence-as-function": {
+    "id": "geometric-rule-forms--sg",
+    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "title": "Rules for a geometric sequence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+    "duration": 455.22,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+        "duration": 455.22
+      }
+    ],
+    "skill": "geometric-sequences"
+  },
+  "geometric-sequence-rule": {
+    "id": "geometric-rule-forms--sg",
+    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "title": "Rules for a geometric sequence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+    "duration": 455.22,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+        "duration": 455.22
+      }
+    ],
+    "skill": "geometric-sequences"
+  },
+  "geometric-signed-term": {
+    "id": "geometric-rule-forms--sg",
+    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "title": "Rules for a geometric sequence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+    "duration": 455.22,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
+        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+        "duration": 455.22
+      }
+    ],
+    "skill": "geometric-sequences"
   },
   "graph-absolute-value-points": {
     "id": "piecewise-reading--sp",
@@ -6712,6 +7108,28 @@
       }
     ],
     "skill": "coordinate-first-quadrant"
+  },
+  "graph-of-proportional-rate": {
+    "id": "proportional-graph--sp",
+    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "title": "One multiplier, every pair",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+    "duration": 438.41,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+        "duration": 438.41
+      }
+    ],
+    "skill": "proportional-relationships"
   },
   "graphed-line-slope": {
     "id": "graphed-line-slope--sl",
@@ -7186,6 +7604,116 @@
       }
     ],
     "skill": "independent-events"
+  },
+  "inequality-context-bound": {
+    "id": "inequality-number-line-choice--si",
+    "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+    "title": "Every number that works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+    "duration": 416.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+        "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+        "duration": 416.52
+      }
+    ],
+    "skill": "simple-inequalities"
+  },
+  "inequality-from-number-line": {
+    "id": "inequality-number-line-choice--si",
+    "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+    "title": "Every number that works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+    "duration": 416.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+        "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+        "duration": 416.52
+      }
+    ],
+    "skill": "simple-inequalities"
+  },
+  "inequality-number-blanks": {
+    "id": "signed-context-order--ss",
+    "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+    "title": "Position and distance from zero",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+    "duration": 403.71,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+        "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+        "duration": 403.71
+      }
+    ],
+    "skill": "absolute-value"
+  },
+  "inequality-number-line-choice": {
+    "id": "inequality-number-line-choice--si",
+    "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+    "title": "Every number that works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+    "duration": 416.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+        "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+        "duration": 416.52
+      }
+    ],
+    "skill": "simple-inequalities"
+  },
+  "inequality-solution-set": {
+    "id": "inequality-number-line-choice--si",
+    "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+    "title": "Every number that works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+    "duration": 416.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+        "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+        "duration": 416.52
+      }
+    ],
+    "skill": "simple-inequalities"
   },
   "inherited-property": {
     "id": "quadrilateral-names--sq",
@@ -10113,6 +10641,28 @@
     ],
     "skill": "round-whole-numbers"
   },
+  "number-line-distance": {
+    "id": "signed-context-order--ss",
+    "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+    "title": "Position and distance from zero",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+    "duration": 403.71,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+        "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+        "duration": 403.71
+      }
+    ],
+    "skill": "absolute-value"
+  },
   "number-line-hops": {
     "id": "number-line-hops--sh",
     "version": "1d9d462b4d0c8858e2cf5a71e9c77e3d3dfe9346f45e7e2753a8fc30b4b9bad3",
@@ -10475,6 +11025,28 @@
         "duration": 80.97
       }
     ]
+  },
+  "order-rationals-slots": {
+    "id": "signed-context-order--ss",
+    "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+    "title": "Position and distance from zero",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+    "duration": 403.71,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+        "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+        "duration": 403.71
+      }
+    ],
+    "skill": "absolute-value"
   },
   "order-whole-numbers-slots": {
     "id": "digit-value-ratio--sd",
@@ -11831,6 +12403,72 @@
       }
     ],
     "skill": "exponent-laws"
+  },
+  "proportional-graph": {
+    "id": "proportional-graph--sp",
+    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "title": "One multiplier, every pair",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+    "duration": 438.41,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+        "duration": 438.41
+      }
+    ],
+    "skill": "proportional-relationships"
+  },
+  "proportional-match-table": {
+    "id": "proportional-graph--sp",
+    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "title": "One multiplier, every pair",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+    "duration": 438.41,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+        "duration": 438.41
+      }
+    ],
+    "skill": "proportional-relationships"
+  },
+  "proportional-rule-choice": {
+    "id": "proportional-graph--sp",
+    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "title": "One multiplier, every pair",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+    "duration": 438.41,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+        "duration": 438.41
+      }
+    ],
+    "skill": "proportional-relationships"
   },
   "protractor-angles-select": {
     "id": "protractor-reading--sp",
@@ -13193,6 +13831,28 @@
     ],
     "skill": "rigid-motion-properties"
   },
+  "ring-area-steps": {
+    "id": "composite-face-prism-surface-area--sc",
+    "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+    "title": "Count every piece once: composite area, volume and surface area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+    "duration": 750.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composite-face-prism-surface-area--sc/ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e/audio.m4a",
+        "version": "ab2af4ae91456ca38bfd13506af143e2e48a7743bff1a25c663dce28c1376e9e",
+        "duration": 750.52
+      }
+    ],
+    "skill": "composite-measurement"
+  },
   "root-approximation-select": {
     "id": "root-between-integers--sr",
     "version": "a6558917548a915f96e05b459ffca03a141eb9202f4451a414e4ae2c88b11b1d",
@@ -14062,6 +14722,28 @@
     ],
     "skill": "ruler-measurement"
   },
+  "shifted-trinomial-factor": {
+    "id": "binomial-area-product--sb",
+    "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+    "title": "Terms, factors, and the same quantity",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+    "duration": 558.1,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+        "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+        "duration": 558.1
+      }
+    ],
+    "skill": "expression-structure"
+  },
   "show-work-percent-count": {
     "id": "percent-amounts-blanks",
     "version": "93040392980e401d9f15c5863137a2b2ec328c7a20e643879de5ab1d4b93fa3f",
@@ -14083,6 +14765,28 @@
       }
     ],
     "skill": "percentages"
+  },
+  "signed-context-order": {
+    "id": "signed-context-order--ss",
+    "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+    "title": "Position and distance from zero",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+    "duration": 403.71,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/signed-context-order--ss/b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9/audio.m4a",
+        "version": "b51eb3a1b570689357a5d57215a306b547d1cfc2ccbbc68a22e6dbeefb057fc9",
+        "duration": 403.71
+      }
+    ],
+    "skill": "absolute-value"
   },
   "signed-jumps": {
     "id": "signed-story--ss",
@@ -15452,6 +16156,50 @@
       }
     ],
     "skill": "multi-operation-stories"
+  },
+  "structure-meaning": {
+    "id": "binomial-area-product--sb",
+    "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+    "title": "Terms, factors, and the same quantity",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+    "duration": 558.1,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+        "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+        "duration": 558.1
+      }
+    ],
+    "skill": "expression-structure"
+  },
+  "structure-rewrite": {
+    "id": "binomial-area-product--sb",
+    "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+    "title": "Terms, factors, and the same quantity",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+    "duration": 558.1,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/binomial-area-product--sb/a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5/audio.m4a",
+        "version": "a54753f6d65d89dfd525c5b3b3ce7e8bfe598310d63bda0c5a6eacfe4a9d2ae5",
+        "duration": 558.1
+      }
+    ],
+    "skill": "expression-structure"
   },
   "substitute-into-equation": {
     "id": "linear-system-x--se",
@@ -16936,6 +17684,28 @@
     ],
     "skill": "two-way-tables"
   },
+  "typical-value-choice": {
+    "id": "dot-plot-mad--sd",
+    "version": "8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f",
+    "title": "How much do the waits vary?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/audio.m4a",
+    "duration": 518.239977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dot-plot-mad--sd/8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f/audio.m4a",
+        "version": "8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f",
+        "duration": 518.239977324263
+      }
+    ],
+    "skill": "variability"
+  },
   "unequal-step-rate": {
     "id": "graphed-line-slope--sl",
     "version": "e3e90764e7b92bee13d9d3134a24affa02e8994caf0886836a62ded9947f92db",
@@ -17072,6 +17842,28 @@
       }
     ],
     "skill": "unit-fractions"
+  },
+  "unit-price": {
+    "id": "proportional-graph--sp",
+    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "title": "One multiplier, every pair",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+    "duration": 438.41,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+        "duration": 438.41
+      }
+    ],
+    "skill": "proportional-relationships"
   },
   "unit-price-sentence-slots": {
     "id": "unit-rate--su",
@@ -17253,6 +18045,50 @@
       }
     ],
     "skill": "missing-factor"
+  },
+  "variable-role-pair": {
+    "id": "inequality-number-line-choice--si",
+    "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+    "title": "Every number that works",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+    "duration": 416.52,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inequality-number-line-choice--si/a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649/audio.m4a",
+        "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
+        "duration": 416.52
+      }
+    ],
+    "skill": "simple-inequalities"
+  },
+  "variation-constant": {
+    "id": "proportional-graph--sp",
+    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "title": "One multiplier, every pair",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+    "duration": 438.41,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
+        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+        "duration": 438.41
+      }
+    ],
+    "skill": "proportional-relationships"
   },
   "wage-and-cost-blanks": {
     "id": "linear-initial-value-meaning--sk",
