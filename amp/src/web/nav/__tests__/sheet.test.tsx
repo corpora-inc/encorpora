@@ -1,6 +1,7 @@
 import {
   createMemoryHistory,
   createRootRoute,
+  createRoute,
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
@@ -79,4 +80,39 @@ test("one sheet at a time: opening another takes the open one's entry", async ()
   expect(history.length).toBe(2);
   await act(async () => other!.close());
   expect(screen.getByText(/devices closed · add closed/)).toBeTruthy();
+});
+
+test("going on to another address, the sheet stays until that screen shows, then goes with it", async () => {
+  let arrive!: () => void;
+  const arrived = new Promise<void>((resolve) => (arrive = resolve));
+  const root = createRootRoute({ component: Screen });
+  const history = createMemoryHistory({ initialEntries: ["/family/f"] });
+  const router = createRouter({
+    routeTree: root.addChildren([
+      createRoute({ getParentRoute: () => root, path: "/family/f" }),
+      // An overlay route whose data takes a moment ("Choose your plan").
+      createRoute({
+        getParentRoute: () => root,
+        path: "/family/f/pay/a",
+        loader: () => arrived,
+      }),
+    ]),
+    history,
+  });
+  render(<RouterProvider router={router} />);
+  await screen.findByText(/devices/);
+  await act(async () => api!.show());
+  expect(screen.getByText(/devices open/)).toBeTruthy();
+  let going!: Promise<void>;
+  await act(async () => {
+    going = router.navigate({ to: "/family/f/pay/a" as never });
+  });
+  // Still loading: the screen under the sheet still shows, and so does it.
+  expect(router.state.status).toBe("pending");
+  expect(screen.getByText(/devices open/)).toBeTruthy();
+  await act(async () => {
+    arrive();
+    await going;
+  });
+  expect(screen.getByText(/devices closed/)).toBeTruthy();
 });

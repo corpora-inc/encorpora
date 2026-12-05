@@ -291,9 +291,12 @@ function AppScreen() {
     shouldThrow: false,
   });
   const watchingFilm = film ?? filmForProblem;
-  // "Choose your plan" over practice: practice stays up behind its sheet.
+  // "Choose your plan" over practice: practice stays up behind its sheet,
+  // which shows once its route has loaded (the sheet's code with it), as
+  // the screen it replaces goes (nav/sheet.ts).
   const practiceBehind = useRouterState({
-    select: (state) => practiceUnderPay(state.location.pathname),
+    select: (state) =>
+      practiceUnderPay((state.resolvedLocation ?? state.location).pathname),
   });
   const session = useSessionOrNull();
   const router = useRouter();
@@ -341,7 +344,12 @@ function AppScreen() {
             <Screen />
           </div>
           {watchingFilm && <Outlet />}
-          {practiceBehind && <PracticeSheet host={practiceBehind} />}
+          {/* Its own boundary: the sheet arriving never suspends practice. */}
+          {practiceBehind && (
+            <Suspense fallback={null}>
+              <PracticeSheet host={practiceBehind} />
+            </Suspense>
+          )}
         </>
       )}
     </Suspense>

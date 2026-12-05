@@ -344,8 +344,37 @@ try {
       /a\s+year or \S+\s+a\s+month/,
       `${tag}: the checkpoint leads with the year`,
     );
+    // Every frame from the press until the plan sheet is up: practice
+    // shows, and the page stays dimmed once (the checkpoint's sheet goes as
+    // the plan's arrives, never a frame with neither).
+    await page.evaluate(`(() => {
+      const frames = (window.__frames = []);
+      const tick = () => {
+        const main = document.querySelector("main");
+        frames.push({
+          main: !!main && main.getBoundingClientRect().height > 0,
+          scrims: document.querySelectorAll("[data-scrim]:not([data-scrim-covered])").length,
+        });
+        if (!document.querySelector("[data-pay]") || frames.length < 400)
+          requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    })()`);
     await page.locator("[data-ask-plans]").click();
     await page.locator("[data-pay]").waitFor();
+    await page.waitForTimeout(300);
+    const frames = (await page.evaluate("window.__frames")) as {
+      main: boolean;
+      scrims: number;
+    }[];
+    assert.ok(
+      frames.every((frame) => frame.main),
+      `${tag}: practice never leaves`,
+    );
+    assert.ok(
+      frames.every((frame) => frame.scrims === 1),
+      `${tag}: one scrim throughout: ${[...new Set(frames.map((frame) => frame.scrims))]}`,
+    );
     assert.equal(
       path(page),
       `${practice}/pay/${practice.split("/")[2]}`,
