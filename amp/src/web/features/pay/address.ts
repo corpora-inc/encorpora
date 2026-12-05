@@ -1,5 +1,6 @@
 import type { SignedInMe } from "../../../account/contracts";
 import { childFamily } from "../spaces/learner-urls";
+import { CHILD_PAGE, PRACTICE } from "./overlay-path";
 
 /*
  * Where paying lives (docs/architecture/web-app.md, "Pay"): an overlay
@@ -9,6 +10,8 @@ import { childFamily } from "../spaces/learner-urls";
  *   /family/<family>/pay/<learner>                over the family's Today
  *   /family/<family>/settings/pay/<learner>       over the family's Settings
  *   /account/pay/<learner>                        over the account
+ *   /me/pay/<learner>                             over the adult's levels
+ *   /practice/<learner>[/<focus>]/pay/<learner>   over practice
  *
  * and under each base, `/done` (back from Stripe) and `/invoice/<invoice>`
  * (the invoice made). Closing goes to the origin: exactly the screen behind.
@@ -16,47 +19,12 @@ import { childFamily } from "../spaces/learner-urls";
  * education-funds step live in the pay store (store.ts).
  */
 
-export type PayView =
-  | { kind: "choose" }
-  | { kind: "done" }
-  | { kind: "invoice"; invoiceId: string };
-
-export type PayAddress = {
-  /** The screen behind the overlay, where closing goes. */
-  origin: string;
-  /** The overlay's own address: `<origin>/pay[/<learner>]`. */
-  base: string;
-  learnerId: string;
-  view: PayView;
-};
-
-const CHILD_PAGE = /^\/family\/([^/]+)\/kids\/([^/]+)$/;
-
-/** What a pay overlay's address says, or null if it isn't one. */
-export function payAddress(pathname: string): PayAddress | null {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  const match = /^(.*?)\/pay(\/.*)?$/.exec(path);
-  if (!match) return null;
-  const origin = match[1] || "/";
-  const rest = (match[2] ?? "").split("/").filter(Boolean);
-  const child = CHILD_PAGE.exec(origin);
-  let learnerId = child ? decodeURIComponent(child[2]!) : undefined;
-  let base = `${origin}/pay`;
-  if (!child) {
-    const named = rest.shift();
-    if (!named) return null;
-    learnerId = decodeURIComponent(named);
-    base = `${origin}/pay/${named}`;
-  }
-  const [step, id] = rest;
-  const view: PayView =
-    step === "done"
-      ? { kind: "done" }
-      : step === "invoice" && id
-        ? { kind: "invoice", invoiceId: decodeURIComponent(id) }
-        : { kind: "choose" };
-  return { origin, base, learnerId: learnerId!, view };
-}
+export {
+  payAddress,
+  practiceUnderPay,
+  type PayAddress,
+  type PayView,
+} from "./overlay-path";
 
 /** The overlay over `origin` for a learner: on their own page, its `/pay`;
  * anywhere else, `/pay/<learner>`. */
@@ -83,12 +51,17 @@ export function learnerOrigin(me: SignedInMe, learnerId: string) {
 
 /** The screens a pay overlay opens over (app/family-routes.tsx, router.tsx,
  * app/account-overlays.tsx): the family's Today, a child's page, the
- * settings hubs (family Settings, `/account`), Billing. */
+ * settings hubs (family Settings, `/account`), Billing, and the adult's own
+ * places, their levels (`/me`) and practice, so "Continue with AMP" on the
+ * pause and "See plans" at a checkpoint open over the very screen they are
+ * on and close back to it. */
 const HOSTS = [
   /^\/family\/[^/]+$/,
   /^\/family\/[^/]+\/kids\/[^/]+$/,
   /^\/family\/[^/]+\/settings$/,
   /^\/account$/,
+  /^\/me$/,
+  PRACTICE,
 ];
 export const isPayHost = (pathname: string) =>
   HOSTS.some((host) => host.test(pathname.replace(/\/+$/, "")));

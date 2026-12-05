@@ -7,6 +7,8 @@
  * words, is the space's (features/spaces/resolve.ts): this only places the
  * screen.
  */
+import { payAddress, practiceUnderPay } from "../pay/overlay-path";
+
 export type ProgressTab = "overview" | "pathways" | "inventory";
 export type AccountTab = "account";
 export type ShellFrame =
@@ -45,6 +47,12 @@ export function shellFrame(
    * keeps that class's tabs, so opening a student never leaves the class. */
   fromClass?: string,
 ): ShellFrame | null {
+  // A pay overlay over the adult's levels or practice keeps that screen's
+  // frame (features/pay/address.ts): the sheet opens over it, nothing under
+  // it changes.
+  const over = payAddress(pathname)?.origin;
+  if (over === "/me" || (over && practiceUnderPay(pathname)))
+    return shellFrame(over, fromClass);
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const record = path.match(/^\/school\/([^/]+)\/students\/([^/]+)$/);
   if (record && fromClass)

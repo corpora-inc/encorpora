@@ -104,7 +104,7 @@ async function fits(page: Page) {
 /** A year from the setup's tile picker (ui/YearField). */
 async function pickYear(page: Page, label: string, year: string) {
   await page.getByRole("button", { name: label, exact: true }).click();
-  const years = page.getByRole("dialog", { name: label });
+  const years = page.getByRole("listbox", { name: label });
   await years.getByRole("option", { name: year, exact: true }).click();
   await years.waitFor({ state: "hidden" });
 }
@@ -340,9 +340,9 @@ try {
       await sheet
         .getByRole("button", { name: "Birth year, Jordan", exact: true })
         .click();
-      const years = page.getByRole("dialog", { name: "Birth year, Jordan" });
+      const years = page.getByRole("listbox", { name: "Birth year, Jordan" });
       await years.waitFor();
-      await contrast(page, '[role="dialog"] [role=option]');
+      await contrast(page, "[data-year-list] [role=option]");
       await fits(page);
       await page.screenshot({
         path: `${shots}/year-picker-${width}-${theme}.png`,
@@ -377,7 +377,7 @@ try {
         .getByRole("button", { name: "Birth year, Jordan", exact: true })
         .click();
       await page
-        .getByRole("dialog", { name: "Birth year, Jordan" })
+        .getByRole("listbox", { name: "Birth year, Jordan" })
         .getByRole("option", { name: "2018", exact: true })
         .click();
       const jordan = ((await (await created).json()) as { id: string }).id;

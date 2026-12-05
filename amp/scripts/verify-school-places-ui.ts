@@ -339,7 +339,7 @@ async function familyThenSchool(
   await page
     .getByRole("button", { name: "Birth year, Child 1", exact: true })
     .click();
-  const years = page.getByRole("dialog", { name: "Birth year, Child 1" });
+  const years = page.getByRole("listbox", { name: "Birth year, Child 1" });
   await years.getByRole("option", { name: "2016", exact: true }).click();
   await years.waitFor({ state: "hidden" });
   await page

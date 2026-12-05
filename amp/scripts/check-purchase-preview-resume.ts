@@ -105,7 +105,7 @@ try {
     .getByRole("button", { name: "Birth year, Morgan", exact: true })
     .click();
   await page
-    .getByRole("heading", { name: "Birth year, Morgan", exact: true })
+    .getByRole("listbox", { name: "Birth year, Morgan", exact: true })
     .waitFor();
   await page
     .getByRole("button", { name: "Earlier year…", exact: true })

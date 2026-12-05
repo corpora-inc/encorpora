@@ -2,18 +2,22 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   adultStartPhrases,
-  ownPracticeAllowed,
+  OWN_PRACTICE_MIN_AGE,
   type AdultStart,
 } from "../../../learning/starting-point";
 import { useSession } from "../../lib/session";
 import { AppError } from "../../lib/AppError";
-import { Button, buttonClass } from "../../ui/Button";
-import { Dialog } from "../../ui/Dialog";
+import { buttonClass } from "../../ui/Button";
 import { Toast } from "../../ui/Toast";
-import { OwnYearTiles } from "../onboarding/OwnYearTiles";
+import { YearField } from "../../ui/YearField";
 import { useChangeOwnStart } from "./api";
 import pages from "../account/AccountPages.module.css";
-import styles from "./Own.module.css";
+
+/** The newest year offered is one own practice allows (`ownPracticeAllowed`:
+ * a full year past the minimum age); the oldest is the year before "Adult"
+ * (ui/YearField's, the year 25 years ago). */
+const OWN_YOUNGEST = OWN_PRACTICE_MIN_AGE + 1;
+const ADULT_AGE = 25;
 
 /**
  * Account → Learners, the adult's own practice: where it starts, and the
@@ -28,11 +32,7 @@ export function OwnStartSetting({
 }) {
   const session = useSession();
   const change = useChangeOwnStart(session);
-  const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<number | null>(null);
   const [saved, setSaved] = useState("");
-  const young =
-    picked !== null && !ownPracticeAllowed(picked, new Date().getFullYear());
   const failure =
     change.error instanceof AppError
       ? change.error.message
@@ -40,14 +40,10 @@ export function OwnStartSetting({
         ? "Your start didn’t change. Check your connection, then try again."
         : "";
   const choose = (year: number) => {
-    setPicked(year);
     change.reset();
-    if (!ownPracticeAllowed(year, new Date().getFullYear())) return;
     change.mutate(year, {
-      onSuccess: ({ start: next }) => {
-        setOpen(false);
-        setSaved(`Practice now begins with ${adultStartPhrases[next]}.`);
-      },
+      onSuccess: ({ start: next }) =>
+        setSaved(`Practice now begins with ${adultStartPhrases[next]}.`),
       onError: (error) =>
         console.error("The start of own practice did not change", error),
     });
@@ -63,42 +59,23 @@ export function OwnStartSetting({
         <Link to="/me" className={buttonClass("secondary")}>
           Your levels
         </Link>
-        <Button
-          variant="secondary"
-          data-own-birth-year
-          onClick={() => {
-            setPicked(null);
-            change.reset();
-            setOpen(true);
-          }}
-        >
-          Change birth year
-        </Button>
-      </div>
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
-          if (!change.isPending) setOpen(next);
-        }}
-        title="What year were you born?"
-        fullOnPhone
-      >
-        <div className={styles.yearDialog}>
-          <p id="own-year-lede" className={pages.quietLine}>
-            Practice starts at the level for your age. Your answers stay.
-          </p>
-          <OwnYearTiles
-            value={picked}
-            onChange={choose}
-            labelledBy="own-year-lede"
-            disabled={change.isPending}
+        {/* The app's one birth-year picker, anchored to this button. Own
+            practice starts at 13, so only years it allows are offered;
+            older than the years shown is "Adult". The learner keeps no birth year,
+            so nothing is shown as chosen. */}
+        <span data-own-birth-year="">
+          <YearField
+            button="Change birth year"
+            label="Your birth year"
+            value=""
+            adult
+            youngest={OWN_YOUNGEST}
+            count={ADULT_AGE - OWN_YOUNGEST}
+            busy={change.isPending}
+            onChange={(year) => choose(Number(year))}
           />
-          {/* Reserved: the line under the tiles never moves them. */}
-          <p className={styles.yearHint} aria-live="polite">
-            {young ? "Own practice starts at 13." : ""}
-          </p>
-        </div>
-      </Dialog>
+        </span>
+      </div>
       <Toast message={failure} onDismiss={() => change.reset()} />
       <Toast message={saved} tone="status" onDismiss={() => setSaved("")} />
     </>

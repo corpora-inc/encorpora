@@ -61,6 +61,9 @@ test("the pay overlays are served at every host, with and without a trailing sla
     "/family/f1/pay/k1",
     "/family/f1/settings/pay/k1",
     "/account/pay/k1",
+    "/me/pay/k1",
+    "/practice/k1/pay/k1",
+    "/practice/k1/skills/s1/pay/k1",
   ])
     for (const path of [base, `${base}/done`, `${base}/invoice/i1`])
       for (const address of [path, `${path}/`])
@@ -70,6 +73,8 @@ test("the pay overlays are served at every host, with and without a trailing sla
     "/family/f1/kids/k1/pay/elsewhere",
     "/family/f1/pay/k1/done/more",
     "/family/f1/pay",
+    "/me/pay",
+    "/practice/k1/elsewhere/s1/pay/k1",
   ])
     expect(knownDocumentPath(path), path).toBe(false);
 });

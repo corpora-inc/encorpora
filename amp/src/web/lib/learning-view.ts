@@ -20,11 +20,7 @@ import {
 } from "./adult-learner";
 import { request } from "./api";
 import { AppError } from "./AppError";
-import {
-  catalogSchema,
-  progressSchema,
-  frontierSchema,
-} from "../features/pathways/model";
+import { catalogSchema, progressSchema } from "../features/pathways/model";
 import type { AuthSession } from "../auth";
 import { studentSkillResponse } from "../../schools/skill-contracts";
 import {
@@ -32,6 +28,9 @@ import {
   secondParentChildren,
 } from "../features/second-parent/api";
 import { logAhead } from "./ahead";
+import { learnerFrontierOptions } from "./frontier-query";
+
+export { learnerFrontierOptions };
 
 /** The curriculum as the map reads it: skills and problem types, without
  * the lessons' text (1.17 MB compressed in the full `/catalog`). An API from
@@ -80,19 +79,6 @@ export const learnerSkillOptions = (
       request(
         `/learners/${encodeURIComponent(learnerId)}/skills/${encodeURIComponent(skillId)}`,
         studentSkillResponse,
-        { token: session.token, signal },
-      ),
-  });
-export const learnerFrontierOptions = (
-  session: AuthSession,
-  learnerId: string,
-) =>
-  queryOptions({
-    queryKey: qk.account(session.accountId, "pathways-frontier", learnerId),
-    queryFn: ({ signal }) =>
-      request(
-        `/learners/${encodeURIComponent(learnerId)}/frontier`,
-        frontierSchema,
         { token: session.token, signal },
       ),
   });

@@ -24,6 +24,7 @@ import { signedInHint } from "../lib/session-hint";
 import { mayShowPitch } from "../features/pitch/home-decision";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { usePayStore } from "../features/pay/store";
+import { payAddress, practiceUnderPay } from "../features/pay/overlay-path";
 import type { AuthSession } from "../auth";
 import { setPitchShown } from "../lib/analytics";
 import { showsPitch } from "../features/pitch/shows-pitch";
@@ -106,7 +107,7 @@ import { frameData, schoolRoutes, staffScreen } from "./school-routes";
 import { loadClassSessionAction } from "../features/school/classes/session-action-slot";
 import { familyRoutes } from "./family-routes";
 import { accountOverlays } from "./account-overlays";
-import { payAddresses } from "./pay-routes";
+import { payAddresses, payOverlays, practicePayOverlays } from "./pay-routes";
 import { appReturn } from "../features/spaces/returns";
 import { loadSpaceFrame } from "../features/spaces/useSpace";
 import { applyRouteHead, routeHead } from "./route-head";
@@ -263,6 +264,12 @@ const root = createRootRoute({
   pendingMs: 600_000,
 });
 const legacy = lazyRouteComponent(() => import("./LegacyApp"), "LegacyApp");
+/** The sheet "Choose your plan" draws in over practice: its own chunk,
+ * loaded by the overlay's route before it shows (`practicePay`). */
+const PracticeSheet = lazyRouteComponent(
+  () => import("../nav/RouteSheet"),
+  "RouteSheetOutlet",
+);
 const pitch = lazyRouteComponent(
   () => import("../features/pitch/PitchScreen"),
   "PitchScreen",
@@ -284,6 +291,13 @@ function AppScreen() {
     shouldThrow: false,
   });
   const watchingFilm = film ?? filmForProblem;
+  // "Choose your plan" over practice: practice stays up behind its sheet,
+  // which shows once its route has loaded (the sheet's code with it), as
+  // the screen it replaces goes (nav/sheet.ts).
+  const practiceBehind = useRouterState({
+    select: (state) =>
+      practiceUnderPay((state.resolvedLocation ?? state.location).pathname),
+  });
   const session = useSessionOrNull();
   const router = useRouter();
   const atHome = useMatch({
@@ -330,6 +344,12 @@ function AppScreen() {
             <Screen />
           </div>
           {watchingFilm && <Outlet />}
+          {/* Its own boundary: the sheet arriving never suspends practice. */}
+          {practiceBehind && (
+            <Suspense fallback={null}>
+              <PracticeSheet host={practiceBehind} />
+            </Suspense>
+          )}
         </>
       )}
     </Suspense>
@@ -1515,7 +1535,8 @@ const ownRecord = createRoute({
     };
     return loadOwnPractice(session, learnerId);
   },
-  component: lazyRouteComponent(ownScreens, "OwnRecordScreen"),
+  // The levels, and the pay overlay over them (features/pay/address.ts).
+  component: lazyRouteComponent(ownScreens, "OwnRecordHost"),
 });
 /** The adult's own time, by day and by week (R15), from `/me`'s "This
  * week". The same record `/me` reads, so it paints from the cache. */
@@ -1808,6 +1829,21 @@ const fallback = createRoute({
     ]);
   },
 });
+/** "Choose your plan" over practice: practice stays the app screen's, at
+ * its own address, behind the sheet (app/pay-routes.tsx). */
+const practicePay = practicePayOverlays(appScreen, {
+  guard: (location) =>
+    adoptPracticeMode({
+      pathname: practiceUnderPay(location.pathname) ?? location.pathname,
+      search: (location.search ?? {}) as Record<string, unknown>,
+    }),
+  screen: () =>
+    Promise.all([
+      legacy.preload?.(),
+      mathFontsBeforePaint(),
+      PracticeSheet.preload?.(),
+    ]),
+});
 const lessonFilm = createRoute({
   getParentRoute: () => appScreen,
   path: "/lessons/$templateId/watch",
@@ -1853,7 +1889,13 @@ const history = nativeRuntime
   : createBrowserHistory();
 export const router = createRouter({
   routeTree: root.addChildren([
-    appScreen.addChildren([home, fallback, lessonFilm, lessonFilmProblem]),
+    appScreen.addChildren([
+      home,
+      fallback,
+      lessonFilm,
+      lessonFilmProblem,
+      ...practicePay,
+    ]),
     join,
     joinContinue,
     cleverProblem,
@@ -1880,7 +1922,7 @@ export const router = createRouter({
       schoolClassMissing,
     ]),
     standings,
-    ownRecord,
+    ownRecord.addChildren([...payOverlays(ownRecord, "pay/$learner")]),
     ownTime,
     ownStart,
     profiles,
@@ -2039,10 +2081,20 @@ if (import.meta.env.DEV) {
       resetScroll:
         next.resetScroll ??
         (next.pathname === router.state.location.pathname ||
-        overList(router.state.location.pathname, next.pathname)
+        overList(router.state.location.pathname, next.pathname) ||
+        overlayStep(router.state.location.pathname, next.pathname)
           ? false
           : undefined),
     });
+}
+/** A pay overlay opening over its screen, closing back to it, or moving
+ * between its own steps (features/pay/address.ts): the screen behind stays
+ * exactly where it was. */
+function overlayStep(a: string, b: string) {
+  const trim = (path: string) =>
+    path.length > 1 ? path.replace(/\/+$/, "") : path;
+  const [from, to] = [payAddress(a), payAddress(b)];
+  return (!!from || !!to) && trim(from?.origin ?? a) === trim(to?.origin ?? b);
 }
 // A detail over a list (a class map's student, a class's standing drill, a
 // student from the list) keeps the list's view: its sort, its area, its year,

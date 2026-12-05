@@ -121,6 +121,7 @@ function columnsNow(columns: { narrow: number; wide: number }) {
  * typing move a focus ring over the tiles, and Enter or Space chooses.
  */
 export function TilePicker<V extends string | number>({
+  id,
   label,
   tiles,
   value,
@@ -129,6 +130,8 @@ export function TilePicker<V extends string | number>({
   disabled = false,
   onTypeUnmatched,
 }: {
+  /** The list's id, for the field that controls it (`aria-controls`). */
+  id?: string;
   label: string;
   tiles: readonly (Tile<V> & { label: string })[];
   value: V | null;
@@ -150,6 +153,7 @@ export function TilePicker<V extends string | number>({
   return (
     <div
       {...listProps}
+      id={id}
       aria-label={label}
       className={`${styles.grid} ${styles.picker}`}
       style={
