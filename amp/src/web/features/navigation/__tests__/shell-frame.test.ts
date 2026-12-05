@@ -247,3 +247,15 @@ test("a phone's tabs: each space's own four", () => {
     "time",
   ]);
 });
+
+test("a pay overlay over the adult's levels or practice keeps that screen's frame", () => {
+  expect(shellFrame("/me/pay/you")).toEqual(shellFrame("/me"));
+  expect(shellFrame("/me/pay/you/done")).toEqual({
+    kind: "progress",
+    active: "overview",
+  });
+  expect(shellFrame("/practice/you/pay/you")).toEqual({ kind: "practice" });
+  expect(shellFrame("/practice/you/types/t1/pay/you/invoice/i1")).toEqual({
+    kind: "practice",
+  });
+});

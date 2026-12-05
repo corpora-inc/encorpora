@@ -184,6 +184,17 @@ test("the pay overlays hang under their screens and carry no query", () => {
     "/account/pay/$learner",
     "/account/pay/$learner/done",
     "/account/pay/$learner/invoice/$invoiceId",
+    // Over the adult's levels and over practice (mixed or held to a focus):
+    // the pause's Continue with AMP and a checkpoint's See plans.
+    "/me/pay/$learner",
+    "/me/pay/$learner/done",
+    "/me/pay/$learner/invoice/$invoiceId",
+    "/practice/$practiced/pay/$learner",
+    "/practice/$practiced/pay/$learner/done",
+    "/practice/$practiced/pay/$learner/invoice/$invoiceId",
+    "/practice/$practiced/types/$focusId/pay/$learner",
+    "/practice/$practiced/skills/$focusId/pay/$learner",
+    "/practice/$practiced/areas/$focusId/pay/$learner/done",
   ]) {
     const route = (
       router.routesByPath as unknown as Record<

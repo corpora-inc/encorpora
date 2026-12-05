@@ -9,6 +9,8 @@ import { childFamily } from "../spaces/learner-urls";
  *   /family/<family>/pay/<learner>                over the family's Today
  *   /family/<family>/settings/pay/<learner>       over the family's Settings
  *   /account/pay/<learner>                        over the account
+ *   /me/pay/<learner>                             over the adult's levels
+ *   /practice/<learner>[/<focus>]/pay/<learner>   over practice
  *
  * and under each base, `/done` (back from Stripe) and `/invoice/<invoice>`
  * (the invoice made). Closing goes to the origin: exactly the screen behind.
@@ -81,14 +83,31 @@ export function learnerOrigin(me: SignedInMe, learnerId: string) {
     : "/account";
 }
 
+/** A learner's practice, mixed or held to a type, a skill or an area
+ * (features/spaces/identity.ts `practicePath`). */
+const PRACTICE = /^\/practice\/[^/]+(?:\/(?:types|skills|areas)\/[^/]+)?$/;
+
 /** The screens a pay overlay opens over (app/family-routes.tsx, router.tsx,
  * app/account-overlays.tsx): the family's Today, a child's page, the
- * settings hubs (family Settings, `/account`), Billing. */
+ * settings hubs (family Settings, `/account`), Billing, and the adult's own
+ * places, their levels (`/me`) and practice, so "Continue with AMP" on the
+ * pause and "See plans" at a checkpoint open over the very screen they are
+ * on and close back to it. */
 const HOSTS = [
   /^\/family\/[^/]+$/,
   /^\/family\/[^/]+\/kids\/[^/]+$/,
   /^\/family\/[^/]+\/settings$/,
   /^\/account$/,
+  /^\/me$/,
+  PRACTICE,
 ];
 export const isPayHost = (pathname: string) =>
   HOSTS.some((host) => host.test(pathname.replace(/\/+$/, "")));
+
+/** The practice a pay overlay is open over (`/practice/<learner>/pay/…`),
+ * or null: the practice screen behind it keeps showing that practice, as
+ * if the overlay's own address were not there (app/router.tsx, app-routes.ts). */
+export function practiceUnderPay(pathname: string): string | null {
+  const address = payAddress(pathname);
+  return address && PRACTICE.test(address.origin) ? address.origin : null;
+}

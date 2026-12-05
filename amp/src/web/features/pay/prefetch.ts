@@ -27,7 +27,9 @@ export async function prefetchPay(session: AuthSession, learnerId: string) {
   if (learner && !learner.hasAccess)
     asks.push(
       checkoutKind(me, learner) === "learner"
-        ? queryClient.ensureQueryData(purchaseStatusOptions(session, learner.id))
+        ? queryClient.ensureQueryData(
+            purchaseStatusOptions(session, learner.id),
+          )
         : queryClient.ensureQueryData(enrollmentOptions(session)),
     );
   for (const result of await Promise.allSettled(asks))

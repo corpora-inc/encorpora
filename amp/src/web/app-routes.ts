@@ -1,5 +1,6 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useRef } from "react";
+import { practiceUnderPay } from "./features/pay/address";
 export type FamilySection = "learners" | "access" | "privacy" | "security";
 export type PurchaseScreen = "choose" | "annual" | "funded";
 
@@ -31,9 +32,25 @@ export function useAppRoute() {
     router = useRouter();
   // A routed film covers the legacy screen. Keep its problem, answer draft,
   // scroll position and lesson state mounted until the learner returns.
-  const saved = useRef(live);
-  if (status === "idle" && !/^\/lessons\/[^/]+\/watch$/.test(live.pathname))
+  // "Choose your plan" over practice (`/practice/…/pay/…`) leaves practice
+  // where it was: the screen reads the practice under the sheet.
+  const behind = practiceUnderPay(live.pathname);
+  const under = (at: string): typeof live => ({
+    ...live,
+    pathname: at,
+    href: at,
+    searchStr: "",
+    search: {} as typeof live.search,
+  });
+  const saved = useRef(behind ? under(behind) : live);
+  if (
+    status === "idle" &&
+    !behind &&
+    !/^\/lessons\/[^/]+\/watch$/.test(live.pathname)
+  )
     saved.current = live;
+  if (behind && saved.current.pathname !== behind)
+    saved.current = under(behind);
   const current = saved.current;
   const location = {
     ...current,
