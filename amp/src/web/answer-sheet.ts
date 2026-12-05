@@ -1,0 +1,46 @@
+import type { PublicProblem } from "../math/contracts";
+import { letteredOptions, panelChoice } from "../math/figure-panels";
+
+/** Phones too short to keep the keypad docked under the problem. Taller
+ * phones, tablets and desktops answer inline with no extra tap. */
+export const compactAnswerQuery = "(max-width: 650px) and (max-height: 640px)";
+
+/** Responses answered in the problem itself (a grid, cards, blanks, built
+ * work), which never use the answer sheet. */
+const answeredInProblem = new Set<PublicProblem["response"]["kind"]>([
+  "point-plot",
+  "trend-line-fit",
+  "line-plot-build",
+  "multi-part-choice",
+  "figure-choice",
+  "structured-work",
+  "equal-addends",
+  "counter-builder",
+  "peg-board",
+  "shape-composer",
+]);
+
+/**
+ * The media query under which a problem's answer moves into the answer
+ * sheet, behind one answer action under the problem; null when it never
+ * does and the answer is always entered on the page.
+ *
+ * Diagram questions need room above a six-statement answer sheet, so below
+ * the side-by-side width (899px) a multi-select with a figure, and tap-to-mark
+ * counting, keep their answer in the sheet. Every other answer goes there
+ * only on phones too short to dock it (compactAnswerQuery).
+ *
+ * A multi-select whose options only name the figure's lettered parts
+ * ("Prism $A$" … "Prism $F$") never does: the sheet folds the figure away,
+ * leaving letters with nothing to choose by, and short options sit under
+ * the figure in a few rows anyway.
+ */
+export function answerSheetQuery(problem: PublicProblem): string | null {
+  const response = problem.response;
+  if (answeredInProblem.has(response.kind) || panelChoice(problem)) return null;
+  if (response.kind === "multi-select" && problem.figure)
+    return letteredOptions(response.options) ? null : "(max-width: 899px)";
+  return response.kind === "unit-square-marking"
+    ? "(max-width: 899px)"
+    : compactAnswerQuery;
+}

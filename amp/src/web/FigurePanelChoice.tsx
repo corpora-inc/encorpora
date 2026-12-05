@@ -62,6 +62,7 @@ export function FigurePanelChoice({
   choice,
   value,
   onChange,
+  undrawn,
   locked,
   review,
 }: {
@@ -69,6 +70,9 @@ export function FigurePanelChoice({
   choice: PanelChoice;
   value: string;
   onChange: (value: string) => void;
+  /** The figure did not draw these panels: nothing here can be tapped, so
+   * the screen lists the choices instead. */
+  undrawn: () => void;
   locked: boolean;
   review: PanelReview | null;
 }) {
@@ -80,10 +84,13 @@ export function FigurePanelChoice({
     if (!host) return;
     const fit = () => {
       const next = measure(host, [...letters]);
-      if (!next)
+      if (!next) {
         console.error(
-          `AMP figure panels ${letters} are not drawn in problem ${problemId}`,
+          `AMP figure panels ${letters} are not drawn in problem ${problemId}; listing the choices instead`,
         );
+        undrawn();
+        return;
+      }
       setBoxes((old) => (same(old, next) ? old : next));
     };
     fit();

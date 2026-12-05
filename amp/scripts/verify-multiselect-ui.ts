@@ -94,7 +94,7 @@ async function openAnswers(page: Page, count: number) {
   if (await form.isVisible()) return form;
   const opener = page.getByRole("button", {
     name: new RegExp(
-      `Select ${count} statements|Review \\d of ${count} selected`,
+      `Choose ${count} true statements|Review \\d of ${count} selected`,
     ),
   });
   await opener.waitFor({ state: "visible" });

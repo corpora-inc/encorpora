@@ -66,6 +66,7 @@ import {
 } from "./FigureChoiceInput";
 import { figureChoiceName } from "../math/figure-choice";
 import { panelChoice } from "../math/figure-panels";
+import { answerSheetQuery } from "./answer-sheet";
 import { FigurePanelChoice } from "./FigurePanelChoice";
 import { ChoiceList } from "./ChoiceList";
 import {
@@ -233,9 +234,6 @@ type Props = {
   };
 };
 
-/** Phones too short to keep the keypad docked under the problem. Taller
- * phones, tablets and desktops answer inline with no extra tap. */
-export const compactAnswerQuery = "(max-width: 650px) and (max-height: 640px)";
 /** The two-column practice layout of practice-tablet.css. */
 const sideBySideQuery =
   "(orientation: landscape) and (min-width: 900px) and (min-height: 500px)";
@@ -331,7 +329,11 @@ export function PracticeWorkspace(props: Props) {
   // A choice among lettered panels of the problem's own figure ("Which
   // triangle is isosceles?") is made by tapping the panels; the dock holds
   // the selection readout and Check, as for figure cards.
-  const panels = useMemo(() => panelChoice(problem), [problem.id]);
+  const panelOptions = useMemo(() => panelChoice(problem), [problem.id]);
+  // A figure that did not draw its panels lists the choices instead, so the
+  // problem always has something to choose (FigurePanelChoice logs it).
+  const [undrawnPanels, setUndrawnPanels] = useState<string | null>(null);
+  const panels = undrawnPanels === problem.id ? null : panelOptions;
   // Structured work is built in the problem: steps or proof lines, with
   // the keypad over the dock; the dock holds progress, Clear and Check.
   const work =
@@ -403,29 +405,14 @@ export function PracticeWorkspace(props: Props) {
     props.next();
   }
   const [lessonError, setLessonError] = useState("");
-  // Diagram questions need room above a six-statement answer sheet. Below the
-  // side-by-side workspace width, keep that sheet behind a clear answer action.
-  const answerLayoutQuery =
-    (multiResponse && problem.figure) || marking
-      ? "(max-width: 899px)"
-      : compactAnswerQuery;
+  // Where the answer moves behind one answer action (answer-sheet.ts); a
+  // problem answered in place never does.
+  const sheetQuery = useMemo(() => answerSheetQuery(problem), [problem.id]);
+  const answerLayoutQuery = sheetQuery ?? "not all";
   const [compactQuery, setCompact] = useState(
     () => matchMedia(answerLayoutQuery).matches,
   );
-  // These answer in the problem itself and never use the answer dialog.
-  const answersInProblem =
-    !!plot ||
-    !!trend ||
-    !!lineBuild ||
-    !!parts ||
-    !!figures ||
-    !!panels ||
-    !!work ||
-    !!equalAddends ||
-    !!counters ||
-    !!pegs ||
-    !!shapes;
-  const compact = compactQuery && !answersInProblem;
+  const compact = compactQuery;
   // Side by side (practice-tablet.css), the feedback sheet has its own
   // column; stacked, it covers the dock only, so a plotted answer's grid and
   // its feedback overlay stay in view and the explanation opens on request.
@@ -1262,10 +1249,12 @@ export function PracticeWorkspace(props: Props) {
           {compact ? (
             <button
               className="compact-answer-action"
+              // Opens the choices: drawn as a button, not an empty answer slot.
+              data-choices={choice || undefined}
               disabled={busy}
               onClick={() => setEntering(true)}
             >
-              {compactAnswerLabel}
+              <MathText text={compactAnswerLabel} />
             </button>
           ) : (
             answerControls()
@@ -1695,7 +1684,8 @@ export function PracticeWorkspace(props: Props) {
     problem.response.kind === "multi-select"
       ? selectedIds.length
         ? `Review ${selectedIds.length} of ${problem.response.selectionCount} selected`
-        : `Select ${problem.response.selectionCount} statements`
+        : // The family's own words name what is chosen ("Choose 2 prisms").
+          problem.response.label
       : response
         ? choice
           ? "Review your choice"
@@ -1880,6 +1870,7 @@ export function PracticeWorkspace(props: Props) {
                 choice={panels}
                 value={outcome ? outcome.response : response}
                 onChange={setResponse}
+                undrawn={() => setUndrawnPanels(problem.id)}
                 locked={locked}
                 review={
                   outcome && !outcome.skipped
@@ -2040,7 +2031,7 @@ export function PracticeWorkspace(props: Props) {
           ref={dock}
           // Where the answer moves behind the compact answer action. Browser
           // checks read it rather than keep a copy of these rules.
-          data-answer-dialog={answersInProblem ? undefined : answerLayoutQuery}
+          data-answer-dialog={sheetQuery ?? undefined}
         >
           {sideBySide && (work || figures) && (
             <section
