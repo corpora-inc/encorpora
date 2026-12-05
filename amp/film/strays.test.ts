@@ -229,6 +229,33 @@ describe("what is part of a word", () => {
     }
   });
 
+  it("the murmur a join keeps runs on from the word: across a short dip, not past a silence", () => {
+    // "ones": the n murmur dips for 20 ms and comes back; it is kept whole
+    const v = new Voice().rest(0.1).say(0.35).say(0.04, -50).rest(0.02).say(0.05, -50);
+    const humEnd = v.t;
+    v.rest(0.12);
+    const hissAt = v.t;
+    v.hiss(0.1, -36).rest(0.3);
+    const pcm = v.pcm(), words = [{ text: "ones.", start: 0.1, end: hissAt + 0.05 }];
+    const fixed = repairTake(pcm, strayPlan(pcm, words));
+    const keep = Math.round((humEnd - 0.01) * SR);
+    expect(fixed.pcm.slice(0, keep)).toEqual(pcm.slice(0, keep));
+    expect(fixed.map(hissAt)).toBeLessThan(humEnd + JOIN + 0.011);
+    // "teams": a faint voiced crumb 80 ms after the murmur, just before the s, is no part of the word:
+    // the silence and the crumb are cut, and the s is joined to the murmur
+    const t = new Voice().rest(0.1).say(0.35).say(0.05, -50);
+    const murmurEnd = t.t;
+    t.rest(0.08).say(0.02, -54).rest(0.03);
+    const sAt = t.t;
+    t.hiss(0.1, -36).rest(0.3);
+    const tp = t.pcm(), tw = [{ text: "teams.", start: 0.1, end: sAt + 0.05 }];
+    const plan = strayPlan(tp, tw);
+    expect(plan.map((s) => [s.kind, s.word])).toEqual([["join", "teams."]]);
+    const joined = repairTake(tp, plan);
+    expect(joined.map(sAt)).toBeLessThan(murmurEnd + JOIN + 0.011);
+    expect(audioProblems(inSilence(joined.pcm), joined.joins.map((j) => ({ at: j.at + 0.45, what: "join", within: JOIN / 2 })))).toEqual([]);
+  });
+
   it("a breath beside such a word is no part of it: it is removed, not joined", () => {
     const v = new Voice().rest(0.1).say(0.35);
     const wordEnd = v.t;

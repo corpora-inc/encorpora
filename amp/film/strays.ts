@@ -70,8 +70,9 @@ export const JOIN = 0.01;
  * The quiet end of a word before its loose hiss, which a join keeps: the n of "tens" and
  * "ones" stood as a murmur at -45 to -55 dBFS (under FLOOR, or in bits too short to count
  * as heard) for 50 to 90 ms before 60 to 200 ms of near silence and the s. Cut with the
- * silence, the film said "tess" and "once". So a join cuts only after the last voiced
- * (VOICE_LOW) 10 ms window at or above this, -60 dBFS, between the word and its hiss.
+ * silence, the film said "tess" and "once". So a join keeps the voiced (VOICE_LOW) 10 ms
+ * windows at or above this, -60 dBFS, that run on from the word, across dips shorter than
+ * GAP, and cuts only after the last of them. A voiced crumb past a longer silence is cut.
  */
 export const MURMUR = 0.001;
 /**
@@ -324,7 +325,10 @@ export function repairTake(src: Int16Array, plan: Stray[]) {
   const loose = plan.filter((s) => s.kind === "join").flatMap((s) => {
     let from = s.side === "after" ? s.sound.start - s.gap : s.sound.end;
     const to = from + s.gap;
-    if (s.side === "after") for (let w = Math.round(from * 100); w < Math.round(to * 100); w++) if (murmur(w)) from = (w + 1) / 100;
+    // the murmur runs on from the word across dips shorter than GAP; past a longer silence it is not the word's
+    if (s.side === "after") for (let w = Math.round(from * 100), quiet = 0; w < Math.round(to * 100); w++) {
+      if (murmur(w)) { from = (w + 1) / 100; quiet = 0; } else if (!below(++quiet / 100, GAP)) break;
+    }
     const cut: [number, number] = [from + JOIN / 2, to - JOIN / 2];
     // a murmur that runs up to the hiss has joined it already: nothing to cut
     return cut[1] - cut[0] > 1e-6 ? [{ s, cut }] : [];
