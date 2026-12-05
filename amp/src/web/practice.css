@@ -851,6 +851,19 @@ nav button {
 .choice-options[data-columns="2"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* Short figure-letter options, a row of them or two (ChoiceList `across`). */
+.choice-options[data-columns="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choice-options[data-columns="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.choice-options[data-columns="5"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.choice-options[data-columns="6"] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 /* While measuring, each option takes its one-line width. */
 .choice-options[data-measure] > .choice-option {
   justify-self: start;
@@ -1208,6 +1221,24 @@ nav button {
   min-height: max(130px, var(--scene-legible-height, 0px));
 }
 
+/* A figure whose lettered parts are the options (PracticeWorkspace) is laid
+   out to the height the page leaves it: it never shrinks past its own
+   layout and never scrolls, so every part it names shows whole. */
+.problem-content .letter-figure {
+  flex: none;
+  margin-top: 14px;
+}
+.problem-content .letter-figure .scene-figure {
+  display: block;
+  min-height: 0;
+  margin: 0 auto;
+}
+/* In the answer sheet the figure comes first, whole, above the question. */
+.letter-sheet-figure .scene-figure {
+  display: block;
+  margin: 0 auto 8px;
+}
+
 /* Keep labeled measurement models readable above the desktop answer dock. */
 @media (min-width: 1000px) and (min-height: 621px) {
   .problem-content:has(.measurement-figure) {
@@ -1258,4 +1289,13 @@ nav button {
   .practice-dialog {
     --dialog-inset: max(var(--space-5), calc((100% - 42rem) / 2));
   }
+}
+
+/* A problem whose figure is fitted to the room it is left (figure-letter
+   choices, PracticeWorkspace) needs no share of the screen held for it: the
+   prompt and the fitted figure are its height, and the options keep theirs. */
+.practice-surface:has(> .answer-dock .choice-form)
+  > .problem-stage[data-letter-fit],
+.problem-stage[data-letter-fit] {
+  min-height: 0;
 }

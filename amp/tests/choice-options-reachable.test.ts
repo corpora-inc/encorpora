@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { PublicProblem } from "../src/math/contracts";
 import { generateProblem, templates } from "../src/math/engine";
 import { letteredOptions } from "../src/math/figure-panels";
-import { answerSheetQuery, compactAnswerQuery } from "../src/web/answer-sheet";
+import { answerSheetQuery } from "../src/web/answer-sheet";
 import { mediaMatches, practiceViewports } from "./fixtures/viewport-media";
 
 /**
@@ -76,7 +76,9 @@ test("a lettered option names a letter the figure draws or the prompt defines", 
   assert.deepEqual(faults, []);
 });
 
-test("figure-letter multi-selects keep their options on the page wherever answers dock", () => {
+test("figure-letter multi-selects leave no media query to hide their options", () => {
+  // The workspace measures the page and moves them to the sheet only where
+  // the figure cannot read beside them; a viewport rule cannot know that.
   const faults = new Set<string>();
   for (const p of choiceProblems) {
     const r = p.response;
@@ -84,10 +86,7 @@ test("figure-letter multi-selects keep their options on the page wherever answer
       continue;
     const query = answerSheetQuery(p);
     const hidden = practiceViewports.filter(
-      ([w, h]) =>
-        query !== null &&
-        mediaMatches(query, w, h) &&
-        !mediaMatches(compactAnswerQuery, w, h),
+      ([w, h]) => query !== null && mediaMatches(query, w, h),
     );
     if (hidden.length)
       faults.add(

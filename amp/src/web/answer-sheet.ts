@@ -41,14 +41,16 @@ export function figureLetterChoices(problem: PublicProblem): boolean {
  * counting, keep their answer in the sheet. Every other answer goes there
  * only on phones too short to dock it (compactAnswerQuery).
  *
- * Figure-letter choices are short and mean nothing apart from the figure,
- * so they stay on the page under it like any other answer; on a phone too
- * short for both, their sheet opens with the figure shown.
+ * Figure-letter choices are short and mean nothing apart from the figure.
+ * No media query decides for them: the workspace keeps them on the page,
+ * with the figure laid out to the height left, and moves them to the
+ * sheet (figure first) only where the figure cannot read in that height.
  */
 export function answerSheetQuery(problem: PublicProblem): string | null {
   const response = problem.response;
   if (answeredInProblem.has(response.kind) || panelChoice(problem)) return null;
-  if (figureLetterChoices(problem)) return compactAnswerQuery;
+  // Measured by the workspace: the page whenever figure and options fit.
+  if (figureLetterChoices(problem)) return null;
   return (response.kind === "multi-select" && problem.figure) ||
     response.kind === "unit-square-marking"
     ? "(max-width: 899px)"

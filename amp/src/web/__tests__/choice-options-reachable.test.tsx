@@ -139,7 +139,7 @@ test("the catalog's choice problems are drawn", () => {
   expect(cases.some((c) => c.meta.id === "prism-volume-select")).toBe(true);
 });
 
-test("every choice problem shows its options, or an answer action named for them", () => {
+test("every choice problem shows its options, or an answer action named for them", async () => {
   const faults = new Set<string>();
   for (const [width, height] of viewports) {
     viewport(width, height);
@@ -149,7 +149,18 @@ test("every choice problem shows its options, or an answer action named for them
       const where = `${c.meta.id} at ${width}x${height}`;
       const { container, unmount } = show(c);
       try {
-        const onPage = namedOptions(container).length;
+        let onPage = namedOptions(container).length;
+        if (onPage < r.options.length) {
+          // Figure panels list their choices once layout has settled and
+          // they are still not drawn (here, never): two frames after fonts.
+          await act(async () => {
+            await document.fonts.ready;
+            await new Promise((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(done)),
+            );
+          });
+          onPage = namedOptions(container).length;
+        }
         if (onPage >= r.options.length) continue;
         const letters =
           r.kind === "multi-select" &&
@@ -188,12 +199,7 @@ test("every choice problem shows its options, or an answer action named for them
           faults.add(
             `${where}: the answer action opens ${inSheet} of ${r.options.length} options`,
           );
-        if (
-          letters &&
-          !sheet?.querySelector(
-            "details[open] .choice-model .figure, details[open] .choice-model svg",
-          )
-        )
+        if (letters && !sheet?.querySelector(".letter-sheet-figure svg"))
           faults.add(`${where}: the sheet hides the figure its letters name`);
       } finally {
         unmount();

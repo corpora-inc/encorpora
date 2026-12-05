@@ -180,3 +180,129 @@ export async function probePracticeLayout(page: Page) {
     return issues;
   });
 }
+
+/**
+ * A choice among the figure's own lettered parts ("Prism A" … "Prism F"):
+ * the learner chooses by looking, so nothing they choose by may be hidden.
+ *
+ * On the page: every item drawn in the figure (its whole SVG, a superset of
+ * the lettered items) lies inside the problem stage as first shown, with no
+ * scrolling; every option and Check lie inside the window and the option
+ * list does not scroll; and no figure label renders below 12 px.
+ * In the answer sheet (only where the page cannot hold both at that size):
+ * the sheet shows the figure whole above its options as it opens, or, where
+ * the sheet itself is shorter than the figure at 12 px labels (a phone on
+ * its side), the figure at that floor, first in the sheet.
+ */
+export async function probeFigureLetters(page: Page) {
+  return page.evaluate(() => {
+    const issues: {
+      kind: string;
+      selector: string;
+      text: string;
+      detail: string;
+    }[] = [];
+    const add = (kind: string, detail: string, text = "") =>
+      issues.push({ kind, selector: "figure-letters", text, detail });
+    const inside = (
+      r: DOMRect,
+      b: { top: number; bottom: number; left: number; right: number },
+    ) =>
+      r.top >= b.top - 1 &&
+      r.bottom <= b.bottom + 1 &&
+      r.left >= b.left - 1 &&
+      r.right <= b.right + 1;
+    const fmt = (r: DOMRect) => `${Math.round(r.top)}..${Math.round(r.bottom)}`;
+    const labelSizes = (svg: SVGSVGElement) => {
+      const scale =
+        svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      return [...svg.querySelectorAll("text")].map((text) => ({
+        text,
+        size: parseFloat(getComputedStyle(text).fontSize) * scale,
+      }));
+    };
+    const labelsLegible = (svg: SVGSVGElement) => {
+      for (const { text, size } of labelSizes(svg))
+        if (size < 11.9)
+          add(
+            "figure-label-too-small",
+            `${size.toFixed(1)}px label`,
+            text.textContent ?? "",
+          );
+    };
+    const dialog = document.querySelector("dialog[open]");
+    if (dialog) {
+      const svg = dialog.querySelector<SVGSVGElement>(
+        ".choice-model svg.scene-figure",
+      );
+      if (!svg) {
+        add("referenced-figure-hidden", "the answer sheet shows no figure");
+        return issues;
+      }
+      const scroller = (svg.closest(".multi-select-context-scroll") ??
+        dialog) as HTMLElement;
+      scroller.scrollTop = 0;
+      const area = scroller.getBoundingClientRect();
+      const view = {
+        top: Math.max(0, area.top),
+        bottom: Math.min(innerHeight, area.top + scroller.clientHeight),
+        left: area.left,
+        right: area.right,
+      };
+      const r = svg.getBoundingClientRect();
+      const atFloor =
+        Math.min(...labelSizes(svg).map((l) => l.size)) < 12.6 &&
+        r.top <= view.top + 16;
+      if (!inside(r, view) && !atFloor)
+        add(
+          "referenced-figure-hidden",
+          `sheet figure ${fmt(r)} outside ${Math.round(view.top)}..${Math.round(view.bottom)}`,
+        );
+      labelsLegible(svg);
+      return issues;
+    }
+    if (document.querySelector(".compact-answer-action")) return issues;
+    const stage = document.querySelector<HTMLElement>(".problem-stage");
+    const svg = stage?.querySelector<SVGSVGElement>("svg.scene-figure");
+    if (!stage || !svg) {
+      add("referenced-figure-hidden", "no figure in the problem stage");
+      return issues;
+    }
+    stage.scrollTop = 0;
+    const box = stage.getBoundingClientRect();
+    const view = {
+      top: box.top + stage.clientTop,
+      bottom: box.top + stage.clientTop + stage.clientHeight,
+      left: box.left,
+      right: box.right,
+    };
+    const r = svg.getBoundingClientRect();
+    if (!inside(r, view))
+      add(
+        "referenced-figure-hidden",
+        `figure ${fmt(r)} outside the stage's ${Math.round(view.top)}..${Math.round(view.bottom)}`,
+      );
+    labelsLegible(svg);
+    const win = { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
+    for (const e of document.querySelectorAll(
+      ".answer-dock .choice-option, .answer-dock .choice-submit",
+    )) {
+      const b = e.getBoundingClientRect();
+      if (!inside(b, win))
+        add(
+          "referenced-options-hidden",
+          `${fmt(b)} outside the window`,
+          e.textContent ?? "",
+        );
+    }
+    const list = document.querySelector<HTMLElement>(
+      ".answer-dock .choice-options",
+    );
+    if (list && list.scrollHeight > list.clientHeight + 1)
+      add(
+        "referenced-options-hidden",
+        `the option list scrolls (${list.scrollHeight}>${list.clientHeight})`,
+      );
+    return issues;
+  });
+}
