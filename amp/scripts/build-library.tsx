@@ -11,7 +11,8 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-import { build, transform } from "esbuild";
+import { transform } from "esbuild";
+import { LIBRARY_TARGET, libraryScript } from "./lib/library-script";
 import { printFigureCss, publicationCss } from "../src/content/print-exercise";
 import { printMathStyles } from "../src/content/PrintMathText";
 import {
@@ -40,8 +41,6 @@ const dist = new URL("dist/", amp);
 const assetsDir = new URL("assets/", dist);
 /** A page over this, gzip, fails the build (design §2.6). */
 const PAGE_LIMIT = 120 * 1024;
-/** Vite's browser baseline (vite.config.ts `build.target`). */
-const TARGET = ["chrome107", "edge107", "firefox104", "safari16"];
 
 const only = (() => {
   const at = process.argv.indexOf("--only");
@@ -96,6 +95,21 @@ function libraryTokens(tokens: string): string {
   return kept.join("\n");
 }
 
+/** A lesson illustration drawn for paper, its ink written into it
+ * (library/paper.ts marks it), keeps its paper in the dark theme: the light
+ * theme's colors, taken from the light `:root` block so they have one
+ * owner. */
+function paperTokens(tokens: string): string {
+  const light = topLevelBlocks(tokens).find(
+    (block) =>
+      block.slice(0, block.indexOf("{")).trim() === ":root" &&
+      block.includes("--color-surface:"),
+  );
+  const colors = light?.match(/--color-[\w-]+\s*:[^;]+;/g);
+  if (!colors?.length) throw new Error("tokens.css: no light :root colors");
+  return `@media screen and (prefers-color-scheme: dark){.library [data-library-paper]{${colors.join("")}color-scheme:light;color:var(--color-on-surface);background:var(--color-figure-paper);border-radius:var(--radius-panel)}}`;
+}
+
 /** The printed problems' layout rules (`.print-*`), as the problems render
  * with them; library.css sets their colors from roles. */
 function printRules(): string {
@@ -110,7 +124,7 @@ function printRules(): string {
 }
 
 async function minifyCss(css: string) {
-  return (await transform(css, { loader: "css", minify: true, target: TARGET }))
+  return (await transform(css, { loader: "css", minify: true, target: LIBRARY_TARGET }))
     .code;
 }
 
@@ -159,27 +173,6 @@ async function mathStylesheet(assetNames: readonly string[]) {
       return url;
     }),
   };
-}
-
-async function script(entry: string, iife: boolean) {
-  const result = await build({
-    entryPoints: [new URL(entry, amp).pathname],
-    bundle: true,
-    minify: true,
-    write: false,
-    format: iife ? "iife" : "esm",
-    target: TARGET,
-    // The gate is a classic script: no `"use strict"` banner on its budget.
-    tsconfigRaw: { compilerOptions: { alwaysStrict: false } },
-    // Modules shared with the app import zod and React; these scripts never
-    // call them, and carry stubs that throw if they ever do.
-    alias: {
-      "zod/mini": new URL("scripts/lib/library-stubs/zod-mini.ts", amp).pathname,
-      react: new URL("scripts/lib/library-stubs/react.ts", amp).pathname,
-    },
-    logLevel: "warning",
-  });
-  return result.outputFiles[0]!.text;
 }
 
 /** The app's entry and stylesheets, from the document Vite built. */
@@ -232,6 +225,7 @@ const ownCss = await readFile(new URL("src/library/library.css", amp), "utf8");
 const css = await minifyCss(
   [
     libraryTokens(tokens),
+    paperTokens(tokens),
     printFigureCss(),
     printMathStyles,
     printRules(),
@@ -243,8 +237,8 @@ const assets: LibraryAssets = {
   css: await emit("library", "css", css),
   mathCss: await emit("library-katex", "css", await minifyCss(math.css)),
   mathFonts: math.fonts,
-  gate: await emit("library-gate", "js", await script("src/web/library-gate.ts", true)),
-  script: await emit("library", "js", await script("src/web/library-entry.ts", true)),
+  gate: await emit("library-gate", "js", await libraryScript("src/web/library-gate.ts")),
+  script: await emit("library", "js", await libraryScript("src/web/library-entry.ts")),
   appEntry: app.entry,
   appCss: app.css,
 };

@@ -1,8 +1,8 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ReferenceLesson } from "../content/ReferenceLesson";
 import { PrintMathText } from "../content/PrintMathText";
 import { PrintExerciseBody } from "../content/print-exercise";
-import type { ExampleParts } from "../content/example-parts";
 import type { ProblemLessonView } from "../content/problem-lessons";
 import type { GeneratedProblem } from "../math/contracts";
 import { answerText } from "../math/selection-response";
@@ -11,7 +11,10 @@ import { Figure } from "../web/Figure";
 import { neighborLabel, skillNeighbors } from "../web/features/pathways/neighbors";
 import { filmPath, hasPage, skillPath, type LibraryFilm, type SkillPage } from "./catalog";
 import { DATA } from "./contract";
-import { tryProblems, workedExamples } from "./problems";
+import { readingExample, tryProblems, workedExamples } from "./problems";
+import { ReadingMath } from "./reading-math";
+import { shareMathPaths } from "./math-paths";
+import { markPaper } from "./paper";
 import {
   AskSlot,
   LibraryDocument,
@@ -81,10 +84,57 @@ function Film({ film }: { film: LibraryFilm }) {
   );
 }
 
+/** The page's own addresses for its parts, `#…`, as "On this page" links
+ * them. */
+const lessonAnchor = (id: string) => `lesson-${id}`;
+const SHORT_LESSON = "lesson";
+const MORE_LESSONS = "more-lessons";
+const EXAMPLES = "library-examples";
+const TRY = "library-try";
+const moreLessons = (count: number) =>
+  count === 1 ? "One more lesson" : `${count} more lessons`;
+
+/** "On this page": plain links to the page's parts, so a long page is one
+ * tap from each, with no script. */
+function OnThisPage({
+  page,
+  examples,
+}: {
+  page: SkillPage;
+  examples: readonly ProblemLessonView[];
+}) {
+  const more = page.lessons.length - OPEN_LESSONS;
+  const links: { href: string; label: ReactNode }[] = [
+    ...(page.lessons.length
+      ? page.lessons.slice(0, OPEN_LESSONS).map((lesson) => ({
+          href: `#${lessonAnchor(lesson.id)}`,
+          label: <PrintMathText text={lesson.title} />,
+        }))
+      : examples[0]
+        ? [{ href: `#${SHORT_LESSON}`, label: examples[0].title }]
+        : []),
+    ...(more > 0 ? [{ href: `#${MORE_LESSONS}`, label: moreLessons(more) }] : []),
+    ...(examples.length ? [{ href: `#${EXAMPLES}`, label: "Worked examples" }] : []),
+    { href: `#${TRY}`, label: "Try these" },
+  ];
+  return (
+    <nav className="library-toc" aria-labelledby="library-toc-heading">
+      <h2 id="library-toc-heading">On this page</h2>
+      <ul>
+        {links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 function Lessons({ page }: { page: SkillPage }) {
   const render = (lesson: SkillPage["lessons"][number]) => (
     <article className="library-lesson" key={lesson.id}>
-      <h2>
+      <h2 id={lessonAnchor(lesson.id)}>
         <PrintMathText text={lesson.title} />
       </h2>
       <h3>Goals</h3>
@@ -106,9 +156,9 @@ function Lessons({ page }: { page: SkillPage }) {
     <>
       {open.map(render)}
       {more.length > 0 && (
-        <details className="library-more">
+        <details className="library-more" id={MORE_LESSONS}>
           <summary>
-            {more.length === 1 ? "One more lesson" : `${more.length} more lessons`}
+            {moreLessons(more.length)}
           </summary>
           {more.map(render)}
         </details>
@@ -121,7 +171,7 @@ function Lessons({ page }: { page: SkillPage }) {
 function ShortLesson({ lesson }: { lesson: ProblemLessonView }) {
   return (
     <article className="library-lesson">
-      <h2>{lesson.title}</h2>
+      <h2 id={SHORT_LESSON}>{lesson.title}</h2>
       <p className="summary">
         <PrintMathText text={lesson.intuition ?? lesson.goal} />
       </p>
@@ -158,83 +208,30 @@ function ShortLesson({ lesson }: { lesson: ProblemLessonView }) {
   );
 }
 
-function Parts({ parts }: { parts: ExampleParts }) {
-  return (
-    <>
-      {parts.sentence && (
-        <p>
-          {parts.sentence.map((part, i) =>
-            "text" in part ? (
-              <PrintMathText key={i} text={part.text} />
-            ) : (
-              <span key={i} className="library-blank">
-                ({part.blank})
-              </span>
-            ),
-          )}
-        </p>
-      )}
-      <ol>
-        {parts.blanks.map((blank, i) => (
-          <li key={i}>
-            <PrintMathText text={blank.label} />
-            {blank.options && (
-              <>
-                {": "}
-                {blank.options.map((option, j) => (
-                  <span key={j}>
-                    {j > 0 && ", "}
-                    <PrintMathText text={option} />
-                  </span>
-                ))}
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
-      {parts.options && (
-        <p>
-          Choices:{" "}
-          {parts.options.map((option, j) => (
-            <span key={j}>
-              {j > 0 && ", "}
-              <PrintMathText text={option} />
-            </span>
-          ))}
-        </p>
-      )}
-    </>
-  );
-}
-
+/** A worked example in its reading form (problems.ts `readingExample`). */
 function Example({ lesson }: { lesson: ProblemLessonView }) {
-  const { example } = lesson;
+  const example = readingExample(lesson);
   return (
     <article className="library-example">
-      <h3>{lesson.title}</h3>
+      <h3>{example.title}</h3>
       <p>
-        <PrintMathText text={example.prompt} />
+        <ReadingMath text={example.prompt} />
       </p>
-      {example.figure && <Figure figure={example.figure} />}
-      {example.choices && (
-        <ul className="library-choices">
-          {example.choices.map((choice, i) => (
-            <li key={i}>
-              <PrintMathText text={choice} />
-            </li>
-          ))}
-        </ul>
+      {example.sentence && (
+        <p className="library-sentence">
+          <ReadingMath text={example.sentence} />
+        </p>
       )}
-      {example.parts && <Parts parts={example.parts} />}
+      {example.figure && <Figure figure={example.figure} />}
       <ol className="library-steps">
         {example.steps.map((step, i) => (
           <li key={i}>
-            <PrintMathText text={step} />
+            <ReadingMath text={step} />
           </li>
         ))}
       </ol>
       <p className="library-answer">
-        <strong>Answer:</strong> <PrintMathText text={example.answer} />
+        <strong>Answer:</strong> <ReadingMath text={example.answer} />
       </p>
     </article>
   );
@@ -244,8 +241,8 @@ function Examples({ examples }: { examples: ProblemLessonView[] }) {
   const open = examples.slice(0, OPEN_EXAMPLES);
   const more = examples.slice(OPEN_EXAMPLES);
   return (
-    <section className="library-section" aria-labelledby="library-examples">
-      <h2 id="library-examples">Worked examples</h2>
+    <section className="library-section" aria-labelledby={EXAMPLES}>
+      <h2 id={EXAMPLES}>Worked examples</h2>
       {open.map((lesson) => (
         <Example key={lesson.templateId} lesson={lesson} />
       ))}
@@ -267,8 +264,8 @@ function Examples({ examples }: { examples: ProblemLessonView[] }) {
 
 function TryThese({ problems }: { problems: GeneratedProblem[] }) {
   return (
-    <section className="library-section" aria-labelledby="library-try">
-      <h2 id="library-try">Try these</h2>
+    <section className="library-section" aria-labelledby={TRY}>
+      <h2 id={TRY}>Try these</h2>
       <p>Work each one on paper. Then check.</p>
       <ol className="library-problems">
         {problems.map((problem, i) => (
@@ -357,6 +354,7 @@ export function SkillPageView({ page }: { page: SkillPage }) {
           describes the skill, not a learner estimate.
         </p>
       </header>
+      <OnThisPage page={page} examples={examples} />
       {page.films.map((film) => (
         <Film key={film.id} film={film} />
       ))}
@@ -390,7 +388,12 @@ export function renderSkillPage(
   assets: LibraryAssets,
   image?: ShareImage,
 ): string {
-  const main = renderToStaticMarkup(<SkillPageView page={page} />);
+  const shared = shareMathPaths(
+    markPaper(renderToStaticMarkup(<SkillPageView page={page} />)),
+  );
+  // At the end: an absolute <svg> adds nothing to the flow, and a <use> finds
+  // its path anywhere in the document.
+  const main = shared.html + shared.defs;
   // Math decides the document's head (KaTeX's stylesheet and fonts), so the
   // page renders first and goes into its slot.
   const math = main.includes('class="katex');

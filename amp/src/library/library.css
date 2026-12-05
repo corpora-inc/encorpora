@@ -92,7 +92,9 @@ body.library {
   justify-content: space-between;
   gap: 0 var(--space-4);
 }
+/* One row at every width: the mark and two links fit in 320 px. */
 .library-header .library-bar {
+  flex-wrap: nowrap;
   min-height: 64px;
 }
 .library-brand {
@@ -123,7 +125,8 @@ body.library {
   font-weight: 500;
   color: var(--color-muted-text);
 }
-@media (max-width: 379px) {
+/* The tagline needs a wider screen than a phone's to share the row. */
+@media (max-width: 479px) {
   .library-expansion {
     display: none;
   }
@@ -206,6 +209,42 @@ body.library {
   font-size: var(--text-label);
 }
 
+/* ---- On this page: plain links to the page's parts ---------------------- */
+
+.library-main > .library-toc {
+  margin-top: var(--space-5);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--color-border);
+}
+.library-main .library-toc h2 {
+  margin: var(--space-2) 0 0;
+  font-family: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-muted-text);
+}
+.library-main .library-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-toc li {
+  margin: 0;
+}
+.library-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+/* A part reached from "On this page" sits a little below the top. */
+.library-main :target {
+  scroll-margin-top: var(--space-4);
+}
+
 /* ---- Sections ----------------------------------------------------------- */
 
 .library-main {
@@ -282,6 +321,17 @@ body.library {
 .library svg {
   max-width: 100%;
   height: auto;
+}
+/* A figure's words in the page's type, as the app sets them (web/style.css
+   `svg text`), at the same weight so a figure's own classes still win; and
+   in the page's ink where the figure gives them none (the default is
+   black). */
+:where(.library) svg text {
+  font-family: inherit;
+  font-size: 18px;
+}
+:where(.library) svg text:not([fill]):not([style*="fill"]) {
+  fill: var(--color-on-surface);
 }
 
 /* ---- The film ------------------------------------------------------------ */
@@ -570,11 +620,12 @@ html[data-boot="app"] body.library > :not(#root) {
   min-height: var(--target-size);
   font-weight: 600;
 }
-/* One hand-off on a watch page: the ask card while it shows (and, without
-   JavaScript, it always does), else the line under the skills. */
+/* One Try it free at a time: the ask card while it shows (and, without
+   JavaScript, it always does), else the line under the problems or the
+   skills. The gate sets data-ask before the first paint, so neither moves. */
 html:not([data-ask="off"]):not([data-ask="member"])
-  [data-library-kind="film"]:has(> [data-ask-slot]:not([hidden]))
-  > .library-handoff {
+  [data-library-kind]:has(> [data-ask-slot]:not([hidden]))
+  .library-handoff {
   display: none;
 }
 /* A long page name in the breadcrumbs wraps, whole: at 320 px a cut name

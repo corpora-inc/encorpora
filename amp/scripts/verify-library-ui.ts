@@ -10,7 +10,9 @@
  *   with its film's poster, fonts and math;
  * - every control at least 44 px tall;
  * - no accessibility violations (WCAG 2.1 AA);
- * - the ask card is never on the first screen of a phone.
+ * - the ask card is never on the first screen of a phone;
+ * - the header is one row, and one Try it free shows at a time;
+ * - "On this page" links each part, at 44 px.
  *
  * Then, on one page, what each visitor gets:
  * - a reader: the card on the first page of the day, kept on a reload, on
@@ -26,8 +28,15 @@
  * - "See it on the map" boots the app at the same address, and a refresh
  *   there boots it at once;
  * - the legacy `/pathways?skill=` address serves the skill's page;
+ * - "On this page" lands each part at the top, where it stays, and find in
+ *   page reaches the end of a long page;
+ * - every figure kind on the 336 pages, in the dark theme: its words,
+ *   strokes and fills meet contrast (lib/figure-contrast.ts);
  * - nothing is requested from another origin but the film's poster and
  *   captions.
+ *
+ * `--shots` saves each page whole; a page taller than Chromium's 16,384 px
+ * capture is saved a screen at a time.
  *
  * The API is synthetic; nothing leaves the machine but the poster's and
  * captions' GETs.
@@ -37,7 +46,7 @@
  *       [--shots <dir>]
  */
 import AxeBuilder from "@axe-core/playwright";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
@@ -50,6 +59,7 @@ import { secureChromium } from "../browser-security.mjs";
 import { visitStarts, VISIT_ANSWERS } from "../src/learning/visit-start";
 import { LIBRARY_STORAGE_KEY } from "../src/library/contract";
 import { distServer } from "./lib/dist-server";
+import { FIGURES, coveringPages, figureContrast, figureKinds } from "./lib/figure-contrast";
 
 const chromium = secureChromium(rawChromium);
 const argument = (name: string) => {
@@ -216,6 +226,34 @@ const tryWords = (page: Page) =>
         .filter((label) => getComputedStyle(label).display !== "none")
         .map((label) => label.textContent),
     );
+/** The Try it free links a reader can see. */
+const shownTries = (page: Page) =>
+  page
+    .locator("a[data-try]")
+    .evaluateAll((links) => links.filter((link) => link.getClientRects().length > 0).length);
+
+/** Chromium draws at most 16,384 px in one capture; past that a full-page
+ * shot repeats its top. A long page is shot a screen at a time instead:
+ * `<name>-1.png`, `<name>-2.png`, … */
+const CAPTURE_LIMIT = 16_384;
+async function capture(page: Page, name: string) {
+  if (!shots) return;
+  const { height, screen } = await page.evaluate(() => ({
+    height: document.documentElement.scrollHeight,
+    screen: innerHeight,
+  }));
+  if (height <= CAPTURE_LIMIT) {
+    await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true });
+    return;
+  }
+  for (let part = 0; part * screen < height; part++) {
+    await page.evaluate((y) => scrollTo(0, y), part * screen);
+    await page.waitForTimeout(80);
+    await page.screenshot({ path: join(shots, `${name}-${part + 1}.png`) });
+  }
+  await page.evaluate(() => scrollTo(0, 0));
+}
+
 const events = () =>
   sent
     .filter((request) => request.path === "/api/v1/events")
@@ -320,11 +358,22 @@ try {
           check(`${tag} a VideoObject`, film.data.includes("VideoObject"), film.data);
           check(`${tag} the film starts on the first screen`, film.videoTop < found.viewport, film.videoTop);
         }
-        if (shots)
-          await page.screenshot({
-            path: join(shots, `${address.split("/").at(-1)}-${width}-${theme}.png`),
-            fullPage: true,
-          });
+        // The header is one row; one Try it free shows at a time.
+        const header = await page.locator(".library-header").evaluate((el) => el.getBoundingClientRect().height);
+        check(`${tag} the header is one row`, header <= 66, header);
+        check(`${tag} one Try it free at a time`, (await shownTries(page)) === 1, await shownTries(page));
+        if (address.startsWith("/pathways/")) {
+          const jumps = await page.evaluate(() =>
+            [...document.querySelectorAll<HTMLAnchorElement>(".library-toc a")].map((a) => ({
+              href: a.getAttribute("href")!,
+              found: !!document.getElementById(a.getAttribute("href")!.slice(1)),
+              height: a.getBoundingClientRect().height,
+            })),
+          );
+          check(`${tag} On this page: every link has its part`, jumps.length >= 2 && jumps.every((j) => j.found), jumps);
+          check(`${tag} On this page: 44 px links`, jumps.every((j) => j.height >= 44), jumps);
+        }
+        await capture(page, `${address.split("/").at(-1)}-${width}-${theme}`);
         await done(context);
       }
 
@@ -364,6 +413,9 @@ try {
     check("reader: folding counts as no shift (it follows a click)", after === before, { before, after });
     await page.reload({ waitUntil: "load" });
     check("reader: quiet after Not now", (await html(page, "data-ask")) === "off");
+    check("reader (quiet): the line under the problems is the one Try it free", (await visible(page, ".library-handoff a[data-try='page']")) && (await shownTries(page)) === 1);
+    const quietMotion = await shifted(page);
+    check("reader (quiet): no layout shift", quietMotion.cls === 0, quietMotion);
     if (shots) {
       await page.locator(".library-handoff").scrollIntoViewIfNeeded();
       await page.screenshot({ path: join(shots, "ask-quieted.png") });
@@ -383,7 +435,9 @@ try {
     const page = await context.newPage();
     await load(page, path);
     await page.locator(".library-problem details[data-check='1'] summary").click();
-    await page.locator("a[data-try='page']").click();
+    // The card shows to a new reader, and its link is the one Try it free.
+    check(`try (${available ? "on" : "off"}): the line's link is hidden while the card shows`, !(await visible(page, ".library-handoff a[data-try='page']")));
+    await page.locator("a[data-try='ask']").click();
     await page.waitForURL(available ? `${origin}/try-it` : `${origin}/sign-up`);
     const intent = await page.evaluate(() => sessionStorage.getItem("amp.sign-up-entry"));
     check(`try (${available ? "on" : "off"}): sign-up learns why`, intent === '{"entry":"pitch-try","free":true}', intent);
@@ -482,7 +536,7 @@ try {
     check("no JS: the card, as a plain link", await visible(page, "[data-ask-slot] a[href='/try-it']"));
     check("no JS: no Not now, no map button", !(await visible(page, "[data-ask-dismiss]")) && !(await visible(page, "[data-map-boot]")));
     check("no JS: Try it free", (await tryWords(page)).join() === "Try it free");
-    if (shots) await page.screenshot({ path: join(shots, "no-javascript-390.png"), fullPage: true });
+    await capture(page, "no-javascript-390");
     await done(context);
   }
 
@@ -516,6 +570,74 @@ try {
     const missing = await page.goto(`${origin}/pathways/not-a-skill`);
     check("an unknown skill is a 404", missing?.status() === 404, missing?.status());
     await done(context);
+  }
+
+  // ---- On this page, and find in page ------------------------------------------
+  for (const width of [390, 1280]) {
+    const context = await open(browser, { viewport: { width, height: width < 600 ? 800 : 900 } });
+    const page = await context.newPage();
+    await load(page, path);
+    const links = await page.locator(".library-toc a").evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
+    for (const href of links) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.locator(`.library-toc a[href="${href}"]`).click();
+      await page.waitForTimeout(600);
+      const first = await page.evaluate((id) => document.getElementById(id)!.getBoundingClientRect().top, href.slice(1));
+      await page.waitForTimeout(900);
+      const settled = await page.evaluate((id) => document.getElementById(id)!.getBoundingClientRect().top, href.slice(1));
+      check(`${width} On this page ${href}: lands at the top and stays`, first >= -1 && first <= 64 && Math.abs(settled - first) <= 1, { first, settled });
+    }
+    // Find in page reaches the last part of a long page.
+    await page.evaluate(() => scrollTo(0, 0));
+    const phrase = await page.evaluate(() => {
+      const last = [...document.querySelectorAll(".library-neighbors a")].at(-1);
+      return last?.textContent ?? "";
+    });
+    const found = await page.evaluate((phrase) => {
+      (window as unknown as { find(text: string): boolean }).find(phrase);
+      const range = getSelection()?.rangeCount ? getSelection()!.getRangeAt(0) : null;
+      const box = range?.getBoundingClientRect();
+      return box ? { top: box.top, height: innerHeight } : null;
+    }, phrase);
+    check(`${width} find in page reaches "${phrase}"`, !!found && found.top >= 0 && found.top < found.height, found);
+    await done(context);
+  }
+
+  // ---- Figures in the dark ----------------------------------------------------
+  // Every figure kind, in both themes. What fails only in the dark is a
+  // color that suits one theme (a black label, a print ink): a fault. What
+  // fails the same in both is the drawing's own design, listed, not failed.
+  {
+    const kinds = new Map<string, string[]>();
+    for (const slug of readdirSync(join(dist, "pathways"))) {
+      const file = join(dist, "pathways", slug, "index.html");
+      if (existsSync(file)) kinds.set(`/pathways/${slug}`, figureKinds(readFileSync(file, "utf8")));
+    }
+    const cover = coveringPages(kinds);
+    const found: Record<"light" | "dark", string[]> = { light: [], dark: [] };
+    for (const theme of themes) {
+      const context = await open(browser, { viewport: { width: 1280, height: 900 }, colorScheme: theme });
+      const page = await context.newPage();
+      for (const address of cover.pages) {
+        await load(page, address);
+        // Figures inside closed panels too.
+        await page.evaluate(() => {
+          for (const panel of document.querySelectorAll("details")) panel.open = true;
+        });
+        for (const fault of await page.evaluate(figureContrast, FIGURES))
+          // Its place, not its colors, which differ by theme.
+          found[theme].push(`${address} ${fault.figure} ${fault.part}${fault.text ? ` "${fault.text}"` : ""} (${theme}: ${fault.color} on ${fault.on}, ${fault.ratio} < ${fault.need})`);
+      }
+      await done(context);
+    }
+    const place = (fault: string) => fault.slice(0, fault.lastIndexOf(" ("));
+    const both = new Set(found.light.map(place));
+    const darkOnly = found.dark.filter((fault) => !both.has(place(fault)));
+    const design = [...new Set(found.dark.filter((fault) => both.has(place(fault))).map(place))];
+    console.log(`Figures: ${cover.kinds} kinds on ${cover.pages.length} pages, light and dark.`);
+    if (design.length)
+      console.log(`  the same in both themes (the drawing's design), ${design.length}:\n  ${design.slice(0, 12).join("\n  ")}`);
+    check(`figures (${cover.kinds} kinds): nothing loses contrast in the dark`, !darkOnly.length, darkOnly.slice(0, 20));
   }
 
   const elsewhere = [...new Set(foreign)].filter(
