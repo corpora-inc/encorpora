@@ -860,17 +860,54 @@ async function sessionRun(fixture: ShellFixture, browser: Browser) {
   const samples: { problem: number; usedMB: number; nodes: number; listeners: number }[] = [];
   samples.push({ problem: 0, ...(await heap(cdp)) });
   let shown = 0;
+  // A sheet that opens over practice (a first result, a plan) is closed as
+  // a person closes it, with Escape, before the next problem.
+  const sheets: string[] = [];
+  // A probe that fails reads as "no": logged, never fatal.
+  const no = <T,>(what: string, value: T) => (error: Error) => {
+    console.error(`session: ${what}: ${error.message.split("\n")[0]}`);
+    return value;
+  };
+  const clear = async () => {
+    const open = page.locator("[role=dialog][data-state=open], dialog[open]");
+    for (let k = 0; k < 4 && (await open.count()); k++) {
+      const name = ((await open.first().getAttribute("aria-label")) ?? (await open.first().locator("h1,h2,h3").first().textContent().catch(no("sheet title", ""))) ?? "").trim();
+      if (!sheets.includes(name)) sheets.push(name);
+      if (k < 2) await page.keyboard.press("Escape");
+      else {
+        const close = open.first().getByRole("button", { name: /^(Close|Not now|Later|Done|Continue|Keep practicing|Back to practice)/i }).first();
+        if (await close.count()) await close.click();
+        else await page.keyboard.press("Escape");
+      }
+      await page.waitForTimeout(400);
+    }
+  };
   for (let i = 1; i <= 30; i++) {
+    await clear();
     const skip = page.getByRole("button", { name: /^Skip/ });
-    if (!(await skip.isVisible().catch(() => false))) break;
+    // A count of problems done opens as a sheet a moment after Next.
+    for (let k = 0; k < 6 && !(await skip.isEnabled().catch(no("Skip enabled", false))); k++) {
+      const keep = page.getByRole("button", { name: /^Keep practicing/ });
+      if (await keep.isVisible().catch(no("Keep practicing shown", false))) {
+        sheets.push("Keep practicing");
+        await keep.click();
+      } else await clear();
+      await page.waitForTimeout(500);
+    }
+    if (!(await skip.isEnabled().catch(no("Skip enabled", false)))) break;
     await skip.click();
+    await clear();
     await page.getByRole("button", { name: /^Next/ }).click();
     await page.locator("[data-problem-id]").waitFor();
     shown = i;
     if (i % 5 === 0) samples.push({ problem: i, ...(await heap(cdp)) });
   }
+  if (shown < 30) {
+    await page.screenshot({ path: join(runDir, "session-stopped.png") });
+    console.error(`session stopped after ${shown} problems; sheets seen: ${JSON.stringify(sheets)}`);
+  }
   await context.close();
-  return { entry: "session", problems: shown, samples };
+  return { entry: "session", problems: shown, samples, sheets };
 }
 
 // ---------------------------------------------------------------- frames --
@@ -894,8 +931,9 @@ async function frames(fixture: ShellFixture, browser: Browser, names: string[]) 
         return t && !t.disabled;
       });
       await page.evaluate(() => document.fonts.ready);
-      // The poster, as it first shows.
-      await page.waitForTimeout(300);
+      // The poster, as it first shows; with --settle, once the page has had
+      // that long to finish its idle work (a lazy film fits its shots then).
+      await page.waitForTimeout(Number(option("settle", "300")));
       await page.locator(".live-frame").screenshot({ path: join(dir, `${film.id}-${vp.width}-poster.png`), animations: "disabled" });
       const d = film.duration;
       for (const t of [0.5, 2, 7.3, d * 0.25, d * 0.5, d * 0.75, d - 1].map((x) => +x.toFixed(1))) {
@@ -920,6 +958,8 @@ async function compare(a: string, b: string) {
   // compared pixel by pixel in the browser.
   const browser = await secureChromium(rawChromium).launch();
   const page = await browser.newPage();
+  // tsx names the functions it sends to the page with a helper the page lacks.
+  await page.evaluate("globalThis.__name ??= (f) => f");
   for (const n of names) {
     if (!existsSync(join(b, n))) {
       differ.push(`${n}: missing in ${b}`);
