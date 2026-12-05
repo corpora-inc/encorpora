@@ -46,6 +46,8 @@ type Program = { id: "ar-efa" | "az-esa" | "nh-efa" | null; source: string };
 let server: { fundedProgram: Program | null };
 let saves: unknown[];
 let failSave = false;
+/** While set, the program's save waits for it (a slow connection). */
+let hold: Promise<void> | null = null;
 
 const fundingOffer = (programId: string, name: string, months: 1 | 12) => ({
   id: `${programId}-${months}`,
@@ -129,6 +131,7 @@ function seed({
 beforeEach(() => {
   saves = [];
   failSave = false;
+  hold = null;
   sessionStorage.clear();
   resetProgramChoiceForTests();
   usePayStore.setState({ accounts: {} });
@@ -141,6 +144,7 @@ beforeEach(() => {
           program: Program["id"];
         };
         saves.push(body);
+        if (hold) await hold;
         if (failSave) return Response.json({}, { status: 503 });
         server.fundedProgram = { id: body.program, source: "account" };
         return Response.json({ fundedProgram: server.fundedProgram });
@@ -349,4 +353,99 @@ test("Change on a chosen row goes to its step; the same program again goes on, s
   expect(stepNow()).toBe("Step 3 of 3");
   fireEvent.click(within(funds()).getByRole("button", { name: "Change plan" }));
   expect(stepNow()).toBe("Step 2 of 3");
+});
+
+test("changing a known program to another stays on Education funds, every frame, until Plan shows", async () => {
+  seed({ program: { id: "az-esa", source: "account" } });
+  open();
+  expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
+    "true",
+  );
+  fireEvent.click(
+    within(funds()).getByRole("button", { name: "Change program" }),
+  );
+  // Every render from here on: still Education funds.
+  const seen: (string | null)[] = [];
+  const watch = new MutationObserver(() =>
+    seen.push(
+      screen
+        .queryByRole("radio", { name: "Education funds" })
+        ?.getAttribute("aria-checked") ?? null,
+    ),
+  );
+  watch.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+  });
+  fireEvent.click(tile(/Arkansas/));
+  await waitFor(() => expect(stepNow()).toBe("Step 2 of 3"));
+  await waitFor(() =>
+    expect(
+      within(funds()).getByText("Arkansas EFA", { selector: "dd" }),
+    ).toBeTruthy(),
+  );
+  await new Promise((done) => setTimeout(done, 50));
+  watch.disconnect();
+  expect(seen.filter((state) => state !== "true")).toEqual([]);
+  expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
+    "true",
+  );
+  expect(saves).toEqual([{ program: "ar-efa" }]);
+});
+
+test("a slow change of program: Program and the pressed tile while it saves, Education funds throughout, then Plan with it", async () => {
+  seed({ program: { id: "az-esa", source: "account" } });
+  let release!: () => void;
+  hold = new Promise((done) => (release = done));
+  open();
+  await how();
+  fireEvent.click(
+    within(funds()).getByRole("button", { name: "Change program" }),
+  );
+  fireEvent.click(tile(/Arkansas/));
+  await waitFor(() => expect(saves).toEqual([{ program: "ar-efa" }]));
+  // Saving: still Program, the tile pressed shown chosen, the tab kept.
+  expect(stepNow()).toBe("Step 1 of 3");
+  expect(tile(/Arkansas/).getAttribute("aria-checked")).toBe("true");
+  expect(tile(/Arizona/).getAttribute("aria-checked")).toBe("false");
+  expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
+    "true",
+  );
+  release();
+  await waitFor(() => expect(stepNow()).toBe("Step 2 of 3"));
+  expect(
+    within(funds()).getByText("Arkansas EFA", { selector: "dd" }),
+  ).toBeTruthy();
+  expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
+    "true",
+  );
+});
+
+test("a known program's change that fails: Program with the error, Education funds kept, the account as it was", async () => {
+  seed({ program: { id: "az-esa", source: "account" } });
+  failSave = true;
+  open();
+  await how();
+  fireEvent.click(
+    within(funds()).getByRole("button", { name: "Change program" }),
+  );
+  fireEvent.click(tile(/Arkansas/));
+  expect(
+    await within(funds()).findByText(
+      "That didn’t save. Check your connection, then choose again.",
+    ),
+  ).toBeTruthy();
+  expect(stepNow()).toBe("Step 1 of 3");
+  expect(tile(/Arizona/).getAttribute("aria-checked")).toBe("true");
+  expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
+    "true",
+  );
+  expect(
+    (
+      queryClient.getQueryData(meKey(SESSION.accountId)) as ReturnType<
+        typeof me
+      >
+    ).fundedProgram,
+  ).toEqual({ id: "az-esa", source: "account" });
 });
