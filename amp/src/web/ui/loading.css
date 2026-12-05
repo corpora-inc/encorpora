@@ -238,11 +238,17 @@ a[aria-busy="true"]::after {
   .amp-loading {
     animation: amp-appear 200ms ease-out 160ms both;
   }
+  /* The wave flows from when it appears (140 ms), not from the press: its
+     mask moves on the main thread, and a running one made every frame wait
+     for it, so a press answered within 140 ms (most are) dropped frames
+     around the verdict for a wave nobody could see. Its keyframes start
+     where it would have been by then, so from 140 ms it is exactly where
+     it was. */
   button[aria-busy="true"]::after,
   a[aria-busy="true"]::after {
     animation:
       amp-appear 120ms linear 140ms both,
-      amp-wave-flow 1.1s linear infinite;
+      amp-wave-flow 1.1s linear 140ms infinite;
   }
   .amp-skeleton.amp-skeleton > span,
   .security-loading .security-panel,
@@ -278,13 +284,23 @@ a[aria-busy="true"]::after {
     transform: translateX(-24px);
   }
 }
+/* A wavelength per loop from where the flow is 140 ms in (the mask repeats
+   every 24 px, so any whole wavelength further is the same wave). */
 @keyframes amp-wave-flow {
-  to {
+  from {
     -webkit-mask-position:
-      -24px 50%,
+      calc(-24px * 140 / 1100) 50%,
       0 0;
     mask-position:
-      -24px 50%,
+      calc(-24px * 140 / 1100) 50%,
+      0 0;
+  }
+  to {
+    -webkit-mask-position:
+      calc(-24px * 1240 / 1100) 50%,
+      0 0;
+    mask-position:
+      calc(-24px * 1240 / 1100) 50%,
       0 0;
   }
 }
