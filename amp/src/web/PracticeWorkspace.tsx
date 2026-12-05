@@ -70,7 +70,11 @@ import { answerSheetQuery, figureLetterChoices } from "./answer-sheet";
 import { SceneFigure } from "./scene/SceneFigure";
 import { useCompact } from "./scene/useCompact";
 import { fitLetterFigure, floorLetterFigure } from "./scene/fit";
-import { LetterSheet } from "./LetterSheet";
+import {
+  outerHeight,
+  useWindowSize,
+  verticalMargins,
+} from "./lib/layout-measure";
 import { FigurePanelChoice } from "./FigurePanelChoice";
 import { ChoiceList } from "./ChoiceList";
 import {
@@ -117,6 +121,11 @@ type ReportSheet = typeof import("./ReportProblemSheet");
 /** The report sheet uses the UI kit's stylesheets, so it loads in the
  * browser on demand (this module also loads under Node). */
 const loadReportSheet = () => import("./ReportProblemSheet");
+type LetterSheetModule = typeof import("./LetterSheet");
+/** The answer sheet for figure-letter choices opens only where the figure
+ * and its options do not fit the page together, so it loads as such a
+ * problem appears. */
+const loadLetterSheet = () => import("./LetterSheet");
 export { FocusDialog };
 
 export function usePracticeViewport(active: boolean) {
@@ -429,15 +438,23 @@ export function PracticeWorkspace(props: Props) {
     [problem.id],
   );
   const sceneCompact = useCompact();
-  const [windowSize, setWindowSize] = useState(
-    () => `${innerWidth}x${innerHeight}`,
+  const [letterSheet, setLetterSheet] = useState<LetterSheetModule | null>(
+    null,
   );
+  // Fetched as the problem appears, so its answer action opens the sheet at
+  // once. Should it fail, the sheet lists the options as for any figure.
+  async function loadLetters() {
+    try {
+      const sheet = await loadLetterSheet();
+      if (alive.current) setLetterSheet(() => sheet);
+    } catch (failure) {
+      console.error("AMP figure-letter answer sheet failed to load:", failure);
+    }
+  }
   useEffect(() => {
-    if (!letterScene) return;
-    const resized = () => setWindowSize(`${innerWidth}x${innerHeight}`);
-    addEventListener("resize", resized);
-    return () => removeEventListener("resize", resized);
+    if (letterScene && !letterSheet) void loadLetters();
   }, [!!letterScene]);
+  const windowSize = useWindowSize(!!letterScene);
   const [letterFit, setLetterFit] = useState<{
     key: string;
     /** The figure's layout width and drawn height on the page; null when
@@ -571,24 +588,13 @@ export function PracticeWorkspace(props: Props) {
     const figure = content?.querySelector<HTMLElement>("[data-letter-figure]");
     // Not laid out (a test document): the options stay on the page.
     if (!host || !content || !figure || !host.clientWidth) return;
-    const px = (value: string) => parseFloat(value) || 0;
-    const outer = (e: Element) => {
-      const style = getComputedStyle(e);
-      return (
-        e.getBoundingClientRect().height +
-        px(style.marginTop) +
-        px(style.marginBottom)
-      );
-    };
     // Everything in the problem but the figure: prompt, padding, margins.
     const style = getComputedStyle(content);
-    let others = px(style.paddingTop) + px(style.paddingBottom);
+    let others =
+      (parseFloat(style.paddingTop) || 0) +
+      (parseFloat(style.paddingBottom) || 0);
     for (const child of content.children)
-      others +=
-        child === figure
-          ? px(getComputedStyle(child).marginTop) +
-            px(getComputedStyle(child).marginBottom)
-          : outer(child);
+      others += child === figure ? verticalMargins(child) : outerHeight(child);
     // Options squeezed into a scrolling list give that height back first.
     const list = host.parentElement?.querySelector<HTMLElement>(
       ".answer-dock .choice-options",
@@ -1117,15 +1123,15 @@ export function PracticeWorkspace(props: Props) {
             outcome ? advance() : submitAnswer();
           }}
         >
-          {includeContext && letterScene ? (
+          {includeContext && letterScene && letterSheet ? (
             // Letters are chosen by looking: the figure, then the options.
-            <LetterSheet
+            <letterSheet.LetterSheet
               scene={letterScene}
               problemId={problem.id}
               compact={sceneCompact}
             >
               {optionFields}
-            </LetterSheet>
+            </letterSheet.LetterSheet>
           ) : includeContext ? (
             <div className="multi-select-context-scroll">
               <details className="multi-select-question">
@@ -1384,7 +1390,12 @@ export function PracticeWorkspace(props: Props) {
               // Opens the choices: drawn as a button, not an empty answer slot.
               data-choices={choice || undefined}
               disabled={busy}
-              onClick={() => setEntering(true)}
+              onClick={async () => {
+                const id = problem.id;
+                if (letterScene && !letterSheet) await loadLetters();
+                if (alive.current && currentProblem.current === id)
+                  setEntering(true);
+              }}
             >
               <MathText text={compactAnswerLabel} />
             </button>

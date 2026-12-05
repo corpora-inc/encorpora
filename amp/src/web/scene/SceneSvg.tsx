@@ -306,6 +306,20 @@ const strokeOrInk = (r: InkRole) => ink[r];
  * hair above 12 so subpixel box rounding never lands just under it. */
 export const LEGIBLE_PX = 12.05;
 
+/** The shortest box that keeps the smallest label at LEGIBLE_PX on screen:
+ * a practice stage shrinks the figure down to this, then scrolls. Null for
+ * a scene without labels. */
+export function legibleHeight(layout: Layout): number | null {
+  const smallest = Math.min(
+    ...layout.items.flatMap((d) =>
+      d.k === "text" ? d.t.runs.map((r) => r.size) : [],
+    ),
+  );
+  return Number.isFinite(smallest)
+    ? Math.min(layout.height, (layout.height * LEGIBLE_PX) / smallest)
+    : null;
+}
+
 /** Draw a laid-out scene. The box is fixed by the layout: no layout shift. */
 export function SceneSvg({
   layout,
@@ -328,16 +342,7 @@ export function SceneSvg({
   // Shapes first, labels on top, each in display-list order.
   const shapes = layout.items.filter((d) => d.k !== "text"),
     labels = layout.items.filter((d) => d.k === "text");
-  // The shortest box that keeps the smallest label at LEGIBLE_PX on screen:
-  // a practice stage shrinks the figure down to this, then scrolls.
-  const smallest = Math.min(
-    ...labels.flatMap((d) =>
-      d.k === "text" ? d.t.runs.map((r) => r.size) : [],
-    ),
-  );
-  const legible = Number.isFinite(smallest)
-    ? Math.min(layout.height, (layout.height * LEGIBLE_PX) / smallest)
-    : null;
+  const legible = legibleHeight(layout);
   // Coins and bills paint with their pictures, or the figure waits hidden
   // in its own space (scene/money-art.ts); practice decodes them first.
   const art = layout.items.flatMap((d) =>

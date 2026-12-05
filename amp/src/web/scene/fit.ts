@@ -1,34 +1,13 @@
 import { layoutScene, type Scene } from "../../math/scene";
-import { LEGIBLE_PX } from "./SceneSvg";
+import { legibleHeight } from "./SceneSvg";
 import { COMPACT_WIDTH } from "./useCompact";
 
 /** A scene laid out at one width, and the least height it may be drawn at:
  * scaled down whole until its smallest label reads at 12 px. */
-function laidOut(scene: Scene, width: number) {
+export function laidOut(scene: Scene, width: number) {
   const layout = layoutScene({ ...scene, width });
-  const smallest = Math.min(
-    ...layout.items.flatMap((d) =>
-      d.k === "text" ? d.t.runs.map((r) => r.size) : [],
-    ),
-  );
-  const legible = Number.isFinite(smallest)
-    ? Math.min(layout.height, (layout.height * LEGIBLE_PX) / smallest)
-    : layout.height;
-  // Laid out too narrow, labels run into each other: that layout does not
-  // read at any size.
-  const boxes = layout.items.flatMap((d) => (d.k === "text" ? [d.box] : []));
-  const crowded = boxes.some((a, i) =>
-    boxes
-      .slice(i + 1)
-      .some(
-        (b) =>
-          a.x0 < b.x1 - 2 &&
-          b.x0 < a.x1 - 2 &&
-          a.y0 < b.y1 - 2 &&
-          b.y0 < a.y1 - 2,
-      ),
-  );
-  return { width, height: layout.height, legible, crowded };
+  const legible = legibleHeight(layout) ?? layout.height;
+  return { layout, width, height: layout.height, legible };
 }
 
 /** The widths a scene may lay out at here, widest first: its own (capped on
@@ -55,28 +34,6 @@ export function fitLetterFigure(
   for (const width of widths(scene, compact)) {
     const laid = laidOut(scene, width);
     if (laid.legible <= room)
-      return { width, height: Math.floor(Math.min(laid.height, room)) };
-  }
-  return null;
-}
-
-/** The narrowest layout tried in the answer sheet. */
-const NARROWEST = 160;
-
-/**
- * The figure fitted to a box in the answer sheet: the widest layout, no
- * wider than `maxWidth`, that reads in `room` pixels of height, scaled down
- * whole to at most `room`. Narrower layouts draw the same labels beside a
- * smaller drawing, so they read in less height. Null when none reads.
- */
-export function fitLetterFigureIn(
-  scene: Scene,
-  maxWidth: number,
-  room: number,
-): { width: number; height: number } | null {
-  for (let width = Math.floor(maxWidth); width >= NARROWEST; width -= 8) {
-    const laid = laidOut(scene, width);
-    if (!laid.crowded && laid.legible <= room)
       return { width, height: Math.floor(Math.min(laid.height, room)) };
   }
   return null;

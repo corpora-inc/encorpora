@@ -8,7 +8,9 @@ import {
 import { flushSync } from "react-dom";
 import type { Scene } from "../math/scene";
 import { SceneFigure } from "./scene/SceneFigure";
-import { fitLetterFigureIn, floorLetterFigure } from "./scene/fit";
+import { floorLetterFigure } from "./scene/fit";
+import { fitLetterFigureIn } from "./scene/fit-sheet";
+import { outerHeight, useWindowSize } from "./lib/layout-measure";
 
 /** Where the figure goes: above the options; to their left (a phone on its
  * side); or, where it reads in neither, after them at its least legible
@@ -22,15 +24,6 @@ type Plan = {
 
 /** The options column beside the figure, at most. */
 const COLUMN = 200;
-
-const outer = (e: Element) => {
-  const style = getComputedStyle(e);
-  return (
-    e.getBoundingClientRect().height +
-    (parseFloat(style.marginTop) || 0) +
-    (parseFloat(style.marginBottom) || 0)
-  );
-};
 
 /**
  * The answer sheet's body for options that name lettered parts of a figure
@@ -53,12 +46,7 @@ export function LetterSheet({
   children: ReactNode;
 }) {
   const options = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(() => `${innerWidth}x${innerHeight}`);
-  useEffect(() => {
-    const resized = () => setSize(`${innerWidth}x${innerHeight}`);
-    addEventListener("resize", resized);
-    return () => removeEventListener("resize", resized);
-  }, []);
+  const size = useWindowSize();
   // Options that settle into new columns as the sheet opens are measured
   // again (ChoiceList decides them once it has a width).
   const [relaid, setRelaid] = useState(0);
@@ -95,7 +83,7 @@ export function LetterSheet({
         child !== options.current &&
         !child.classList.contains("letter-sheet-figure")
       )
-        tail += outer(child) + gap;
+        tail += outerHeight(child) + gap;
     const height = form.clientHeight;
     const width = form.clientWidth;
     const option = first.getBoundingClientRect();
