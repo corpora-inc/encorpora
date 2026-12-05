@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { track } from "../../lib/analytics";
 import { meOptions, queryClient } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
-import { payLearnerFor } from "../pay/paths";
+import { payLearnerFor, payOrigin } from "../pay/paths";
 import { learnerOrigin, payOver } from "../pay/address";
 import { openingPay } from "../pay/opened-from";
 import { takeBackToPay, type HandedDevice } from "../pay/take-back";
@@ -97,6 +97,9 @@ export function AllowancePause({
   const here = useRouterState({
     select: (state) => state.location.pathname + state.location.searchStr,
   });
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
   // A parent's device in their child's hands: the offer the parent's own
   // sign-in shows, which takes the device back to them as it opens.
   const back =
@@ -188,10 +191,23 @@ export function AllowancePause({
                 learnerId: payer,
                 returnTo: returnTo ?? here,
               });
-              // Paying opens over the learner's own place (features/pay).
+              // Paying opens over this screen when it holds the overlay (the
+              // adult's levels, their practice), so closing comes back here;
+              // a parent paying from their child's sign-in, over the child's
+              // page (`returnTo`); else over the learner's own place.
               void navigate({
                 to: (me?.signedIn
-                  ? payOver(learnerOrigin(me, payer), payer)
+                  ? payOver(
+                      returnTo
+                        ? learnerOrigin(me, payer)
+                        : payOrigin(
+                            me,
+                            pathname,
+                            payer,
+                            learnerOrigin(me, payer),
+                          ),
+                      payer,
+                    )
                   : payOver("/account/billing", payer)) as never,
               });
             }}

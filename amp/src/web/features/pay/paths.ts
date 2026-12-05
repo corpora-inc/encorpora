@@ -71,13 +71,30 @@ export function planSheetHref(
     waiting.find((entry) => entry.id === pageOf) ??
     waiting[0];
   if (!learner) return null;
-  const over =
-    isPayHost(here) && (!pageOf || pageOf === learner.id)
-      ? here
-      : page
-        ? learnerOrigin(me, learner.id)
-        : hub;
-  return payOver(over, learner.id);
+  return payOver(payOrigin(me, here, learner.id, hub), learner.id);
+}
+
+/**
+ * The screen a learner's pay overlay opens over, from `pathname`: this very
+ * screen when it holds overlays (the adult's levels, practice, Today, the
+ * account; a child's page only for that child), so closing comes back to
+ * it; else the learner's own place from another child's page; else
+ * `elsewhere`.
+ */
+export function payOrigin(
+  me: SignedInMe,
+  pathname: string,
+  learnerId: string,
+  elsewhere: string,
+): string {
+  const here = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const page = CHILD_PAGE.exec(here);
+  const pageOf = page ? decodeURIComponent(page[1]!) : undefined;
+  return isPayHost(here) && (!pageOf || pageOf === learnerId)
+    ? here
+    : page
+      ? learnerOrigin(me, learnerId)
+      : elsewhere;
 }
 
 /** The one learner a link without one means, when there is exactly one. */

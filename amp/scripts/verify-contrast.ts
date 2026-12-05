@@ -442,7 +442,7 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
     });
     await page.keyboard.press("Escape");
   }
-  // "Add a child" (the family's Settings): the sheet, its birth-year dialog,
+  // "Add a child" (the family's Settings): the sheet, its anchored birth years,
   // and the error a failed save shows in place. Choosing the year saves the
   // child (features/family/AddChildren.tsx).
   const adding = page.getByRole("dialog", { name: "Add a child" });
@@ -461,7 +461,7 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
   });
   await step("dialog-birth-year", async () => {
     await adding.getByRole("button", { name: year, exact: true }).click();
-    await page.getByRole("dialog", { name: year }).waitFor();
+    await page.getByRole("listbox", { name: year }).waitFor();
   });
   await step("add-child-error", async () => {
     await page.route("**/api/v1/learners", (r) =>
@@ -473,7 +473,7 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
         : r.fallback(),
     );
     await page
-      .getByRole("dialog", { name: year })
+      .getByRole("listbox", { name: year })
       .getByRole("option", { name: "2018", exact: true })
       .click();
     await page.getByRole("alert").waitFor();

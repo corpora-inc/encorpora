@@ -312,7 +312,8 @@ const ROUTES_PHASE_2: Record<string, string> = {
     "the signed-out ClassWallet invoice form, with its own brand header",
   "features/inventory/InventoryScreen.tsx#InventoryScreen":
     "Pathways and Inventory (wide, or full for the 3D map)",
-  "features/me/index.ts#OwnRecordScreen": "an adult's own practice",
+  "features/me/index.ts#OwnRecordHost":
+    "an adult's own practice, with the pay overlay's outlet over it",
   "features/me/index.ts#OwnTimeScreen": "an adult's own practice",
   "features/not-found/NotFoundScreen.tsx#NotFoundScreen":
     "the not-found screen",
@@ -331,6 +332,8 @@ const ROUTES_PHASE_2: Record<string, string> = {
 const ROUTES_EXEMPT: Record<string, string> = {
   "features/pay/hosts.tsx#ChildPayHost":
     "a child's page (ChildScreen renders Page) with the pay overlay's outlet over it",
+  "nav/RouteSheet.tsx#RouteSheetOutlet":
+    "the pay overlay's sheet over practice, drawn by the app screen beside the practice it keeps (app/router.tsx)",
   "features/pay/hosts.tsx#TodayPayHost":
     "the family's Today (it renders Page) with the pay overlay's outlet over it",
   "features/account/AccountHub.tsx#AccountHost":

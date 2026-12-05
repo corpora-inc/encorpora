@@ -990,7 +990,7 @@ try {
     .getByRole("button", { name: `Birth year, ${nickname}: 2016` })
     .click();
   await page
-    .getByRole("dialog", { name: `Birth year, ${nickname}` })
+    .getByRole("listbox", { name: `Birth year, ${nickname}` })
     .getByRole("option", { name: "2015", exact: true })
     .click();
   await page

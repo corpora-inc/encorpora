@@ -109,8 +109,18 @@ export function useSheetNav() {
  */
 export function useSheet(name: string) {
   const nav = useSheetNav();
+  // Going on to another address (an overlay route, as "See plans" at a
+  // checkpoint opens "Choose your plan"), the sheet stays while the screen
+  // under it still shows, and goes as the next one shows: one change, the
+  // page never un-dimmed between them (app/router.tsx's one change per
+  // navigation).
   const open = useRouterState({
-    select: (state) => sheetOf(state.location.state) === name,
+    select: (state) =>
+      sheetOf(state.location.state) === name ||
+      (state.status === "pending" &&
+        !!state.resolvedLocation &&
+        state.resolvedLocation.pathname !== state.location.pathname &&
+        sheetOf(state.resolvedLocation.state) === name),
   });
   const show = useCallback(() => nav.show(name), [nav, name]);
   const close = useCallback(() => nav.close(name), [nav, name]);

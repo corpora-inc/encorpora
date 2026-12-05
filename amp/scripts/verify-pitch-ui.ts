@@ -40,7 +40,7 @@ const engines =
   (argument("engine") ?? "all") === "all"
     ? (["chromium", "webkit"] as const)
     : ([argument("engine")] as ["chromium" | "webkit"]);
-const widths = (argument("widths") ?? "320,390,768,1280")
+const widths = (argument("widths") ?? "320,390,768,1280,1315")
   .split(",")
   .map(Number);
 // `--no-media`: the page as production shows it before media is supplied.
@@ -453,6 +453,29 @@ async function layout(page: Page) {
   );
 }
 
+/** The headline's lines as drawn, each character placed by its own box. */
+function headlineLines(page: Page) {
+  return page.locator("#pitch-title").evaluate((title) => {
+    const lines: { top: number; words: string }[] = [];
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node as Text;
+      for (let at = 0; at < text.data.length; at++) {
+        const range = document.createRange();
+        range.setStart(text, at);
+        range.setEnd(text, at + 1);
+        const box = range.getBoundingClientRect();
+        if (!box.width && /\s/.test(text.data[at]!)) continue;
+        const top = Math.round(box.top);
+        const line = lines.find((entry) => Math.abs(entry.top - top) < 4);
+        if (line) line.words += text.data[at];
+        else lines.push({ top, words: text.data[at]! });
+      }
+    }
+    return lines.map((line) => line.words.replace(/\s+/g, " ").trim());
+  });
+}
+
 async function viewports(browser: Browser, engine: string) {
   for (const program of [null, "ar-efa"] as const)
     for (const colorScheme of ["light", "dark"] as const)
@@ -534,6 +557,12 @@ async function viewports(browser: Browser, engine: string) {
           await orphanLines(page, "[data-pitch] main"),
           [],
           `${tag}: no single-word last line`,
+        );
+        // The headline is one line in its column; never "=" at a line's start.
+        assert.deepEqual(
+          await headlineLines(page),
+          ["AMP + effort = mastery."],
+          `${tag}: the headline on one line`,
         );
         if (program)
           assert.equal(
@@ -1025,7 +1054,7 @@ async function journeys(browser: Browser, engine: string) {
         await page
           .getByRole("button", { name: "Birth year, Child 1", exact: true })
           .click();
-        const years = page.getByRole("dialog", { name: "Birth year, Child 1" });
+        const years = page.getByRole("listbox", { name: "Birth year, Child 1" });
         await years.getByRole("option", { name: "2016", exact: true }).click();
         await years.waitFor({ state: "hidden" });
         // Saved: the row names the child as `/me` does once it refreshes.

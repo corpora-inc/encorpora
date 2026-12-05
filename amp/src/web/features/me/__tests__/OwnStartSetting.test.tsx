@@ -79,19 +79,29 @@ it("keeps the link to /me when the own practice has no settings here", () => {
   ).toBe("/me");
 });
 
-it("a year under 13 says so and changes nothing", () => {
+it("offers only the years own practice allows, as a list anchored to the button", () => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
   render(setting());
   expect(screen.getByText(/Set from the year you were born/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Change birth year" }));
-  const young = String(new Date().getFullYear() - 8);
-  fireEvent.click(screen.getByRole("radio", { name: young }));
-  expect(screen.getByText("Own practice starts at 13.")).toBeTruthy();
+  const list = screen.getByRole("listbox", { name: "Your birth year" });
+  // Not a dialog: nothing modal opens over Account.
+  expect(screen.queryByRole("dialog")).toBeNull();
+  const now = new Date().getFullYear();
+  const offered = screen
+    .getAllByRole("option")
+    .map((option) => option.textContent);
+  expect(offered[0]).toBe("Adult");
+  // The youngest year own practice allows (13 a full year past), never one
+  // under it.
+  expect(offered.at(-1)).toBe(String(now - 14));
+  expect(offered).not.toContain(String(now - 8));
+  expect(list).toBeTruthy();
   expect(fetch).not.toHaveBeenCalled();
 });
 
-it("a year sets the start again, and the dialog closes on it", async () => {
+it("a year sets the start again, and the list closes on it", async () => {
   const fetch = vi.fn(
     async () =>
       new Response(JSON.stringify({ start: "algebra-1" }), {
@@ -103,12 +113,12 @@ it("a year sets the start again, and the dialog closes on it", async () => {
   render(setting());
   fireEvent.click(screen.getByRole("button", { name: "Change birth year" }));
   const year = new Date().getFullYear() - 15;
-  fireEvent.click(screen.getByRole("radio", { name: String(year) }));
+  fireEvent.click(screen.getByRole("option", { name: String(year) }));
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
   expect(url).toContain("/me/practice/birth-year");
   expect(JSON.parse(String(init.body))).toEqual({ birthYear: year });
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.queryByRole("listbox")).toBeNull();
   expect(
     await screen.findByText("Practice now begins with algebra."),
   ).toBeTruthy();

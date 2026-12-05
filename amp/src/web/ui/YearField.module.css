@@ -57,10 +57,46 @@
   box-shadow: var(--field-focus-invalid);
 }
 
+/* The years, anchored to their field on the menu surface (as ui/Select's
+   list): four to a row, as wide as the field or wide enough for the tiles,
+   never wider than the room beside it, as tall as the room on its side
+   allows and scrolling within. Above every layer it can open from (a sheet,
+   the drawer, a dialog over them). It fades in where it stays. */
+.popover {
+  z-index: 1300;
+  box-sizing: border-box;
+  width: max(var(--radix-popover-trigger-width, 0px), 19rem);
+  max-width: min(
+    24rem,
+    var(--radix-popover-content-available-width, calc(100vw - 16px))
+  );
+  max-height: var(--radix-popover-content-available-height, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-control) + var(--space-1));
+  background: var(--color-menu);
+  color: var(--color-on-menu);
+  box-shadow: 0 8px 30px var(--color-shadow);
+  outline: none;
+  animation: year-list-in var(--motion-fast) ease-out;
+}
+@keyframes year-list-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    animation: none;
+  }
+}
 .earlier {
   display: grid;
   gap: var(--space-4);
 }
 .otherYear {
-  margin-top: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-2);
 }

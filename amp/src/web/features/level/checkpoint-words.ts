@@ -22,8 +22,10 @@ const and = (titles: readonly string[], line: (named: string) => string) => {
   return both && both.length <= LINE ? both : line(titles[0] ?? "");
 };
 
-/** The progress lines, most telling first, at most `max`. There is always
- * one: the problems done, when nothing else is true to say. */
+/** The progress lines, most telling first, at most `max`. Each says
+ * something the title (the problems done) doesn't: a rise, a skill learned,
+ * the answers right without help, what was practiced. When nothing does,
+ * there are none, never a filler that restates the count. */
 export function progressLines(
   progress: CheckpointProgress,
   reader: CheckpointReader,
@@ -62,8 +64,6 @@ export function progressLines(
         (named) => `${who} practiced ${named}.`,
       ),
     );
-  if (!lines.length)
-    lines.push(`${progress.at - progress.since} more problems done.`);
   return lines.slice(0, max);
 }
 

@@ -1493,7 +1493,7 @@ async function adultCheckpoints(
     );
     check(
       `${label} the price is the offers', bare`,
-      /\$12\.34\sa\smonth, or \$123\.45\sa\syear\./.test(
+      /\$123\.45\sa\syear or \$12\.34\sa\smonth\./.test(
         await ask.locator("[data-ask-offer]").innerText(),
       ) && !/Unlimited practice/.test(await ask.innerText()),
       await ask.innerText(),

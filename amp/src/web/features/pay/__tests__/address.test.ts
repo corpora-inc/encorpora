@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { isPayHost, payAddress, payOver } from "../address";
+import { isPayHost, payAddress, payOver, practiceUnderPay } from "../address";
 
 /* A pay overlay's address names the screen behind it (its origin, where
    closing goes) and the learner; nothing else. */
@@ -48,13 +48,43 @@ test("opening from a screen puts the overlay over that same screen", () => {
     "/family/f1/kids/a",
     "/family/f1/settings",
     "/account",
+    "/me",
+    "/practice/a",
+    "/practice/a/skills/s1",
   ])
     expect(isPayHost(host), host).toBe(true);
   for (const other of [
     "/practice",
+    "/me/time",
+    "/practice/a/elsewhere/s1",
     "/family/f1/people",
     "/account/billing",
     "/account/pay/a",
   ])
     expect(isPayHost(other), other).toBe(false);
+});
+
+test("over the adult's levels and over practice, closing goes back to the very screen", () => {
+  expect(payOver("/me", "you")).toBe("/me/pay/you");
+  expect(payAddress("/me/pay/you")).toEqual({
+    origin: "/me",
+    base: "/me/pay/you",
+    learnerId: "you",
+    view: { kind: "choose" },
+  });
+  expect(payOver("/practice/you/skills/s1", "you")).toBe(
+    "/practice/you/skills/s1/pay/you",
+  );
+  expect(payAddress("/practice/you/skills/s1/pay/you/done")).toMatchObject({
+    origin: "/practice/you/skills/s1",
+    learnerId: "you",
+    view: { kind: "done" },
+  });
+  // The practice the app screen keeps showing under the sheet.
+  expect(practiceUnderPay("/practice/you/pay/you")).toBe("/practice/you");
+  expect(practiceUnderPay("/practice/you/areas/a1/pay/you/invoice/i")).toBe(
+    "/practice/you/areas/a1",
+  );
+  expect(practiceUnderPay("/me/pay/you")).toBeNull();
+  expect(practiceUnderPay("/practice/you")).toBeNull();
 });

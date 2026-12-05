@@ -64,10 +64,16 @@
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
+/* At least as wide as its trigger (a full-width place switcher's list never
+   sits narrower than the field it opens from), never narrower than 200 px,
+   and never wider than the room beside it. */
 .content {
   z-index: 1150;
   box-sizing: border-box;
-  min-width: 200px;
+  min-width: min(
+    max(200px, var(--radix-dropdown-menu-trigger-width, 0px)),
+    var(--radix-dropdown-menu-content-available-width, 100vw)
+  );
   max-width: var(--radix-dropdown-menu-content-available-width);
   max-height: var(--radix-dropdown-menu-content-available-height);
   overflow-y: auto;

@@ -68,6 +68,7 @@
     "test:celebration-ui": "tsx scripts/verify-celebration-ui.ts",
     "test:family-live-ui": "tsx scripts/verify-family-live-ui.ts",
     "test:adult-time-ui": "tsx scripts/verify-adult-time-ui.ts",
+    "test:founder-walk-ui": "tsx scripts/verify-founder-walk-ui.ts",
     "test:live-cockpit-ui": "tsx scripts/verify-live-cockpit-ui.ts",
     "test:live-cockpit-screen-ui": "tsx scripts/verify-live-cockpit-screen-ui.ts",
     "test:student-signals-ui": "tsx scripts/verify-student-signals-ui.ts",

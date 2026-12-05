@@ -25,6 +25,7 @@ import styles from "./PersonaSwitcher.module.css";
 
 const groups: PersonaGroup[] = ["Adults", "Families", "Teaching"];
 const NEW_USER = "new-user";
+const SIGNED_OUT = "signed-out";
 
 // Development-only identity replacement: sign out and sign in before a full
 // reload. It must also recover a preview whose /me renewal cannot finish.
@@ -104,6 +105,12 @@ async function signUpNewUser() {
         `New account could not sign in (${signedIn.error.status}): ${signedIn.error.message ?? signedIn.error.statusText} [${email}]`,
       );
   }
+  await openFresh("/");
+}
+
+/** Nobody signed in: the pitch, as a visitor opens it. */
+async function showPitch() {
+  await signOutFirst();
   await openFresh("/");
 }
 
@@ -187,7 +194,19 @@ export function PersonaSwitcher() {
         </section>
       ))}
       <footer className={styles.footer}>
-        <a href="/">Signed out: the pitch</a>
+        {/* Signed out, as a visitor meets it: whoever is signed in signs
+            out first, then the pitch loads fresh. */}
+        <a
+          href="/"
+          aria-busy={busy === SIGNED_OUT || undefined}
+          onClick={(event) => {
+            event.preventDefault();
+            if (busy) return;
+            start(SIGNED_OUT, showPitch);
+          }}
+        >
+          Signed out: the pitch
+        </a>
         <a href="/schools">The school page</a>
       </footer>
     </main>

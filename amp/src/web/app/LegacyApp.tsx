@@ -1540,9 +1540,17 @@ function LegacyScreen({ owner }: { owner: string | null }) {
           })
         : null,
       resultDue || pointDue
-        ? wantSheets().catch((error: unknown) =>
-            console.error("The result's sheet didn't load", error),
-          )
+        ? wantSheets()
+            // A checkpoint's lines (none, one or two) paint with its sheet:
+            // asked for with the answer that reached it, awaited here.
+            .then((sheets) =>
+              pointDue && point && session
+                ? sheets.prefetchCheckpoint(session, point.learnerId, point.at)
+                : undefined,
+            )
+            .catch((error: unknown) =>
+              console.error("The result's sheet didn't load", error),
+            )
         : null,
     ]);
     if (resultDue && due && resultViewer && learnerNow() === due.learnerId) {
