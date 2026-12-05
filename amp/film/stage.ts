@@ -3212,19 +3212,28 @@ class Board {
   colHead: (Head | null)[] = [];
   /** When the last word is said: the camera pulls back to the whole example and every line lights up, held to the end. */
   finale = Infinity;
-  constructor(root: HTMLElement, shots: { list: Entry[]; t0: number; hasFig: boolean }[], public duration: number, lastWord = Infinity, public L: Layout = WIDE) {
+  /** A board built a step at a time (`stepped`): what is left to build. */
+  building?: Generator<void, void>;
+  constructor(root: HTMLElement, shots: { list: Entry[]; t0: number; hasFig: boolean }[], public duration: number, lastWord = Infinity, public L: Layout = WIDE, stepped = false) {
     this.win = div("film-board", root);
     this.surface = div("film-surface", this.win);
     this.recapCard = div("film-recap", root);
     this.recapCard.style.cssText = `left:${L.recap.x}px;top:${L.recap.y}px;width:${L.recap.w}px;height:${L.recap.h}px`;
     this.recapCard.classList.add(`film-recap-${L.name}`);
     this.shotMeta = shots.map((s) => ({ t0: s.t0, hasFig: s.hasFig }));
+    const building = this.build(root, shots, lastWord);
+    if (stepped) this.building = building;
+    else while (!building.next().done);
+  }
+  /** The board's lines, columns and camera: a shot, a column, a pass per step. */
+  private *build(root: HTMLElement, shots: { list: Entry[]; t0: number; hasFig: boolean }[], lastWord: number): Generator<void, void> {
     const recapList = this.recapList = div("film-recap-list", this.recapCard);
     let col = this.newCol();
     const events: { t: number; kind: string; item?: BoardItem; shot?: number; col?: number; idx?: number; opens?: boolean }[] = [];
     let head: Head | null = null;
     const mixed = new Set<number>();
-    shots.forEach((sh, si) => {
+    for (let si = 0; si < shots.length; si++) {
+      const sh = shots[si]!;
       events.push({ t: sh.t0, kind: "shot", shot: si });
       // a header ends with its shot, unless it keeps
       if (head && !head.keep) { head.t1 = sh.t0; head = null; }
@@ -3338,14 +3347,16 @@ class Board {
         this.items.push(item);
         events.push({ t: e.t0, kind: "item", item, shot: si });
       }
-    });
+      yield;
+    }
     for (const it of this.items) {
       const v = it.stack;
       if (v && v.times.length !== v.plan.steps.length)
         this.issues.push(`Shot ${it.shot + 1}: the stack "${it.id}" has ${v.plan.steps.length} columns to work but ${v.times.length} "column" beats. Give each column its own beat, right to left, and say what happens in it.`);
     }
     this.fitHeads(shots);
-    this.layout();
+    yield;
+    yield* this.layout();
     if (this.recapItems.length && Number.isFinite(lastWord)) {
       this.finale = lastWord + 0.15;
       events.push({ t: this.finale, kind: "finale" });
@@ -3409,8 +3420,9 @@ class Board {
    * Reason labels share one edge for the whole run: a margin column when it
    * fits, otherwise the left edge of the equations.
    */
-  layout() {
-    this.cols.forEach((c, ci) => {
+  *layout(): Generator<void, void> {
+    for (let ci = 0; ci < this.cols.length; ci++) {
+      const c = this.cols[ci]!;
       // the largest type, up to 84 px, at which the column fits the window it is written in
       const room = (this.home[ci] ?? this.L.full).w - 24;
       let size = 84;
@@ -3473,7 +3485,8 @@ class Board {
       for (const it of its) { it.top = it.el.offsetTop; it.bottom = it.el.offsetTop + it.el.offsetHeight; }
       this.flights(its);
       this.strikes(ci, its);
-    });
+      yield;
+    }
     // columns side by side, packed by what they hold
     let x = 0;
     this.cols.forEach((c, ci) => {
@@ -4107,7 +4120,9 @@ function geoContinues(a: GeoStage, aList: Entry[], b: GeoStage, bList: Entry[], 
 }
 export class Film {
   shots: { el: HTMLElement; t0: number; t1: number; geo?: GeoStage; list: Entry[]; extern?: (t: number) => void; mount?: FigureMount; hasFig: boolean; /** Fades in only after the shot before it has gone (see `seek`). */ dip?: boolean; pose: FigurePose | null; fill: number; /** Its frame is fitted (`lockFrames`); a lazy film fits each shot as it is needed. */ locked: boolean; /** Fitting under way, one drawn moment per step. */ locking?: Generator<void, void> }[] = [];
-  board: Board;
+  board!: Board;
+  /** A lazy film is built a step at a time (`prepare`): what is left to build. */
+  private building?: Generator<void, void>;
   /** Shots are fitted when first shown, or a step at a time between frames (`step`), not all up front. */
   private lazy: boolean;
   /** Runs fitting work as it runs while the film is built: the live player
@@ -4131,9 +4146,18 @@ export class Film {
     root.dataset.layout = L0.name;
     // Roles still choose the recorded voice. Nothing about them is drawn.
     resolveCast(script, timing.voices, opts.voices);
-    const L = (this.L = L0);
+    this.L = L0;
+    const building = this.build(root, mountFigure, opts.checks);
+    if (this.lazy) this.building = building;
+    else while (!building.next().done);
+  }
+  /** The shots and the board: a shot, a column, a pass per step. */
+  private *build(root: HTMLElement, mountFigure: ((host: HTMLElement, shot: Shot, list: Entry[]) => FigureMount | undefined) | undefined, checks: boolean | undefined): Generator<void, void> {
+    const { script, timing } = this;
+    const L = this.L;
     const FIG = L.fig;
-    script.shots.forEach((shot, i) => {
+    for (let i = 0; i < script.shots.length; i++) {
+      const shot = script.shots[i]!;
       const times = timing.shots[i]!;
       // a shot begins to fade half a second before the next shot's first word (its t1, below)
       const next = timing.shots[i + 1]?.[0];
@@ -4160,14 +4184,17 @@ export class Film {
       const dip = hasFig && !!before && JSON.stringify(before) !== JSON.stringify(shot.figure)
         && !(prev?.geo && geo && geoContinues(prev.geo, prev.list, geo, list, t0));
       this.shots.push({ el, t0, t1: Infinity, geo, list, extern: mount?.seek, mount, hasFig, dip, pose: null, fill: 0, locked: false });
-    });
+      yield;
+    }
     this.shots.forEach((s, i) => { s.t1 = this.shots[i + 1]?.t0 ?? Infinity; });
     if (!this.lazy) this.lockFrames();
     const lastShot = timing.shots[timing.shots.length - 1]!;
-    this.board = new Board(root, this.shots, this.duration, lastShot[lastShot.length - 1]!.end, L);
+    this.board = new Board(root, this.shots, this.duration, lastShot[lastShot.length - 1]!.end, L, this.lazy);
+    if (this.board.building) yield* this.board.building;
+    this.board.building = undefined;
     this.issues.push(...this.board.issues);
     // a player skips the authoring checks: they cost time and the film already passed them
-    if (opts.checks !== false) {
+    if (checks !== false) {
       this.checkFigures();
       this.checkScreen();
       this.checkRecap();
@@ -4498,14 +4525,44 @@ export class Film {
     const out = s.t1 === Infinity ? 1 : 1 - ease((t - s.t1) / FADE_OUT);
     return inn * out;
   }
-  seek(t: number) {
-    // A lazy film fits every shot on screen at t, and the shot each glides from, before drawing any.
-    if (this.lazy)
-      this.shots.forEach((_, i) => {
-        if (this.shotOpacity(i, t) <= 0.002) return;
-        if (i > 0) this.ensureFit(i - 1);
-        this.ensureFit(i);
+  /**
+   * One step of making a lazy film ready to show `t`: building it, then
+   * fitting the shots `seek(t)` would fit. Small enough to run between
+   * frames; false once `seek(t)` has nothing left to do but draw.
+   */
+  prepare(t: number): boolean {
+    if (this.building) {
+      const building = this.building;
+      this.measure(() => {
+        if (building.next().done) this.building = undefined;
       });
+      return true;
+    }
+    if (!this.lazy) return false;
+    const next = this.shown(t).map((i) => this.shots[i]!).find((s) => !s.locked);
+    if (!next) return false;
+    this.measure(() => {
+      (next.locking ??= this.fitSteps(next)).next();
+    });
+    return true;
+  }
+  /** The shots on screen at t, each after the shot it glides from. */
+  private shown(t: number) {
+    const out: number[] = [];
+    this.shots.forEach((_, i) => {
+      if (this.shotOpacity(i, t) <= 0.002) return;
+      if (i > 0) out.push(i - 1);
+      out.push(i);
+    });
+    return out;
+  }
+  seek(t: number) {
+    // A film still being built is finished first.
+    const building = this.building;
+    if (building) this.measure(() => { while (!building.next().done); });
+    this.building = undefined;
+    // A lazy film fits every shot on screen at t, and the shot each glides from, before drawing any.
+    if (this.lazy) for (const i of this.shown(t)) this.ensureFit(i);
     this.shots.forEach((s, i) => {
       const o = this.shotOpacity(i, t);
       const on = o > 0.002;

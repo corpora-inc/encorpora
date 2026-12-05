@@ -234,28 +234,62 @@ export function mountFilmPlayer(
     message.textContent = text;
     retry.hidden = false;
   };
+  /** The stage's transform as last set. Read back from the style it comes
+   * rounded (CSSOM keeps six digits), and the stage would move a fraction of
+   * a pixel each time it is put back. */
+  let staged = "";
+  const stage = (transform: string) => {
+    staged = transform;
+    scale.style.transform = transform;
+  };
   const fit = () => {
     if (!layout) return;
     const k = Math.min(
       frame.clientWidth / layout.w,
       frame.clientHeight / layout.h,
     );
-    scale.style.transform = `translate(${(frame.clientWidth - layout.w * k) / 2}px, ${(frame.clientHeight - layout.h * k) / 2}px) scale(${k})`;
+    stage(
+      `translate(${(frame.clientWidth - layout.w * k) / 2}px, ${(frame.clientHeight - layout.h * k) / 2}px) scale(${k})`,
+    );
   };
-  const build = () => {
+  // A film being built a step at a time, before it is first shown, and what
+  // waits for it.
+  let pending: Film | undefined;
+  let built: (() => void) | undefined;
+  // The build's next step runs as a task of its own: a message, which a
+  // background tab does not throttle the way it does timers.
+  const steps = new MessageChannel();
+  let nextStep: (() => void) | undefined;
+  steps.port1.onmessage = () => {
+    const step = nextStep;
+    nextStep = undefined;
+    step?.();
+  };
+  const later = (step: () => void) => {
+    nextStep = step;
+    steps.port2.postMessage(null);
+  };
+  /** Builds the film for the frame's shape. `sliced`: the first build of a
+   * lesson, run a step at a time between tasks (the stage hidden until it is
+   * done, as nothing showed while it was built in one go); a film already
+   * showing is replaced at once, as before. */
+  const build = (sliced = false) => {
     if (!lesson || disposed) return;
     const next = frame.clientHeight > frame.clientWidth ? TALL : WIDE;
-    if (film && next === layout) {
-      fit();
+    if ((film || pending) && next === layout) {
+      if (film) fit();
       return;
     }
+    const slice = sliced || !!pending;
+    nextStep = undefined;
+    pending = undefined;
     clearFigures();
     layout = next;
-    scale.style.transform = "none";
+    stage("none");
     scale.style.width = `${next.w}px`;
     scale.style.height = `${next.h}px`;
     root.replaceChildren();
-    film = new Film(
+    const made = new Film(
       root,
       lesson.script,
       lesson.timing,
@@ -268,20 +302,51 @@ export function mountFilmPlayer(
       // film is built: on the unscaled stage.
       { checks: false, layout: next, lazy: true, measure: unscaled },
     );
-    duration = film.duration;
-    scrub.max = String(duration);
-    fit();
-    film.seek(unplayed() ? posterAt : t);
-    fitAhead();
+    const show = () => {
+      pending = undefined;
+      film = made;
+      root.style.opacity = "";
+      duration = made.duration;
+      scrub.max = String(duration);
+      fit();
+      made.seek(unplayed() ? posterAt : t);
+      fitAhead();
+      const waiter = built;
+      built = undefined;
+      waiter?.();
+    };
+    if (!slice) {
+      show();
+      return;
+    }
+    pending = made;
+    root.style.opacity = "0";
+    const at = unplayed() ? posterAt : t;
+    const run = () => {
+      if (disposed || pending !== made) return;
+      try {
+        const start = performance.now();
+        while (made.prepare(at))
+          if (performance.now() - start > 30) {
+            later(run);
+            return;
+          }
+        show();
+      } catch (error) {
+        pending = undefined;
+        console.error("Lesson film: the picture could not be built.", error);
+        fail("The lesson picture could not load. Please retry.");
+      }
+    };
+    run();
   };
   /** Work that measures the stage, run with it unscaled as when it is built. */
   const unscaled = (work: () => void) => {
-    const transform = scale.style.transform;
     scale.style.transform = "none";
     try {
       work();
     } finally {
-      scale.style.transform = transform;
+      scale.style.transform = staged;
     }
   };
   // Fitting the shots not yet on screen, nearest the playhead first: one
@@ -382,7 +447,10 @@ export function mountFilmPlayer(
     options.onEnded?.();
   };
   audio.onseeked = () => draw(audio.currentTime);
-  audio.onwaiting = () => waiting("Loading narration…");
+  // Before a film shows, the lesson is what is loading.
+  audio.onwaiting = () => {
+    if (film) waiting("Loading narration…");
+  };
   audio.onplaying = () => {
     status.hidden = true;
   };
@@ -472,7 +540,8 @@ export function mountFilmPlayer(
   const observer = new ResizeObserver(() => {
     try {
       build();
-    } catch {
+    } catch (error) {
+      console.error("Lesson film: the picture could not be rebuilt.", error);
       fail("The lesson picture could not load. Please retry.");
     }
   });
@@ -508,17 +577,35 @@ export function mountFilmPlayer(
       title.textContent = data.title;
       meta.textContent = filmClock(data.timing.duration);
       shell.setAttribute("aria-label", data.title);
-      build();
-      draw(t);
-      showPoster();
-      shell.classList.add("ready", "framed");
-      waiting("Loading narration…");
+      // The narration loads while the picture is built.
       audio.src = options.audioUrl;
       audio.load();
       audio.currentTime = t;
-    } catch {
-      if (!disposed && !controller.signal.aborted)
+      // A build left from an earlier load (a retry) gives way to this one.
+      nextStep = undefined;
+      pending = undefined;
+      built?.();
+      const shown = new Promise<void>((resolve) => {
+        built = resolve;
+      });
+      build(true);
+      await shown;
+      if (disposed || controller.signal.aborted) return;
+      draw(t);
+      showPoster();
+      shell.classList.add("ready", "framed");
+      // What the narration did meanwhile, as its events say once a film shows.
+      if (audio.error)
+        fail("The narration could not load. Check your connection and retry.");
+      else if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+        disable(false);
+        status.hidden = true;
+      } else waiting("Loading narration…");
+    } catch (error) {
+      if (!disposed && !controller.signal.aborted) {
+        console.error("Lesson film: the lesson could not load.", error);
         fail("The lesson could not load. Check your connection and retry.");
+      }
     }
   }
   retry.onclick = () => {
@@ -532,6 +619,9 @@ export function mountFilmPlayer(
     observer.disconnect();
     cancelAnimationFrame(raf);
     stopIdle(ahead);
+    nextStep = undefined;
+    steps.port1.close();
+    pending = undefined;
     audio.onplay =
       audio.onpause =
       audio.onended =

@@ -2,6 +2,7 @@
  * The live player fits each shot when it is first needed, and the rest a step
  * at a time between frames (`Film` with `lazy`), not all while the film is
  * built: a large film used to hold the page for minutes on a slow computer.
+ * The film itself is built a step at a time before it first shows (`prepare`).
  * A shot fitted late must be fitted exactly as one fitted up front. Real
  * exports are built both ways in Chrome, at both layouts; every shot's pose
  * and the whole stage's markup at moments across each film must match.
@@ -146,8 +147,11 @@ test.each(FILMS)("a shot fitted late is fitted as one fitted up front: %s", asyn
         const upFront = record(eager.film);
         eager.unmounts.forEach((u) => u());
         const late = build(true);
-        // As the player: the poster first, a jump far ahead (fitted on the
-        // spot), then the rest between frames.
+        // As the player: built and its poster's shots fitted a step at a
+        // time, the poster, a jump far ahead (fitted on the spot), then the
+        // rest between frames.
+        let preparing = 0;
+        while (late.film.prepare(posterTime(lesson.timing))) preparing++;
         late.film.seek(posterTime(lesson.timing));
         late.film.seek(late.film.duration * 0.6);
         let steps = 0;
@@ -155,7 +159,7 @@ test.each(FILMS)("a shot fitted late is fitted as one fitted up front: %s", asyn
         const lazy = record(late.film);
         late.unmounts.forEach((u) => u());
         out[`${layout.name}:eager`] = upFront;
-        out[`${layout.name}:lazy`] = { ...lazy, poses: [...lazy.poses, { steps }] };
+        out[`${layout.name}:lazy`] = { ...lazy, poses: [...lazy.poses, { steps, preparing }] };
       }
       return out;
     }, lesson);
@@ -163,6 +167,8 @@ test.each(FILMS)("a shot fitted late is fitted as one fitted up front: %s", asyn
     for (const layout of ["wide", "tall"]) {
       const eager = got[`${layout}:eager`]!, lazy = got[`${layout}:lazy`]!;
       expect(lazy.poses.slice(0, -1)).toEqual(eager.poses);
+      // Built in more than one step.
+      expect((lazy.poses.at(-1) as { preparing: number }).preparing).toBeGreaterThan(1);
       expect(eager.frames.length).toBeGreaterThan(2);
       eager.frames.forEach((html, i) => {
         // Where they part, with some markup either side.
