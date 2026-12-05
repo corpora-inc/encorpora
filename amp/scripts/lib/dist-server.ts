@@ -1,8 +1,8 @@
 /**
  * dist/ served on 127.0.0.1 the way docker/nginx.conf serves it, for browser
  * checks and a local look at the build: `/` is home.html, a path with an
- * extension is its file, `^~ /pathways/` and `^~ /versus/` are the file or
- * its index (never the app), the legacy `/pathways?skill=` reads
+ * extension is its file, `^~ /pathways/`, `^~ /versus/` and `^~ /films/`
+ * are the file or its index (never the app), the legacy `/pathways?skill=` reads
  * artifacts/pathways-nginx-map.conf, and any other address the app knows
  * is index.html. Everything else is the 404 page.
  *
@@ -74,7 +74,7 @@ export function distServer({
         "/pathways/index.html";
       return isFile(document);
     }
-    if (path.startsWith("/pathways/") || path.startsWith("/versus/"))
+    if (["/pathways/", "/versus/", "/films/"].some((at) => path.startsWith(at)))
       return isFile(path) ?? isFile(`${path}/index.html`);
     if (
       [...pages, "/schools/scope-and-sequence", "/research", "/research/pilot", "/versus"].includes(

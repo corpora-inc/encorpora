@@ -6,7 +6,7 @@
  * rewrites dist/index.html). The pages load no app: "See it on the map"
  * imports the app's entry, named in each document.
  *
- *   tsx scripts/build-library.tsx [--only <skill-id>,…]
+ *   tsx scripts/build-library.tsx [--only <skill-id>|films/<slug>,…]
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
@@ -14,9 +14,15 @@ import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
 import { printFigureCss, publicationCss } from "../src/content/print-exercise";
 import { printMathStyles } from "../src/content/PrintMathText";
-import { libraryPages } from "../src/library/catalog";
+import {
+  libraryPages,
+  type FilmPage,
+  type LibraryPage,
+} from "../src/library/catalog";
 import type { LibraryAssets, ShareImage } from "../src/library/shell";
 import { renderSkillPage } from "../src/library/skill-page";
+import { renderWatchPage } from "../src/library/watch-page";
+import { VIDEO_SITEMAP, videoSitemap } from "../src/library/video-sitemap";
 import {
   PAGES_SITEMAP,
   publicPagePaths,
@@ -165,6 +171,12 @@ async function script(entry: string, iife: boolean) {
     target: TARGET,
     // The gate is a classic script: no `"use strict"` banner on its budget.
     tsconfigRaw: { compilerOptions: { alwaysStrict: false } },
+    // Modules shared with the app import zod and React; these scripts never
+    // call them, and carry stubs that throw if they ever do.
+    alias: {
+      "zod/mini": new URL("scripts/lib/library-stubs/zod-mini.ts", amp).pathname,
+      react: new URL("scripts/lib/library-stubs/react.ts", amp).pathname,
+    },
     logLevel: "warning",
   });
   return result.outputFiles[0]!.text;
@@ -241,9 +253,31 @@ const cards = JSON.parse(
   await readFile(new URL("artifacts/pathway-cards.json", amp), "utf8"),
 ) as Record<string, string>;
 
-const pages = libraryPages().filter(
-  (page) => !only || only.has(page.skillId ?? ""),
-);
+/** `--only` names a skill page by its skill's id, a watch page by
+ * `films/<slug>`. */
+const onlyKey = (page: LibraryPage) =>
+  page.kind === "film" ? `films/${page.film.slug}` : page.skillId!;
+const pages = libraryPages().filter((page) => !only || only.has(onlyKey(page)));
+
+/** A page's whole document. */
+async function render(page: LibraryPage): Promise<string> {
+  if (page.kind === "film") {
+    // The transcript as a file too, immutable beside the library's assets.
+    const transcript = await emit(
+      `${page.film.slug}-transcript`,
+      "txt",
+      `${page.film.title}\n\n${page.film.transcript}\n`,
+    );
+    return renderWatchPage(page, assets, { transcript });
+  }
+  const card = cards[page.skillId!];
+  if (!card) throw new Error(`${page.path}: no share card`);
+  const image: ShareImage = {
+    url: `https://amp.corpora.inc${card}`,
+    alt: `${page.skill.title}, on AMP's map of math skills.`,
+  };
+  return linkImages(renderSkillPage(page, assets, image), coins, page.path);
+}
 if (only && pages.length !== only.size)
   throw new Error(`--only: no page for some of ${[...only].join(", ")}`);
 const titles = new Map<string, string>();
@@ -259,13 +293,7 @@ for (const page of pages) {
       throw new Error(`${page.path} repeats ${earlier}'s "${value}"`);
     seen.set(value, page.path);
   }
-  const card = cards[page.skillId!];
-  if (!card) throw new Error(`${page.path}: no share card`);
-  const image: ShareImage = {
-    url: `https://amp.corpora.inc${card}`,
-    alt: `${page.skill.title}, on AMP's map of math skills.`,
-  };
-  const html = linkImages(renderSkillPage(page, assets, image), coins, page.path);
+  const html = await render(page);
   const size = gzipSync(html, { level: 6 }).length;
   if (size > PAGE_LIMIT)
     throw new Error(`${page.path} is ${size} B gzip, over ${PAGE_LIMIT}`);
@@ -278,14 +306,19 @@ for (const page of pages) {
 if (!only) {
   const versus = readVersus().catalog.map((entry) => versusPath(entry.slug));
   await writeFile(new URL(PAGES_SITEMAP, dist), urlset(publicPagePaths(versus)));
-  await writeFile(new URL("sitemap.xml", dist), sitemapIndex([PAGES_SITEMAP]));
+  const films = pages.filter((page): page is FilmPage => page.kind === "film");
+  await writeFile(new URL(VIDEO_SITEMAP, dist), videoSitemap(films));
+  await writeFile(
+    new URL("sitemap.xml", dist),
+    sitemapIndex([PAGES_SITEMAP, VIDEO_SITEMAP]),
+  );
   await writeFile(new URL("robots.txt", dist), robotsTxt());
 }
 
 const gz = (text: string) => gzipSync(text, { level: 6 }).length;
 sizes.sort((a, b) => a - b);
 console.log(
-  `Built ${pages.length} library pages in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
+  `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
     `Page gzip: median ${sizes[sizes.length >> 1]} B, largest ${sizes.at(-1)} B. ` +
     `Stylesheet ${gz(css)} B gzip.`,
 );

@@ -1,6 +1,8 @@
 /*
  * The open library's script (design §2.4): every library document runs it,
- * and no app. No React and no zod; its budget is 8 KB gzip
+ * and no app. No React and no zod (the build stands stubs in for the two,
+ * which the modules it shares with the app import but this never calls);
+ * its budget is 8 KB gzip
  * (scripts/check-bundle-budget.ts). The page reads in full without it.
  *
  * 1. The ask card: seen, followed, or "Not now" (library/ask-rule.ts), and
@@ -26,7 +28,7 @@ import {
 } from "../library/contract";
 import { visitAvailable } from "./features/pitch/visit-available";
 import { visitPresence } from "./features/try/visit-store";
-import { keepSignUpIntent } from "./lib/sign-up-intent";
+import { keepSignUpIntent } from "./lib/program-choice";
 
 const html = document.documentElement;
 const main = document.querySelector<HTMLElement>(`[${DATA.kind}]`);

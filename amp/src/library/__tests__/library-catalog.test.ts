@@ -13,9 +13,11 @@ import {
   libraryPages,
   pageAt,
   skillPath,
+  type SkillPage,
 } from "../catalog";
 
-const pages = libraryPages();
+const all = libraryPages();
+const pages = all.filter((page) => page.kind === "skill");
 
 describe("the library catalog", () => {
   it("has one page per skill, at its plain address", () => {
@@ -29,16 +31,16 @@ describe("the library catalog", () => {
       expect(pageAt(page.path)).toBe(page);
       expect(hasPage(page.path)).toBe(true);
     }
-    expect(libraryDocumentPaths()).toEqual(pages.map((page) => page.path));
+    expect(libraryDocumentPaths()).toEqual(all.map((page) => page.path));
     expect(hasPage("/pathways/not-a-skill")).toBe(false);
     expect(hasPage("/pathways")).toBe(false);
   });
 
   it("titles and describes each page once, within what search shows", () => {
-    const titles = new Set(pages.map((page) => page.title));
-    const descriptions = new Set(pages.map((page) => page.description));
-    expect(titles.size).toBe(pages.length);
-    expect(descriptions.size).toBe(pages.length);
+    const titles = new Set(all.map((page) => page.title));
+    const descriptions = new Set(all.map((page) => page.description));
+    expect(titles.size).toBe(all.length);
+    expect(descriptions.size).toBe(all.length);
     for (const page of pages) {
       expect(page.title.endsWith(TITLE_SUFFIX)).toBe(true);
       expect(page.title.length).toBeLessThanOrEqual(
@@ -54,7 +56,7 @@ describe("the library catalog", () => {
   });
 
   it("names the skill and its grade in the title", () => {
-    const page = pageAt("/pathways/fraction-addition")!;
+    const page = pageAt("/pathways/fraction-addition") as SkillPage;
     expect(page.title).toContain(page.skill.title);
     expect(page.title).toContain(page.gradeLabel);
     expect(page.breadcrumbs).toEqual([
@@ -77,19 +79,21 @@ describe("the library catalog", () => {
     expect(fitTitle(["too long ".repeat(10), "Short"])).toBe("Short");
   });
 
-  it("shows only films that exist as files, on their skills' pages", () => {
+  it("shows only films that exist as files, on their skills' pages and their own", () => {
     const films = libraryFilms();
     expect(films.length).toBeGreaterThan(0);
     for (const film of films) {
       expect(film.videoUrl).toMatch(/^https:\/\/.+\.mp4$/);
       expect(film.posterUrl).toMatch(/^https:\/\//);
       expect(film.captionsUrl).toMatch(/\.vtt$/);
-      // Watch pages are the next slice: none exists yet.
-      expect(hasPage(filmPath(film.slug))).toBe(false);
+      expect(hasPage(filmPath(film.slug))).toBe(true);
     }
-    expect(pageAt("/pathways/fraction-addition")!.films.map((f) => f.slug)).toContain(
+    const fractions = pageAt("/pathways/fraction-addition")!;
+    if (fractions.kind !== "skill") throw new Error("not a skill page");
+    expect(fractions.films.map((f) => f.slug)).toContain(
       "fraction-addition",
     );
-    expect(pageAt("/pathways/complex-numbers")!.films).toEqual([]);
+    const complex = pageAt("/pathways/complex-numbers")!;
+    expect(complex.kind === "skill" && complex.films).toEqual([]);
   });
 });

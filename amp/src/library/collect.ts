@@ -1,9 +1,6 @@
 import { currentBrowserKind } from "../analytics/browser-kind";
 import { deviceClass, referrerCategory } from "../analytics/entry-context";
-import {
-  browserEnvironment,
-  createVisitorIdentity,
-} from "../analytics/browser-identity";
+import { browserIdentity } from "../analytics/browser-identity";
 import type {
   LibraryEvent,
   LibraryEventProps,
@@ -41,7 +38,10 @@ export function measurementAllowed(): boolean {
   );
 }
 
-let identity: ReturnType<typeof createVisitorIdentity> | undefined;
+// The app's identity: its id and internal flag only. Its entry context
+// (validated with zod, which this script doesn't carry: the build stands a
+// stub in for it) is never asked for here.
+let identity: ReturnType<typeof browserIdentity> | undefined;
 
 /** Where this browser came from, as categories only: a library page reads
  * no query, so no campaign label. Sent as it is, not kept here: the
@@ -63,7 +63,7 @@ function flush(leaving = false) {
   if (!queue.length) return;
   const events = queue.splice(0, MAX_BATCH);
   try {
-    identity ??= createVisitorIdentity(browserEnvironment());
+    identity ??= browserIdentity();
     const body = JSON.stringify({
       visitorId: identity.visitor(),
       context: context(),

@@ -9,22 +9,14 @@ export const REFERRER_CATEGORIES = [
   "other",
 ] as const;
 export const DEVICE_CLASSES = ["phone", "tablet", "desktop"] as const;
-// Pure, so a bundle that reads only the categories (the open library's)
-// leaves the schemas, and zod, out.
-const label = /* @__PURE__ */ z
-  .string()
-  .check(
-    /* @__PURE__ */ z.trim(),
-    /* @__PURE__ */ z.toLowerCase(),
-    /* @__PURE__ */ z.regex(/^[a-z0-9._~-]{1,64}$/),
-  );
-export const entryContextSchema = /* @__PURE__ */ z.strictObject({
-  utmSource: /* @__PURE__ */ z.optional(label),
-  utmMedium: /* @__PURE__ */ z.optional(label),
-  utmCampaign: /* @__PURE__ */ z.optional(label),
-  utmContent: /* @__PURE__ */ z.optional(label),
-  referrer: /* @__PURE__ */ z.enum(REFERRER_CATEGORIES),
-  device: /* @__PURE__ */ z.enum(DEVICE_CLASSES),
+const label = z.string().check(z.trim(), z.toLowerCase(), z.regex(/^[a-z0-9._~-]{1,64}$/));
+export const entryContextSchema = z.strictObject({
+  utmSource: z.optional(label),
+  utmMedium: z.optional(label),
+  utmCampaign: z.optional(label),
+  utmContent: z.optional(label),
+  referrer: z.enum(REFERRER_CATEGORIES),
+  device: z.enum(DEVICE_CLASSES),
 });
 export type EntryContext = z.infer<typeof entryContextSchema>;
 

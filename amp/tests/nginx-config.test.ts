@@ -113,3 +113,17 @@ test("every host GA4 sends to with ad storage granted is allowed", () => {
   }
   assert.ok(!allows("connect-src", "https://google.com.evil.example/x"));
 });
+
+test("watch pages are documents of their own, and an unknown film is a 404", () => {
+  // `/films/<slug>`, with or without a trailing slash, is the file the
+  // library build wrote (scripts/build-library.tsx); never the app's shell,
+  // never a redirect.
+  const block = /location \^~ \/films\/ \{([^}]*)\}/.exec(conf)?.[1] ?? "";
+  assert.match(block, /try_files \$uri \$uri\/index\.html =404;/);
+  assert.match(block, /include \/etc\/nginx\/amp-security-headers\.conf;/);
+  assert.match(block, /add_header Cache-Control "no-cache";/);
+  assert.doesNotMatch(block, /return 30|rewrite|@application|index\.html =404;[\s\S]*index\.html/);
+  // The film's bytes are the CDN's, which the page may play.
+  assert.ok(allows("media-src", "https://d38iwc9748jekz.cloudfront.net/amp/x.mp4"));
+  assert.ok(allows("img-src", "https://d38iwc9748jekz.cloudfront.net/amp/x.jpg"));
+});

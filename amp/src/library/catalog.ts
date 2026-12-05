@@ -4,13 +4,13 @@ import type { GradeBand } from "../curriculum/types";
 import { templates } from "../math/engine";
 import type { TemplateMetadata } from "../math/contracts";
 import { lessons, type Lesson } from "../content/lessons";
-import { lessonVideos } from "../content/lesson-videos";
 import { gradeBandOrder } from "../content/lesson-text";
 import { bandLabel } from "../web/features/pathways/model";
 import { strandNames } from "../web/BirthYearPrompt";
 import { publicOrigin } from "../web/app/route-head";
 import { brand } from "../brand";
 import type { LibraryKind } from "./contract";
+import { publishedFilms } from "./films";
 
 /*
  * The open library's catalog: the one owner of its URLs, titles,
@@ -75,6 +75,12 @@ export type LibraryFilm = {
   height: number;
   transcript: string;
   templateIds: string[];
+  /** The skill the film was made for, when its manifest names one. */
+  skillId?: string;
+  /** When the file was first published (ISO 8601, with a timezone). */
+  uploadDate: string;
+  /** The video file's SHA-256: one file, one film. */
+  sha256: string;
 };
 
 export type SkillLink = { id: string; title: string; path: string; note?: string };
@@ -92,36 +98,25 @@ export type SkillPage = LibraryPageBase & {
   films: LibraryFilm[];
 };
 
-export type LibraryPage = SkillPage;
+/** A film's watch page, `/films/<slug>` (design §2.1). */
+export type FilmPage = LibraryPageBase & {
+  kind: "film";
+  film: LibraryFilm;
+  band: GradeBand;
+  gradeLabel: string;
+  /** The film's own skill: its breadcrumb, and the first of `skills`. */
+  skillId: string;
+  /** The skills whose problem types play this film, each with its grade. */
+  skills: SkillLink[];
+};
+
+export type LibraryPage = SkillPage | FilmPage;
 
 /** "Grade 5", "Kindergarten", "Algebra 1". */
 export const gradeLabel = (band: string) => bandLabel(band);
 
-/** The films that exist as files (design §0.3): the lesson videos with an
- * MP4 (content/lesson-videos.ts). The film lane adds its manifest here. */
-export function libraryFilms(): LibraryFilm[] {
-  return lessonVideos.map((video) => {
-    const asset = (name: string) => {
-      const url = video.assets[name]?.url;
-      if (!url) throw new Error(`Film ${video.id} has no ${name}`);
-      return url;
-    };
-    return {
-      id: video.id,
-      slug: video.id.replace(/--[a-z0-9-]+$/, ""),
-      title: video.title,
-      durationSeconds: video.durationSeconds,
-      // The clean landscape cut; its captions are a track, not burned in.
-      videoUrl: asset("video"),
-      posterUrl: asset("poster"),
-      captionsUrl: asset("captions"),
-      width: 1920,
-      height: 1080,
-      transcript: video.transcript,
-      templateIds: video.templateIds,
-    };
-  });
-}
+/** The films that exist as files (design §0.3; library/films.ts). */
+export const libraryFilms = (): readonly LibraryFilm[] => publishedFilms();
 
 /** A title within TITLE_MAX, trimmed at a word boundary, never mid-word. */
 export function fitTitle(candidates: string[]): string {
@@ -160,7 +155,7 @@ for (const lesson of lessons)
     lessonsByTemplate.set(id, list);
   }
 
-function skillPage(skill: Skill, films: LibraryFilm[]): SkillPage {
+function skillPage(skill: Skill, films: readonly LibraryFilm[]): SkillPage {
   const own = templates.filter((template) => template.skillId === skill.id);
   const seen = new Set<string>();
   const taught = own
@@ -207,6 +202,65 @@ function skillPage(skill: Skill, films: LibraryFilm[]): SkillPage {
   };
 }
 
+/** "m:ss". */
+export const clockTime = (seconds: number) => {
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+};
+
+/** The opening of a transcript within DESCRIPTION_MAX: its first two
+ * sentences, or one, or the first cut short at a word. */
+function filmDescription(transcript: string): string {
+  const plain = transcript.replace(/\s+/g, " ").trim();
+  const first = firstSentence(plain);
+  const two = `${first} ${firstSentence(plain.slice(first.length).trim())}`;
+  if (two.length <= DESCRIPTION_MAX) return two;
+  if (first.length <= DESCRIPTION_MAX) return first;
+  const cut = first.slice(0, DESCRIPTION_MAX - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,:;-]+$/, "")}…`;
+}
+
+const skillOfTemplate = new Map(
+  templates.map((template) => [template.id, template.skillId]),
+);
+
+function filmPage(film: LibraryFilm): FilmPage {
+  const taught = [
+    ...new Set(
+      [film.skillId, ...film.templateIds.map((id) => skillOfTemplate.get(id))]
+        .filter((id): id is string => !!id && skillById.has(id)),
+    ),
+  ];
+  const own = skillById.get(taught[0] ?? "");
+  if (!own) throw new Error(`Film ${film.id} teaches no skill in the catalog`);
+  const grade = gradeLabel(own.gradeBand);
+  const time = clockTime(film.durationSeconds);
+  return {
+    kind: "film",
+    path: filmPath(film.slug),
+    film,
+    band: own.gradeBand,
+    gradeLabel: grade,
+    skillId: own.id,
+    skills: taught.map(
+      (id) => skillLink(id, gradeLabel(skillById.get(id)!.gradeBand))!,
+    ),
+    heading: film.title,
+    title:
+      fitTitle([
+        `${film.title} (video, ${time})`,
+        `${film.title} (video)`,
+        film.title,
+      ]) + TITLE_SUFFIX,
+    description: filmDescription(film.transcript),
+    breadcrumbs: [
+      { label: "Pathways", path: MAP_PATH },
+      { label: own.title, path: skillPath(own.id) },
+      { label: film.title },
+    ],
+  };
+}
+
 let built: { pages: LibraryPage[]; byPath: Map<string, LibraryPage> } | null =
   null;
 
@@ -219,7 +273,14 @@ export function libraryPages(): readonly LibraryPage[] {
       (a, b) =>
         (byBand.get(a.gradeBand) ?? 99) - (byBand.get(b.gradeBand) ?? 99),
     )
-    .map((skill) => skillPage(skill, films));
+    .map((skill): LibraryPage => skillPage(skill, films));
+  // Watch pages, in their skills' order.
+  const order = new Map(pages.map((page, i) => [page.skillId, i]));
+  pages.push(
+    ...films
+      .map(filmPage)
+      .sort((a, b) => (order.get(a.skillId) ?? 0) - (order.get(b.skillId) ?? 0)),
+  );
   built = { pages, byPath: new Map(pages.map((page) => [page.path, page])) };
   return pages;
 }

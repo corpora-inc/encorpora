@@ -8,14 +8,10 @@ const VISITOR_COOKIE = "amp_analytics_visitor";
 const TRAFFIC_COOKIE = "amp_analytics_traffic";
 const CONTEXT_COOKIE = "amp_analytics_entry";
 const CONTEXT_KEY = "amp.analytics.entry";
-// Pure: the open library's script reads the visitor's id from this module
-// (createVisitorIdentity) and leaves the entry context, and zod, out.
-const storedContextSchema = /* @__PURE__ */ z.strictObject({
-  visitorId: /* @__PURE__ */ z.uuidv4(),
+const storedContextSchema = z.strictObject({
+  visitorId: z.uuidv4(),
   context: entryContextSchema,
-  // `int` is a safe integer already, so no maximum (a bundler reads
-  // `Number.MAX_SAFE_INTEGER` as a possible effect, and would keep zod).
-  expiresAt: /* @__PURE__ */ z.int().check(/* @__PURE__ */ z.positive()),
+  expiresAt: z.int().check(z.positive(), z.maximum(Number.MAX_SAFE_INTEGER)),
 });
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -57,14 +53,26 @@ function writeCookie(e: IdentityEnvironment, name: string, value: string) {
     /* Browser storage refusal must not break learning or checkout. */
   }
 }
-/** The browser's first-party id and whether it is our own: the identity
- * without its entry context, and without zod (the open library's script,
- * src/library/collect.ts, uses only this). */
-export function createVisitorIdentity(e: IdentityEnvironment) {
+export function createBrowserIdentity(e: IdentityEnvironment) {
   let memory: string | undefined;
+  let memoryContext: z.infer<typeof storedContextSchema> | undefined;
+  const readContext = (raw: string | undefined | null, visitorId: string) => {
+    if (!raw || raw.length > 2048) return;
+    try {
+      const parsed = storedContextSchema.safeParse(
+        JSON.parse(decodeURIComponent(raw)),
+      );
+      if (
+        parsed.success &&
+        parsed.data.visitorId === visitorId &&
+        parsed.data.expiresAt > e.now()
+      )
+        return parsed.data;
+    } catch {
+      /* Ignore malformed storage; never forward its raw contents. */
+    }
+  };
   return {
-    /** The shared cookie's id, else this origin's, else the one this
-     * document already made, else a new one; kept everywhere it can be. */
     visitor() {
       let local: string | null = null;
       try {
@@ -90,44 +98,6 @@ export function createVisitorIdentity(e: IdentityEnvironment) {
       writeCookie(e, VISITOR_COOKIE, id);
       return id;
     },
-    /** Our own browsers, flagged on this origin or corpora.inc. */
-    internal() {
-      let local = false;
-      try {
-        local = e.storage.getItem(TRAFFIC_KEY) === "internal";
-      } catch {
-        /* Cookie may still be available. */
-      }
-      const shared =
-        sharedDomain(e) && readCookie(e, TRAFFIC_COOKIE) === "internal";
-      if (local || shared) {
-        writeCookie(e, TRAFFIC_COOKIE, "internal");
-        return true;
-      }
-      return false;
-    },
-  };
-}
-export function createBrowserIdentity(e: IdentityEnvironment) {
-  let memoryContext: z.infer<typeof storedContextSchema> | undefined;
-  const readContext = (raw: string | undefined | null, visitorId: string) => {
-    if (!raw || raw.length > 2048) return;
-    try {
-      const parsed = storedContextSchema.safeParse(
-        JSON.parse(decodeURIComponent(raw)),
-      );
-      if (
-        parsed.success &&
-        parsed.data.visitorId === visitorId &&
-        parsed.data.expiresAt > e.now()
-      )
-        return parsed.data;
-    } catch {
-      /* Ignore malformed storage; never forward its raw contents. */
-    }
-  };
-  return {
-    ...createVisitorIdentity(e),
     context(candidate: EntryContext): EntryContext {
       const visitorId = this.visitor();
       const shared = sharedDomain(e)
@@ -160,15 +130,26 @@ export function createBrowserIdentity(e: IdentityEnvironment) {
       writeCookie(e, CONTEXT_COOKIE, encoded);
       return record.context;
     },
+    internal() {
+      let local = false;
+      try {
+        local = e.storage.getItem(TRAFFIC_KEY) === "internal";
+      } catch {
+        /* Cookie may still be available. */
+      }
+      const shared =
+        sharedDomain(e) && readCookie(e, TRAFFIC_COOKIE) === "internal";
+      if (local || shared) {
+        writeCookie(e, TRAFFIC_COOKIE, "internal");
+        return true;
+      }
+      return false;
+    },
   };
 }
 export function browserIdentity() {
-  return createBrowserIdentity(browserEnvironment());
-}
-/** This browser, as the identity reads it. */
-export function browserEnvironment(): IdentityEnvironment {
   // Read localStorage inside the methods: access to the property itself can throw.
-  return {
+  return createBrowserIdentity({
     hostname: location.hostname,
     protocol: location.protocol,
     storage: {
@@ -181,5 +162,5 @@ export function browserEnvironment(): IdentityEnvironment {
     },
     randomUUID: () => crypto.randomUUID(),
     now: () => Date.now(),
-  };
+  });
 }

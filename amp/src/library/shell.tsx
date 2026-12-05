@@ -39,7 +39,8 @@ export type LibraryAssets = {
   appCss: readonly string[];
 };
 
-export type ShareImage = { url: string; alt: string };
+/** A page's share image; 1200×630 unless it says otherwise. */
+export type ShareImage = { url: string; alt: string; width?: number; height?: number };
 
 const numberWords: Record<number, string> = {
   5: "five",
@@ -170,6 +171,7 @@ export function LibraryDocument({
   image,
   data,
   math,
+  poster,
   children,
 }: {
   page: LibraryPageBase;
@@ -179,6 +181,8 @@ export function LibraryDocument({
   data: object;
   /** The page shows KaTeX math: link its stylesheet and preload its fonts. */
   math: boolean;
+  /** The page's main image, fetched first (a watch page's poster). */
+  poster?: string;
   children: ReactNode;
 }) {
   const canonical = absoluteUrl(page.path);
@@ -210,6 +214,17 @@ export function LibraryDocument({
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
+        {poster && (
+          // CORS, as the `<video crossorigin>` that shows it asks for it
+          // (its captions are a cross-origin track): one request, not two.
+          <link
+            rel="preload"
+            as="image"
+            href={poster}
+            crossOrigin="anonymous"
+            fetchPriority="high"
+          />
+        )}
         <link rel="stylesheet" href={assets.css} data-library-css="" />
         {math && (
           <link rel="stylesheet" href={assets.mathCss} data-library-css="" />
@@ -239,8 +254,16 @@ export function LibraryDocument({
         {image && (
           <>
             <meta property="og:image" content={image.url} {...own} />
-            <meta property="og:image:width" content="1200" {...own} />
-            <meta property="og:image:height" content="630" {...own} />
+            <meta
+              property="og:image:width"
+              content={String(image.width ?? 1200)}
+              {...own}
+            />
+            <meta
+              property="og:image:height"
+              content={String(image.height ?? 630)}
+              {...own}
+            />
             <meta property="og:image:alt" content={image.alt} {...own} />
             <meta name="twitter:image" content={image.url} {...own} />
             <meta name="twitter:image:alt" content={image.alt} {...own} />

@@ -1,7 +1,9 @@
 /**
  * The open library's skill pages in a real browser, from the production
  * build as nginx serves it (lib/dist-server.ts). Three skills: an early
- * grade with a film, a middle grade with math, a high-school course.
+ * grade with a film, a middle grade with math, a high-school course; and
+ * two watch pages (`/films/<slug>`): the film on the first screen,
+ * captioned, with its transcript and a VideoObject.
  *
  * At 320, 390, 768 and 1280, light and dark:
  * - no horizontal overflow, no layout shift (CLS 0) through the whole page,
@@ -61,6 +63,12 @@ const shots = argument("shots");
 const themes = ["light", "dark"] as const;
 /** Early grade with a film; middle grade with math; high school. */
 const skills = ["fraction-addition", "exponent-laws", "complex-numbers"];
+/** Two watch pages: kindergarten and Algebra 2. */
+const films = ["count-objects", "complex-plane-forms"];
+const pages = [
+  ...skills.map((skill) => `/pathways/${skill}`),
+  ...films.map((film) => `/films/${film}`),
+];
 const CDN = "d38iwc9748jekz.cloudfront.net";
 
 if (!existsSync(join(dist, "pathways", skills[0]!, "index.html")))
@@ -278,10 +286,10 @@ async function accessible(page: Page, tag: string) {
 const browser = await chromium.launch();
 try {
   // ---- Every width and theme ------------------------------------------------
-  for (const skill of skills)
+  for (const address of pages)
     for (const theme of themes)
       for (const width of widths) {
-        const tag = `${skill} ${width} ${theme}`;
+        const tag = `${address} ${width} ${theme}`;
         const context = await open(browser, {
           viewport: { width, height: width < 600 ? 800 : 900 },
           colorScheme: theme,
@@ -289,7 +297,7 @@ try {
         const page = await context.newPage();
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(String(error)));
-        await load(page, `/pathways/${skill}`);
+        await load(page, address);
         check(`${tag} the card shows to a new reader`, (await html(page, "data-ask")) === "card");
         const found = await layout(page, tag);
         if (width < 600)
@@ -298,9 +306,23 @@ try {
         check(`${tag} no layout shift`, motion.cls === 0, motion);
         if (width === 390 || width === 1280) await accessible(page, tag);
         check(`${tag} no script errors`, !errors.length, errors);
+        if (address.startsWith("/films/")) {
+          const film = await page.evaluate(() => ({
+            video: !!document.querySelector("video[poster] source[src$='.mp4']"),
+            captions: !!document.querySelector("video track[kind='captions']"),
+            transcript: (document.querySelector(".library-transcript")?.textContent ?? "").length,
+            data: [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(
+              (s) => (JSON.parse(s.textContent ?? "{}")["@graph"] ?? []).map((n: { "@type": string }) => n["@type"]),
+            ),
+            videoTop: document.querySelector("video")?.getBoundingClientRect().top ?? 9e9,
+          }));
+          check(`${tag} the film, captioned, with its transcript`, film.video && film.captions && film.transcript > 200, film);
+          check(`${tag} a VideoObject`, film.data.includes("VideoObject"), film.data);
+          check(`${tag} the film starts on the first screen`, film.videoTop < found.viewport, film.videoTop);
+        }
         if (shots)
           await page.screenshot({
-            path: join(shots, `${skill}-${width}-${theme}.png`),
+            path: join(shots, `${address.split("/").at(-1)}-${width}-${theme}.png`),
             fullPage: true,
           });
         await done(context);
