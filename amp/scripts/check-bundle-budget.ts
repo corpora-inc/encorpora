@@ -111,7 +111,15 @@ const budget = {
    * Popover; the old picker was a Radix Dialog that practice already
    * carried) with type-ahead and disabled choices, and the one scrim
    * (ui/scrim.ts): +2.9 KB over the round's 533.6 KB, then 534.9 KB once
-   * the round's plan sheet left practice's imports. */
+   * the round's plan sheet left practice's imports.
+   * r2-prism-choices: +1.6 KB, 533.1 KB measured on main after the walk's
+   * faults (531.5 KB): figure-letter choices ("Prism A" … "Prism F") keep
+   * the figure fitted beside their options before the first paint
+   * (scene/fit.ts, lib/layout-measure.ts and the workspace's measuring),
+   * where the answer moves (answer-sheet.ts), choices across one or two
+   * rows (ChoiceList), and listing panels a figure did not draw
+   * (FigurePanelChoice). Their sheet (LetterSheet, scene/fit-sheet.ts)
+   * loads on its own as such a problem appears. */
   practiceJs: 535.1 * KB,
   /** The open library (src/library, scripts/build-library.tsx): its pages
    * load no app. Its script: the ask, the hand-off to `/try-it` and its

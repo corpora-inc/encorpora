@@ -417,6 +417,16 @@ header {
 .compact-answer-action:hover {
   background: var(--color-secondary);
 }
+/* Opens the choices: a raised button with a solid edge. The dashed, sunken
+   slot reads as an empty field to type in, or as a disabled control. */
+.compact-answer-action[data-choices] {
+  background: var(--color-surface-raised);
+  border-style: solid;
+  box-shadow: 0 1px 2px var(--color-shadow);
+}
+.compact-answer-action[data-choices]:hover {
+  background: var(--color-secondary);
+}
 
 /* Feedback is a sheet over the bottom of the card: the problem never moves.
    A screen too short for the question and the answer dock together (a phone

@@ -1,0 +1,4639 @@
+{
+  "id": "decimal-digit-value--sd",
+  "title": "Decimals to thousandths",
+  "skill": "decimal-place-value",
+  "teaches": [
+    "expanded-decimal",
+    "expanded-sum-to-standard",
+    "standard-to-expanded-choice",
+    "expanded-decimal-slots",
+    "compare-decimals-thousandths",
+    "round-decimal",
+    "round-decimal-blanks",
+    "staar-number-word-form"
+  ],
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.9,
+          10.8,
+          4.7
+        ],
+        "points": {
+          "z0": [
+            0,
+            0
+          ],
+          "z1": [
+            10,
+            0
+          ],
+          "ta0": [
+            0,
+            0.3
+          ],
+          "tb0": [
+            0,
+            -0.3
+          ],
+          "na0": [
+            0,
+            -1.0
+          ],
+          "ta1": [
+            1,
+            0.3
+          ],
+          "tb1": [
+            1,
+            -0.3
+          ],
+          "na1": [
+            1,
+            -1.0
+          ],
+          "ta2": [
+            2,
+            0.3
+          ],
+          "tb2": [
+            2,
+            -0.3
+          ],
+          "na2": [
+            2,
+            -1.0
+          ],
+          "ta3": [
+            3,
+            0.3
+          ],
+          "tb3": [
+            3,
+            -0.3
+          ],
+          "na3": [
+            3,
+            -1.0
+          ],
+          "ta4": [
+            4,
+            0.3
+          ],
+          "tb4": [
+            4,
+            -0.3
+          ],
+          "na4": [
+            4,
+            -1.0
+          ],
+          "ta5": [
+            5,
+            0.3
+          ],
+          "tb5": [
+            5,
+            -0.3
+          ],
+          "na5": [
+            5,
+            -1.0
+          ],
+          "ta6": [
+            6,
+            0.3
+          ],
+          "tb6": [
+            6,
+            -0.3
+          ],
+          "na6": [
+            6,
+            -1.0
+          ],
+          "ta7": [
+            7,
+            0.3
+          ],
+          "tb7": [
+            7,
+            -0.3
+          ],
+          "na7": [
+            7,
+            -1.0
+          ],
+          "ta8": [
+            8,
+            0.3
+          ],
+          "tb8": [
+            8,
+            -0.3
+          ],
+          "na8": [
+            8,
+            -1.0
+          ],
+          "ta9": [
+            9,
+            0.3
+          ],
+          "tb9": [
+            9,
+            -0.3
+          ],
+          "na9": [
+            9,
+            -1.0
+          ],
+          "ta10": [
+            10,
+            0.3
+          ],
+          "tb10": [
+            10,
+            -0.3
+          ],
+          "na10": [
+            10,
+            -1.0
+          ],
+          "m45": [
+            4.5,
+            0
+          ],
+          "m50": [
+            5,
+            0
+          ],
+          "v45a": [
+            0,
+            3.3
+          ],
+          "v45b": [
+            4.5,
+            3.3
+          ],
+          "v50a": [
+            0,
+            2
+          ],
+          "v50b": [
+            5,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "ta0",
+              "tb0"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "ta3",
+              "tb3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "ta4",
+              "tb4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "ta5",
+              "tb5"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "ta6",
+              "tb6"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k7",
+            "seg": [
+              "ta7",
+              "tb7"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k8",
+            "seg": [
+              "ta8",
+              "tb8"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k9",
+            "seg": [
+              "ta9",
+              "tb9"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k10",
+            "seg": [
+              "ta10",
+              "tb10"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "na0",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "0.1",
+            "at": "na1",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "0.2",
+            "at": "na2",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "0.3",
+            "at": "na3",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "0.4",
+            "at": "na4",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "0.5",
+            "at": "na5",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "0.6",
+            "at": "na6",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n7",
+            "label": "0.7",
+            "at": "na7",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n8",
+            "label": "0.8",
+            "at": "na8",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n9",
+            "label": "0.9",
+            "at": "na9",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n10",
+            "label": "1",
+            "at": "na10",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "v45",
+            "vector": [
+              "v45a",
+              "v45b"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "d45",
+            "seg": [
+              "v45b",
+              "m45"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "dot45",
+            "dot": "m45",
+            "ink": "warm",
+            "r": 7
+          },
+          {
+            "id": "lv45",
+            "label": "0.45",
+            "at": "v45b",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "v50",
+            "vector": [
+              "v50a",
+              "v50b"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "d50",
+            "seg": [
+              "v50b",
+              "m50"
+            ],
+            "ink": "blue",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "dot50",
+            "dot": "m50",
+            "ink": "blue",
+            "r": 7
+          },
+          {
+            "id": "lv50",
+            "label": "0.5",
+            "at": "v50b",
+            "dir": "e",
+            "size": "xl",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Champ, quick question. Which is more: zero point four five, or zero point five?",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Which is more: $0.45$ or $0.5$?",
+              "at": "Champ"
+            },
+            {
+              "do": "highlight",
+              "target": "n5",
+              "at": "five",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Easy. Zero point four five! Forty five is way more than five.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "45 > 5",
+              "id": "guess",
+              "fresh": true,
+              "at": "Forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Maybe. But let's not argue. Let's put both on a strip, from zero to one.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "n0",
+                "n10"
+              ],
+              "at": "strip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero point four five goes here, a little before halfway.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "v45",
+                "d45"
+              ],
+              "at": "goes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot45",
+                "lv45"
+              ],
+              "at": "here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And zero point five goes exactly halfway.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "v50",
+                "d50"
+              ],
+              "at": "goes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dot50",
+                "lv50"
+              ],
+              "at": "halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Huh? Point five goes farther!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "v50",
+                "lv50",
+                "dot50"
+              ],
+              "at": "farther"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It does. Fewer digits, but farther along. Let's see why.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "strike",
+              "target": "guess",
+              "at": "Fewer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -5.4,
+          11,
+          10.8
+        ],
+        "points": {
+          "q0": [
+            0,
+            0
+          ],
+          "q1": [
+            10,
+            0
+          ],
+          "q2": [
+            10,
+            10
+          ],
+          "q3": [
+            0,
+            10
+          ],
+          "c0": [
+            0,
+            0
+          ],
+          "c1": [
+            1,
+            0
+          ],
+          "c2": [
+            1,
+            10
+          ],
+          "c3": [
+            0,
+            10
+          ],
+          "pw": [
+            5,
+            5
+          ],
+          "p10": [
+            5,
+            -1.4
+          ],
+          "p01": [
+            5,
+            -3.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "sq",
+            "poly": [
+              "q0",
+              "q1",
+              "q2",
+              "q3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "col1",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "gcol",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "q3",
+            "size": [
+              1,
+              10
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "lwhole",
+            "label": "\\text{1 whole}",
+            "at": "pw",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "l10",
+            "label": "\\text{10 equal columns}",
+            "at": "p10",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "lone",
+            "label": "0.1=\\tfrac{1}{10}",
+            "at": "p01",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is one whole. A single square. One.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "sq",
+              "at": "single"
+            },
+            {
+              "do": "show",
+              "target": "lwhole",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut it into ten equal columns.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lwhole",
+              "at": "Cut"
+            },
+            {
+              "do": "draw",
+              "target": "gcol",
+              "at": "Cut",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "l10",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each column is one tenth. Zero point one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "col1",
+              "at": "Each"
+            },
+            {
+              "do": "show",
+              "target": "lone",
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So ten tenths make the whole.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gcol",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They do. Now let's zoom in, on just this one column.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "col1",
+              "at": "zoom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -4.8,
+          17.4,
+          5.4
+        ],
+        "points": {
+          "s0": [
+            0,
+            0
+          ],
+          "s1": [
+            16,
+            0
+          ],
+          "s2": [
+            16,
+            1.6
+          ],
+          "s3": [
+            0,
+            1.6
+          ],
+          "e0": [
+            0,
+            0
+          ],
+          "e1": [
+            1.6,
+            0
+          ],
+          "e2": [
+            1.6,
+            1.6
+          ],
+          "e3": [
+            0,
+            1.6
+          ],
+          "pt": [
+            8,
+            1.6
+          ],
+          "pz": [
+            8,
+            -3.9
+          ],
+          "ps": [
+            10.5,
+            -1.6
+          ],
+          "ph": [
+            0.8,
+            1.6
+          ],
+          "phb": [
+            0.8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "strip",
+            "poly": [
+              "s0",
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cell1",
+            "poly": [
+              "e0",
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "gcell",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "s3",
+            "size": 1.6,
+            "fill": "none",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "ltop",
+            "label": "\\text{one tenth, magnified}",
+            "at": "pt",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lsq",
+            "label": "\\text{10 equal squares}",
+            "at": "ps",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "lhund",
+            "label": "\\tfrac{1}{100}=0.01",
+            "at": "phb",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Pull out that one tenth, turn it on its side, and make it ten times bigger.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "One tenth, magnified $10$ times.",
+              "at": "Pull"
+            },
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Still one tenth. Now cut it into ten equal squares.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "gcell",
+              "at": "cut",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lsq",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each square is one hundredth.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "cell1",
+              "at": "Each"
+            },
+            {
+              "do": "show",
+              "target": "lhund",
+              "at": "hundredth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is one of a hundred equal squares in the whole.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cell1",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So a hundredth is one tenth of a tenth!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cell1",
+                "strip"
+              ],
+              "at": "tenth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly. Ten hundredths make one tenth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "10\\times0.01=0.1",
+              "fresh": true,
+              "at": "make"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -5.6,
+          9.6,
+          10.2
+        ],
+        "points": {
+          "a0": [
+            0,
+            0
+          ],
+          "a1": [
+            8,
+            0
+          ],
+          "a2": [
+            8,
+            8
+          ],
+          "a3": [
+            0,
+            8
+          ],
+          "f0": [
+            0,
+            0
+          ],
+          "f1": [
+            0.8,
+            0
+          ],
+          "f2": [
+            0.8,
+            8
+          ],
+          "f3": [
+            0,
+            8
+          ],
+          "ph": [
+            4,
+            8
+          ],
+          "pz": [
+            4,
+            -1.4
+          ],
+          "pl": [
+            4,
+            -3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "hund",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sliver",
+            "poly": [
+              "f0",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "gsl",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "a3",
+            "size": [
+              0.8,
+              8
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "lh",
+            "label": "\\text{one hundredth}",
+            "at": "ph",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lthou",
+            "label": "0.001=\\tfrac{1}{1000}",
+            "at": "pl",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Zoom in on one hundredth. Ten times bigger again.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "One hundredth, magnified $10$ times.",
+              "at": "Zoom"
+            },
+            {
+              "do": "highlight",
+              "target": "hund",
+              "at": "hundredth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut this little square into ten thin slivers.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "gsl",
+              "at": "Cut",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each sliver is one thousandth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "sliver",
+              "at": "Each"
+            },
+            {
+              "do": "show",
+              "target": "lthou",
+              "at": "thousandth"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Whoa. That is so thin. Ten times smaller, again.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sliver",
+              "at": "thin"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten thousandths make one hundredth.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "10\\times0.001=0.01",
+              "fresh": true,
+              "at": "Ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And that is the pattern, every time. Ones, tenths, hundredths, thousandths.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "ones, tenths, hundredths, thousandths",
+              "at": "Ones"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hund",
+                "sliver"
+              ],
+              "at": "pattern"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each place is one tenth of the place to its left.",
+          "pause": 0.75,
+          "do": [
+            {
+              "do": "text",
+              "text": "Each place is $\\frac{1}{10}$ of the place to its left.",
+              "at": "Each"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.15,
+          -0.15,
+          10.15,
+          10.85
+        ],
+        "points": {
+          "u0": [
+            0,
+            0
+          ],
+          "u1": [
+            10,
+            0
+          ],
+          "u2": [
+            10,
+            10
+          ],
+          "u3": [
+            0,
+            10
+          ],
+          "b0": [
+            0,
+            0
+          ],
+          "b1": [
+            4,
+            0
+          ],
+          "b2": [
+            4,
+            10
+          ],
+          "b3": [
+            0,
+            10
+          ],
+          "d0": [
+            4,
+            0
+          ],
+          "d1": [
+            5,
+            0
+          ],
+          "d2": [
+            5,
+            5
+          ],
+          "d3": [
+            4,
+            5
+          ],
+          "g0": [
+            4,
+            5
+          ],
+          "g1": [
+            5,
+            5
+          ],
+          "g2": [
+            5,
+            10
+          ],
+          "g3": [
+            4,
+            10
+          ],
+          "o0": [
+            0,
+            0
+          ],
+          "o1": [
+            5,
+            0
+          ],
+          "o2": [
+            5,
+            10
+          ],
+          "o3": [
+            0,
+            10
+          ],
+          "k0": [
+            4,
+            0
+          ],
+          "k1": [
+            5,
+            0
+          ],
+          "k2": [
+            5,
+            10
+          ],
+          "k3": [
+            4,
+            10
+          ],
+          "p45a": [
+            2,
+            5
+          ],
+          "t0": [
+            0,
+            10
+          ],
+          "t5": [
+            5,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "whole",
+            "poly": [
+              "u0",
+              "u1",
+              "u2",
+              "u3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "b4",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "p45"
+          },
+          {
+            "id": "b5",
+            "poly": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "p45"
+          },
+          {
+            "id": "g5",
+            "poly": [
+              "g0",
+              "g1",
+              "g2",
+              "g3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "out5",
+            "poly": [
+              "o0",
+              "o1",
+              "o2",
+              "o3"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "col5",
+            "poly": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "ghun",
+            "grid": [
+              10,
+              10
+            ],
+            "at": "u3",
+            "size": 1,
+            "fill": "none",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "l45a",
+            "label": "0.45",
+            "at": "p45a",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "br50",
+            "dim": [
+              "t0",
+              "t5"
+            ],
+            "side": "n",
+            "tex": "0.5",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the whole. Cut every column into ten, and there are a hundred little squares.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which is more: $0.45$ or $0.5$?",
+              "at": "Back"
+            },
+            {
+              "do": "draw",
+              "target": "ghun",
+              "at": "Cut",
+              "dur": 2.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero point four five. Four tenths. That is four whole columns.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "b4",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "l45a",
+              "at": "Zero"
+            },
+            {
+              "do": "text",
+              "text": "$0.45$ = 4 tenths + 5 hundredths",
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plus five hundredths. Five little squares, in the next column.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "b5",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So zero point four five is forty five little squares. And zero point five is just five little squares?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b4",
+                "b5"
+              ],
+              "at": "forty",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": "b5",
+              "at": "just"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at what zero point five really says.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "br50",
+              "at": "Look"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five tenths. Five whole columns. The fifth column was only half full.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "$0.5$ = 5 tenths = 5 whole columns",
+              "at": "Five"
+            },
+            {
+              "do": "draw",
+              "target": "out5",
+              "at": "Five",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "g5",
+              "at": "fifth"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Oh! So zero point five covers more of the square!",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "out5",
+                "g5"
+              ],
+              "at": "covers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "By five hundredths. The five in point five means five whole columns. The five in point four five means just five little squares.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "out5",
+              "at": "whole",
+              "until": "The",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "b5",
+              "at": "just"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count in pieces of the same size, and it is fair. Forty five hundredths against fifty hundredths.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "whole",
+                "ghun"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "clear",
+              "at": "Forty"
+            },
+            {
+              "do": "write",
+              "tex": "0.45=45\\text{ hundredths}",
+              "fresh": true,
+              "at": "Forty"
+            },
+            {
+              "do": "write",
+              "tex": "0.5=50\\text{ hundredths}",
+              "at": "fifty"
+            },
+            {
+              "do": "answer",
+              "tex": "0.5>0.45",
+              "at": "hundredths",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So longer does not mean bigger. What matters is the size of each place.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "out5",
+                "b4",
+                "b5"
+              ],
+              "at": "size"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the whole idea.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "whole",
+                "ghun"
+              ],
+              "at": "whole"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -14,
+          33.2,
+          3.8
+        ],
+        "points": {
+          "tl": [
+            0,
+            0
+          ],
+          "a1s": [
+            6.6,
+            1.0
+          ],
+          "a1e": [
+            11.8,
+            1.0
+          ],
+          "a1m": [
+            9.2,
+            1.0
+          ],
+          "a2s": [
+            14.2,
+            1.0
+          ],
+          "a2e": [
+            19.4,
+            1.0
+          ],
+          "a2m": [
+            16.8,
+            1.0
+          ],
+          "a3s": [
+            21.8,
+            1.0
+          ],
+          "a3e": [
+            27.0,
+            1.0
+          ],
+          "a3m": [
+            24.4,
+            1.0
+          ],
+          "prd": [
+            16,
+            -12.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tl",
+            "head": [
+              "ones",
+              "tenths",
+              "hundredths",
+              "thousandths"
+            ],
+            "rows": [
+              {
+                "label": " ",
+                "cells": [
+                  "2.",
+                  "3",
+                  "4",
+                  "5"
+                ]
+              },
+              {
+                "label": " ",
+                "cells": [
+                  "2",
+                  "0.3",
+                  "0.04",
+                  "0.005"
+                ]
+              },
+              {
+                "label": " ",
+                "cells": [
+                  "2",
+                  "3/10",
+                  "4/100",
+                  "5/1000"
+                ]
+              }
+            ],
+            "cell": [
+              7.6,
+              2.4
+            ],
+            "labelW": 1.6,
+            "size": "s"
+          },
+          {
+            "id": "ar1",
+            "vector": [
+              "a1s",
+              "a1e"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "arrows"
+          },
+          {
+            "id": "ar2",
+            "vector": [
+              "a2s",
+              "a2e"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "arrows"
+          },
+          {
+            "id": "ar3",
+            "vector": [
+              "a3s",
+              "a3e"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "group": "arrows"
+          },
+          {
+            "id": "ad1",
+            "label": "\\div 10",
+            "at": "a1m",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet",
+            "group": "arrows"
+          },
+          {
+            "id": "ad2",
+            "label": "\\div 10",
+            "at": "a2m",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet",
+            "group": "arrows"
+          },
+          {
+            "id": "ad3",
+            "label": "\\div 10",
+            "at": "a3m",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet",
+            "group": "arrows"
+          },
+          {
+            "id": "rd",
+            "label": "\\text{two and three hundred forty-five thousandths}",
+            "at": "prd",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now use that pattern to read any decimal. Take two point three four five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Write $2.345$ in expanded form and in words.",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0",
+              "at": "Take"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ones, tenths, hundredths, thousandths. Each place is one tenth of the place to its left.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "Ones",
+              "until": "tenths"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "tenths",
+              "until": "hundredths"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "hundredths",
+              "until": "thousandths"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "thousandths",
+              "until": "Each"
+            },
+            {
+              "do": "draw",
+              "target": "arrows",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two ones. Three tenths. Four hundredths. Five thousandths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.1",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "Two",
+              "until": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "Three",
+              "until": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "Four",
+              "until": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each digit is worth its count times its place. Two ones is two. Three tenths is zero point three. Four hundredths is zero point zero four. Five thousandths is zero point zero zero five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.2",
+              "at": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "Two",
+              "until": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "Three",
+              "until": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "Four",
+              "until": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the pieces. That is expanded form: two plus point three plus point zero four plus point zero zero five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2+0.3+0.04+0.005",
+              "fresh": true,
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "two",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "four",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or write the pieces as fractions: three tenths, four hundredths, five thousandths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.3",
+              "at": "fractions"
+            },
+            {
+              "do": "write",
+              "tex": "2+\\frac{3}{10}+\\frac{4}{100}+\\frac{5}{1000}",
+              "at": "fractions"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "four",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To read it out loud, say the whole part. Say and for the point. Then read the digits after the point as one number, three hundred forty five, and name the last place.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "whole",
+              "until": "Say",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.col.2",
+                "t.col.3",
+                "t.col.4"
+              ],
+              "at": "Then",
+              "until": "name"
+            },
+            {
+              "do": "show",
+              "target": "rd",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "last"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "But why only the last place? The three is in the tenths.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "last",
+              "until": "The",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same amount, smaller pieces. Three tenths is three hundred thousandths. Four hundredths is forty thousandths. Five thousandths is five. Together, three hundred forty five thousandths.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{3}{10}=\\frac{300}{1000}",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "Three",
+              "until": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{4}{100}=\\frac{40}{1000}",
+              "at": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "Four",
+              "until": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{5}{1000}",
+              "at": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "Five",
+              "until": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "300+40+5=345\\text{ thousandths}",
+              "at": "Together"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -6.5,
+          32.4,
+          3
+        ],
+        "points": {
+          "tl": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tl",
+            "head": [
+              "ones",
+              "tenths",
+              "hundredths",
+              "thousandths"
+            ],
+            "rows": [
+              {
+                "label": " ",
+                "cells": [
+                  "3.",
+                  "0",
+                  "0",
+                  "2"
+                ]
+              }
+            ],
+            "cell": [
+              7.6,
+              2.4
+            ],
+            "labelW": 1.6,
+            "size": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other way. Three plus two thousandths. What decimal is that?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0",
+                "t.cell.1.1",
+                "t.cell.1.4"
+              ]
+            },
+            {
+              "do": "problem",
+              "text": "What decimal is $3 \\times 1 + 2 \\times \\frac{1}{1000}$?",
+              "at": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "Three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put each digit in its own place: three ones, and two thousandths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "three",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "But what goes in the tenths and the hundredths?",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "tenths",
+              "until": "hundredths"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "hundredths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nothing is there, so a zero holds each place. Then the two stays a thousandth.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.1.3"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three point zero zero two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3+0.002=3.002",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "answer",
+              "tex": "3.002",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Without the zeros it would read three point two, and the two would be tenths. The zeros are small, but they hold the places.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.1.3"
+              ],
+              "at": "Without"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "tenths",
+              "until": "The",
+              "untilNth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.1.3"
+              ],
+              "at": "zeros",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.1.3"
+              ],
+              "at": "hold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -7.2,
+          33.6,
+          4
+        ],
+        "points": {
+          "tl": [
+            0,
+            0
+          ],
+          "r1": {
+            "anchor": [
+              "t",
+              "right:1"
+            ]
+          },
+          "r2": {
+            "anchor": [
+              "t",
+              "right:2"
+            ]
+          },
+          "rm": {
+            "mid": [
+              "r1",
+              "r2"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tl",
+            "head": [
+              "ones",
+              "tenths",
+              "hundredths",
+              "thousandths"
+            ],
+            "rows": [
+              {
+                "label": " ",
+                "cells": [
+                  "3.",
+                  "4",
+                  "0",
+                  "2"
+                ]
+              },
+              {
+                "label": " ",
+                "cells": [
+                  "3.",
+                  "4",
+                  "2",
+                  "0"
+                ]
+              }
+            ],
+            "cell": [
+              7.6,
+              2.4
+            ],
+            "labelW": 1.6,
+            "size": "s"
+          },
+          {
+            "id": "lt",
+            "label": "<",
+            "at": "rm",
+            "dir": "e",
+            "size": "xl",
+            "ink": "accent",
+            "far": 0.6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which is greater: three point four zero two, or three point four two?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0",
+                "t.cell.1.1",
+                "t.cell.1.2",
+                "t.cell.1.3",
+                "t.cell.1.4",
+                "t.cell.2.1",
+                "t.cell.2.2",
+                "t.cell.2.3"
+              ]
+            },
+            {
+              "do": "problem",
+              "text": "Which is greater: $3.402$ or $3.42$?",
+              "at": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "three",
+              "until": "or"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line up the places, and compare from the left, just like whole numbers.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "Line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ones: three and three, the same. Tenths: four and four, the same.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "Ones",
+              "until": "Tenths"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "Tenths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hundredths: zero against two. Here they differ, and that decides it.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "Hundredths",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.3",
+              "at": "zero",
+              "until": "against"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.3",
+              "at": "two",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "decides"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "But three point four zero two has more digits!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Longer never decides. Zero hundredths is less than two hundredths, and the thousandths never get a vote.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "Longer",
+              "until": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "Zero",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.4",
+              "at": "thousandths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If it helps, add a zero so both are the same length: three point four two zero.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.2.4",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "length"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same value, same length. Now it is four hundred two thousandths against four hundred twenty thousandths. Less than.",
+          "pause": 1.77,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "Same",
+              "until": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "four",
+              "until": "against"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "against"
+            },
+            {
+              "do": "show",
+              "target": "lt",
+              "at": "Less"
+            },
+            {
+              "do": "answer",
+              "tex": "3.402<3.42",
+              "at": "than"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -4.6,
+          11.8,
+          6.8
+        ],
+        "points": {
+          "r0": [
+            0,
+            0
+          ],
+          "r1": [
+            10,
+            0
+          ],
+          "ta0": [
+            0,
+            0.35
+          ],
+          "tb0": [
+            0,
+            -0.35
+          ],
+          "ta1": [
+            1,
+            0.35
+          ],
+          "tb1": [
+            1,
+            -0.35
+          ],
+          "ta2": [
+            2,
+            0.35
+          ],
+          "tb2": [
+            2,
+            -0.35
+          ],
+          "ta3": [
+            3,
+            0.35
+          ],
+          "tb3": [
+            3,
+            -0.35
+          ],
+          "ta4": [
+            4,
+            0.35
+          ],
+          "tb4": [
+            4,
+            -0.35
+          ],
+          "ta5": [
+            5,
+            0.35
+          ],
+          "tb5": [
+            5,
+            -0.35
+          ],
+          "ta6": [
+            6,
+            0.35
+          ],
+          "tb6": [
+            6,
+            -0.35
+          ],
+          "ta7": [
+            7,
+            0.35
+          ],
+          "tb7": [
+            7,
+            -0.35
+          ],
+          "ta8": [
+            8,
+            0.35
+          ],
+          "tb8": [
+            8,
+            -0.35
+          ],
+          "ta9": [
+            9,
+            0.35
+          ],
+          "tb9": [
+            9,
+            -0.35
+          ],
+          "ta10": [
+            10,
+            0.35
+          ],
+          "tb10": [
+            10,
+            -0.35
+          ],
+          "h0": [
+            5,
+            0.9
+          ],
+          "h1": [
+            5,
+            -1.0
+          ],
+          "n0p": [
+            0,
+            -1.5
+          ],
+          "n10p": [
+            10,
+            -1.5
+          ],
+          "nmp": [
+            5,
+            -1.5
+          ],
+          "P": [
+            6.7,
+            0
+          ],
+          "Pl": [
+            6.7,
+            4.9
+          ],
+          "Ps": [
+            6.7,
+            3.9
+          ],
+          "R": [
+            6.7,
+            0
+          ],
+          "hl": [
+            5,
+            -2.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "r0",
+              "r1"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "ta0",
+              "tb0"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "ta3",
+              "tb3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "ta4",
+              "tb4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "ta5",
+              "tb5"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "ta6",
+              "tb6"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k7",
+            "seg": [
+              "ta7",
+              "tb7"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k8",
+            "seg": [
+              "ta8",
+              "tb8"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k9",
+            "seg": [
+              "ta9",
+              "tb9"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k10",
+            "seg": [
+              "ta10",
+              "tb10"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "n0",
+            "label": "4.2",
+            "at": "n0p",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "n10",
+            "label": "4.3",
+            "at": "n10p",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "nm",
+            "label": "4.25",
+            "at": "nmp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "half",
+            "seg": [
+              "h0",
+              "h1"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lhalf",
+            "label": "\\text{halfway}",
+            "at": "hl",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "dotP",
+            "dot": "P",
+            "ink": "warm",
+            "r": 9
+          },
+          {
+            "id": "stem",
+            "seg": [
+              "P",
+              "Ps"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "lP",
+            "label": "4.267",
+            "at": "Pl",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "dimL",
+            "dim": [
+              "r0",
+              "P"
+            ],
+            "side": "n",
+            "tex": "0.067",
+            "far": 3,
+            "ink": "muted"
+          },
+          {
+            "id": "dimR",
+            "dim": [
+              "P",
+              "r1"
+            ],
+            "side": "n",
+            "tex": "0.033",
+            "far": 3,
+            "ink": "accent"
+          },
+          {
+            "id": "dotR",
+            "dot": "R",
+            "ink": "accent",
+            "r": 9
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Round four point two six seven to the nearest tenth.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Round $4.267$ to the nearest tenth.",
+              "at": "Round"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "Round"
+            },
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two nearest tenths are four point two and four point three.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "k0",
+                "n0"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k10",
+                "n10"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zoom in on the stretch between them.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "ticks",
+              "at": "Zoom"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "stretch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten little steps, each one a hundredth. The halfway mark is four point two five.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ticks",
+              "at": "steps"
+            },
+            {
+              "do": "draw",
+              "target": "half",
+              "at": "halfway"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lhalf",
+                "nm"
+              ],
+              "at": "halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six hundredths takes us past halfway. So four point two six seven sits right here.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "lhalf"
+              ],
+              "at": "past"
+            },
+            {
+              "do": "show",
+              "target": "dotP",
+              "at": "sits"
+            },
+            {
+              "do": "draw",
+              "target": "stem",
+              "at": "sits"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "It is closer to four point three!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dimL",
+                "dimR"
+              ],
+              "at": "closer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. It rounds up to four point three.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "dotR",
+              "at": "rounds"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R": "r1"
+              },
+              "at": "up",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "n10",
+              "at": "three"
+            },
+            {
+              "do": "answer",
+              "tex": "4.3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If you just chopped the digits off, you would say four point two, and be farther away.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "n0",
+              "at": "chopped",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "dimL",
+              "at": "farther"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The shortcut: look at the next place to the right. Six hundredths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4.2\\underline{6}7",
+              "fresh": true,
+              "at": "shortcut"
+            },
+            {
+              "do": "highlight",
+              "target": "lP",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five or more, round up.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6\\ge5\\ \\to\\ \\text{round up to }4.3",
+              "at": "Five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -4.6,
+          11.8,
+          6.8
+        ],
+        "points": {
+          "r0": [
+            0,
+            0
+          ],
+          "r1": [
+            10,
+            0
+          ],
+          "ta0": [
+            0,
+            0.35
+          ],
+          "tb0": [
+            0,
+            -0.35
+          ],
+          "ta1": [
+            1,
+            0.35
+          ],
+          "tb1": [
+            1,
+            -0.35
+          ],
+          "ta2": [
+            2,
+            0.35
+          ],
+          "tb2": [
+            2,
+            -0.35
+          ],
+          "ta3": [
+            3,
+            0.35
+          ],
+          "tb3": [
+            3,
+            -0.35
+          ],
+          "ta4": [
+            4,
+            0.35
+          ],
+          "tb4": [
+            4,
+            -0.35
+          ],
+          "ta5": [
+            5,
+            0.35
+          ],
+          "tb5": [
+            5,
+            -0.35
+          ],
+          "ta6": [
+            6,
+            0.35
+          ],
+          "tb6": [
+            6,
+            -0.35
+          ],
+          "ta7": [
+            7,
+            0.35
+          ],
+          "tb7": [
+            7,
+            -0.35
+          ],
+          "ta8": [
+            8,
+            0.35
+          ],
+          "tb8": [
+            8,
+            -0.35
+          ],
+          "ta9": [
+            9,
+            0.35
+          ],
+          "tb9": [
+            9,
+            -0.35
+          ],
+          "ta10": [
+            10,
+            0.35
+          ],
+          "tb10": [
+            10,
+            -0.35
+          ],
+          "h0": [
+            5,
+            0.9
+          ],
+          "h1": [
+            5,
+            -1.0
+          ],
+          "n0p": [
+            0,
+            -1.5
+          ],
+          "n10p": [
+            10,
+            -1.5
+          ],
+          "nmp": [
+            5,
+            -1.5
+          ],
+          "P": [
+            7,
+            0
+          ],
+          "Pl": [
+            7,
+            4.9
+          ],
+          "Ps": [
+            7,
+            3.9
+          ],
+          "R": [
+            7,
+            0
+          ],
+          "hl": [
+            5,
+            -2.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "r0",
+              "r1"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "ta0",
+              "tb0"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "ta3",
+              "tb3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "ta4",
+              "tb4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "ta5",
+              "tb5"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "ta6",
+              "tb6"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k7",
+            "seg": [
+              "ta7",
+              "tb7"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k8",
+            "seg": [
+              "ta8",
+              "tb8"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k9",
+            "seg": [
+              "ta9",
+              "tb9"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "k10",
+            "seg": [
+              "ta10",
+              "tb10"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "ticks"
+          },
+          {
+            "id": "n0",
+            "label": "4.26",
+            "at": "n0p",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "n10",
+            "label": "4.27",
+            "at": "n10p",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "nm",
+            "label": "4.265",
+            "at": "nmp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "half",
+            "seg": [
+              "h0",
+              "h1"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lhalf",
+            "label": "\\text{halfway}",
+            "at": "hl",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "dotP",
+            "dot": "P",
+            "ink": "warm",
+            "r": 9
+          },
+          {
+            "id": "stem",
+            "seg": [
+              "P",
+              "Ps"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "lP",
+            "label": "4.267",
+            "at": "Pl",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "dimL",
+            "dim": [
+              "r0",
+              "P"
+            ],
+            "side": "n",
+            "tex": "0.007",
+            "far": 3,
+            "ink": "muted"
+          },
+          {
+            "id": "dimR",
+            "dim": [
+              "P",
+              "r1"
+            ],
+            "side": "n",
+            "tex": "0.003",
+            "far": 3,
+            "ink": "accent"
+          },
+          {
+            "id": "dotR",
+            "dot": "R",
+            "ink": "accent",
+            "r": 9
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the nearest hundredth. Same trick. Zoom in again, between four point two six and four point two seven.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Round $4.267$ to the nearest hundredth.",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "Zoom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k0",
+                "n0"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k10",
+                "n10"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "ticks",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten tiny steps, each one a thousandth.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ticks",
+              "at": "steps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halfway is four point two six five.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "half",
+              "at": "Halfway"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lhalf",
+                "nm"
+              ],
+              "at": "Halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four point two six seven has seven thousandths, which is past halfway.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dotP",
+                "lP"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": "stem",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "lhalf"
+              ],
+              "at": "past"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So it goes up to four point two seven!",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dimL",
+                "dimR"
+              ],
+              "at": "goes"
+            },
+            {
+              "do": "show",
+              "target": "dotR",
+              "at": "goes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R": "r1"
+              },
+              "at": "up",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It does. Look one place to the right of the hundredths: seven thousandths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lP",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "4.26\\underline{7}",
+              "fresh": true,
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five or more, round up.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "4.27",
+              "at": "round"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One number, two roundings. The tenths place gave four point three, and the hundredths place gave four point two seven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "tenths"
+            },
+            {
+              "do": "write",
+              "tex": "4.267\\approx4.3\\phantom{7}",
+              "fresh": true,
+              "at": "tenths"
+            },
+            {
+              "do": "write",
+              "tex": "4.267\\approx4.27",
+              "at": "hundredths"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -4.6,
+          24.8,
+          4
+        ],
+        "points": {
+          "tl": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tl",
+            "start": true,
+            "head": [
+              "ones",
+              "tenths",
+              "hundredths"
+            ],
+            "rows": [
+              {
+                "label": " ",
+                "cells": [
+                  "7.",
+                  "0",
+                  "8"
+                ]
+              }
+            ],
+            "cell": [
+              7.6,
+              2.4
+            ],
+            "labelW": 1.6,
+            "size": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A fast run. Write seven point zero eight in words.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Write $7.08$ in words.",
+              "at": "Write"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Seven point oh eight?",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "oh"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is how we say it out loud. In words, we use the place names.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t.col.1",
+                "t.col.2",
+                "t.col.3"
+              ],
+              "at": "place"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven ones. The point says and. The last digit sits in the hundredths place: eight hundredths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "Seven",
+              "until": "last"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "last"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The zero only holds the tenths place. It does not get said.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven and eight hundredths.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\begin{array}{c}\\text{seven and}\\\\\\text{eight hundredths}\\end{array}",
+              "at": "Seven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -9.8,
+          32.4,
+          4
+        ],
+        "points": {
+          "tl": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "tl",
+            "head": [
+              "ones",
+              "tenths",
+              "hundredths",
+              "thousandths"
+            ],
+            "rows": [
+              {
+                "label": " ",
+                "cells": [
+                  "0.",
+                  "7",
+                  "0",
+                  "0"
+                ]
+              },
+              {
+                "label": " ",
+                "cells": [
+                  "0.",
+                  "6",
+                  "9",
+                  "0"
+                ]
+              },
+              {
+                "label": " ",
+                "cells": [
+                  "0.",
+                  "7",
+                  "0",
+                  "1"
+                ]
+              }
+            ],
+            "cell": [
+              7.6,
+              2.4
+            ],
+            "labelW": 1.6,
+            "size": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which is greatest: zero point seven, zero point six nine, or zero point seven zero one?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0",
+                "t.cell.1.1",
+                "t.cell.1.2",
+                "t.cell.2.1",
+                "t.cell.2.2",
+                "t.cell.2.3",
+                "t.cell.3.1",
+                "t.cell.3.2",
+                "t.cell.3.3",
+                "t.cell.3.4"
+              ]
+            },
+            {
+              "do": "problem",
+              "text": "Which is greatest: $0.7$, $0.69$ or $0.701$?",
+              "at": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "zero",
+              "until": "zero",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "zero",
+              "nth": 2,
+              "until": "zero",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.3",
+              "at": "zero",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Sixty nine is a bigger number than seven! So zero point six nine.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "Sixty",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "seven",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful. Line up the places and start from the left. Ones: all zero. Tenths: seven, six, seven.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "Ones",
+              "until": "Tenths"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "Tenths",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "seven",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "six",
+              "until": "seven",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.2",
+              "at": "seven",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six tenths is less than seven tenths, so zero point six nine is out.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "Six",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "seven",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "out"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven and seven tie.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "Seven",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.2",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pad with zeros so the lengths match: zero point seven zero zero, and zero point six nine zero.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t.cell.1.3",
+                "t.cell.1.4",
+                "t.cell.2.4"
+              ],
+              "at": "Pad"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "zero",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "zero",
+              "nth": 4
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Oh! Seven hundred one thousandths, against seven hundred, against six hundred ninety.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.3",
+              "at": "Seven",
+              "until": "against"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "seven",
+              "nth": 2,
+              "until": "against",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So zero point seven zero one is greatest, then zero point seven, then zero point six nine.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0.701>0.7>0.69",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.3",
+              "at": "zero",
+              "until": "then"
+            },
+            {
+              "do": "answer",
+              "tex": "0.701",
+              "at": "greatest"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "then",
+              "until": "then",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "then",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -5.6,
+          9.6,
+          10.2
+        ],
+        "points": {
+          "a0": [
+            0,
+            0
+          ],
+          "a1": [
+            8,
+            0
+          ],
+          "a2": [
+            8,
+            8
+          ],
+          "a3": [
+            0,
+            8
+          ],
+          "f0": [
+            0,
+            0
+          ],
+          "f1": [
+            0.8,
+            0
+          ],
+          "f2": [
+            0.8,
+            8
+          ],
+          "f3": [
+            0,
+            8
+          ],
+          "ph": [
+            4,
+            8
+          ],
+          "pl": [
+            4,
+            -1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "hund",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sliver",
+            "poly": [
+              "f0",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gsl",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "a3",
+            "size": [
+              0.8,
+              8
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "\\text{one hundredth}",
+            "at": "ph",
+            "dir": "n",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now zoom back out. This sliver is one thousandth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "0.001=\\frac{1}{1000}",
+              "fresh": true,
+              "at": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "sliver",
+              "at": "sliver"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten of them fill one hundredth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "hundredth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -4.8,
+          17.4,
+          5.4
+        ],
+        "points": {
+          "s0": [
+            0,
+            0
+          ],
+          "s1": [
+            16,
+            0
+          ],
+          "s2": [
+            16,
+            1.6
+          ],
+          "s3": [
+            0,
+            1.6
+          ],
+          "e0": [
+            0,
+            0
+          ],
+          "e1": [
+            1.6,
+            0
+          ],
+          "e2": [
+            1.6,
+            1.6
+          ],
+          "e3": [
+            0,
+            1.6
+          ],
+          "pt": [
+            8,
+            1.6
+          ],
+          "ph": [
+            0.8,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "strip",
+            "poly": [
+              "s0",
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cell1",
+            "poly": [
+              "e0",
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gcell",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "s3",
+            "size": 1.6,
+            "fill": "none",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "ltop",
+            "label": "\\text{one tenth}",
+            "at": "pt",
+            "dir": "n",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Ten hundredths fill one tenth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0.01=\\frac{1}{100}",
+              "fresh": true,
+              "at": "Ten"
+            },
+            {
+              "do": "show",
+              "target": "ltop",
+              "at": "tenth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -3,
+          11,
+          10.8
+        ],
+        "points": {
+          "q0": [
+            0,
+            0
+          ],
+          "q1": [
+            10,
+            0
+          ],
+          "q2": [
+            10,
+            10
+          ],
+          "q3": [
+            0,
+            10
+          ],
+          "c0": [
+            0,
+            0
+          ],
+          "c1": [
+            1,
+            0
+          ],
+          "c2": [
+            1,
+            10
+          ],
+          "c3": [
+            0,
+            10
+          ],
+          "p01": [
+            5,
+            -1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "sq",
+            "poly": [
+              "q0",
+              "q1",
+              "q2",
+              "q3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "col1",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gcol",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "q3",
+            "size": [
+              1,
+              10
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "lone",
+            "label": "0.1=\\tfrac{1}{10}",
+            "at": "p01",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "And ten tenths make the whole again.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "10\\times0.1=1",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "gcol",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A thousandth, a hundredth, a tenth, one. Each step left is ten times bigger.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "col1",
+              "at": "tenth"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So each step right is ten times smaller!",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "col1",
+              "at": "smaller"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three things to keep. Each place to the right is ten times smaller.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Each"
+            },
+            {
+              "do": "text",
+              "text": "Each place to the right is $10$ times smaller.",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To compare, line up the places and compare from the left.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Compare from the left.",
+              "at": "compare"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To round, look one place to the right.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Round: look one place to the right.",
+              "at": "round"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
