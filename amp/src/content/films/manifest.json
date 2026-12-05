@@ -1216,6 +1216,28 @@
     ],
     "skill": "two-step-equations"
   },
+  "border-or-cover-unit": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
   "both-sides-linear-equation": {
     "id": "grouped-both-sides-solve--sg",
     "version": "1092015819b91c412ebb772db42bcc58a130124e6c38d76449d414ce8390312a",
@@ -1284,11 +1306,11 @@
   },
   "bracket-steps": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -1296,10 +1318,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -2089,6 +2111,29 @@
       }
     ],
     "skill": "compare-decimals"
+  },
+  "compare-decimals-thousandths": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "compare-distributions-choice": {
     "id": "means-in-mads--sm",
@@ -3577,6 +3622,28 @@
     ],
     "skill": "rectangle-area"
   },
+  "count-then-size-then-check": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
+  },
   "count-unit-squares": {
     "id": "count-unit-squares--sc",
     "version": "0dd6faaeb0b3adc14caab3a66e858df8ba8a3900d59ffd914bddc840524495eb",
@@ -3914,6 +3981,29 @@
       }
     ],
     "skill": "linear-equations"
+  },
+  "decimal-digit-value": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "decimal-fraction-locate": {
     "id": "decimal-fraction-locate",
@@ -4676,11 +4766,11 @@
   },
   "division-remainder-story": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -4688,10 +4778,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -5507,6 +5597,74 @@
     ],
     "skill": "hundreds-place-value"
   },
+  "exhibit-same-area": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
+  "expanded-decimal": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
+  "expanded-decimal-slots": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
   "expanded-form-missing": {
     "id": "hundreds-model--sh",
     "version": "49530b5879c44af55f637e32c6ca64927b494e98eb20e49be6955bf707533c46",
@@ -5529,6 +5687,29 @@
       }
     ],
     "skill": "hundreds-place-value"
+  },
+  "expanded-sum-to-standard": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "expanded-whole-slots": {
     "id": "digit-value-ratio--sd",
@@ -6612,6 +6793,28 @@
         "duration": 336.12002267573695
       }
     ]
+  },
+  "fraction-edge-volume": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
   },
   "fraction-equivalence-choice": {
     "id": "equivalent-numerator--se",
@@ -8471,6 +8674,29 @@
     ],
     "skill": "signed-data-summaries"
   },
+  "inverse-round-decimal": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
   "isolate-two-term-formula": {
     "id": "formula-isolate--sf",
     "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
@@ -9255,11 +9481,11 @@
   },
   "long-division-quotient": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -9267,10 +9493,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -9570,6 +9796,28 @@
       }
     ],
     "skill": "multiplicative-comparison"
+  },
+  "mcas-cube-prism-statements": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
   },
   "mcas-cylinder-scaling-select": {
     "id": "cylinder-volume--sc",
@@ -14341,6 +14589,50 @@
     ],
     "skill": "perimeter"
   },
+  "rectangle-formula-select": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
+  "rectangle-missing-area-side": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
+      }
+    ]
+  },
   "rectangle-missing-border-side": {
     "id": "rectangle-border-length--sp",
     "version": "bf6b09c18cd49a454eb8f02247239d8b60405c60cb713f520e7056ee0b7e0327",
@@ -14967,6 +15259,52 @@
     ],
     "skill": "round-whole-numbers"
   },
+  "round-decimal": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
+  "round-decimal-blanks": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
+  },
   "round-large": {
     "id": "digit-value-ratio--sd",
     "version": "c8913e1e15d63b4581b43de938c4d237c1410e0115265966420b0652fbccf3b3",
@@ -15055,6 +15393,29 @@
       }
     ],
     "skill": "round-whole-numbers"
+  },
+  "rounds-to-select": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "rule-pattern-feature": {
     "id": "rule-pattern-term--sr",
@@ -15167,6 +15528,28 @@
         "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ruler-read-nearest-unit--ws/0ded1c40c00203e0f66cc9f9fae56b8313976f57531e0e405faaba981fd1890c/audio.m4a",
         "version": "0ded1c40c00203e0f66cc9f9fae56b8313976f57531e0e405faaba981fd1890c",
         "duration": 287.97
+      }
+    ]
+  },
+  "same-area-border-choice": {
+    "id": "rectangle-missing-area-side--sr",
+    "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+    "title": "Area and perimeter",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+    "duration": 388.969977324263,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rectangle-missing-area-side--sr/0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d/audio.m4a",
+        "version": "0cdc582f20b2bbaf77703926a05af61039752c5083456f14a8e703330e61fb9d",
+        "duration": 388.969977324263
       }
     ]
   },
@@ -16537,11 +16920,11 @@
   },
   "spot-the-error": {
     "id": "long-division-quotient--sl",
-    "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
     "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-    "duration": 515.28,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -16549,10 +16932,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5/audio.m4a",
-        "version": "491c49c530de8eb78466872657a56470c09e821e22dab086f3a935abcab34df5",
-        "duration": 515.28
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
       }
     ],
     "skill": "integer-division"
@@ -16713,6 +17096,29 @@
       }
     ],
     "skill": "numerical-expressions"
+  },
+  "staar-number-word-form": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "staar-order-decimals": {
     "id": "compare-decimals-hundredths",
@@ -16958,6 +17364,29 @@
       }
     ],
     "skill": "multidigit-products"
+  },
+  "standard-to-expanded-choice": {
+    "id": "decimal-digit-value--sd",
+    "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+    "title": "Decimals to thousandths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+    "duration": 543.420022675737,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-digit-value--sd/133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523/audio.m4a",
+        "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
+        "duration": 543.420022675737
+      }
+    ],
+    "skill": "decimal-place-value"
   },
   "standard-to-scientific": {
     "id": "scientific-to-standard--ss",
@@ -19183,6 +19612,28 @@
       }
     ],
     "skill": "volume-cubes"
+  },
+  "unit-fraction-cube-packing": {
+    "id": "unit-fraction-cube-packing--su",
+    "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+    "title": "Six cubes, less than one cubic inch",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+    "duration": 472.14004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-fraction-cube-packing--su/5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532/audio.m4a",
+        "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
+        "duration": 472.14004535147393
+      }
+    ],
+    "skill": "fractional-prism-volume"
   },
   "unit-fraction-division-slots": {
     "id": "unit-fraction-share--su",
