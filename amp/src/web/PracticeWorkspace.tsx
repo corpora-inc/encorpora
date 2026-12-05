@@ -110,6 +110,7 @@ import { StudentHand } from "./features/live/RaiseHandSlot";
 import {
   prepareFeedbackSound,
   playCorrectFeedback,
+  warmFeedbackSound,
 } from "./features/practice/feedback-preferences";
 import { Loading } from "./ui/Loading";
 import { prefetchMoneyArt } from "./scene/money-art";
@@ -564,6 +565,17 @@ export function PracticeWorkspace(props: Props) {
   useEffect(() => {
     if (outcome && props.reportProblem && !reportSheet) void loadSheet();
   }, [outcome?.id]);
+  // The sound's context opens while the learner reads, never as the first
+  // answer's verdict and celebration start (feedback-preferences.ts).
+  useEffect(() => {
+    if (review) return;
+    if (typeof requestIdleCallback === "function") {
+      const idle = requestIdleCallback(warmFeedbackSound, { timeout: 5000 });
+      return () => cancelIdleCallback(idle);
+    }
+    const later = setTimeout(warmFeedbackSound, 1000);
+    return () => clearTimeout(later);
+  }, [review]);
   const [answerError, setAnswerError] = useState("");
   // Typing clears a message about the previous answer.
   useEffect(() => {
