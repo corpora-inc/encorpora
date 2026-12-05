@@ -12,7 +12,7 @@ export function FocusDialog({
   returnFocus,
   className = "",
 }: {
-  title: string;
+  title: ReactNode;
   children: ReactNode;
   close: () => void;
   returnFocus?: HTMLElement | null;

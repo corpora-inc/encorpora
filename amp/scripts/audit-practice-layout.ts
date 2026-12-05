@@ -11,7 +11,11 @@ const chromium = secureChromium(rawChromium);
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { templates, generateProblem } from "../src/math/engine";
 import { problemLesson } from "../src/content/problem-lessons";
-import { probePracticeLayout } from "./practice-layout-probe";
+import {
+  probeFigureLetters,
+  probePracticeLayout,
+} from "./practice-layout-probe";
+import { figureLetterChoices } from "../src/web/answer-sheet";
 if (process.env.NODE_ENV === "production")
   throw new Error("Layout harness is local development only");
 const ampRoot = new URL("../", import.meta.url).pathname;
@@ -172,6 +176,27 @@ const sizes = [
   [1280, 900],
   [568, 320],
 ];
+/** Figure-letter choices are also checked where the try flow met them (a
+ * 606 px desktop window) and on a shorter desktop (probeFigureLetters). */
+const letterSizes = [
+  [320, 568],
+  [390, 844],
+  [606, 804],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+];
+const sizesFor = (problem: {
+  public: Parameters<typeof figureLetterChoices>[0];
+}) =>
+  figureLetterChoices(problem.public)
+    ? [
+        ...sizes,
+        ...letterSizes.filter(
+          ([w, h]) => !sizes.some(([x, y]) => x === w && y === h),
+        ),
+      ]
+    : sizes;
 const catalog = templates
   .filter(
     (t) =>
@@ -190,10 +215,15 @@ const cases = catalog.flatMap((meta) => {
     v.problem.public.prompt.length +
     JSON.stringify(v.problem.public.response).length +
     JSON.stringify(v.problem.public.figure ?? {}).length / 8;
-  return [
+  // A template that sometimes draws figure-letter choices is audited on one.
+  const letters = samples.find((v) => figureLetterChoices(v.problem.public));
+  const chosen = [
     samples[0]!,
     samples.slice(1).sort((a, b) => score(b) - score(a))[0]!,
   ];
+  if (letters && !chosen.some((v) => figureLetterChoices(v.problem.public)))
+    chosen.push(letters);
+  return chosen;
 });
 await writeFile(
   `${out}/manifest-${name}.json`,
@@ -212,7 +242,10 @@ await writeFile(
         answer: "all listed viewports/themes",
         feedback: "correct and incorrect at320x568 in both themes",
       },
-      expectedStateCount: cases.length * (sizes.length * 2 + 4),
+      expectedStateCount: cases.reduce(
+        (n, v) => n + sizesFor(v.problem).length * 2 + 4,
+        0,
+      ),
       cases: cases.map((v) => ({ template: v.meta.id, seed: v.seed })),
       sizes,
       themes: ["light", "dark"],
@@ -240,7 +273,8 @@ try {
       await page.evaluate("globalThis.__name ??= (f) => f");
       while (index < cases.length) {
         const value = cases[index++]!;
-        for (const [width, height] of sizes)
+        const letters = figureLetterChoices(value.problem.public);
+        for (const [width, height] of sizesFor(value.problem))
           for (const theme of ["light", "dark"] as const) {
             await page.setViewportSize({ width: width!, height: height! });
             await page.emulateMedia({
@@ -266,8 +300,12 @@ try {
               );
             });
             const issues = await probePracticeLayout(page);
+            if (letters) issues.push(...(await probeFigureLetters(page)));
             const opener = page.locator(".compact-answer-action");
-            if (await opener.isVisible()) await opener.click();
+            if (await opener.isVisible()) {
+              await opener.click();
+              if (letters) issues.push(...(await probeFigureLetters(page)));
+            }
             issues.push(...(await probePracticeLayout(page)));
             const contextSummary = page.locator(
               ".multi-select-question summary:visible",

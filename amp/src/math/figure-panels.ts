@@ -22,7 +22,23 @@ export type PanelChoice = {
   options: { id: string; letter: string; label: string }[];
 };
 
-const optionLabel = /^(?:([A-Za-z][A-Za-z ]*?) )?\$?([A-D])\$?$/;
+const optionLabel = /^(?:([A-Za-z][A-Za-z ]*?) )?\$?([A-Z])\$?$/;
+
+/** Options that only name lettered parts of a figure ("Prism $A$" …
+ * "Prism $F$", "Line $B$" or just "C"): one noun for all, each letter once.
+ * Such an option says nothing without the figure, so the screen keeps the
+ * options beside it (PracticeWorkspace, answer-sheet.ts). */
+export function letteredOptions(
+  options: readonly { label: string }[],
+): { noun: string; letters: string[] } | null {
+  const parsed = options.map((o) => optionLabel.exec(o.label.trim()));
+  if (!parsed.length || parsed.some((m) => !m)) return null;
+  const nouns = new Set(parsed.map((m) => m![1] ?? ""));
+  if (nouns.size !== 1) return null;
+  const letters = parsed.map((m) => m![2]!);
+  if (new Set(letters).size !== letters.length) return null;
+  return { noun: [...nouns][0]!, letters };
+}
 
 /** The panel letters a figure draws, and what one panel is called when the
  * options do not say. */
@@ -69,20 +85,18 @@ export function panelChoice(problem: PublicProblem): PanelChoice | null {
   if (response.kind !== "choice" || !problem.figure) return null;
   const panels = figurePanels(problem.figure);
   if (!panels) return null;
-  const parsed = response.options.map((o) => optionLabel.exec(o.label.trim()));
-  if (parsed.some((m) => !m)) return null;
-  const nouns = new Set(parsed.map((m) => m![1] ?? ""));
-  if (nouns.size !== 1) return null;
-  const letters = parsed.map((m) => m![2]!);
-  // One to one: every option names a distinct panel, and every panel is
-  // an option.
+  const named = letteredOptions(response.options);
+  if (!named) return null;
+  const letters = named.letters;
+  // One to one: every option names a distinct panel (A to D), and every
+  // panel is an option.
   if (
-    new Set(letters).size !== letters.length ||
+    !letters.every((l) => "ABCD".includes(l)) ||
     letters.length !== panels.letters.length ||
     !letters.every((l) => panels.letters.includes(l))
   )
     return null;
-  const noun = [...nouns][0] || panels.noun;
+  const noun = named.noun || panels.noun;
   return {
     noun,
     options: response.options.map((o, i) => ({
