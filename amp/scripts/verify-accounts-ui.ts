@@ -213,7 +213,7 @@ try {
   await page.getByRole("link", { name: /^I’m a parent/ }).click();
   await page.getByRole("button", { name: "Birth year, Child 1" }).click();
   await page
-    .getByRole("dialog", { name: "Birth year, Child 1" })
+    .getByRole("listbox", { name: "Birth year, Child 1" })
     .getByRole("option", { name: "2016", exact: true })
     .click();
   await page.getByRole("button", { name: "Next", exact: true }).click();

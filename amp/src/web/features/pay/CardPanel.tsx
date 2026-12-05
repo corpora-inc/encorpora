@@ -132,7 +132,13 @@ function LearnerCheckout() {
       <Toast message={checkout.error?.message ?? ""} onDismiss={() => checkout.reset()} />
       <PlanPicker
         offers={plans}
-        extra={tier === "extra" ? undefined : offers.data.extraOffers}
+        // What another child costs is for a child's plan: never the extra
+        // tier's own price again, nor an adult's own practice.
+        extra={
+          tier === "extra" || learner.adult
+            ? undefined
+            : offers.data.extraOffers
+        }
         disabled={busy}
       />
       <div className={styles.actions}>

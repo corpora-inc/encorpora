@@ -123,8 +123,12 @@ export function PitchPage() {
           data-hero="product"
         >
           <div className={styles.copy}>
+            {/* One line wherever it fits (Pitch.module.css sizes it to its
+                column); where it can't, the one place it may break is after
+                "=": the words before it are held together. */}
             <h1 id="pitch-title" className={styles.title}>
-              AMP + effort = mastery.
+              <span className={styles.titleHold}>AMP + effort =</span>{" "}
+              mastery.
             </h1>
             <p className={styles.lede}>
               The learner puts in the time. AMP chooses every next math problem,

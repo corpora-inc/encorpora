@@ -79,3 +79,30 @@ test("the price alone at a checkpoint; with its lead-in on the first result", ()
     "Unlimited practice and workbooks: $123.45 a year.",
   );
 });
+
+test("every ask says the year first, whoever reads it and however the offers arrive", () => {
+  const offer = (amountMinor: number, interval: "year" | "month") => ({
+    id: interval.repeat(64).slice(0, 64),
+    mode: "test" as const,
+    currency: "USD",
+    amountMinor,
+    formattedAmount: "",
+    interval,
+    learnerCount: 1,
+  });
+  const year = offer(12_345, "year");
+  const month = offer(1_234, "month");
+  const plain = (line: string | null) => line?.replaceAll(" ", " ");
+  for (const offers of [
+    [year, month],
+    [month, year],
+  ] as Parameters<typeof askOffer>[1][])
+    for (const persona of ["parent", "adult"] as const) {
+      expect(plain(askOffer(persona, offers, null, true))).toBe(
+        "$123.45 a year or $12.34 a month.",
+      );
+      expect(plain(askOffer(persona, offers, null))).toBe(
+        "Unlimited practice and workbooks: $123.45 a year or $12.34 a month.",
+      );
+    }
+});

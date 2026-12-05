@@ -33,11 +33,19 @@ import styles from "./RouteSheet.module.css";
  * the overlay was opened in the app, else a replace): the host's own
  * address, which is also what every overlay's own close leads to.
  */
-export function RouteSheetOutlet() {
-  const host = useMatch({
+export function RouteSheetOutlet({
+  host: given,
+}: {
+  /** The screen behind, when it isn't this route's own address: practice,
+   * drawn by the app screen, under its overlays' flat routes
+   * (app/router.tsx). */
+  host?: string;
+} = {}) {
+  const matched = useMatch({
     strict: false,
     select: (match) => match.pathname.replace(/(.)\/+$/, "$1"),
   });
+  const host = given ?? matched;
   // The open overlay: the host's child route, unless it is the index (the
   // screen alone), which draws nothing.
   const overlay = useChildMatches({

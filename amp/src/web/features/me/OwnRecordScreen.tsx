@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { RouteSheetOutlet } from "../../nav/RouteSheet";
 import { measured } from "../../../learning/level-check";
 import { Link } from "@tanstack/react-router";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
@@ -68,6 +69,18 @@ function levelAreas(frontier: Frontier, data: OwnPractice): LevelRangeArea[] {
         label: label(id),
         estimate: strandEstimate(frontier, id),
       })),
+  );
+}
+
+/** `/me` and the pay overlay over it (`/me/pay/<learner>`, features/pay/
+ * address.ts): the levels stay mounted behind "Choose your plan", so the
+ * pause's Continue with AMP opens over them and closing returns to them. */
+export function OwnRecordHost() {
+  return (
+    <>
+      <OwnRecordScreen />
+      <RouteSheetOutlet />
+    </>
   );
 }
 

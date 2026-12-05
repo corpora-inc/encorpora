@@ -79,8 +79,15 @@ const budget = {
    * hashed names in the preload lists), +43 to +118 B over the round's
    * 306,287 B: the one scrim's chunk in the lists of every layer that
    * dims, a popover kept open by a scroll inside it, and a layer's wait
-   * left out of the page's arrival. */
-  entryJs: 299.3 * KB,
+   * left out of the page's arrival.
+   * r3-walk-faults: 299.2 to 299.9 KB, +710 B: "Choose your plan" opens
+   * over `/me` and over practice and closes back to them, so the router
+   * holds their overlay routes (one builder for every host's), the frame
+   * and the scroll rule read a pay overlay's address before any screen
+   * (features/pay/overlay-path.ts, a leaf: the rest of features/pay/address
+   * stays with pay), and the app screen keeps practice under the sheet. The
+   * sheet and the pay screens load with the overlay. */
+  entryJs: 300.0 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. */

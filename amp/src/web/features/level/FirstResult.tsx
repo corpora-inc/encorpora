@@ -3,10 +3,7 @@ import { useEffect, useState } from "react";
 import type { SignedInMe } from "../../../account/contracts";
 import { areas, strandAreas } from "../../../curriculum/areas";
 import { areaLevels, dashboardLevel } from "../../../learning/area-levels";
-import {
-  checkpointSince,
-  type Checkpoint,
-} from "../../../learning/checkpoints";
+import type { Checkpoint } from "../../../learning/checkpoints";
 import type { FreeAllowance } from "../../../learning/free-allowance";
 import { track } from "../../lib/analytics";
 import type { AuthSession } from "../../auth";
@@ -207,7 +204,9 @@ export function CheckpointResult({
   const left = workbook ? allowance.workbooks.available : 0;
   return (
     <Sheet
-      open={sheet.open}
+      // It opens whole: with its lines (none, one or two) known, so nothing
+      // under the title moves once it shows (a reload reads them first).
+      open={sheet.open && lines !== null}
       onOpenChange={(open) => {
         if (!open) setGrownUp(false);
         sheet.onOpenChange(open);
@@ -299,7 +298,8 @@ function ShowGrownUp({ onShow }: { onShow: () => void }) {
 }
 
 /** A checkpoint's progress lines for this reader: null while they load,
- * the count alone if they fail. */
+ * none if they fail (the title says the count). Practice reads them before
+ * it opens the sheet (app/LegacyApp.tsx), so they paint with it. */
 function useCheckpointLines(
   learner: { id: string },
   at: Checkpoint,
@@ -318,12 +318,14 @@ function useCheckpointLines(
   return progress.data
     ? progressLines(progress.data, reader)
     : progress.error
-      ? [`${at - checkpointSince(at)} more problems done.`]
+      ? []
       : null;
 }
 
-/** What moved, held in its two lines while it loads. */
+/** What moved, held in its two lines while it loads; nothing at all when
+ * nothing moved, so the sheet's spacing has no empty row. */
 function Lines({ lines }: { lines: string[] | null }) {
+  if (lines?.length === 0) return null;
   return (
     <ul className={styles.lines} data-progress-lines="">
       {lines ? (

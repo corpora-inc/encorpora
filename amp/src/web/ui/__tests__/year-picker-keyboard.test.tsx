@@ -46,7 +46,7 @@ function Field({
   );
 }
 
-test("the year field works from the keyboard alone, as a listbox in its dialog", async () => {
+test("the year field works from the keyboard alone, its years a list anchored to it", async () => {
   const user = userEvent.setup();
   const changed = vi.fn();
   render(<Field adult onChange={changed} />);
@@ -56,8 +56,9 @@ test("the year field works from the keyboard alone, as a listbox in its dialog",
   expect(document.activeElement).toBe(field);
   await user.keyboard("{Enter}");
 
-  screen.getByRole("dialog", { name: "Birth year, Morgan" });
   const list = screen.getByRole("listbox", { name: "Birth year, Morgan" });
+  // Not a dialog: nothing modal opens, and nothing dims.
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.activeElement).toBe(list);
   const options = screen.getAllByRole("option");
   expect(options.map((option) => option.textContent)).toEqual([
@@ -72,7 +73,7 @@ test("the year field works from the keyboard alone, as a listbox in its dialog",
   // The list is the one tab stop; the tiles never take focus themselves.
   expect(options.every((option) => option.tabIndex === -1)).toBe(true);
 
-  // Arrows move without choosing: the dialog stays open.
+  // Arrows move without choosing: the list stays open.
   await user.keyboard("{ArrowDown}");
   expect(active(list).textContent).toBe(String(years[0]));
   await user.keyboard("{ArrowRight}{ArrowRight}");
@@ -92,7 +93,7 @@ test("the year field works from the keyboard alone, as a listbox in its dialog",
   await user.keyboard("{Home}");
   expect(active(list).textContent).toBe("Adult");
   expect(changed).not.toHaveBeenCalled();
-  screen.getByRole("dialog");
+  screen.getByRole("listbox");
 
   // Typing the digits jumps to that year; Enter chooses it and closes.
   const target = String(years[9]);
@@ -100,7 +101,7 @@ test("the year field works from the keyboard alone, as a listbox in its dialog",
   expect(active(list).textContent).toBe(target);
   await user.keyboard("{Enter}");
   expect(changed).toHaveBeenCalledWith(target);
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("listbox")).toBeNull();
   // Focus is back on the field, which now reads the year.
   expect(document.activeElement).toBe(
     screen.getByRole("button", { name: `Birth year, Morgan: ${target}` }),
@@ -118,13 +119,13 @@ test("the year field works from the keyboard alone, as a listbox in its dialog",
   // Space chooses too.
   await user.keyboard("{ArrowRight} ");
   expect(changed).toHaveBeenLastCalledWith(String(years[10]));
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("listbox")).toBeNull();
 
   // Escape closes without choosing, and focus returns to the field.
   await user.keyboard("{Enter}");
   screen.getByRole("listbox");
   await user.keyboard("{ArrowLeft}{Escape}");
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("listbox")).toBeNull();
   expect(changed).toHaveBeenCalledTimes(2);
   expect(document.activeElement).toBe(
     screen.getByRole("button", {
