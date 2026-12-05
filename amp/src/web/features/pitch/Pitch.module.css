@@ -77,6 +77,8 @@
 }
 .copy {
   grid-area: copy;
+  /* The headline is sized to this column (cqi), so it fits on one line. */
+  container-type: inline-size;
   display: grid;
   gap: var(--space-3);
 }
@@ -103,11 +105,20 @@
   margin: 0;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-weight: 400;
-  font-size: clamp(32px, 3.6vw + 16px, 60px);
+  /* Its size for the screen, else whatever keeps it on one line of its
+     column: the line is 8.4 times as wide as it is tall at most, a margin
+     past Iowan's 10.8 for the fallbacks. In the first layout, so nothing
+     moves. */
+  --title-fit: 8.4cqi;
+  font-size: max(26px, min(clamp(32px, 3.6vw + 16px, 60px), var(--title-fit)));
   line-height: 1.08;
   letter-spacing: -0.025em;
   text-wrap: balance;
   color: var(--color-on-surface);
+}
+/* "AMP + effort =" never breaks: "=" never starts a line. */
+.titleHold {
+  white-space: nowrap;
 }
 .lede {
   margin: 0;
@@ -131,7 +142,7 @@
     padding-top: var(--space-3);
   }
   .title {
-    font-size: clamp(44px, 5vw - 4px, 60px);
+    font-size: max(26px, min(clamp(44px, 5vw - 4px, 60px), var(--title-fit)));
   }
   .lede {
     font-size: clamp(17px, 1.6vw, 20px);
@@ -162,7 +173,7 @@
     --pitch-width: clamp(1180px, 72vw, 1400px);
   }
   .title {
-    font-size: clamp(60px, 3.66vw, 72px);
+    font-size: max(26px, min(clamp(60px, 3.66vw, 72px), var(--title-fit)));
   }
   .lede {
     font-size: clamp(20px, 1.15vw, 22px);
