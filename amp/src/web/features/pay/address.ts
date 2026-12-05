@@ -1,5 +1,6 @@
 import type { SignedInMe } from "../../../account/contracts";
 import { childFamily } from "../spaces/learner-urls";
+import { CHILD_PAGE, PRACTICE } from "./overlay-path";
 
 /*
  * Where paying lives (docs/architecture/web-app.md, "Pay"): an overlay
@@ -18,47 +19,12 @@ import { childFamily } from "../spaces/learner-urls";
  * education-funds step live in the pay store (store.ts).
  */
 
-export type PayView =
-  | { kind: "choose" }
-  | { kind: "done" }
-  | { kind: "invoice"; invoiceId: string };
-
-export type PayAddress = {
-  /** The screen behind the overlay, where closing goes. */
-  origin: string;
-  /** The overlay's own address: `<origin>/pay[/<learner>]`. */
-  base: string;
-  learnerId: string;
-  view: PayView;
-};
-
-const CHILD_PAGE = /^\/family\/([^/]+)\/kids\/([^/]+)$/;
-
-/** What a pay overlay's address says, or null if it isn't one. */
-export function payAddress(pathname: string): PayAddress | null {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  const match = /^(.*?)\/pay(\/.*)?$/.exec(path);
-  if (!match) return null;
-  const origin = match[1] || "/";
-  const rest = (match[2] ?? "").split("/").filter(Boolean);
-  const child = CHILD_PAGE.exec(origin);
-  let learnerId = child ? decodeURIComponent(child[2]!) : undefined;
-  let base = `${origin}/pay`;
-  if (!child) {
-    const named = rest.shift();
-    if (!named) return null;
-    learnerId = decodeURIComponent(named);
-    base = `${origin}/pay/${named}`;
-  }
-  const [step, id] = rest;
-  const view: PayView =
-    step === "done"
-      ? { kind: "done" }
-      : step === "invoice" && id
-        ? { kind: "invoice", invoiceId: decodeURIComponent(id) }
-        : { kind: "choose" };
-  return { origin, base, learnerId: learnerId!, view };
-}
+export {
+  payAddress,
+  practiceUnderPay,
+  type PayAddress,
+  type PayView,
+} from "./overlay-path";
 
 /** The overlay over `origin` for a learner: on their own page, its `/pay`;
  * anywhere else, `/pay/<learner>`. */
@@ -83,10 +49,6 @@ export function learnerOrigin(me: SignedInMe, learnerId: string) {
     : "/account";
 }
 
-/** A learner's practice, mixed or held to a type, a skill or an area
- * (features/spaces/identity.ts `practicePath`). */
-const PRACTICE = /^\/practice\/[^/]+(?:\/(?:types|skills|areas)\/[^/]+)?$/;
-
 /** The screens a pay overlay opens over (app/family-routes.tsx, router.tsx,
  * app/account-overlays.tsx): the family's Today, a child's page, the
  * settings hubs (family Settings, `/account`), Billing, and the adult's own
@@ -103,11 +65,3 @@ const HOSTS = [
 ];
 export const isPayHost = (pathname: string) =>
   HOSTS.some((host) => host.test(pathname.replace(/\/+$/, "")));
-
-/** The practice a pay overlay is open over (`/practice/<learner>/pay/…`),
- * or null: the practice screen behind it keeps showing that practice, as
- * if the overlay's own address were not there (app/router.tsx, app-routes.ts). */
-export function practiceUnderPay(pathname: string): string | null {
-  const address = payAddress(pathname);
-  return address && PRACTICE.test(address.origin) ? address.origin : null;
-}

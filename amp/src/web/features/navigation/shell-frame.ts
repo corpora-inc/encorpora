@@ -7,7 +7,7 @@
  * words, is the space's (features/spaces/resolve.ts): this only places the
  * screen.
  */
-import { payAddress, practiceUnderPay } from "../pay/address";
+import { payAddress, practiceUnderPay } from "../pay/overlay-path";
 
 export type ProgressTab = "overview" | "pathways" | "inventory";
 export type AccountTab = "account";

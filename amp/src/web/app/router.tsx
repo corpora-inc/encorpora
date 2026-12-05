@@ -24,7 +24,7 @@ import { signedInHint } from "../lib/session-hint";
 import { mayShowPitch } from "../features/pitch/home-decision";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { usePayStore } from "../features/pay/store";
-import { payAddress, practiceUnderPay } from "../features/pay/address";
+import { payAddress, practiceUnderPay } from "../features/pay/overlay-path";
 import type { AuthSession } from "../auth";
 import { setPitchShown } from "../lib/analytics";
 import { showsPitch } from "../features/pitch/shows-pitch";
