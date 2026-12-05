@@ -86,20 +86,24 @@ export function usePlanPrices() {
 const per = (offer: AnnualOffer) =>
   `${formatPrice(offer.amountMinor)}\u00a0a\u00a0${offer.interval}`;
 
-/** "$599 a year or $59 a month"; monthly first for an adult learning for
- * themselves ("$59 a month, or $599 a year"). Null without a plan. */
-export function priceLine(
-  offers: readonly AnnualOffer[],
-  lead: "year" | "month" = "year",
-): string | null {
-  const year = offers.find((offer) => offer.interval === "year");
-  const month = offers.find((offer) => offer.interval === "month");
-  if (year && month)
-    return lead === "month"
-      ? `${per(month)}, or ${per(year)}`
-      : `${per(year)} or ${per(month)}`;
-  const only = year ?? month;
-  return only ? per(only) : null;
+/** The plans in the one order every surface shows them: the year first,
+ * then the month (an ask, a checkpoint, the grown-up view, the pause and
+ * "Choose your plan" alike). */
+export function inPlanOrder<T extends Pick<AnnualOffer, "interval">>(
+  offers: readonly T[],
+): T[] {
+  const rank = (offer: T) => (offer.interval === "year" ? 0 : 1);
+  return [...offers].sort((a, b) => rank(a) - rank(b));
+}
+
+/** "$599 a year or $59 a month", in plan order (`inPlanOrder`), for every
+ * reader. Null without a plan. */
+export function priceLine(offers: readonly AnnualOffer[]): string | null {
+  const shown = inPlanOrder(offers);
+  if (!shown.length) return null;
+  return shown.length > 1
+    ? `${per(shown[0]!)} or ${per(shown[1]!)}`
+    : per(shown[0]!);
 }
 
 /** A program's annual price, paid from its account by invoice: "$599 a year,

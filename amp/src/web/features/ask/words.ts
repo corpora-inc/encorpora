@@ -81,8 +81,8 @@ export function askFact(
 }
 
 /** What a plan gives and costs, in one line: the program's invoice when the
- * account pays with one, else the card plans (monthly first for an adult
- * learning for themselves); a tutor's students' parents pay their own way. */
+ * account pays with one, else the card plans, the year first for everyone
+ * (plans/offers `priceLine`); a tutor's students' parents pay their own way. */
 export function askOffer(
   persona: Exclude<AskPersona, "teacher">,
   prices: Parameters<typeof priceLine>[0],
@@ -95,7 +95,7 @@ export function askOffer(
     return "Each student’s parent can continue AMP from their own page.";
   const line = program
     ? programPriceLine(program)
-    : priceLine(prices, persona === "adult" ? "month" : "year");
+    : priceLine(prices);
   if (!line) return null;
   return bare
     ? `${line[0]!.toUpperCase()}${line.slice(1)}.`
