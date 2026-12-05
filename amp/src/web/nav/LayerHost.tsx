@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { filmCatalogueOptions } from "../features/films/film-catalogue";
 import { useSessionOrNull } from "../lib/session";
 import { useParams } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
@@ -108,6 +109,28 @@ export function LayerHost({
         logAhead("The lesson layer's code did not preload", error),
       );
   }, [open]);
+  // A skill's sheet and search list films, and either can open from any
+  // screen: the film catalogue (its own chunk) is fetched once the screen is
+  // idle, and at the latest with the first layer, so they never wait for it.
+  const client = useQueryClient();
+  useEffect(() => {
+    const warm = () =>
+      void client
+        .fetchQuery(filmCatalogueOptions)
+        .catch((error: unknown) =>
+          logAhead("The film catalogue did not preload", error),
+        );
+    if (open) {
+      warm();
+      return;
+    }
+    if (typeof requestIdleCallback !== "function") {
+      const timer = setTimeout(warm, 2_000);
+      return () => clearTimeout(timer);
+    }
+    const idle = requestIdleCallback(warm, { timeout: 5_000 });
+    return () => cancelIdleCallback(idle);
+  }, [client, open]);
   return (
     // Each layer's own way back (a lesson's recovery) steps up one level.
     <LayerBackProvider value={layers.close}>

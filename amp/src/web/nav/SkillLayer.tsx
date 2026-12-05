@@ -11,7 +11,7 @@ import {
 } from "../features/pathways/model";
 import { FilmCards } from "../features/films/FilmCards";
 import { skillFilms } from "../features/films/skill-films";
-import { lessonFilms } from "../../content/lesson-films";
+import { filmCatalogueOptions } from "../features/films/film-catalogue";
 import {
   neighborLabel,
   skillNeighbors,
@@ -83,17 +83,26 @@ export function SkillLayer({
     ),
     enabled: !!session && !!learner,
   });
-  const waiting = !catalog.data || (!!learner && own.isPending && !!session);
+  // The film catalogue is its own chunk: the sheet waits for it with the
+  // skill, so its films are there in the frame the body first paints.
+  const filmCatalogue = useQuery(filmCatalogueOptions);
+  const waiting =
+    !catalog.data ||
+    !filmCatalogue.data ||
+    (!!learner && own.isPending && !!session);
+  const failed = catalog.isError || filmCatalogue.isError;
   const types =
     catalog.data?.templates.filter((template) => template.skillId === skill) ??
     [];
   // Every film the skill has, from the film catalogue: at the top, so a
   // film is never only behind one problem type's lesson.
-  const films = skillFilms(types, undefined, skill);
+  const films = skillFilms(types, filmCatalogue.data ?? {}, skill);
   // Every problem type whose lesson has a film, shared or its own: the
   // cards above offer a shared film once, its rows each say so.
   const filmed = new Set(
-    types.filter((type) => lessonFilms[type.id]).map((type) => type.id),
+    types
+      .filter((type) => filmCatalogue.data?.[type.id])
+      .map((type) => type.id),
   );
   return (
     <Sheet
@@ -116,7 +125,7 @@ export function SkillLayer({
       }
     >
       {waiting ? (
-        catalog.isError ? (
+        failed ? (
           <p role="alert">
             The skill didn’t load. Check your connection, then try again.
           </p>

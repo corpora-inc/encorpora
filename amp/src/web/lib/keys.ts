@@ -86,6 +86,8 @@ export const qk = {
   /** The whole learning catalog the search corpus is built from
    * (features/search/search-corpus.ts): the same for every visitor. */
   searchCatalog: () => ["search-catalog"] as const,
+  /** Every published film (features/films/film-catalogue.ts), its own chunk. */
+  filmCatalogue: () => ["film-catalogue"] as const,
   /** The curriculum as the map reads it (lib/learning-view.ts): the same for
    * every visitor. */
   pathwaysCatalog: () => ["pathways-catalog"] as const,
