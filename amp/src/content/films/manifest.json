@@ -1371,6 +1371,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "budget-percent-share": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
   "budget-whole-items": {
     "id": "affine-linear-inequality--sa",
     "version": "7d09bd1705f1bf33df7ea6cf31419727e869d6b36e75579923ecb87a75e58043",
@@ -3062,6 +3084,28 @@
     ],
     "skill": "unit-fractions"
   },
+  "constraint-feasible": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
+  },
   "context-domain-range": {
     "id": "graph-domain-range--sg",
     "version": "db4061281b33fce5d780ac34ad5bfd81c7d085c3c51fc4003fa3c4a53cbcb0ac",
@@ -3443,6 +3487,28 @@
       }
     ],
     "skill": "count-to-20"
+  },
+  "count-relation-chain": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
   },
   "count-sequence-missing": {
     "id": "count-sequence-missing--fn",
@@ -8029,6 +8095,28 @@
     ],
     "skill": "area-by-counting-squares"
   },
+  "incentive-compare": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
   "independence-test": {
     "id": "independence-test",
     "version": "3f44dadadd4117e82cfe519f3dbbad1aa2e1828fd2e663972b815462abe57a88",
@@ -11130,6 +11218,28 @@
     ],
     "skill": "surface-area"
   },
+  "net-worth-statement": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
+  },
   "nonlinear-formula-isolate": {
     "id": "formula-isolate--sf",
     "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
@@ -12096,6 +12206,28 @@
         "duration": 157.03997732426305
       }
     ]
+  },
+  "payroll-property-tax": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
   },
   "percent-amounts-blanks": {
     "id": "percent-amounts-blanks",
@@ -17595,6 +17727,28 @@
     ],
     "skill": "linear-systems"
   },
+  "system-equation-choice": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
+  },
   "system-expression-value": {
     "id": "system-intersection-reason--sg",
     "version": "4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79",
@@ -17663,6 +17817,28 @@
       }
     ],
     "skill": "linear-systems"
+  },
+  "system-model-value": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
   },
   "system-second-equation": {
     "id": "system-intersection-reason--sg",
@@ -17821,6 +17997,28 @@
       }
     ],
     "skill": "categorical-data"
+  },
+  "tax-bracket-owed": {
+    "id": "tax-bracket-owed--st",
+    "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+    "title": "Apply each rule to its own dollars",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+    "duration": 606.31,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tax-bracket-owed--st/f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841/audio.m4a",
+        "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
+        "duration": 606.31
+      }
+    ],
+    "skill": "financial-literacy-middle"
   },
   "tax-kinds-defined": {
     "id": "profit-cost-breakeven--sp",
@@ -18141,6 +18339,28 @@
       }
     ],
     "skill": "arithmetic-patterns"
+  },
+  "total-and-cost-equation": {
+    "id": "system-model-value--ss",
+    "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+    "title": "Systems that model two constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+    "duration": 432.57,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-model-value--ss/fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb/audio.m4a",
+        "version": "fb5f216e7618b6e527460eab27ef676c996118ea31c19fd57b50cf71ee48dcbb",
+        "duration": 432.57
+      }
+    ],
+    "skill": "systems-modeling"
   },
   "transformation-composition-image": {
     "id": "identify-rigid-motion--si",
@@ -19415,6 +19635,50 @@
       }
     ],
     "skill": "operation-properties"
+  },
+  "whole-number-equality-choice": {
+    "id": "whole-number-equation-truth--sw",
+    "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+    "title": "True and false equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+    "duration": 288.18002267573695,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+        "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+        "duration": 288.18002267573695
+      }
+    ]
+  },
+  "whole-number-equation-truth": {
+    "id": "whole-number-equation-truth--sw",
+    "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+    "title": "True and false equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+    "duration": 288.18002267573695,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/whole-number-equation-truth--sw/9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5/audio.m4a",
+        "version": "9803380587b1214620e1af339e5832d2614eb95096214fc6435ebafc204bc7f5",
+        "duration": 288.18002267573695
+      }
+    ]
   },
   "whole-pack-ribbon-choice": {
     "id": "seats-needed--ss",
