@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import type { ProblemLessonView } from "../../../content/problem-lessons";
-import { FILM_CAPABILITY } from "../../../content/lesson-films";
+import { FILM_CAPABILITY } from "../../../content/lesson-film-schema";
 import { request } from "../../lib/api";
 import { qk } from "../../lib/keys";
 
