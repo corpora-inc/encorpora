@@ -1,0 +1,6801 @@
+{
+  "id": "profit-cost-breakeven--sp",
+  "title": "Profit, cost and taxes",
+  "skill": "financial-literacy-elementary",
+  "teaches": [
+    "tax-kinds-defined",
+    "supply-price-choice"
+  ],
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          12
+        ],
+        "points": {
+          "counterP0": [
+            1,
+            2
+          ],
+          "counterP1": [
+            13,
+            2
+          ],
+          "counterP2": [
+            13,
+            3
+          ],
+          "counterP3": [
+            1,
+            3
+          ],
+          "legLA": [
+            2,
+            0.8
+          ],
+          "legLB": [
+            2,
+            2
+          ],
+          "legRA": [
+            12,
+            0.8
+          ],
+          "legRB": [
+            12,
+            2
+          ],
+          "canopyP0": [
+            0.5,
+            10
+          ],
+          "canopyP1": [
+            13.5,
+            10
+          ],
+          "canopyP2": [
+            12,
+            12
+          ],
+          "canopyP3": [
+            2,
+            12
+          ],
+          "standP": [
+            7,
+            10.7
+          ],
+          "muffin0CupP0": [
+            4.56,
+            3.2399999999999998
+          ],
+          "muffin0CupP1": [
+            5.4399999999999995,
+            3.2399999999999998
+          ],
+          "muffin0CupP2": [
+            5.4399999999999995,
+            3.88
+          ],
+          "muffin0CupP3": [
+            4.56,
+            3.88
+          ],
+          "muffin0TopP": [
+            5,
+            3.944
+          ],
+          "muffin0Chip0P": [
+            4.744,
+            3.92
+          ],
+          "muffin0Chip1P": [
+            5,
+            4.12
+          ],
+          "muffin0Chip2P": [
+            5.256,
+            3.92
+          ],
+          "muffin1CupP0": [
+            6.56,
+            3.2399999999999998
+          ],
+          "muffin1CupP1": [
+            7.4399999999999995,
+            3.2399999999999998
+          ],
+          "muffin1CupP2": [
+            7.4399999999999995,
+            3.88
+          ],
+          "muffin1CupP3": [
+            6.56,
+            3.88
+          ],
+          "muffin1TopP": [
+            7,
+            3.944
+          ],
+          "muffin1Chip0P": [
+            6.744,
+            3.92
+          ],
+          "muffin1Chip1P": [
+            7,
+            4.12
+          ],
+          "muffin1Chip2P": [
+            7.256,
+            3.92
+          ],
+          "muffin2CupP0": [
+            8.56,
+            3.2399999999999998
+          ],
+          "muffin2CupP1": [
+            9.440000000000001,
+            3.2399999999999998
+          ],
+          "muffin2CupP2": [
+            9.440000000000001,
+            3.88
+          ],
+          "muffin2CupP3": [
+            8.56,
+            3.88
+          ],
+          "muffin2TopP": [
+            9,
+            3.944
+          ],
+          "muffin2Chip0P": [
+            8.744,
+            3.92
+          ],
+          "muffin2Chip1P": [
+            9,
+            4.12
+          ],
+          "muffin2Chip2P": [
+            9.256,
+            3.92
+          ],
+          "priceP": [
+            7,
+            6
+          ],
+          "billAP0": [
+            0.6,
+            7
+          ],
+          "billAP1": [
+            6.3999999999999995,
+            7
+          ],
+          "billAP2": [
+            6.3999999999999995,
+            9.1
+          ],
+          "billAP3": [
+            0.6,
+            9.1
+          ],
+          "rentalP": [
+            3.5,
+            8
+          ],
+          "billBP0": [
+            7.2,
+            7
+          ],
+          "billBP1": [
+            13,
+            7
+          ],
+          "billBP2": [
+            13,
+            9.1
+          ],
+          "billBP3": [
+            7.2,
+            9.1
+          ],
+          "permitP": [
+            10.1,
+            8
+          ]
+        },
+        "parts": [
+          {
+            "id": "counter",
+            "poly": [
+              "counterP0",
+              "counterP1",
+              "counterP2",
+              "counterP3"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "start": true
+          },
+          {
+            "id": "legL",
+            "seg": [
+              "legLA",
+              "legLB"
+            ],
+            "ink": "wood",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "legR",
+            "seg": [
+              "legRA",
+              "legRB"
+            ],
+            "ink": "wood",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "canopy",
+            "poly": [
+              "canopyP0",
+              "canopyP1",
+              "canopyP2",
+              "canopyP3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "stand",
+            "label": "\\text{MUFFINS}",
+            "at": "standP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "muffin0Cup",
+            "poly": [
+              "muffin0CupP0",
+              "muffin0CupP1",
+              "muffin0CupP2",
+              "muffin0CupP3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true,
+            "group": "muffin0"
+          },
+          {
+            "id": "muffin0Top",
+            "circle": "muffin0TopP",
+            "r": 0.576,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true,
+            "group": "muffin0"
+          },
+          {
+            "id": "muffin0Chip0",
+            "circle": "muffin0Chip0P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin0"
+          },
+          {
+            "id": "muffin0Chip1",
+            "circle": "muffin0Chip1P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin0"
+          },
+          {
+            "id": "muffin0Chip2",
+            "circle": "muffin0Chip2P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin0"
+          },
+          {
+            "id": "muffin1Cup",
+            "poly": [
+              "muffin1CupP0",
+              "muffin1CupP1",
+              "muffin1CupP2",
+              "muffin1CupP3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true,
+            "group": "muffin1"
+          },
+          {
+            "id": "muffin1Top",
+            "circle": "muffin1TopP",
+            "r": 0.576,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true,
+            "group": "muffin1"
+          },
+          {
+            "id": "muffin1Chip0",
+            "circle": "muffin1Chip0P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin1"
+          },
+          {
+            "id": "muffin1Chip1",
+            "circle": "muffin1Chip1P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin1"
+          },
+          {
+            "id": "muffin1Chip2",
+            "circle": "muffin1Chip2P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin1"
+          },
+          {
+            "id": "muffin2Cup",
+            "poly": [
+              "muffin2CupP0",
+              "muffin2CupP1",
+              "muffin2CupP2",
+              "muffin2CupP3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true,
+            "group": "muffin2"
+          },
+          {
+            "id": "muffin2Top",
+            "circle": "muffin2TopP",
+            "r": 0.576,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true,
+            "group": "muffin2"
+          },
+          {
+            "id": "muffin2Chip0",
+            "circle": "muffin2Chip0P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin2"
+          },
+          {
+            "id": "muffin2Chip1",
+            "circle": "muffin2Chip1P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin2"
+          },
+          {
+            "id": "muffin2Chip2",
+            "circle": "muffin2Chip2P",
+            "r": 0.052000000000000005,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin2"
+          },
+          {
+            "id": "price",
+            "label": "\\$5\\text{ each}",
+            "at": "priceP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "billA",
+            "poly": [
+              "billAP0",
+              "billAP1",
+              "billAP2",
+              "billAP3"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "rental",
+            "label": "\\text{Oven }\\$28",
+            "at": "rentalP",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "billB",
+            "poly": [
+              "billBP0",
+              "billBP1",
+              "billBP2",
+              "billBP3"
+            ],
+            "fill": "paper",
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "permit",
+            "label": "\\text{Permit }\\$12",
+            "at": "permitP",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Before this muffin stand sells anything, the baker pays twenty-eight dollars to rent the oven, and twelve dollars for a market permit.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "header",
+              "text": "Before the first sale"
+            },
+            {
+              "do": "text",
+              "text": "What must the stand earn back?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "billA",
+                "rental"
+              ],
+              "at": "twenty-eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "billB",
+                "permit"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "28+12=40",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those are fixed costs. Forty dollars for this market day, however many muffins are made.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "term",
+              "word": "Fixed costs",
+              "meaning": "Stay the same even when the number made changes.",
+              "at": "fixed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "billA",
+                "billB"
+              ],
+              "at": "however"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "At five dollars each, eight muffins bring in forty dollars. So eight sales pay for everything!",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Will eight sales cover every cost?"
+            },
+            {
+              "do": "write",
+              "tex": "8\\times5=40",
+              "at": "forty"
+            },
+            {
+              "do": "text",
+              "text": "Does $40 in sales cover every cost?",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There's one more cost: making each muffin. Let's follow where the five dollars go.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where do the five dollars go?"
+            },
+            {
+              "do": "text",
+              "text": "Making each muffin also costs money.",
+              "at": "making"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          11
+        ],
+        "points": {
+          "muffinCupP0": [
+            6.395,
+            8.43
+          ],
+          "muffinCupP1": [
+            7.6049999999999995,
+            8.43
+          ],
+          "muffinCupP2": [
+            7.6049999999999995,
+            9.31
+          ],
+          "muffinCupP3": [
+            6.395,
+            9.31
+          ],
+          "muffinTopP": [
+            7,
+            9.398
+          ],
+          "muffinChip0P": [
+            6.648,
+            9.364999999999998
+          ],
+          "muffinChip1P": [
+            7,
+            9.639999999999999
+          ],
+          "muffinChip2P": [
+            7.352,
+            9.364999999999998
+          ],
+          "coin0P": [
+            2.2,
+            6.8
+          ],
+          "dollar0P": [
+            2.2,
+            6.8
+          ],
+          "coin1P": [
+            4.6,
+            6.8
+          ],
+          "dollar1P": [
+            4.6,
+            6.8
+          ],
+          "coin2P": [
+            7,
+            6.8
+          ],
+          "dollar2P": [
+            7,
+            6.8
+          ],
+          "coin3P": [
+            9.399999999999999,
+            6.8
+          ],
+          "dollar3P": [
+            9.399999999999999,
+            6.8
+          ],
+          "coin4P": [
+            11.8,
+            6.8
+          ],
+          "dollar4P": [
+            11.8,
+            6.8
+          ],
+          "fixedBoxP0": [
+            0.8,
+            1
+          ],
+          "fixedBoxP1": [
+            9.200000000000001,
+            1
+          ],
+          "fixedBoxP2": [
+            9.200000000000001,
+            4.4
+          ],
+          "fixedBoxP3": [
+            0.8,
+            4.4
+          ],
+          "fixedNameP": [
+            5,
+            1.8
+          ],
+          "makeBoxP0": [
+            10,
+            1
+          ],
+          "makeBoxP1": [
+            13.3,
+            1
+          ],
+          "makeBoxP2": [
+            13.3,
+            4.4
+          ],
+          "makeBoxP3": [
+            10,
+            4.4
+          ],
+          "makeNameP": [
+            11.65,
+            1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "fixedBox",
+            "poly": [
+              "fixedBoxP0",
+              "fixedBoxP1",
+              "fixedBoxP2",
+              "fixedBoxP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "makeBox",
+            "poly": [
+              "makeBoxP0",
+              "makeBoxP1",
+              "makeBoxP2",
+              "makeBoxP3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "muffinCup",
+            "poly": [
+              "muffinCupP0",
+              "muffinCupP1",
+              "muffinCupP2",
+              "muffinCupP3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true,
+            "group": "muffin"
+          },
+          {
+            "id": "muffinTop",
+            "circle": "muffinTopP",
+            "r": 0.792,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true,
+            "group": "muffin"
+          },
+          {
+            "id": "muffinChip0",
+            "circle": "muffinChip0P",
+            "r": 0.07150000000000001,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin"
+          },
+          {
+            "id": "muffinChip1",
+            "circle": "muffinChip1P",
+            "r": 0.07150000000000001,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin"
+          },
+          {
+            "id": "muffinChip2",
+            "circle": "muffinChip2P",
+            "r": 0.07150000000000001,
+            "fill": "walnut",
+            "ink": "wood",
+            "start": true,
+            "group": "muffin"
+          },
+          {
+            "id": "coin0",
+            "circle": "coin0P",
+            "r": 0.65,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false,
+            "group": "money0"
+          },
+          {
+            "id": "dollar0",
+            "label": "\\$1",
+            "at": "dollar0P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "group": "money0"
+          },
+          {
+            "id": "coin1",
+            "circle": "coin1P",
+            "r": 0.65,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false,
+            "group": "money1"
+          },
+          {
+            "id": "dollar1",
+            "label": "\\$1",
+            "at": "dollar1P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "group": "money1"
+          },
+          {
+            "id": "coin2",
+            "circle": "coin2P",
+            "r": 0.65,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false,
+            "group": "money2"
+          },
+          {
+            "id": "dollar2",
+            "label": "\\$1",
+            "at": "dollar2P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "group": "money2"
+          },
+          {
+            "id": "coin3",
+            "circle": "coin3P",
+            "r": 0.65,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false,
+            "group": "money3"
+          },
+          {
+            "id": "dollar3",
+            "label": "\\$1",
+            "at": "dollar3P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "group": "money3"
+          },
+          {
+            "id": "coin4",
+            "circle": "coin4P",
+            "r": 0.65,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false,
+            "group": "money4"
+          },
+          {
+            "id": "dollar4",
+            "label": "\\$1",
+            "at": "dollar4P",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "group": "money4"
+          },
+          {
+            "id": "fixedName",
+            "label": "\\text{Toward fixed costs}",
+            "at": "fixedNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "makeName",
+            "label": "\\text{Making}",
+            "at": "makeNameP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each muffin sells for five dollars. Revenue means the money brought in by sales.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Revenue is money from sales"
+            },
+            {
+              "do": "show",
+              "target": [
+                "money0",
+                "money1",
+                "money2",
+                "money3",
+                "money4"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "1\\times5=5"
+            },
+            {
+              "do": "term",
+              "word": "Revenue",
+              "meaning": "Money brought in by sales.",
+              "at": "Revenue"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flour, eggs, and a paper cup cost one dollar per muffin. That is a variable cost: make more muffins, spend more.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "slide",
+              "target": "money4",
+              "by": [
+                -0.15,
+                -3.6
+              ],
+              "at": "one"
+            },
+            {
+              "do": "term",
+              "word": "Variable costs",
+              "meaning": "Grow with the number made.",
+              "at": "variable"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves four dollars to pay back the fixed costs.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "slide",
+              "target": "money0",
+              "by": [
+                0.1,
+                -3.6
+              ],
+              "at": "four"
+            },
+            {
+              "do": "slide",
+              "target": "money1",
+              "by": [
+                -0.5,
+                -3.6
+              ],
+              "at": "four"
+            },
+            {
+              "do": "slide",
+              "target": "money2",
+              "by": [
+                -1.1,
+                -3.6
+              ],
+              "at": "four"
+            },
+            {
+              "do": "slide",
+              "target": "money3",
+              "by": [
+                -1.7,
+                -3.6
+              ],
+              "at": "four"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Each sale leaves 4 dollars"
+            },
+            {
+              "do": "write",
+              "tex": "5-1=4",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So the whole five dollars isn't available. One dollar belongs to the muffin I sold.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "makeBox",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly. We'll count one making cost with every sale. In this example, every muffin made is sold.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "text",
+              "text": "Made = sold in this example."
+            },
+            {
+              "do": "highlight",
+              "target": "makeBox",
+              "at": "making",
+              "until": "In"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -11.5,
+          14,
+          4
+        ],
+        "points": {
+          "belowP0": [
+            4,
+            -10
+          ],
+          "belowP1": [
+            5.3,
+            -10
+          ],
+          "belowP2": [
+            5.3,
+            0
+          ],
+          "belowP3": [
+            4,
+            0
+          ],
+          "aboveP0": [
+            4,
+            0
+          ],
+          "aboveP1": [
+            5.3,
+            0
+          ],
+          "aboveP2": [
+            5.3,
+            2
+          ],
+          "aboveP3": [
+            4,
+            2
+          ],
+          "zeroA": [
+            2.7,
+            0
+          ],
+          "zeroB": [
+            6.6,
+            0
+          ],
+          "tickN40A": [
+            3.7,
+            -10
+          ],
+          "tickN40B": [
+            4,
+            -10
+          ],
+          "tickN36A": [
+            3.7,
+            -9
+          ],
+          "tickN36B": [
+            4,
+            -9
+          ],
+          "tickN32A": [
+            3.7,
+            -8
+          ],
+          "tickN32B": [
+            4,
+            -8
+          ],
+          "tickN28A": [
+            3.7,
+            -7
+          ],
+          "tickN28B": [
+            4,
+            -7
+          ],
+          "tickN24A": [
+            3.7,
+            -6
+          ],
+          "tickN24B": [
+            4,
+            -6
+          ],
+          "tickN20A": [
+            3.7,
+            -5
+          ],
+          "tickN20B": [
+            4,
+            -5
+          ],
+          "tickN16A": [
+            3.7,
+            -4
+          ],
+          "tickN16B": [
+            4,
+            -4
+          ],
+          "tickN12A": [
+            3.7,
+            -3
+          ],
+          "tickN12B": [
+            4,
+            -3
+          ],
+          "tickN8A": [
+            3.7,
+            -2
+          ],
+          "tickN8B": [
+            4,
+            -2
+          ],
+          "tickN4A": [
+            3.7,
+            -1
+          ],
+          "tickN4B": [
+            4,
+            -1
+          ],
+          "tickP0A": [
+            3.7,
+            0
+          ],
+          "tickP0B": [
+            4,
+            0
+          ],
+          "tickP4A": [
+            3.7,
+            1
+          ],
+          "tickP4B": [
+            4,
+            1
+          ],
+          "tickP8A": [
+            3.7,
+            2
+          ],
+          "tickP8B": [
+            4,
+            2
+          ],
+          "zeroLabelP": [
+            1.5,
+            0
+          ],
+          "bottomLabelP": [
+            1.5,
+            -10
+          ],
+          "gaugeTitleP": [
+            7,
+            3.2
+          ],
+          "marker": [
+            4.65,
+            -10
+          ],
+          "pointerA": [
+            5.45,
+            -10
+          ],
+          "pointerB": [
+            6.6,
+            -10
+          ],
+          "sales0P": [
+            10,
+            -3
+          ],
+          "result0P": [
+            10,
+            -5
+          ],
+          "sales1P": [
+            10,
+            -3
+          ],
+          "result1P": [
+            10,
+            -5
+          ],
+          "sales2P": [
+            10,
+            -3
+          ],
+          "result2P": [
+            10,
+            -5
+          ],
+          "sales3P": [
+            10,
+            -3
+          ],
+          "result3P": [
+            10,
+            -5
+          ],
+          "sales4P": [
+            10,
+            -3
+          ],
+          "result4P": [
+            10,
+            -5
+          ],
+          "sales5P": [
+            10,
+            -3
+          ],
+          "result5P": [
+            10,
+            -5
+          ],
+          "sales6P": [
+            10,
+            -3
+          ],
+          "result6P": [
+            10,
+            -5
+          ],
+          "sales7P": [
+            10,
+            -3
+          ],
+          "result7P": [
+            10,
+            -5
+          ],
+          "sales8P": [
+            10,
+            -3
+          ],
+          "result8P": [
+            10,
+            -5
+          ],
+          "sales9P": [
+            10,
+            -3
+          ],
+          "result9P": [
+            10,
+            -5
+          ],
+          "sales10P": [
+            10,
+            -3
+          ],
+          "result10P": [
+            10,
+            -5
+          ],
+          "sales11P": [
+            10,
+            -3
+          ],
+          "result11P": [
+            10,
+            -5
+          ],
+          "fillA": [
+            4.15,
+            -10
+          ],
+          "fillB": [
+            5.15,
+            -10
+          ],
+          "fillC": [
+            5.15,
+            -9.985
+          ],
+          "fillD": [
+            4.15,
+            -9.985
+          ]
+        },
+        "parts": [
+          {
+            "id": "below",
+            "poly": [
+              "belowP0",
+              "belowP1",
+              "belowP2",
+              "belowP3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "above",
+            "poly": [
+              "aboveP0",
+              "aboveP1",
+              "aboveP2",
+              "aboveP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "recovered",
+            "poly": [
+              "fillA",
+              "fillB",
+              "fillC",
+              "fillD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "zeroA",
+              "zeroB"
+            ],
+            "ink": "ink",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN40",
+            "seg": [
+              "tickN40A",
+              "tickN40B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN36",
+            "seg": [
+              "tickN36A",
+              "tickN36B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN32",
+            "seg": [
+              "tickN32A",
+              "tickN32B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN28",
+            "seg": [
+              "tickN28A",
+              "tickN28B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN24",
+            "seg": [
+              "tickN24A",
+              "tickN24B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN20",
+            "seg": [
+              "tickN20A",
+              "tickN20B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN16",
+            "seg": [
+              "tickN16A",
+              "tickN16B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN12",
+            "seg": [
+              "tickN12A",
+              "tickN12B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN8",
+            "seg": [
+              "tickN8A",
+              "tickN8B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN4",
+            "seg": [
+              "tickN4A",
+              "tickN4B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP0",
+            "seg": [
+              "tickP0A",
+              "tickP0B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP4",
+            "seg": [
+              "tickP4A",
+              "tickP4B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP8",
+            "seg": [
+              "tickP8A",
+              "tickP8B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "zeroLabel",
+            "label": "\\$0",
+            "at": "zeroLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "bottomLabel",
+            "label": "-\\$40",
+            "at": "bottomLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gaugeTitle",
+            "label": "\\text{Sales minus costs}",
+            "at": "gaugeTitleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "markerDot",
+            "dot": "marker",
+            "r": 16,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "pointer",
+            "vector": [
+              "pointerA",
+              "pointerB"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "sales0",
+            "label": "0\\text{ sold}",
+            "at": "sales0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "result0",
+            "label": "\\$40\\text{ below}",
+            "at": "result0P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "sales1",
+            "label": "1\\text{ sold}",
+            "at": "sales1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result1",
+            "label": "\\$36\\text{ below}",
+            "at": "result1P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales2",
+            "label": "2\\text{ sold}",
+            "at": "sales2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result2",
+            "label": "\\$32\\text{ below}",
+            "at": "result2P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales3",
+            "label": "3\\text{ sold}",
+            "at": "sales3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result3",
+            "label": "\\$28\\text{ below}",
+            "at": "result3P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales4",
+            "label": "4\\text{ sold}",
+            "at": "sales4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result4",
+            "label": "\\$24\\text{ below}",
+            "at": "result4P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales5",
+            "label": "5\\text{ sold}",
+            "at": "sales5P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result5",
+            "label": "\\$20\\text{ below}",
+            "at": "result5P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales6",
+            "label": "6\\text{ sold}",
+            "at": "sales6P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result6",
+            "label": "\\$16\\text{ below}",
+            "at": "result6P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales7",
+            "label": "7\\text{ sold}",
+            "at": "sales7P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result7",
+            "label": "\\$12\\text{ below}",
+            "at": "result7P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales8",
+            "label": "8\\text{ sold}",
+            "at": "sales8P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result8",
+            "label": "\\$8\\text{ below}",
+            "at": "result8P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales9",
+            "label": "9\\text{ sold}",
+            "at": "sales9P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result9",
+            "label": "\\$4\\text{ below}",
+            "at": "result9P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales10",
+            "label": "10\\text{ sold}",
+            "at": "sales10P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result10",
+            "label": "\\text{Break-even}",
+            "at": "result10P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "sales11",
+            "label": "11\\text{ sold}",
+            "at": "sales11P",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "result11",
+            "label": "\\$4\\text{ profit}",
+            "at": "result11P",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This gauge compares sales with all costs. Below zero means costs are greater than sales. We begin forty dollars below zero.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Climbing out of the hole"
+            },
+            {
+              "do": "write",
+              "tex": "\\$40\\text{ below zero}"
+            },
+            {
+              "do": "highlight",
+              "target": "bottomLabel",
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": "below",
+              "at": "Below",
+              "until": "We"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First sale: five dollars in. Account for one dollar of making cost. We finish thirty-six dollars below zero.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -8.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -8.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -8.75
+                ],
+                "fillC": [
+                  5.15,
+                  -8.75
+                ],
+                "fillD": [
+                  4.15,
+                  -8.75
+                ]
+              },
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -9
+                ],
+                "pointerA": [
+                  5.45,
+                  -9
+                ],
+                "pointerB": [
+                  6.6,
+                  -9
+                ],
+                "fillC": [
+                  5.15,
+                  -9
+                ],
+                "fillD": [
+                  4.15,
+                  -9
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales0",
+                "result0"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales1",
+                "result1"
+              ],
+              "at": "finish"
+            },
+            {
+              "do": "write",
+              "tex": "40-5+1=36\\text{ below zero}",
+              "at": "finish"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second sale: up five, back one. Another four dollars closer.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -7.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -7.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -7.75
+                ],
+                "fillC": [
+                  5.15,
+                  -7.75
+                ],
+                "fillD": [
+                  4.15,
+                  -7.75
+                ]
+              },
+              "at": "up"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -8
+                ],
+                "pointerA": [
+                  5.45,
+                  -8
+                ],
+                "pointerB": [
+                  6.6,
+                  -8
+                ],
+                "fillC": [
+                  5.15,
+                  -8
+                ],
+                "fillD": [
+                  4.15,
+                  -8
+                ]
+              },
+              "at": "back"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales1",
+                "result1"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales2",
+                "result2"
+              ],
+              "at": "Another"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Up five, back one"
+            },
+            {
+              "do": "write",
+              "tex": "5-1=4"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three sold. Five in, one for making. Four dollars closer.",
+          "pause": 0.15,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -6.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -6.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -6.75
+                ],
+                "fillC": [
+                  5.15,
+                  -6.75
+                ],
+                "fillD": [
+                  4.15,
+                  -6.75
+                ]
+              },
+              "at": "Five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -7
+                ],
+                "pointerA": [
+                  5.45,
+                  -7
+                ],
+                "pointerB": [
+                  6.6,
+                  -7
+                ],
+                "fillC": [
+                  5.15,
+                  -7
+                ],
+                "fillD": [
+                  4.15,
+                  -7
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales2",
+                "result2"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales3",
+                "result3"
+              ],
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four sold. Five in, one for making. Four dollars closer.",
+          "pause": 0.15,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -5.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -5.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -5.75
+                ],
+                "fillC": [
+                  5.15,
+                  -5.75
+                ],
+                "fillD": [
+                  4.15,
+                  -5.75
+                ]
+              },
+              "at": "Five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -6
+                ],
+                "pointerA": [
+                  5.45,
+                  -6
+                ],
+                "pointerB": [
+                  6.6,
+                  -6
+                ],
+                "fillC": [
+                  5.15,
+                  -6
+                ],
+                "fillD": [
+                  4.15,
+                  -6
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales3",
+                "result3"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales4",
+                "result4"
+              ],
+              "at": "Four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five sold. Five in, one for making. Four dollars closer.",
+          "pause": 0.15,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -4.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -4.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -4.75
+                ],
+                "fillC": [
+                  5.15,
+                  -4.75
+                ],
+                "fillD": [
+                  4.15,
+                  -4.75
+                ]
+              },
+              "at": "Five",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -5
+                ],
+                "pointerA": [
+                  5.45,
+                  -5
+                ],
+                "pointerB": [
+                  6.6,
+                  -5
+                ],
+                "fillC": [
+                  5.15,
+                  -5
+                ],
+                "fillD": [
+                  4.15,
+                  -5
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales4",
+                "result4"
+              ],
+              "at": "Five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales5",
+                "result5"
+              ],
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six sold. Five in, one for making. Four dollars closer.",
+          "pause": 0.15,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -3.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -3.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -3.75
+                ],
+                "fillC": [
+                  5.15,
+                  -3.75
+                ],
+                "fillD": [
+                  4.15,
+                  -3.75
+                ]
+              },
+              "at": "Five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -4
+                ],
+                "pointerA": [
+                  5.45,
+                  -4
+                ],
+                "pointerB": [
+                  6.6,
+                  -4
+                ],
+                "fillC": [
+                  5.15,
+                  -4
+                ],
+                "fillD": [
+                  4.15,
+                  -4
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales5",
+                "result5"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales6",
+                "result6"
+              ],
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven sold. Five in, one for making. Four dollars closer.",
+          "pause": 0.15,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -2.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -2.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -2.75
+                ],
+                "fillC": [
+                  5.15,
+                  -2.75
+                ],
+                "fillD": [
+                  4.15,
+                  -2.75
+                ]
+              },
+              "at": "Five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -3
+                ],
+                "pointerA": [
+                  5.45,
+                  -3
+                ],
+                "pointerB": [
+                  6.6,
+                  -3
+                ],
+                "fillC": [
+                  5.15,
+                  -3
+                ],
+                "fillD": [
+                  4.15,
+                  -3
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales6",
+                "result6"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales7",
+                "result7"
+              ],
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight sold. Five in, one for making. Eight dollars below zero.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -1.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -1.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -1.75
+                ],
+                "fillC": [
+                  5.15,
+                  -1.75
+                ],
+                "fillD": [
+                  4.15,
+                  -1.75
+                ]
+              },
+              "at": "Five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -2
+                ],
+                "pointerA": [
+                  5.45,
+                  -2
+                ],
+                "pointerB": [
+                  6.6,
+                  -2
+                ],
+                "fillC": [
+                  5.15,
+                  -2
+                ],
+                "fillD": [
+                  4.15,
+                  -2
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales7",
+                "result7"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales8",
+                "result8"
+              ],
+              "at": "Eight",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Eight sales gave us forty dollars, but making eight muffins cost eight dollars. That's the cost I missed.",
+          "pause": 1.19,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Eight sales: a loss of 8 dollars"
+            },
+            {
+              "do": "write",
+              "tex": "40+8=48\\text{ in costs}",
+              "at": "cost"
+            },
+            {
+              "do": "write",
+              "tex": "48-40=8\\text{ short}",
+              "at": "missed"
+            },
+            {
+              "do": "text",
+              "text": "Revenue: $40",
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine sold. Five in, one for making. Four dollars below zero.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two more climbs to zero"
+            },
+            {
+              "do": "write",
+              "tex": "5-1=4"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -0.75
+                ],
+                "pointerA": [
+                  5.45,
+                  -0.75
+                ],
+                "pointerB": [
+                  6.6,
+                  -0.75
+                ],
+                "fillC": [
+                  5.15,
+                  -0.75
+                ],
+                "fillD": [
+                  4.15,
+                  -0.75
+                ]
+              },
+              "at": "Five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -1
+                ],
+                "pointerA": [
+                  5.45,
+                  -1
+                ],
+                "pointerB": [
+                  6.6,
+                  -1
+                ],
+                "fillC": [
+                  5.15,
+                  -1
+                ],
+                "fillD": [
+                  4.15,
+                  -1
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales8",
+                "result8"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales9",
+                "result9"
+              ],
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten sold. Five in, one for making. Exactly zero.",
+          "pause": 2.27,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  0.25
+                ],
+                "pointerA": [
+                  5.45,
+                  0.25
+                ],
+                "pointerB": [
+                  6.6,
+                  0.25
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "Five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  0
+                ],
+                "pointerA": [
+                  5.45,
+                  0
+                ],
+                "pointerB": [
+                  6.6,
+                  0
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales9",
+                "result9"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales10",
+                "result10"
+              ],
+              "at": "Exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "zero"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Break-even: no profit, no loss"
+            },
+            {
+              "do": "write",
+              "tex": "10\\times5=40+10\\times1",
+              "at": "Exactly"
+            },
+            {
+              "do": "answer",
+              "tex": "50=50",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Break-even means revenue equals all costs. Ten climbs of four dollars cover the forty-dollar starting cost.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many climbs cover 40 dollars?"
+            },
+            {
+              "do": "write",
+              "tex": "40\\div(5-1)=10",
+              "at": "Ten"
+            },
+            {
+              "do": "text",
+              "text": "10 muffins to break even.",
+              "at": "cover"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The eleventh sale brings five in, with one for making. Four dollars above zero: our first profit.",
+          "pause": 1.69,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The first profit"
+            },
+            {
+              "do": "write",
+              "tex": "5-1=4",
+              "at": "Four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  1.25
+                ],
+                "pointerA": [
+                  5.45,
+                  1.25
+                ],
+                "pointerB": [
+                  6.6,
+                  1.25
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  1
+                ],
+                "pointerA": [
+                  5.45,
+                  1
+                ],
+                "pointerB": [
+                  6.6,
+                  1
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales10",
+                "result10"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales11",
+                "result11"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$4\\text{ profit}",
+              "at": "profit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          10
+        ],
+        "points": {
+          "revenueP0": [
+            1.8,
+            6.8
+          ],
+          "revenueP1": [
+            11.8,
+            6.8
+          ],
+          "revenueP2": [
+            11.8,
+            8.3
+          ],
+          "revenueP3": [
+            1.8,
+            8.3
+          ],
+          "revenueLP": [
+            6.8,
+            9
+          ],
+          "variableP0": [
+            1.8,
+            6.8
+          ],
+          "variableP1": [
+            3.8,
+            6.8
+          ],
+          "variableP2": [
+            3.8,
+            8.3
+          ],
+          "variableP3": [
+            1.8,
+            8.3
+          ],
+          "fixedP0": [
+            3.8,
+            6.8
+          ],
+          "fixedP1": [
+            7,
+            6.8
+          ],
+          "fixedP2": [
+            7,
+            8.3
+          ],
+          "fixedP3": [
+            3.8,
+            8.3
+          ],
+          "profitP0": [
+            7,
+            6.8
+          ],
+          "profitP1": [
+            11.8,
+            6.8
+          ],
+          "profitP2": [
+            11.8,
+            8.3
+          ],
+          "profitP3": [
+            7,
+            8.3
+          ],
+          "varLabelP": [
+            2.8,
+            3.5
+          ],
+          "fixedLabelP": [
+            5.4,
+            3.5
+          ],
+          "profitLabelP": [
+            9.4,
+            3.5
+          ],
+          "varNameP": [
+            2.8,
+            2.2
+          ],
+          "fixedNameP": [
+            5.4,
+            2.2
+          ],
+          "profitNameP": [
+            9.4,
+            2.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "revenue",
+            "poly": [
+              "revenueP0",
+              "revenueP1",
+              "revenueP2",
+              "revenueP3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "revenueL",
+            "label": "\\text{Revenue }\\$125",
+            "at": "revenueLP",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "variable",
+            "poly": [
+              "variableP0",
+              "variableP1",
+              "variableP2",
+              "variableP3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false,
+            "group": "varG"
+          },
+          {
+            "id": "fixed",
+            "poly": [
+              "fixedP0",
+              "fixedP1",
+              "fixedP2",
+              "fixedP3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": false,
+            "group": "fixG"
+          },
+          {
+            "id": "profit",
+            "poly": [
+              "profitP0",
+              "profitP1",
+              "profitP2",
+              "profitP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": false,
+            "group": "profitG"
+          },
+          {
+            "id": "varLabel",
+            "label": "\\$25",
+            "at": "varLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "fixedLabel",
+            "label": "\\$40",
+            "at": "fixedLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "profitLabel",
+            "label": "\\$60",
+            "at": "profitLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "varName",
+            "label": "\\text{Making}",
+            "at": "varNameP",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "fixedName",
+            "label": "\\text{Fixed}",
+            "at": "fixedNameP",
+            "dir": "c",
+            "size": "s",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "profitName",
+            "label": "\\text{Profit}",
+            "at": "profitNameP",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Suppose we make and sell twenty-five muffins. Revenue is twenty-five times five: one hundred twenty-five dollars.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "25 muffins made and sold"
+            },
+            {
+              "do": "write",
+              "tex": "25\\times5=125",
+              "at": "hundred"
+            },
+            {
+              "do": "highlight",
+              "target": "revenue",
+              "at": "Revenue"
+            },
+            {
+              "do": "text",
+              "text": "25 muffins at $5 each.",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Making them costs twenty-five times one: twenty-five dollars.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "show",
+              "target": "variable",
+              "at": "Making"
+            },
+            {
+              "do": "slide",
+              "target": "varG",
+              "by": [
+                0,
+                -2.2
+              ],
+              "at": "costs"
+            },
+            {
+              "do": "show",
+              "target": [
+                "varLabel",
+                "varName"
+              ],
+              "at": "dollars"
+            },
+            {
+              "do": "write",
+              "tex": "25\\times1=25",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the forty dollars of fixed costs once. Total cost: sixty-five dollars.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "show",
+              "target": "fixed",
+              "at": "forty"
+            },
+            {
+              "do": "slide",
+              "target": "fixG",
+              "by": [
+                0,
+                -2.2
+              ],
+              "at": "once"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fixedLabel",
+                "fixedName"
+              ],
+              "at": "once"
+            },
+            {
+              "do": "write",
+              "tex": "40+25=65",
+              "at": "Total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Profit is revenue minus all costs. One hundred twenty-five minus sixty-five leaves sixty dollars.",
+          "pause": 0.97,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Profit: revenue minus all costs"
+            },
+            {
+              "do": "write",
+              "tex": "25+40=65",
+              "at": "costs"
+            },
+            {
+              "do": "show",
+              "target": "profit",
+              "at": "Profit"
+            },
+            {
+              "do": "slide",
+              "target": "profitG",
+              "by": [
+                0,
+                -2.2
+              ],
+              "at": "leaves"
+            },
+            {
+              "do": "show",
+              "target": [
+                "profitLabel",
+                "profitName"
+              ],
+              "at": "leaves"
+            },
+            {
+              "do": "answer",
+              "tex": "125-65=60",
+              "at": "leaves"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Or use our four-dollar climb. Twenty-five times four is one hundred. Pay back forty, leaving sixty.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same profit, a shorter route"
+            },
+            {
+              "do": "write",
+              "tex": "25\\times4=100",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "100-40=60",
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": "profit",
+              "at": "sixty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -11.5,
+          14,
+          4
+        ],
+        "points": {
+          "belowP0": [
+            4,
+            -10
+          ],
+          "belowP1": [
+            5.3,
+            -10
+          ],
+          "belowP2": [
+            5.3,
+            0
+          ],
+          "belowP3": [
+            4,
+            0
+          ],
+          "aboveP0": [
+            4,
+            0
+          ],
+          "aboveP1": [
+            5.3,
+            0
+          ],
+          "aboveP2": [
+            5.3,
+            2
+          ],
+          "aboveP3": [
+            4,
+            2
+          ],
+          "zeroA": [
+            2.7,
+            0
+          ],
+          "zeroB": [
+            6.6,
+            0
+          ],
+          "tickN40A": [
+            3.7,
+            -10
+          ],
+          "tickN40B": [
+            4,
+            -10
+          ],
+          "tickN36A": [
+            3.7,
+            -9
+          ],
+          "tickN36B": [
+            4,
+            -9
+          ],
+          "tickN32A": [
+            3.7,
+            -8
+          ],
+          "tickN32B": [
+            4,
+            -8
+          ],
+          "tickN28A": [
+            3.7,
+            -7
+          ],
+          "tickN28B": [
+            4,
+            -7
+          ],
+          "tickN24A": [
+            3.7,
+            -6
+          ],
+          "tickN24B": [
+            4,
+            -6
+          ],
+          "tickN20A": [
+            3.7,
+            -5
+          ],
+          "tickN20B": [
+            4,
+            -5
+          ],
+          "tickN16A": [
+            3.7,
+            -4
+          ],
+          "tickN16B": [
+            4,
+            -4
+          ],
+          "tickN12A": [
+            3.7,
+            -3
+          ],
+          "tickN12B": [
+            4,
+            -3
+          ],
+          "tickN8A": [
+            3.7,
+            -2
+          ],
+          "tickN8B": [
+            4,
+            -2
+          ],
+          "tickN4A": [
+            3.7,
+            -1
+          ],
+          "tickN4B": [
+            4,
+            -1
+          ],
+          "tickP0A": [
+            3.7,
+            0
+          ],
+          "tickP0B": [
+            4,
+            0
+          ],
+          "tickP4A": [
+            3.7,
+            1
+          ],
+          "tickP4B": [
+            4,
+            1
+          ],
+          "tickP8A": [
+            3.7,
+            2
+          ],
+          "tickP8B": [
+            4,
+            2
+          ],
+          "zeroLabelP": [
+            1.5,
+            0
+          ],
+          "bottomLabelP": [
+            1.5,
+            -10
+          ],
+          "gaugeTitleP": [
+            7,
+            3.2
+          ],
+          "marker": [
+            4.65,
+            -4
+          ],
+          "pointerA": [
+            5.45,
+            -4
+          ],
+          "pointerB": [
+            6.6,
+            -4
+          ],
+          "salesP": [
+            10,
+            -3
+          ],
+          "lossP": [
+            10,
+            -5
+          ],
+          "tenP": [
+            10,
+            -3
+          ],
+          "evenP": [
+            10,
+            -5
+          ],
+          "fillA": [
+            4.15,
+            -10
+          ],
+          "fillB": [
+            5.15,
+            -10
+          ],
+          "fillC": [
+            5.15,
+            -3.985
+          ],
+          "fillD": [
+            4.15,
+            -3.985
+          ]
+        },
+        "parts": [
+          {
+            "id": "below",
+            "poly": [
+              "belowP0",
+              "belowP1",
+              "belowP2",
+              "belowP3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "above",
+            "poly": [
+              "aboveP0",
+              "aboveP1",
+              "aboveP2",
+              "aboveP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "recovered",
+            "poly": [
+              "fillA",
+              "fillB",
+              "fillC",
+              "fillD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "zeroA",
+              "zeroB"
+            ],
+            "ink": "ink",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN40",
+            "seg": [
+              "tickN40A",
+              "tickN40B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN36",
+            "seg": [
+              "tickN36A",
+              "tickN36B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN32",
+            "seg": [
+              "tickN32A",
+              "tickN32B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN28",
+            "seg": [
+              "tickN28A",
+              "tickN28B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN24",
+            "seg": [
+              "tickN24A",
+              "tickN24B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN20",
+            "seg": [
+              "tickN20A",
+              "tickN20B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN16",
+            "seg": [
+              "tickN16A",
+              "tickN16B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN12",
+            "seg": [
+              "tickN12A",
+              "tickN12B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN8",
+            "seg": [
+              "tickN8A",
+              "tickN8B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN4",
+            "seg": [
+              "tickN4A",
+              "tickN4B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP0",
+            "seg": [
+              "tickP0A",
+              "tickP0B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP4",
+            "seg": [
+              "tickP4A",
+              "tickP4B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP8",
+            "seg": [
+              "tickP8A",
+              "tickP8B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "zeroLabel",
+            "label": "\\$0",
+            "at": "zeroLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "bottomLabel",
+            "label": "-\\$40",
+            "at": "bottomLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gaugeTitle",
+            "label": "\\text{Sales minus costs}",
+            "at": "gaugeTitleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "markerDot",
+            "dot": "marker",
+            "r": 16,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "pointer",
+            "vector": [
+              "pointerA",
+              "pointerB"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "sales",
+            "label": "6\\text{ sold}",
+            "at": "salesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "loss",
+            "label": "\\$16\\text{ below}",
+            "at": "lossP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "ten",
+            "label": "10\\text{ sold}",
+            "at": "tenP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "even",
+            "label": "\\text{Break-even}",
+            "at": "evenP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "sales7",
+            "label": "7\\text{ sold}",
+            "at": "salesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "loss7",
+            "label": "\\$12\\text{ below}",
+            "at": "lossP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales8",
+            "label": "8\\text{ sold}",
+            "at": "salesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "loss8",
+            "label": "\\$8\\text{ below}",
+            "at": "lossP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "sales9",
+            "label": "9\\text{ sold}",
+            "at": "salesP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "loss9",
+            "label": "\\$4\\text{ below}",
+            "at": "lossP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if only six muffins are made and sold? Six climbs of four recover twenty-four dollars. Sixteen of the forty dollars are uncovered: a sixteen-dollar loss.",
+          "pause": 2.24,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Only 6 sold"
+            },
+            {
+              "do": "write",
+              "tex": "6\\times4=24",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "40-24=16",
+              "at": "Sixteen"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$16\\text{ loss}",
+              "at": "loss"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many more sales would cover that sixteen dollars?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many more?"
+            },
+            {
+              "do": "write",
+              "tex": "16\\div4={?}"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Four more. Seven sold, eight sold, nine sold, ten sold. Six already sold, plus four more, makes ten altogether.",
+          "pause": 0.79,
+          "do": [
+            {
+              "do": "write",
+              "tex": "16\\div4=4",
+              "at": "Four",
+              "fresh": true
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -3
+                ],
+                "pointerA": [
+                  5.45,
+                  -3
+                ],
+                "pointerB": [
+                  6.6,
+                  -3
+                ],
+                "fillC": [
+                  5.15,
+                  -3
+                ],
+                "fillD": [
+                  4.15,
+                  -3
+                ]
+              },
+              "at": "Seven",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -2
+                ],
+                "pointerA": [
+                  5.45,
+                  -2
+                ],
+                "pointerB": [
+                  6.6,
+                  -2
+                ],
+                "fillC": [
+                  5.15,
+                  -2
+                ],
+                "fillD": [
+                  4.15,
+                  -2
+                ]
+              },
+              "at": "eight",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -1
+                ],
+                "pointerA": [
+                  5.45,
+                  -1
+                ],
+                "pointerB": [
+                  6.6,
+                  -1
+                ],
+                "fillC": [
+                  5.15,
+                  -1
+                ],
+                "fillD": [
+                  4.15,
+                  -1
+                ]
+              },
+              "at": "nine",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  0
+                ],
+                "pointerA": [
+                  5.45,
+                  0
+                ],
+                "pointerB": [
+                  6.6,
+                  0
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "ten",
+              "dur": 0.2
+            },
+            {
+              "do": "write",
+              "tex": "10-6=4\\text{ more}",
+              "at": "altogether"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales",
+                "loss"
+              ],
+              "at": "Seven",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales7",
+                "loss7"
+              ],
+              "at": "sold",
+              "dur": 0.1,
+              "nth": 1
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales7",
+                "loss7"
+              ],
+              "at": "eight",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales8",
+                "loss8"
+              ],
+              "at": "sold",
+              "dur": 0.1,
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales8",
+                "loss8"
+              ],
+              "at": "nine",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "sales9",
+                "loss9"
+              ],
+              "at": "sold",
+              "dur": 0.1,
+              "nth": 3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sales9",
+                "loss9"
+              ],
+              "at": "ten",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "ten",
+                "even"
+              ],
+              "at": "sold",
+              "dur": 0.1,
+              "nth": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          11
+        ],
+        "points": {
+          "tenP": [
+            4,
+            10
+          ],
+          "twentyP": [
+            10,
+            10
+          ],
+          "f1P0": [
+            2,
+            5.4
+          ],
+          "f1P1": [
+            6,
+            5.4
+          ],
+          "f1P2": [
+            6,
+            6.6
+          ],
+          "f1P3": [
+            2,
+            6.6
+          ],
+          "f2P0": [
+            8,
+            5.4
+          ],
+          "f2P1": [
+            12,
+            5.4
+          ],
+          "f2P2": [
+            12,
+            6.6
+          ],
+          "f2P3": [
+            8,
+            6.6
+          ],
+          "f1nP": [
+            4,
+            6
+          ],
+          "f2nP": [
+            10,
+            6
+          ],
+          "fTitleP": [
+            7,
+            8
+          ],
+          "v1P0": [
+            2,
+            1.8
+          ],
+          "v1P1": [
+            3,
+            1.8
+          ],
+          "v1P2": [
+            3,
+            3
+          ],
+          "v1P3": [
+            2,
+            3
+          ],
+          "v2P0": [
+            8,
+            1.8
+          ],
+          "v2P1": [
+            9,
+            1.8
+          ],
+          "v2P2": [
+            9,
+            3
+          ],
+          "v2P3": [
+            8,
+            3
+          ],
+          "v1nP": [
+            2.5,
+            1
+          ],
+          "v2nP": [
+            9,
+            1
+          ],
+          "vTitleP": [
+            7,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "ten",
+            "label": "10\\text{ muffins}",
+            "at": "tenP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "twenty",
+            "label": "20\\text{ muffins}",
+            "at": "twentyP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "f1",
+            "poly": [
+              "f1P0",
+              "f1P1",
+              "f1P2",
+              "f1P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "f2",
+            "poly": [
+              "f2P0",
+              "f2P1",
+              "f2P2",
+              "f2P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "f1n",
+            "label": "\\$40",
+            "at": "f1nP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "f2n",
+            "label": "\\$40",
+            "at": "f2nP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fTitle",
+            "label": "\\text{Oven + permit}",
+            "at": "fTitleP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "poly": [
+              "v1P0",
+              "v1P1",
+              "v1P2",
+              "v1P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "v2",
+            "poly": [
+              "v2P0",
+              "v2P1",
+              "v2P2",
+              "v2P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "v1n",
+            "label": "\\$10",
+            "at": "v1nP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "v2n",
+            "label": "\\$20",
+            "at": "v2nP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "vTitle",
+            "label": "\\text{Flour + eggs + paper cups}",
+            "at": "vTitleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here's a test for fixed and variable costs. Imagine making twice as many muffins.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Double the muffins. Which cost doubles?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f2",
+                "f2n",
+                "v2"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "text",
+              "text": "Compare 10 muffins with 20.",
+              "at": "Imagine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The oven rental and permit stay forty dollars for the day. Fixed.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "f1",
+                "f2"
+              ],
+              "at": "stay"
+            },
+            {
+              "do": "text",
+              "text": "Fixed: $40 for the day.",
+              "at": "Fixed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But every muffin needs ingredients and a paper cup. Ten dollars becomes twenty dollars. That total grows with the number made: variable.",
+          "pause": 1.19,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "v2P1": [
+                  10,
+                  1.8
+                ],
+                "v2P2": [
+                  10,
+                  3
+                ]
+              },
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "v2n",
+              "at": "twenty"
+            },
+            {
+              "do": "text",
+              "text": "Variable: $1 for every muffin.",
+              "at": "variable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          12
+        ],
+        "points": {
+          "receiptP0": [
+            2,
+            1
+          ],
+          "receiptP1": [
+            12,
+            1
+          ],
+          "receiptP2": [
+            12,
+            11
+          ],
+          "receiptP3": [
+            2,
+            11
+          ],
+          "receiptTitleP": [
+            7,
+            9.8
+          ],
+          "shirtP": [
+            3.1,
+            7.8
+          ],
+          "taxP": [
+            3.1,
+            5.8
+          ],
+          "ruleA": [
+            3,
+            4.5
+          ],
+          "ruleB": [
+            11,
+            4.5
+          ],
+          "totalP": [
+            3.1,
+            3
+          ],
+          "shirtAmountP": [
+            10.9,
+            7.8
+          ],
+          "taxAmountP": [
+            10.9,
+            5.8
+          ],
+          "totalAmountP": [
+            10.9,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "receipt",
+            "poly": [
+              "receiptP0",
+              "receiptP1",
+              "receiptP2",
+              "receiptP3"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "receiptTitle",
+            "label": "\\text{SHIRT RECEIPT}",
+            "at": "receiptTitleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "shirt",
+            "label": "\\text{Shirt}",
+            "at": "shirtP",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "far": 0
+          },
+          {
+            "id": "tax",
+            "label": "\\text{Tax}",
+            "at": "taxP",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "rule",
+            "seg": [
+              "ruleA",
+              "ruleB"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": false
+          },
+          {
+            "id": "total",
+            "label": "\\text{Total}",
+            "at": "totalP",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "shirtAmount",
+            "label": "\\$25.00",
+            "at": "shirtAmountP",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "start": true,
+            "far": 0
+          },
+          {
+            "id": "taxAmount",
+            "label": "+\\$1.75",
+            "at": "taxAmountP",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "start": false,
+            "far": 0
+          },
+          {
+            "id": "totalAmount",
+            "label": "\\$26.75",
+            "at": "totalAmountP",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "start": false,
+            "far": 0
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Taxes are payments to government that help fund public services, such as schools and roads.",
+          "pause": 1.27,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What is each tax based on?"
+            },
+            {
+              "do": "term",
+              "word": "Tax",
+              "meaning": "Money paid to government.",
+              "at": "payments"
+            },
+            {
+              "do": "text",
+              "text": "Taxes help fund schools and roads.",
+              "at": "schools"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "She buys a twenty-five-dollar shirt. The register adds one dollar and seventy-five cents in sales tax: a percent of the purchase price.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sales tax: added at purchase"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tax",
+                "taxAmount"
+              ],
+              "at": "adds"
+            },
+            {
+              "do": "term",
+              "word": "Sales tax",
+              "meaning": "Based on a purchase price.",
+              "at": "sales"
+            },
+            {
+              "do": "text",
+              "text": "Shirt price: $25.00",
+              "at": "twenty-five-dollar"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "She pays twenty-six dollars and seventy-five cents in all.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rule",
+                "total",
+                "totalAmount"
+              ],
+              "at": "pays"
+            },
+            {
+              "do": "write",
+              "tex": "25.00+1.75=26.75"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          13
+        ],
+        "points": {
+          "stubP0": [
+            1,
+            8
+          ],
+          "stubP1": [
+            13,
+            8
+          ],
+          "stubP2": [
+            13,
+            12
+          ],
+          "stubP3": [
+            1,
+            12
+          ],
+          "payTitleP": [
+            7,
+            11.15
+          ],
+          "socP": [
+            7,
+            10
+          ],
+          "medP": [
+            7,
+            8.95
+          ],
+          "payArrowA": [
+            7,
+            7.8
+          ],
+          "payArrowB": [
+            7,
+            6.45
+          ],
+          "programsP": [
+            7,
+            5.4
+          ],
+          "yearP0": [
+            1,
+            1
+          ],
+          "yearP1": [
+            13,
+            1
+          ],
+          "yearP2": [
+            13,
+            3.6
+          ],
+          "yearP3": [
+            1,
+            3.6
+          ],
+          "yearTitleP": [
+            7,
+            2.3
+          ],
+          "month0P0": [
+            1.1,
+            3.9
+          ],
+          "month0P1": [
+            1.9,
+            3.9
+          ],
+          "month0P2": [
+            1.9,
+            4.55
+          ],
+          "month0P3": [
+            1.1,
+            4.55
+          ],
+          "month1P0": [
+            2.1,
+            3.9
+          ],
+          "month1P1": [
+            2.9,
+            3.9
+          ],
+          "month1P2": [
+            2.9,
+            4.55
+          ],
+          "month1P3": [
+            2.1,
+            4.55
+          ],
+          "month2P0": [
+            3.1,
+            3.9
+          ],
+          "month2P1": [
+            3.9,
+            3.9
+          ],
+          "month2P2": [
+            3.9,
+            4.55
+          ],
+          "month2P3": [
+            3.1,
+            4.55
+          ],
+          "month3P0": [
+            4.1,
+            3.9
+          ],
+          "month3P1": [
+            4.9,
+            3.9
+          ],
+          "month3P2": [
+            4.9,
+            4.55
+          ],
+          "month3P3": [
+            4.1,
+            4.55
+          ],
+          "month4P0": [
+            5.1,
+            3.9
+          ],
+          "month4P1": [
+            5.9,
+            3.9
+          ],
+          "month4P2": [
+            5.9,
+            4.55
+          ],
+          "month4P3": [
+            5.1,
+            4.55
+          ],
+          "month5P0": [
+            6.1,
+            3.9
+          ],
+          "month5P1": [
+            6.9,
+            3.9
+          ],
+          "month5P2": [
+            6.9,
+            4.55
+          ],
+          "month5P3": [
+            6.1,
+            4.55
+          ],
+          "month6P0": [
+            7.1,
+            3.9
+          ],
+          "month6P1": [
+            7.9,
+            3.9
+          ],
+          "month6P2": [
+            7.9,
+            4.55
+          ],
+          "month6P3": [
+            7.1,
+            4.55
+          ],
+          "month7P0": [
+            8.1,
+            3.9
+          ],
+          "month7P1": [
+            8.9,
+            3.9
+          ],
+          "month7P2": [
+            8.9,
+            4.55
+          ],
+          "month7P3": [
+            8.1,
+            4.55
+          ],
+          "month8P0": [
+            9.1,
+            3.9
+          ],
+          "month8P1": [
+            9.9,
+            3.9
+          ],
+          "month8P2": [
+            9.9,
+            4.55
+          ],
+          "month8P3": [
+            9.1,
+            4.55
+          ],
+          "month9P0": [
+            10.1,
+            3.9
+          ],
+          "month9P1": [
+            10.9,
+            3.9
+          ],
+          "month9P2": [
+            10.9,
+            4.55
+          ],
+          "month9P3": [
+            10.1,
+            4.55
+          ],
+          "month10P0": [
+            11.1,
+            3.9
+          ],
+          "month10P1": [
+            11.9,
+            3.9
+          ],
+          "month10P2": [
+            11.9,
+            4.55
+          ],
+          "month10P3": [
+            11.1,
+            4.55
+          ],
+          "month11P0": [
+            12.1,
+            3.9
+          ],
+          "month11P1": [
+            12.9,
+            3.9
+          ],
+          "month11P2": [
+            12.9,
+            4.55
+          ],
+          "month11P3": [
+            12.1,
+            4.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "stub",
+            "poly": [
+              "stubP0",
+              "stubP1",
+              "stubP2",
+              "stubP3"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "payTitle",
+            "label": "\\text{PAYCHECK}",
+            "at": "payTitleP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "soc",
+            "label": "\\text{Social Security}",
+            "at": "socP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "med",
+            "label": "\\text{Medicare}",
+            "at": "medP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "payArrow",
+            "vector": [
+              "payArrowA",
+              "payArrowB"
+            ],
+            "ink": "blue",
+            "w": 2.5,
+            "start": false
+          },
+          {
+            "id": "programs",
+            "label": "\\text{Payroll tax}",
+            "at": "programsP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "year",
+            "poly": [
+              "yearP0",
+              "yearP1",
+              "yearP2",
+              "yearP3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "yearTitle",
+            "label": "\\text{Income tax: all 12 months}",
+            "at": "yearTitleP",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "month0",
+            "poly": [
+              "month0P0",
+              "month0P1",
+              "month0P2",
+              "month0P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month1",
+            "poly": [
+              "month1P0",
+              "month1P1",
+              "month1P2",
+              "month1P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month2",
+            "poly": [
+              "month2P0",
+              "month2P1",
+              "month2P2",
+              "month2P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month3",
+            "poly": [
+              "month3P0",
+              "month3P1",
+              "month3P2",
+              "month3P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month4",
+            "poly": [
+              "month4P0",
+              "month4P1",
+              "month4P2",
+              "month4P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month5",
+            "poly": [
+              "month5P0",
+              "month5P1",
+              "month5P2",
+              "month5P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month6",
+            "poly": [
+              "month6P0",
+              "month6P1",
+              "month6P2",
+              "month6P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month7",
+            "poly": [
+              "month7P0",
+              "month7P1",
+              "month7P2",
+              "month7P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month8",
+            "poly": [
+              "month8P0",
+              "month8P1",
+              "month8P2",
+              "month8P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month9",
+            "poly": [
+              "month9P0",
+              "month9P1",
+              "month9P2",
+              "month9P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month10",
+            "poly": [
+              "month10P0",
+              "month10P1",
+              "month10P2",
+              "month10P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          },
+          {
+            "id": "month11",
+            "poly": [
+              "month11P0",
+              "month11P1",
+              "month11P2",
+              "month11P3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "She also works for a bakery and receives a paycheck. Social Security and Medicare deductions are payroll taxes, taken from her pay for those programs.",
+          "pause": 2.07,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Payroll tax: taken from pay"
+            },
+            {
+              "do": "show",
+              "target": "soc",
+              "at": "Social"
+            },
+            {
+              "do": "show",
+              "target": "med",
+              "at": "Medicare"
+            },
+            {
+              "do": "draw",
+              "target": "payArrow",
+              "at": "payroll"
+            },
+            {
+              "do": "show",
+              "target": "programs",
+              "at": "payroll"
+            },
+            {
+              "do": "text",
+              "text": "Social Security and Medicare.",
+              "at": "programs"
+            },
+            {
+              "do": "text",
+              "text": "A bakery employee's pay stub.",
+              "at": "paycheck"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Income tax is worked out on income across the whole year.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Income tax: the whole year"
+            },
+            {
+              "do": "show",
+              "target": [
+                "year",
+                "yearTitle"
+              ],
+              "at": "Income"
+            },
+            {
+              "do": "show",
+              "target": [
+                "month0",
+                "month1",
+                "month2",
+                "month3",
+                "month4",
+                "month5",
+                "month6",
+                "month7",
+                "month8",
+                "month9",
+                "month10",
+                "month11"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "text",
+              "text": "Income tax is based on annual income."
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Can income tax come out of a paycheck too?",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "stub",
+              "at": "paycheck"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. Some can be collected through paychecks. Use the clue: Social Security and Medicare mean payroll tax; the year's income points to income tax.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "programs",
+              "at": "payroll",
+              "until": "year's"
+            },
+            {
+              "do": "highlight",
+              "target": "year",
+              "at": "year's"
+            },
+            {
+              "do": "text",
+              "text": "A paycheck can include both taxes.",
+              "at": "Yes"
+            },
+            {
+              "do": "highlight",
+              "target": "stub",
+              "at": "paychecks",
+              "until": "Use"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          11
+        ],
+        "points": {
+          "landP0": [
+            1,
+            1
+          ],
+          "landP1": [
+            13,
+            1
+          ],
+          "landP2": [
+            13,
+            2.2
+          ],
+          "landP3": [
+            1,
+            2.2
+          ],
+          "houseP0": [
+            3,
+            2.2
+          ],
+          "houseP1": [
+            11,
+            2.2
+          ],
+          "houseP2": [
+            11,
+            7.2
+          ],
+          "houseP3": [
+            3,
+            7.2
+          ],
+          "roofP0": [
+            2,
+            7.2
+          ],
+          "roofP1": [
+            7,
+            10
+          ],
+          "roofP2": [
+            12,
+            7.2
+          ],
+          "doorP0": [
+            6,
+            2.2
+          ],
+          "doorP1": [
+            8,
+            2.2
+          ],
+          "doorP2": [
+            8,
+            5.2
+          ],
+          "doorP3": [
+            6,
+            5.2
+          ],
+          "windowP0": [
+            4,
+            4.4
+          ],
+          "windowP1": [
+            5.3,
+            4.4
+          ],
+          "windowP2": [
+            5.3,
+            5.9
+          ],
+          "windowP3": [
+            4,
+            5.9
+          ],
+          "taxP": [
+            7,
+            0.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "land",
+            "poly": [
+              "landP0",
+              "landP1",
+              "landP2",
+              "landP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "house",
+            "poly": [
+              "houseP0",
+              "houseP1",
+              "houseP2",
+              "houseP3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "roof",
+            "poly": [
+              "roofP0",
+              "roofP1",
+              "roofP2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "door",
+            "poly": [
+              "doorP0",
+              "doorP1",
+              "doorP2",
+              "doorP3"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "window",
+            "poly": [
+              "windowP0",
+              "windowP1",
+              "windowP2",
+              "windowP3"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tax",
+            "label": "\\text{Annual property tax}",
+            "at": "taxP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Her family's home brings a property-tax bill. It is based on the value of land and buildings they own, paid each year.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Property tax: land and buildings"
+            },
+            {
+              "do": "highlight",
+              "target": "land",
+              "at": "land",
+              "until": "buildings"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "house",
+                "roof"
+              ],
+              "at": "buildings",
+              "until": "paid"
+            },
+            {
+              "do": "show",
+              "target": "tax",
+              "at": "year"
+            },
+            {
+              "do": "text",
+              "text": "Based on the property's value."
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Buying: sales tax. Social Security and Medicare: payroll tax. Yearly income: income tax. Owned land and buildings: property tax.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Buying"
+            },
+            {
+              "do": "header",
+              "text": "Four tax clues",
+              "at": "Buying"
+            },
+            {
+              "do": "text",
+              "text": "Purchase → sales",
+              "at": "Buying"
+            },
+            {
+              "do": "text",
+              "text": "Social Security, Medicare → payroll",
+              "at": "Security"
+            },
+            {
+              "do": "text",
+              "text": "Year's income → income",
+              "at": "Yearly"
+            },
+            {
+              "do": "text",
+              "text": "Land and buildings → property",
+              "at": "Owned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          14,
+          12
+        ],
+        "points": {
+          "supplyTitleP": [
+            3.4,
+            11
+          ],
+          "demandTitleP": [
+            10.2,
+            11
+          ],
+          "keyP": [
+            7,
+            0.5
+          ],
+          "s0P0": [
+            1.92,
+            8.8
+          ],
+          "s0P1": [
+            3.18,
+            8.8
+          ],
+          "s0P2": [
+            3.18,
+            10.100000000000001
+          ],
+          "s0P3": [
+            1.92,
+            10.100000000000001
+          ],
+          "d0P0": [
+            8.72,
+            8.8
+          ],
+          "d0P1": [
+            9.98,
+            8.8
+          ],
+          "d0P2": [
+            9.98,
+            10.100000000000001
+          ],
+          "d0P3": [
+            8.72,
+            10.100000000000001
+          ],
+          "s1P0": [
+            3.72,
+            8.8
+          ],
+          "s1P1": [
+            4.98,
+            8.8
+          ],
+          "s1P2": [
+            4.98,
+            10.100000000000001
+          ],
+          "s1P3": [
+            3.72,
+            10.100000000000001
+          ],
+          "d1P0": [
+            10.52,
+            8.8
+          ],
+          "d1P1": [
+            11.78,
+            8.8
+          ],
+          "d1P2": [
+            11.78,
+            10.100000000000001
+          ],
+          "d1P3": [
+            10.52,
+            10.100000000000001
+          ],
+          "s2P0": [
+            1.92,
+            7.000000000000001
+          ],
+          "s2P1": [
+            3.18,
+            7.000000000000001
+          ],
+          "s2P2": [
+            3.18,
+            8.3
+          ],
+          "s2P3": [
+            1.92,
+            8.3
+          ],
+          "d2P0": [
+            8.72,
+            7.000000000000001
+          ],
+          "d2P1": [
+            9.98,
+            7.000000000000001
+          ],
+          "d2P2": [
+            9.98,
+            8.3
+          ],
+          "d2P3": [
+            8.72,
+            8.3
+          ],
+          "s3P0": [
+            3.72,
+            7.000000000000001
+          ],
+          "s3P1": [
+            4.98,
+            7.000000000000001
+          ],
+          "s3P2": [
+            4.98,
+            8.3
+          ],
+          "s3P3": [
+            3.72,
+            8.3
+          ],
+          "d3P0": [
+            10.52,
+            7.000000000000001
+          ],
+          "d3P1": [
+            11.78,
+            7.000000000000001
+          ],
+          "d3P2": [
+            11.78,
+            8.3
+          ],
+          "d3P3": [
+            10.52,
+            8.3
+          ],
+          "s4P0": [
+            1.92,
+            5.200000000000001
+          ],
+          "s4P1": [
+            3.18,
+            5.200000000000001
+          ],
+          "s4P2": [
+            3.18,
+            6.500000000000001
+          ],
+          "s4P3": [
+            1.92,
+            6.500000000000001
+          ],
+          "d4P0": [
+            8.72,
+            5.200000000000001
+          ],
+          "d4P1": [
+            9.98,
+            5.200000000000001
+          ],
+          "d4P2": [
+            9.98,
+            6.500000000000001
+          ],
+          "d4P3": [
+            8.72,
+            6.500000000000001
+          ],
+          "s5P0": [
+            3.72,
+            5.200000000000001
+          ],
+          "s5P1": [
+            4.98,
+            5.200000000000001
+          ],
+          "s5P2": [
+            4.98,
+            6.500000000000001
+          ],
+          "s5P3": [
+            3.72,
+            6.500000000000001
+          ],
+          "d5P0": [
+            10.52,
+            5.200000000000001
+          ],
+          "d5P1": [
+            11.78,
+            5.200000000000001
+          ],
+          "d5P2": [
+            11.78,
+            6.500000000000001
+          ],
+          "d5P3": [
+            10.52,
+            6.500000000000001
+          ],
+          "s6P0": [
+            1.92,
+            3.4000000000000004
+          ],
+          "s6P1": [
+            3.18,
+            3.4000000000000004
+          ],
+          "s6P2": [
+            3.18,
+            4.7
+          ],
+          "s6P3": [
+            1.92,
+            4.7
+          ],
+          "d6P0": [
+            8.72,
+            3.4000000000000004
+          ],
+          "d6P1": [
+            9.98,
+            3.4000000000000004
+          ],
+          "d6P2": [
+            9.98,
+            4.7
+          ],
+          "d6P3": [
+            8.72,
+            4.7
+          ],
+          "s7P0": [
+            3.72,
+            3.4000000000000004
+          ],
+          "s7P1": [
+            4.98,
+            3.4000000000000004
+          ],
+          "s7P2": [
+            4.98,
+            4.7
+          ],
+          "s7P3": [
+            3.72,
+            4.7
+          ],
+          "d7P0": [
+            10.52,
+            3.4000000000000004
+          ],
+          "d7P1": [
+            11.78,
+            3.4000000000000004
+          ],
+          "d7P2": [
+            11.78,
+            4.7
+          ],
+          "d7P3": [
+            10.52,
+            4.7
+          ],
+          "s10P": [
+            3.4,
+            2
+          ],
+          "d60P": [
+            10.2,
+            2
+          ],
+          "s80P": [
+            3.4,
+            2
+          ],
+          "d10P": [
+            10.2,
+            2
+          ],
+          "upA": [
+            6.8,
+            5
+          ],
+          "upB": [
+            6.8,
+            8
+          ],
+          "downA": [
+            6.8,
+            8
+          ],
+          "downB": [
+            6.8,
+            5
+          ],
+          "priceP": [
+            6.8,
+            4.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "supplyTitle",
+            "label": "\\text{For sale}",
+            "at": "supplyTitleP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "demandTitle",
+            "label": "\\text{Wanted}",
+            "at": "demandTitleP",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "key",
+            "label": "\\text{Each block stands for 10}",
+            "at": "keyP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "s0",
+            "poly": [
+              "s0P0",
+              "s0P1",
+              "s0P2",
+              "s0P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "poly": [
+              "d0P0",
+              "d0P1",
+              "d0P2",
+              "d0P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "s1P0",
+              "s1P1",
+              "s1P2",
+              "s1P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1P0",
+              "d1P1",
+              "d1P2",
+              "d1P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "s2P0",
+              "s2P1",
+              "s2P2",
+              "s2P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2P0",
+              "d2P1",
+              "d2P2",
+              "d2P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "s3P0",
+              "s3P1",
+              "s3P2",
+              "s3P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d3",
+            "poly": [
+              "d3P0",
+              "d3P1",
+              "d3P2",
+              "d3P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "s4P0",
+              "s4P1",
+              "s4P2",
+              "s4P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d4",
+            "poly": [
+              "d4P0",
+              "d4P1",
+              "d4P2",
+              "d4P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "s5",
+            "poly": [
+              "s5P0",
+              "s5P1",
+              "s5P2",
+              "s5P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d5",
+            "poly": [
+              "d5P0",
+              "d5P1",
+              "d5P2",
+              "d5P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "s6",
+            "poly": [
+              "s6P0",
+              "s6P1",
+              "s6P2",
+              "s6P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d6",
+            "poly": [
+              "d6P0",
+              "d6P1",
+              "d6P2",
+              "d6P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "s7",
+            "poly": [
+              "s7P0",
+              "s7P1",
+              "s7P2",
+              "s7P3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d7",
+            "poly": [
+              "d7P0",
+              "d7P1",
+              "d7P2",
+              "d7P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "s10",
+            "label": "10",
+            "at": "s10P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d60",
+            "label": "60",
+            "at": "d60P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "s80",
+            "label": "80",
+            "at": "s80P",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "d10",
+            "label": "10",
+            "at": "d10P",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "up",
+            "vector": [
+              "upA",
+              "upB"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "start": false
+          },
+          {
+            "id": "down",
+            "vector": [
+              "downA",
+              "downB"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "start": false
+          },
+          {
+            "id": "priceUp",
+            "label": "\\text{price}",
+            "at": "priceP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "priceDown",
+            "label": "\\text{price}",
+            "at": "priceP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "At the next stall, supply means how many pumpkins are for sale. Demand means how many buyers want. Here, each buyer wants one.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Pumpkins: supply and demand"
+            },
+            {
+              "do": "text",
+              "text": "Supply: pumpkins for sale.",
+              "at": "supply"
+            },
+            {
+              "do": "text",
+              "text": "Demand: pumpkins buyers want.",
+              "at": "Demand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten pumpkins for sale, sixty wanted. Each block stands for ten. There aren't enough pumpkins for all the buyers.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s0",
+              "at": "Ten",
+              "until": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5"
+              ],
+              "at": "sixty",
+              "until": "Each"
+            },
+            {
+              "do": "clear",
+              "at": "sixty"
+            },
+            {
+              "do": "header",
+              "text": "Scarce: fewer for sale than wanted",
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "10<60",
+              "at": "wanted"
+            },
+            {
+              "do": "highlight",
+              "target": "key",
+              "at": "block",
+              "until": "There"
+            },
+            {
+              "do": "text",
+              "text": "Not enough for every buyer.",
+              "at": "enough"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Buyers compete for the few pumpkins. The price tends to rise because there are fewer for sale than people want.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "rise"
+            },
+            {
+              "do": "show",
+              "target": "priceUp",
+              "at": "rise"
+            },
+            {
+              "do": "text",
+              "text": "Price tends to rise: fewer than wanted.",
+              "at": "rise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Another day, eighty pumpkins are for sale, but only ten are wanted.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "up",
+                "priceUp"
+              ]
+            },
+            {
+              "do": "hide",
+              "target": "s10",
+              "at": "eighty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s80"
+              ],
+              "at": "eighty"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "d60",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "d10",
+              "at": "ten"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Plentiful: more for sale than wanted"
+            },
+            {
+              "do": "write",
+              "tex": "80>10",
+              "at": "wanted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lots would be left over. Sellers may lower the price to attract buyers. So the price tends to fall because there are more for sale than people want.",
+          "pause": 0.05,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7"
+              ],
+              "at": "left",
+              "until": "Sellers"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "fall"
+            },
+            {
+              "do": "show",
+              "target": "priceDown",
+              "at": "fall"
+            },
+            {
+              "do": "text",
+              "text": "Price tends to fall: more than wanted.",
+              "at": "fall"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "The direction and the reason go together: scarce, price up; plentiful, price down.",
+          "pause": 1.51,
+          "do": [
+            {
+              "do": "text",
+              "text": "Give both the direction and the reason."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s80",
+                "d10",
+                "down",
+                "priceDown"
+              ],
+              "at": "scarce"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s10",
+                "d60",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "up",
+                "priceUp"
+              ],
+              "at": "scarce"
+            },
+            {
+              "do": "clear",
+              "at": "scarce"
+            },
+            {
+              "do": "header",
+              "text": "Scarce: price up. Plentiful: price down.",
+              "at": "scarce"
+            },
+            {
+              "do": "write",
+              "tex": "10<60",
+              "at": "scarce"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s10",
+                "d60",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "up",
+                "priceUp"
+              ],
+              "at": "plentiful"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s80",
+                "d10",
+                "down",
+                "priceDown"
+              ],
+              "at": "plentiful"
+            },
+            {
+              "do": "write",
+              "tex": "80>10",
+              "at": "plentiful",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -9.5,
+          14,
+          10
+        ],
+        "points": {
+          "belowP0": [
+            4,
+            -8
+          ],
+          "belowP1": [
+            5.3,
+            -8
+          ],
+          "belowP2": [
+            5.3,
+            0
+          ],
+          "belowP3": [
+            4,
+            0
+          ],
+          "aboveP0": [
+            4,
+            0
+          ],
+          "aboveP1": [
+            5.3,
+            0
+          ],
+          "aboveP2": [
+            5.3,
+            8
+          ],
+          "aboveP3": [
+            4,
+            8
+          ],
+          "zeroA": [
+            2.7,
+            0
+          ],
+          "zeroB": [
+            6.6,
+            0
+          ],
+          "tickN8A": [
+            3.7,
+            -8
+          ],
+          "tickN8B": [
+            4,
+            -8
+          ],
+          "tickN4A": [
+            3.7,
+            -4
+          ],
+          "tickN4B": [
+            4,
+            -4
+          ],
+          "tickP0A": [
+            3.7,
+            0
+          ],
+          "tickP0B": [
+            4,
+            0
+          ],
+          "tickP4A": [
+            3.7,
+            4
+          ],
+          "tickP4B": [
+            4,
+            4
+          ],
+          "tickP8A": [
+            3.7,
+            8
+          ],
+          "tickP8B": [
+            4,
+            8
+          ],
+          "zeroLabelP": [
+            1.5,
+            0
+          ],
+          "bottomLabelP": [
+            1.5,
+            -8
+          ],
+          "gaugeTitleP": [
+            7,
+            9.2
+          ],
+          "marker": [
+            4.65,
+            -8
+          ],
+          "pointerA": [
+            5.45,
+            -8
+          ],
+          "pointerB": [
+            6.6,
+            -8
+          ],
+          "eightP": [
+            10,
+            -3
+          ],
+          "nineP": [
+            10,
+            -3
+          ],
+          "tenP": [
+            10,
+            -3
+          ],
+          "elevenP": [
+            10,
+            -3
+          ],
+          "fourP": [
+            10,
+            -5
+          ],
+          "fillA": [
+            4.15,
+            -8
+          ],
+          "fillB": [
+            5.15,
+            -8
+          ],
+          "fillC": [
+            5.15,
+            -7.985
+          ],
+          "fillD": [
+            4.15,
+            -7.985
+          ]
+        },
+        "parts": [
+          {
+            "id": "below",
+            "poly": [
+              "belowP0",
+              "belowP1",
+              "belowP2",
+              "belowP3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "above",
+            "poly": [
+              "aboveP0",
+              "aboveP1",
+              "aboveP2",
+              "aboveP3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "recovered",
+            "poly": [
+              "fillA",
+              "fillB",
+              "fillC",
+              "fillD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "zeroA",
+              "zeroB"
+            ],
+            "ink": "ink",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN8",
+            "seg": [
+              "tickN8A",
+              "tickN8B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickN4",
+            "seg": [
+              "tickN4A",
+              "tickN4B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP0",
+            "seg": [
+              "tickP0A",
+              "tickP0B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP4",
+            "seg": [
+              "tickP4A",
+              "tickP4B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tickP8",
+            "seg": [
+              "tickP8A",
+              "tickP8B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "zeroLabel",
+            "label": "\\$0",
+            "at": "zeroLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "bottomLabel",
+            "label": "-\\$8",
+            "at": "bottomLabelP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gaugeTitle",
+            "label": "\\text{Sales minus costs}",
+            "at": "gaugeTitleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "markerDot",
+            "dot": "marker",
+            "r": 16,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "pointer",
+            "vector": [
+              "pointerA",
+              "pointerB"
+            ],
+            "ink": "accent",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "eight",
+            "label": "8\\text{ sold}",
+            "at": "eightP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "nine",
+            "label": "9\\text{ sold}",
+            "at": "nineP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "ten",
+            "label": "10\\text{ sold}",
+            "at": "tenP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "eleven",
+            "label": "11\\text{ sold}",
+            "at": "elevenP",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "four",
+            "label": "\\$4\\text{ profit}",
+            "at": "fourP",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back at our muffin stand: eight sold, eight dollars below zero. Each sale brings five dollars and uses one for making.",
+          "pause": 0.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Each sale leaves 4 dollars"
+            },
+            {
+              "do": "write",
+              "tex": "5-1=4"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -3
+                ],
+                "pointerA": [
+                  5.45,
+                  -3
+                ],
+                "pointerB": [
+                  6.6,
+                  -3
+                ],
+                "fillC": [
+                  5.15,
+                  -3
+                ],
+                "fillD": [
+                  4.15,
+                  -3
+                ]
+              },
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  -4
+                ],
+                "pointerA": [
+                  5.45,
+                  -4
+                ],
+                "pointerB": [
+                  6.6,
+                  -4
+                ],
+                "fillC": [
+                  5.15,
+                  -4
+                ],
+                "fillD": [
+                  4.15,
+                  -4
+                ]
+              },
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "eight",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "nine",
+              "at": "making"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine sold: four dollars below zero. One more sale reaches zero. Ten muffins: break-even.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "nine",
+              "at": "Nine",
+              "until": "One"
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  0
+                ],
+                "pointerA": [
+                  5.45,
+                  0
+                ],
+                "pointerB": [
+                  6.6,
+                  0
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "reaches"
+            },
+            {
+              "do": "hide",
+              "target": "nine",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "ten",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "break-even"
+            },
+            {
+              "do": "answer",
+              "tex": "40\\div4=10",
+              "at": "Ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pay the fixed costs once. Each sale, after its making cost, chips away at them. After break-even, what each sale leaves is profit.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  5
+                ],
+                "pointerA": [
+                  5.45,
+                  5
+                ],
+                "pointerB": [
+                  6.6,
+                  5
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "sale",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "marker": [
+                  4.65,
+                  4
+                ],
+                "pointerA": [
+                  5.45,
+                  4
+                ],
+                "pointerB": [
+                  6.6,
+                  4
+                ],
+                "fillC": [
+                  5.15,
+                  0
+                ],
+                "fillD": [
+                  4.15,
+                  0
+                ]
+              },
+              "at": "leaves"
+            },
+            {
+              "do": "hide",
+              "target": "ten",
+              "at": "sale",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "eleven",
+              "at": "leaves"
+            },
+            {
+              "do": "show",
+              "target": "four",
+              "at": "leaves"
+            },
+            {
+              "do": "clear",
+              "at": "After",
+              "nth": 2
+            },
+            {
+              "do": "header",
+              "text": "After break-even: profit",
+              "at": "After",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "5-1=4",
+              "at": "leaves"
+            },
+            {
+              "do": "text",
+              "text": "Fixed costs: paid once.",
+              "at": "fixed"
+            },
+            {
+              "do": "text",
+              "text": "Until break-even, each sale's $4 pays fixed costs.",
+              "at": "Each",
+              "nth": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

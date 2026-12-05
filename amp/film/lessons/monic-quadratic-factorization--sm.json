@@ -1,0 +1,4197 @@
+{
+  "id": "monic-quadratic-factorization--sm",
+  "title": "Factoring finds the product hidden in a sum",
+  "skill": "factor-quadratics",
+  "teaches": [
+    "rg-factor-completely",
+    "greatest-monomial-factor",
+    "nonmonic-quadratic-factorization",
+    "equivalent-trinomial-select",
+    "factor-large-trinomial",
+    "quartic-factored-form"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -4.1,
+          9.5,
+          5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            3.6,
+            0
+          ],
+          "Y": [
+            0,
+            3.6
+          ],
+          "P": [
+            7.1,
+            1.8
+          ],
+          "BL": [
+            0,
+            -2
+          ],
+          "BR": [
+            6.6,
+            -2
+          ],
+          "TL": [
+            0,
+            3.6
+          ],
+          "M": [
+            1.8,
+            1.8
+          ],
+          "squarea": [
+            0,
+            0
+          ],
+          "squareb": [
+            3.6,
+            0
+          ],
+          "squarec": [
+            3.6,
+            3.6
+          ],
+          "squared": [
+            0,
+            3.6
+          ],
+          "s0a": [
+            3.9,
+            0
+          ],
+          "s0b": [
+            4.9,
+            0
+          ],
+          "s0c": [
+            4.9,
+            3.6
+          ],
+          "s0d": [
+            3.9,
+            3.6
+          ],
+          "s1a": [
+            5.05,
+            0
+          ],
+          "s1b": [
+            6.05,
+            0
+          ],
+          "s1c": [
+            6.05,
+            3.6
+          ],
+          "s1d": [
+            5.05,
+            3.6
+          ],
+          "s2a": [
+            6.2,
+            0
+          ],
+          "s2b": [
+            7.2,
+            0
+          ],
+          "s2c": [
+            7.2,
+            3.6
+          ],
+          "s2d": [
+            6.2,
+            3.6
+          ],
+          "s3a": [
+            7.35,
+            0
+          ],
+          "s3b": [
+            8.35,
+            0
+          ],
+          "s3c": [
+            8.35,
+            3.6
+          ],
+          "s3d": [
+            7.35,
+            3.6
+          ],
+          "s4a": [
+            0,
+            -1.3
+          ],
+          "s4b": [
+            3.6,
+            -1.3
+          ],
+          "s4c": [
+            3.6,
+            -0.3
+          ],
+          "s4d": [
+            0,
+            -0.3
+          ],
+          "u0a": [
+            0.75,
+            -3.5
+          ],
+          "u0b": [
+            1.75,
+            -3.5
+          ],
+          "u0c": [
+            1.75,
+            -2.5
+          ],
+          "u0d": [
+            0.75,
+            -2.5
+          ],
+          "u1a": [
+            2.0,
+            -3.5
+          ],
+          "u1b": [
+            3.0,
+            -3.5
+          ],
+          "u1c": [
+            3.0,
+            -2.5
+          ],
+          "u1d": [
+            2.0,
+            -2.5
+          ],
+          "u2a": [
+            3.25,
+            -3.5
+          ],
+          "u2b": [
+            4.25,
+            -3.5
+          ],
+          "u2c": [
+            4.25,
+            -2.5
+          ],
+          "u2d": [
+            3.25,
+            -2.5
+          ],
+          "u3a": [
+            4.5,
+            -3.5
+          ],
+          "u3b": [
+            5.5,
+            -3.5
+          ],
+          "u3c": [
+            5.5,
+            -2.5
+          ],
+          "u3d": [
+            4.5,
+            -2.5
+          ],
+          "u4a": [
+            5.75,
+            -3.5
+          ],
+          "u4b": [
+            6.75,
+            -3.5
+          ],
+          "u4c": [
+            6.75,
+            -2.5
+          ],
+          "u4d": [
+            5.75,
+            -2.5
+          ],
+          "u5a": [
+            7.0,
+            -3.5
+          ],
+          "u5b": [
+            8.0,
+            -3.5
+          ],
+          "u5c": [
+            8.0,
+            -2.5
+          ],
+          "u5d": [
+            7.0,
+            -2.5
+          ],
+          "XT": [
+            3.6,
+            3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "square",
+            "poly": [
+              "squarea",
+              "squareb",
+              "squarec",
+              "squared"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "s0",
+            "poly": [
+              "s0a",
+              "s0b",
+              "s0c",
+              "s0d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "s1a",
+              "s1b",
+              "s1c",
+              "s1d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "s2a",
+              "s2b",
+              "s2c",
+              "s2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "s4a",
+              "s4b",
+              "s4c",
+              "s4d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "s3a",
+              "s3b",
+              "s3c",
+              "s3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "u0",
+            "poly": [
+              "u0a",
+              "u0b",
+              "u0c",
+              "u0d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u1",
+            "poly": [
+              "u1a",
+              "u1b",
+              "u1c",
+              "u1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u2",
+            "poly": [
+              "u2a",
+              "u2b",
+              "u2c",
+              "u2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u3",
+            "poly": [
+              "u3a",
+              "u3b",
+              "u3c",
+              "u3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4",
+            "poly": [
+              "u4a",
+              "u4b",
+              "u4c",
+              "u4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u5",
+            "poly": [
+              "u5a",
+              "u5b",
+              "u5c",
+              "u5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "squareLabel",
+            "label": "x^2",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "Y",
+              "XT"
+            ],
+            "side": "n",
+            "tex": "x",
+            "start": true
+          },
+          {
+            "id": "dy",
+            "dim": [
+              "O",
+              "Y"
+            ],
+            "side": "w",
+            "tex": "x",
+            "start": true
+          },
+          {
+            "id": "width",
+            "dim": [
+              "BL",
+              "BR"
+            ],
+            "side": "s",
+            "tex": "x+3"
+          },
+          {
+            "id": "height",
+            "dim": [
+              "BL",
+              "TL"
+            ],
+            "side": "w",
+            "tex": "x+2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can these pieces make one rectangle? Their total area is *x* squared plus five *x* plus six.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "tex": "x^2+5x+6"
+            },
+            {
+              "do": "highlight",
+              "target": "square",
+              "at": "squared",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "strips",
+              "at": "five",
+              "until": "plus",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "units",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Factoring writes the same expression as a product. Here, the factors are the rectangle’s side lengths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "term",
+              "word": "Factoring",
+              "meaning": "Write the same expression as a product."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "square",
+                "strips",
+                "units"
+              ],
+              "at": "rectangle’s"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each strip is *x* by one. Four strips on the right and one below give a sum of five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dx",
+                "dy"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "sum"
+            },
+            {
+              "do": "write",
+              "tex": "4+1=5",
+              "at": "sum"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s0a": [
+                  3.6,
+                  0
+                ],
+                "s0b": [
+                  4.6,
+                  0
+                ],
+                "s0c": [
+                  4.6,
+                  3.6
+                ],
+                "s0d": [
+                  3.6,
+                  3.6
+                ]
+              },
+              "at": "four",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "s1a": [
+                  4.6,
+                  0
+                ],
+                "s1b": [
+                  5.6,
+                  0
+                ],
+                "s1c": [
+                  5.6,
+                  3.6
+                ],
+                "s1d": [
+                  4.6,
+                  3.6
+                ]
+              },
+              "at": "four",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "s2a": [
+                  5.6,
+                  0
+                ],
+                "s2b": [
+                  6.6,
+                  0
+                ],
+                "s2c": [
+                  6.6,
+                  3.6
+                ],
+                "s2d": [
+                  5.6,
+                  3.6
+                ]
+              },
+              "at": "four",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "s3a": [
+                  6.6,
+                  0
+                ],
+                "s3b": [
+                  7.6,
+                  0
+                ],
+                "s3c": [
+                  7.6,
+                  3.6
+                ],
+                "s3d": [
+                  6.6,
+                  3.6
+                ]
+              },
+              "at": "four",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "s4a": [
+                  0,
+                  -1
+                ],
+                "s4b": [
+                  3.6,
+                  -1
+                ],
+                "s4c": [
+                  3.6,
+                  0
+                ],
+                "s4d": [
+                  0,
+                  0
+                ]
+              },
+              "at": "one",
+              "dur": 1.3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The corner is four by one. That product is four, so only four unit squares fit. Two squares are left outside.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "u0a": [
+                  3.6,
+                  -1
+                ],
+                "u0b": [
+                  4.6,
+                  -1
+                ],
+                "u0c": [
+                  4.6,
+                  0
+                ],
+                "u0d": [
+                  3.6,
+                  0
+                ]
+              },
+              "at": "four",
+              "dur": 1.3,
+              "nth": 3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u1a": [
+                  4.6,
+                  -1
+                ],
+                "u1b": [
+                  5.6,
+                  -1
+                ],
+                "u1c": [
+                  5.6,
+                  0
+                ],
+                "u1d": [
+                  4.6,
+                  0
+                ]
+              },
+              "at": "four",
+              "dur": 1.3,
+              "nth": 3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u2a": [
+                  5.6,
+                  -1
+                ],
+                "u2b": [
+                  6.6,
+                  -1
+                ],
+                "u2c": [
+                  6.6,
+                  0
+                ],
+                "u2d": [
+                  5.6,
+                  0
+                ]
+              },
+              "at": "four",
+              "dur": 1.3,
+              "nth": 3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u3a": [
+                  6.6,
+                  -1
+                ],
+                "u3b": [
+                  7.6,
+                  -1
+                ],
+                "u3c": [
+                  7.6,
+                  0
+                ],
+                "u3d": [
+                  6.6,
+                  0
+                ]
+              },
+              "at": "four",
+              "dur": 1.3,
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "4\\times1=4",
+              "at": "product"
+            },
+            {
+              "do": "write",
+              "tex": "6-4=2",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u4",
+                "u5"
+              ],
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The strips add to five. The corner needs six squares. Which strip could you move?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "strips",
+              "at": "strips",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "units",
+              "at": "six"
+            },
+            {
+              "do": "text",
+              "text": "Sum: 5. Corner area: 6.",
+              "at": "corner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move one strip to the other side. Lift it, turn it, and slide it underneath.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "u3a": [
+                  4.5,
+                  -3.5
+                ],
+                "u3b": [
+                  5.5,
+                  -3.5
+                ],
+                "u3c": [
+                  5.5,
+                  -2.5
+                ],
+                "u3d": [
+                  4.5,
+                  -2.5
+                ]
+              },
+              "at": "Lift",
+              "dur": 1.0
+            },
+            {
+              "do": "turn",
+              "target": "s3",
+              "about": "P",
+              "deg": 90,
+              "at": "Lift",
+              "dur": 1.3
+            },
+            {
+              "do": "slide",
+              "target": "s3",
+              "by": [
+                -5.3,
+                -3.3
+              ],
+              "at": "slide",
+              "dur": 1.5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three strips on the right, two below. The corner is three by two: all six squares fit.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3+2=5"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u0a": [
+                  3.6,
+                  -1
+                ],
+                "u0b": [
+                  4.6,
+                  -1
+                ],
+                "u0c": [
+                  4.6,
+                  0
+                ],
+                "u0d": [
+                  3.6,
+                  0
+                ]
+              },
+              "at": "six",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u1a": [
+                  4.6,
+                  -1
+                ],
+                "u1b": [
+                  5.6,
+                  -1
+                ],
+                "u1c": [
+                  5.6,
+                  0
+                ],
+                "u1d": [
+                  4.6,
+                  0
+                ]
+              },
+              "at": "six",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u2a": [
+                  5.6,
+                  -1
+                ],
+                "u2b": [
+                  6.6,
+                  -1
+                ],
+                "u2c": [
+                  6.6,
+                  0
+                ],
+                "u2d": [
+                  5.6,
+                  0
+                ]
+              },
+              "at": "six",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u3a": [
+                  3.6,
+                  -2
+                ],
+                "u3b": [
+                  4.6,
+                  -2
+                ],
+                "u3c": [
+                  4.6,
+                  -1
+                ],
+                "u3d": [
+                  3.6,
+                  -1
+                ]
+              },
+              "at": "six",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u4a": [
+                  4.6,
+                  -2
+                ],
+                "u4b": [
+                  5.6,
+                  -2
+                ],
+                "u4c": [
+                  5.6,
+                  -1
+                ],
+                "u4d": [
+                  4.6,
+                  -1
+                ]
+              },
+              "at": "six",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "u5a": [
+                  5.6,
+                  -2
+                ],
+                "u5b": [
+                  6.6,
+                  -2
+                ],
+                "u5c": [
+                  6.6,
+                  -1
+                ],
+                "u5d": [
+                  5.6,
+                  -1
+                ]
+              },
+              "at": "six",
+              "dur": 1.3
+            },
+            {
+              "do": "write",
+              "tex": "3\\times2=6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sides are *x* plus three and *x* plus two. Their product gives exactly the original area.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "width",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "height",
+              "at": "two"
+            },
+            {
+              "do": "answer",
+              "tex": "(x+2)(x+3)",
+              "at": "product"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply each term by each term: *x* squared, three *x*, two *x*, and six. Three *x* and two *x* combine to five *x*, the five strips.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2)(x+3)"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2+3x+2x+6",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2+5x+6",
+              "at": "combine"
+            },
+            {
+              "do": "highlight",
+              "target": "square",
+              "at": "squared",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s0",
+                "s1",
+                "s2"
+              ],
+              "at": "three",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s3",
+                "s4"
+              ],
+              "at": "two",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "units",
+              "at": "six",
+              "until": "three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "strips",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five is the coefficient of *x*: the number multiplying it. Six is the constant term, with no variable.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+\\cg{5}x+\\cg{6}"
+            },
+            {
+              "do": "text",
+              "text": "Coefficient of $x$: 5.",
+              "at": "coefficient"
+            },
+            {
+              "do": "text",
+              "text": "Constant term: 6.",
+              "at": "Six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Quadratic means the highest power is two. Monic means the coefficient of *x* squared is one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{1}x^{\\cg{2}}+5x+6"
+            },
+            {
+              "do": "text",
+              "text": "Quadratic: highest power 2.",
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "Monic: leading coefficient 1.",
+              "at": "Monic"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.3,
+          8.3,
+          6.3
+        ],
+        "points": {
+          "O": [
+            0,
+            6
+          ],
+          "focus0a": [
+            2.4,
+            4
+          ],
+          "focus0b": [
+            5.199999999999999,
+            4
+          ],
+          "focus0c": [
+            5.199999999999999,
+            2
+          ],
+          "focus0d": [
+            2.4,
+            2
+          ],
+          "focus1a": [
+            5.199999999999999,
+            4
+          ],
+          "focus1b": [
+            7.999999999999999,
+            4
+          ],
+          "focus1c": [
+            7.999999999999999,
+            2
+          ],
+          "focus1d": [
+            5.199999999999999,
+            2
+          ],
+          "focus2a": [
+            2.4,
+            2
+          ],
+          "focus2b": [
+            5.199999999999999,
+            2
+          ],
+          "focus2c": [
+            5.199999999999999,
+            0
+          ],
+          "focus2d": [
+            2.4,
+            0
+          ],
+          "focus3a": [
+            5.199999999999999,
+            2
+          ],
+          "focus3b": [
+            7.999999999999999,
+            2
+          ],
+          "focus3c": [
+            7.999999999999999,
+            0
+          ],
+          "focus3d": [
+            5.199999999999999,
+            0
+          ],
+          "tgrid0a": [
+            0,
+            6
+          ],
+          "tgrid0b": [
+            0,
+            0
+          ],
+          "tgrid1a": [
+            2.4,
+            6
+          ],
+          "tgrid1b": [
+            2.4,
+            0
+          ],
+          "tgrid2a": [
+            5.199999999999999,
+            6
+          ],
+          "tgrid2b": [
+            5.199999999999999,
+            0
+          ],
+          "tgrid3a": [
+            8,
+            6
+          ],
+          "tgrid3b": [
+            8,
+            0
+          ],
+          "tgrid4a": [
+            0,
+            6
+          ],
+          "tgrid4b": [
+            8,
+            6
+          ],
+          "tgrid5a": [
+            0,
+            4
+          ],
+          "tgrid5b": [
+            8,
+            4
+          ],
+          "tgrid6a": [
+            0,
+            2
+          ],
+          "tgrid6b": [
+            8,
+            2
+          ],
+          "tgrid7a": [
+            0,
+            0
+          ],
+          "tgrid7b": [
+            8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "O",
+            "head": [
+              "$x$",
+              "$q$"
+            ],
+            "rows": [
+              {
+                "label": "$x$",
+                "cells": [
+                  "$x^2$",
+                  "$qx$"
+                ]
+              },
+              {
+                "label": "$p$",
+                "cells": [
+                  "$px$",
+                  "$pq$"
+                ]
+              }
+            ],
+            "cell": [
+              2.8,
+              2
+            ],
+            "labelW": 2.4,
+            "size": "l",
+            "start": false,
+            "corner": "×"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Write the two factors as *x* plus *p* and *x* plus *q*. The table multiplies every row label by every column label.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+p)(x+q)"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "x^2",
+              "at": "multiplies"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "multiplies"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The middle products are *q* times *x* and *p* times *x*. Together they give *p* plus *q*, times *x*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "q"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "p"
+            },
+            {
+              "do": "clear",
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "qx+px=(p+q)x",
+              "at": "Together"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "Together"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "The last product is *p* times *q*. These four products give the full expansion.",
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "p"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+p)(x+q)"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2+(p+q)x+pq",
+              "at": "full"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare with *x* squared plus *b* times *x* plus *c*. Find two numbers that multiply to *c* and add to *b*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+bx+c"
+            },
+            {
+              "do": "write",
+              "tex": "pq=c",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "p+q=b",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "multiply",
+              "until": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "add"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here the coefficient of *x* is negative six, and the constant is negative seventy-two. We need that sum and that product.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-6x-72"
+            },
+            {
+              "do": "write",
+              "tex": "b=-6",
+              "at": "coefficient"
+            },
+            {
+              "do": "write",
+              "tex": "c=-72",
+              "at": "constant"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "A negative product needs opposite signs. To get a negative sum, give the number farther from zero the minus sign.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "pq=-72"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Opposite signs}",
+              "fresh": true,
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "p+q=-6",
+              "at": "sum"
+            }
+          ],
+          "pause": 0.7
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -1,
+          8,
+          7
+        ],
+        "points": {
+          "O": [
+            0,
+            7
+          ],
+          "focus0a": [
+            0,
+            1.75
+          ],
+          "focus0b": [
+            7.5,
+            1.75
+          ],
+          "focus0c": [
+            7.5,
+            0.7
+          ],
+          "focus0d": [
+            0,
+            0.7
+          ],
+          "pairsgrid0a": [
+            0,
+            7
+          ],
+          "pairsgrid0b": [
+            0,
+            -0.35000000000000053
+          ],
+          "pairsgrid1a": [
+            3,
+            7
+          ],
+          "pairsgrid1b": [
+            3,
+            -0.35000000000000053
+          ],
+          "pairsgrid2a": [
+            7.5,
+            7
+          ],
+          "pairsgrid2b": [
+            7.5,
+            -0.35000000000000053
+          ],
+          "pairsgrid3a": [
+            0,
+            7
+          ],
+          "pairsgrid3b": [
+            7.5,
+            7
+          ],
+          "pairsgrid4a": [
+            0,
+            5.95
+          ],
+          "pairsgrid4b": [
+            7.5,
+            5.95
+          ],
+          "pairsgrid5a": [
+            0,
+            4.9
+          ],
+          "pairsgrid5b": [
+            7.5,
+            4.9
+          ],
+          "pairsgrid6a": [
+            0,
+            3.8499999999999996
+          ],
+          "pairsgrid6b": [
+            7.5,
+            3.8499999999999996
+          ],
+          "pairsgrid7a": [
+            0,
+            2.8
+          ],
+          "pairsgrid7b": [
+            7.5,
+            2.8
+          ],
+          "pairsgrid8a": [
+            0,
+            1.75
+          ],
+          "pairsgrid8b": [
+            7.5,
+            1.75
+          ],
+          "pairsgrid9a": [
+            0,
+            0.6999999999999993
+          ],
+          "pairsgrid9b": [
+            7.5,
+            0.6999999999999993
+          ],
+          "pairsgrid10a": [
+            0,
+            -0.35000000000000053
+          ],
+          "pairsgrid10b": [
+            7.5,
+            -0.35000000000000053
+          ]
+        },
+        "parts": [
+          {
+            "id": "pairs",
+            "table": true,
+            "at": "O",
+            "corner": "Pair",
+            "head": [
+              "Difference"
+            ],
+            "rows": [
+              {
+                "label": "$1,\\ 72$",
+                "cells": [
+                  "$71$"
+                ]
+              },
+              {
+                "label": "$2,\\ 36$",
+                "cells": [
+                  "$34$"
+                ]
+              },
+              {
+                "label": "$3,\\ 24$",
+                "cells": [
+                  "$21$"
+                ]
+              },
+              {
+                "label": "$4,\\ 18$",
+                "cells": [
+                  "$14$"
+                ]
+              },
+              {
+                "label": "$6,\\ 12$",
+                "cells": [
+                  "$6$"
+                ]
+              },
+              {
+                "label": "$8,\\ 9$",
+                "cells": [
+                  "$1$"
+                ]
+              }
+            ],
+            "cell": [
+              4.5,
+              1.05
+            ],
+            "labelW": 3,
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "List positive factor pairs of seventy-two. With opposite signs, their difference must be six. Which row works?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-6x-72"
+            },
+            {
+              "do": "write",
+              "tex": "pq=-72"
+            },
+            {
+              "do": "write",
+              "tex": "p+q=-6",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "pairs.col.1",
+              "at": "difference",
+              "until": "Which"
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six and twelve differ by six. Negative twelve plus six is negative six; negative twelve times six is negative seventy-two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pairs.row.5",
+              "until": "Negative"
+            },
+            {
+              "do": "clear",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "-12+6=-6",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "(-12)\\times6=-72",
+              "at": "negative",
+              "nth": 3
+            }
+          ],
+          "pause": 1.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the factors are *x* minus twelve and *x* plus six.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "(x-12)(x+6)",
+              "at": "factors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.3,
+          8.3,
+          6.3
+        ],
+        "points": {
+          "O": [
+            0,
+            6
+          ],
+          "focus0a": [
+            5.199999999999999,
+            4
+          ],
+          "focus0b": [
+            7.999999999999999,
+            4
+          ],
+          "focus0c": [
+            7.999999999999999,
+            2
+          ],
+          "focus0d": [
+            5.199999999999999,
+            2
+          ],
+          "focus1a": [
+            2.4,
+            2
+          ],
+          "focus1b": [
+            5.199999999999999,
+            2
+          ],
+          "focus1c": [
+            5.199999999999999,
+            0
+          ],
+          "focus1d": [
+            2.4,
+            0
+          ],
+          "tgrid0a": [
+            0,
+            6
+          ],
+          "tgrid0b": [
+            0,
+            0
+          ],
+          "tgrid1a": [
+            2.4,
+            6
+          ],
+          "tgrid1b": [
+            2.4,
+            0
+          ],
+          "tgrid2a": [
+            5.199999999999999,
+            6
+          ],
+          "tgrid2b": [
+            5.199999999999999,
+            0
+          ],
+          "tgrid3a": [
+            8,
+            6
+          ],
+          "tgrid3b": [
+            8,
+            0
+          ],
+          "tgrid4a": [
+            0,
+            6
+          ],
+          "tgrid4b": [
+            8,
+            6
+          ],
+          "tgrid5a": [
+            0,
+            4
+          ],
+          "tgrid5b": [
+            8,
+            4
+          ],
+          "tgrid6a": [
+            0,
+            2
+          ],
+          "tgrid6b": [
+            8,
+            2
+          ],
+          "tgrid7a": [
+            0,
+            0
+          ],
+          "tgrid7b": [
+            8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "O",
+            "head": [
+              "$x$",
+              "$6$"
+            ],
+            "rows": [
+              {
+                "label": "$x$",
+                "cells": [
+                  "$x^2$",
+                  "$6x$"
+                ]
+              },
+              {
+                "label": "$-12$",
+                "cells": [
+                  "$-12x$",
+                  "$-72$"
+                ]
+              }
+            ],
+            "cell": [
+              2.8,
+              2
+            ],
+            "labelW": 2.4,
+            "size": "l",
+            "start": false,
+            "corner": "×"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Check by multiplying every term in one bracket by every term in the other: *x* squared, six *x*, negative twelve *x*, negative seventy-two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-6x-72"
+            },
+            {
+              "do": "write",
+              "tex": "(x-12)(x+6)"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six *x* minus twelve *x* makes negative six *x*. Every term matches.",
+          "pause": 1.19,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x-12)(x+6)"
+            },
+            {
+              "do": "text",
+              "text": "Middle: $6x-12x=-6x$"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-6x-72",
+              "at": "matches"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "Six",
+              "until": "Every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -9,
+          -98,
+          15,
+          40
+        ],
+        "points": {
+          "L": [
+            -6,
+            0
+          ],
+          "R": [
+            12,
+            0
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "xleft": [
+            -9,
+            0
+          ],
+          "xright": [
+            15,
+            0
+          ],
+          "ybottom": [
+            0,
+            -98
+          ],
+          "ytop": [
+            0,
+            40
+          ],
+          "xtitle": [
+            14,
+            7
+          ],
+          "ytitle": [
+            1.1,
+            34
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 3,
+            "every": 100,
+            "ystep": 20,
+            "yevery": 40,
+            "start": true,
+            "size": "l"
+          },
+          {
+            "id": "f",
+            "plot": "(x-12)*(x+6)",
+            "from": -9,
+            "to": 15,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "left",
+            "dot": "L",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "right",
+            "dot": "R",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "xl",
+            "vector": [
+              "origin",
+              "xleft"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "xr",
+            "vector": [
+              "origin",
+              "xright"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yb",
+            "vector": [
+              "origin",
+              "ybottom"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yt",
+            "vector": [
+              "origin",
+              "ytop"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "xtitle",
+            "label": "x",
+            "at": "xtitle",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ytitle",
+            "label": "y",
+            "at": "ytitle",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nL",
+            "label": "-6",
+            "at": "L",
+            "dir": "sw",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nR",
+            "label": "12",
+            "at": "R",
+            "dir": "se",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Factoring also reveals zeros: inputs where the output is zero. A product is zero only when one of its factors is zero. Here is the graph of the same expression.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=(x-12)(x+6)"
+            },
+            {
+              "do": "text",
+              "text": "Zeros: inputs where $y=0$.",
+              "at": "zeros"
+            },
+            {
+              "do": "text",
+              "text": "A product is $0$ only when a factor is $0$.",
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "graph"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the first factor to zero: *x* minus twelve equals zero, so *x* equals twelve. There, zero times eighteen is zero, so the graph crosses the axis.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-12=0\\;\\Rightarrow\\;x=12",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "right",
+              "at": "crosses"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the second factor to zero: *x* plus six equals zero, so *x* equals negative six. Negative eighteen times zero gives the other crossing.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x+6=0\\;\\Rightarrow\\;x=-6",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "left",
+              "at": "crossing"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The greatest common factor combines the largest number dividing all coefficients with the variable powers shared by every term.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-6x^3+6x^2"
+            },
+            {
+              "do": "text",
+              "text": "Greatest common factor"
+            },
+            {
+              "do": "text",
+              "text": "Largest shared numerical factor",
+              "at": "number"
+            },
+            {
+              "do": "text",
+              "text": "Shared variable powers",
+              "at": "variable"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ignore signs to find the numerical GCF: six. The smallest power of *x* is two, so the greatest common factor is six *x* squared.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\operatorname{GCF}(\\lvert-6\\rvert,\\lvert6\\rvert)=6",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\min(3,2)=2",
+              "at": "smallest"
+            },
+            {
+              "do": "write",
+              "tex": "\\operatorname{GCF}=6x^2",
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six *x* squared times negative *x* restores the first term. The second term is exactly six *x* squared, so it leaves one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-6x^3=6x^2(-x)"
+            },
+            {
+              "do": "write",
+              "tex": "6x^2=6x^2\\cdot1",
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the one: six *x* squared times one restores the second term.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "6x^2(-x+1)",
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "Also equal: $-6x^2(x-1)$.",
+              "at": "restores"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Factor completely: keep splitting using integer coefficients. Integers are whole numbers and their negatives.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-12x^2-22x-6"
+            },
+            {
+              "do": "text",
+              "text": "Factor completely: split until no factor splits further."
+            },
+            {
+              "do": "write",
+              "tex": "\\ldots,-2,-1,0,1,2,\\ldots",
+              "at": "Integers"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve, twenty-two, and six have greatest common factor two. Taking out negative two makes the first coefficient inside positive; that makes the next search simpler.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "factor"
+            },
+            {
+              "do": "write",
+              "tex": "\\operatorname{GCF}(12,22,6)=2",
+              "at": "factor"
+            },
+            {
+              "do": "text",
+              "text": "Use $-2$: positive leading coefficient.",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "-2(6x^2+\\cdots)",
+              "at": "inside",
+              "fresh": true
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide each term by negative two: six *x* squared, eleven *x*, and three.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-12x^2}{-2}=6x^2",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-22x}{-2}=11x",
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-6}{-2}=3",
+              "at": "three"
+            }
+          ],
+          "pause": 1.85
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the original expression is negative two times six *x* squared plus eleven *x* plus three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-12x^2-22x-6"
+            },
+            {
+              "do": "write",
+              "tex": "=-2(6x^2+11x+3)",
+              "at": "times",
+              "fresh": true
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.3,
+          8.3,
+          6.3
+        ],
+        "points": {
+          "O": [
+            0,
+            6
+          ],
+          "focus0a": [
+            2.4,
+            4
+          ],
+          "focus0b": [
+            5.199999999999999,
+            4
+          ],
+          "focus0c": [
+            5.199999999999999,
+            2
+          ],
+          "focus0d": [
+            2.4,
+            2
+          ],
+          "focus1a": [
+            5.199999999999999,
+            2
+          ],
+          "focus1b": [
+            7.999999999999999,
+            2
+          ],
+          "focus1c": [
+            7.999999999999999,
+            0
+          ],
+          "focus1d": [
+            5.199999999999999,
+            0
+          ],
+          "focus2a": [
+            2.4,
+            6
+          ],
+          "focus2b": [
+            5.199999999999999,
+            6
+          ],
+          "focus2c": [
+            5.199999999999999,
+            0
+          ],
+          "focus2d": [
+            2.4,
+            0
+          ],
+          "focus3a": [
+            5.199999999999999,
+            6
+          ],
+          "focus3b": [
+            7.999999999999999,
+            6
+          ],
+          "focus3c": [
+            7.999999999999999,
+            0
+          ],
+          "focus3d": [
+            5.199999999999999,
+            0
+          ],
+          "focus4a": [
+            0,
+            4
+          ],
+          "focus4b": [
+            2.4,
+            4
+          ],
+          "focus4c": [
+            2.4,
+            2
+          ],
+          "focus4d": [
+            0,
+            2
+          ],
+          "focus5a": [
+            0,
+            2
+          ],
+          "focus5b": [
+            2.4,
+            2
+          ],
+          "focus5c": [
+            2.4,
+            0
+          ],
+          "focus5d": [
+            0,
+            0
+          ],
+          "focus6a": [
+            0,
+            6
+          ],
+          "focus6b": [
+            8,
+            6
+          ],
+          "focus6c": [
+            8,
+            4
+          ],
+          "focus6d": [
+            0,
+            4
+          ],
+          "focus7a": [
+            2.4,
+            4
+          ],
+          "focus7b": [
+            5.199999999999999,
+            4
+          ],
+          "focus7c": [
+            5.199999999999999,
+            2
+          ],
+          "focus7d": [
+            2.4,
+            2
+          ],
+          "focus8a": [
+            5.199999999999999,
+            2
+          ],
+          "focus8b": [
+            7.999999999999999,
+            2
+          ],
+          "focus8c": [
+            7.999999999999999,
+            0
+          ],
+          "focus8d": [
+            5.199999999999999,
+            0
+          ],
+          "focus9a": [
+            5.199999999999999,
+            4
+          ],
+          "focus9b": [
+            7.999999999999999,
+            4
+          ],
+          "focus9c": [
+            7.999999999999999,
+            2
+          ],
+          "focus9d": [
+            5.199999999999999,
+            2
+          ],
+          "focus10a": [
+            2.4,
+            2
+          ],
+          "focus10b": [
+            5.199999999999999,
+            2
+          ],
+          "focus10c": [
+            5.199999999999999,
+            0
+          ],
+          "focus10d": [
+            2.4,
+            0
+          ],
+          "tgrid0a": [
+            0,
+            6
+          ],
+          "tgrid0b": [
+            0,
+            0
+          ],
+          "tgrid1a": [
+            2.4,
+            6
+          ],
+          "tgrid1b": [
+            2.4,
+            0
+          ],
+          "tgrid2a": [
+            5.199999999999999,
+            6
+          ],
+          "tgrid2b": [
+            5.199999999999999,
+            0
+          ],
+          "tgrid3a": [
+            8,
+            6
+          ],
+          "tgrid3b": [
+            8,
+            0
+          ],
+          "tgrid4a": [
+            0,
+            6
+          ],
+          "tgrid4b": [
+            8,
+            6
+          ],
+          "tgrid5a": [
+            0,
+            4
+          ],
+          "tgrid5b": [
+            8,
+            4
+          ],
+          "tgrid6a": [
+            0,
+            2
+          ],
+          "tgrid6b": [
+            8,
+            2
+          ],
+          "tgrid7a": [
+            0,
+            0
+          ],
+          "tgrid7b": [
+            8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "O",
+            "head": [
+              "$3x$",
+              "$1$"
+            ],
+            "rows": [
+              {
+                "label": "$2x$",
+                "cells": [
+                  "$6x^2$",
+                  "$2x$"
+                ]
+              },
+              {
+                "label": "$3$",
+                "cells": [
+                  "$9x$",
+                  "$3$"
+                ]
+              }
+            ],
+            "cell": [
+              2.8,
+              2
+            ],
+            "labelW": 2.4,
+            "size": "l",
+            "start": false,
+            "corner": "×"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put six *x* squared and three in opposite corners. The other two cells must add to eleven *x*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-2(6x^2+11x+3)"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Middle sum: }11x",
+              "fresh": true,
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both diagonals multiply the same four outside labels. The missing coefficients must multiply to six times three: eighteen.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6\\times3=18",
+              "at": "missing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.1",
+                "t.cell.2.2"
+              ],
+              "at": "diagonals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.0",
+                "t.cell.2.0",
+                "t.cell.0.1",
+                "t.cell.0.2"
+              ],
+              "at": "outside",
+              "until": "missing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find a factor pair of eighteen that adds to eleven. One plus eighteen is nineteen. Two plus nine is eleven.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Product: 18. Sum: 11."
+            },
+            {
+              "do": "write",
+              "tex": "1+18=19",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "2+9=11",
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Split eleven *x* into two *x* plus nine *x*. The first row shares two *x*; the second row shares three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}-2[&6x^2+2x\\\\&+9x+3]\\end{aligned}"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.0",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.0",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both rows leave the same bracket: three *x* plus one. Factor that shared bracket out.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}-2[&2x(3x+1)\\\\&+3(3x+1)]\\end{aligned}"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0",
+              "at": "bracket"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.0.1",
+                "t.cell.0.2"
+              ],
+              "at": "three",
+              "until": "Factor"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The diagonal products agree: six times three equals two times nine. Each multiplies both row labels and both column labels.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "6\\times3=2\\times9",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.1",
+                "t.cell.2.2"
+              ],
+              "at": "six",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "two",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.0",
+                "t.cell.2.0"
+              ],
+              "at": "row"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.0.1",
+                "t.cell.0.2"
+              ],
+              "at": "column"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the factors are two *x* plus three and three *x* plus one. Keep negative two outside.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}-2[&2x(3x+1)\\\\&+3(3x+1)]\\end{aligned}"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.0",
+                "t.cell.2.0"
+              ],
+              "at": "two",
+              "until": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.0.1",
+                "t.cell.0.2"
+              ],
+              "at": "three",
+              "nth": 2,
+              "until": "Keep"
+            },
+            {
+              "do": "answer",
+              "tex": "-2(2x+3)(3x+1)",
+              "at": "Keep"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Multiply back to check. Inside, the middle products are two *x* and nine *x*, making eleven *x*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-12x^2-22x-6"
+            },
+            {
+              "do": "write",
+              "tex": "-2(2x+3)(3x+1)"
+            },
+            {
+              "do": "text",
+              "text": "Middle: $2x+9x=11x$",
+              "at": "middle"
+            },
+            {
+              "do": "write",
+              "tex": "-2(6x^2+11x+3)",
+              "at": "eleven"
+            }
+          ],
+          "pause": 1.51
+        },
+        {
+          "speaker": "teacher",
+          "say": "Distribute negative two to all three terms. Every coefficient matches the original.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2(6x^2+11x+3)"
+            },
+            {
+              "do": "write",
+              "tex": "=-12x^2-22x-6",
+              "at": "terms"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For *x* squared minus eight *x* plus sixteen, a positive product means matching signs. The negative sum means both numbers are negative.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-8x+16"
+            },
+            {
+              "do": "write",
+              "tex": "pq=16",
+              "at": "product"
+            },
+            {
+              "do": "write",
+              "tex": "p+q=-8",
+              "at": "sum"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try the negative factor pairs of sixteen: negative one and negative sixteen sum to negative seventeen; negative two and negative eight sum to negative ten.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "-1+(-16)=-17",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "-2+(-8)=-10",
+              "at": "two"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative four and negative four give the required sum, negative eight. Their product is sixteen.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-4+(-4)=-8",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "(-4)(-4)=16",
+              "at": "product"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two factors are identical: *x* minus four times itself, written *x* minus four, all squared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x-4)(x-4)",
+              "at": "identical"
+            },
+            {
+              "do": "answer",
+              "tex": "(x-4)^2",
+              "at": "squared"
+            }
+          ],
+          "pause": 2.28
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: the middle products are negative four *x* and negative four *x*. They add to negative eight *x*; they do not cancel.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x-4)(x-4)"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2-4x-4x+16",
+              "at": "middle"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2-8x+16",
+              "at": "add"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Both terms share two *x*: eight *x* cubed is two *x* times four *x* squared; the second term is two *x* times negative *y* squared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "8x^3-2xy^2"
+            },
+            {
+              "do": "write",
+              "tex": "8x^3=2x(4x^2)",
+              "at": "cubed"
+            },
+            {
+              "do": "write",
+              "tex": "-2xy^2=2x(-y^2)",
+              "at": "second"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take out two *x*. Inside is the square of two *x* minus the square of *y*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2x(4x^2-y^2)",
+              "at": "out"
+            },
+            {
+              "do": "write",
+              "tex": "4x^2-y^2=(2x)^2-y^2",
+              "at": "Inside"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.3,
+          8.3,
+          6.3
+        ],
+        "points": {
+          "O": [
+            0,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "O",
+            "head": [
+              "$2x$",
+              "$y$"
+            ],
+            "rows": [
+              {
+                "label": "$2x$",
+                "cells": [
+                  "$4x^2$",
+                  "$2xy$"
+                ]
+              },
+              {
+                "label": "$-y$",
+                "cells": [
+                  "$-2xy$",
+                  "$-y^2$"
+                ]
+              }
+            ],
+            "cell": [
+              2.8,
+              2
+            ],
+            "labelW": 2.4,
+            "size": "l",
+            "start": false,
+            "corner": "×"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Try two *x* minus *y*, times two *x* plus *y*. Opposite signs may make the middle products cancel.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "8x^3-2xy^2"
+            },
+            {
+              "do": "write",
+              "tex": "2x(4x^2-y^2)"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.cell.0.0",
+                "t.col.0"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.cell.0.1",
+                "t.cell.0.2"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.2.0",
+                "t.cell.0.2"
+              ],
+              "at": "Opposite"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply. Four *x* squared; plus two *x* times *y*; minus two *x* times *y*; minus *y* squared. The middle terms cancel.",
+          "pause": 1.79,
+          "do": [
+            {
+              "do": "text",
+              "text": "Middle: $2xy-2xy=0$",
+              "at": "cancel"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "squared",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves the two squares. Keep two *x* outside both factors.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2x(4x^2-y^2)"
+            },
+            {
+              "do": "answer",
+              "tex": "2x(2x-y)(2x+y)",
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.1",
+                "t.cell.2.2"
+              ],
+              "at": "squares",
+              "until": "Keep"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any *a* and *b*, *a* squared minus *b* squared factors as *a* minus *b*, times *a* plus *b*. The middle products cancel.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "a^2-b^2"
+            },
+            {
+              "do": "write",
+              "tex": "=(a-b)(a+b)",
+              "at": "factors"
+            },
+            {
+              "do": "text",
+              "text": "Middle products cancel.",
+              "at": "cancel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "cancel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Keep looking inside each factor. To factor three *x* to the fourth minus two hundred forty-three completely, start with the shared three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "3x^4-243"
+            },
+            {
+              "do": "text",
+              "text": "Factor completely.",
+              "at": "completely"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with three. Three times eighty-one is two hundred forty-three, so take out three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3x^4-243=3(x^4-81)",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* to the fourth is *x* squared, squared. Eighty-one is nine squared. Use the difference of squares.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3(x^4-81)"
+            },
+            {
+              "do": "write",
+              "tex": "=3[(x^2)^2-9^2]"
+            },
+            {
+              "do": "write",
+              "tex": "=3(x^2-9)(x^2+9)",
+              "at": "Use"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look for more factoring: *x* squared minus nine is another difference of squares. It splits into *x* minus three times *x* plus three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3(x^2-9)(x^2+9)"
+            },
+            {
+              "do": "write",
+              "tex": "3(x-3)(x+3)(x^2+9)",
+              "at": "splits",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can *x* squared plus nine split too? Its two numbers would add to zero, so they must be opposites. Opposites multiply to zero or a negative number, never positive nine.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+9"
+            },
+            {
+              "do": "write",
+              "tex": "p+q=0\\;\\Rightarrow\\;q=-p",
+              "at": "opposites"
+            },
+            {
+              "do": "text",
+              "text": "Their product cannot be $+9$.",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: the first two brackets give x squared minus nine. Multiplying the square difference and square sum gives x to the fourth minus eighty-one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "3x^4-243"
+            },
+            {
+              "do": "write",
+              "tex": "3\\cg{(x-3)(x+3)}(x^2+9)"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\cg{(x^2-9)}(x^2+9)",
+              "at": "give"
+            },
+            {
+              "do": "write",
+              "tex": "=3(x^4-81)",
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying by three restores the original expression. The complete product keeps the three and all three brackets.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3(x^4-81)"
+            },
+            {
+              "do": "write",
+              "tex": "=3x^4-243",
+              "at": "three"
+            },
+            {
+              "do": "answer",
+              "tex": "3(x-3)(x+3)(x^2+9)",
+              "at": "complete"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -4.1,
+          9.5,
+          5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            3.6,
+            0
+          ],
+          "Y": [
+            0,
+            3.6
+          ],
+          "P": [
+            7.1,
+            1.8
+          ],
+          "BL": [
+            0,
+            -2
+          ],
+          "BR": [
+            6.6,
+            -2
+          ],
+          "TL": [
+            0,
+            3.6
+          ],
+          "M": [
+            1.8,
+            1.8
+          ],
+          "squarea": [
+            0,
+            0
+          ],
+          "squareb": [
+            3.6,
+            0
+          ],
+          "squarec": [
+            3.6,
+            3.6
+          ],
+          "squared": [
+            0,
+            3.6
+          ],
+          "s0a": [
+            3.6,
+            0
+          ],
+          "s0b": [
+            4.6,
+            0
+          ],
+          "s0c": [
+            4.6,
+            3.6
+          ],
+          "s0d": [
+            3.6,
+            3.6
+          ],
+          "s1a": [
+            4.6,
+            0
+          ],
+          "s1b": [
+            5.6,
+            0
+          ],
+          "s1c": [
+            5.6,
+            3.6
+          ],
+          "s1d": [
+            4.6,
+            3.6
+          ],
+          "s2a": [
+            5.6,
+            0
+          ],
+          "s2b": [
+            6.6,
+            0
+          ],
+          "s2c": [
+            6.6,
+            3.6
+          ],
+          "s2d": [
+            5.6,
+            3.6
+          ],
+          "s3a": [
+            6.6,
+            0
+          ],
+          "s3b": [
+            7.6,
+            0
+          ],
+          "s3c": [
+            7.6,
+            3.6
+          ],
+          "s3d": [
+            6.6,
+            3.6
+          ],
+          "s4a": [
+            0,
+            -1
+          ],
+          "s4b": [
+            3.6,
+            -1
+          ],
+          "s4c": [
+            3.6,
+            0
+          ],
+          "s4d": [
+            0,
+            0
+          ],
+          "u0a": [
+            0.4,
+            -3.5
+          ],
+          "u0b": [
+            1.4,
+            -3.5
+          ],
+          "u0c": [
+            1.4,
+            -2.5
+          ],
+          "u0d": [
+            0.4,
+            -2.5
+          ],
+          "u1a": [
+            1.65,
+            -3.5
+          ],
+          "u1b": [
+            2.65,
+            -3.5
+          ],
+          "u1c": [
+            2.65,
+            -2.5
+          ],
+          "u1d": [
+            1.65,
+            -2.5
+          ],
+          "u2a": [
+            2.9,
+            -3.5
+          ],
+          "u2b": [
+            3.9,
+            -3.5
+          ],
+          "u2c": [
+            3.9,
+            -2.5
+          ],
+          "u2d": [
+            2.9,
+            -2.5
+          ],
+          "u3a": [
+            4.15,
+            -3.5
+          ],
+          "u3b": [
+            5.15,
+            -3.5
+          ],
+          "u3c": [
+            5.15,
+            -2.5
+          ],
+          "u3d": [
+            4.15,
+            -2.5
+          ],
+          "u4a": [
+            5.4,
+            -3.5
+          ],
+          "u4b": [
+            6.4,
+            -3.5
+          ],
+          "u4c": [
+            6.4,
+            -2.5
+          ],
+          "u4d": [
+            5.4,
+            -2.5
+          ],
+          "u5a": [
+            6.65,
+            -3.5
+          ],
+          "u5b": [
+            7.65,
+            -3.5
+          ],
+          "u5c": [
+            7.65,
+            -2.5
+          ],
+          "u5d": [
+            6.65,
+            -2.5
+          ],
+          "XT": [
+            3.6,
+            3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "square",
+            "poly": [
+              "squarea",
+              "squareb",
+              "squarec",
+              "squared"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "s0",
+            "poly": [
+              "s0a",
+              "s0b",
+              "s0c",
+              "s0d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "s1a",
+              "s1b",
+              "s1c",
+              "s1d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "s2a",
+              "s2b",
+              "s2c",
+              "s2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "s4a",
+              "s4b",
+              "s4c",
+              "s4d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "s3a",
+              "s3b",
+              "s3c",
+              "s3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "strips"
+          },
+          {
+            "id": "u0",
+            "poly": [
+              "u0a",
+              "u0b",
+              "u0c",
+              "u0d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u1",
+            "poly": [
+              "u1a",
+              "u1b",
+              "u1c",
+              "u1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u2",
+            "poly": [
+              "u2a",
+              "u2b",
+              "u2c",
+              "u2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u3",
+            "poly": [
+              "u3a",
+              "u3b",
+              "u3c",
+              "u3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u4",
+            "poly": [
+              "u4a",
+              "u4b",
+              "u4c",
+              "u4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "u5",
+            "poly": [
+              "u5a",
+              "u5b",
+              "u5c",
+              "u5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "units"
+          },
+          {
+            "id": "squareLabel",
+            "label": "x^2",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "Y",
+              "XT"
+            ],
+            "side": "n",
+            "tex": "x",
+            "start": false
+          },
+          {
+            "id": "dy",
+            "dim": [
+              "O",
+              "Y"
+            ],
+            "side": "w",
+            "tex": "x",
+            "start": false
+          },
+          {
+            "id": "width",
+            "dim": [
+              "BL",
+              "BR"
+            ],
+            "side": "s",
+            "tex": "x+3"
+          },
+          {
+            "id": "height",
+            "dim": [
+              "BL",
+              "TL"
+            ],
+            "side": "w",
+            "tex": "x+2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The rectangle gives the rule: the side additions must account for both the strips and the corner squares.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+5x+6"
+            },
+            {
+              "do": "turn",
+              "target": "s3",
+              "about": "P",
+              "deg": 90,
+              "at": "side",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "s3",
+              "by": [
+                -5.3,
+                -3.3
+              ],
+              "at": "both",
+              "dur": 1.3
+            },
+            {
+              "do": "write",
+              "tex": "2+3=5",
+              "at": "strips"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times3=6",
+              "at": "squares"
+            },
+            {
+              "do": "highlight",
+              "target": "strips",
+              "at": "strips",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "units",
+              "at": "squares"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and three add to five and multiply to six. Their brackets reconstruct the whole rectangle.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "u0a": [
+                  3.6,
+                  -1
+                ],
+                "u0b": [
+                  4.6,
+                  -1
+                ],
+                "u0c": [
+                  4.6,
+                  0
+                ],
+                "u0d": [
+                  3.6,
+                  0
+                ]
+              },
+              "dur": 1.3,
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u1a": [
+                  4.6,
+                  -1
+                ],
+                "u1b": [
+                  5.6,
+                  -1
+                ],
+                "u1c": [
+                  5.6,
+                  0
+                ],
+                "u1d": [
+                  4.6,
+                  0
+                ]
+              },
+              "dur": 1.3,
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u2a": [
+                  5.6,
+                  -1
+                ],
+                "u2b": [
+                  6.6,
+                  -1
+                ],
+                "u2c": [
+                  6.6,
+                  0
+                ],
+                "u2d": [
+                  5.6,
+                  0
+                ]
+              },
+              "dur": 1.3,
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u3a": [
+                  3.6,
+                  -2
+                ],
+                "u3b": [
+                  4.6,
+                  -2
+                ],
+                "u3c": [
+                  4.6,
+                  -1
+                ],
+                "u3d": [
+                  3.6,
+                  -1
+                ]
+              },
+              "dur": 1.3,
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u4a": [
+                  4.6,
+                  -2
+                ],
+                "u4b": [
+                  5.6,
+                  -2
+                ],
+                "u4c": [
+                  5.6,
+                  -1
+                ],
+                "u4d": [
+                  4.6,
+                  -1
+                ]
+              },
+              "dur": 1.3,
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u5a": [
+                  5.6,
+                  -2
+                ],
+                "u5b": [
+                  6.6,
+                  -2
+                ],
+                "u5c": [
+                  6.6,
+                  -1
+                ],
+                "u5d": [
+                  5.6,
+                  -1
+                ]
+              },
+              "dur": 1.3,
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "width",
+                "height"
+              ],
+              "at": "brackets"
+            },
+            {
+              "do": "answer",
+              "tex": "(x+2)(x+3)",
+              "at": "brackets"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *x* squared plus *b* times *x* plus *c*, find two numbers that multiply to *c* and add to *b*. Put them in the brackets, and multiply back to check.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+bx+c"
+            },
+            {
+              "do": "write",
+              "tex": "pq=c",
+              "at": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": "units",
+              "at": "multiply",
+              "until": "add"
+            },
+            {
+              "do": "write",
+              "tex": "p+q=b",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "strips",
+              "at": "add",
+              "until": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "(x+p)(x+q)",
+              "at": "brackets"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "width",
+                "height"
+              ],
+              "at": "brackets"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}
