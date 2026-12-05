@@ -46,11 +46,12 @@ Each send lands in the founder's record, `amp_acquisition_messages` (channel `ap
 
 ### Going live
 
-Merged, nothing sends. Three locks hold it: the 0072 trigger `amp_suppress_acquisition_followup` stops every queued row of an acquisition contact (`founder-managed`), `ACQUISITION_MAIL_LIVE` in `worker.ts` is false, and a row sends only when its template version has an approval. The founder reads the rendered previews (`npx tsx scripts/render-emails.ts <dir> followup-`), then:
+Merged: migration 0167 dropped the 0072 trigger `amp_suppress_acquisition_followup`, and `ACQUISITION_MAIL_LIVE` in `worker.ts` is true. Two steps remain before anything sends. The founder reads the rendered previews (`npx tsx scripts/render-emails.ts <dir> followup-`), then:
 
-1. Record each approval with the pipeline: `{"action":"approve-template","templateVersion":"welcome-v1","reference":"<where and when he said go>"}`, and the same for `nudge-v1` and `first-result-v1`.
-2. Merge the small change that drops the trigger (`DROP TRIGGER amp_suppress_acquisition_followup ON amp_parent_followup_outbox;` in a new migration) and sets `ACQUISITION_MAIL_LIVE` to true.
-3. Give the follow-up job's schedule the variables under Operations and unsuspend it.
+1. Record each approval with the pipeline's `apply`: `{"action":"approve-template","templateVersion":"welcome-v1","reference":"<where and when he said go>"}`, and the same for `nudge-v1` and `first-result-v1`. Until then a row of that template stops unsent (`template-not-approved`).
+2. Give the follow-up job's schedule the variables under Operations and unsuspend it.
+
+Setting `ACQUISITION_MAIL_LIVE` back to false stops every automatic mail at its next row (`founder-managed`).
 
 Bounces and complaints are not read back yet; a provider refusal stops the row.
 

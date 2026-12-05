@@ -23,13 +23,13 @@ export type Transport = (
 ) => Promise<{ accepted: string } | { stopped: string } | null>;
 
 /**
- * Whether automatic mail may reach an acquisition contact. Off: every new
- * account is one, so nothing sends while this is false, whatever the queue
- * holds. Going live is one small change that sets it and drops the 0072
- * trigger `amp_suppress_acquisition_followup` (docs/parent-signup.md,
- * "Going live").
+ * Whether automatic mail may reach an acquisition contact. On since the
+ * founder's go (docs/parent-signup.md, "Going live"; migration 0167 dropped
+ * the 0072 trigger that stopped those rows as they were queued). Every new
+ * account is one, so setting this back to false stops all automatic mail at
+ * the next row, whatever the queue holds.
  */
-export const ACQUISITION_MAIL_LIVE = false;
+export const ACQUISITION_MAIL_LIVE = true;
 
 /** A school's address may be a student's (founder, 2026-11-13): it gets mail
  * only when the account said it teaches or runs a school. The operator's
@@ -235,7 +235,7 @@ async function recordClaim(
 }
 
 /** A bounded scheduler job. Immutable payload and provider idempotency cover
- * lost responses. `live` exists for tests of the switched-on path; the job
+ * lost responses. `live` exists for tests of the switched-off path; the job
  * passes nothing and gets `ACQUISITION_MAIL_LIVE`. */
 export async function deliverParentFollowup(
   pool: Pool,

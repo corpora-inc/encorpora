@@ -17,8 +17,8 @@ try {
   await pool.query(
     "DELETE FROM amp_parent_signup_intents WHERE expires_at<now()",
   );
-  // Queue what is due, then deliver. While automatic mail is off for
-  // acquisition contacts, every queued row stops unsent with its reason.
+  // Queue what is due, then deliver. A row that may not go stops unsent
+  // with its reason (worker.ts `stopReason`).
   const planned = await planFollowups(pool);
   let processed = 0;
   const transport = resendTransport(config);

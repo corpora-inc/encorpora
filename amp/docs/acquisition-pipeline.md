@@ -47,13 +47,12 @@ scheduled send. Unverified addresses, opt-outs, bounces, manual holds, changed
 addresses and unresolved sends prevent sending. Replies require conversation
 review. No second email is automatically scheduled when someone stays silent.
 
-Until automatic mail goes live ([Going live](parent-signup.md#going-live)),
-founder-managed contacts get no automatic mail, including after an accidental
-restart of that worker. Once it is live, its welcome, nudge and first-result
-note land here as messages with channel `app` and intents `welcome`, `nudge`
-and `first-result`, so a hand batch sees them and never repeats them; a hand
-welcome already recorded means no automatic one. `approve-template` records
-the founder's go for one template version. Authentication, security, consent
+Automatic mail is live ([Going live](parent-signup.md#going-live)). Its
+welcome, nudge and first-result note land here as messages with channel `app`
+and intents `welcome`, `nudge` and `first-result`, so a hand batch sees them
+and never repeats them; a hand welcome already recorded means no automatic
+one. `approve-template` records the founder's go for one template version;
+a template without one sends nothing. Authentication, security, consent
 and purchase email are separate.
 
 ## Operator commands
