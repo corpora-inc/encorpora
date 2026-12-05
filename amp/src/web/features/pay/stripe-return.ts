@@ -73,9 +73,7 @@ export async function stripeReturnTarget(
   }
   if (search.billing === "canceled") {
     // Left Stripe without paying: the plan again, on the card tab.
-    usePayStore
-      .getState()
-      .choose(session.accountId, learnerId, { method: "card" });
+    usePayStore.getState().choose(session.accountId, learnerId, { method: "card" });
     return base;
   }
   usePayStore.getState().checkoutReturned(session.accountId, {
