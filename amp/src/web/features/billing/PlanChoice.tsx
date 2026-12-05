@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
 import { Segmented } from "../../ui/Segmented";
-import { inPlanOrder } from "../plans/offers";
+import { inPlanOrder } from "../plans/order";
 import { annualSaving, formatUsd } from "./payment-url";
 import styles from "./Billing.module.css";
 
@@ -53,7 +53,7 @@ export function PlanChoice({
           value={selected.interval}
           disabled={disabled}
           onChange={onChange}
-          // The year first, as every price line says it (plans/offers).
+          // The year first, as every price line says it (plans/order).
           options={inPlanOrder(offers).map((offer) => ({
             value: offer.interval,
             label: names[offer.interval],
