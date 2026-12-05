@@ -55,6 +55,10 @@ const ALLOWED: Record<string, [count: number, reason: string]> = {
     1,
     "the light pitch's way on when the app can't load: a full load of it",
   ],
+  "library-entry.ts": [
+    1,
+    "a library document has no app: its Try it free is a full load of /try-it or sign-up",
+  ],
   "auth.ts": [3, "sign-in and sign-out hand off with a full load"],
   "lib/api.ts": [1, "an ended session reloads into sign-in"],
   "features/school/clever/ConnectionScreen.tsx": [

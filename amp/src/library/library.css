@@ -542,3 +542,38 @@ html[data-boot="app"] body.library > :not(#root) {
     padding: var(--space-5);
   }
 }
+
+/* ---- A watch page (library/watch-page.tsx) ------------------------------- */
+
+/* The film sits right under its title, in the first screen at every width. */
+[data-library-kind="film"] > .library-film {
+  margin-top: var(--space-5);
+}
+.library-transcript-text {
+  max-width: 68ch;
+}
+.library-transcript-file a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
+}
+/* One hand-off on a watch page: the ask card while it shows (and, without
+   JavaScript, it always does), else the line under the skills. */
+html:not([data-ask="off"]):not([data-ask="member"])
+  [data-library-kind="film"]:has(> [data-ask-slot]:not([hidden]))
+  > .library-handoff {
+  display: none;
+}
+/* A long page name in the breadcrumbs stays on the trail's line, cut short:
+   the heading under it says it whole. */
+.library-crumbs li:last-child {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.library-crumbs li:last-child > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

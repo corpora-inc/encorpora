@@ -3,8 +3,8 @@ import { LIBRARY_ORIGIN, absoluteUrl, libraryDocumentPaths } from "./catalog";
 /*
  * The site's sitemaps (design §3.3): `/sitemap.xml` is an index, and each
  * kind of page has its own file under it. Today one: every public page,
- * the library's from its catalog. A video sitemap for watch pages joins the
- * index as `sitemap-videos.xml`.
+ * the library's from its catalog; and the video sitemap
+ * (library/video-sitemap.ts), one entry per watch page.
  */
 
 /** The public pages that are not the library's, in the order listed. */
@@ -23,7 +23,7 @@ export const SITE_PAGES = [
 /** The pages sitemap's file, under the index. */
 export const PAGES_SITEMAP = "sitemap-pages.xml";
 
-const escapeXml = (text: string) =>
+export const escapeXml = (text: string) =>
   text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

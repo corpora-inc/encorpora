@@ -12,6 +12,7 @@ import { expect, test } from "vitest";
 import { knownDocumentPath } from "../document-routes";
 import { router } from "../router";
 import { loadVersusPage, versusCatalog } from "../../../versus/pages";
+import { publishedFilms } from "../../../library/films";
 
 type Entry = { fullPath: string; isRoot?: boolean };
 
@@ -109,4 +110,17 @@ test("every comparison the hub lists opens in the app, and nothing else does", a
 test("a listed exception is still a route, so the list can't go stale", () => {
   for (const path of Object.keys(NOT_DOCUMENTS))
     expect(routes, path).toContain(path);
+});
+
+test("every watch page is served, and nothing deeper", () => {
+  // The library's catalog (library/catalog.ts `filmPath`) draws problems
+  // with node:crypto, which this browser-mode test can't load; its films
+  // come from the module the catalog reads them from.
+  const paths = publishedFilms().map((film) => `/films/${film.slug}`);
+  expect(paths.length).toBeGreaterThan(0);
+  for (const path of paths)
+    for (const address of [path, `${path}/`])
+      expect(knownDocumentPath(address), address).toBe(true);
+  for (const path of ["/films/count-objects/more", "/filmsx/count-objects", "/films//"])
+    expect(knownDocumentPath(path), path).toBe(false);
 });

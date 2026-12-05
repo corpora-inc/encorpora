@@ -10,6 +10,9 @@ export type LessonVideo = {
   voiceId: string;
   transcript: string;
   workedAnswers: string[];
+  /** When the video file was first published on the CDN (its Last-Modified),
+   * ISO 8601 with a timezone: a watch page's `uploadDate`. */
+  uploadDate?: string;
   assets: Record<string, { url: string; sha256: string }>;
 };
 

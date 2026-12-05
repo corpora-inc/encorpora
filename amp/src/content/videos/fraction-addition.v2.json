@@ -8,6 +8,7 @@
   "voiceId": "XescS24CsOySAkKrLAO3",
   "transcript": "How do you add two thirds and one fourth?\n\nEach full strip is one whole. The wholes must be the same size.\n\nThe bottom number tells how many equal pieces make a whole. The top counts the pieces we have.\n\nThirds and fourths are different sizes. First, make the pieces the same size.\n\nMultiply the bottom numbers: three times four is twelve.\n\nSplit each third into four. Multiply both numbers by four: two thirds becomes eight twelfths.\n\nSplit each fourth into three. Multiply both numbers by three: one fourth becomes three twelfths.\n\nNeither amount has changed. We have only divided it into smaller pieces.\n\nNow combine eight twelfths and three twelfths: eleven twelfths.\n\nAdd the top numbers. Keep twelve on the bottom, because the pieces are still twelfths.\n\nThat shared bottom number is called a common denominator.\n\nFinally, simplify if you can divide the top and bottom evenly by the same whole number greater than one. Eleven and twelve have no such number, so eleven twelfths is our answer.",
   "workedAnswers": ["11/12"],
+  "uploadDate": "2026-10-30T22:23:37Z",
   "assets": {
     "video": {
       "url": "https://d38iwc9748jekz.cloudfront.net/amp/lessons/fraction-addition/v2/add-fractions-landscape-clean.mp4",

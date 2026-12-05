@@ -96,7 +96,10 @@ export const documentRoutePatterns: readonly string[] = [
   "^/pay/[^/]+/card/done/?$",
   "^/pay/[^/]+/invoice/[^/]+/?$",
   "^/pathways/?$",
-  "^/pathways/[^/]+/?$",
+  // A skill's page, and a film's watch page: documents the library build
+  // writes (scripts/build-library.tsx); the server answers any other slug
+  // with 404 (docker/nginx.conf). One pattern, for the entry's budget.
+  "^/(?:pathways|films)/[^/]+/?$",
   "^/practice(?:/[^/]+(?:/(?:types|skills|areas)/[^/]+)?)?/?$",
   `^/practice/[^/]+(?:/(?:types|skills|areas)/[^/]+)?/pay/[^/]+${pay}`,
   "^/profile/birth-year/?$",
