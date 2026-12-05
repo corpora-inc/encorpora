@@ -4038,6 +4038,8 @@ class Board {
 }
 
 // ------------------------------------------------------------------ the film
+/** Actions whose middle moments a shot's frame must also hold (`lockFrames`). */
+const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut"]);
 /** An app figure mounted into a shot's card (film/example.tsx): how to draw it at t, and what its checks found. */
 export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes?: string[] };
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
@@ -4104,8 +4106,13 @@ function geoContinues(a: GeoStage, aList: Entry[], b: GeoStage, bList: Entry[], 
   return !(gone && come);
 }
 export class Film {
-  shots: { el: HTMLElement; t0: number; t1: number; geo?: GeoStage; list: Entry[]; extern?: (t: number) => void; mount?: FigureMount; hasFig: boolean; /** Fades in only after the shot before it has gone (see `seek`). */ dip?: boolean; pose: FigurePose | null; fill: number }[] = [];
+  shots: { el: HTMLElement; t0: number; t1: number; geo?: GeoStage; list: Entry[]; extern?: (t: number) => void; mount?: FigureMount; hasFig: boolean; /** Fades in only after the shot before it has gone (see `seek`). */ dip?: boolean; pose: FigurePose | null; fill: number; /** Its frame is fitted (`lockFrames`); a lazy film fits each shot as it is needed. */ locked: boolean; /** Fitting under way, one drawn moment per step. */ locking?: Generator<void, void> }[] = [];
   board: Board;
+  /** Shots are fitted when first shown, or a step at a time between frames (`step`), not all up front. */
+  private lazy: boolean;
+  /** Runs fitting work as it runs while the film is built: the live player
+   * draws the stage unscaled for it, so a shot fitted later is fitted the same. */
+  private measure: (work: () => void) => void;
   issues: string[] = [];
   /** Worth knowing, not wrong: printed as notes, never a reason to stop. */
   notes: string[] = [];
@@ -4113,8 +4120,10 @@ export class Film {
   L: Layout;
   /** Longest stretch of speech with nothing changing on screen; --dry passes a stricter limit, since its timing is estimated. */
   still = 7.5;
-  constructor(root: HTMLElement, public script: Script, public timing: Timing, mountFigure?: (host: HTMLElement, shot: Shot, list: Entry[]) => FigureMount | undefined, opts: { checks?: boolean; layout?: Layout; still?: number; voices?: readonly VoiceSpec[] } = {}) {
+  constructor(root: HTMLElement, public script: Script, public timing: Timing, mountFigure?: (host: HTMLElement, shot: Shot, list: Entry[]) => FigureMount | undefined, opts: { checks?: boolean; layout?: Layout; still?: number; voices?: readonly VoiceSpec[]; lazy?: boolean; measure?: (work: () => void) => void } = {}) {
     if (opts.still) this.still = opts.still;
+    this.lazy = !!opts.lazy && opts.checks === false;
+    this.measure = opts.measure ?? ((work) => work());
     this.duration = timing.duration;
     const L0 = opts.layout ?? WIDE;
     root.style.width = `${L0.w}px`;
@@ -4150,10 +4159,10 @@ export class Film {
       const prev = this.shots[i - 1];
       const dip = hasFig && !!before && JSON.stringify(before) !== JSON.stringify(shot.figure)
         && !(prev?.geo && geo && geoContinues(prev.geo, prev.list, geo, list, t0));
-      this.shots.push({ el, t0, t1: Infinity, geo, list, extern: mount?.seek, mount, hasFig, dip, pose: null, fill: 0 });
+      this.shots.push({ el, t0, t1: Infinity, geo, list, extern: mount?.seek, mount, hasFig, dip, pose: null, fill: 0, locked: false });
     });
     this.shots.forEach((s, i) => { s.t1 = this.shots[i + 1]?.t0 ?? Infinity; });
-    this.lockFrames();
+    if (!this.lazy) this.lockFrames();
     const lastShot = timing.shots[timing.shots.length - 1]!;
     this.board = new Board(root, this.shots, this.duration, lastShot[lastShot.length - 1]!.end, L);
     this.issues.push(...this.board.issues);
@@ -4180,10 +4189,39 @@ export class Film {
    * place. Between shots the pose eases from the previous shot's frame.
    */
   lockFrames() {
-    const motion = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut"]);
-    for (const s of this.shots) {
+    for (const s of this.shots) this.finishFit(s);
+  }
+  /** Fit this shot now, or finish fitting it. */
+  private finishFit(s: Film["shots"][number]) {
+    if (s.locked) return;
+    const fitting = (s.locking ??= this.fitSteps(s));
+    while (!fitting.next().done);
+  }
+  /**
+   * `lockFrames` for one shot, a drawn moment at a time. A lazy film fits a
+   * shot while it is off screen: shown (so its parts measure as they do while
+   * the film is built) but transparent, and set back as it was after.
+   */
+  private *fitSteps(s: Film["shots"][number]): Generator<void, void> {
+    const shown = this.lazy ? { visibility: s.el.style.visibility, opacity: s.el.style.opacity } : null;
+    if (shown) {
+      s.el.style.visibility = "visible";
+      s.el.style.opacity = "0";
+    }
+    try {
+      yield* this.fitShot(s);
+    } finally {
+      s.locked = true;
+      s.locking = undefined;
+      if (shown) {
+        s.el.style.visibility = shown.visibility;
+        s.el.style.opacity = shown.opacity;
+      }
+    }
+  }
+  private *fitShot(s: Film["shots"][number]): Generator<void, void> {
       const root = s.el.querySelector<HTMLElement>(".film-fit");
-      if (!root || (!s.geo && !s.extern)) continue;
+      if (!root || (!s.geo && !s.extern)) return;
       const end = Math.min(s.t1 === Infinity ? this.duration : s.t1, this.duration) - 0.04;
       const start = Math.max(0, s.t0) + 0.02;
       const raw = [start, Math.max(start, end)];
@@ -4191,7 +4229,7 @@ export class Film {
         raw.push(e.t0, e.t0 + e.dur);
         if (e.a.do === "highlight") raw.push(e.highlightEnd === undefined ? e.t0 + EMPH_IN + 0.02 : highlightHeld(e.t0, e.highlightEnd), e.highlightEnd ?? e.beatEnd);
         for (const end of e.sceneEnds ?? []) if (end !== undefined) raw.push(sceneHighlightHeld(e.t0, end, e.dur), end + e.dur);
-        if (motion.has(e.a.do)) raw.push(e.t0 + e.dur * 0.33, e.t0 + e.dur * 0.66);
+        if (FIT_MOTION.has(e.a.do)) raw.push(e.t0 + e.dur * 0.33, e.t0 + e.dur * 0.66);
       }
       // every thing this shot will show or move, including while it is in the air and while it is lit
       if (s.geo?.thingsModel) for (const t of s.geo.thingsModel.sampleTimes()) raw.push(t);
@@ -4206,7 +4244,10 @@ export class Film {
           for (const n of got.values()) score += Math.abs(n.dx) + Math.abs(n.dy);
           if (score >= bestScore) { bestScore = score; best = got; }
         };
-        for (const t of times) drawAt(t);
+        for (const t of times) {
+          drawAt(t);
+          yield;
+        }
         s.geo.nudgeReport = null;
         s.geo.labelNudges = best;
       }
@@ -4214,8 +4255,10 @@ export class Film {
       for (const t of times) {
         drawAt(t);
         const ink = measureInk(root);
-        if (!ink) continue;
-        L = Math.min(L, ink.l); T = Math.min(T, ink.t); R = Math.max(R, ink.r); B = Math.max(B, ink.b);
+        if (ink) {
+          L = Math.min(L, ink.l); T = Math.min(T, ink.t); R = Math.max(R, ink.r); B = Math.max(B, ink.b);
+        }
+        yield;
       }
       const area = root.getBoundingClientRect();
       const pose = Number.isFinite(L) ? poseFrom(root, { l: L, t: T, r: R, b: B }) : null;
@@ -4225,7 +4268,28 @@ export class Film {
         s.fill = area.width > 1 ? Math.max((R - L) * pose.s / area.width, (B - T) * pose.s / area.height) : 0;
         applyPose(root, pose);
       }
-    }
+  }
+  /** A lazy film's shot is fitted before it is first drawn. */
+  private ensureFit(i: number) {
+    const s = this.shots[i];
+    if (s && !s.locked) this.measure(() => this.finishFit(s));
+  }
+  /**
+   * One step of fitting the shots a lazy film has not fitted yet, the shot at
+   * `t` and those after it first. Small enough to run between frames; false
+   * once every shot is fitted.
+   */
+  step(t: number): boolean {
+    let now = 0;
+    this.shots.forEach((s, i) => { if (s.t0 <= t) now = i; });
+    const order = [...this.shots.keys()].sort((a, b) => (a >= now ? a - now : this.shots.length + now - a) - (b >= now ? b - now : this.shots.length + now - b));
+    const next = order.map((i) => this.shots[i]!).find((s) => !s.locked);
+    if (!next) return false;
+    this.measure(() => {
+      const fitting = (next.locking ??= this.fitSteps(next));
+      fitting.next();
+    });
+    return this.shots.some((s) => !s.locked);
   }
   /** The shot's pose, gliding in from the previous shot's frame. Fixed after that. */
   poseAt(i: number, t: number): FigurePose | null {
@@ -4425,14 +4489,28 @@ export class Film {
     out.push([this.duration - 0.05, this.duration + 0.1]);
     return out;
   }
+  /** How present shot i is at t. */
+  private shotOpacity(i: number, t: number) {
+    const s = this.shots[i]!;
+    // The film, and each shot, eases in. Nothing is fully present on the first frame.
+    const inn = i === 0 ? ease(t / 0.7) : s.dip ? ease((t - s.t0 - 0.28) / 0.45) : ease((t - s.t0) / DISSOLVE_IN);
+    // the last shot never fades: the film ends on its summary, held
+    const out = s.t1 === Infinity ? 1 : 1 - ease((t - s.t1) / FADE_OUT);
+    return inn * out;
+  }
   seek(t: number) {
+    // A lazy film fits every shot on screen at t, and the shot each glides from, before drawing any.
+    if (this.lazy)
+      this.shots.forEach((_, i) => {
+        if (this.shotOpacity(i, t) <= 0.002) return;
+        if (i > 0) this.ensureFit(i - 1);
+        this.ensureFit(i);
+      });
     this.shots.forEach((s, i) => {
-      // The film, and each shot, eases in. Nothing is fully present on the first frame.
-      const inn = i === 0 ? ease(t / 0.7) : s.dip ? ease((t - s.t0 - 0.28) / 0.45) : ease((t - s.t0) / DISSOLVE_IN);
-      // the last shot never fades: the film ends on its summary, held
-      const out = s.t1 === Infinity ? 1 : 1 - ease((t - s.t1) / FADE_OUT);
-      const o = inn * out;
+      const o = this.shotOpacity(i, t);
       const on = o > 0.002;
+      // A shot being fitted stays transparent until its fitting is done.
+      if (!on && s.locking) return;
       s.el.style.visibility = on ? "visible" : "hidden";
       if (!on) return;
       s.el.style.opacity = String(o);

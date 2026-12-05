@@ -263,16 +263,65 @@ export function mountFilmPlayer(
         mountExample(lesson!.figure, host, shot, actions, (unmount) =>
           unmounts.push(unmount),
         ),
-      { checks: false, layout: next },
+      // The shots on screen are fitted as they are first drawn, the rest a
+      // step at a time between frames (fitAhead), each as it is while the
+      // film is built: on the unscaled stage.
+      { checks: false, layout: next, lazy: true, measure: unscaled },
     );
     duration = film.duration;
     scrub.max = String(duration);
     fit();
     film.seek(unplayed() ? posterAt : t);
+    fitAhead();
+  };
+  /** Work that measures the stage, run with it unscaled as when it is built. */
+  const unscaled = (work: () => void) => {
+    const transform = scale.style.transform;
+    scale.style.transform = "none";
+    try {
+      work();
+    } finally {
+      scale.style.transform = transform;
+    }
+  };
+  // Fitting the shots not yet on screen, nearest the playhead first: one
+  // drawn moment per step, in idle time, so no task holds the page.
+  let ahead = 0;
+  const idle =
+    typeof requestIdleCallback === "function"
+      ? (run: (deadline?: IdleDeadline) => void) =>
+          requestIdleCallback(run, { timeout: 100 })
+      : (run: (deadline?: IdleDeadline) => void) => window.setTimeout(run, 16);
+  const stopIdle = (id: number) =>
+    typeof cancelIdleCallback === "function"
+      ? cancelIdleCallback(id)
+      : clearTimeout(id);
+  const fitAhead = () => {
+    stopIdle(ahead);
+    const current = film;
+    const run = (deadline?: IdleDeadline) => {
+      ahead = 0;
+      if (disposed || !current || current !== film) return;
+      try {
+        let more = current.step(t);
+        while (more && deadline && deadline.timeRemaining() > 8)
+          more = current.step(t);
+        if (more) ahead = idle(run);
+      } catch (error) {
+        console.error("Lesson film: a shot could not be fitted.", error);
+        fail("The lesson picture could not load. Please retry.");
+      }
+    };
+    ahead = idle(run);
   };
   const draw = (value: number) => {
     t = Math.max(0, Math.min(duration, value));
-    film?.seek(t);
+    try {
+      film?.seek(t);
+    } catch (error) {
+      console.error("Lesson film: a frame could not be drawn.", error);
+      fail("The lesson picture could not load. Please retry.");
+    }
     scrub.value = String(t);
     scrub.style.setProperty("--live-done", `${(100 * t) / duration}%`);
     scrub.setAttribute(
@@ -482,6 +531,7 @@ export function mountFilmPlayer(
     abort?.abort();
     observer.disconnect();
     cancelAnimationFrame(raf);
+    stopIdle(ahead);
     audio.onplay =
       audio.onpause =
       audio.onended =
@@ -496,5 +546,8 @@ export function mountFilmPlayer(
     audio.load();
     clearFigures();
     shell.remove();
+    // Nothing keeps the film's stage alive once it is closed.
+    film = undefined;
+    lesson = undefined;
   };
 }
