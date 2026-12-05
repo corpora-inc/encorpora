@@ -19,19 +19,85 @@ function drawable(types: readonly TemplateMetadata[]) {
   return printed.length ? printed : [...types];
 }
 
+/** The operations a problem type's title can name, as its problems say
+ * them: in words, or as an operator between two numbers (a fraction's or a
+ * blank's part counts). An operator inside algebra, `(x − 1)`, is not one. */
+const OPERATIONS = {
+  add: { words: /\b(?:add|adding|sum|plus)\b/i, sign: "+" },
+  subtract: {
+    words: /\b(?:subtract\w*|difference|minus|take away)\b/i,
+    sign: "−-",
+  },
+  multiply: { words: /\b(?:multipl\w*|product|times)\b/i, sign: "×·" },
+  divide: { words: /\b(?:divid\w*|quotient)\b/i, sign: "÷" },
+} as const;
+type Operation = keyof typeof OPERATIONS;
+const between = (sign: string) =>
+  new RegExp(`(?:\\d|□|\\}\\$)\\s*[${sign}]\\s*(?:\\d|□|\\$\\\\frac)`);
+const says = (operation: Operation, text: string) =>
+  OPERATIONS[operation].words.test(text) ||
+  between(OPERATIONS[operation].sign).test(text);
+
+/** The one operation a problem type's title names ("Add fractions"), or
+ * none ("Add and subtract…", "Compare…"). */
+export function titleOperation(title: string): Operation | null {
+  const named = /^(add|subtract|multiply|divide)\b/i.exec(title);
+  if (!named) return null;
+  if (/\b(?:and|or)\s+(?:add|subtract|multiply|divide)/i.test(title))
+    return null;
+  return named[1]!.toLowerCase() as Operation;
+}
+
+/** The operation a problem asks for, when it is not the one its type's
+ * title names: an "Add fractions" problem that subtracts. Null when the
+ * title names none, or the problem says its own. */
+export function otherOperation(title: string, text: string): string | null {
+  const own = titleOperation(title);
+  if (!own || says(own, text)) return null;
+  return (
+    (Object.keys(OPERATIONS) as Operation[]).find(
+      (operation) => operation !== own && says(operation, text),
+    ) ?? null
+  );
+}
+
+/** The text a problem asks in: its question and any sentence it completes. */
+function asked(problem: GeneratedProblem): string {
+  const { response } = problem.public;
+  const sentence =
+    response.kind === "multi-part-choice"
+      ? (response.sentence ?? [])
+          .map((part) => ("text" in part ? part.text : "□"))
+          .join("")
+      : "";
+  return `${problem.public.prompt} ${sentence}`;
+}
+
+/** Instances tried per problem type for one that reads well. */
+const TRIES = 4;
+
 /** The three problems to try: the skill's problem types in catalog order,
  * one each, cycling when it has fewer than three. Each is a fresh, seeded
  * instance, so a build is stable and a page never changes between builds of
- * the same content. */
+ * the same content; a type with variants gets one that does what its title
+ * says (`otherOperation`). */
 export function tryProblems(
   skillId: string,
   types: readonly TemplateMetadata[],
 ): GeneratedProblem[] {
   const pool = drawable(types);
   if (!pool.length) throw new Error(`${skillId} has no problem types`);
-  return Array.from({ length: TRY_COUNT }, (_, i) =>
-    generateProblem(pool[i % pool.length]!.id, `library-${skillId}-${i}`),
-  );
+  return Array.from({ length: TRY_COUNT }, (_, i) => {
+    const type = pool[i % pool.length]!;
+    const seed = (n: number) => `library-${skillId}-${i}${n ? `-${n}` : ""}`;
+    for (let n = 0; n < TRIES; n++) {
+      const problem = generateProblem(type.id, seed(n));
+      if (!otherOperation(type.title, asked(problem))) return problem;
+    }
+    throw new Error(
+      `${type.id}: no instance in ${TRIES} does what "${type.title}" says`,
+    );
+  });
 }
 
 /** A choice's question that needs its options to be read: one that says
@@ -91,6 +157,12 @@ export function unreadable(view: ProblemLessonView): string[] {
   // the answer says each blank's label and value.
   if (example.parts && !example.parts.sentence && !/: /.test(example.answer))
     reasons.push(`its blanks have no sentence: ${example.answer}`);
+  const operation = otherOperation(
+    view.title,
+    `${reading.prompt} ${reading.sentence ?? ""}`,
+  );
+  if (operation)
+    reasons.push(`it ${operation}s; its title says otherwise: ${view.title}`);
   for (const text of [
     reading.prompt,
     reading.sentence ?? "",
@@ -100,9 +172,6 @@ export function unreadable(view: ProblemLessonView): string[] {
     for (const raw of rawMath(text)) reasons.push(`reads raw: ${raw}`);
   return reasons;
 }
-
-/** Instances tried per problem type for one that reads well. */
-const TRIES = 4;
 
 /** One worked example per problem type, up to EXAMPLE_COUNT: the short
  * lesson's own worked instance (content/problem-lessons.ts), never one of

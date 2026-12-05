@@ -2,6 +2,7 @@
 import { createRequire } from "node:module";
 import { beforeAll, describe, expect, it } from "vitest";
 import { libraryPages, type SkillPage } from "../catalog";
+import { otherOperation, tryProblems } from "../problems";
 import type { LibraryAssets } from "../shell";
 import { renderSkillPage } from "../skill-page";
 
@@ -9,7 +10,10 @@ import { renderSkillPage } from "../skill-page";
  * Every worked example on every skill page reads as a worked example: its
  * question, sentence and answer typeset, no blank's number standing in for
  * the blank, and no list of options to pick from (the page shows the
- * answer and how to reach it, not a problem to answer).
+ * answer and how to reach it, not a problem to answer). A blank in a
+ * fraction is a box in a stacked fraction, read as "blank". A type whose
+ * title names one operation ("Add fractions") shows, and offers to try,
+ * that operation.
  */
 
 // jsdom ships no types; the document it parses is the DOM's.
@@ -33,6 +37,14 @@ const assets: LibraryAssets = {
 const PLACEHOLDER = /\(\d+\)\s*\/|\/\s*\(\d+\)/;
 /** A fraction written as text, `3/4` or the `5/8` of `2 5/8`. */
 const BARE_FRACTION = /(?:^|[^\w./?])\d+\s*\/\s*\d+(?![\w/])/;
+
+/** The text as written, each piece of mathematics as its source. */
+function written(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  for (const math of copy.querySelectorAll("[data-plain]"))
+    math.replaceWith(math.getAttribute("data-plain") ?? "");
+  return copy.textContent ?? "";
+}
 
 /** The text a reader sees as text, mathematics taken out. */
 function prose(element: Element): string {
@@ -78,6 +90,21 @@ describe("worked examples on all skill pages", () => {
           if (BARE_FRACTION.test(text))
             faults.push(`${at}: a fraction as text in the ${part}: ${text}`);
         }
+        const title = example.querySelector("h3")?.textContent ?? "";
+        const asks = read
+          .slice(0, 2)
+          .map(([, element]) => (element ? written(element) : ""))
+          .join(" ");
+        const operation = otherOperation(title, asks);
+        if (operation) faults.push(`${at}: it ${operation}s: ${asks}`);
+        for (const math of example.querySelectorAll(".print-math"))
+          if (
+            /□\s*\/|\/\s*□/.test(math.getAttribute("data-plain") ?? "") &&
+            !/<mfrac>[\s\S]*<mtext>blank<\/mtext>/.test(math.innerHTML)
+          )
+            faults.push(
+              `${at}: a blank in a fraction not stacked or not read as "blank": ${math.getAttribute("data-plain")}`,
+            );
         if (example.querySelector("ul, ol:not(.library-steps)"))
           faults.push(`${at}: a list of options`);
         if (
@@ -96,7 +123,21 @@ describe("worked examples on all skill pages", () => {
     expect(examples).toBeGreaterThan(1000);
   });
 
-  it("has no blank's number, fraction as text or list of options", () => {
+  it("has no blank's number, fraction as text, list of options or other operation", () => {
     expect(faults).toEqual([]);
   });
+
+  it("offers problems to try that do what their type's title says", () => {
+    const wrong: string[] = [];
+    for (const page of pages)
+      for (const problem of tryProblems(page.skill.id, page.templates)) {
+        const type = page.templates.find(
+          (template) => template.id === problem.public.templateId,
+        )!;
+        const operation = otherOperation(type.title, problem.public.prompt);
+        if (operation)
+          wrong.push(`${page.skill.id}: "${type.title}" ${operation}s`);
+      }
+    expect(wrong).toEqual([]);
+  }, 600_000);
 });

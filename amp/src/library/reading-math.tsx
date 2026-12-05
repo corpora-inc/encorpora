@@ -27,6 +27,25 @@ export function rawMath(text: string): string[] {
     .map((segment) => segment.text.trim());
 }
 
+/** The app's blank, an empty box (content/math-segments.ts `toTex`). */
+const BOX = "\\boxed{\\phantom{0}}";
+/** A fraction's part: a whole number or a blank. */
+const PART = `(\\d+|${BOX.replace(/[\\{}]/g, "\\$&")})`;
+const BLANK_FRACTION = new RegExp(`${PART}\\/${PART}`, "g");
+
+/** A fraction with a blank for a part (`□/18`) stays on one line in the
+ * app's split; a page stacks it, as it stacks every other fraction. */
+export function stackBlanks(source: string): string {
+  return source.replace(BLANK_FRACTION, (fraction, top: string, bottom: string) =>
+    top === BOX || bottom === BOX ? `\\frac{${top}}{${bottom}}` : fraction,
+  );
+}
+
+/** A blank's MathML as a screen reader should say it: "blank", not the
+ * hidden 0 that sizes its box. */
+const BLANK_MATHML =
+  /<menclose notation="box">(?:<mstyle[^>]*>)*<mphantom><mn>0<\/mn><\/mphantom>(?:<\/mstyle>)*<\/menclose>/g;
+
 const rendered = new Map<string, string | null>();
 function tex(source: string): string | null {
   let html = rendered.get(source);
@@ -36,7 +55,7 @@ function tex(source: string): string | null {
       output: "htmlAndMathml",
       throwOnError: true,
       trust: false,
-    });
+    }).replace(BLANK_MATHML, "<mtext>blank</mtext>");
   } catch (error) {
     console.warn("AMP library: TeX shown as its source", source, error);
     html = null;
@@ -65,7 +84,7 @@ export function ReadingMath({ text }: { text: string }) {
         // Fractions at full size, as the lessons above set them (the app's
         // split writes `\tfrac` for prose in its own smaller type).
         const html = segment.math
-          ? tex(segment.text.replace(/\\tfrac\b/g, "\\frac"))
+          ? tex(stackBlanks(segment.text.replace(/\\tfrac\b/g, "\\frac")))
           : null;
         return html === null ? (
           <Fragment key={i}>{segment.plain ?? segment.text}</Fragment>

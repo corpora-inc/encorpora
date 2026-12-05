@@ -123,7 +123,10 @@ function OnThisPage({
       <ul>
         {links.map((link) => (
           <li key={link.href}>
-            <a href={link.href}>{link.label}</a>
+            {/* One box for the label, math and all: the link's line. */}
+            <a href={link.href}>
+              <span>{link.label}</span>
+            </a>
           </li>
         ))}
       </ul>

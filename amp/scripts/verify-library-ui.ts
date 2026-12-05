@@ -12,7 +12,9 @@
  * - no accessibility violations (WCAG 2.1 AA);
  * - the ask card is never on the first screen of a phone;
  * - the header is one row, and one Try it free shows at a time;
- * - "On this page" links each part, at 44 px.
+ * - "On this page" links each part, at 44 px: one link a row on phones, a
+ *   wrapping row on one baseline wider, the rows an even step apart, at
+ *   320, 390, 768 and 1280.
  *
  * Then, on one page, what each visitor gets:
  * - a reader: the card on the first page of the day, kept on a reload, on
@@ -571,6 +573,71 @@ try {
     check("an unknown skill is a 404", missing?.status() === 404, missing?.status());
     await done(context);
   }
+
+  // ---- On this page: a list, laid out evenly -------------------------------------
+  // One link a row on a phone; wider, a wrapping row on one baseline. Either
+  // way the rows are an even step apart, each link a 44 px target.
+  for (const address of [path, "/pathways/rational-exponents", "/pathways/linear-systems"])
+    for (const width of [320, 390, 768, 1280]) {
+      const context = await open(browser, { viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await load(page, address);
+      const links = await page.locator(".library-toc a").evaluateAll((all) =>
+        all.map((a) => {
+          const box = a.getBoundingClientRect();
+          // The first line of the label's own words: its bottom is the
+          // baseline's, the type being the same.
+          const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT, {
+            acceptNode: (node) =>
+              node.parentElement?.closest(".katex") || !node.textContent?.trim()
+                ? NodeFilter.FILTER_REJECT
+                : NodeFilter.FILTER_ACCEPT,
+          });
+          const text = walker.nextNode();
+          const range = document.createRange();
+          if (text) range.selectNodeContents(text);
+          const line = text ? range.getClientRects()[0] : null;
+          // The label's words, first line to last: the space between rows
+          // a reader sees.
+          const words = document.createRange();
+          words.selectNodeContents(a);
+          const lines = [...words.getClientRects()].filter((r) => r.height > 0);
+          return {
+            first: Math.min(...lines.map((r) => r.top)),
+            last: Math.max(...lines.map((r) => r.bottom)),
+            label: a.textContent!.trim().slice(0, 30),
+            left: Math.round(box.left),
+            top: Math.round(box.top),
+            bottom: Math.round(box.bottom),
+            height: box.height,
+            base: line ? line.bottom : null,
+          };
+        }),
+      );
+      const tag = `${address} ${width}: On this page`;
+      check(`${tag} links are 44 px`, links.every((link) => link.height >= 44), links);
+      // Rows: links whose boxes overlap in height share one.
+      const rows: (typeof links)[] = [];
+      for (const link of links) {
+        const row = rows.at(-1);
+        if (row && link.top < Math.max(...row.map((l) => l.bottom)) - 1 && link.left > row.at(-1)!.left) row.push(link);
+        else rows.push([link]);
+      }
+      if (width < 600)
+        check(`${tag} one link a row, flush left`, rows.every((row) => row.length === 1) && new Set(links.map((l) => l.left)).size === 1, links);
+      else
+        check(
+          `${tag} each row on one baseline`,
+          rows.every((row) => {
+            const bases = row.map((l) => l.base).filter((b): b is number => b !== null);
+            return Math.max(...bases) - Math.min(...bases) <= 1;
+          }),
+          rows,
+        );
+      const gaps = rows.slice(1).map((row, i) => Math.round(Math.min(...row.map((l) => l.first)) - Math.max(...rows[i]!.map((l) => l.last))));
+      check(`${tag} rows an even step apart`, gaps.every((gap) => Math.abs(gap - (gaps[0] ?? 0)) <= 1), { gaps, rows: rows.map((row) => row.map((l) => l.label)) });
+      await done(context);
+    }
 
   // ---- On this page, and find in page ------------------------------------------
   for (const width of [390, 1280]) {

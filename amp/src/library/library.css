@@ -223,21 +223,37 @@ body.library {
   font-weight: 600;
   color: var(--color-muted-text);
 }
+/* One link a row on a phone; wider, a wrapping row, every link on one
+   baseline, the rows an even step apart. Each link is its own 44 px target,
+   so the rows need no gap of their own. */
 .library-main .library-toc ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+@media (min-width: 600px) {
+  .library-main .library-toc ul {
+    flex-flow: row wrap;
+    align-items: baseline;
+    column-gap: var(--space-5);
+  }
+}
 .library-toc li {
+  display: flex;
   margin: 0;
 }
+/* The padding makes one line a 44 px target; a label that wraps grows by
+   its lines, so the space between words of one row and the next is the
+   same whether a label takes one line or two. */
 .library-toc a {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
   min-height: var(--target-min);
+  padding-block: calc((var(--target-min) - 1.3em) / 2);
+  line-height: 1.3;
   font-weight: 600;
 }
 /* A part reached from "On this page" sits a little below the top. */
