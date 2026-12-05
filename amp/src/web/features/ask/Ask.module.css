@@ -84,12 +84,12 @@
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
-/* Under a sheet's own content (a workbook's day): set apart from it. */
+/* In a sheet: the padding of the cards it sits with (the workbook's), so
+   their contents share one edge, and the sheet's own gap between them. */
 :global([role="dialog"]) .card {
-  margin-top: var(--space-5);
+  padding: var(--space-4);
 }
-/* A part of the grown-up view of a child's result (GrownUpPlan.tsx): the
-   view's own gap sets it apart. */
-:global([role="dialog"]) .card.part {
-  margin-top: 0;
+/* Under a workbook's day, which has no gap of its own: set apart from it. */
+:global([role="dialog"]) .card[data-ask="workbook"] {
+  margin-top: var(--space-5);
 }

@@ -53,7 +53,7 @@ export function GrownUpPlan({
     : askOffer("parent", prices.offers, funds.program, true);
   return (
     <section
-      className={`${styles.card} ${styles.part}`}
+      className={styles.card}
       data-grown-up-plan={offer}
       aria-label="A plan"
     >
