@@ -58,15 +58,62 @@ RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
 WEB = 'amp/src/web/'
 
 
-# Module specifiers in TypeScript/JavaScript: `from "x"`, `import "x"`,
-# `import("x")`, `export ... from "x"`. Only relative ones name files here.
-SPECIFIER = re.compile(r'''(?:\bfrom\s*|\bimport\s*\(?\s*)["']([.][^"'?]+)(?:\?[^"']*)?["']''')
+# Import attributes after a specifier: `with { type: "json" }`.
+_ATTRIBUTES = r"""(?:[^\S\n]+(?:with|assert)[^\S\n]*\{[^\n{}]*\})?"""
+# Relative module specifiers, read strictly: one line, no whitespace or
+# quotes, starting `./` or `../`, with an optional `?query` (Vite's `?url`).
+# Only these name files here; packages come from node_modules.
+_SPEC = r"""(["'])(\.\.?/[^\s"'`?]+)(?:\?[^\s"'`]*)?\1"""
+# Static imports and re-exports: `import … from "x"` and `export … from "x"`,
+# their `from` on the line that starts the statement or closes its braces.
+# Side-effect imports: `import "x"`. Dynamic imports: `import("x")` with a
+# plain string literal. The word `from` in a comment, a string or a template
+# literal is not one of these, nor is the text that follows it.
+STATIC_IMPORT = re.compile(
+    r"""^[^\S\n]*(?:(?:import|export)\b[^\n"'`;]*?[^\S\n]|[\w$,*{}\s]*\}[^\S\n]*)from[^\S\n]*""" + _SPEC + _ATTRIBUTES + r"""[^\S\n]*;?[^\S\n]*$""",
+    re.MULTILINE)
+SIDE_EFFECT_IMPORT = re.compile(r"""^[^\S\n]*import[^\S\n]*""" + _SPEC + _ATTRIBUTES + r"""[^\S\n]*;?[^\S\n]*$""", re.MULTILINE)
+DYNAMIC_IMPORT = re.compile(r"""(?<![\w$."'`])import\(\s*""" + _SPEC + r"""\s*\)""")
 RESOLVE = ('', '.ts', '.tsx', '.js', '.mjs', '.json', '/index.ts', '/index.tsx')
 CODE = ('.ts', '.tsx', '.js', '.mjs', '.jsx')
 
 
+def import_specifiers(text):
+    """The relative module specifiers a module imports, in order of appearance."""
+    found = []
+    for pattern in (STATIC_IMPORT, SIDE_EFFECT_IMPORT, DYNAMIC_IMPORT):
+        found.extend((match.start(), match.group(2)) for match in pattern.finditer(text))
+    return [specifier for _, specifier in sorted(found)]
+
+
 def _not_test(path):
     return '__tests__' not in path.parts and not re.search(r'\.(test|spec)\.[cm]?[jt]sx?$', path.name)
+
+
+def _is_file(path):
+    """Whether path is a file. A path the filesystem cannot stat (too long, say)
+    is not one: logged, never a reason for the plan to fail."""
+    try:
+        return path.is_file()
+    except OSError as error:
+        print(f'amp_ci_plan: not a file, {path}: {error}', file=sys.stderr)
+        return False
+
+
+def _resolve(current, specifier):
+    """The file a relative specifier names, as the bundler resolves it, or None."""
+    try:
+        base = (current.parent / specifier).resolve()
+    except OSError as error:
+        print(f'amp_ci_plan: cannot resolve {specifier!r} from {current}: {error}', file=sys.stderr)
+        return None
+    for suffix in RESOLVE:
+        candidate = Path(str(base) + suffix)
+        if _is_file(candidate):
+            return candidate
+        if suffix == '' and specifier.endswith('.js') and _is_file(base.with_suffix('.ts')):
+            return base.with_suffix('.ts')
+    return None
 
 
 @lru_cache(maxsize=4)
@@ -84,20 +131,12 @@ def browser_inputs(root=ROOT):
         current = pending.pop()
         try:
             text = current.read_text()
-        except (OSError, UnicodeDecodeError):
+        except (OSError, UnicodeDecodeError) as error:
+            print(f'amp_ci_plan: cannot read {current}: {error}', file=sys.stderr)
             continue
-        for specifier in SPECIFIER.findall(text):
-            base = (current.parent / specifier).resolve()
-            for suffix in RESOLVE:
-                candidate = Path(str(base) + suffix)
-                if candidate.is_file():
-                    break
-                if suffix == '' and specifier.endswith('.js'):
-                    ts = base.with_suffix('.ts')
-                    if ts.is_file():
-                        candidate = ts
-                        break
-            else:
+        for specifier in import_specifiers(text):
+            candidate = _resolve(current, specifier)
+            if candidate is None:
                 continue
             try:
                 candidate.relative_to(root)
