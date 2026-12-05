@@ -374,16 +374,30 @@ try {
         bounds,
         "student drawer keeps its geometry",
       );
-      // The drawer reuses the screen's data: it asks for nothing of its own.
-      // Opening it is the intent to go, so its items' screens load ahead
-      // (navigation/DrawerContents.tsx), as Progress's level (router's
-      // appScreen loader); nothing else.
-      const ahead = new Set([`/api/v1/learners/${learnerId}/frontier`]);
+      // The drawer reuses the screen's data: it asks for nothing of its own
+      // but the learner's look, read fresh for each opening so its Look rows
+      // never paint and vanish (practice/look-known.ts). Opening it is the
+      // intent to go, so its items' screens load ahead
+      // (navigation/DrawerContents.tsx): Progress's level (router's
+      // appScreen loader) and, for Practice, whether a session runs, which
+      // places the raised hand (live/RaiseHandSlot.tsx `preloadStudentHand`);
+      // nothing else.
+      const ahead = new Set([
+        look,
+        `/api/v1/learners/${learnerId}/frontier`,
+        "/api/v1/school/student/live",
+      ]);
+      const opened = requests.slice(reads);
       assert.deepEqual(
-        requests.slice(reads).filter((path) => !ahead.has(path)),
+        opened.filter((path) => !ahead.has(path)),
         [],
         "student drawer reuses the screen's data",
       );
+      for (const path of ahead)
+        assert.ok(
+          opened.filter((read) => read === path).length <= 1,
+          `the drawer reads ${path} once, not again`,
+        );
       await page.screenshot({ path: `${shots}/menu-${label}.png` });
       noParentCalls(requests);
       await close();
