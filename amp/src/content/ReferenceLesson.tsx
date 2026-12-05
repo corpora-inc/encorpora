@@ -10,9 +10,13 @@ export function ReferenceLesson({
   print = false,
   representation,
   partner = true,
+  still = print,
 }: {
   lesson: Lesson;
   print?: boolean;
+  /** Illustrations as their final frame, with no player: printed pages,
+   * and a document rendered without the app (src/library). */
+  still?: boolean;
   representation?: ReactNode;
   /** The note for a parent or learning partner; off for an adult learning
    * on their own. */
@@ -47,7 +51,7 @@ export function ReferenceLesson({
             </p>
           ))}
           {section.illustration && (
-            <LessonIllustration kind={section.illustration} print={print} />
+            <LessonIllustration kind={section.illustration} print={still} />
           )}
         </section>
       ));

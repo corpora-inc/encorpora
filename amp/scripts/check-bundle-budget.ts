@@ -113,6 +113,16 @@ const budget = {
    * (ui/scrim.ts): +2.9 KB over the round's 533.6 KB, then 534.9 KB once
    * the round's plan sheet left practice's imports. */
   practiceJs: 535.1 * KB,
+  /** The open library (src/library, scripts/build-library.tsx): its pages
+   * load no app. Its script: the ask, the hand-off to `/try-it` and its
+   * events (2026-12-05: 4.5 KB). */
+  libraryJs: 8 * KB,
+  /** The library's pre-paint gate, a blocking script in each page's head:
+   * a refresh inside the map, and the ask's state (2026-12-05: 0.50 KB). */
+  libraryGate: 0.5 * KB,
+  /** The library's one stylesheet: tokens, figures, printed problems and
+   * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math. */
+  libraryCss: 12 * KB,
 };
 
 const dist = process.argv[2]
@@ -186,6 +196,20 @@ check(
   practice.reduce((sum, file) => sum + gz(file), 0),
   budget.practiceJs,
 );
+// The open library: what one of its pages links (a skill page; every page
+// type links the same three).
+const libraryPage = read("pathways/fraction-addition/index.html").toString();
+const linked = (pattern: RegExp) => {
+  const path = pattern.exec(libraryPage)?.[1];
+  if (!path) throw new Error(`check-bundle-budget: no library file ${pattern}`);
+  return path;
+};
+check("library JS", gz(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)), budget.libraryJs);
+check("library gate", gz(linked(/<script src="\/(assets\/library-gate-[\w-]+\.js)"/)), budget.libraryGate);
+check("library CSS", gz(linked(/<link rel="stylesheet" href="\/(assets\/library-[\w-]{8}\.css)"/)), budget.libraryCss);
+// A library page loads no app code until "See it on the map".
+if (entry.some((file) => libraryPage.includes(`src="/${file}"`)))
+  failures.push("a library page loads the app's entry");
 // Coins and bills are files the browser caches (src/web/scene/money-art.ts),
 // never pictures inside the code every deploy re-sends.
 for (const file of assets.filter((name) => name.endsWith(".js")))

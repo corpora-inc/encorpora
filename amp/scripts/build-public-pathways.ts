@@ -1,18 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { skills } from "../src/curriculum/catalog";
-import { versusPath } from "../src/versus/catalog";
-import { readVersus } from "../src/versus/files";
-import { templates } from "../src/math/engine";
-import {
-  bandLabel,
-  areaSlot,
-  layout,
-} from "../src/web/features/pathways/model";
-import {
-  neighborLabel,
-  skillNeighbors,
-  type Neighbor,
-} from "../src/web/features/pathways/neighbors";
+import { areaSlot, layout } from "../src/web/features/pathways/model";
 import {
   cardColors,
   cardFileName,
@@ -25,7 +13,7 @@ import {
 const origin = "https://amp.corpora.inc";
 const destination = new URL("../dist/", import.meta.url);
 const built = await readFile(new URL("index.html", destination), "utf8");
-// Skill pages carry their own social tags, never the homepage's.
+// The map page carries its own social tags, never the homepage's.
 const shell = built.replace(
   /\n[ \t]*<!--amp-(?:assessment|product)-social-start-->[\s\S]*?<!--amp-(?:assessment|product)-social-end-->[ \t]*(?=\n)/g,
   "",
@@ -41,10 +29,6 @@ const points = layout(skills);
 const positions = new Map(points.map((point) => [point.skill.id, point]));
 function skillUrl(id: string) {
   return `/pathways/${encodeURIComponent(id)}`;
-}
-
-function metaDescription(description: string) {
-  return `${description.trim().replace(/[.!?]+$/, "")}. Explore this skill and its connections in AMP's free math map.`;
 }
 
 const minX = Math.min(...points.map((point) => point.position[0]));
@@ -191,58 +175,20 @@ function page(
   return `${withHead.slice(0, rootStart)}<div id="root">${content}</div>\n  ${withHead.slice(bodyEnd)}`;
 }
 
-function skillPage(skill: (typeof skills)[number]) {
-  const families = templates.filter(
-    (template) => template.skillId === skill.id,
-  );
-  const typeList = families.length
-    ? `<ul>${families
-        .map(
-          (family) =>
-            `<li>${escapeHtml(family.title ?? family.id.replaceAll("-", " "))}</li>`,
-        )
-        .join("")}</ul>`
-    : "<p>Practice for this skill is being developed.</p>";
-  const neighbors = skillNeighbors(skills, skill.id, { shared: true });
-  const neighborList = (items: Neighbor<(typeof skills)[number]>[]) =>
-    items.length
-      ? `<ul>${items
-          .map(({ skill: other, connection, source }) => {
-            const label = neighborLabel({ skill: other, connection, source });
-            return `<li><a href="${skillUrl(other.id)}">${escapeHtml(other.title)}</a>${label ? ` · ${escapeHtml(label)}` : ""}${connection ? `<p>${escapeHtml(connection.explanation)}</p>` : ""}</li>`;
-          })
-          .join("")}</ul>`
-      : "<p>None listed.</p>";
-  const content = `<main class="pathways-static">
-    <nav><a href="/pathways">Explore the whole skill map</a></nav>
-    <details><summary>Curriculum placement</summary><p class="grade">${escapeHtml(bandLabel(skill.gradeBand))}. This describes the skill, not a learner estimate.</p></details>
-    <h1>${escapeHtml(skill.title)}</h1>
-    <p>${escapeHtml(skill.description)}</p>
-    <section><h2>Problem types</h2>${typeList}</section>
-    <section><h2>Builds on</h2>${neighborList(neighbors.buildsOn)}</section>
-    <section><h2>Leads to</h2>${neighborList(neighbors.leadsTo)}</section>
-    <section><h2>Related skills</h2>${neighborList(neighbors.related)}</section>
-    <p><a href="/pathways">Open the interactive map</a> to explore lessons and skill connections.</p>
-  </main>`;
-  return page(
-    `${skill.title} | AMP Pathways`,
-    metaDescription(skill.description),
-    skillUrl(skill.id),
-    content,
-    cardUrls.get(skill.id)!,
-  );
-}
-
 const catalog = skills.map((skill) => skill.id);
 if (new Set(catalog).size !== catalog.length)
   throw new Error("Skill IDs must be unique for public URLs");
-for (const skill of skills) {
+for (const skill of skills)
   if (!/^[a-z0-9-]+$/.test(skill.id))
     throw new Error(`Skill ID cannot be a public path segment: ${skill.id}`);
-  const directory = new URL(`pathways/${skill.id}/`, destination);
-  await mkdir(directory, { recursive: true });
-  await writeFile(new URL("index.html", directory), skillPage(skill));
-}
+// Each skill's page is the open library's (scripts/build-library.tsx), which
+// reads the cards from here.
+const privateBuild = new URL("../artifacts/", import.meta.url);
+await mkdir(privateBuild, { recursive: true });
+await writeFile(
+  new URL("pathway-cards.json", privateBuild),
+  JSON.stringify(Object.fromEntries(cardUrls), null, 2) + "\n",
+);
 
 const groups = new Map<string, typeof skills>();
 for (const skill of skills) {
@@ -305,32 +251,8 @@ await writeFile(
       productBlock[3],
   ),
 );
-const urls = [
-  "/",
-  "/pathways",
-  "/schools",
-  "/schools/scope-and-sequence",
-  "/schools/trust",
-  "/schools/study",
-  "/research",
-  "/research/pilot",
-  // The comparisons: the hub, then one page each, in the catalog's order.
-  "/versus",
-  ...readVersus().catalog.map((entry) => versusPath(entry.slug)),
-  ...skills.map((skill) => skillUrl(skill.id)),
-];
-await writeFile(
-  new URL("sitemap.xml", destination),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>${escapeHtml(origin + path)}</loc></url>`).join("\n")}\n</urlset>\n`,
-);
-await writeFile(
-  new URL("robots.txt", destination),
-  `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`,
-);
-const privateBuild = new URL("../artifacts/", import.meta.url);
-await mkdir(privateBuild, { recursive: true });
 await writeFile(
   new URL("pathways-nginx-map.conf", privateBuild),
   `# Generated catalog whitelist for legacy /pathways?skill= links.\nmap $arg_skill $pathways_document {\n  default /unknown-pathway.html;\n  "" /pathways/index.html;\n${skills.map((skill) => `  ${skill.id} /pathways/${skill.id}/index.html;`).join("\n")}\n}\n`,
 );
-console.log(`Built ${skills.length} public skill pages and a sitemap.`);
+console.log(`Built the skill map page and ${skills.length + 2} share cards.`);

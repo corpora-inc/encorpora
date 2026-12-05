@@ -136,6 +136,9 @@ export function checkpointOf(
 
 /** A local calendar day ("2026-12-02"): a dismissed ask returns the next. */
 export function localDay(at = new Date()): string {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+  // The local date's fields, read as UTC from a time shifted by the offset:
+  // short, since the library's pre-paint gate runs it too.
+  return new Date(+at - at.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10);
 }

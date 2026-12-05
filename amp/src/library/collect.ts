@@ -1,0 +1,143 @@
+import { currentBrowserKind } from "../analytics/browser-kind";
+import { deviceClass, referrerCategory } from "../analytics/entry-categories";
+import {
+  browserEnvironment,
+  internalTraffic,
+  visitorIdIn,
+} from "../analytics/visitor-id";
+import type {
+  LibraryEvent,
+  LibraryEventProps,
+} from "../analytics/library-events";
+import { studentDevice } from "./device";
+
+/*
+ * The library's first-party events (design §4.6), sent to the app's own
+ * collector (`POST /api/v1/events`) under the browser's first-party id
+ * (analytics/browser-identity.ts). Props are public catalog ids and fixed
+ * words only: nothing a visitor types, no address, no query. Nothing is
+ * sent under Global Privacy Control or from a student's device, as the app
+ * does (web/lib/analytics.ts `analyticsAllowed`). No third party is loaded.
+ */
+
+type Queued = {
+  event: LibraryEvent;
+  props: unknown;
+  at: number;
+  id: string;
+  sessionId: string;
+};
+
+const ENDPOINT = "/api/v1/events";
+const FLUSH_MS = 2000;
+const MAX_BATCH = 25;
+const session = crypto.randomUUID();
+let queue: Queued[] = [];
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+export function measurementAllowed(): boolean {
+  return (
+    !(navigator as Navigator & { globalPrivacyControl?: boolean })
+      .globalPrivacyControl && !studentDevice()
+  );
+}
+
+let visitor: string | undefined;
+
+/** Where this browser came from, as categories only: a library page reads
+ * no query, so no campaign label. Sent as it is, not kept here: the
+ * collector keeps a visitor's first context (analytics/repository.ts), so
+ * a later ad's or the app's own never replaces a search arrival. */
+function context() {
+  return {
+    referrer: referrerCategory(document.referrer, location.hostname),
+    device: deviceClass(
+      innerWidth,
+      typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches,
+    ),
+  };
+}
+
+function flush(leaving = false) {
+  clearTimeout(timer);
+  timer = undefined;
+  if (!queue.length) return;
+  const events = queue.splice(0, MAX_BATCH);
+  try {
+    const here = browserEnvironment();
+    visitor = visitorIdIn(here, visitor);
+    const body = JSON.stringify({
+      visitorId: visitor,
+      context: context(),
+      traffic: internalTraffic(here)
+        ? "internal"
+        : navigator.webdriver
+          ? "automated"
+          : "external",
+      events,
+    });
+    void fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: leaving,
+      credentials: "same-origin",
+    })
+      .then((response) => {
+        if (!response.ok)
+          console.warn(`AMP library: events not taken (${response.status})`);
+      })
+      .catch((error: unknown) =>
+        console.warn("AMP library: events not sent", error),
+      );
+  } catch (error) {
+    console.warn("AMP library: events dropped", error);
+  }
+  if (queue.length) flush(leaving);
+}
+
+let listening = false;
+function listen() {
+  if (listening) return;
+  listening = true;
+  addEventListener("pagehide", () => flush(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush(true);
+  });
+}
+
+/** Record one event; sent within a moment, or as the page is left. */
+export function record<E extends LibraryEvent>(
+  event: E,
+  ...[props]: LibraryEventProps<E> extends Record<string, never>
+    ? [props?: LibraryEventProps<E>]
+    : [props: LibraryEventProps<E>]
+): void {
+  if (!measurementAllowed()) return;
+  queue.push({
+    event,
+    props: props ?? {},
+    at: Date.now(),
+    id: crypto.randomUUID(),
+    sessionId: session,
+  });
+  listen();
+  if (queue.length >= MAX_BATCH) flush();
+  else timer ??= setTimeout(flush, FLUSH_MS);
+}
+
+/** Send what is queued now (before the page is left by a link). */
+export const flushNow = () => flush(true);
+
+/** `landing_view`, once per tab session, as the app counts it
+ * (web/lib/analytics.ts `trackOnce("landing", …)`). */
+export function recordLanding() {
+  const slot = "amp.analytics.once.landing";
+  try {
+    if (sessionStorage.getItem(slot)) return;
+    sessionStorage.setItem(slot, "1");
+  } catch (error) {
+    console.warn("AMP library: a landing may count twice", error);
+  }
+  record("landing_view", { ...context(), browser: currentBrowserKind() });
+}

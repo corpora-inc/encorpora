@@ -1,0 +1,544 @@
+/*
+ * The open library's stylesheet. The build puts AMP's design tokens
+ * (web/ui/tokens.css: colors, type, spacing, radii, in light and dark) and
+ * the figure and printed-problem rules before it, so these rules use roles
+ * and scales only, never a literal. Every page type shares it; its names are
+ * the contract in library/contract.ts.
+ *
+ * Nothing here moves after first paint: the ask slot and the hand-off's
+ * words are decided by `html[data-ask]` and `html[data-visit]`, which the
+ * gate sets before the body is parsed.
+ */
+
+/* ---- The page ---------------------------------------------------------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--color-surface);
+}
+body.library {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.library *,
+.library *::before,
+.library *::after {
+  box-sizing: border-box;
+}
+.library a {
+  color: var(--color-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.library a:hover {
+  text-decoration-thickness: 2px;
+}
+.library :focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+.library-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.library-skip {
+  position: absolute;
+  left: var(--space-3);
+  top: calc(-1 * var(--target-size) - var(--space-3));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: var(--color-on-primary) !important;
+  font-weight: 600;
+}
+.library-skip:focus {
+  top: var(--space-3);
+}
+
+/* One column, the app's reading width, with its gutters. */
+.library-bar,
+.library-page {
+  width: 100%;
+  max-width: calc(var(--width-content) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* ---- Header and footer ------------------------------------------------- */
+
+.library-header {
+  border-bottom: 1px solid var(--color-border);
+}
+.library-header .library-bar,
+.library-footer .library-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+.library-header .library-bar {
+  min-height: 64px;
+}
+.library-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  color: var(--color-on-surface) !important;
+  text-decoration: none;
+}
+.library-brand svg {
+  flex: none;
+  width: 34px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  color: var(--color-primary);
+}
+.library-wordmark {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.library-expansion {
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-muted-text);
+}
+@media (max-width: 379px) {
+  .library-expansion {
+    display: none;
+  }
+}
+.library-header nav,
+.library-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
+}
+.library-header nav a,
+.library-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  text-decoration: none;
+}
+.library-header nav a:hover,
+.library-footer nav a:hover {
+  background: var(--button-secondary);
+}
+.library-footer {
+  margin-top: var(--space-8);
+  padding-block: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.library-footer p {
+  margin: 0;
+}
+
+/* ---- Breadcrumbs and the page's opening ------------------------------- */
+
+.library-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-label);
+  color: var(--color-muted-text);
+}
+.library-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+.library-crumbs li + li::before {
+  content: "›";
+  padding: 0 var(--space-2);
+  color: var(--color-subtle-text);
+}
+.library-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+.library-intro h1 {
+  margin: var(--space-3) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-title-min), 6vw, var(--text-title-max));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.library-lead {
+  margin: 0 0 var(--space-3);
+  font-size: calc(var(--text-body) + 2px);
+}
+.library-placement {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+
+/* ---- Sections ----------------------------------------------------------- */
+
+.library-main {
+  padding-bottom: var(--space-2);
+}
+.library-main > * + *,
+.library-section + .library-section {
+  margin-top: var(--space-7);
+}
+.library-main h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-2);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.library-main h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-heading-3);
+  line-height: 1.35;
+}
+.library-main h4 {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-heading-4);
+  line-height: 1.4;
+}
+.library-main p,
+.library-main ul,
+.library-main ol {
+  margin: 0 0 var(--space-3);
+}
+.library-main ul,
+.library-main ol {
+  padding-inline-start: var(--space-5);
+}
+.library-main li + li {
+  margin-top: var(--space-1);
+}
+
+/* A lesson: the app's reference lesson (content/ReferenceLesson.tsx). */
+.library-lesson + .library-lesson {
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+.library-lesson .summary {
+  font-size: calc(var(--text-body) + 1px);
+}
+.library .worked-example,
+.library-example,
+.library-problem {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-sunken);
+}
+.library .worked-example > h3,
+.library-example > h3 {
+  margin-top: 0;
+}
+.library .worked-answer,
+.library-answer {
+  margin: var(--space-3) 0 0 !important;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.library .lesson-illustration,
+.library .figure,
+.library .scene-figure {
+  max-width: 100%;
+}
+.library svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- The film ------------------------------------------------------------ */
+
+.library-video {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+}
+.library-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.library-film-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  margin: var(--space-2) 0 0 !important;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.library-film-meta > span:first-child {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+/* ---- Problems to try ------------------------------------------------------ */
+
+.library-problems {
+  margin: 0;
+  padding: 0 !important;
+  list-style: none;
+}
+.library-problem h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.library-problem .print-choices {
+  padding-inline-start: var(--space-5);
+  column-gap: var(--space-5);
+}
+.library-problem .print-match th,
+.library-problem .print-match td,
+.library-problem .print-work th,
+.library-problem .print-work td,
+.library-problem .print-figure {
+  border-color: var(--color-border-strong);
+}
+.library-problem .print-blank,
+.library-problem .print-work-blank,
+.library-problem .print-letter-box {
+  border-color: var(--color-on-surface);
+}
+.library-problem .writing {
+  display: none;
+}
+
+/* "Check", "More lessons": a native disclosure, opened by the reader. */
+.library details > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary);
+  list-style: none;
+}
+.library details > summary::-webkit-details-marker {
+  display: none;
+}
+.library details > summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 2px var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.library details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.library-check {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.library-check-body {
+  padding-bottom: var(--space-1);
+}
+.library-more {
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---- Buttons and the hand-off ------------------------------------------- */
+
+.library-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--button-primary-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  box-shadow: var(--button-primary-lift);
+  color: var(--color-on-primary) !important;
+  font: inherit;
+  font-weight: var(--button-weight);
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+.library-button:hover {
+  background: var(--color-primary-hover);
+}
+.library-button:active {
+  background: var(--color-primary-active);
+  box-shadow: none;
+}
+.library-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary) !important;
+}
+.library-button--quiet:hover {
+  background: var(--button-secondary);
+}
+.library-button--quiet:active {
+  background: var(--button-secondary-hover);
+}
+.library-handoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-5);
+}
+.library-handoff p {
+  flex: 1 1 16rem;
+  margin: 0 !important;
+}
+
+/* The hand-off's words: one shows, chosen before first paint. */
+[data-try-label] {
+  display: none;
+}
+html:not([data-visit="resume"]):not([data-visit="result"]):not([data-ask="member"])
+  [data-try-label="fresh"],
+html[data-visit="resume"]:not([data-ask="member"]) [data-try-label="resume"],
+html[data-visit="result"]:not([data-ask="member"]) [data-try-label="result"],
+html[data-ask="member"] [data-try-label="member"] {
+  display: inline;
+}
+
+/* ---- The ask slot (design §4) ------------------------------------------- */
+
+.library-ask {
+  overflow: hidden;
+}
+.library-ask-card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+.library-ask-card h2 {
+  margin-bottom: var(--space-2) !important;
+}
+.library-ask-card p {
+  max-width: 36rem;
+}
+.library-ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+}
+/* Off, or signed in on this device (the hand-off in the page says
+   "Practice in AMP"), or quieted: the slot isn't there. */
+html[data-ask="off"] [data-ask-slot],
+html[data-ask="member"] [data-ask-slot],
+html[data-ask-quiet] [data-ask-slot][data-ask-gone] {
+  display: none;
+}
+/* "Not now" needs the script; without it the card is a plain link. */
+html:not([data-ask]) [data-ask-dismiss],
+html:not([data-ask]) [data-map-boot] {
+  display: none;
+}
+/* "Not now": the card folds away where it stands. A reader's own tap moves
+   the page, which layout-shift measurement doesn't count. */
+.library-ask[data-ask-folding] {
+  transition:
+    height var(--motion-fast) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard),
+    margin var(--motion-fast) var(--ease-standard);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-ask[data-ask-folding] {
+    transition: none;
+  }
+}
+
+/* ---- Links to other skills, and the map ---------------------------------- */
+
+.library-neighbors {
+  display: grid;
+  gap: var(--space-6);
+}
+.library-links ul {
+  margin: 0;
+  padding: 0 !important;
+  list-style: none;
+}
+.library-links li {
+  margin: 0 !important;
+  border-bottom: 1px solid var(--color-border);
+}
+.library-links li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
+}
+.library-note {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.library-map {
+  margin-top: var(--space-6) !important;
+}
+
+/* ---- Booting the app over the page ("See it on the map") ----------------- */
+
+html[data-boot="app"] body.library > :not(#root) {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .library-problem,
+  .library-example,
+  .library .worked-example {
+    padding: var(--space-5);
+  }
+}

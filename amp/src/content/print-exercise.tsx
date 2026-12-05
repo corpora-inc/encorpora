@@ -595,6 +595,7 @@ export function PrintExerciseBody({
   workspace,
   numberLabel,
   drawnBoxes = false,
+  questionHeading: Question = "h2",
 }: {
   number: number;
   problem: GeneratedProblem;
@@ -605,6 +606,9 @@ export function PrintExerciseBody({
   /** Drawn checkboxes in an aligned grid for multi-part items (daily
    * workbooks); lesson editions never pass it. */
   drawnBoxes?: boolean;
+  /** The question's heading level: a page that puts problems under its
+   * own section heading (the open library) passes "h3". */
+  questionHeading?: "h2" | "h3";
 }) {
   const figure = problem.public.figure && (
     <Figure figure={problem.public.figure} />
@@ -633,10 +637,10 @@ export function PrintExerciseBody({
   // explanation after it may flow on.
   const question = (
     <>
-      <h2>
+      <Question>
         {numberLabel ?? <>{number}. </>}
         <PrintMathText text={problem.public.prompt} />
-      </h2>
+      </Question>
       {figure && drawing ? (
         // Side by side; stacked, the prompt's figure and the drawing stood
         // taller than a printed page. Each is given its own width, and both
