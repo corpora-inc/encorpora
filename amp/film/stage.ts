@@ -495,11 +495,23 @@ function separateLabels(root: HTMLElement) {
   });
   const k = root.getBoundingClientRect().width / root.offsetWidth || 1;
   const gap = 6;
+  // Each label's box, read again only after a nudge moves it (or a label
+  // around or inside it): the same boxes as asking every pair each pass.
+  const boxes = new Map<HTMLElement, DOMRect>();
+  const box = (el: HTMLElement) => {
+    let r = boxes.get(el);
+    if (!r) boxes.set(el, (r = el.getBoundingClientRect()));
+    return r;
+  };
+  const nudge = (el: HTMLElement, dx: number, dy: number) => {
+    nudgeLabel(el, dx, dy);
+    for (const other of boxes.keys()) if (other === el || el.contains(other) || other.contains(el)) boxes.delete(other);
+  };
   for (let pass = 0; pass < 8; pass++) {
     let moved = false;
     for (let i = 0; i < els.length; i++) {
       for (let j = i + 1; j < els.length; j++) {
-        const a = els[i]!.getBoundingClientRect(), b = els[j]!.getBoundingClientRect();
+        const a = box(els[i]!), b = box(els[j]!);
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
         const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox <= 0.5 || oy <= 0.5) continue;
@@ -508,11 +520,11 @@ function separateLabels(root: HTMLElement) {
         if (fixedA && fixedB) continue;
         const dx = ox <= oy ? ((a.left + a.width / 2 <= b.left + b.width / 2 ? -1 : 1) * ((ox + gap) / 2)) / k : 0;
         const dy = oy < ox ? ((a.top + a.height / 2 <= b.top + b.height / 2 ? -1 : 1) * ((oy + gap) / 2)) / k : 0;
-        if (fixedA) nudgeLabel(els[j]!, -2 * dx, -2 * dy);
-        else if (fixedB) nudgeLabel(els[i]!, 2 * dx, 2 * dy);
+        if (fixedA) nudge(els[j]!, -2 * dx, -2 * dy);
+        else if (fixedB) nudge(els[i]!, 2 * dx, 2 * dy);
         else {
-          nudgeLabel(els[i]!, dx, dy);
-          nudgeLabel(els[j]!, -dx, -dy);
+          nudge(els[i]!, dx, dy);
+          nudge(els[j]!, -dx, -dy);
         }
         moved = true;
       }
@@ -673,7 +685,7 @@ type GrowFault = "card" | "label" | "neighbour";
  * Why this grown group must shrink. `labelGap` is the overlap a label is
  * allowed: negative keeps air, positive allows a hair of overlap.
  */
-function growFault(members: (SVGElement | HTMLElement)[], fit: HTMLElement, labelGap: number): GrowFault | null {
+function growFault(members: (SVGElement | HTMLElement)[], fit: HTMLElement, labelGap: number, near?: () => Neighbours): GrowFault | null {
   const mine = new Set<Element>(members);
   const grown: Box4[] = [];
   let rest: Box4 | null = null;
@@ -703,29 +715,72 @@ function growFault(members: (SVGElement | HTMLElement)[], fit: HTMLElement, labe
   const home: Box4 = rest;
   const sx = fit.getBoundingClientRect().width / (fit.offsetWidth || 1);
   const slop = Math.max(0.4, 0.6 * sx);
-  let fault: GrowFault | null = null;
-  const see = (node: Element, opac: number): boolean => {
-    if (mine.has(node) || node.classList.contains("film-em") || node.classList.contains("film-things-extent")) return false;
-    const cs = getComputedStyle(node);
-    if (cs.display === "none" || cs.visibility === "hidden") return false;
-    const o = opac * (Number.parseFloat(cs.opacity) || 0);
-    if (o < 0.45) return false;
-    if (isPaint(node) && ![...mine].some((m) => m.contains(node) || node.contains(m))) {
-      const box = node.getBoundingClientRect();
+  // Everything else on the card that shows, in the order a walk of the card
+  // meets it; the first that the grown group would touch is the fault.
+  const { nodes } = near ? near() : new Neighbours(fit);
+  for (let i = 0; i < nodes.length; ) {
+    const n = nodes[i]!;
+    if (n.skip || mine.has(n.el)) {
+      i = n.end + 1;
+      continue;
+    }
+    const node = n.el;
+    if (n.paint && ![...mine].some((m) => m.contains(node) || node.contains(m))) {
+      const box = n.box();
       const ocx = (box.left + box.right) / 2, ocy = (box.top + box.bottom) / 2;
       const outside = !(ocx > home.l && ocx < home.r && ocy > home.t && ocy < home.b);
-      const label = node instanceof HTMLElement && node.classList.contains("film-label");
-      if (outside && box.width >= 0.5 && grown.some((g) => boxesMeet(g, { l: box.left, t: box.top, r: box.right, b: box.bottom }, label ? labelGap : slop))) {
-        fault = label ? "label" : "neighbour";
-        return true;
-      }
+      if (outside && box.width >= 0.5 && grown.some((g) => boxesMeet(g, { l: box.left, t: box.top, r: box.right, b: box.bottom }, n.label ? labelGap : slop)))
+        return n.label ? "label" : "neighbour";
     }
-    if (node instanceof HTMLElement && node.classList.contains("film-label")) return false;
-    for (const c of node.children) if (see(c, o)) return true;
-    return false;
-  };
-  for (const c of fit.children) if (see(c, 1)) return fault;
+    i = n.label ? n.end + 1 : i + 1;
+  }
   return null;
+}
+type Neighbour = { el: Element; end: number; skip: boolean; paint: boolean; label: boolean; box: () => DOMRect };
+/**
+ * The card as `growFault` walks it, read once while `limitGrow` sizes every
+ * light of one frame: each node under the card in walk order, with what a
+ * light's size does not change (whether it shows, its opacity from the card
+ * down, whether it is ink, whether it is a label). Only boxes move when a light
+ * grows: each is read when first asked for and read again after a grown element
+ * over, under or at it changes (`moved`). The answers are the walk's own; the
+ * card is no longer restyled and measured node by node for every trial size.
+ */
+class Neighbours {
+  nodes: Neighbour[] = [];
+  private boxes = new Map<Element, DOMRect>();
+  private index = new Map<Element, number>();
+  constructor(private fit: HTMLElement) {
+    const visit = (node: Element, opac: number) => {
+      const i = this.nodes.length;
+      const n: Neighbour = { el: node, end: i, skip: true, paint: false, label: false, box: () => this.box(node) };
+      this.nodes.push(n);
+      this.index.set(node, i);
+      if (node.classList.contains("film-em") || node.classList.contains("film-things-extent")) return;
+      const cs = getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden") return;
+      const o = opac * (Number.parseFloat(cs.opacity) || 0);
+      if (o < 0.45) return;
+      n.skip = false;
+      n.paint = isPaint(node);
+      n.label = node instanceof HTMLElement && node.classList.contains("film-label");
+      if (!n.label) for (const c of node.children) visit(c, o);
+      n.end = this.nodes.length - 1;
+    };
+    for (const c of fit.children) visit(c, 1);
+  }
+  private box(el: Element) {
+    let box = this.boxes.get(el);
+    if (!box) this.boxes.set(el, (box = el.getBoundingClientRect()));
+    return box;
+  }
+  /** `el` was scaled: its box, its descendants' and its ancestors' are stale. */
+  moved(el: Element) {
+    for (let up: Element | null = el; up && up !== this.fit; up = up.parentElement) this.boxes.delete(up);
+    const i = this.index.get(el);
+    if (i !== undefined) for (let k = i; k <= this.nodes[i]!.end; k++) this.boxes.delete(this.nodes[k]!.el);
+    else for (const c of el.querySelectorAll("*")) this.boxes.delete(c);
+  }
 }
 function growGroups(root: HTMLElement) {
   const nodes = [...root.querySelectorAll<SVGElement | HTMLElement>("[data-grow]")].filter((el) => !el.classList.contains("film-em"));
@@ -750,17 +805,27 @@ function litFaults(fit: HTMLElement): GrowFault[] {
 }
 function limitGrow(root: HTMLElement) {
   const groups = growGroups(root);
+  // The card's other ink, walked once for every group and trial size; a
+  // group's boxes are read again after it is scaled.
+  let scan: Neighbours | undefined;
+  const near = () => (scan ??= new Neighbours(root));
+  const size = (members: (SVGElement | HTMLElement)[], factor: number) => {
+    for (const el of members) {
+      setFactor(el, factor);
+      scan?.moved(el);
+    }
+  };
   for (const members of groups.values()) {
-    if (!growFault(members, root, -LABEL_AIR)) continue;
+    if (!growFault(members, root, -LABEL_AIR, near)) continue;
     let lo = 0, hi = 1;
     for (let n = 0; n < 12; n++) {
       const mid = (lo + hi) / 2;
-      for (const el of members) setFactor(el, mid);
-      if (growFault(members, root, -LABEL_AIR)) hi = mid;
+      size(members, mid);
+      if (growFault(members, root, -LABEL_AIR, near)) hi = mid;
       else lo = mid;
     }
-    for (const el of members) setFactor(el, lo);
-    if (growFault(members, root, -LABEL_AIR)) for (const el of members) setFactor(el, 0);
+    size(members, lo);
+    if (growFault(members, root, -LABEL_AIR, near)) size(members, 0);
   }
   // Keep the collision groups separate: combining their boxes would hide the
   // neighbours between them. Only share the smallest permitted growth, and
