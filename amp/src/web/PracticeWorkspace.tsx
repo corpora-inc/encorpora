@@ -69,7 +69,8 @@ import { panelChoice } from "../math/figure-panels";
 import { answerSheetQuery, figureLetterChoices } from "./answer-sheet";
 import { SceneFigure } from "./scene/SceneFigure";
 import { useCompact } from "./scene/useCompact";
-import { fitLetterFigure, sheetLetterFigure } from "./scene/fit";
+import { fitLetterFigure, floorLetterFigure } from "./scene/fit";
+import { LetterSheet } from "./LetterSheet";
 import { FigurePanelChoice } from "./FigurePanelChoice";
 import { ChoiceList } from "./ChoiceList";
 import {
@@ -611,8 +612,7 @@ export function PracticeWorkspace(props: Props) {
           {
             ...fitted,
             alone: fit ?? {
-              width: sheetLetterFigure(letterScene, sceneCompact, innerHeight)
-                .width,
+              width: floorLetterFigure(letterScene, sceneCompact).width,
               height: Math.max(room, 1),
             },
           }
@@ -1117,32 +1117,21 @@ export function PracticeWorkspace(props: Props) {
             outcome ? advance() : submitAnswer();
           }}
         >
-          {includeContext ? (
+          {includeContext && letterScene ? (
+            // Letters are chosen by looking: the figure, then the options.
+            <LetterSheet
+              scene={letterScene}
+              problemId={problem.id}
+              compact={sceneCompact}
+            >
+              {optionFields}
+            </LetterSheet>
+          ) : includeContext ? (
             <div className="multi-select-context-scroll">
-              {letterScene ? (
-                // Letters are chosen by looking: the figure first, whole,
-                // at the least height it reads at; then the question.
-                <>
-                  <div className="choice-model letter-sheet-figure">
-                    <SceneFigure
-                      scene={letterScene}
-                      fit={sheetLetterFigure(
-                        letterScene,
-                        sceneCompact,
-                        innerHeight,
-                      )}
-                    />
-                  </div>
-                  <p className="answer-prompt-summary">
-                    <MathText text={problem.prompt} />
-                  </p>
-                </>
-              ) : (
-                <details className="multi-select-question">
-                  <summary>Problem and diagram</summary>
-                  {answerContext()}
-                </details>
-              )}
+              <details className="multi-select-question">
+                <summary>Problem and diagram</summary>
+                {answerContext()}
+              </details>
               {optionFields}
             </div>
           ) : (
@@ -2328,7 +2317,10 @@ export function PracticeWorkspace(props: Props) {
                 ? "choice-entry-dialog"
                 : ""
           }
-          title="Your answer"
+          // Figure letters: the task the action named ("Choose 2 prisms").
+          title={
+            letterScene ? <MathText text={compactAnswerLabel} /> : "Your answer"
+          }
           close={() => setEntering(false)}
         >
           {!(multiResponse && problem.figure) && answerContext()}

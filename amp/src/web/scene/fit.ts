@@ -14,7 +14,21 @@ function laidOut(scene: Scene, width: number) {
   const legible = Number.isFinite(smallest)
     ? Math.min(layout.height, (layout.height * LEGIBLE_PX) / smallest)
     : layout.height;
-  return { width, height: layout.height, legible };
+  // Laid out too narrow, labels run into each other: that layout does not
+  // read at any size.
+  const boxes = layout.items.flatMap((d) => (d.k === "text" ? [d.box] : []));
+  const crowded = boxes.some((a, i) =>
+    boxes
+      .slice(i + 1)
+      .some(
+        (b) =>
+          a.x0 < b.x1 - 2 &&
+          b.x0 < a.x1 - 2 &&
+          a.y0 < b.y1 - 2 &&
+          b.y0 < a.y1 - 2,
+      ),
+  );
+  return { width, height: layout.height, legible, crowded };
 }
 
 /** The widths a scene may lay out at here, widest first: its own (capped on
@@ -46,25 +60,33 @@ export function fitLetterFigure(
   return null;
 }
 
-/** The sheet's own heading, and its count and Check, around the figure. */
-const SHEET_CHROME = 170;
-/** The figure in the answer sheet, where the page could not hold it with
- * its options: the phone layout, at half the window's height (less on a
- * window too short for the sheet's heading and Check besides) or its own
- * height if less, and never below 12 px labels. */
-export function sheetLetterFigure(
+/** The narrowest layout tried in the answer sheet. */
+const NARROWEST = 160;
+
+/**
+ * The figure fitted to a box in the answer sheet: the widest layout, no
+ * wider than `maxWidth`, that reads in `room` pixels of height, scaled down
+ * whole to at most `room`. Narrower layouts draw the same labels beside a
+ * smaller drawing, so they read in less height. Null when none reads.
+ */
+export function fitLetterFigureIn(
+  scene: Scene,
+  maxWidth: number,
+  room: number,
+): { width: number; height: number } | null {
+  for (let width = Math.floor(maxWidth); width >= NARROWEST; width -= 8) {
+    const laid = laidOut(scene, width);
+    if (!laid.crowded && laid.legible <= room)
+      return { width, height: Math.floor(Math.min(laid.height, room)) };
+  }
+  return null;
+}
+
+/** The figure at its phone layout and least legible height: 12 px labels. */
+export function floorLetterFigure(
   scene: Scene,
   compact: boolean,
-  windowHeight: number,
 ): { width: number; height: number } {
   const laid = laidOut(scene, widths(scene, compact).at(-1)!);
-  return {
-    width: laid.width,
-    height: Math.ceil(
-      Math.max(
-        laid.legible,
-        Math.min(laid.height, windowHeight / 2, windowHeight - SHEET_CHROME),
-      ),
-    ),
-  };
+  return { width: laid.width, height: Math.ceil(laid.legible) };
 }
