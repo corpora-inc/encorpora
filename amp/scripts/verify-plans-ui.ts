@@ -385,6 +385,53 @@ async function changeAligned(page: Page, step: "program" | "plan") {
   }, tabs!.x + tabs!.width);
 }
 
+/** Every frame from now until `stop`: the tab selected, the funds step,
+ * the program the Plan step shows, and which program tiles are checked. */
+async function watchFrames(page: Page) {
+  // A string, so the bundler's name helpers never reach the page.
+  await page.evaluate(`(() => {
+    window.__frames = [];
+    window.__watching = true;
+    function sample() {
+      const panel = document.querySelector('[data-method="esa"]');
+      const tab =
+        [...document.querySelectorAll('[role="radio"][aria-checked="true"]')]
+          .map((radio) => (radio.textContent || "").trim())
+          .find((text) => text === "Card" || text === "Education funds") ||
+        null;
+      const count = panel && panel.querySelector("nav p");
+      const shown = panel && panel.querySelector("[data-pay-program]");
+      window.__frames.push({
+        tab,
+        step: count ? (count.textContent.match(/Step \\d of 3/) || [null])[0] : null,
+        program: shown ? shown.getAttribute("data-pay-program") : null,
+        checked: panel
+          ? [...panel.querySelectorAll('[role="radio"][aria-checked="true"]')].map(
+              (tile) => (tile.textContent || "").trim(),
+            )
+          : [],
+      });
+      if (window.__watching) requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  })()`);
+}
+async function stopFrames(page: Page) {
+  return page.evaluate(() => {
+    const w = window as unknown as {
+      __frames: {
+        tab: string | null;
+        step: string | null;
+        program: string | null;
+        checked: string[];
+      }[];
+      __watching: boolean;
+    };
+    w.__watching = false;
+    return w.__frames;
+  });
+}
+
 let context: BrowserContext | null = null;
 try {
   for (const theme of THEMES)
@@ -909,6 +956,124 @@ try {
             .getAttribute("aria-checked")) === "true",
         );
         await shot(page, "funds-1-known-program", width, theme);
+        // A known program changed to another, its save held 2 s: every
+        // frame from the press keeps Education funds; Program shows the
+        // tile pressed while it saves; Plan then shows the new program,
+        // never the old one.
+        await page.route("**/api/v1/me/funded-program", async (route) => {
+          await new Promise((done) => setTimeout(done, 2_000));
+          await route.continue();
+        });
+        await watchFrames(page);
+        await funds(page)
+          .getByRole("radio", { name: /Arkansas/ })
+          .click();
+        await funds(page)
+          .locator('[data-pay-program="ar-efa"]')
+          .waitFor({ timeout: 10_000 });
+        await page.waitForTimeout(300);
+        {
+          const frames = await stopFrames(page);
+          const saving = frames.filter((f) => f.step === "Step 1 of 3");
+          const plan = frames.filter((f) => f.step === "Step 2 of 3");
+          check(
+            `${at} known → another, slow save: Education funds in every frame`,
+            frames.length > 60 &&
+              frames.every((f) => f.tab === "Education funds"),
+            {
+              frames: frames.length,
+              tabs: [...new Set(frames.map((f) => f.tab))],
+            },
+          );
+          check(
+            `${at} known → another, slow save: Program, the pressed tile chosen, then Plan with it`,
+            frames.every(
+              (f) => f.step === "Step 1 of 3" || f.step === "Step 2 of 3",
+            ) &&
+              saving.length > 30 &&
+              // Before the press, Arizona; from it, only the tile pressed.
+              saving
+                .slice(
+                  saving.findIndex((f) =>
+                    f.checked.some((t) => t.startsWith("Arkansas")),
+                  ),
+                )
+                .every(
+                  (f) =>
+                    f.checked.length === 1 &&
+                    f.checked[0]!.startsWith("Arkansas"),
+                ) &&
+              saving.some((f) =>
+                f.checked.some((t) => t.startsWith("Arkansas")),
+              ) &&
+              plan.length > 0 &&
+              plan.every((f) => f.program === "ar-efa") &&
+              // Once Plan shows, it stays: no frame goes back to Program.
+              frames
+                .slice(frames.findIndex((f) => f.step === "Step 2 of 3"))
+                .every((f) => f.step === "Step 2 of 3"),
+            {
+              steps: [...new Set(frames.map((f) => f.step))],
+              programs: [...new Set(plan.map((f) => f.program))],
+              saving: saving.length,
+              // The checked tiles, run by run.
+              checked: saving
+                .map((f) => f.checked.join("+"))
+                .filter((v, i, all) => i === 0 || v !== all[i - 1]),
+            },
+          );
+          check(
+            `${at} known → another: the account pays with Arkansas`,
+            (await programOf(esa.accountId)) === "ar-efa",
+          );
+        }
+        await page.unroute("**/api/v1/me/funded-program");
+        // The same program again: on to Plan, Education funds throughout.
+        await change(page, "program").click();
+        await watchFrames(page);
+        await funds(page)
+          .getByRole("radio", { name: /Arkansas/ })
+          .click();
+        await funds(page).getByText("Step 2 of 3").waitFor();
+        await page.waitForTimeout(300);
+        {
+          const frames = await stopFrames(page);
+          check(
+            `${at} the same program again: Education funds in every frame, Plan with it`,
+            frames.every((f) => f.tab === "Education funds") &&
+              frames
+                .filter((f) => f.step === "Step 2 of 3")
+                .every((f) => f.program === "ar-efa"),
+            frames.slice(0, 5),
+          );
+        }
+        // A save that fails: Program stays, the error said, the tab kept.
+        await change(page, "program").click();
+        await page.route("**/api/v1/me/funded-program", (route) =>
+          route.fulfill({ status: 503, body: "{}" }),
+        );
+        await watchFrames(page);
+        await funds(page)
+          .getByRole("radio", { name: /New Hampshire/ })
+          .click();
+        await funds(page)
+          .getByText(/That didn’t save/)
+          .waitFor();
+        await page.waitForTimeout(300);
+        {
+          const frames = await stopFrames(page);
+          check(
+            `${at} known → another, failed save: Education funds and Program in every frame`,
+            frames.every(
+              (f) => f.tab === "Education funds" && f.step === "Step 1 of 3",
+            ) && (await programOf(esa.accountId)) === "ar-efa",
+            {
+              tabs: [...new Set(frames.map((f) => f.tab))],
+              steps: [...new Set(frames.map((f) => f.step))],
+            },
+          );
+        }
+        await page.unroute("**/api/v1/me/funded-program");
         check(`${at} ESA parent: no page errors`, !s.errors.length, s.errors);
         await context.close();
       }
