@@ -1,0 +1,5953 @@
+{
+  "id": "divide-fractions--sd",
+  "title": "Dividing fractions: what counts as one?",
+  "skill": "fraction-division",
+  "teaches": [
+    "reciprocal-division-choice",
+    "fraction-group-count",
+    "fraction-share-amount"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.5,
+          12.8,
+          9.1
+        ],
+        "points": {
+          "juicea": [
+            1,
+            2
+          ],
+          "juiceb": [
+            4,
+            2
+          ],
+          "juicec": [
+            4,
+            5
+          ],
+          "juiced": [
+            1,
+            5
+          ],
+          "juga": [
+            1,
+            2
+          ],
+          "jugb": [
+            4,
+            2
+          ],
+          "jugc": [
+            4,
+            6
+          ],
+          "jugd": [
+            1,
+            6
+          ],
+          "spouta": [
+            1,
+            6
+          ],
+          "spoutb": [
+            0.5,
+            6.5
+          ],
+          "ha": [
+            4,
+            5.5
+          ],
+          "hb": [
+            5,
+            5.3
+          ],
+          "hc": [
+            5,
+            3.4
+          ],
+          "hd": [
+            4,
+            3.2
+          ],
+          "cupa": [
+            8,
+            2
+          ],
+          "cupb": [
+            11,
+            2
+          ],
+          "cupc": [
+            11,
+            4.666666666666666
+          ],
+          "cupd": [
+            8,
+            4.666666666666666
+          ],
+          "poureda": [
+            8,
+            2
+          ],
+          "pouredb": [
+            11,
+            2
+          ],
+          "pouredc": [
+            11,
+            2.001
+          ],
+          "pouredd": [
+            8,
+            2.001
+          ],
+          "jlabelp": [
+            2.5,
+            7.6
+          ],
+          "clabelp": [
+            9.5,
+            6.25
+          ],
+          "servingp": [
+            9.5,
+            1
+          ],
+          "streama": [
+            4.2,
+            5.5
+          ],
+          "streamb": [
+            9.5,
+            4.9
+          ],
+          "leftlabelp": [
+            2.5,
+            7.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "juice",
+            "poly": [
+              "juicea",
+              "juiceb",
+              "juicec",
+              "juiced"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "jug",
+            "poly": [
+              "juga",
+              "jugb",
+              "jugc",
+              "jugd"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "spout",
+            "seg": [
+              "spouta",
+              "spoutb"
+            ],
+            "ink": "ink",
+            "w": 1.8,
+            "start": true
+          },
+          {
+            "id": "handle",
+            "curve": [
+              "ha",
+              "hb",
+              "hc",
+              "hd"
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "cup",
+            "poly": [
+              "cupa",
+              "cupb",
+              "cupc",
+              "cupd"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "poured",
+            "poly": [
+              "poureda",
+              "pouredb",
+              "pouredc",
+              "pouredd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "jlabel",
+            "label": "\\frac34\\text{ liter}",
+            "at": "jlabelp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "clabel",
+            "label": "\\frac23\\text{ liter}",
+            "at": "clabelp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "serving",
+            "label": "\\text{one serving}",
+            "at": "servingp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "stream",
+            "seg": [
+              "streama",
+              "streamb"
+            ],
+            "ink": "warm",
+            "w": 1.8
+          },
+          {
+            "id": "leftlabel",
+            "label": "\\text{some left}",
+            "at": "leftlabelp",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "We have three fourths of a liter of juice. One full serving is two thirds of a liter. How many servings is that? A part of a serving counts too.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many servings?"
+            },
+            {
+              "do": "highlight",
+              "target": "juice",
+              "at": "three",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "cup",
+              "at": "serving",
+              "until": "How"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\div\\frac23",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We fill one whole serving. A little juice is left. What fraction of another serving does that leftover make?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "stream",
+              "at": "fill"
+            },
+            {
+              "do": "show",
+              "target": "poured",
+              "at": "fill"
+            },
+            {
+              "do": "move",
+              "points": {
+                "juicec": [
+                  4,
+                  2.3333333333333335
+                ],
+                "juiced": [
+                  1,
+                  2.3333333333333335
+                ],
+                "pouredc": [
+                  11,
+                  4.666666666666666
+                ],
+                "pouredd": [
+                  8,
+                  4.666666666666666
+                ]
+              },
+              "at": "fill"
+            },
+            {
+              "do": "hide",
+              "target": "stream",
+              "at": "left"
+            },
+            {
+              "do": "text",
+              "text": "Count the leftover as part of a serving.",
+              "at": "fraction"
+            },
+            {
+              "do": "hide",
+              "target": "jlabel",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "leftlabel",
+              "at": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1,
+          12.8,
+          9
+        ],
+        "points": {
+          "totala": [
+            0,
+            5.5
+          ],
+          "totalb": [
+            9,
+            5.5
+          ],
+          "totalc": [
+            9,
+            6.7
+          ],
+          "totald": [
+            0,
+            6.7
+          ],
+          "wholeAa": [
+            0,
+            5.5
+          ],
+          "wholeAb": [
+            12,
+            5.5
+          ],
+          "wholeAc": [
+            12,
+            6.7
+          ],
+          "wholeAd": [
+            0,
+            6.7
+          ],
+          "portiona": [
+            0,
+            2
+          ],
+          "portionb": [
+            8,
+            2
+          ],
+          "portionc": [
+            8,
+            3.2
+          ],
+          "portiond": [
+            0,
+            3.2
+          ],
+          "wholeBa": [
+            0,
+            2
+          ],
+          "wholeBb": [
+            12,
+            2
+          ],
+          "wholeBc": [
+            12,
+            3.2
+          ],
+          "wholeBd": [
+            0,
+            3.2
+          ],
+          "quarters1a": [
+            3,
+            5.5
+          ],
+          "quarters1b": [
+            3,
+            6.7
+          ],
+          "quarters2a": [
+            6,
+            5.5
+          ],
+          "quarters2b": [
+            6,
+            6.7
+          ],
+          "quarters3a": [
+            9,
+            5.5
+          ],
+          "quarters3b": [
+            9,
+            6.7
+          ],
+          "thirds1a": [
+            4,
+            2
+          ],
+          "thirds1b": [
+            4,
+            3.2
+          ],
+          "thirds2a": [
+            8,
+            2
+          ],
+          "thirds2b": [
+            8,
+            3.2
+          ],
+          "alp": [
+            6,
+            8
+          ],
+          "blp": [
+            6,
+            0.5
+          ],
+          "twelfthsA1a": [
+            1,
+            5.5
+          ],
+          "twelfthsA1b": [
+            1,
+            6.7
+          ],
+          "twelfthsA2a": [
+            2,
+            5.5
+          ],
+          "twelfthsA2b": [
+            2,
+            6.7
+          ],
+          "twelfthsA3a": [
+            3,
+            5.5
+          ],
+          "twelfthsA3b": [
+            3,
+            6.7
+          ],
+          "twelfthsA4a": [
+            4,
+            5.5
+          ],
+          "twelfthsA4b": [
+            4,
+            6.7
+          ],
+          "twelfthsA5a": [
+            5,
+            5.5
+          ],
+          "twelfthsA5b": [
+            5,
+            6.7
+          ],
+          "twelfthsA6a": [
+            6,
+            5.5
+          ],
+          "twelfthsA6b": [
+            6,
+            6.7
+          ],
+          "twelfthsA7a": [
+            7,
+            5.5
+          ],
+          "twelfthsA7b": [
+            7,
+            6.7
+          ],
+          "twelfthsA8a": [
+            8,
+            5.5
+          ],
+          "twelfthsA8b": [
+            8,
+            6.7
+          ],
+          "twelfthsA9a": [
+            9,
+            5.5
+          ],
+          "twelfthsA9b": [
+            9,
+            6.7
+          ],
+          "twelfthsA10a": [
+            10,
+            5.5
+          ],
+          "twelfthsA10b": [
+            10,
+            6.7
+          ],
+          "twelfthsA11a": [
+            11,
+            5.5
+          ],
+          "twelfthsA11b": [
+            11,
+            6.7
+          ],
+          "twelfthsB1a": [
+            1,
+            2
+          ],
+          "twelfthsB1b": [
+            1,
+            3.2
+          ],
+          "twelfthsB2a": [
+            2,
+            2
+          ],
+          "twelfthsB2b": [
+            2,
+            3.2
+          ],
+          "twelfthsB3a": [
+            3,
+            2
+          ],
+          "twelfthsB3b": [
+            3,
+            3.2
+          ],
+          "twelfthsB4a": [
+            4,
+            2
+          ],
+          "twelfthsB4b": [
+            4,
+            3.2
+          ],
+          "twelfthsB5a": [
+            5,
+            2
+          ],
+          "twelfthsB5b": [
+            5,
+            3.2
+          ],
+          "twelfthsB6a": [
+            6,
+            2
+          ],
+          "twelfthsB6b": [
+            6,
+            3.2
+          ],
+          "twelfthsB7a": [
+            7,
+            2
+          ],
+          "twelfthsB7b": [
+            7,
+            3.2
+          ],
+          "twelfthsB8a": [
+            8,
+            2
+          ],
+          "twelfthsB8b": [
+            8,
+            3.2
+          ],
+          "twelfthsB9a": [
+            9,
+            2
+          ],
+          "twelfthsB9b": [
+            9,
+            3.2
+          ],
+          "twelfthsB10a": [
+            10,
+            2
+          ],
+          "twelfthsB10b": [
+            10,
+            3.2
+          ],
+          "twelfthsB11a": [
+            11,
+            2
+          ],
+          "twelfthsB11b": [
+            11,
+            3.2
+          ],
+          "ninep": [
+            6,
+            8
+          ],
+          "eightp": [
+            6,
+            0.5
+          ],
+          "outlinea": [
+            0,
+            2
+          ],
+          "outlineb": [
+            8,
+            2
+          ],
+          "outlinec": [
+            8,
+            3.2
+          ],
+          "outlined": [
+            0,
+            3.2
+          ],
+          "taken1a": [
+            0,
+            5.5
+          ],
+          "taken1b": [
+            1,
+            5.5
+          ],
+          "taken1c": [
+            1,
+            6.7
+          ],
+          "taken1d": [
+            0,
+            6.7
+          ],
+          "taken2a": [
+            1,
+            5.5
+          ],
+          "taken2b": [
+            2,
+            5.5
+          ],
+          "taken2c": [
+            2,
+            6.7
+          ],
+          "taken2d": [
+            1,
+            6.7
+          ],
+          "taken3a": [
+            2,
+            5.5
+          ],
+          "taken3b": [
+            3,
+            5.5
+          ],
+          "taken3c": [
+            3,
+            6.7
+          ],
+          "taken3d": [
+            2,
+            6.7
+          ],
+          "taken4a": [
+            3,
+            5.5
+          ],
+          "taken4b": [
+            4,
+            5.5
+          ],
+          "taken4c": [
+            4,
+            6.7
+          ],
+          "taken4d": [
+            3,
+            6.7
+          ],
+          "taken5a": [
+            4,
+            5.5
+          ],
+          "taken5b": [
+            5,
+            5.5
+          ],
+          "taken5c": [
+            5,
+            6.7
+          ],
+          "taken5d": [
+            4,
+            6.7
+          ],
+          "taken6a": [
+            5,
+            5.5
+          ],
+          "taken6b": [
+            6,
+            5.5
+          ],
+          "taken6c": [
+            6,
+            6.7
+          ],
+          "taken6d": [
+            5,
+            6.7
+          ],
+          "taken7a": [
+            6,
+            5.5
+          ],
+          "taken7b": [
+            7,
+            5.5
+          ],
+          "taken7c": [
+            7,
+            6.7
+          ],
+          "taken7d": [
+            6,
+            6.7
+          ],
+          "taken8a": [
+            7,
+            5.5
+          ],
+          "taken8b": [
+            8,
+            5.5
+          ],
+          "taken8c": [
+            8,
+            6.7
+          ],
+          "taken8d": [
+            7,
+            6.7
+          ],
+          "leftovera": [
+            8,
+            5.5
+          ],
+          "leftoverb": [
+            9,
+            5.5
+          ],
+          "leftoverc": [
+            9,
+            6.7
+          ],
+          "leftoverd": [
+            8,
+            6.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "total",
+            "poly": [
+              "totala",
+              "totalb",
+              "totalc",
+              "totald"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wholeA",
+            "poly": [
+              "wholeAa",
+              "wholeAb",
+              "wholeAc",
+              "wholeAd"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "portion",
+            "poly": [
+              "portiona",
+              "portionb",
+              "portionc",
+              "portiond"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "wholeB",
+            "poly": [
+              "wholeBa",
+              "wholeBb",
+              "wholeBc",
+              "wholeBd"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "quarters1",
+            "seg": [
+              "quarters1a",
+              "quarters1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "quarters"
+          },
+          {
+            "id": "quarters2",
+            "seg": [
+              "quarters2a",
+              "quarters2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "quarters"
+          },
+          {
+            "id": "quarters3",
+            "seg": [
+              "quarters3a",
+              "quarters3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "quarters"
+          },
+          {
+            "id": "thirds1",
+            "seg": [
+              "thirds1a",
+              "thirds1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "thirds"
+          },
+          {
+            "id": "thirds2",
+            "seg": [
+              "thirds2a",
+              "thirds2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "thirds"
+          },
+          {
+            "id": "al",
+            "label": "\\frac34\\text{ liter available}",
+            "at": "alp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "bl",
+            "label": "\\frac23\\text{ liter per serving}",
+            "at": "blp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "twelfthsA1",
+            "seg": [
+              "twelfthsA1a",
+              "twelfthsA1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA2",
+            "seg": [
+              "twelfthsA2a",
+              "twelfthsA2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA3",
+            "seg": [
+              "twelfthsA3a",
+              "twelfthsA3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA4",
+            "seg": [
+              "twelfthsA4a",
+              "twelfthsA4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA5",
+            "seg": [
+              "twelfthsA5a",
+              "twelfthsA5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA6",
+            "seg": [
+              "twelfthsA6a",
+              "twelfthsA6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA7",
+            "seg": [
+              "twelfthsA7a",
+              "twelfthsA7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA8",
+            "seg": [
+              "twelfthsA8a",
+              "twelfthsA8b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA9",
+            "seg": [
+              "twelfthsA9a",
+              "twelfthsA9b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA10",
+            "seg": [
+              "twelfthsA10a",
+              "twelfthsA10b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsA11",
+            "seg": [
+              "twelfthsA11a",
+              "twelfthsA11b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsA"
+          },
+          {
+            "id": "twelfthsB1",
+            "seg": [
+              "twelfthsB1a",
+              "twelfthsB1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB2",
+            "seg": [
+              "twelfthsB2a",
+              "twelfthsB2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB3",
+            "seg": [
+              "twelfthsB3a",
+              "twelfthsB3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB4",
+            "seg": [
+              "twelfthsB4a",
+              "twelfthsB4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB5",
+            "seg": [
+              "twelfthsB5a",
+              "twelfthsB5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB6",
+            "seg": [
+              "twelfthsB6a",
+              "twelfthsB6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB7",
+            "seg": [
+              "twelfthsB7a",
+              "twelfthsB7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB8",
+            "seg": [
+              "twelfthsB8a",
+              "twelfthsB8b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB9",
+            "seg": [
+              "twelfthsB9a",
+              "twelfthsB9b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB10",
+            "seg": [
+              "twelfthsB10a",
+              "twelfthsB10b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "twelfthsB11",
+            "seg": [
+              "twelfthsB11a",
+              "twelfthsB11b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "twelfthsB"
+          },
+          {
+            "id": "nine",
+            "label": "9\\text{ pieces}",
+            "at": "ninep",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "eight",
+            "label": "8\\text{ pieces}",
+            "at": "eightp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "outline",
+            "poly": [
+              "outlinea",
+              "outlineb",
+              "outlinec",
+              "outlined"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "taken1",
+            "poly": [
+              "taken1a",
+              "taken1b",
+              "taken1c",
+              "taken1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "taken2",
+            "poly": [
+              "taken2a",
+              "taken2b",
+              "taken2c",
+              "taken2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "taken3",
+            "poly": [
+              "taken3a",
+              "taken3b",
+              "taken3c",
+              "taken3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "taken4",
+            "poly": [
+              "taken4a",
+              "taken4b",
+              "taken4c",
+              "taken4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "taken5",
+            "poly": [
+              "taken5a",
+              "taken5b",
+              "taken5c",
+              "taken5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "taken6",
+            "poly": [
+              "taken6a",
+              "taken6b",
+              "taken6c",
+              "taken6d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "taken7",
+            "poly": [
+              "taken7a",
+              "taken7b",
+              "taken7c",
+              "taken7d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "taken8",
+            "poly": [
+              "taken8a",
+              "taken8b",
+              "taken8c",
+              "taken8d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "taken"
+          },
+          {
+            "id": "leftover",
+            "poly": [
+              "leftovera",
+              "leftoverb",
+              "leftoverc",
+              "leftoverd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "These strips measure the volumes. Each full strip is one liter. The juice fills three of its four equal parts; a serving fills two of its three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Use the same one-liter whole"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\div\\frac23"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wholeA",
+                "wholeB"
+              ],
+              "at": "Each",
+              "until": "juice"
+            },
+            {
+              "do": "highlight",
+              "target": "total",
+              "at": "juice",
+              "until": "serving"
+            },
+            {
+              "do": "highlight",
+              "target": "portion",
+              "at": "serving"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing asks how many two thirds fit in three fourths: divide the amount we have by the amount in one serving. Two thirds is the divisor, the number we divide by. The answer, the quotient, counts servings.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{How many }\\tfrac23\\text{ in }\\tfrac34?",
+              "at": "how",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "total",
+              "at": "amount",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "portion",
+              "at": "one",
+              "until": "Two",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{divisor}=\\frac23",
+              "at": "divisor",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{quotient}=\\text{servings}",
+              "at": "quotient",
+              "fresh": true
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut both wholes into twelfths, because four and three both fit evenly into twelve. Each quarter becomes three pieces; each third becomes four. The juice has nine twelfths. One serving needs eight twelfths.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "twelfthsA",
+                "twelfthsB"
+              ],
+              "at": "twelfths"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "al",
+                "bl"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "nine",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "eight",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34=\\frac9{12}",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac23=\\frac8{12}",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Equal pieces: twelfths}",
+              "at": "Cut"
+            },
+            {
+              "do": "highlight",
+              "target": "quarters",
+              "at": "quarter",
+              "until": "third"
+            },
+            {
+              "do": "highlight",
+              "target": "thirds",
+              "at": "third",
+              "until": "juice"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the eight-piece serving outline onto the juice. Lift out one full serving. One twelfth of a liter is left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "outline",
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "outline",
+              "by": [
+                0,
+                3.5
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "taken",
+                "leftover"
+              ],
+              "at": "Lift"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "total",
+                "portion",
+                "wholeB",
+                "thirds",
+                "twelfthsB",
+                "eight"
+              ],
+              "at": "Lift"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "taken",
+                "outline"
+              ],
+              "by": [
+                0,
+                -3.5
+              ],
+              "at": "out"
+            },
+            {
+              "do": "highlight",
+              "target": "leftover",
+              "at": "left"
+            },
+            {
+              "do": "hide",
+              "target": "nine",
+              "at": "Lift"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac9{12}-\\frac8{12}=\\frac1{12}",
+              "at": "Lift",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          1,
+          -0.4,
+          11,
+          8
+        ],
+        "points": {
+          "crumba": [
+            2,
+            4.4
+          ],
+          "crumbb": [
+            3,
+            4.4
+          ],
+          "crumbc": [
+            3,
+            5.800000000000001
+          ],
+          "crumbd": [
+            2,
+            5.800000000000001
+          ],
+          "servingFramea": [
+            2,
+            1.4
+          ],
+          "servingFrameb": [
+            10,
+            1.4
+          ],
+          "servingFramec": [
+            10,
+            2.8
+          ],
+          "servingFramed": [
+            2,
+            2.8
+          ],
+          "spaces1a": [
+            3,
+            4.4
+          ],
+          "spaces1b": [
+            3,
+            5.800000000000001
+          ],
+          "spaces2a": [
+            4,
+            4.4
+          ],
+          "spaces2b": [
+            4,
+            5.800000000000001
+          ],
+          "spaces3a": [
+            5,
+            4.4
+          ],
+          "spaces3b": [
+            5,
+            5.800000000000001
+          ],
+          "spaces4a": [
+            6,
+            4.4
+          ],
+          "spaces4b": [
+            6,
+            5.800000000000001
+          ],
+          "spaces5a": [
+            7,
+            4.4
+          ],
+          "spaces5b": [
+            7,
+            5.800000000000001
+          ],
+          "spaces6a": [
+            8,
+            4.4
+          ],
+          "spaces6b": [
+            8,
+            5.800000000000001
+          ],
+          "spaces7a": [
+            9,
+            4.4
+          ],
+          "spaces7b": [
+            9,
+            5.800000000000001
+          ],
+          "volumep": [
+            6,
+            7
+          ],
+          "capacityp": [
+            6,
+            0.3
+          ],
+          "fractionp": [
+            6,
+            7
+          ],
+          "fulla": [
+            2,
+            4.4
+          ],
+          "fullb": [
+            10,
+            4.4
+          ],
+          "fullc": [
+            10,
+            5.8
+          ],
+          "fulld": [
+            2,
+            5.8
+          ],
+          "fullLabelp": [
+            6,
+            7
+          ],
+          "fullCut1a": [
+            3,
+            4.4
+          ],
+          "fullCut1b": [
+            3,
+            5.8
+          ],
+          "fullCut2a": [
+            4,
+            4.4
+          ],
+          "fullCut2b": [
+            4,
+            5.8
+          ],
+          "fullCut3a": [
+            5,
+            4.4
+          ],
+          "fullCut3b": [
+            5,
+            5.8
+          ],
+          "fullCut4a": [
+            6,
+            4.4
+          ],
+          "fullCut4b": [
+            6,
+            5.8
+          ],
+          "fullCut5a": [
+            7,
+            4.4
+          ],
+          "fullCut5b": [
+            7,
+            5.8
+          ],
+          "fullCut6a": [
+            8,
+            4.4
+          ],
+          "fullCut6b": [
+            8,
+            5.8
+          ],
+          "fullCut7a": [
+            9,
+            4.4
+          ],
+          "fullCut7b": [
+            9,
+            5.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "crumb",
+            "poly": [
+              "crumba",
+              "crumbb",
+              "crumbc",
+              "crumbd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "servingFrame",
+            "poly": [
+              "servingFramea",
+              "servingFrameb",
+              "servingFramec",
+              "servingFramed"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "spaces1",
+            "seg": [
+              "spaces1a",
+              "spaces1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "spaces"
+          },
+          {
+            "id": "spaces2",
+            "seg": [
+              "spaces2a",
+              "spaces2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "spaces"
+          },
+          {
+            "id": "spaces3",
+            "seg": [
+              "spaces3a",
+              "spaces3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "spaces"
+          },
+          {
+            "id": "spaces4",
+            "seg": [
+              "spaces4a",
+              "spaces4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "spaces"
+          },
+          {
+            "id": "spaces5",
+            "seg": [
+              "spaces5a",
+              "spaces5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "spaces"
+          },
+          {
+            "id": "spaces6",
+            "seg": [
+              "spaces6a",
+              "spaces6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "spaces"
+          },
+          {
+            "id": "spaces7",
+            "seg": [
+              "spaces7a",
+              "spaces7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "spaces"
+          },
+          {
+            "id": "volume",
+            "label": "\\frac1{12}\\text{ liter}",
+            "at": "volumep",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "capacity",
+            "label": "1\\text{ serving}=\\frac23\\text{ liter}",
+            "at": "capacityp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fraction",
+            "label": "\\frac18\\text{ of a serving}",
+            "at": "fractionp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "full",
+            "poly": [
+              "fulla",
+              "fullb",
+              "fullc",
+              "fulld"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "fullCut1",
+            "seg": [
+              "fullCut1a",
+              "fullCut1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "fullCuts"
+          },
+          {
+            "id": "fullCut2",
+            "seg": [
+              "fullCut2a",
+              "fullCut2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "fullCuts"
+          },
+          {
+            "id": "fullCut3",
+            "seg": [
+              "fullCut3a",
+              "fullCut3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "fullCuts"
+          },
+          {
+            "id": "fullCut4",
+            "seg": [
+              "fullCut4a",
+              "fullCut4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "fullCuts"
+          },
+          {
+            "id": "fullCut5",
+            "seg": [
+              "fullCut5a",
+              "fullCut5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "fullCuts"
+          },
+          {
+            "id": "fullCut6",
+            "seg": [
+              "fullCut6a",
+              "fullCut6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "fullCuts"
+          },
+          {
+            "id": "fullCut7",
+            "seg": [
+              "fullCut7a",
+              "fullCut7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "fullCuts"
+          },
+          {
+            "id": "fullLabel",
+            "label": "1\\text{ serving}",
+            "at": "fullLabelp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "fullLabel2",
+            "label": "1\\text{ serving}=\\frac23\\text{ liter}",
+            "at": "fullLabelp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Look closely at that same leftover, one twelfth of a liter. Keep the piece exactly as it is. Bring an empty serving outline around it. What fraction of a serving is it?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same juice. A different whole."
+            },
+            {
+              "do": "write",
+              "tex": "\\frac1{12}\\text{ liter}",
+              "at": "twelfth",
+              "fresh": true
+            },
+            {
+              "do": "slide",
+              "target": [
+                "servingFrame",
+                "capacity"
+              ],
+              "by": [
+                0,
+                3
+              ],
+              "at": "Bring"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One serving has eight equal spaces, and the leftover fills one. So one twelfth of a liter is one eighth of a serving.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "spaces",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "crumb",
+              "at": "fills"
+            },
+            {
+              "do": "hide",
+              "target": "volume",
+              "at": "eighth"
+            },
+            {
+              "do": "show",
+              "target": "fraction",
+              "at": "eighth"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac18\\text{ of a serving}",
+              "at": "eighth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The juice did not change; the whole changed. Twelve pieces make a liter, but eight make a serving.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "crumb",
+              "at": "juice",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "servingFrame",
+              "at": "whole"
+            },
+            {
+              "do": "text",
+              "text": "12 pieces per liter; 8 per serving.",
+              "at": "Twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In all, we can pour one full serving and one eighth of another. Count the eighths: eight, and one more, makes nine eighths of a serving.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "volume",
+                "capacity"
+              ],
+              "at": "all"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "crumb",
+                "servingFrame",
+                "spaces"
+              ],
+              "by": [
+                0,
+                -3
+              ],
+              "at": "all"
+            },
+            {
+              "do": "slide",
+              "target": "fraction",
+              "by": [
+                0,
+                -6.8
+              ],
+              "at": "all"
+            },
+            {
+              "do": "show",
+              "target": [
+                "full",
+                "fullCuts",
+                "fullLabel"
+              ],
+              "at": "full"
+            },
+            {
+              "do": "clear",
+              "at": "another"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "another"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\div\\frac23=1\\frac18",
+              "at": "another"
+            },
+            {
+              "do": "highlight",
+              "target": "full",
+              "at": "eight",
+              "until": "one",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "crumb",
+              "at": "one",
+              "nth": 3,
+              "until": "nine"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac98\\text{ servings}",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "crumb",
+              "at": "eighths",
+              "until": "eight"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fourths divided by two thirds is nine eighths, and the number nine eighths is bigger than the number three fourths. How can dividing make it bigger?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "full",
+                "crumb"
+              ],
+              "at": "Three",
+              "until": "number"
+            },
+            {
+              "do": "clear",
+              "at": "number"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac98>\\frac34",
+              "at": "nine",
+              "fresh": true,
+              "nth": 2,
+              "id": "gt"
+            },
+            {
+              "do": "highlight",
+              "target": "gt",
+              "at": "bigger"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "We are counting servings, and a serving is less than one liter, so the same juice makes more servings than liters. Dividing a positive amount by a number between zero and one always gives more than you started with.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "full",
+                "crumb"
+              ],
+              "at": "counting",
+              "until": "less"
+            },
+            {
+              "do": "hide",
+              "target": "fullLabel",
+              "at": "serving"
+            },
+            {
+              "do": "show",
+              "target": "fullLabel2",
+              "at": "serving"
+            },
+            {
+              "do": "highlight",
+              "target": "full",
+              "at": "less",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "full",
+                "crumb"
+              ],
+              "at": "more"
+            },
+            {
+              "do": "text",
+              "text": "Positive amount $\\div$ a number between 0 and 1: the answer is bigger.",
+              "id": "grow",
+              "at": "Dividing"
+            },
+            {
+              "do": "highlight",
+              "target": "grow",
+              "at": "always"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.8,
+          12.8,
+          9.1
+        ],
+        "points": {
+          "third1a": [
+            0,
+            5
+          ],
+          "third1b": [
+            4,
+            5
+          ],
+          "third1c": [
+            4,
+            6.4
+          ],
+          "third1d": [
+            0,
+            6.4
+          ],
+          "third2a": [
+            4,
+            5
+          ],
+          "third2b": [
+            8,
+            5
+          ],
+          "third2c": [
+            8,
+            6.4
+          ],
+          "third2d": [
+            4,
+            6.4
+          ],
+          "third3a": [
+            8,
+            5
+          ],
+          "third3b": [
+            12,
+            5
+          ],
+          "third3c": [
+            12,
+            6.4
+          ],
+          "third3d": [
+            8,
+            6.4
+          ],
+          "oneLiterp": [
+            8.5,
+            7.8
+          ],
+          "framea": [
+            0,
+            1.8
+          ],
+          "frameb": [
+            8,
+            1.8
+          ],
+          "framec": [
+            8,
+            3.2
+          ],
+          "framed": [
+            0,
+            3.2
+          ],
+          "halves1a": [
+            4,
+            1.8
+          ],
+          "halves1b": [
+            4,
+            3.2
+          ],
+          "oneServingp": [
+            4,
+            0.6
+          ],
+          "halfAp": [
+            2,
+            3.25
+          ],
+          "halfBp": [
+            6,
+            3.25
+          ],
+          "halfCp": [
+            10,
+            3.25
+          ],
+          "thirdLabelp": [
+            2,
+            7.7
+          ],
+          "refa": [
+            0,
+            5
+          ],
+          "refb": [
+            12,
+            5
+          ],
+          "refc": [
+            12,
+            6.4
+          ],
+          "refd": [
+            0,
+            6.4
+          ],
+          "eighthp": [
+            8.5,
+            3.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "third1",
+            "poly": [
+              "third1a",
+              "third1b",
+              "third1c",
+              "third1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "third"
+          },
+          {
+            "id": "third2",
+            "poly": [
+              "third2a",
+              "third2b",
+              "third2c",
+              "third2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "third"
+          },
+          {
+            "id": "third3",
+            "poly": [
+              "third3a",
+              "third3b",
+              "third3c",
+              "third3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "third"
+          },
+          {
+            "id": "oneLiter",
+            "label": "1\\text{ liter}",
+            "at": "oneLiterp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "frame",
+            "poly": [
+              "framea",
+              "frameb",
+              "framec",
+              "framed"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "halves1",
+            "seg": [
+              "halves1a",
+              "halves1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "halves"
+          },
+          {
+            "id": "oneServing",
+            "label": "1\\text{ serving}",
+            "at": "oneServingp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "halfA",
+            "label": "\\frac12",
+            "at": "halfAp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "halfB",
+            "label": "\\frac12",
+            "at": "halfBp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "halfC",
+            "label": "\\frac12",
+            "at": "halfCp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "thirdLabel",
+            "label": "\\frac13\\text{ liter}",
+            "at": "thirdLabelp",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "reference",
+            "poly": [
+              "refa",
+              "refb",
+              "refc",
+              "refd"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "lastEighth",
+            "label": "\\frac18",
+            "at": "eighthp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How many servings fit in one whole liter? One serving is two thirds of a liter: two of the liter's three thirds.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Servings in one liter"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "third",
+                "oneLiter"
+              ],
+              "at": "whole",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "slide",
+              "target": [
+                "frame",
+                "halves"
+              ],
+              "by": [
+                0,
+                3.2
+              ],
+              "at": "two"
+            },
+            {
+              "do": "slide",
+              "target": "oneServing",
+              "by": [
+                0,
+                0.5
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "thirdLabel",
+              "at": "thirds",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "1\\div\\frac23"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So each third of a liter is half a serving.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "third1",
+              "at": "third"
+            },
+            {
+              "do": "show",
+              "target": [
+                "halfA",
+                "halfB"
+              ],
+              "at": "half"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A liter has three thirds, so it holds three half servings. One liter is three halves servings, that is, one and a half servings.",
+          "do": [
+            {
+              "do": "show",
+              "target": "halfC",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "halfA",
+                "halfB",
+                "halfC"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac32",
+              "at": "halves"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "We have three fourths of a liter, so we get three fourths of that many servings. Three fourths times three halves is nine eighths: the same answer.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac34\\div\\frac23=\\frac34\\times\\frac32=\\frac98",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "oneLiter",
+              "at": "liter",
+              "until": "so"
+            },
+            {
+              "do": "show",
+              "target": "reference",
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "third3b": [
+                  9,
+                  5
+                ],
+                "third3c": [
+                  9,
+                  6.4
+                ]
+              },
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "halfC",
+                "thirdLabel"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lastEighth",
+              "at": "many"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "halfA",
+                "halfB",
+                "lastEighth"
+              ],
+              "at": "eighths"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three halves is the reciprocal of two thirds: swap the top and bottom numbers. A reciprocal is the number you multiply by to make one. Two thirds times three halves is one.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "reciprocal",
+              "nth": 2
+            },
+            {
+              "do": "term",
+              "word": "Reciprocal",
+              "meaning": "The number you multiply by to make 1. For a fraction, swap the top and bottom numbers.",
+              "at": "reciprocal",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "swap",
+              "until": "Two",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\frac23\\times\\frac32=1",
+              "fresh": true,
+              "at": "Two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "Two",
+              "nth": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is why it works for any serving size: one liter always holds the reciprocal of one serving, in servings. Then we multiply by how many liters we have.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "1\\div\\frac23=\\frac32",
+              "fresh": true,
+              "at": "works"
+            },
+            {
+              "do": "highlight",
+              "target": "oneLiter",
+              "at": "liter",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "reciprocal",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": "oneLiter",
+              "at": "liters"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So for any fractions, the easy way is to multiply by the reciprocal of the divisor.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Multiply by the reciprocal",
+              "label": "The easy way"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\div\\frac23",
+              "id": "e1"
+            },
+            {
+              "do": "highlight",
+              "target": "e1",
+              "at": "divisor"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember it as keep, change, flip. Keep the first fraction, three fourths. Change divide to multiply. Flip the divisor: two thirds becomes three halves.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\frac34\\times\\frac32",
+              "note": "\\text{keep, change, flip}",
+              "at": "keep",
+              "id": "e2"
+            },
+            {
+              "do": "highlight",
+              "target": "e1",
+              "at": "Keep",
+              "nth": 2,
+              "until": "Change",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "e2",
+              "at": "Change",
+              "nth": 2,
+              "until": "Flip",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "e2",
+              "at": "Flip",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the tops and the bottoms: three times three is nine, and four times two is eight. Nine eighths of a serving, as the pictures showed.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\frac{3\\times3}{4\\times2}=\\frac98",
+              "id": "e3",
+              "at": "tops"
+            },
+            {
+              "do": "highlight",
+              "target": "e3",
+              "at": "Nine",
+              "nth": 2
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "In letters, for any fractions: *a* over *b* divided by *c* over *d* is *a* over *b* times *d* over *c*. Only the divisor flips, and *b*, *c* and *d* cannot be zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac ab\\div\\frac cd=\\frac ab\\times\\frac dc",
+              "id": "rule",
+              "at": "letters"
+            },
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "times",
+              "until": "Only"
+            },
+            {
+              "do": "watch",
+              "text": "Flip only the divisor. $b$, $c$ and $d$ are not zero.",
+              "at": "Only"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.5,
+          12.8,
+          8.5
+        ],
+        "points": {
+          "full1a": [
+            0,
+            5
+          ],
+          "full1b": [
+            1,
+            5
+          ],
+          "full1c": [
+            1,
+            6.3
+          ],
+          "full1d": [
+            0,
+            6.3
+          ],
+          "full2a": [
+            1,
+            5
+          ],
+          "full2b": [
+            2,
+            5
+          ],
+          "full2c": [
+            2,
+            6.3
+          ],
+          "full2d": [
+            1,
+            6.3
+          ],
+          "full3a": [
+            2,
+            5
+          ],
+          "full3b": [
+            3,
+            5
+          ],
+          "full3c": [
+            3,
+            6.3
+          ],
+          "full3d": [
+            2,
+            6.3
+          ],
+          "full4a": [
+            3,
+            5
+          ],
+          "full4b": [
+            4,
+            5
+          ],
+          "full4c": [
+            4,
+            6.3
+          ],
+          "full4d": [
+            3,
+            6.3
+          ],
+          "full5a": [
+            4,
+            5
+          ],
+          "full5b": [
+            5,
+            5
+          ],
+          "full5c": [
+            5,
+            6.3
+          ],
+          "full5d": [
+            4,
+            6.3
+          ],
+          "full6a": [
+            5,
+            5
+          ],
+          "full6b": [
+            6,
+            5
+          ],
+          "full6c": [
+            6,
+            6.3
+          ],
+          "full6d": [
+            5,
+            6.3
+          ],
+          "full7a": [
+            6,
+            5
+          ],
+          "full7b": [
+            7,
+            5
+          ],
+          "full7c": [
+            7,
+            6.3
+          ],
+          "full7d": [
+            6,
+            6.3
+          ],
+          "full8a": [
+            7,
+            5
+          ],
+          "full8b": [
+            8,
+            5
+          ],
+          "full8c": [
+            8,
+            6.3
+          ],
+          "full8d": [
+            7,
+            6.3
+          ],
+          "remaindera": [
+            8,
+            1.5
+          ],
+          "remainderb": [
+            9,
+            1.5
+          ],
+          "remainderc": [
+            9,
+            2.8
+          ],
+          "remainderd": [
+            8,
+            2.8
+          ],
+          "emptya": [
+            8,
+            1.5
+          ],
+          "emptyb": [
+            9,
+            1.5
+          ],
+          "emptyc": [
+            9,
+            2.8
+          ],
+          "emptyd": [
+            8,
+            2.8
+          ],
+          "litera": [
+            0,
+            5
+          ],
+          "literb": [
+            12,
+            5
+          ],
+          "literc": [
+            12,
+            6.3
+          ],
+          "literd": [
+            0,
+            6.3
+          ],
+          "twelfths1a": [
+            1,
+            5
+          ],
+          "twelfths1b": [
+            1,
+            6.3
+          ],
+          "twelfths2a": [
+            2,
+            5
+          ],
+          "twelfths2b": [
+            2,
+            6.3
+          ],
+          "twelfths3a": [
+            3,
+            5
+          ],
+          "twelfths3b": [
+            3,
+            6.3
+          ],
+          "twelfths4a": [
+            4,
+            5
+          ],
+          "twelfths4b": [
+            4,
+            6.3
+          ],
+          "twelfths5a": [
+            5,
+            5
+          ],
+          "twelfths5b": [
+            5,
+            6.3
+          ],
+          "twelfths6a": [
+            6,
+            5
+          ],
+          "twelfths6b": [
+            6,
+            6.3
+          ],
+          "twelfths7a": [
+            7,
+            5
+          ],
+          "twelfths7b": [
+            7,
+            6.3
+          ],
+          "twelfths8a": [
+            8,
+            5
+          ],
+          "twelfths8b": [
+            8,
+            6.3
+          ],
+          "twelfths9a": [
+            9,
+            5
+          ],
+          "twelfths9b": [
+            9,
+            6.3
+          ],
+          "twelfths10a": [
+            10,
+            5
+          ],
+          "twelfths10b": [
+            10,
+            6.3
+          ],
+          "twelfths11a": [
+            11,
+            5
+          ],
+          "twelfths11b": [
+            11,
+            6.3
+          ],
+          "lfullp": [
+            4,
+            7.5
+          ],
+          "lpartp": [
+            8.5,
+            0.3
+          ],
+          "backp": [
+            6,
+            3.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "full1",
+            "poly": [
+              "full1a",
+              "full1b",
+              "full1c",
+              "full1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "full2",
+            "poly": [
+              "full2a",
+              "full2b",
+              "full2c",
+              "full2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "full3",
+            "poly": [
+              "full3a",
+              "full3b",
+              "full3c",
+              "full3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "full4",
+            "poly": [
+              "full4a",
+              "full4b",
+              "full4c",
+              "full4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "full5",
+            "poly": [
+              "full5a",
+              "full5b",
+              "full5c",
+              "full5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "full6",
+            "poly": [
+              "full6a",
+              "full6b",
+              "full6c",
+              "full6d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "full7",
+            "poly": [
+              "full7a",
+              "full7b",
+              "full7c",
+              "full7d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "full8",
+            "poly": [
+              "full8a",
+              "full8b",
+              "full8c",
+              "full8d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "full"
+          },
+          {
+            "id": "remainder",
+            "poly": [
+              "remaindera",
+              "remainderb",
+              "remainderc",
+              "remainderd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "empty",
+            "poly": [
+              "emptya",
+              "emptyb",
+              "emptyc",
+              "emptyd"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "liter",
+            "poly": [
+              "litera",
+              "literb",
+              "literc",
+              "literd"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "twelfths1",
+            "seg": [
+              "twelfths1a",
+              "twelfths1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths2",
+            "seg": [
+              "twelfths2a",
+              "twelfths2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths3",
+            "seg": [
+              "twelfths3a",
+              "twelfths3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths4",
+            "seg": [
+              "twelfths4a",
+              "twelfths4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths5",
+            "seg": [
+              "twelfths5a",
+              "twelfths5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths6",
+            "seg": [
+              "twelfths6a",
+              "twelfths6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths7",
+            "seg": [
+              "twelfths7a",
+              "twelfths7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths8",
+            "seg": [
+              "twelfths8a",
+              "twelfths8b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths9",
+            "seg": [
+              "twelfths9a",
+              "twelfths9b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths10",
+            "seg": [
+              "twelfths10a",
+              "twelfths10b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "twelfths11",
+            "seg": [
+              "twelfths11a",
+              "twelfths11b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "twelfths"
+          },
+          {
+            "id": "lfull",
+            "label": "1\\text{ serving}",
+            "at": "lfullp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lpart",
+            "label": "\\frac18\\text{ serving}",
+            "at": "lpartp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "back",
+            "label": "\\frac34\\text{ liter}",
+            "at": "backp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To check, multiply the answer by the amount in one serving. Servings times liters per serving gives liters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "servings $\\times$ liters per serving = liters",
+              "label": "Multiply back to check"
+            },
+            {
+              "do": "highlight",
+              "target": "full",
+              "at": "serving"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine eighths times two thirds: nine times two is eighteen, and eight times three is twenty-four. Eighteen twenty-fourths, divided top and bottom by six, is three fourths of a liter.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac98\\times\\frac23=\\frac{9\\times2}{8\\times3}",
+              "fresh": true,
+              "at": "Nine"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{18}{24}",
+              "id": "c18",
+              "at": "eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": "c18",
+              "at": "Eighteen",
+              "nth": 2,
+              "until": "three",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac34\\text{ liter}",
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The full serving and the extra eighth join back into the starting juice.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lpart",
+                "lfull"
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "remainder",
+              "by": [
+                0,
+                3.5
+              ],
+              "at": "join",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "back",
+              "at": "starting"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "full",
+                "remainder"
+              ],
+              "at": "starting"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1,
+          12.8,
+          9.1
+        ],
+        "points": {
+          "juice1a": [
+            0,
+            5
+          ],
+          "juice1b": [
+            1,
+            5
+          ],
+          "juice1c": [
+            1,
+            6.4
+          ],
+          "juice1d": [
+            0,
+            6.4
+          ],
+          "juice2a": [
+            1,
+            5
+          ],
+          "juice2b": [
+            2,
+            5
+          ],
+          "juice2c": [
+            2,
+            6.4
+          ],
+          "juice2d": [
+            1,
+            6.4
+          ],
+          "juice3a": [
+            2,
+            5
+          ],
+          "juice3b": [
+            3,
+            5
+          ],
+          "juice3c": [
+            3,
+            6.4
+          ],
+          "juice3d": [
+            2,
+            6.4
+          ],
+          "juice4a": [
+            3,
+            5
+          ],
+          "juice4b": [
+            4,
+            5
+          ],
+          "juice4c": [
+            4,
+            6.4
+          ],
+          "juice4d": [
+            3,
+            6.4
+          ],
+          "juice5a": [
+            4,
+            5
+          ],
+          "juice5b": [
+            5,
+            5
+          ],
+          "juice5c": [
+            5,
+            6.4
+          ],
+          "juice5d": [
+            4,
+            6.4
+          ],
+          "juice6a": [
+            5,
+            5
+          ],
+          "juice6b": [
+            6,
+            5
+          ],
+          "juice6c": [
+            6,
+            6.4
+          ],
+          "juice6d": [
+            5,
+            6.4
+          ],
+          "juice7a": [
+            6,
+            5
+          ],
+          "juice7b": [
+            7,
+            5
+          ],
+          "juice7c": [
+            7,
+            6.4
+          ],
+          "juice7d": [
+            6,
+            6.4
+          ],
+          "juice8a": [
+            7,
+            5
+          ],
+          "juice8b": [
+            8,
+            5
+          ],
+          "juice8c": [
+            8,
+            6.4
+          ],
+          "juice8d": [
+            7,
+            6.4
+          ],
+          "wholea": [
+            0,
+            5
+          ],
+          "wholeb": [
+            12,
+            5
+          ],
+          "wholec": [
+            12,
+            6.4
+          ],
+          "wholed": [
+            0,
+            6.4
+          ],
+          "liters1a": [
+            1,
+            5
+          ],
+          "liters1b": [
+            1,
+            6.4
+          ],
+          "liters2a": [
+            2,
+            5
+          ],
+          "liters2b": [
+            2,
+            6.4
+          ],
+          "liters3a": [
+            3,
+            5
+          ],
+          "liters3b": [
+            3,
+            6.4
+          ],
+          "liters4a": [
+            4,
+            5
+          ],
+          "liters4b": [
+            4,
+            6.4
+          ],
+          "liters5a": [
+            5,
+            5
+          ],
+          "liters5b": [
+            5,
+            6.4
+          ],
+          "liters6a": [
+            6,
+            5
+          ],
+          "liters6b": [
+            6,
+            6.4
+          ],
+          "liters7a": [
+            7,
+            5
+          ],
+          "liters7b": [
+            7,
+            6.4
+          ],
+          "liters8a": [
+            8,
+            5
+          ],
+          "liters8b": [
+            8,
+            6.4
+          ],
+          "liters9a": [
+            9,
+            5
+          ],
+          "liters9b": [
+            9,
+            6.4
+          ],
+          "liters10a": [
+            10,
+            5
+          ],
+          "liters10b": [
+            10,
+            6.4
+          ],
+          "liters11a": [
+            11,
+            5
+          ],
+          "liters11b": [
+            11,
+            6.4
+          ],
+          "framea": [
+            0,
+            1.8
+          ],
+          "frameb": [
+            9,
+            1.8
+          ],
+          "framec": [
+            9,
+            3.2
+          ],
+          "framed": [
+            0,
+            3.2
+          ],
+          "servingCuts1a": [
+            1,
+            1.8
+          ],
+          "servingCuts1b": [
+            1,
+            3.2
+          ],
+          "servingCuts2a": [
+            2,
+            1.8
+          ],
+          "servingCuts2b": [
+            2,
+            3.2
+          ],
+          "servingCuts3a": [
+            3,
+            1.8
+          ],
+          "servingCuts3b": [
+            3,
+            3.2
+          ],
+          "servingCuts4a": [
+            4,
+            1.8
+          ],
+          "servingCuts4b": [
+            4,
+            3.2
+          ],
+          "servingCuts5a": [
+            5,
+            1.8
+          ],
+          "servingCuts5b": [
+            5,
+            3.2
+          ],
+          "servingCuts6a": [
+            6,
+            1.8
+          ],
+          "servingCuts6b": [
+            6,
+            3.2
+          ],
+          "servingCuts7a": [
+            7,
+            1.8
+          ],
+          "servingCuts7b": [
+            7,
+            3.2
+          ],
+          "servingCuts8a": [
+            8,
+            1.8
+          ],
+          "servingCuts8b": [
+            8,
+            3.2
+          ],
+          "amountp": [
+            6,
+            8
+          ],
+          "servep": [
+            6,
+            0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "juice1",
+            "poly": [
+              "juice1a",
+              "juice1b",
+              "juice1c",
+              "juice1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "juice2",
+            "poly": [
+              "juice2a",
+              "juice2b",
+              "juice2c",
+              "juice2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "juice3",
+            "poly": [
+              "juice3a",
+              "juice3b",
+              "juice3c",
+              "juice3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "juice4",
+            "poly": [
+              "juice4a",
+              "juice4b",
+              "juice4c",
+              "juice4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "juice5",
+            "poly": [
+              "juice5a",
+              "juice5b",
+              "juice5c",
+              "juice5d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "juice6",
+            "poly": [
+              "juice6a",
+              "juice6b",
+              "juice6c",
+              "juice6d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "juice7",
+            "poly": [
+              "juice7a",
+              "juice7b",
+              "juice7c",
+              "juice7d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "juice8",
+            "poly": [
+              "juice8a",
+              "juice8b",
+              "juice8c",
+              "juice8d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "juice"
+          },
+          {
+            "id": "whole",
+            "poly": [
+              "wholea",
+              "wholeb",
+              "wholec",
+              "wholed"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "liters1",
+            "seg": [
+              "liters1a",
+              "liters1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters2",
+            "seg": [
+              "liters2a",
+              "liters2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters3",
+            "seg": [
+              "liters3a",
+              "liters3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters4",
+            "seg": [
+              "liters4a",
+              "liters4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters5",
+            "seg": [
+              "liters5a",
+              "liters5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters6",
+            "seg": [
+              "liters6a",
+              "liters6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters7",
+            "seg": [
+              "liters7a",
+              "liters7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters8",
+            "seg": [
+              "liters8a",
+              "liters8b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters9",
+            "seg": [
+              "liters9a",
+              "liters9b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters10",
+            "seg": [
+              "liters10a",
+              "liters10b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "liters11",
+            "seg": [
+              "liters11a",
+              "liters11b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "liters"
+          },
+          {
+            "id": "frame",
+            "poly": [
+              "framea",
+              "frameb",
+              "framec",
+              "framed"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "servingCuts1",
+            "seg": [
+              "servingCuts1a",
+              "servingCuts1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "servingCuts2",
+            "seg": [
+              "servingCuts2a",
+              "servingCuts2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "servingCuts3",
+            "seg": [
+              "servingCuts3a",
+              "servingCuts3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "servingCuts4",
+            "seg": [
+              "servingCuts4a",
+              "servingCuts4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "servingCuts5",
+            "seg": [
+              "servingCuts5a",
+              "servingCuts5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "servingCuts6",
+            "seg": [
+              "servingCuts6a",
+              "servingCuts6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "servingCuts7",
+            "seg": [
+              "servingCuts7a",
+              "servingCuts7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "servingCuts8",
+            "seg": [
+              "servingCuts8a",
+              "servingCuts8b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true,
+            "group": "servingCuts"
+          },
+          {
+            "id": "amount",
+            "label": "\\frac23\\text{ liter}",
+            "at": "amountp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "serve",
+            "label": "\\frac34\\text{ liter per serving}",
+            "at": "servep",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now swap the amounts: two thirds of a liter, and each serving needs three fourths. Will we get more or less than one serving?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Order matters"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac23\\div\\frac34"
+            },
+            {
+              "do": "highlight",
+              "target": "juice",
+              "at": "two",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "each",
+              "until": "Will"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{more or less than }1?",
+              "at": "Will",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Less, because one serving needs more juice than we have. The juice is eight twelfths, and a serving needs nine twelfths. The juice fills eight of the serving's nine equal spaces.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "juice",
+              "at": "juice",
+              "until": "serving",
+              "nth": 2,
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "serving",
+              "until": "fills",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\frac8{12}<\\frac9{12}",
+              "fresh": true,
+              "at": "nine"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "frame",
+                "servingCuts",
+                "serve"
+              ],
+              "by": [
+                0,
+                3.2
+              ],
+              "at": "fills"
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "more",
+              "until": "juice",
+              "untilNth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: keep two thirds, and flip three fourths to its reciprocal, four thirds. Two thirds times four thirds is eight ninths of a serving.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac23\\div\\frac34=\\frac23\\times\\frac43",
+              "at": "flip",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac89",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "juice",
+              "at": "keep",
+              "until": "flip"
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "flip",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "juice",
+                "frame"
+              ],
+              "at": "ninths"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac89\\text{ serving}",
+              "at": "ninths"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swapping the two amounts flipped the answer too. Three fourths divided by two thirds was nine eighths; two thirds divided by three fourths is eight ninths.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "juice",
+                "frame"
+              ],
+              "at": "Swapping",
+              "until": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\div\\frac23=\\frac98",
+              "at": "Three",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac23\\div\\frac34=\\frac89",
+              "at": "eight",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "juice",
+                "frame"
+              ],
+              "at": "ninths"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.5,
+          12.8,
+          8.5
+        ],
+        "points": {
+          "top1a": [
+            0,
+            5.1
+          ],
+          "top1b": [
+            4,
+            5.1
+          ],
+          "top1c": [
+            4,
+            6.3
+          ],
+          "top1d": [
+            0,
+            6.3
+          ],
+          "top2a": [
+            4,
+            5.1
+          ],
+          "top2b": [
+            8,
+            5.1
+          ],
+          "top2c": [
+            8,
+            6.3
+          ],
+          "top2d": [
+            4,
+            6.3
+          ],
+          "top3a": [
+            8,
+            5.1
+          ],
+          "top3b": [
+            12,
+            5.1
+          ],
+          "top3c": [
+            12,
+            6.3
+          ],
+          "top3d": [
+            8,
+            6.3
+          ],
+          "bottom1a": [
+            0,
+            1.9
+          ],
+          "bottom1b": [
+            4,
+            1.9
+          ],
+          "bottom1c": [
+            4,
+            3.0999999999999996
+          ],
+          "bottom1d": [
+            0,
+            3.0999999999999996
+          ],
+          "bottom2a": [
+            4,
+            1.9
+          ],
+          "bottom2b": [
+            8,
+            1.9
+          ],
+          "bottom2c": [
+            8,
+            3.0999999999999996
+          ],
+          "bottom2d": [
+            4,
+            3.0999999999999996
+          ],
+          "bottom3a": [
+            8,
+            1.9
+          ],
+          "bottom3b": [
+            12,
+            1.9
+          ],
+          "bottom3c": [
+            12,
+            3.0999999999999996
+          ],
+          "bottom3d": [
+            8,
+            3.0999999999999996
+          ],
+          "lAp": [
+            6,
+            7.5
+          ],
+          "lBp": [
+            6,
+            0.6
+          ],
+          "n0p": [
+            2,
+            5.7
+          ],
+          "n1p": [
+            6,
+            5.7
+          ],
+          "n2p": [
+            10,
+            5.7
+          ],
+          "n3p": [
+            2,
+            2.5
+          ],
+          "n4p": [
+            6,
+            2.5
+          ],
+          "n5p": [
+            10,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "top1",
+            "poly": [
+              "top1a",
+              "top1b",
+              "top1c",
+              "top1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "top"
+          },
+          {
+            "id": "top2",
+            "poly": [
+              "top2a",
+              "top2b",
+              "top2c",
+              "top2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "top"
+          },
+          {
+            "id": "top3",
+            "poly": [
+              "top3a",
+              "top3b",
+              "top3c",
+              "top3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "top"
+          },
+          {
+            "id": "bottom1",
+            "poly": [
+              "bottom1a",
+              "bottom1b",
+              "bottom1c",
+              "bottom1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "bottom"
+          },
+          {
+            "id": "bottom2",
+            "poly": [
+              "bottom2a",
+              "bottom2b",
+              "bottom2c",
+              "bottom2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "bottom"
+          },
+          {
+            "id": "bottom3",
+            "poly": [
+              "bottom3a",
+              "bottom3b",
+              "bottom3c",
+              "bottom3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "bottom"
+          },
+          {
+            "id": "lA",
+            "label": "1\\text{ liter}",
+            "at": "lAp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "1\\text{ liter}",
+            "at": "lBp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "1",
+            "at": "n0p",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "n1",
+            "label": "2",
+            "at": "n1p",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "n2",
+            "label": "3",
+            "at": "n2p",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "n3",
+            "label": "4",
+            "at": "n3p",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "n4",
+            "label": "5",
+            "at": "n4p",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "n5",
+            "label": "6",
+            "at": "n5p",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if we have two whole liters and each serving is one third of a liter? Each liter supplies three servings.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A whole number ÷ a fraction"
+            },
+            {
+              "do": "write",
+              "tex": "2\\div\\frac13"
+            },
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "bottom"
+              ],
+              "at": "two",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "bottom1",
+              "at": "third",
+              "until": "Each",
+              "untilNth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count the thirds: one, two, three, four, five, six.",
+          "do": [
+            {
+              "do": "show",
+              "target": "n0",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "n5",
+              "at": "six"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way agrees: flip one third to three over one, which is three. Two times three is six servings.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "=2\\times\\frac31=6",
+              "at": "Two"
+            },
+            {
+              "do": "answer",
+              "tex": "6\\text{ servings}",
+              "at": "servings"
+            }
+          ],
+          "pause": 1.65
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.3,
+          12.8,
+          8.5
+        ],
+        "points": {
+          "wholea": [
+            0,
+            5.1
+          ],
+          "wholeb": [
+            12,
+            5.1
+          ],
+          "wholec": [
+            12,
+            6.699999999999999
+          ],
+          "wholed": [
+            0,
+            6.699999999999999
+          ],
+          "quarter1a": [
+            0,
+            5.1
+          ],
+          "quarter1b": [
+            3,
+            5.1
+          ],
+          "quarter1c": [
+            3,
+            6.699999999999999
+          ],
+          "quarter1d": [
+            0,
+            6.699999999999999
+          ],
+          "quarter2a": [
+            3,
+            5.1
+          ],
+          "quarter2b": [
+            6,
+            5.1
+          ],
+          "quarter2c": [
+            6,
+            6.699999999999999
+          ],
+          "quarter2d": [
+            3,
+            6.699999999999999
+          ],
+          "quarter3a": [
+            6,
+            5.1
+          ],
+          "quarter3b": [
+            9,
+            5.1
+          ],
+          "quarter3c": [
+            9,
+            6.699999999999999
+          ],
+          "quarter3d": [
+            6,
+            6.699999999999999
+          ],
+          "qfoura": [
+            9,
+            5.1
+          ],
+          "qfourb": [
+            9,
+            6.7
+          ],
+          "eighthCuts1a": [
+            1.5,
+            5.1
+          ],
+          "eighthCuts1b": [
+            1.5,
+            6.699999999999999
+          ],
+          "eighthCuts2a": [
+            3,
+            5.1
+          ],
+          "eighthCuts2b": [
+            3,
+            6.699999999999999
+          ],
+          "eighthCuts3a": [
+            4.5,
+            5.1
+          ],
+          "eighthCuts3b": [
+            4.5,
+            6.699999999999999
+          ],
+          "eighthCuts4a": [
+            6,
+            5.1
+          ],
+          "eighthCuts4b": [
+            6,
+            6.699999999999999
+          ],
+          "eighthCuts5a": [
+            7.5,
+            5.1
+          ],
+          "eighthCuts5b": [
+            7.5,
+            6.699999999999999
+          ],
+          "eighthCuts6a": [
+            9,
+            5.1
+          ],
+          "eighthCuts6b": [
+            9,
+            6.699999999999999
+          ],
+          "eighthCuts7a": [
+            10.5,
+            5.1
+          ],
+          "eighthCuts7b": [
+            10.5,
+            6.699999999999999
+          ],
+          "e0a": [
+            0,
+            5.1
+          ],
+          "e0b": [
+            1.5,
+            5.1
+          ],
+          "e0c": [
+            1.5,
+            6.699999999999999
+          ],
+          "e0d": [
+            0,
+            6.699999999999999
+          ],
+          "e1a": [
+            1.5,
+            5.1
+          ],
+          "e1b": [
+            3,
+            5.1
+          ],
+          "e1c": [
+            3,
+            6.699999999999999
+          ],
+          "e1d": [
+            1.5,
+            6.699999999999999
+          ],
+          "e2a": [
+            3,
+            5.1
+          ],
+          "e2b": [
+            4.5,
+            5.1
+          ],
+          "e2c": [
+            4.5,
+            6.699999999999999
+          ],
+          "e2d": [
+            3,
+            6.699999999999999
+          ],
+          "e3a": [
+            4.5,
+            5.1
+          ],
+          "e3b": [
+            6,
+            5.1
+          ],
+          "e3c": [
+            6,
+            6.699999999999999
+          ],
+          "e3d": [
+            4.5,
+            6.699999999999999
+          ],
+          "e4a": [
+            6,
+            5.1
+          ],
+          "e4b": [
+            7.5,
+            5.1
+          ],
+          "e4c": [
+            7.5,
+            6.699999999999999
+          ],
+          "e4d": [
+            6,
+            6.699999999999999
+          ],
+          "e5a": [
+            7.5,
+            5.1
+          ],
+          "e5b": [
+            9,
+            5.1
+          ],
+          "e5c": [
+            9,
+            6.699999999999999
+          ],
+          "e5d": [
+            7.5,
+            6.699999999999999
+          ],
+          "wholeLabelp": [
+            6,
+            7.8
+          ],
+          "pap": [
+            2.5,
+            -0.2
+          ],
+          "pbp": [
+            9.5,
+            -0.2
+          ],
+          "sap": [
+            2.5,
+            4.05
+          ],
+          "sbp": [
+            9.5,
+            4.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "whole",
+            "poly": [
+              "wholea",
+              "wholeb",
+              "wholec",
+              "wholed"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "quarter1",
+            "poly": [
+              "quarter1a",
+              "quarter1b",
+              "quarter1c",
+              "quarter1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "quarter"
+          },
+          {
+            "id": "quarter2",
+            "poly": [
+              "quarter2a",
+              "quarter2b",
+              "quarter2c",
+              "quarter2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "quarter"
+          },
+          {
+            "id": "quarter3",
+            "poly": [
+              "quarter3a",
+              "quarter3b",
+              "quarter3c",
+              "quarter3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true,
+            "group": "quarter"
+          },
+          {
+            "id": "qfour",
+            "seg": [
+              "qfoura",
+              "qfourb"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "start": true
+          },
+          {
+            "id": "eighthCuts1",
+            "seg": [
+              "eighthCuts1a",
+              "eighthCuts1b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "eighthCuts"
+          },
+          {
+            "id": "eighthCuts2",
+            "seg": [
+              "eighthCuts2a",
+              "eighthCuts2b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "eighthCuts"
+          },
+          {
+            "id": "eighthCuts3",
+            "seg": [
+              "eighthCuts3a",
+              "eighthCuts3b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "eighthCuts"
+          },
+          {
+            "id": "eighthCuts4",
+            "seg": [
+              "eighthCuts4a",
+              "eighthCuts4b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "eighthCuts"
+          },
+          {
+            "id": "eighthCuts5",
+            "seg": [
+              "eighthCuts5a",
+              "eighthCuts5b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "eighthCuts"
+          },
+          {
+            "id": "eighthCuts6",
+            "seg": [
+              "eighthCuts6a",
+              "eighthCuts6b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "eighthCuts"
+          },
+          {
+            "id": "eighthCuts7",
+            "seg": [
+              "eighthCuts7a",
+              "eighthCuts7b"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "eighthCuts"
+          },
+          {
+            "id": "e0",
+            "poly": [
+              "e0a",
+              "e0b",
+              "e0c",
+              "e0d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "e1",
+            "poly": [
+              "e1a",
+              "e1b",
+              "e1c",
+              "e1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "e2",
+            "poly": [
+              "e2a",
+              "e2b",
+              "e2c",
+              "e2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "e3",
+            "poly": [
+              "e3a",
+              "e3b",
+              "e3c",
+              "e3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "e4",
+            "poly": [
+              "e4a",
+              "e4b",
+              "e4c",
+              "e4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "e5",
+            "poly": [
+              "e5a",
+              "e5b",
+              "e5c",
+              "e5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "wholeLabel",
+            "label": "\\text{outline: 1 liter}",
+            "at": "wholeLabelp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "pa",
+            "label": "\\text{Person 1}",
+            "at": "pap",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "pb",
+            "label": "\\text{Person 2}",
+            "at": "pbp",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "sa",
+            "label": "\\frac38\\text{ liter}",
+            "at": "sap",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "sb",
+            "label": "\\frac38\\text{ liter}",
+            "at": "sbp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Share three fourths of a liter equally between two people. Cut each quarter liter in half. Eight of these pieces make a liter, so each piece is one eighth of a liter.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much in each equal share?"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac34\\div2"
+            },
+            {
+              "do": "draw",
+              "target": "eighthCuts",
+              "at": "Cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e0",
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "hide",
+              "target": "quarter",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{each piece}=\\frac18\\text{ liter}",
+              "at": "eighth",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the two equal shares separate. Each person takes one eighth of a liter from each of the three quarters of juice: three eighths of a liter each.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pa",
+                "pb"
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "slide",
+              "target": "e0",
+              "by": [
+                0.25,
+                -3.8
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "slide",
+              "target": "e2",
+              "by": [
+                -1.25,
+                -3.8
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "slide",
+              "target": "e4",
+              "by": [
+                -2.75,
+                -3.8
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "slide",
+              "target": "e1",
+              "by": [
+                5.75,
+                -3.8
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "slide",
+              "target": "e3",
+              "by": [
+                4.25,
+                -3.8
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "slide",
+              "target": "e5",
+              "by": [
+                2.75,
+                -3.8
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sa",
+                "sb"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e0",
+                "e2",
+                "e4"
+              ],
+              "at": "person",
+              "until": "three",
+              "untilNth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac38\\text{ liter each}",
+              "at": "each",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way agrees: two is two over one, so its reciprocal is one half, and dividing by two is multiplying by one half. Three fourths times one half is three eighths. Check: the two shares join back into three fourths of a liter.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac34\\div\\frac21=\\frac34\\times\\frac12=\\frac38",
+              "at": "dividing",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e0",
+                "e2",
+                "e4"
+              ],
+              "at": "half",
+              "until": "Three"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sa",
+                "sb",
+                "pa",
+                "pb"
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "e0",
+              "by": [
+                -0.25,
+                3.8
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "e2",
+              "by": [
+                1.25,
+                3.8
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "e4",
+              "by": [
+                2.75,
+                3.8
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "e1",
+              "by": [
+                -5.75,
+                3.8
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "e3",
+              "by": [
+                -4.25,
+                3.8
+              ],
+              "at": "join"
+            },
+            {
+              "do": "slide",
+              "target": "e5",
+              "by": [
+                -2.75,
+                3.8
+              ],
+              "at": "join"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sa",
+                "sb"
+              ],
+              "at": "eighths",
+              "until": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e0",
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5"
+              ],
+              "at": "Check",
+              "until": "join"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -0.5,
+          13.6,
+          10.2
+        ],
+        "points": {
+          "clotha": [
+            0,
+            3
+          ],
+          "clothb": [
+            10.5,
+            3
+          ],
+          "clothc": [
+            10.5,
+            6.5
+          ],
+          "clothd": [
+            0,
+            6.5
+          ],
+          "areap": [
+            5.25,
+            8.3
+          ],
+          "lengthp": [
+            5.25,
+            1.5
+          ],
+          "widthp": [
+            12.1,
+            4.75
+          ],
+          "cutAa": [
+            3.5,
+            3
+          ],
+          "cutAb": [
+            3.5,
+            6.5
+          ],
+          "cutBa": [
+            7,
+            3
+          ],
+          "cutBb": [
+            7,
+            6.5
+          ],
+          "halfap": [
+            1.75,
+            1.5
+          ],
+          "halfbp": [
+            5.25,
+            1.5
+          ],
+          "halfcp": [
+            8.75,
+            1.5
+          ],
+          "foundp": [
+            12.1,
+            4.75
+          ],
+          "cutAgapLow": [
+            3.5,
+            4.75
+          ],
+          "cutAgapHigh": [
+            3.5,
+            4.75
+          ],
+          "cutBgapLow": [
+            7,
+            4.75
+          ],
+          "cutBgapHigh": [
+            7,
+            4.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "cloth",
+            "poly": [
+              "clotha",
+              "clothb",
+              "clothc",
+              "clothd"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "area",
+            "label": "\\text{area}=\\frac34\\text{ yd}^2",
+            "at": "areap",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "length",
+            "label": "1\\frac12\\text{ yd}",
+            "at": "lengthp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "width",
+            "label": "?\\text{ yd}",
+            "at": "widthp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "cutALower",
+            "seg": [
+              "cutAa",
+              "cutAgapLow"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "cutA"
+          },
+          {
+            "id": "cutBLower",
+            "seg": [
+              "cutBa",
+              "cutBgapLow"
+            ],
+            "ink": "muted",
+            "w": 1.8,
+            "group": "cutB"
+          },
+          {
+            "id": "halfa",
+            "label": "\\frac12",
+            "at": "halfap",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "halfb",
+            "label": "\\frac12",
+            "at": "halfbp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "halfc",
+            "label": "\\frac12",
+            "at": "halfcp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "found",
+            "label": "\\frac12\\text{ yd}",
+            "at": "foundp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "cutAUpper",
+            "group": "cutA",
+            "seg": [
+              "cutAgapHigh",
+              "cutAb"
+            ],
+            "ink": "muted",
+            "w": 1.8
+          },
+          {
+            "id": "cutBUpper",
+            "group": "cutB",
+            "seg": [
+              "cutBgapHigh",
+              "cutBb"
+            ],
+            "ink": "muted",
+            "w": 1.8
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Division can find a missing factor. This rectangle of fabric has area three fourths of a square yard and length one and one half yards. What is its width?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{length}\\times\\text{width}=\\text{area}",
+              "label": "Find the missing width"
+            },
+            {
+              "do": "highlight",
+              "target": "cloth",
+              "at": "area",
+              "until": "length"
+            },
+            {
+              "do": "highlight",
+              "target": "length",
+              "at": "length",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "width",
+              "at": "width"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So width equals area divided by length: three fourths divided by one and one half. One and one half is three halves: three half-yard lengths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{width}=\\text{area}\\div\\text{length}",
+              "at": "width",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac34\\div1\\frac12",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cutA",
+                "cutB"
+              ],
+              "at": "half-yard"
+            },
+            {
+              "do": "show",
+              "target": [
+                "halfa",
+                "halfb",
+                "halfc"
+              ],
+              "at": "lengths"
+            },
+            {
+              "do": "hide",
+              "target": "length",
+              "at": "lengths"
+            },
+            {
+              "do": "write",
+              "tex": "1\\frac12=\\frac32",
+              "at": "halves",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Width equals three fourths divided by three halves. Keep three fourths, and flip three halves to its reciprocal, two thirds. Three fourths times two thirds is six twelfths.",
+          "pause": 1.38,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{width}=\\frac34\\div\\frac32",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac34\\times\\frac23",
+              "at": "flip"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac6{12}",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "cloth",
+              "at": "Keep",
+              "until": "flip"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "halfa",
+                "halfb",
+                "halfc"
+              ],
+              "at": "flip",
+              "until": "Three",
+              "untilNth": 5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Simplify: divide the top and the bottom by six. That keeps the value. Six twelfths is one half, so the width is one half yard.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{width}=\\frac6{12}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{6\\div6}{12\\div6}=\\frac12",
+              "at": "Six",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "width",
+              "at": "Simplify",
+              "until": "Six",
+              "untilNth": 2
+            },
+            {
+              "do": "hide",
+              "target": "width",
+              "at": "Six",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "found",
+              "at": "Six",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "found",
+              "at": "width"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac12\\text{ yard}",
+              "at": "yard"
+            }
+          ],
+          "pause": 2.34
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: three halves of a yard times one half yard is three fourths of a square yard.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac32\\text{ yd}\\times\\frac12\\text{ yd}=\\frac34\\text{ yd}^2",
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": "cloth",
+              "at": "square"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To divide by a fraction, multiply by its reciprocal: keep the first fraction, change divide to multiply, flip the divisor, then multiply the tops and the bottoms.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "flip"
+            },
+            {
+              "do": "overview",
+              "of": "rule",
+              "at": "divide"
+            },
+            {
+              "do": "recap",
+              "text": "Keep the first fraction, change ÷ to ×, flip the divisor.",
+              "marks": [
+                "rule"
+              ],
+              "at": "keep"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing finds how many fit, how much is in one share, or a missing side.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "÷ finds how many fit, a share, or a side.",
+              "at": "Dividing"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing a positive amount by a number between zero and one gives a bigger number.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Divisor between 0 and 1: positive amounts grow.",
+              "at": "Dividing"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: the answer times the divisor gives back the starting amount.",
+          "do": [
+            {
+              "do": "recap",
+              "text": "Check: answer × divisor = starting amount.",
+              "at": "Check"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}
