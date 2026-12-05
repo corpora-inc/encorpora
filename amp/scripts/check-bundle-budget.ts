@@ -112,15 +112,15 @@ const budget = {
    * carried) with type-ahead and disabled choices, and the one scrim
    * (ui/scrim.ts): +2.9 KB over the round's 533.6 KB, then 534.9 KB once
    * the round's plan sheet left practice's imports.
-   * r2-prism-choices: measured 536.5 KB (549,331 B), +1.6 KB over main's
-   * 534.9 KB (547,703 B): figure-letter choices ("Prism A" … "Prism F")
-   * keep the figure fitted beside their options before the first paint
+   * r2-prism-choices: +1.6 KB, 533.1 KB measured on main after the walk's
+   * faults (531.5 KB): figure-letter choices ("Prism A" … "Prism F") keep
+   * the figure fitted beside their options before the first paint
    * (scene/fit.ts, lib/layout-measure.ts and the workspace's measuring),
    * where the answer moves (answer-sheet.ts), choices across one or two
    * rows (ChoiceList), and listing panels a figure did not draw
    * (FigurePanelChoice). Their sheet (LetterSheet, scene/fit-sheet.ts)
    * loads on its own as such a problem appears. */
-  practiceJs: 536.6 * KB,
+  practiceJs: 535.1 * KB,
 };
 
 const dist = process.argv[2]
