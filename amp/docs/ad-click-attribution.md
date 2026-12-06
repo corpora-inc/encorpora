@@ -14,15 +14,18 @@ share information, or platform attribution.
 | `https://corpora.inc` | `/amp/`, `/esa/` and every `/esa/<slug>/` guide the site configuration publishes | `corpora-site/src/acquisition-client.js` |
 
 The landing-page shapes live in `src/advertising/landing-paths.ts`. The app
-client reads them at boot, before the router runs, so a comparison page keeps
-its click when the visitor signs up later. The site build adds the capture
+client checks the same comparison shape (`selfTitledPath`) at boot, before
+the router runs, so a comparison page keeps its click when the visitor signs
+up later. It sends the path as served, with or without a trailing slash; the
+server stores it without one. The site build adds the capture
 script, naming its page, only to the overview, the funds index and each
 configured guide. The server (`src/advertising/ad-click-sources.ts`) accepts a
 page only from the origin that serves it, checks comparisons against the
 versus catalog and guides against the site's slug rule, and stores the
 canonical URL. Learning routes, query strings and other URLs are refused.
-Migration 0171 keeps the same shapes in the table. OpenAI references are
-recorded only at `/` and `/sign-up`.
+Migration 0172 keeps the same shapes in the table. The server keeps an
+OpenAI reference only from `/` and `/sign-up` and drops it from any other
+page.
 
 `retainAdClick` accepts Google `gclid`, `gbraid` and `wbraid`, or Meta `fbclid`,
 `fbc` and `fbp`. Values are case-sensitive and are not hashed for provider
