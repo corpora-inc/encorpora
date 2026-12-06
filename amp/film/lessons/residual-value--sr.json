@@ -1,0 +1,7715 @@
+{
+  "id": "residual-value--sr",
+  "title": "Residuals and correlation",
+  "skill": "residuals-correlation",
+  "teaches": [
+    "correlation-choice"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.1,
+          -6.6,
+          6.4,
+          23.4
+        ],
+        "points": {
+          "Xa": [
+            0,
+            0
+          ],
+          "Xb": [
+            5.9,
+            0
+          ],
+          "Ya": [
+            0,
+            -2.4
+          ],
+          "Yb": [
+            0,
+            21.8
+          ],
+          "Yname": [
+            0,
+            22.7
+          ],
+          "X1": [
+            1,
+            -3.7
+          ],
+          "X2": [
+            2,
+            -3.7
+          ],
+          "X3": [
+            3,
+            -3.7
+          ],
+          "X4": [
+            4,
+            -3.7
+          ],
+          "X5": [
+            5,
+            -3.7
+          ],
+          "Xname": [
+            3,
+            -5.6
+          ],
+          "T5a": [
+            -0.07,
+            5
+          ],
+          "T5b": [
+            0.07,
+            5
+          ],
+          "T10a": [
+            -0.07,
+            10
+          ],
+          "T10b": [
+            0.07,
+            10
+          ],
+          "T15a": [
+            -0.07,
+            15
+          ],
+          "T15b": [
+            0.07,
+            15
+          ],
+          "T20a": [
+            -0.07,
+            20
+          ],
+          "T20b": [
+            0.07,
+            20
+          ],
+          "Rm2": [
+            0,
+            2
+          ],
+          "Rm2a": [
+            -0.07,
+            2
+          ],
+          "Rm2b": [
+            0.07,
+            2
+          ],
+          "Rm1": [
+            0,
+            6.5
+          ],
+          "Rm1a": [
+            -0.07,
+            6.5
+          ],
+          "Rm1b": [
+            0.07,
+            6.5
+          ],
+          "Rz": [
+            0,
+            11
+          ],
+          "Rza": [
+            -0.07,
+            11
+          ],
+          "Rzb": [
+            0.07,
+            11
+          ],
+          "Rp1": [
+            0,
+            15.5
+          ],
+          "Rp1a": [
+            -0.07,
+            15.5
+          ],
+          "Rp1b": [
+            0.07,
+            15.5
+          ],
+          "Rp2": [
+            0,
+            20
+          ],
+          "Rp2a": [
+            -0.07,
+            20
+          ],
+          "Rp2b": [
+            0.07,
+            20
+          ],
+          "O1": [
+            1,
+            13
+          ],
+          "O2": [
+            2,
+            12
+          ],
+          "O3": [
+            3,
+            16
+          ],
+          "O4": [
+            4,
+            20
+          ],
+          "O5": [
+            5,
+            19
+          ],
+          "P1": [
+            1,
+            12
+          ],
+          "P2": [
+            2,
+            14
+          ],
+          "P3": [
+            3,
+            16
+          ],
+          "P4": [
+            4,
+            18
+          ],
+          "P5": [
+            5,
+            20
+          ],
+          "Lm": [
+            3,
+            16
+          ],
+          "La": [
+            0.4,
+            10.8
+          ],
+          "Lb": [
+            5.6,
+            21.2
+          ],
+          "Eq": [
+            2.3,
+            7.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "1",
+            "at": "X1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "group": "xnums"
+          },
+          {
+            "id": "x2",
+            "label": "2",
+            "at": "X2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "group": "xnums"
+          },
+          {
+            "id": "x3",
+            "label": "3",
+            "at": "X3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "group": "xnums"
+          },
+          {
+            "id": "x4",
+            "label": "4",
+            "at": "X4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "group": "xnums"
+          },
+          {
+            "id": "x5",
+            "label": "5",
+            "at": "X5",
+            "dir": "c",
+            "ink": "muted",
+            "start": true,
+            "group": "xnums"
+          },
+          {
+            "id": "xname",
+            "label": "\\text{distance (miles)}",
+            "at": "Xname",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tname",
+            "label": "\\text{time (min)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "rname",
+            "label": "\\text{residual (min)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "warm"
+          },
+          {
+            "id": "t5",
+            "seg": [
+              "T5a",
+              "T5b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "t10",
+            "seg": [
+              "T10a",
+              "T10b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "t15",
+            "seg": [
+              "T15a",
+              "T15b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "t20",
+            "seg": [
+              "T20a",
+              "T20b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "T5a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "T10a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n15",
+            "label": "15",
+            "at": "T15a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n20",
+            "label": "20",
+            "at": "T20a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "Rm2a",
+              "Rm2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "Rm1a",
+              "Rm1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "Rza",
+              "Rzb"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "Rp1a",
+              "Rp1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "Rp2a",
+              "Rp2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "m1",
+            "label": "-2",
+            "at": "Rm2a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "m2",
+            "label": "-1",
+            "at": "Rm1a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "m3",
+            "label": "0",
+            "at": "Rza",
+            "dir": "w",
+            "ink": "accent",
+            "group": "rticks"
+          },
+          {
+            "id": "m4",
+            "label": "1",
+            "at": "Rp1a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "m5",
+            "label": "2",
+            "at": "Rp2a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "Lm",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "line"
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "Lm",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "line"
+          },
+          {
+            "id": "p1",
+            "dot": "P1",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "p2",
+            "dot": "P2",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "p3",
+            "dot": "P3",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "p4",
+            "dot": "P4",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "p5",
+            "dot": "P5",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "o1",
+            "dot": "O1",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "o2",
+            "dot": "O2",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "o3",
+            "dot": "O3",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "o4",
+            "dot": "O4",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "o5",
+            "dot": "O5",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "P1",
+              "O1"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "P2",
+              "O2"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "v4",
+            "vector": [
+              "P4",
+              "O4"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "v5",
+            "vector": [
+              "P5",
+              "O5"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "e1",
+            "label": "+1",
+            "at": "v1",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "e2",
+            "label": "-2",
+            "at": "v2",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "e3",
+            "label": "0",
+            "at": "O3",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "e4",
+            "label": "+2",
+            "at": "v4",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "e5",
+            "label": "-1",
+            "at": "v5",
+            "dir": "se",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "hp",
+            "label": "\\text{predicted }18",
+            "at": "P4",
+            "dir": "se",
+            "ink": "accent"
+          },
+          {
+            "id": "ho",
+            "label": "\\text{took }20",
+            "at": "O4",
+            "dir": "nw",
+            "ink": "ink"
+          },
+          {
+            "id": "d1",
+            "label": "13",
+            "at": "O1",
+            "dir": "n",
+            "group": "vals"
+          },
+          {
+            "id": "d2",
+            "label": "12",
+            "at": "O2",
+            "dir": "s",
+            "group": "vals"
+          },
+          {
+            "id": "d3",
+            "label": "16",
+            "at": "O3",
+            "dir": "nw",
+            "group": "vals"
+          },
+          {
+            "id": "d4",
+            "label": "20",
+            "at": "O4",
+            "dir": "n",
+            "group": "vals"
+          },
+          {
+            "id": "d5",
+            "label": "19",
+            "at": "O5",
+            "dir": "s",
+            "group": "vals"
+          },
+          {
+            "id": "q4p",
+            "label": "18",
+            "at": "P4",
+            "dir": "se",
+            "ink": "accent"
+          },
+          {
+            "id": "q4o",
+            "label": "20",
+            "at": "O4",
+            "dir": "n",
+            "ink": "ink"
+          },
+          {
+            "id": "q2p",
+            "label": "14",
+            "at": "P2",
+            "dir": "n",
+            "ink": "accent"
+          },
+          {
+            "id": "q2o",
+            "label": "12",
+            "at": "O2",
+            "dir": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "eq",
+            "label": "\\hat y=2x+10",
+            "at": "Eq",
+            "dir": "e",
+            "far": 0,
+            "ink": "accent",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A delivery app predicts eighteen minutes for a four mile trip. It takes twenty. How wrong was that? And is the prediction rule bad?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A 4-mile delivery is predicted to take 18 minutes. It takes 20. How wrong was that? Is the prediction rule bad?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p4",
+                "hp"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o4",
+                "ho"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One trip cannot judge a rule. Here are five example records. One mile took thirteen minutes. Two miles, twelve. Three, sixteen. Four, twenty. Five, nineteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p4",
+                "hp",
+                "ho",
+                "o4"
+              ],
+              "at": "judge"
+            },
+            {
+              "do": "clear",
+              "at": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{array}{c|ccccc}x&1&2&3&4&5\\\\\\hline y&13&12&16&20&19\\end{array}",
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o1",
+                "d1"
+              ],
+              "at": "thirteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o2",
+                "d2"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o3",
+                "d3"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o4",
+                "d4"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o5",
+                "d5"
+              ],
+              "at": "nineteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each record becomes a dot: distance across, time up. That is a scatter plot. Longer trips tend to take longer: a positive association. Not always: the two mile trip took less time than the one mile trip, twelve minutes against thirteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "xname",
+              "at": "across",
+              "until": "time"
+            },
+            {
+              "do": "highlight",
+              "target": "tname",
+              "at": "time",
+              "until": "That"
+            },
+            {
+              "do": "term",
+              "word": "scatter plot",
+              "meaning": "one dot per record: one quantity across, the other up",
+              "at": "scatter"
+            },
+            {
+              "do": "term",
+              "word": "positive association",
+              "meaning": "as one quantity goes up, the other tends to go up",
+              "at": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o2",
+                "d1",
+                "d2"
+              ],
+              "at": "less"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A model is a rule that predicts: distance in, predicted time out. Technology finds the line of best fit: the line whose misses, squared and added up, are as small as possible.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A model is a rule that predicts."
+            },
+            {
+              "do": "hide",
+              "target": "vals"
+            },
+            {
+              "do": "text",
+              "text": "distance $\\to$ predicted time",
+              "at": "distance"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "finds",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "Best fit: the smallest total of squared misses.",
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ours is *y* hat equals two *x* plus ten.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\hat y=2x+10",
+              "fresh": true,
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": "eq",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* is the distance, *y* is the observed time, and *y* hat, with its little hat, is the predicted time.",
+          "pause": 1.47,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x:\\ \\text{distance (miles)}",
+              "fresh": true,
+              "at": "distance"
+            },
+            {
+              "do": "write",
+              "tex": "y:\\ \\text{observed time}",
+              "fresh": true,
+              "at": "observed"
+            },
+            {
+              "do": "write",
+              "tex": "\\hat y:\\ \\text{predicted time}",
+              "fresh": true,
+              "at": "predicted"
+            },
+            {
+              "do": "highlight",
+              "target": "eq",
+              "at": "hat"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At four miles, the rule predicts two times four, plus ten: eighteen minutes. The delivery took twenty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\hat y=2x+10",
+              "label": "The model"
+            },
+            {
+              "do": "write",
+              "tex": "\\hat y=2(4)+10=18",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p4",
+                "q4p"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "q4o",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "o4",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both dots sit at four miles, so the miss runs straight up, from predicted to observed. That signed miss is the residual.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "x4",
+              "at": "four",
+              "until": "straight"
+            },
+            {
+              "do": "draw",
+              "target": "v4",
+              "at": "straight",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "p4",
+                "q4p"
+              ],
+              "at": "predicted",
+              "until": "observed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o4",
+                "q4o"
+              ],
+              "at": "observed",
+              "until": "That"
+            },
+            {
+              "do": "term",
+              "word": "residual",
+              "meaning": "observed minus predicted: $y-\\hat y$",
+              "at": "residual"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty minus eighteen is positive two. The rule predicted two minutes too little.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "20-18=+2",
+              "fresh": true,
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "e4",
+              "at": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v4",
+                "e4"
+              ],
+              "at": "little"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To keep the order, remember *A* *P*: actual minus predicted. Actual means observed.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Remember “AP”:"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Actual}-\\text{Predicted}",
+              "fresh": true,
+              "at": "actual"
+            },
+            {
+              "do": "write",
+              "tex": "y-\\hat y",
+              "fresh": true,
+              "at": "predicted"
+            },
+            {
+              "do": "text",
+              "text": "Actual means observed.",
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two miles, the line predicts fourteen, but the trip took twelve. Twelve minus fourteen is negative two: below the line is negative.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "q4p",
+                "q4o"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "p2",
+                "q2p"
+              ],
+              "at": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "q2o",
+              "at": "twelve"
+            },
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "12-14=-2",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "draw",
+              "target": "v2",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "e2",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Above the line: positive. Below: negative.",
+              "at": "Below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The others. One mile: thirteen minus twelve, positive one. Three miles sits right on the line: zero. Five miles: nineteen minus twenty, negative one.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "q2p",
+                "q2o"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "p1",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "v1",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "e1",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "p3",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "o3",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "p5",
+              "at": "Five"
+            },
+            {
+              "do": "draw",
+              "target": "v5",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "e5",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "+1,\\ -2,\\ 0,\\ +2,\\ -1",
+              "fresh": true,
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But is a straight line the right kind of rule? To judge, lay the misses against a flat zero line. There, their sizes, and any curve left over, are easier to see.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is a straight line the right kind of rule?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "straight",
+              "until": "judge"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v4",
+                "v5"
+              ],
+              "at": "misses"
+            },
+            {
+              "do": "text",
+              "text": "On a flat zero line, sizes and curves are easier to see.",
+              "at": "flat"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So subtract the predictions away. At four miles, lower the prediction, eighteen, all the way to zero.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Subtract each prediction from its observation."
+            },
+            {
+              "do": "write",
+              "tex": "y-\\hat y",
+              "fresh": true,
+              "at": "subtract"
+            },
+            {
+              "do": "hide",
+              "target": "eq",
+              "at": "subtract"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q4p",
+                "q4o"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "x4",
+              "at": "four",
+              "until": "lower"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "q4p",
+                "q4o"
+              ],
+              "at": "lower"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P4": [
+                  4,
+                  0
+                ],
+                "O4": [
+                  4,
+                  2
+                ]
+              },
+              "at": "lower",
+              "dur": 3.4
+            },
+            {
+              "do": "write",
+              "tex": "18-18=0",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The observed dot moves down eighteen too, from twenty to two. So the arrow between them is still two long.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "o4",
+                "p4"
+              ],
+              "at": "moves",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "20-18=+2",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "p4",
+                "v4",
+                "o4"
+              ],
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two miles, twelve sat below fourteen. Take fourteen from both: the dot lands at negative two.",
+          "pause": 1.45,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Take"
+            },
+            {
+              "do": "write",
+              "tex": "14-14=0",
+              "fresh": true,
+              "at": "Take"
+            },
+            {
+              "do": "write",
+              "tex": "12-14=-2",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P2": [
+                  2,
+                  0
+                ],
+                "O2": [
+                  2,
+                  -2
+                ]
+              },
+              "at": "Take",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now do the same for all the other predictions, and the whole line with them. Watch.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\hat y\\to 0\\qquad y\\to y-\\hat y",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "tticks",
+              "at": "whole"
+            },
+            {
+              "do": "hide",
+              "target": "tname",
+              "at": "whole"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "res",
+                "e2",
+                "e4"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1": [
+                  1,
+                  0
+                ],
+                "O1": [
+                  1,
+                  1
+                ],
+                "P3": [
+                  3,
+                  0
+                ],
+                "O3": [
+                  3,
+                  0
+                ],
+                "P5": [
+                  5,
+                  0
+                ],
+                "O5": [
+                  5,
+                  -1
+                ],
+                "Lm": [
+                  3,
+                  0
+                ],
+                "La": [
+                  0.4,
+                  0
+                ],
+                "Lb": [
+                  5.6,
+                  0
+                ]
+              },
+              "at": "whole",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The slanted line is now a flat zero line, and every arrow kept its length and direction.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "rname",
+              "at": "flat"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "zero",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v4",
+                "v5"
+              ],
+              "at": "arrow"
+            },
+            {
+              "do": "text",
+              "text": "Flat zero line. The same arrows.",
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These misses are small, so magnify the vertical scale: every height is stretched by the same factor.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "magnify"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "magnify"
+            },
+            {
+              "do": "text",
+              "text": "Magnify the vertical scale.",
+              "at": "magnify"
+            },
+            {
+              "do": "hide",
+              "target": "xax",
+              "at": "magnify"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1": [
+                  1,
+                  11
+                ],
+                "O1": [
+                  1,
+                  15.5
+                ],
+                "P2": [
+                  2,
+                  11
+                ],
+                "O2": [
+                  2,
+                  2
+                ],
+                "P3": [
+                  3,
+                  11
+                ],
+                "O3": [
+                  3,
+                  11
+                ],
+                "P4": [
+                  4,
+                  11
+                ],
+                "O4": [
+                  4,
+                  20
+                ],
+                "P5": [
+                  5,
+                  11
+                ],
+                "O5": [
+                  5,
+                  6.5
+                ],
+                "Lm": [
+                  3,
+                  11
+                ],
+                "La": [
+                  0.4,
+                  11
+                ],
+                "Lb": [
+                  5.6,
+                  11
+                ]
+              },
+              "at": "magnify",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": "rticks",
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": [
+                "res",
+                "e2",
+                "e4"
+              ],
+              "at": "factor"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a residual plot: the original picture with the predictions subtracted away. Distance across, residual up and down.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "residual plot",
+              "meaning": "each distance across, its residual $y-\\hat y$ up or down",
+              "at": "residual"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o2",
+                "o3",
+                "o4",
+                "o5"
+              ],
+              "at": "original",
+              "until": "Distance"
+            },
+            {
+              "do": "write",
+              "tex": "+1,\\ -2,\\ 0,\\ +2,\\ -1",
+              "fresh": true,
+              "at": "residual",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "xnums",
+              "at": "across",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "rname",
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These hop above and below zero with no obvious curve. And no miss is more than two minutes either way, which is small next to trips of twelve to twenty minutes. So a line is a reasonable starting model, and our one late delivery does not make it a bad rule.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "obvious"
+            },
+            {
+              "do": "text",
+              "text": "No obvious curve.",
+              "at": "obvious"
+            },
+            {
+              "do": "write",
+              "tex": "-2\\le y-\\hat y\\le 2",
+              "fresh": true,
+              "at": "either"
+            },
+            {
+              "do": "text",
+              "text": "Trips take 12 to 20 minutes.",
+              "at": "trips"
+            },
+            {
+              "do": "text",
+              "text": "A line is a reasonable starting model.",
+              "at": "reasonable"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Be careful: residuals above and below zero are not enough to show a good fit. Check the pattern, and the size.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "watch",
+              "text": "Residuals above and below zero do not prove a good fit. Check the pattern and the size of the misses.",
+              "at": "careful"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v4",
+                "v5"
+              ],
+              "at": "pattern"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run it backward: restore the scale, then add each prediction back, and each dot rises with it. Prediction plus residual gives back the observation: eighteen plus two is twenty.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=\\hat y+(y-\\hat y)",
+              "label": "observed = predicted + residual"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rticks",
+                "e3"
+              ],
+              "at": "restore"
+            },
+            {
+              "do": "show",
+              "target": "xax",
+              "at": "restore"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1": [
+                  1,
+                  0
+                ],
+                "O1": [
+                  1,
+                  1
+                ],
+                "P2": [
+                  2,
+                  0
+                ],
+                "O2": [
+                  2,
+                  -2
+                ],
+                "P3": [
+                  3,
+                  0
+                ],
+                "O3": [
+                  3,
+                  0
+                ],
+                "P4": [
+                  4,
+                  0
+                ],
+                "O4": [
+                  4,
+                  2
+                ],
+                "P5": [
+                  5,
+                  0
+                ],
+                "O5": [
+                  5,
+                  -1
+                ],
+                "Lm": [
+                  3,
+                  0
+                ],
+                "La": [
+                  0.4,
+                  0
+                ],
+                "Lb": [
+                  5.6,
+                  0
+                ]
+              },
+              "at": "restore",
+              "dur": 1.1
+            },
+            {
+              "do": "hide",
+              "target": "rname",
+              "at": "add"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1": [
+                  1,
+                  12
+                ],
+                "O1": [
+                  1,
+                  13
+                ],
+                "P2": [
+                  2,
+                  14
+                ],
+                "O2": [
+                  2,
+                  12
+                ],
+                "P3": [
+                  3,
+                  16
+                ],
+                "O3": [
+                  3,
+                  16
+                ],
+                "P4": [
+                  4,
+                  18
+                ],
+                "O4": [
+                  4,
+                  20
+                ],
+                "P5": [
+                  5,
+                  20
+                ],
+                "O5": [
+                  5,
+                  19
+                ],
+                "Lm": [
+                  3,
+                  16
+                ],
+                "La": [
+                  0.4,
+                  10.8
+                ],
+                "Lb": [
+                  5.6,
+                  21.2
+                ]
+              },
+              "at": "add",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o2",
+                "o3",
+                "o4",
+                "o5"
+              ],
+              "at": "dot",
+              "until": "Prediction",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "tticks",
+                "tname"
+              ],
+              "at": "Prediction",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v4",
+                "v5"
+              ],
+              "at": "residual",
+              "until": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q4p",
+                "q4o",
+                "eq"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "18+(+2)=20",
+              "fresh": true,
+              "at": "eighteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.1,
+          6.2,
+          7.3,
+          24.8
+        ],
+        "points": {
+          "Xa": [
+            0,
+            10
+          ],
+          "Xb": [
+            6.8,
+            10
+          ],
+          "Ya": [
+            0,
+            10
+          ],
+          "Yb": [
+            0,
+            23.2
+          ],
+          "Yname": [
+            0,
+            24
+          ],
+          "Xname": [
+            3.5,
+            6.9
+          ],
+          "X1": [
+            1,
+            8.7
+          ],
+          "X2": [
+            2,
+            8.7
+          ],
+          "X3": [
+            3,
+            8.7
+          ],
+          "X4": [
+            4,
+            8.7
+          ],
+          "X5": [
+            5,
+            8.7
+          ],
+          "X6": [
+            6,
+            8.7
+          ],
+          "T14": [
+            0,
+            14
+          ],
+          "T14b": [
+            0.09,
+            14
+          ],
+          "T18": [
+            0,
+            18
+          ],
+          "T18b": [
+            0.09,
+            18
+          ],
+          "T22": [
+            0,
+            22
+          ],
+          "T22b": [
+            0.09,
+            22
+          ],
+          "T10": [
+            0,
+            10
+          ],
+          "O1": [
+            1,
+            13
+          ],
+          "O2": [
+            2,
+            12
+          ],
+          "O3": [
+            3,
+            16
+          ],
+          "O4": [
+            4,
+            20
+          ],
+          "O5": [
+            5,
+            19
+          ],
+          "Lm": [
+            3,
+            16
+          ],
+          "La": [
+            0.4,
+            10.8
+          ],
+          "Lb": [
+            6.4,
+            22.8
+          ],
+          "F6": [
+            6,
+            10
+          ],
+          "P6": [
+            6,
+            22
+          ],
+          "Q6": [
+            6,
+            20.5
+          ],
+          "Eq": [
+            0.3,
+            20.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "1",
+            "at": "X1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "2",
+            "at": "X2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "3",
+            "at": "X3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "4",
+            "at": "X4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x5",
+            "label": "5",
+            "at": "X5",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x6",
+            "label": "6",
+            "at": "X6",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "\\text{distance (miles)}",
+            "at": "Xname",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "\\text{time (min)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t14",
+            "seg": [
+              "T14",
+              "T14b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t18",
+            "seg": [
+              "T18",
+              "T18b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t22",
+            "seg": [
+              "T22",
+              "T22b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "T10",
+            "dir": "w",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n14",
+            "label": "14",
+            "at": "T14",
+            "dir": "w",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n18",
+            "label": "18",
+            "at": "T18",
+            "dir": "w",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n22",
+            "label": "22",
+            "at": "T22",
+            "dir": "w",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "up",
+            "seg": [
+              "F6",
+              "P6"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "Lm",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "Lm",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "o1",
+            "dot": "O1",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o2",
+            "dot": "O2",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o3",
+            "dot": "O3",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o4",
+            "dot": "O4",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o5",
+            "dot": "O5",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "p6",
+            "dot": "P6",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "q6",
+            "dot": "Q6",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "v6",
+            "vector": [
+              "P6",
+              "Q6"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "lp6",
+            "label": "22",
+            "at": "P6",
+            "dir": "w",
+            "ink": "accent"
+          },
+          {
+            "id": "lv6",
+            "label": "-1.5",
+            "at": "v6",
+            "dir": "e",
+            "ink": "warm"
+          },
+          {
+            "id": "lq6",
+            "label": "20.5",
+            "at": "Q6",
+            "dir": "se",
+            "ink": "gold"
+          },
+          {
+            "id": "unk",
+            "label": "?",
+            "at": "up",
+            "dir": "e",
+            "size": "xl",
+            "ink": "gold"
+          },
+          {
+            "id": "eq",
+            "label": "\\hat y=2x+10",
+            "at": "Eq",
+            "dir": "e",
+            "far": 0,
+            "ink": "accent",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Your turn. A new delivery goes six miles, and its residual is negative one point five minutes. How long did it take?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A new delivery goes 6 miles. Its residual is $-1.5$ minutes. How long did it take?"
+            },
+            {
+              "do": "highlight",
+              "target": "x6",
+              "at": "six",
+              "until": "residual"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "residual",
+              "until": "long"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "long"
+            },
+            {
+              "do": "show",
+              "target": "unk",
+              "at": "long"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Predict first: two times six, plus ten, is twenty-two minutes.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "hide",
+              "target": "unk"
+            },
+            {
+              "do": "write",
+              "tex": "\\hat y=2(6)+10=22",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p6",
+                "lp6"
+              ],
+              "at": "twenty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A negative residual means below the prediction: move down one and a half.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "v6",
+              "at": "down",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "lv6",
+                "q6"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Observed equals predicted plus residual. Twenty-two plus negative one point five is twenty point five minutes.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=22+(-1.5)",
+              "fresh": true,
+              "at": "Twenty-two"
+            },
+            {
+              "do": "show",
+              "target": "lq6",
+              "at": "twenty"
+            },
+            {
+              "do": "answer",
+              "tex": "y=20.5\\text{ minutes}",
+              "at": "twenty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.1,
+          -1.2,
+          6.7,
+          24
+        ],
+        "points": {
+          "Xa": [
+            0,
+            9.4
+          ],
+          "Xb": [
+            5.9,
+            9.4
+          ],
+          "Ya": [
+            0,
+            9.4
+          ],
+          "Yb": [
+            0,
+            22
+          ],
+          "Yname": [
+            0,
+            23.1
+          ],
+          "X1": [
+            1,
+            8.3
+          ],
+          "X2": [
+            2,
+            8.3
+          ],
+          "X3": [
+            3,
+            8.3
+          ],
+          "X4": [
+            4,
+            8.3
+          ],
+          "X5": [
+            5,
+            8.3
+          ],
+          "T12": [
+            0,
+            12
+          ],
+          "T12b": [
+            0.08,
+            12
+          ],
+          "T16": [
+            0,
+            16
+          ],
+          "T16b": [
+            0.08,
+            16
+          ],
+          "T20": [
+            0,
+            20
+          ],
+          "T20b": [
+            0.08,
+            20
+          ],
+          "O1": [
+            1,
+            13
+          ],
+          "O2": [
+            2,
+            12
+          ],
+          "O3": [
+            3,
+            16
+          ],
+          "O4": [
+            4,
+            20
+          ],
+          "O5": [
+            5,
+            19
+          ],
+          "P1": [
+            1,
+            12
+          ],
+          "P2": [
+            2,
+            14
+          ],
+          "P3": [
+            3,
+            16
+          ],
+          "P4": [
+            4,
+            18
+          ],
+          "P5": [
+            5,
+            20
+          ],
+          "Lm": [
+            3,
+            16
+          ],
+          "La": [
+            0.4,
+            10.8
+          ],
+          "Lb": [
+            5.6,
+            21.2
+          ],
+          "Da": [
+            0.4,
+            3
+          ],
+          "Db": [
+            5.6,
+            3
+          ],
+          "K1a": [
+            0.5,
+            2.4
+          ],
+          "K1b": [
+            0.5,
+            3.6
+          ],
+          "K2a": [
+            3,
+            2.4
+          ],
+          "K2b": [
+            3,
+            3.6
+          ],
+          "K3a": [
+            5.5,
+            2.4
+          ],
+          "K3b": [
+            5.5,
+            3.6
+          ],
+          "N1": [
+            0.5,
+            1.2
+          ],
+          "N2": [
+            3,
+            1.2
+          ],
+          "N3": [
+            5.5,
+            1.2
+          ],
+          "Fa": [
+            1.7,
+            -0.5
+          ],
+          "Ri": [
+            4.3,
+            -0.5
+          ],
+          "Rn": [
+            -0.25,
+            3
+          ],
+          "R": [
+            5.236,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "1",
+            "at": "X1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "2",
+            "at": "X2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "3",
+            "at": "X3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "4",
+            "at": "X4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x5",
+            "label": "5",
+            "at": "X5",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "\\text{time (min)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t12",
+            "seg": [
+              "T12",
+              "T12b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t16",
+            "seg": [
+              "T16",
+              "T16b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t20",
+            "seg": [
+              "T20",
+              "T20b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n12",
+            "label": "12",
+            "at": "T12",
+            "dir": "w",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n16",
+            "label": "16",
+            "at": "T16",
+            "dir": "w",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n20",
+            "label": "20",
+            "at": "T20",
+            "dir": "w",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "Lm",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "line"
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "Lm",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "line"
+          },
+          {
+            "id": "o1",
+            "dot": "O1",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o2",
+            "dot": "O2",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o3",
+            "dot": "O3",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o4",
+            "dot": "O4",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o5",
+            "dot": "O5",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "P1",
+              "O1"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true,
+            "group": "arr"
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "P2",
+              "O2"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true,
+            "group": "arr"
+          },
+          {
+            "id": "v4",
+            "vector": [
+              "P4",
+              "O4"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true,
+            "group": "arr"
+          },
+          {
+            "id": "v5",
+            "vector": [
+              "P5",
+              "O5"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true,
+            "group": "arr"
+          },
+          {
+            "id": "dial",
+            "seg": [
+              "Da",
+              "Db"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "scale"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "K1a",
+              "K1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "scale"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "K2a",
+              "K2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "scale"
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "K3a",
+              "K3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "scale"
+          },
+          {
+            "id": "n1",
+            "label": "-1",
+            "at": "N1",
+            "dir": "c",
+            "group": "scale"
+          },
+          {
+            "id": "n2",
+            "label": "0",
+            "at": "N2",
+            "dir": "c",
+            "group": "scale"
+          },
+          {
+            "id": "n3",
+            "label": "1",
+            "at": "N3",
+            "dir": "c",
+            "group": "scale"
+          },
+          {
+            "id": "rn",
+            "label": "r",
+            "at": "Rn",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "group": "scale"
+          },
+          {
+            "id": "fall",
+            "label": "\\text{falling}",
+            "at": "Fa",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "rise",
+            "label": "\\text{rising}",
+            "at": "Ri",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "mk",
+            "dot": "R",
+            "ink": "gold",
+            "r": 15
+          },
+          {
+            "id": "a1",
+            "label": "0.894",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold"
+          },
+          {
+            "id": "a2",
+            "label": "0.970",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold"
+          },
+          {
+            "id": "a3",
+            "label": "1",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "a4",
+            "label": "-1",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Correlation, written *r*, sums up the whole picture in one number: how closely the dots follow one straight line, and which way.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "correlation coefficient, $r$",
+              "meaning": "direction and strength of a straight-line association",
+              "at": "Correlation"
+            },
+            {
+              "do": "highlight",
+              "target": "obs",
+              "at": "whole",
+              "until": "number"
+            },
+            {
+              "do": "show",
+              "target": "scale",
+              "at": "number"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "straight",
+              "until": "way"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fall",
+                "rise"
+              ],
+              "at": "way"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Spreadsheets compute it with the function correl, from our two columns. Here *r* is about zero point eight nine four. That is strong and positive: longer trips tend to take longer.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\texttt{=CORREL(x, y)}",
+              "fresh": true,
+              "at": "correl"
+            },
+            {
+              "do": "write",
+              "tex": "r\\approx 0.894",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mk",
+                "a1"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Strong and positive: longer trips tend to take longer.",
+              "at": "strong"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*r* lies between negative one and one. The sign gives the direction. The distance from zero gives the strength.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-1\\le r\\le 1",
+              "label": "Correlation coefficient"
+            },
+            {
+              "do": "text",
+              "text": "Sign: which way.",
+              "at": "sign"
+            },
+            {
+              "do": "text",
+              "text": "Distance from 0: how strong.",
+              "at": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "n3"
+              ],
+              "at": "between",
+              "until": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fall",
+                "rise"
+              ],
+              "at": "direction",
+              "until": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": "mk",
+              "at": "strength"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change our data: cut every miss in half. The dots hug the line, and *r* climbs to about point nine seven.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Changed data: every miss cut in half.",
+              "at": "change"
+            },
+            {
+              "do": "hide",
+              "target": "a1",
+              "at": "cut"
+            },
+            {
+              "do": "move",
+              "points": {
+                "O1": [
+                  1,
+                  12.5
+                ],
+                "O2": [
+                  2,
+                  13
+                ],
+                "O4": [
+                  4,
+                  19
+                ],
+                "O5": [
+                  5,
+                  19.5
+                ],
+                "R": [
+                  5.425,
+                  3
+                ]
+              },
+              "at": "cut",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "a2",
+              "at": "climbs"
+            },
+            {
+              "do": "write",
+              "tex": "r\\approx 0.970",
+              "fresh": true,
+              "at": "climbs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Close the gaps completely: every dot on one rising line, and *r* is exactly one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "a2",
+              "at": "Close"
+            },
+            {
+              "do": "move",
+              "points": {
+                "O1": [
+                  1,
+                  12
+                ],
+                "O2": [
+                  2,
+                  14
+                ],
+                "O4": [
+                  4,
+                  18
+                ],
+                "O5": [
+                  5,
+                  20
+                ],
+                "R": [
+                  5.5,
+                  3
+                ]
+              },
+              "at": "Close",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "a3",
+              "at": "exactly"
+            },
+            {
+              "do": "text",
+              "text": "Every dot on one rising line.",
+              "at": "every"
+            },
+            {
+              "do": "write",
+              "tex": "r=1",
+              "fresh": true,
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mirror that top to bottom: now every dot sits on one falling line, and *r* is negative one. Every residual is still zero. So the minus sign on *r* is not the sign of any residual. It only says the line falls.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "a3",
+                "mk"
+              ],
+              "at": "Mirror"
+            },
+            {
+              "do": "move",
+              "points": {
+                "O1": [
+                  1,
+                  20
+                ],
+                "O2": [
+                  2,
+                  18
+                ],
+                "O4": [
+                  4,
+                  14
+                ],
+                "O5": [
+                  5,
+                  12
+                ],
+                "P1": [
+                  1,
+                  20
+                ],
+                "P2": [
+                  2,
+                  18
+                ],
+                "P4": [
+                  4,
+                  14
+                ],
+                "P5": [
+                  5,
+                  12
+                ],
+                "La": [
+                  0.4,
+                  21.2
+                ],
+                "Lb": [
+                  5.6,
+                  10.8
+                ]
+              },
+              "at": "Mirror",
+              "dur": 2.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "R": [
+                  0.5,
+                  3
+                ]
+              },
+              "at": "falling",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "mk",
+                "a4"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "clear",
+              "at": "every"
+            },
+            {
+              "do": "text",
+              "text": "Every dot on one falling line.",
+              "at": "every"
+            },
+            {
+              "do": "write",
+              "tex": "r=-1",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Every residual is still 0.",
+              "at": "residual"
+            },
+            {
+              "do": "text",
+              "text": "The minus sign means falling.",
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.9,
+          -9.9,
+          11.6,
+          22.8
+        ],
+        "points": {
+          "Xa": [
+            0,
+            0
+          ],
+          "Xb": [
+            11,
+            0
+          ],
+          "Ya": [
+            0,
+            0
+          ],
+          "Yb": [
+            0,
+            22
+          ],
+          "D1": [
+            1,
+            4.71
+          ],
+          "D2": [
+            2,
+            2.96
+          ],
+          "D3": [
+            3,
+            7.34
+          ],
+          "D4": [
+            4,
+            10.23
+          ],
+          "D5": [
+            5,
+            8.81
+          ],
+          "D6": [
+            6,
+            10.21
+          ],
+          "D7": [
+            7,
+            15.75
+          ],
+          "D8": [
+            8,
+            15.66
+          ],
+          "D9": [
+            9,
+            14.74
+          ],
+          "D10": [
+            10,
+            19.61
+          ],
+          "Gm": [
+            5.5,
+            11
+          ],
+          "Ga": [
+            0.5,
+            2.63
+          ],
+          "Gb": [
+            10.5,
+            19.37
+          ],
+          "Sa": [
+            0.8,
+            -5.7
+          ],
+          "Sb": [
+            10.2,
+            -5.7
+          ],
+          "K1a": [
+            1,
+            -6.4
+          ],
+          "K1b": [
+            1,
+            -5
+          ],
+          "K2a": [
+            5.5,
+            -6.4
+          ],
+          "K2b": [
+            5.5,
+            -5
+          ],
+          "K3a": [
+            10,
+            -6.4
+          ],
+          "K3b": [
+            10,
+            -5
+          ],
+          "N1": [
+            1,
+            -7.9
+          ],
+          "N2": [
+            5.5,
+            -7.9
+          ],
+          "N3": [
+            10,
+            -7.9
+          ],
+          "Rn": [
+            -0.2,
+            -5.7
+          ],
+          "R": [
+            9.775,
+            -5.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "gA",
+            "vector": [
+              "Gm",
+              "Ga"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "gB",
+            "vector": [
+              "Gm",
+              "Gb"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "D1",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "D2",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "D3",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "D4",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "D5",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "D6",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dot": "D7",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d8",
+            "dot": "D8",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d9",
+            "dot": "D9",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d10",
+            "dot": "D10",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "dial",
+            "seg": [
+              "Sa",
+              "Sb"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "K1a",
+              "K1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "K2a",
+              "K2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "K3a",
+              "K3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "-1",
+            "at": "N1",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "0",
+            "at": "N2",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "1",
+            "at": "N3",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "rn",
+            "label": "r",
+            "at": "Rn",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "mk",
+            "dot": "R",
+            "ink": "gold",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "a1",
+            "label": "0.95",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "a2",
+            "label": "0.6",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "a3",
+            "label": "0",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "a4",
+            "label": "-0.6",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "a5",
+            "label": "-0.95",
+            "at": "R",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now read *r* by eye. Tight and rising, hugging the line like this: about point nine five.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Reading r: how closely do the dots follow a line?"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{tight, rising: } r\\approx 0.95",
+              "fresh": true,
+              "at": "Tight"
+            },
+            {
+              "do": "show",
+              "target": "a1",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Looser, but still rising: about point six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "a1",
+              "at": "Looser"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D1": [
+                  1,
+                  9.41
+                ],
+                "D2": [
+                  2,
+                  1.71
+                ],
+                "D3": [
+                  3,
+                  9.7
+                ],
+                "D4": [
+                  4,
+                  13.87
+                ],
+                "D5": [
+                  5,
+                  7.01
+                ],
+                "D6": [
+                  6,
+                  7.36
+                ],
+                "D7": [
+                  7,
+                  18.32
+                ],
+                "D8": [
+                  8,
+                  14.85
+                ],
+                "D9": [
+                  9,
+                  9.26
+                ],
+                "D10": [
+                  10,
+                  18.53
+                ],
+                "Ga": [
+                  0.5,
+                  5.72
+                ],
+                "Gb": [
+                  10.5,
+                  16.28
+                ],
+                "R": [
+                  8.2,
+                  -5.7
+                ]
+              },
+              "at": "Looser",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "a2",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{loose, rising: } r\\approx 0.6",
+              "fresh": true,
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No tilt, just a shapeless cloud: near zero.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "a2",
+              "at": "No"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D1": [
+                  1,
+                  14.96
+                ],
+                "D2": [
+                  2,
+                  4.01
+                ],
+                "D3": [
+                  3,
+                  12.67
+                ],
+                "D4": [
+                  4,
+                  16.56
+                ],
+                "D5": [
+                  5,
+                  6.67
+                ],
+                "D6": [
+                  6,
+                  5.79
+                ],
+                "D7": [
+                  7,
+                  18.16
+                ],
+                "D8": [
+                  8,
+                  12.51
+                ],
+                "D9": [
+                  9,
+                  4.21
+                ],
+                "D10": [
+                  10,
+                  14.46
+                ],
+                "Ga": [
+                  0.5,
+                  11
+                ],
+                "Gb": [
+                  10.5,
+                  11
+                ],
+                "R": [
+                  5.5,
+                  -5.7
+                ]
+              },
+              "at": "No",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "a3",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{no tilt: } r\\approx 0",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Loosely falling: about negative point six.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "a3",
+              "at": "Loosely"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D1": [
+                  1,
+                  18.93
+                ],
+                "D2": [
+                  2,
+                  9.11
+                ],
+                "D3": [
+                  3,
+                  14.98
+                ],
+                "D4": [
+                  4,
+                  17.04
+                ],
+                "D5": [
+                  5,
+                  8.06
+                ],
+                "D6": [
+                  6,
+                  6.3
+                ],
+                "D7": [
+                  7,
+                  15.15
+                ],
+                "D8": [
+                  8,
+                  9.57
+                ],
+                "D9": [
+                  9,
+                  1.87
+                ],
+                "D10": [
+                  10,
+                  9.01
+                ],
+                "Ga": [
+                  0.5,
+                  16.28
+                ],
+                "Gb": [
+                  10.5,
+                  5.72
+                ],
+                "R": [
+                  2.8,
+                  -5.7
+                ]
+              },
+              "at": "Loosely",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "a4",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{loose, falling: } r\\approx -0.6",
+              "fresh": true,
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tightly falling: about negative point nine five.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "a4",
+              "at": "Tightly"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D1": [
+                  1,
+                  19.77
+                ],
+                "D2": [
+                  2,
+                  14.67
+                ],
+                "D3": [
+                  3,
+                  15.71
+                ],
+                "D4": [
+                  4,
+                  15.25
+                ],
+                "D5": [
+                  5,
+                  10.48
+                ],
+                "D6": [
+                  6,
+                  8.54
+                ],
+                "D7": [
+                  7,
+                  10.73
+                ],
+                "D8": [
+                  8,
+                  7.29
+                ],
+                "D9": [
+                  9,
+                  3.02
+                ],
+                "D10": [
+                  10,
+                  4.55
+                ],
+                "Ga": [
+                  0.5,
+                  19.37
+                ],
+                "Gb": [
+                  10.5,
+                  2.63
+                ],
+                "R": [
+                  1.225,
+                  -5.7
+                ]
+              },
+              "at": "Tightly",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "a5",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{tight, falling: } r\\approx -0.95",
+              "fresh": true,
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.4,
+          -12.2,
+          11.4,
+          25.6
+        ],
+        "points": {
+          "Aa": [
+            0,
+            0
+          ],
+          "Ab": [
+            4.9,
+            0
+          ],
+          "Ac": [
+            0,
+            21.6
+          ],
+          "Ba": [
+            5.9,
+            0
+          ],
+          "Bb": [
+            10.8,
+            0
+          ],
+          "Bc": [
+            5.9,
+            21.6
+          ],
+          "A1": [
+            0.45,
+            19.86
+          ],
+          "A2": [
+            0.9,
+            13.38
+          ],
+          "A3": [
+            1.35,
+            15.69
+          ],
+          "A4": [
+            1.8,
+            15.86
+          ],
+          "A5": [
+            2.25,
+            9.85
+          ],
+          "A6": [
+            2.7,
+            7.88
+          ],
+          "A7": [
+            3.15,
+            11.85
+          ],
+          "A8": [
+            3.6,
+            7.74
+          ],
+          "A9": [
+            4.05,
+            2.44
+          ],
+          "A10": [
+            4.5,
+            5.46
+          ],
+          "B1": [
+            6.35,
+            9.41
+          ],
+          "B2": [
+            6.8,
+            1.71
+          ],
+          "B3": [
+            7.25,
+            9.7
+          ],
+          "B4": [
+            7.7,
+            13.87
+          ],
+          "B5": [
+            8.15,
+            7.01
+          ],
+          "B6": [
+            8.6,
+            7.36
+          ],
+          "B7": [
+            9.05,
+            18.32
+          ],
+          "B8": [
+            9.5,
+            14.85
+          ],
+          "B9": [
+            9.95,
+            9.26
+          ],
+          "B10": [
+            10.4,
+            18.53
+          ],
+          "TA": [
+            2.45,
+            23.8
+          ],
+          "TB": [
+            8.35,
+            23.8
+          ],
+          "Sa": [
+            0.8,
+            -8.2
+          ],
+          "Sb": [
+            10.2,
+            -8.2
+          ],
+          "K1a": [
+            1,
+            -8.8
+          ],
+          "K1b": [
+            1,
+            -7.6
+          ],
+          "K2a": [
+            5.5,
+            -8.8
+          ],
+          "K2b": [
+            5.5,
+            -7.6
+          ],
+          "K3a": [
+            10,
+            -8.8
+          ],
+          "K3b": [
+            10,
+            -7.6
+          ],
+          "N1": [
+            1,
+            -10.4
+          ],
+          "N2": [
+            5.5,
+            -10.4
+          ],
+          "N3": [
+            10,
+            -10.4
+          ],
+          "Rn": [
+            0,
+            -8.2
+          ],
+          "M1": [
+            1.477,
+            -8.2
+          ],
+          "M2": [
+            8.2,
+            -8.2
+          ],
+          "H0": [
+            5.5,
+            -5.8
+          ],
+          "H1": [
+            1.477,
+            -5.8
+          ],
+          "H2": [
+            8.2,
+            -5.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "seg": [
+              "Aa",
+              "Ab"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "seg": [
+              "Aa",
+              "Ac"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "seg": [
+              "Ba",
+              "Bb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "seg": [
+              "Ba",
+              "Bc"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "a1",
+            "dot": "A1",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a2",
+            "dot": "A2",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a3",
+            "dot": "A3",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a4",
+            "dot": "A4",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a5",
+            "dot": "A5",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a6",
+            "dot": "A6",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a7",
+            "dot": "A7",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a8",
+            "dot": "A8",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a9",
+            "dot": "A9",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "a10",
+            "dot": "A10",
+            "r": 12,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "b1",
+            "dot": "B1",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b2",
+            "dot": "B2",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b3",
+            "dot": "B3",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b4",
+            "dot": "B4",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b5",
+            "dot": "B5",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b6",
+            "dot": "B6",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b7",
+            "dot": "B7",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b8",
+            "dot": "B8",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b9",
+            "dot": "B9",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "b10",
+            "dot": "B10",
+            "r": 12,
+            "start": true,
+            "group": "right"
+          },
+          {
+            "id": "ta",
+            "label": "r=-0.894",
+            "at": "TA",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tb",
+            "label": "r=0.6",
+            "at": "TB",
+            "dir": "c",
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "dial",
+            "seg": [
+              "Sa",
+              "Sb"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "K1a",
+              "K1b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "K2a",
+              "K2b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "K3a",
+              "K3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "-1",
+            "at": "N1",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "0",
+            "at": "N2",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "1",
+            "at": "N3",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "dot": "M1",
+            "ink": "violet",
+            "r": 15
+          },
+          {
+            "id": "m2",
+            "dot": "M2",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "violet",
+            "w": 10
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "H0",
+              "H2"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "w1",
+            "label": "0.894",
+            "at": "h1",
+            "dir": "n",
+            "ink": "violet"
+          },
+          {
+            "id": "w2",
+            "label": "0.6",
+            "at": "h2",
+            "dir": "n",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which is the stronger association: *r* of negative point eight nine four, or positive point six?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which association is stronger: r = −0.894 or r = 0.6?"
+            },
+            {
+              "do": "show",
+              "target": "m1",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "m2",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Strength is distance from zero. Point eight nine four is farther than point six, so the negative one is stronger. Its sign only says falling.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "h1",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "w1",
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "h2",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "w2",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "0.894>0.6",
+              "fresh": true,
+              "at": "farther"
+            },
+            {
+              "do": "answer",
+              "tex": "r=-0.894\\text{ is stronger}",
+              "at": "stronger"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "falling"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.4,
+          6.4,
+          6.7,
+          24.2
+        ],
+        "points": {
+          "Xa": [
+            0,
+            10
+          ],
+          "Xb": [
+            5.9,
+            10
+          ],
+          "Ya": [
+            0,
+            10
+          ],
+          "Yb": [
+            0,
+            22.4
+          ],
+          "Yname": [
+            0,
+            23.3
+          ],
+          "Xname": [
+            3,
+            7.2
+          ],
+          "X1": [
+            1,
+            8.9
+          ],
+          "X2": [
+            2,
+            8.9
+          ],
+          "X3": [
+            3,
+            8.9
+          ],
+          "X4": [
+            4,
+            8.9
+          ],
+          "X5": [
+            5,
+            8.9
+          ],
+          "T12": [
+            0,
+            12
+          ],
+          "T12b": [
+            0.08,
+            12
+          ],
+          "T16": [
+            0,
+            16
+          ],
+          "T16b": [
+            0.08,
+            16
+          ],
+          "T20": [
+            0,
+            20
+          ],
+          "T20b": [
+            0.08,
+            20
+          ],
+          "O1": [
+            1,
+            13
+          ],
+          "O2": [
+            2,
+            12
+          ],
+          "O3": [
+            3,
+            16
+          ],
+          "O4": [
+            4,
+            20
+          ],
+          "O5": [
+            5,
+            19
+          ],
+          "Lm": [
+            3,
+            16
+          ],
+          "La": [
+            0.4,
+            10.8
+          ],
+          "Lb": [
+            5.6,
+            21.2
+          ],
+          "S0": [
+            3,
+            16
+          ],
+          "S1": [
+            4,
+            16
+          ],
+          "S2": [
+            4,
+            18
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "1",
+            "at": "X1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "2",
+            "at": "X2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "3",
+            "at": "X3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "4",
+            "at": "X4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x5",
+            "label": "5",
+            "at": "X5",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "\\text{distance (miles)}",
+            "at": "Xname",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mname",
+            "label": "\\text{time (min)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sname",
+            "label": "\\text{time (seconds)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "gold"
+          },
+          {
+            "id": "t12",
+            "seg": [
+              "T12",
+              "T12b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t16",
+            "seg": [
+              "T16",
+              "T16b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t20",
+            "seg": [
+              "T20",
+              "T20b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n12",
+            "label": "12",
+            "at": "T12",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "mins"
+          },
+          {
+            "id": "n16",
+            "label": "16",
+            "at": "T16",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "mins"
+          },
+          {
+            "id": "n20",
+            "label": "20",
+            "at": "T20",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "mins"
+          },
+          {
+            "id": "s12",
+            "label": "720",
+            "at": "T12",
+            "dir": "w",
+            "ink": "gold",
+            "group": "secs"
+          },
+          {
+            "id": "s16",
+            "label": "960",
+            "at": "T16",
+            "dir": "w",
+            "ink": "gold",
+            "group": "secs"
+          },
+          {
+            "id": "s20",
+            "label": "1200",
+            "at": "T20",
+            "dir": "w",
+            "ink": "gold",
+            "group": "secs"
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "Lm",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "line"
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "Lm",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "line"
+          },
+          {
+            "id": "run",
+            "seg": [
+              "S0",
+              "S1"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "rise",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "o1",
+            "dot": "O1",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o2",
+            "dot": "O2",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o3",
+            "dot": "O3",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o4",
+            "dot": "O4",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "o5",
+            "dot": "O5",
+            "ink": "ink",
+            "r": 14,
+            "start": true,
+            "group": "obs"
+          },
+          {
+            "id": "lrun",
+            "label": "+1\\text{ mile}",
+            "at": "run",
+            "dir": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "lrise",
+            "label": "+2\\text{ min}",
+            "at": "rise",
+            "dir": "e",
+            "ink": "gold"
+          },
+          {
+            "id": "lsec",
+            "label": "+120\\text{ s}",
+            "at": "rise",
+            "dir": "e",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Technology reports, for our line: slope two, and *r* squared, that is *r* times *r*, equals zero point eight. What is *r*?",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Technology output: slope = 2 and r² = 0.8. What is r?"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "slope",
+              "until": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slope is not *r*. Slope is the rate: each extra mile adds two predicted minutes. Measure the time in seconds instead of minutes, and the slope becomes one hundred twenty, but the dots hug the line just as closely. So *r* does not change.",
+          "pause": 2.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Slope depends on the units. $r$ does not."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "run",
+                "rise"
+              ],
+              "at": "rate"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lrun",
+                "lrise"
+              ],
+              "at": "adds"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope}=2\\ \\text{min per mile}",
+              "fresh": true,
+              "at": "adds"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "mins",
+                "mname",
+                "lrise"
+              ],
+              "at": "seconds"
+            },
+            {
+              "do": "show",
+              "target": [
+                "secs",
+                "sname",
+                "lsec"
+              ],
+              "at": "seconds"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope}=120\\ \\text{s per mile}",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "text",
+              "text": "$r$ stays the same.",
+              "at": "change"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the square root of point eight: about point eight nine four. But negative point eight nine four also squares to point eight. Squaring erased the direction.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "secs",
+                "sname",
+                "lsec",
+                "run",
+                "rise",
+                "lrun"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "mins",
+                "mname"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "r^2=0.8",
+              "fresh": true,
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "r=\\pm\\sqrt{0.8}\\approx\\pm0.894",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "(\\pm0.894)^2\\approx0.8",
+              "fresh": true,
+              "at": "squares"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "direction"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The slope gives the direction back. This fitted line rises, so *r* is positive: about point eight nine four.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "rises"
+            },
+            {
+              "do": "answer",
+              "tex": "r\\approx+0.894",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mirror the data, so the slope is negative two. Same *r* squared, but now choose the negative root. Take the root, then borrow the sign from the slope.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope}=-2,\\quad r^2=0.8",
+              "fresh": true,
+              "at": "slope"
+            },
+            {
+              "do": "move",
+              "points": {
+                "O1": [
+                  1,
+                  19
+                ],
+                "O2": [
+                  2,
+                  20
+                ],
+                "O4": [
+                  4,
+                  12
+                ],
+                "O5": [
+                  5,
+                  13
+                ],
+                "La": [
+                  0.4,
+                  21.2
+                ],
+                "Lb": [
+                  5.6,
+                  10.8
+                ]
+              },
+              "at": "Mirror",
+              "dur": 2.4
+            },
+            {
+              "do": "answer",
+              "tex": "r\\approx-0.894",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Take the root. Take the sign from the slope.",
+              "at": "borrow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.9,
+          -8.2,
+          6.3,
+          12.6
+        ],
+        "points": {
+          "Xa": [
+            0,
+            0
+          ],
+          "Xb": [
+            5.9,
+            0
+          ],
+          "Ya": [
+            0,
+            -2.6
+          ],
+          "Yb": [
+            0,
+            11.4
+          ],
+          "Xn": [
+            3,
+            -7.3
+          ],
+          "Yname": [
+            0,
+            12
+          ],
+          "X1": [
+            1,
+            -5.7
+          ],
+          "X2": [
+            2,
+            -5.7
+          ],
+          "X3": [
+            3,
+            -5.7
+          ],
+          "X4": [
+            4,
+            -5.7
+          ],
+          "X5": [
+            5,
+            -5.7
+          ],
+          "T5": [
+            0,
+            5
+          ],
+          "T5b": [
+            0.07,
+            5
+          ],
+          "T9": [
+            0,
+            9
+          ],
+          "T9b": [
+            0.07,
+            9
+          ],
+          "U2": [
+            0,
+            2
+          ],
+          "U2b": [
+            0.07,
+            2
+          ],
+          "D2": [
+            0,
+            -2
+          ],
+          "D2b": [
+            0.07,
+            -2
+          ],
+          "O1": [
+            1,
+            9
+          ],
+          "O2": [
+            2,
+            6
+          ],
+          "O3": [
+            3,
+            5
+          ],
+          "O4": [
+            4,
+            6
+          ],
+          "O5": [
+            5,
+            9
+          ],
+          "F1": [
+            1,
+            7
+          ],
+          "F2": [
+            2,
+            7
+          ],
+          "F3": [
+            3,
+            7
+          ],
+          "F4": [
+            4,
+            7
+          ],
+          "F5": [
+            5,
+            7
+          ],
+          "Lm": [
+            3,
+            7
+          ],
+          "La": [
+            0.35,
+            7
+          ],
+          "Lb": [
+            5.65,
+            7
+          ],
+          "C0": [
+            0.5,
+            11.25
+          ],
+          "C1": [
+            1,
+            9
+          ],
+          "C2": [
+            1.5,
+            7.25
+          ],
+          "C3": [
+            2,
+            6
+          ],
+          "C4": [
+            2.5,
+            5.25
+          ],
+          "C5": [
+            3,
+            5
+          ],
+          "C6": [
+            3.5,
+            5.25
+          ],
+          "C7": [
+            4,
+            6
+          ],
+          "C8": [
+            4.5,
+            7.25
+          ],
+          "C9": [
+            5,
+            9
+          ],
+          "C10": [
+            5.5,
+            11.25
+          ],
+          "Ca": [
+            0.75,
+            10.0625
+          ],
+          "Cb": [
+            5.25,
+            10.0625
+          ],
+          "Z": [
+            4.55,
+            3.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "1",
+            "at": "X1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "2",
+            "at": "X2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "3",
+            "at": "X3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "4",
+            "at": "X4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x5",
+            "label": "5",
+            "at": "X5",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "Xn",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "rn",
+            "label": "\\text{residual}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "warm"
+          },
+          {
+            "id": "t5",
+            "seg": [
+              "T5",
+              "T5b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "t9",
+            "seg": [
+              "T9",
+              "T9b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "T5",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "n9",
+            "label": "9",
+            "at": "T9",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "U2",
+              "U2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rt"
+          },
+          {
+            "id": "w2",
+            "seg": [
+              "D2",
+              "D2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rt"
+          },
+          {
+            "id": "nu",
+            "label": "2",
+            "at": "U2",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rt"
+          },
+          {
+            "id": "nd",
+            "label": "-2",
+            "at": "D2",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rt"
+          },
+          {
+            "id": "nz",
+            "label": "0",
+            "at": "Xa",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rt"
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "Lm",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "flat"
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "Lm",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "flat"
+          },
+          {
+            "id": "bowl",
+            "curve": [
+              "C0",
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "C5",
+              "C6",
+              "C7",
+              "C8",
+              "C9",
+              "C10"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "bA",
+            "vector": [
+              "Ca",
+              "C0"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "bB",
+            "vector": [
+              "Cb",
+              "C10"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "f1",
+            "dot": "F1",
+            "ink": "accent",
+            "r": 10,
+            "group": "preds"
+          },
+          {
+            "id": "f2",
+            "dot": "F2",
+            "ink": "accent",
+            "r": 10,
+            "group": "preds"
+          },
+          {
+            "id": "f3",
+            "dot": "F3",
+            "ink": "accent",
+            "r": 10,
+            "group": "preds"
+          },
+          {
+            "id": "f4",
+            "dot": "F4",
+            "ink": "accent",
+            "r": 10,
+            "group": "preds"
+          },
+          {
+            "id": "f5",
+            "dot": "F5",
+            "ink": "accent",
+            "r": 10,
+            "group": "preds"
+          },
+          {
+            "id": "o1",
+            "dot": "O1",
+            "r": 14
+          },
+          {
+            "id": "o2",
+            "dot": "O2",
+            "r": 14
+          },
+          {
+            "id": "o3",
+            "dot": "O3",
+            "r": 14
+          },
+          {
+            "id": "o4",
+            "dot": "O4",
+            "r": 14
+          },
+          {
+            "id": "o5",
+            "dot": "O5",
+            "r": 14
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "F1",
+              "O1"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "arr"
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "F2",
+              "O2"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "arr"
+          },
+          {
+            "id": "v3",
+            "vector": [
+              "F3",
+              "O3"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "arr"
+          },
+          {
+            "id": "v4",
+            "vector": [
+              "F4",
+              "O4"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "arr"
+          },
+          {
+            "id": "v5",
+            "vector": [
+              "F5",
+              "O5"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "arr"
+          },
+          {
+            "id": "e1",
+            "label": "+2",
+            "at": "v1",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "e2",
+            "label": "-1",
+            "at": "O2",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "e3",
+            "label": "-2",
+            "at": "O3",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "e4",
+            "label": "-1",
+            "at": "O4",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "e5",
+            "label": "+2",
+            "at": "v5",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "group": "res"
+          },
+          {
+            "id": "l7",
+            "label": "\\hat y=7",
+            "at": "Lb",
+            "dir": "s",
+            "ink": "accent"
+          },
+          {
+            "id": "zl",
+            "label": "\\text{all residuals }0",
+            "at": "Z",
+            "dir": "c",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now watch for the trap. For this new data set, technology reports that *r* equals zero. Does *x* tell you anything about *y*? Decide before you look.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Does r = 0 mean “no relationship”?"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{array}{c|ccccc}x&1&2&3&4&5\\\\\\hline y&9&6&5&6&9\\end{array}",
+              "fresh": true,
+              "at": "data"
+            },
+            {
+              "do": "write",
+              "tex": "r=0",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look: the dots dip, then climb back, in one clear bowl. The fitted line is flat, *y* hat equals seven, with residuals two, negative one, negative two, negative one, two.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "o1",
+                "o2",
+                "o3",
+                "o4",
+                "o5"
+              ],
+              "at": "Look"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "fitted"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l7",
+                "preds"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ],
+              "at": "residuals"
+            },
+            {
+              "do": "show",
+              "target": "res",
+              "at": "two",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract the predictions, and the residuals are still a bowl. A curve left in the residuals means a straight line missed the pattern.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "yt",
+                "yn",
+                "l7"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F1": [
+                  1,
+                  0
+                ],
+                "F2": [
+                  2,
+                  0
+                ],
+                "F3": [
+                  3,
+                  0
+                ],
+                "F4": [
+                  4,
+                  0
+                ],
+                "F5": [
+                  5,
+                  0
+                ],
+                "O1": [
+                  1,
+                  2
+                ],
+                "O2": [
+                  2,
+                  -1
+                ],
+                "O3": [
+                  3,
+                  -2
+                ],
+                "O4": [
+                  4,
+                  -1
+                ],
+                "O5": [
+                  5,
+                  2
+                ],
+                "Lm": [
+                  3,
+                  0
+                ],
+                "La": [
+                  0.35,
+                  0
+                ],
+                "Lb": [
+                  5.65,
+                  0
+                ]
+              },
+              "at": "Subtract",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "rn",
+                "rt"
+              ],
+              "at": "residuals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o2",
+                "o3",
+                "o4",
+                "o5"
+              ],
+              "at": "bowl",
+              "until": "curve"
+            },
+            {
+              "do": "clear",
+              "at": "curve"
+            },
+            {
+              "do": "text",
+              "text": "A curve in the residual plot: try a curved model.",
+              "at": "curve"
+            },
+            {
+              "do": "highlight",
+              "target": "flat",
+              "at": "straight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So zero only means no straight-line trend. Put the dots back, and try the quadratic model *y* hat equals *x* minus three, squared, plus five.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$r=0$: no straight-line trend.",
+              "at": "zero"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rn",
+                "rt",
+                "res"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F1": [
+                  1,
+                  7
+                ],
+                "F2": [
+                  2,
+                  7
+                ],
+                "F3": [
+                  3,
+                  7
+                ],
+                "F4": [
+                  4,
+                  7
+                ],
+                "F5": [
+                  5,
+                  7
+                ],
+                "O1": [
+                  1,
+                  9
+                ],
+                "O2": [
+                  2,
+                  6
+                ],
+                "O3": [
+                  3,
+                  5
+                ],
+                "O4": [
+                  4,
+                  6
+                ],
+                "O5": [
+                  5,
+                  9
+                ],
+                "Lm": [
+                  3,
+                  7
+                ],
+                "La": [
+                  0.35,
+                  7
+                ],
+                "Lb": [
+                  5.65,
+                  7
+                ]
+              },
+              "at": "back",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "yt",
+                "yn"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "flat",
+                "preds",
+                "arr"
+              ],
+              "at": "quadratic"
+            },
+            {
+              "do": "draw",
+              "target": "bowl",
+              "at": "quadratic",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "bA",
+                "bB"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "\\hat y=(x-3)^2+5",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It passes through every dot. Subtract these predictions, and every residual is zero. *r* was zero, yet *y* follows *x* exactly.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\hat y(1)=(1-3)^2+5=9",
+              "fresh": true,
+              "at": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bowl",
+                "bA",
+                "bB"
+              ],
+              "at": "passes",
+              "until": "Subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o1",
+                "o2",
+                "o3",
+                "o4",
+                "o5"
+              ],
+              "at": "yet"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "yt",
+                "yn"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C0": [
+                  0.5,
+                  0
+                ],
+                "C1": [
+                  1,
+                  0
+                ],
+                "C2": [
+                  1.5,
+                  0
+                ],
+                "C3": [
+                  2,
+                  0
+                ],
+                "C4": [
+                  2.5,
+                  0
+                ],
+                "C5": [
+                  3,
+                  0
+                ],
+                "C6": [
+                  3.5,
+                  0
+                ],
+                "C7": [
+                  4,
+                  0
+                ],
+                "C8": [
+                  4.5,
+                  0
+                ],
+                "C9": [
+                  5,
+                  0
+                ],
+                "C10": [
+                  5.5,
+                  0
+                ],
+                "Ca": [
+                  0.75,
+                  0
+                ],
+                "Cb": [
+                  5.25,
+                  0
+                ],
+                "O1": [
+                  1,
+                  0
+                ],
+                "O2": [
+                  2,
+                  0
+                ],
+                "O3": [
+                  3,
+                  0
+                ],
+                "O4": [
+                  4,
+                  0
+                ],
+                "O5": [
+                  5,
+                  0
+                ]
+              },
+              "at": "Subtract",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "rn",
+                "rt",
+                "zl"
+              ],
+              "at": "every",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "$r=0$, yet $y$ follows $x$ exactly.",
+              "at": "yet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.75,
+          -40,
+          4.75,
+          182
+        ],
+        "points": {
+          "Xa": [
+            0,
+            0
+          ],
+          "Xb": [
+            4.4,
+            0
+          ],
+          "Ya": [
+            0,
+            0
+          ],
+          "Yb": [
+            0,
+            168
+          ],
+          "Yname": [
+            0,
+            176
+          ],
+          "Xn": [
+            2,
+            -33
+          ],
+          "H0": [
+            0,
+            -15
+          ],
+          "H1": [
+            1,
+            -15
+          ],
+          "H2": [
+            2,
+            -15
+          ],
+          "H3": [
+            3,
+            -15
+          ],
+          "H4": [
+            4,
+            -15
+          ],
+          "T80": [
+            0,
+            80
+          ],
+          "T80b": [
+            0.05,
+            80
+          ],
+          "T160": [
+            0,
+            160
+          ],
+          "T160b": [
+            0.05,
+            160
+          ],
+          "O0": [
+            0,
+            10
+          ],
+          "O1": [
+            1,
+            20
+          ],
+          "O2": [
+            2,
+            40
+          ],
+          "O3": [
+            3,
+            80
+          ],
+          "O4": [
+            4,
+            160
+          ],
+          "K0": [
+            0,
+            10
+          ],
+          "K1": [
+            0.25,
+            11.89
+          ],
+          "K2": [
+            0.5,
+            14.14
+          ],
+          "K3": [
+            0.75,
+            16.82
+          ],
+          "K4": [
+            1,
+            20
+          ],
+          "K5": [
+            1.25,
+            23.78
+          ],
+          "K6": [
+            1.5,
+            28.28
+          ],
+          "K7": [
+            1.75,
+            33.64
+          ],
+          "K8": [
+            2,
+            40
+          ],
+          "K9": [
+            2.25,
+            47.57
+          ],
+          "K10": [
+            2.5,
+            56.57
+          ],
+          "K11": [
+            2.75,
+            67.27
+          ],
+          "K12": [
+            3,
+            80
+          ],
+          "G0": [
+            3,
+            80
+          ],
+          "G1": [
+            3.25,
+            95.14
+          ],
+          "G2": [
+            3.5,
+            113.14
+          ],
+          "G3": [
+            3.75,
+            134.54
+          ],
+          "G4": [
+            4,
+            160
+          ],
+          "Z": [
+            1.5,
+            22
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "h0",
+            "label": "0",
+            "at": "H0",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "h1",
+            "label": "1",
+            "at": "H1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "h2",
+            "label": "2",
+            "at": "H2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "h3",
+            "label": "3",
+            "at": "H3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "h4",
+            "label": "4",
+            "at": "H4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "\\text{hours}",
+            "at": "Xn",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "\\text{cells}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "rn",
+            "label": "\\text{residual (cells)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "warm"
+          },
+          {
+            "id": "t80",
+            "seg": [
+              "T80",
+              "T80b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "t160",
+            "seg": [
+              "T160",
+              "T160b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "n80",
+            "label": "80",
+            "at": "T80",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "n160",
+            "label": "160",
+            "at": "T160",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "yt"
+          },
+          {
+            "id": "exp",
+            "curve": [
+              "K0",
+              "K1",
+              "K2",
+              "K3",
+              "K4",
+              "K5",
+              "K6",
+              "K7",
+              "K8",
+              "K9",
+              "K10",
+              "K11",
+              "K12"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "ext",
+            "curve": [
+              "G0",
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "o0",
+            "dot": "O0",
+            "r": 14,
+            "group": "obs"
+          },
+          {
+            "id": "o1",
+            "dot": "O1",
+            "r": 14,
+            "group": "obs"
+          },
+          {
+            "id": "o2",
+            "dot": "O2",
+            "r": 14,
+            "group": "obs"
+          },
+          {
+            "id": "o3",
+            "dot": "O3",
+            "r": 14,
+            "group": "obs"
+          },
+          {
+            "id": "o4",
+            "dot": "O4",
+            "r": 13,
+            "ink": "gold"
+          },
+          {
+            "id": "c0",
+            "label": "10",
+            "at": "O0",
+            "dir": "ne",
+            "group": "counts"
+          },
+          {
+            "id": "c1",
+            "label": "20",
+            "at": "O1",
+            "dir": "n",
+            "group": "counts"
+          },
+          {
+            "id": "c2",
+            "label": "40",
+            "at": "O2",
+            "dir": "nw",
+            "group": "counts"
+          },
+          {
+            "id": "c3",
+            "label": "80",
+            "at": "O3",
+            "dir": "nw",
+            "group": "counts"
+          },
+          {
+            "id": "c4",
+            "label": "160?",
+            "at": "O4",
+            "dir": "w",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "zl",
+            "label": "\\text{all residuals }0",
+            "at": "Z",
+            "dir": "n",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more shape. An example culture has ten cells at hour zero, then twenty, forty, and eighty. Each hour, the count doubles.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Choose a model that follows the data."
+            },
+            {
+              "do": "show",
+              "target": [
+                "o0",
+                "c0"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o1",
+                "c1"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o2",
+                "c2"
+              ],
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o3",
+                "c3"
+              ],
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "10\\xrightarrow{\\times2}20\\xrightarrow{\\times2}40\\xrightarrow{\\times2}80",
+              "fresh": true,
+              "at": "doubles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Repeated multiplying suggests an exponential model: ten times two to the *x*.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "exp",
+              "at": "exponential",
+              "dur": 2.4
+            },
+            {
+              "do": "write",
+              "tex": "\\hat y=10\\cdot 2^x",
+              "fresh": true,
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It matches all four counts, so every residual is zero. Residuals check curves too.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "counts",
+                "yt",
+                "yn"
+              ],
+              "at": "matches"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K0": [
+                  0,
+                  0
+                ],
+                "K1": [
+                  0.25,
+                  0
+                ],
+                "K2": [
+                  0.5,
+                  0
+                ],
+                "K3": [
+                  0.75,
+                  0
+                ],
+                "K4": [
+                  1,
+                  0
+                ],
+                "K5": [
+                  1.25,
+                  0
+                ],
+                "K6": [
+                  1.5,
+                  0
+                ],
+                "K7": [
+                  1.75,
+                  0
+                ],
+                "K8": [
+                  2,
+                  0
+                ],
+                "K9": [
+                  2.25,
+                  0
+                ],
+                "K10": [
+                  2.5,
+                  0
+                ],
+                "K11": [
+                  2.75,
+                  0
+                ],
+                "K12": [
+                  3,
+                  0
+                ],
+                "O0": [
+                  0,
+                  0
+                ],
+                "O1": [
+                  1,
+                  0
+                ],
+                "O2": [
+                  2,
+                  0
+                ],
+                "O3": [
+                  3,
+                  0
+                ]
+              },
+              "at": "matches",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "rn",
+                "zl"
+              ],
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If the doubling continues, it predicts one hundred sixty cells at hour four. But fitting what we saw does not guarantee what comes next.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "rn",
+                "zl"
+              ],
+              "at": "If"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K0": [
+                  0,
+                  10
+                ],
+                "K1": [
+                  0.25,
+                  11.89
+                ],
+                "K2": [
+                  0.5,
+                  14.14
+                ],
+                "K3": [
+                  0.75,
+                  16.82
+                ],
+                "K4": [
+                  1,
+                  20
+                ],
+                "K5": [
+                  1.25,
+                  23.78
+                ],
+                "K6": [
+                  1.5,
+                  28.28
+                ],
+                "K7": [
+                  1.75,
+                  33.64
+                ],
+                "K8": [
+                  2,
+                  40
+                ],
+                "K9": [
+                  2.25,
+                  47.57
+                ],
+                "K10": [
+                  2.5,
+                  56.57
+                ],
+                "K11": [
+                  2.75,
+                  67.27
+                ],
+                "K12": [
+                  3,
+                  80
+                ],
+                "O0": [
+                  0,
+                  10
+                ],
+                "O1": [
+                  1,
+                  20
+                ],
+                "O2": [
+                  2,
+                  40
+                ],
+                "O3": [
+                  3,
+                  80
+                ]
+              },
+              "at": "If",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "yt",
+                "yn",
+                "counts"
+              ],
+              "at": "doubling"
+            },
+            {
+              "do": "draw",
+              "target": "ext",
+              "at": "continues",
+              "dur": 1.6
+            },
+            {
+              "do": "clear",
+              "at": "predicts"
+            },
+            {
+              "do": "write",
+              "tex": "10\\cdot 2^4=160",
+              "fresh": true,
+              "at": "predicts"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o4",
+                "c4"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "text",
+              "text": "A prediction, not an observation.",
+              "at": "guarantee"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.1,
+          -6.6,
+          6.4,
+          23.4
+        ],
+        "points": {
+          "Xa": [
+            0,
+            0
+          ],
+          "Xb": [
+            5.9,
+            0
+          ],
+          "Ya": [
+            0,
+            -2.4
+          ],
+          "Yb": [
+            0,
+            21.8
+          ],
+          "Yname": [
+            0,
+            22.7
+          ],
+          "X1": [
+            1,
+            -3.7
+          ],
+          "X2": [
+            2,
+            -3.7
+          ],
+          "X3": [
+            3,
+            -3.7
+          ],
+          "X4": [
+            4,
+            -3.7
+          ],
+          "X5": [
+            5,
+            -3.7
+          ],
+          "Xname": [
+            3,
+            -5.6
+          ],
+          "T5a": [
+            -0.07,
+            5
+          ],
+          "T5b": [
+            0.07,
+            5
+          ],
+          "T10a": [
+            -0.07,
+            10
+          ],
+          "T10b": [
+            0.07,
+            10
+          ],
+          "T15a": [
+            -0.07,
+            15
+          ],
+          "T15b": [
+            0.07,
+            15
+          ],
+          "T20a": [
+            -0.07,
+            20
+          ],
+          "T20b": [
+            0.07,
+            20
+          ],
+          "Rm2": [
+            0,
+            2
+          ],
+          "Rm2a": [
+            -0.07,
+            2
+          ],
+          "Rm2b": [
+            0.07,
+            2
+          ],
+          "Rm1": [
+            0,
+            6.5
+          ],
+          "Rm1a": [
+            -0.07,
+            6.5
+          ],
+          "Rm1b": [
+            0.07,
+            6.5
+          ],
+          "Rz": [
+            0,
+            11
+          ],
+          "Rza": [
+            -0.07,
+            11
+          ],
+          "Rzb": [
+            0.07,
+            11
+          ],
+          "Rp1": [
+            0,
+            15.5
+          ],
+          "Rp1a": [
+            -0.07,
+            15.5
+          ],
+          "Rp1b": [
+            0.07,
+            15.5
+          ],
+          "Rp2": [
+            0,
+            20
+          ],
+          "Rp2a": [
+            -0.07,
+            20
+          ],
+          "Rp2b": [
+            0.07,
+            20
+          ],
+          "O1": [
+            1,
+            13
+          ],
+          "O2": [
+            2,
+            12
+          ],
+          "O3": [
+            3,
+            16
+          ],
+          "O4": [
+            4,
+            20
+          ],
+          "O5": [
+            5,
+            19
+          ],
+          "P1": [
+            1,
+            12
+          ],
+          "P2": [
+            2,
+            14
+          ],
+          "P3": [
+            3,
+            16
+          ],
+          "P4": [
+            4,
+            18
+          ],
+          "P5": [
+            5,
+            20
+          ],
+          "Lm": [
+            3,
+            16
+          ],
+          "La": [
+            0.4,
+            10.8
+          ],
+          "Lb": [
+            5.6,
+            21.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "Xa",
+              "Xb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "1",
+            "at": "X1",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "2",
+            "at": "X2",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "3",
+            "at": "X3",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "4",
+            "at": "X4",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x5",
+            "label": "5",
+            "at": "X5",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "\\text{distance (miles)}",
+            "at": "Xname",
+            "dir": "c",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tname",
+            "label": "\\text{time (min)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "rname",
+            "label": "\\text{residual (min)}",
+            "at": "Yname",
+            "dir": "e",
+            "far": 0,
+            "ink": "warm"
+          },
+          {
+            "id": "t5",
+            "seg": [
+              "T5a",
+              "T5b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "t10",
+            "seg": [
+              "T10a",
+              "T10b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "t15",
+            "seg": [
+              "T15a",
+              "T15b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "t20",
+            "seg": [
+              "T20a",
+              "T20b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "T5a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "T10a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n15",
+            "label": "15",
+            "at": "T15a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "n20",
+            "label": "20",
+            "at": "T20a",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "tticks"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "Rm2a",
+              "Rm2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "Rm1a",
+              "Rm1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "Rza",
+              "Rzb"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "Rp1a",
+              "Rp1b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "Rp2a",
+              "Rp2b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "rticks"
+          },
+          {
+            "id": "m1",
+            "label": "-2",
+            "at": "Rm2a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "m2",
+            "label": "-1",
+            "at": "Rm1a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "m3",
+            "label": "0",
+            "at": "Rza",
+            "dir": "w",
+            "ink": "accent",
+            "group": "rticks"
+          },
+          {
+            "id": "m4",
+            "label": "1",
+            "at": "Rp1a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "m5",
+            "label": "2",
+            "at": "Rp2a",
+            "dir": "w",
+            "ink": "muted",
+            "group": "rticks"
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "Lm",
+              "La"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "Lm",
+              "Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "p1",
+            "dot": "P1",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "p2",
+            "dot": "P2",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "p3",
+            "dot": "P3",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "p4",
+            "dot": "P4",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "p5",
+            "dot": "P5",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "o1",
+            "dot": "O1",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "o2",
+            "dot": "O2",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "o3",
+            "dot": "O3",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "o4",
+            "dot": "O4",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "o5",
+            "dot": "O5",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "P1",
+              "O1"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "P2",
+              "O2"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "v4",
+            "vector": [
+              "P4",
+              "O4"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "v5",
+            "vector": [
+              "P5",
+              "O5"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our deliveries. Subtract the predictions, then magnify the misses: no curve, and no big miss. One two-minute miss did not make our rule bad.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is the delivery rule a good fit?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tticks",
+                "tname"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1": [
+                  1,
+                  0
+                ],
+                "O1": [
+                  1,
+                  1
+                ],
+                "P2": [
+                  2,
+                  0
+                ],
+                "O2": [
+                  2,
+                  -2
+                ],
+                "P3": [
+                  3,
+                  0
+                ],
+                "O3": [
+                  3,
+                  0
+                ],
+                "P4": [
+                  4,
+                  0
+                ],
+                "O4": [
+                  4,
+                  2
+                ],
+                "P5": [
+                  5,
+                  0
+                ],
+                "O5": [
+                  5,
+                  -1
+                ],
+                "Lm": [
+                  3,
+                  0
+                ],
+                "La": [
+                  0.4,
+                  0
+                ],
+                "Lb": [
+                  5.6,
+                  0
+                ]
+              },
+              "at": "Subtract",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "rname",
+              "at": "Subtract"
+            },
+            {
+              "do": "hide",
+              "target": "xax",
+              "at": "magnify"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1": [
+                  1,
+                  11
+                ],
+                "O1": [
+                  1,
+                  15.5
+                ],
+                "P2": [
+                  2,
+                  11
+                ],
+                "O2": [
+                  2,
+                  2
+                ],
+                "P3": [
+                  3,
+                  11
+                ],
+                "O3": [
+                  3,
+                  11
+                ],
+                "P4": [
+                  4,
+                  11
+                ],
+                "O4": [
+                  4,
+                  20
+                ],
+                "P5": [
+                  5,
+                  11
+                ],
+                "O5": [
+                  5,
+                  6.5
+                ],
+                "Lm": [
+                  3,
+                  11
+                ],
+                "La": [
+                  0.4,
+                  11
+                ],
+                "Lb": [
+                  5.6,
+                  11
+                ]
+              },
+              "at": "magnify",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "rticks",
+              "at": "misses"
+            },
+            {
+              "do": "text",
+              "text": "One 2-minute miss: the rule is not bad.",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A residual is observed minus predicted. A curve left in the residuals calls for a different model.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{residual}=y-\\hat y",
+              "fresh": true,
+              "at": "residual"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v4",
+                "v5"
+              ],
+              "at": "residual"
+            },
+            {
+              "do": "text",
+              "text": "A curve in the residuals: try another model.",
+              "at": "curve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Correlation, *r*, describes the straight-line pattern: its sign gives the direction, and its distance from zero gives the strength.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "straight-line"
+            },
+            {
+              "do": "text",
+              "text": "$r$: the sign is the direction; the distance from 0 is the strength.",
+              "at": "sign"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
