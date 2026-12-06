@@ -966,8 +966,9 @@ export function Page({
           <script src="/assets/campaign.js" data-campaign-endpoint={new URL("/api/v1/campaign-events", config.appUrl).href} defer />
           </>
         )}
-        {config.mode === "production" && config.appUrl && ["/amp/", "/esa/arkansas-efa/", "/esa/arizona-esa/", "/esa/new-hampshire-efa/"].includes(route) && (
-          <script src="/assets/acquisition.js" data-acquisition-endpoint={new URL("/api/v1/advertising/acquisition", config.appUrl).href} defer />
+        {/* Ad clicks land on the overview, the education-funds index and every guide the configuration publishes. */}
+        {config.mode === "production" && config.appUrl && (route === "/amp/" || route === "/esa/" || fundingForPath(route, config)) && (
+          <script src="/assets/acquisition.js" data-acquisition-endpoint={new URL("/api/v1/advertising/acquisition", config.appUrl).href} data-acquisition-source={route} defer />
         )}
       </head>
       <body>

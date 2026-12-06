@@ -7,14 +7,22 @@ import {
 import { fundedAttribution } from "./funded-entry";
 import { nativeRuntime } from "../native-runtime";
 import { keepaliveFetch } from "./keepalive";
+import { selfTitledPath } from "../../analytics/page-titles";
 
 export let entryCapture: Promise<unknown> = Promise.resolve();
 export function captureOpenAIEntry(): void {
   try {
+    // Public landing pages only (home, sign-up, the comparisons, with or
+    // without a trailing slash), read before the router or any redirect can
+    // drop the query string. The server checks the page and canonicalizes
+    // it (advertising/ad-click-sources.ts); this stays small for the pitch.
     if (
       nativeRuntime ||
       location.origin !== "https://amp.corpora.inc" ||
-      !["/", "/sign-up"].includes(location.pathname)
+      !(
+        ["/", "/sign-up"].includes(location.pathname) ||
+        selfTitledPath.test(location.pathname.replace(/\/$/, ""))
+      )
     )
       return;
     const url = new URL(location.href);
@@ -47,6 +55,7 @@ export function captureOpenAIEntry(): void {
     }
     if (navigator.webdriver) return;
     const clicks: ClickEvidence[] = [];
+    // The server keeps an OpenAI reference only from home or sign-up.
     const parsed =
       values.length === 1
         ? openaiClickIdentifiersSchema.safeParse({ oppref: values[0] })

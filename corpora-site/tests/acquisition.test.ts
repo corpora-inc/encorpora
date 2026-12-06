@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../src/acquisition-client.js',import.meta.url),'utf8');
-function run(search:string, privacy={}, pathname='/esa/arkansas-efa/', cookie='') {
+// The page's build names the landing page it is (`data-acquisition-source`).
+function run(search:string, privacy={}, pathname='/esa/arkansas-efa/', cookie='', landing:string|null=pathname) {
   const sent:{url:string,options:{body:string,credentials:string,referrerPolicy:string}}[]=[];
   const replaced:string[]=[];
   runInNewContext(source,{
-    document:{querySelector:()=>({dataset:{acquisitionEndpoint:'https://amp.corpora.inc/api/v1/advertising/acquisition'}}),cookie},
+    document:{querySelector:()=>({dataset:{acquisitionEndpoint:'https://amp.corpora.inc/api/v1/advertising/acquisition',...(landing===null?{}:{acquisitionSource:landing})}}),cookie},
     location:{pathname,search,hash:''}, navigator:privacy, URLSearchParams,
     history:{state:null,replaceState:(_state:unknown,_title:string,url:string)=>replaced.push(url)},
     fetch:(url:string,options:typeof sent[number]['options'])=>{sent.push({url,options});return Promise.resolve();},
@@ -24,15 +25,18 @@ test('ad identifiers travel only in a first-party POST and are removed from the 
   assert.equal(body.labels.creative,'efa-math'); assert.ok(!JSON.stringify(body).includes('not-collected'));
   assert.ok(!result.replaced[0].includes('gclid')&&!result.replaced[0].includes('fbclid'));
 });
-test('privacy signals clear the opaque reference without transmitting ad identifiers',()=>{
-  for(const privacy of [{globalPrivacyControl:true},{doNotTrack:'1'}]) {
-    const result=run('?fbclid=Private_Click',privacy);
-    assert.deepEqual(JSON.parse(result.sent[0].options.body),{optOut:true});
-    assert.equal(result.replaced[0],'/esa/arkansas-efa/');
-  }
+test('Global Privacy Control clears the opaque reference without transmitting ad identifiers',()=>{
+  const result=run('?fbclid=Private_Click',{globalPrivacyControl:true});
+  assert.deepEqual(JSON.parse(result.sent[0].options.body),{optOut:true});
+  assert.equal(result.replaced[0],'/esa/arkansas-efa/');
+});
+test('Do Not Track alone does not stop ad-click collection (the app and server ignore it too)',()=>{
+  const result=run('?fbclid=Meta_DNT&gclid=Google_DNT',{doNotTrack:'1'});
+  assert.deepEqual(JSON.parse(result.sent[0].options.body).clicks,[{provider:'google',identifiers:{gclid:'Google_DNT'}},{provider:'meta',identifiers:{fbclid:'Meta_DNT'}}]);
+  assert.equal(result.replaced[0],'/esa/arkansas-efa/');
 });
 test('learner routes, organic visits and malformed or duplicate identifiers do not capture',()=>{
-  for(const result of [run('?gclid=Click',{},'/try'),run('?utm_source=google'),run('?gclid=one&gclid=two'),run('?gclid=person%40example.test')]) assert.equal(result.sent.length,0);
+  for(const result of [run('?gclid=Click',{},'/try','','/esa/arkansas-efa/'),run('?gclid=Click',{},'/esa/arkansas-efa/','',null),run('?utm_source=google'),run('?gclid=one&gclid=two'),run('?gclid=person%40example.test')]) assert.equal(result.sent.length,0);
 });
 test('existing Meta cookie values are preserved, never generated in the browser',()=>{
   const result=run('?fbclid=Meta_1',{},'/esa/arkansas-efa/','_fbc=fb.1.1790000000000.Meta_1; _fbp=fb.1.1790000000000.123');
@@ -62,7 +66,7 @@ test('AMP overview sitelinks capture owned click evidence and honor privacy',()=
   const optedOut=run('?gclid=Overview_1',{globalPrivacyControl:true},'/amp/');
   assert.deepEqual(JSON.parse(optedOut.sent[0].options.body),{optOut:true});
   assert.equal(optedOut.replaced[0],'/amp/');
-  assert.equal(run('?gclid=Overview_1',{},'/samples/').sent.length,0);
+  assert.equal(run('?gclid=Overview_1',{},'/samples/','','/amp/').sent.length,0);
 });
 
 test('production overview includes capture while previews and sample pages do not',async()=>{
@@ -131,4 +135,41 @@ test("NH landing capture retains fixed labels and removes click identifiers unde
   assert.equal(body.labels.creative, "nh-efa-adaptive-v1");
   assert.ok(!result.replaced[0].includes("gclid"));
   assert.deepEqual(JSON.parse(run(search, {globalPrivacyControl:true}, "/esa/new-hampshire-efa/").sent[0].options.body), {optOut:true});
+});
+
+test('every education-funds guide and the funds index record a click, with or without labels',()=>{
+  for(const path of ['/esa/','/esa/utah-fits-all/','/esa/utah-carson-smith-opportunity-scholarship/','/esa/wyoming-esa/']){
+    const bare=run('?gclid=Guide_1&utm_source=google',{},path);
+    assert.deepEqual(JSON.parse(bare.sent[0].options.body),{clicks:[{provider:'google',identifiers:{gclid:'Guide_1'}}],sourcePath:path});
+    assert.equal(bare.replaced[0],`${path}?utm_source=google`);
+    const labelled=JSON.parse(run('?gclid=Guide_1&utm_campaign=az-esa-launch&utm_source=google&utm_medium=cpc&utm_content=az-esa-math',{},path).sent[0].options.body);
+    assert.deepEqual(labelled.labels,{campaign:'az-esa-launch',source:'google',medium:'cpc',creative:'az-esa-math'});
+    const optedOut=run('?gclid=Guide_1',{globalPrivacyControl:true},path);
+    assert.deepEqual(JSON.parse(optedOut.sent[0].options.body),{optOut:true});
+    assert.equal(optedOut.replaced[0],path);
+    const dnt=run('?gclid=Guide_1',{doNotTrack:'1'},path);
+    assert.deepEqual(JSON.parse(dnt.sent[0].options.body),{clicks:[{provider:'google',identifiers:{gclid:'Guide_1'}}],sourcePath:path});
+    assert.equal(dnt.replaced[0],path);
+  }
+});
+
+test('production guide pages and the funds index carry capture; other pages do not',async()=>{
+  const {buildSite}=await import('../src/build.js');
+  const {configSchema}=await import('../src/config.js');
+  const {mkdtemp,readFile,rm}=await import('node:fs/promises');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const dir=await mkdtemp(join(tmpdir(),'amp-guide-acquisition-'));
+  const {guidedFundingFixture}=await import('./funding-fixture.js');
+  const funding=[{...guidedFundingFixture,state:'UT',page:{...guidedFundingFixture.page,slug:'utah-fits-all',presentation:undefined}},{...guidedFundingFixture,state:'WY',page:undefined}];
+  const config=configSchema.parse({funding,mode:'production',siteUrl:'https://site.example.invalid',appUrl:'https://app.example.invalid',supportEmail:'support@example.invalid',legalReviewed:true,operator:{legalName:'Synthetic operator',postalAddress:'Synthetic address',telephone:'Synthetic telephone'},privacy:{placementBasis:'Synthetic basis',retention:'Synthetic retention',providers:[{name:'Synthetic provider',purpose:'Synthetic purpose',retention:'Synthetic retention'}]}});
+  const tag=(path:string)=>`data-acquisition-endpoint="https://app.example.invalid/api/v1/advertising/acquisition" data-acquisition-source="${path}"`;
+  try{
+    await buildSite(config,dir);
+    assert.ok((await readFile(join(dir,'esa/utah-fits-all/index.html'),'utf8')).includes(tag('/esa/utah-fits-all/')));
+    assert.ok((await readFile(join(dir,'esa/index.html'),'utf8')).includes(tag('/esa/')));
+    assert.ok((await readFile(join(dir,'amp/index.html'),'utf8')).includes(tag('/amp/')));
+    assert.ok(!(await readFile(join(dir,'samples/index.html'),'utf8')).includes('data-acquisition-endpoint'));
+    assert.ok(!(await readFile(join(dir,'index.html'),'utf8')).includes('data-acquisition-endpoint'));
+  }finally{await rm(dir,{recursive:true,force:true});}
 });

@@ -36,7 +36,7 @@ existing verified-signup action.
 Exports require verification and delivery within 24 hours of the signup
 context. Google applies the consent state from the matching web interaction;
 ad user data and personalization are explicitly denied. Learning screens and
-learning activity remain outside GA4. DNT/GPC and Google-sharing withdrawal
+learning activity remain outside GA4. GPC and Google-sharing withdrawal
 prevent export. Browser identifiers are cleared after dispatch or expiry;
 account export/deletion includes the remaining receipt, which expires after
 90 days.

@@ -12,16 +12,11 @@ import {
   providerClickIdentifiers,
   type ClickEvidence,
 } from "./click-identifiers.js";
+import { isAdClickSourceUrl } from "./ad-click-sources.js";
 
 export const AD_CLICK_SOURCE_URL = "https://corpora.inc/esa/arkansas-efa/";
-export const adClickSourceSchema = z.enum([
-  AD_CLICK_SOURCE_URL,
-  "https://amp.corpora.inc/",
-  "https://amp.corpora.inc/sign-up",
-  "https://corpora.inc/amp/",
-  "https://corpora.inc/esa/arizona-esa/",
-  "https://corpora.inc/esa/new-hampshire-efa/",
-]);
+/** A real landing page's exact URL (`ad-click-sources.ts`). */
+export const adClickSourceSchema = z.string().refine(isAdClickSourceUrl);
 const tokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const digest = (v: string) => createHash("sha256").update(v).digest("hex");
 const targetSchema = z.discriminatedUnion("kind", [

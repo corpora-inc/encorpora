@@ -11,6 +11,11 @@ import {
   purgeAcquisition,
 } from "../src/advertising/acquisition.js";
 import { orderClickEvidence } from "../src/advertising/click-evidence.js";
+import {
+  completeSignup,
+  createSignupIntent,
+} from "../src/parent-followup/repository.js";
+import { signupNotice } from "../src/parent-followup/contracts.js";
 import { changeAdvertisingPermission } from "../src/advertising/permission.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import { registerFundingPurchaseRoutes } from "../src/funding-purchase/routes.js";
@@ -642,5 +647,100 @@ test(
         ).rows,
         [{ provider: "google" }],
       );
+    }),
+);
+
+for (const [landingOrigin, sourcePath] of [
+  ["https://amp.corpora.inc", "/versus/aleks"],
+  ["https://amp.corpora.inc", "/versus"],
+  ["https://corpora.inc", "/esa/utah-fits-all/"],
+  ["https://corpora.inc", "/esa/"],
+] as const)
+  test(
+    `a click landing on ${landingOrigin}${sourcePath} without labels is kept for a later signup`,
+    enabled,
+    async () =>
+      fixture(async (pool) => {
+        const app = Fastify();
+        try {
+          await registerAcquisitionRoutes(app, { pool, origin });
+          const capture = await app.inject({
+            method: "POST",
+            url: "/api/v1/advertising/acquisition",
+            headers: { origin: landingOrigin },
+            payload: {
+              sourcePath,
+              clicks: [
+                {
+                  provider: "google",
+                  identifiers: { gclid: "Synthetic_Landing" },
+                },
+              ],
+            },
+          });
+          assert.equal(capture.statusCode, 204, capture.body);
+          assert.deepEqual(
+            (
+              await pool.query(
+                "SELECT source_url,campaign_labels FROM amp_ad_click_evidence",
+              )
+            ).rows,
+            [
+              {
+                source_url: `${landingOrigin}${sourcePath}`,
+                campaign_labels: {},
+              },
+            ],
+          );
+          const cookie = String(capture.headers["set-cookie"]).split(";")[0]!;
+          // Later, in the same browser: the signup page reads the same cookie.
+          const intent = await createSignupIntent(
+            pool,
+            { program: "ar-efa", newsletter: false, notice: signupNotice },
+            cookie,
+          );
+          await pool.query(
+            "INSERT INTO amp_auth_users(id,name,email,\"emailVerified\") VALUES ('landed','Parent','landed@example.invalid',true)",
+          );
+          await completeSignup(pool, `amp.parent-signup=${intent}`, "landed");
+          assert.equal(
+            (
+              await pool.query(
+                "SELECT j.account_id FROM amp_parent_followups p JOIN amp_ad_click_journeys j ON j.id=p.acquisition_journey_id WHERE p.user_id='landed'",
+              )
+            ).rows[0]?.account_id,
+            "amp|landed",
+          );
+        } finally {
+          await app.close();
+        }
+      }),
+  );
+
+test(
+  "the table refuses a landing URL outside the canonical shapes",
+  enabled,
+  async () =>
+    fixture(async (pool) => {
+      const journey = (
+        await pool.query(
+          "INSERT INTO amp_ad_click_journeys(id,token_digest,created_at,expires_at) VALUES (gen_random_uuid(),repeat('a',64),clock_timestamp(),clock_timestamp()+interval '1 day') RETURNING id",
+        )
+      ).rows[0].id;
+      for (const url of [
+        "https://amp.corpora.inc/try",
+        "https://amp.corpora.inc/versus/aleks?gclid=x",
+        "https://corpora.inc/esa/utah-fits-all",
+        "https://corpora.inc/samples/",
+      ])
+        await assert.rejects(
+          pool.query(
+            `INSERT INTO amp_ad_click_evidence(id,journey_id,provider,identifiers,evidence_digest,observed_at,source_url,click_digest,first_observed_at)
+           VALUES (gen_random_uuid(),$1,'google','{"gclid":"x"}',repeat('b',64),clock_timestamp(),$2,repeat('c',64),clock_timestamp())`,
+            [journey, url],
+          ),
+          /amp_ad_click_evidence_source_url_check/,
+          url,
+        );
     }),
 );

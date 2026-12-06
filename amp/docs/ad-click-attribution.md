@@ -1,14 +1,36 @@
 # Ad click evidence and purchase attribution
 
-The Arkansas marketing page captures acquisition identifiers separately
-from learner activity and binds each provider's last observed click before an
-owned invoice or checkout was created. A binding does not establish payment,
-permission to share information, or platform attribution.
+AMP's ad landing pages capture acquisition identifiers separately from learner
+activity and bind each provider's last observed click before an owned invoice
+or checkout was created. A binding does not establish payment, permission to
+share information, or platform attribution.
+
+## Where a click is recorded
+
+| Origin | Pages | Client |
+| --- | --- | --- |
+| `https://amp.corpora.inc` | `/` and `/sign-up` | `src/web/lib/openai-acquisition.ts` |
+| `https://amp.corpora.inc` | `/versus` and every `/versus/<slug>` in `src/versus/catalog.json` | `src/web/lib/openai-acquisition.ts` |
+| `https://corpora.inc` | `/amp/`, `/esa/` and every `/esa/<slug>/` guide the site configuration publishes | `corpora-site/src/acquisition-client.js` |
+
+The landing-page shapes live in `src/advertising/landing-paths.ts`. The app
+client checks the same comparison shape (`selfTitledPath`) at boot, before
+the router runs, so a comparison page keeps its click when the visitor signs
+up later. It sends the path as served, with or without a trailing slash; the
+server stores it without one. The site build adds the capture
+script, naming its page, only to the overview, the funds index and each
+configured guide. The server (`src/advertising/ad-click-sources.ts`) accepts a
+page only from the origin that serves it, checks comparisons against the
+versus catalog and guides against the site's slug rule, and stores the
+canonical URL. Learning routes, query strings and other URLs are refused.
+Migration 0172 keeps the same shapes in the table. The server keeps an
+OpenAI reference only from `/` and `/sign-up` and drops it from any other
+page.
 
 `retainAdClick` accepts Google `gclid`, `gbraid` and `wbraid`, or Meta `fbclid`,
 `fbc` and `fbp`. Values are case-sensitive and are not hashed for provider
-matching. The repository records the server observation time and the fixed
-Arkansas marketing-page address. It rejects arbitrary URLs, learner fields,
+matching. The repository records the server observation time and the
+canonical landing-page address. It rejects arbitrary URLs, learner fields,
 empty identifiers, future Meta cookie times and mixed-provider payloads.
 
 The opaque browser handle is a random 256-bit value; only its SHA-256 digest is
@@ -42,7 +64,7 @@ empty bindings.
 
 ## Collection and purchase binding
 
-The production Arkansas page loads `acquisition-client.js`. It sends actual
+The site's landing pages load `acquisition-client.js`. It sends actual
 Google click IDs and an actual Meta click ID with any existing Meta cookies to
 `POST /api/v1/advertising/acquisition`. Only allowlisted campaign labels accompany
 the IDs. The page removes click parameters from its address and never adds them
@@ -63,8 +85,10 @@ ownership under the exclusive account privacy lock. Invalid, missing or expired
 handles do not block purchasing. A failed binding logs only a fixed diagnostic;
 no handle, provider identifier or request body enters that log.
 
-Global Privacy Control and Do Not Track stop collection and clear the cookie.
-On authenticated requests they also invoke existing permission withdrawal.
+Global Privacy Control stops collection and clears the cookie, on the site, in
+the app and on the server. Do Not Track has no legal force and is ignored
+everywhere (#2334); the privacy notice says so. On authenticated requests GPC
+also invokes existing permission withdrawal.
 Provider withdrawal deletes the associated evidence and prevents binding new
 evidence for that provider until the preference changes. Learning withdrawal
 and deletion erase both providers' associated evidence. Family exports include

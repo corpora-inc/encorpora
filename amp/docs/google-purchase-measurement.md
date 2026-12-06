@@ -18,7 +18,7 @@ Before enabling delivery, verify the deployed adult preference, live purchase/re
 
 ## Adult permission and payment evidence
 
-Family → Privacy → Purchase measurement is optional and defaults off. It requires a confirmed AMP adult email, own-email attestation and explicit permission for the current notice. It expires after one year. External identities without a confirmed AMP account record cannot authorize sharing. Price, buying and learning access do not depend on this choice. GPC/DNT, learning-consent withdrawal, learning-data deletion and expiry of current consent evidence revoke permission. Withdrawal stops future event sharing; it cannot recall data already received by Google.
+Family → Privacy → Purchase measurement is optional and defaults off. It requires a confirmed AMP adult email, own-email attestation and explicit permission for the current notice. It expires after one year. External identities without a confirmed AMP account record cannot authorize sharing. Price, buying and learning access do not depend on this choice. GPC, learning-consent withdrawal, learning-data deletion and expiry of current consent evidence revoke permission. Withdrawal stops future event sharing; it cannot recall data already received by Google.
 
 The current permission must predate the payment and match the queued revision, notice, dates and confirmed address at delivery. Email or notice changes require a fresh grant. A regrant cannot revive a cancelled preparation or authorize older payments. The response preserves the legacy `noticeVersion` field for shipped clients; `currentNoticeVersion` carries the actual server notice. Stale forms cannot grant a newer notice or undo withdrawal.
 
