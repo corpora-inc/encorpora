@@ -1,0 +1,462 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { migrate } from "../scripts/migrate.js";
+import {
+  createSignupIntent,
+  completeSignup,
+  markSignupVerified,
+} from "../src/parent-followup/repository.js";
+import { signupNotice } from "../src/parent-followup/contracts.js";
+import { retainAdClick } from "../src/advertising/click-evidence.js";
+import { FamilyRepository } from "../src/family/repository.js";
+import {
+  googleMilestoneRequest,
+  type GoogleMilestoneEvent,
+} from "../src/advertising/google-data-manager.js";
+import {
+  collectMilestoneConversions,
+  deliverMilestoneConversion,
+  diagnoseMilestoneConversions,
+  milestoneDryRun,
+  milestoneMeasurementConfig,
+  milestoneReport,
+} from "../src/advertising/milestone-measurement.js";
+import {
+  collectSignupConversions,
+  deliverSignupConversion,
+} from "../src/advertising/signup-measurement.js";
+
+const learnerAdded = {
+  conversionCustomerId: "1234567890",
+  conversionActionId: "111",
+};
+const invoiceStarted = {
+  conversionCustomerId: "1234567890",
+  conversionActionId: "222",
+};
+const accepted = {
+  kind: "accepted" as const,
+  requestId: "synthetic",
+  destinationFingerprint: "synthetic",
+  submittedRecords: 1 as const,
+  fieldWarningCount: 0,
+};
+
+test(
+  "Google milestone conversions: eligible ad-attributed account holders only, once each, at the milestone's time, nothing about a learner",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async () => {
+    const url = process.env.AMP_TEST_DATABASE_URL!;
+    const schema = `milestones_${randomUUID().replaceAll("-", "")}`;
+    const admin = new Pool({ connectionString: url, max: 1 });
+    const scoped = new URL(url);
+    scoped.searchParams.set("options", `-c search_path=${schema}`);
+    const pool = new Pool({ connectionString: scoped.href, max: 5 });
+    const count = async (sql: string) =>
+      (await pool.query(sql)).rows[0].n as number;
+    try {
+      await admin.query(`CREATE SCHEMA ${schema}`);
+      await migrate(scoped.href);
+
+      /** A new parent account; `clickDaysAgo` gives it a Google ad click. */
+      async function parent(
+        id: string,
+        {
+          clickDaysAgo,
+          verified = true,
+        }: { clickDaysAgo?: number; verified?: boolean },
+      ) {
+        let cookie: string | undefined;
+        if (clickDaysAgo !== undefined) {
+          const client = await pool.connect();
+          try {
+            await client.query("BEGIN");
+            const click = await retainAdClick(
+              client,
+              { provider: "google", identifiers: { gclid: `click-${id}` } },
+              undefined,
+              { campaign: "ar-efa-launch", source: "google", medium: "cpc" },
+              undefined,
+              "https://amp.corpora.inc/sign-up",
+            );
+            await client.query("COMMIT");
+            cookie = `__Host-amp-acquisition=${click.token}`;
+          } finally {
+            client.release();
+          }
+        }
+        const token = await createSignupIntent(
+          pool,
+          { program: "ar-efa", newsletter: false, notice: signupNotice },
+          cookie,
+        );
+        await pool.query(
+          "INSERT INTO amp_auth_users(id,name,email,\"emailVerified\") VALUES ($1,'Parent',$2,$3)",
+          [id, `${id}@example.com`, verified],
+        );
+        await completeSignup(pool, `amp.parent-signup=${token}`, id);
+        await markSignupVerified(pool, id);
+        if (clickDaysAgo !== undefined)
+          await pool.query(
+            `UPDATE amp_ad_click_evidence SET first_observed_at=now()-$2*interval '1 day',observed_at=now()-$2*interval '1 day'
+             WHERE journey_id=(SELECT acquisition_journey_id FROM amp_parent_followups WHERE user_id=$1)`,
+            [id, clickDaysAgo],
+          );
+      }
+      async function milestone(id: string, step: string, daysAgo: number) {
+        await pool.query(
+          "INSERT INTO amp_activation_milestones(account_id,step,persona,first_at) VALUES ($1,$2,'parent',date_trunc('milliseconds',now()-$3*interval '1 day'))",
+          [`amp|${id}`, step, daysAgo],
+        );
+      }
+      async function invoice(id: string, daysAgo: number) {
+        const learner = `learner-of-${id}`;
+        await pool.query(
+          "INSERT INTO amp_learners(id,account_id,name) VALUES ($1,$2,'Child Name') ON CONFLICT DO NOTHING",
+          [learner, `amp|${id}`],
+        );
+        await pool.query(
+          `INSERT INTO amp_funding_requests(id,account_id,learner_id,idempotency_key,offer_id,offer_revision,offer_snapshot,status,created_at,expires_at)
+           VALUES ($1,$2,$3,$4,'fixture-offer','1','{"programId":"ar-efa","jurisdiction":"AR"}','prepared',
+             date_trunc('milliseconds',now()-$5*interval '1 day'),now()+interval '1 day')`,
+          [randomUUID(), `amp|${id}`, learner, randomUUID(), daysAgo],
+        );
+      }
+      const firstAt = async (id: string, step: string) =>
+        (
+          await pool.query(
+            "SELECT first_at FROM amp_activation_milestones WHERE account_id=$1 AND step=$2",
+            [`amp|${id}`, step],
+          )
+        ).rows[0].first_at.toISOString();
+
+      // Eligible: a Google click 40 days ago, a learner 30 days ago (inside
+      // the click window: a backfill), invoices 10 and 5 days ago.
+      await parent("eligible", { clickDaysAgo: 40 });
+      await milestone("eligible", "account_created", 40);
+      await milestone("eligible", "learner_added", 30);
+      await milestone("eligible", "first_answer", 30);
+      await milestone("eligible", "answers_20", 29);
+      await invoice("eligible", 10);
+      await invoice("eligible", 5);
+      // Ineligible, each for one reason.
+      await parent("unverified", { clickDaysAgo: 3, verified: false });
+      await milestone("unverified", "learner_added", 1);
+      await parent("organic", {});
+      await milestone("organic", "learner_added", 1);
+      await invoice("organic", 1);
+      await parent("before-click", { clickDaysAgo: 5 });
+      await milestone("before-click", "learner_added", 6);
+      await parent("stale", { clickDaysAgo: 92 });
+      await milestone("stale", "learner_added", 89.5);
+      await parent("withdrawn", { clickDaysAgo: 3 });
+      await milestone("withdrawn", "learner_added", 1);
+      await pool.query(
+        "INSERT INTO amp_ad_collection_withdrawals(account_id,provider) VALUES ('amp|withdrawn','google')",
+      );
+      // Learning milestones alone are never sent.
+      await parent("learning", { clickDaysAgo: 3 });
+      await milestone("learning", "first_answer", 1);
+      await milestone("learning", "answers_20", 1);
+      // Eligible when collected, withdrawn before delivery.
+      await parent("late-withdrawal", { clickDaysAgo: 3 });
+      await milestone("late-withdrawal", "learner_added", 1);
+
+      // Off by default: no destination, nothing collected.
+      const off = milestoneMeasurementConfig.parse({});
+      assert.deepEqual(await collectMilestoneConversions(pool, off), {});
+      assert.equal(
+        await count("SELECT count(*)::int n FROM amp_google_milestone_exports"),
+        0,
+      );
+
+      // A dry run counts, writes nothing and sends nothing.
+      const both = milestoneMeasurementConfig.parse({
+        learner_added: learnerAdded,
+        invoice_started: invoiceStarted,
+      });
+      assert.deepEqual(await milestoneDryRun(pool, both), {
+        learner_added: { reached: 6, eligible: 2 },
+        invoice_started: { reached: 2, eligible: 1 },
+      });
+      assert.equal(
+        await count("SELECT count(*)::int n FROM amp_google_milestone_exports"),
+        0,
+      );
+
+      // One destination configured: only that milestone is collected.
+      const learnerOnly = milestoneMeasurementConfig.parse({
+        learner_added: learnerAdded,
+      });
+      assert.deepEqual(await collectMilestoneConversions(pool, learnerOnly), {
+        learner_added: 2,
+      });
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT user_id FROM amp_google_milestone_exports WHERE milestone='learner_added' ORDER BY user_id",
+          )
+        ).rows.map((r) => r.user_id),
+        ["eligible", "late-withdrawal"],
+      );
+      assert.equal(
+        await count(
+          "SELECT count(*)::int n FROM amp_google_milestone_exports WHERE milestone<>'learner_added'",
+        ),
+        0,
+        "an unconfigured milestone is not collected",
+      );
+      // Adding the second destination is configuration only.
+      assert.deepEqual(await collectMilestoneConversions(pool, both), {
+        learner_added: 0,
+        invoice_started: 1,
+      });
+      assert.deepEqual(
+        await collectMilestoneConversions(pool, both),
+        { learner_added: 0, invoice_started: 0 },
+        "one conversion per account and milestone",
+      );
+
+      // Withdrawal after collection stops delivery; nothing is sent for it.
+      await pool.query(
+        "INSERT INTO amp_ad_collection_withdrawals(account_id,provider) VALUES ('amp|late-withdrawal','google')",
+      );
+      const sent: Record<string, GoogleMilestoneEvent[]> = {
+        learner_added: [],
+        invoice_started: [],
+      };
+      const bodies: unknown[] = [];
+      for (const [name, destination] of [
+        ["learner_added", learnerAdded],
+        ["invoice_started", invoiceStarted],
+      ] as const) {
+        const client = {
+          milestone: async (input: GoogleMilestoneEvent, mode?: string) => {
+            assert.equal(mode, "ingest");
+            sent[name]!.push(input);
+            bodies.push(googleMilestoneRequest(destination, input, "ingest"));
+            return accepted;
+          },
+        };
+        while (
+          await deliverMilestoneConversion(pool, name, destination, client)
+        );
+        assert.equal(
+          await deliverMilestoneConversion(pool, name, destination, {
+            milestone: async () => assert.fail("duplicate milestone"),
+          }),
+          false,
+        );
+      }
+      assert.equal(sent.learner_added!.length, 1);
+      assert.equal(sent.invoice_started!.length, 1);
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT user_id,milestone,stopped_reason,processing FROM amp_google_milestone_exports ORDER BY user_id,milestone",
+          )
+        ).rows,
+        [
+          {
+            user_id: "eligible",
+            milestone: "invoice_started",
+            stopped_reason: null,
+            processing: "PROCESSING",
+          },
+          {
+            user_id: "eligible",
+            milestone: "learner_added",
+            stopped_reason: null,
+            processing: "PROCESSING",
+          },
+          {
+            user_id: "late-withdrawal",
+            milestone: "learner_added",
+            stopped_reason: "attribution-withdrawn",
+            processing: null,
+          },
+        ],
+      );
+
+      // Event time is the milestone's own time, not the export's; the
+      // invoice milestone is the account's first invoice.
+      assert.equal(
+        sent.learner_added![0]!.occurredAt,
+        await firstAt("eligible", "learner_added"),
+      );
+      const firstInvoice = (
+        await pool.query(
+          "SELECT min(created_at) AS at FROM amp_funding_requests WHERE account_id='amp|eligible'",
+        )
+      ).rows[0].at.toISOString();
+      assert.equal(sent.invoice_started![0]!.occurredAt, firstInvoice);
+      assert.match(
+        sent.learner_added![0]!.transactionId,
+        /^amp_learner_added_[a-f0-9]{32}$/,
+      );
+      assert.match(
+        sent.invoice_started![0]!.transactionId,
+        /^amp_invoice_started_[a-f0-9]{32}$/,
+      );
+      // Only the click, a random reference and the time leave AMP.
+      const text = JSON.stringify(bodies);
+      assert.match(text, /click-eligible/);
+      assert.doesNotMatch(
+        text,
+        /eligible@|example\.com|amp\||learner-of|Child Name|"eligible"|ar-efa|conversionValue|currency|birth|grade|answer/i,
+      );
+      for (const body of bodies as Array<{ events: object[] }>)
+        assert.deepEqual(Object.keys(body.events[0]!).sort(), [
+          "adIdentifiers",
+          "consent",
+          "eventSource",
+          "eventTimestamp",
+          "transactionId",
+        ]);
+
+      // Diagnostics read the receipt only.
+      const diagnosed = await diagnoseMilestoneConversions(
+        pool,
+        "learner_added",
+        learnerAdded,
+        {
+          status: async () => ({
+            status: "SUCCESS" as const,
+            recordCount: "1",
+            warnings: [],
+            errors: [],
+            fieldWarningCount: 0,
+          }),
+        },
+      );
+      assert.equal(diagnosed, 1);
+      assert.deepEqual(await milestoneReport(pool), [
+        { milestone: "invoice_started", state: "PROCESSING", count: 1 },
+        { milestone: "learner_added", state: "SUCCESS", count: 1 },
+        {
+          milestone: "learner_added",
+          state: "stopped:attribution-withdrawn",
+          count: 1,
+        },
+      ]);
+
+      // The parent's data export shows what was shared, and when.
+      const exported = [];
+      for await (const line of new FamilyRepository(pool).export(
+        "amp|eligible",
+      ))
+        exported.push(JSON.parse(line));
+      assert.deepEqual(
+        exported
+          .filter((x) => x.type === "milestone-ad-measurement")
+          .map((x) => [x.data.milestone, x.data.processing])
+          .sort(),
+        [
+          ["invoice_started", "PROCESSING"],
+          ["learner_added", "SUCCESS"],
+        ],
+      );
+
+      // Expiry: a queued milestone older than Google's window stops unsent.
+      await parent("expiring", { clickDaysAgo: 3 });
+      await milestone("expiring", "learner_added", 1);
+      assert.deepEqual(await collectMilestoneConversions(pool, learnerOnly), {
+        learner_added: 1,
+      });
+      await pool.query(
+        `UPDATE amp_google_milestone_exports SET payload=jsonb_set(payload,'{occurredAt}',to_jsonb(to_char((now()-interval '89 days 1 hour') AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))
+         WHERE user_id='expiring'`,
+      );
+      assert.equal(
+        await deliverMilestoneConversion(pool, "learner_added", learnerAdded, {
+          milestone: async () => assert.fail("expired milestone sent"),
+        }),
+        true,
+      );
+      assert.equal(
+        await count(
+          "SELECT count(*)::int n FROM amp_google_milestone_exports WHERE user_id='expiring' AND stopped_reason='event-expired'",
+        ),
+        1,
+      );
+
+      // A provider failure retries the same event later; Google deduplicates
+      // its transaction reference.
+      await parent("retry", { clickDaysAgo: 3 });
+      await milestone("retry", "learner_added", 1);
+      await collectMilestoneConversions(pool, learnerOnly);
+      const tried: string[] = [];
+      assert.equal(
+        await deliverMilestoneConversion(pool, "learner_added", learnerAdded, {
+          milestone: async (input: GoogleMilestoneEvent) => {
+            tried.push(input.transactionId);
+            throw new Error("synthetic transport failure");
+          },
+        }),
+        true,
+      );
+      await pool.query(
+        "UPDATE amp_google_milestone_exports SET available_at=now() WHERE user_id='retry'",
+      );
+      await deliverMilestoneConversion(pool, "learner_added", learnerAdded, {
+        milestone: async (input: GoogleMilestoneEvent) => {
+          tried.push(input.transactionId);
+          return accepted;
+        },
+      });
+      assert.equal(tried.length, 2);
+      assert.equal(tried[0], tried[1]);
+
+      // Learning-data deletion of the milestone stops an unsent export.
+      await parent("erased", { clickDaysAgo: 3 });
+      await milestone("erased", "learner_added", 1);
+      await collectMilestoneConversions(pool, learnerOnly);
+      await pool.query(
+        "DELETE FROM amp_activation_milestones WHERE account_id='amp|erased'",
+      );
+      await deliverMilestoneConversion(pool, "learner_added", learnerAdded, {
+        milestone: async () => assert.fail("erased milestone sent"),
+      });
+      assert.equal(
+        await count(
+          "SELECT count(*)::int n FROM amp_google_milestone_exports WHERE user_id='erased' AND stopped_reason='milestone-removed'",
+        ),
+        1,
+      );
+
+      // Removing the click evidence removes the copied payloads.
+      await pool.query(
+        "DELETE FROM amp_ad_click_evidence WHERE journey_id IN (SELECT id FROM amp_ad_click_journeys WHERE account_id='amp|eligible')",
+      );
+      assert.equal(
+        await count(
+          "SELECT count(*)::int n FROM amp_google_milestone_exports WHERE user_id='eligible'",
+        ),
+        0,
+      );
+
+      // The signup export keeps its own queue and behavior.
+      const signup = {
+        enabled: true,
+        destination: { ...learnerAdded, conversionActionId: "333" },
+      };
+      assert.equal(await collectSignupConversions(pool, signup), 6);
+      let signups = 0;
+      while (
+        await deliverSignupConversion(pool, signup, {
+          signup: async () => {
+            signups++;
+            return accepted;
+          },
+        })
+      );
+      assert.equal(signups, 6);
+    } finally {
+      await pool.end();
+      await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+      await admin.end();
+    }
+  },
+);

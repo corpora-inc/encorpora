@@ -161,6 +161,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_ga_signup_exports: "sign-in",
   amp_google_collection_cursors: "none",
   amp_google_delivery_attempts: "account",
+  amp_google_milestone_exports: "sign-in",
   amp_google_purchase_queue: "account",
   amp_google_signup_exports: "sign-in",
   amp_grants: "learner",

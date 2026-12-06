@@ -10,6 +10,8 @@ import {
   diagnoseSignupConversions,
   signupMeasurementConfig,
 } from "../src/advertising/signup-measurement.js";
+import { milestoneJob } from "../src/advertising/milestone-job.js";
+import { failureShape } from "../src/server/failure-shape.js";
 const path = process.env.AMP_GOOGLE_SIGNUP_CONFIG;
 if (!path) throw new Error("Signup measurement configuration required");
 const config = signupMeasurementConfig.parse(
@@ -56,5 +58,24 @@ if (config.enabled) {
     process.exitCode = 1;
   } finally {
     await pool.end();
+  }
+}
+// The account holder's later milestones ride the same schedule, each to its
+// own conversion action, only when AMP_GOOGLE_MILESTONE_CONFIG names one
+// (docs/signup-conversions.md#google-milestone-conversions).
+if (process.env.AMP_GOOGLE_MILESTONE_CONFIG) {
+  try {
+    console.log(
+      JSON.stringify({
+        event: "milestone-measurement",
+        ...(await milestoneJob("run")),
+      }),
+    );
+  } catch (error) {
+    console.error(
+      "Milestone measurement needs attention; inspect private queue and configuration.",
+      failureShape(error),
+    );
+    process.exitCode = 1;
   }
 }
