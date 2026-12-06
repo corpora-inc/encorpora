@@ -97,13 +97,11 @@ test("notBefore: an optional UTC instant, strictly parsed, next to the events", 
     milestoneMeasurementConfig.parse({ learner_added: destination }).notBefore,
     undefined,
   );
-  assert.doesNotThrow(() =>
-    milestoneMeasurementConfig.parse({
-      notBefore: "2026-12-06T22:45:00.123Z",
-    }),
-  );
   for (const garbage of [
     "",
+    // Whole seconds only: the database and delivery then agree exactly.
+    "2026-12-06T22:45:00.123Z",
+    "2026-12-06T22:45:00.0005Z",
     "yesterday",
     "2026-12-06",
     "2026-12-06T22:45Z",

@@ -42,9 +42,11 @@ export const milestoneMeasurementConfig = z
   .strictObject({
     ...destinations,
     /** Forward-only: an event earlier than this UTC instant is never
-     * queued, sent or counted, whatever Google's window would allow. */
+     * queued, sent or counted, whatever Google's window would allow. Whole
+     * seconds, so the database (microseconds) and delivery (milliseconds)
+     * draw the same line. */
     notBefore: z.iso
-      .datetime()
+      .datetime({ precision: 0 })
       .refine(
         (at) => Date.parse(at) <= Date.now() + NOT_BEFORE_LEAD_MS,
         "notBefore is more than a day in the future",

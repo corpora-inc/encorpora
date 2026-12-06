@@ -23,6 +23,7 @@ import {
   milestoneDryRun,
   milestoneMeasurementConfig,
   milestoneReport,
+  runMilestoneMeasurement,
 } from "../src/advertising/milestone-measurement.js";
 import {
   collectSignupConversions,
@@ -656,10 +657,32 @@ test(
         ),
         { learner_added: 3 },
       );
-      assert.deepEqual(await deliverAll("learner_added", legacy, notBefore), [
-        "click-after",
-        "click-boundary",
-      ]);
+      // The scheduled path: runMilestoneMeasurement with notBefore set.
+      const sentByRun: string[] = [];
+      assert.deepEqual(
+        await runMilestoneMeasurement(
+          pool,
+          milestoneMeasurementConfig.parse({
+            notBefore,
+            learner_added: legacy,
+          }),
+          () => ({
+            milestone: async (input: GoogleMilestoneEvent) => {
+              sentByRun.push(input.adIdentifiers.gclid!);
+              return accepted;
+            },
+            status: async () => ({
+              status: "SUCCESS" as const,
+              recordCount: "1",
+              warnings: [],
+              errors: [],
+              fieldWarningCount: 0,
+            }),
+          }),
+        ),
+        { learner_added: { collected: 0, delivered: 3, checked: 2 } },
+      );
+      assert.deepEqual(sentByRun.sort(), ["click-after", "click-boundary"]);
       assert.deepEqual(await queued("learner_added", legacy), [
         { user_id: "after", stopped_reason: null },
         { user_id: "before", stopped_reason: "before-not-before" },
