@@ -856,6 +856,28 @@
     ],
     "skill": "operation-properties"
   },
+  "assume-solution-check": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
+  },
   "average-rate-display": {
     "id": "average-rate-display--sa",
     "version": "3ed344785a68bcbb25b994e40a492226bb0981ca49c76a621e297f8e7273d23f",
@@ -2771,6 +2793,138 @@
     ],
     "skill": "factors-multiples"
   },
+  "complete-square-equation": {
+    "id": "complete-square-monic--sc",
+    "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+    "title": "Any quadratic can be rewritten around one square",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+    "duration": 769.359977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+        "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+        "duration": 769.359977324263
+      }
+    ],
+    "skill": "complete-square"
+  },
+  "complete-square-first-steps": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
+  },
+  "complete-square-monic": {
+    "id": "complete-square-monic--sc",
+    "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+    "title": "Any quadratic can be rewritten around one square",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+    "duration": 769.359977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+        "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+        "duration": 769.359977324263
+      }
+    ],
+    "skill": "complete-square"
+  },
+  "complete-square-nonmonic": {
+    "id": "complete-square-monic--sc",
+    "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+    "title": "Any quadratic can be rewritten around one square",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+    "duration": 769.359977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+        "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+        "duration": 769.359977324263
+      }
+    ],
+    "skill": "complete-square"
+  },
+  "complete-square-step-property": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
+  },
+  "complete-square-term": {
+    "id": "complete-square-monic--sc",
+    "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+    "title": "Any quadratic can be rewritten around one square",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+    "duration": 769.359977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+        "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+        "duration": 769.359977324263
+      }
+    ],
+    "skill": "complete-square"
+  },
   "complete-the-shape": {
     "id": "compose-shape-name--sc",
     "version": "f20bf4d0c462f669cf12591bd6714accc06268e6ba2cb563e4540448193a6a96",
@@ -3107,6 +3261,28 @@
       }
     ],
     "skill": "compound-probability"
+  },
+  "compound-growth": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
   },
   "compound-unit-conversion": {
     "id": "justified-report-from-measurements--sj",
@@ -3511,6 +3687,28 @@
     ],
     "skill": "measure-equal-units"
   },
+  "correlation-choice": {
+    "id": "residual-value--sr",
+    "version": "460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1",
+    "title": "Residuals and correlation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/audio.m4a",
+    "duration": 560.98,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/audio.m4a",
+        "version": "460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1",
+        "duration": 560.98
+      }
+    ],
+    "skill": "residuals-correlation"
+  },
   "count-flat-or-solid": {
     "id": "name-flat-shape--sn",
     "version": "69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa",
@@ -3779,6 +3977,50 @@
       }
     ],
     "skill": "compound-probability"
+  },
+  "credit-card-balance": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
+  },
+  "credit-cost-concepts": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
   },
   "cross-section-area": {
     "id": "cross-section-shape--sc",
@@ -4740,6 +4982,28 @@
     ],
     "skill": "division-facts"
   },
+  "divide-fractions": {
+    "id": "divide-fractions--sd",
+    "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+    "title": "Dividing fractions: what counts as one?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+    "duration": 447.91,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+        "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+        "duration": 447.91
+      }
+    ],
+    "skill": "fraction-division"
+  },
   "divide-power-of-ten": {
     "id": "multiply-power-of-ten--sm",
     "version": "785d6a446c3a521033f1f67974f82d08b29022782db988335365d308e526be85",
@@ -5146,6 +5410,28 @@
     ],
     "skill": "elapsed-time"
   },
+  "elimination-equivalent": {
+    "id": "elimination-equivalent--se",
+    "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+    "title": "Why elimination keeps the same solutions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+    "duration": 547.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+        "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+        "duration": 547.85
+      }
+    ],
+    "skill": "elimination-proof"
+  },
   "equal-addends-array": {
     "id": "array-add-rows-total--sa",
     "version": "ec8aac943e93c8c0f731987d916c06545eecc4dd2b495cc991995a6bb523fed5",
@@ -5415,6 +5701,28 @@
         "duration": 121.85
       }
     ]
+  },
+  "equation-step-property": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
   },
   "equivalent-denominator": {
     "id": "equivalent-numerator--se",
@@ -5889,6 +6197,204 @@
         "duration": 154.06
       }
     ]
+  },
+  "exponential-domain-range": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-initial-value": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-model-rule": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-model-value": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-parameters-blanks": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-points-statement": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-target-time": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-time-scale": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "exponential-time-steps": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
   },
   "expression-after-first-step": {
     "id": "operation-order--so",
@@ -6660,6 +7166,28 @@
     ],
     "skill": "numerical-expressions"
   },
+  "fl-integer-multiply-divide": {
+    "id": "fl-integer-multiply-divide--sf",
+    "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+    "title": "A negative multiplier reverses direction",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+    "duration": 672.9299773242631,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+        "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+        "duration": 672.9299773242631
+      }
+    ],
+    "skill": "signed-multiplication"
+  },
   "fl-metric-customary-conversion": {
     "id": "justified-report-from-measurements--sj",
     "version": "b9a95a44397a3740040d598bc871a5df6fd9d03c9a94ba13e6c0707a4cfc7ee4",
@@ -6974,6 +7502,28 @@
     ],
     "skill": "percentages"
   },
+  "fraction-group-count": {
+    "id": "divide-fractions--sd",
+    "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+    "title": "Dividing fractions: what counts as one?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+    "duration": 447.91,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+        "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+        "duration": 447.91
+      }
+    ],
+    "skill": "fraction-division"
+  },
   "fraction-line-names-select": {
     "id": "fraction-line-position",
     "version": "be6e36da2c326e8ab219b585f0bca04d6f21a3221eb540cbf4f332b03bd82c9f",
@@ -7155,6 +7705,28 @@
       }
     ]
   },
+  "fraction-share-amount": {
+    "id": "divide-fractions--sd",
+    "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+    "title": "Dividing fractions: what counts as one?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+    "duration": 447.91,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+        "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+        "duration": 447.91
+      }
+    ],
+    "skill": "fraction-division"
+  },
   "fraction-term-chain": {
     "id": "add-fractions--sa",
     "version": "7a5049edd546e0aa83b37e83fd6f24edab6c563249080bb837e0cdee2b8f6253",
@@ -7177,6 +7749,28 @@
       }
     ],
     "skill": "fraction-addition"
+  },
+  "fraction-to-decimal-long-division": {
+    "id": "fl-integer-multiply-divide--sf",
+    "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+    "title": "A negative multiplier reverses direction",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+    "duration": 672.9299773242631,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+        "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+        "duration": 672.9299773242631
+      }
+    ],
+    "skill": "signed-multiplication"
   },
   "fraction-total-minus-parts": {
     "id": "add-fractions--sa",
@@ -7471,6 +8065,28 @@
       }
     ],
     "skill": "function-domain-range"
+  },
+  "function-shift-sentence": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
   },
   "gaps-overlaps": {
     "id": "rectangle-area",
@@ -7849,6 +8465,28 @@
     ],
     "skill": "linear-systems"
   },
+  "graph-exponential-points": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
   "graph-is-function": {
     "id": "graph-domain-range--sg",
     "version": "db4061281b33fce5d780ac34ad5bfd81c7d085c3c51fc4003fa3c4a53cbcb0ac",
@@ -7981,6 +8619,28 @@
       }
     ],
     "skill": "proportional-relationships"
+  },
+  "graph-quadratic-points": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
   },
   "graphed-line-slope": {
     "id": "graphed-line-slope--sl",
@@ -8228,6 +8888,50 @@
       }
     ],
     "skill": "rule-patterns"
+  },
+  "growth-model-rewrite": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "half-plane-inequality": {
+    "id": "half-plane-inequality--sh",
+    "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+    "title": "Graphing linear inequalities",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+    "duration": 767.07,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+        "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+        "duration": 767.07
+      }
+    ],
+    "skill": "inequality-regions"
   },
   "hierarchy-statement": {
     "id": "quadrilateral-names--sq",
@@ -8677,6 +9381,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "inequality-solution-point": {
+    "id": "half-plane-inequality--sh",
+    "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+    "title": "Graphing linear inequalities",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+    "duration": 767.07,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+        "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+        "duration": 767.07
+      }
+    ],
+    "skill": "inequality-regions"
+  },
   "inequality-solution-set": {
     "id": "inequality-number-line-choice--si",
     "version": "a80c7461e61a849b39c3bca318ba2d0f064d93721a974e63d270d8eb4f78e649",
@@ -8810,6 +9536,50 @@
       }
     ],
     "skill": "graph-solution-sets"
+  },
+  "interest-compare-years": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
+  "interest-table-type": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
   },
   "interpret-linear-parameters": {
     "id": "linear-model-equation--sm",
@@ -9636,6 +10406,28 @@
     ],
     "skill": "factors-multiples"
   },
+  "literal-equation-solve": {
+    "id": "literal-equation-solve--sl",
+    "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+    "title": "Linear equations with letter coefficients",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+    "duration": 624.07,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+        "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+        "duration": 624.07
+      }
+    ],
+    "skill": "symbolic-linear-constraints"
+  },
   "loan-compare-options": {
     "id": "linear-initial-value-meaning--sk",
     "version": "7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f",
@@ -9658,6 +10450,28 @@
       }
     ],
     "skill": "linear-models"
+  },
+  "loan-offer-compare-blanks": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
   },
   "loan-total-cost": {
     "id": "linear-initial-value-meaning--sk",
@@ -10065,6 +10879,50 @@
       }
     ],
     "skill": "rational-unit-rates"
+  },
+  "mcas-markup-price-select": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
+  },
+  "mcas-negative-fraction-forms": {
+    "id": "fl-integer-multiply-divide--sf",
+    "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+    "title": "A negative multiplier reverses direction",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+    "duration": 672.9299773242631,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+        "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+        "duration": 672.9299773242631
+      }
+    ],
+    "skill": "signed-multiplication"
   },
   "mcas-parenthesized-product-statement": {
     "id": "operation-order--so",
@@ -10989,6 +11847,28 @@
       }
     ],
     "skill": "mean-median"
+  },
+  "model-quantity-roles": {
+    "id": "model-quantity-roles--sm",
+    "version": "4643137899a4550bf9bdc00c77fc739d660ed11ff05c89af463bb2afb4f7d9e9",
+    "title": "Naming the quantities in a model",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-quantity-roles--sm/4643137899a4550bf9bdc00c77fc739d660ed11ff05c89af463bb2afb4f7d9e9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-quantity-roles--sm/4643137899a4550bf9bdc00c77fc739d660ed11ff05c89af463bb2afb4f7d9e9/audio.m4a",
+    "duration": 536.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-quantity-roles--sm/4643137899a4550bf9bdc00c77fc739d660ed11ff05c89af463bb2afb4f7d9e9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-quantity-roles--sm/4643137899a4550bf9bdc00c77fc739d660ed11ff05c89af463bb2afb4f7d9e9/audio.m4a",
+        "version": "4643137899a4550bf9bdc00c77fc739d660ed11ff05c89af463bb2afb4f7d9e9",
+        "duration": 536.55
+      }
+    ],
+    "skill": "model-quantities"
   },
   "money-decimal-story": {
     "id": "decimal-sum-difference",
@@ -12414,6 +13294,116 @@
     ],
     "skill": "odd-and-even"
   },
+  "parabola-axis": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
+  },
+  "parabola-axis-rule": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
+  },
+  "parabola-axis-vertex-graph": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
+  },
+  "parabola-shift": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
+  },
+  "parabola-vertex": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
+  },
   "parallel-angle-argument": {
     "id": "parallel-lines-angle--sp",
     "version": "ec09ff321ea1d0dd241a4cb1a63e907a8a87b69b681c21962948001f92fffb06",
@@ -12586,6 +13576,28 @@
       }
     ],
     "skill": "parallelogram-proofs"
+  },
+  "parameter-solution-count": {
+    "id": "literal-equation-solve--sl",
+    "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+    "title": "Linear equations with letter coefficients",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+    "duration": 624.07,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+        "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+        "duration": 624.07
+      }
+    ],
+    "skill": "symbolic-linear-constraints"
   },
   "partial-products-by-place": {
     "id": "area-model-product--sa",
@@ -12768,6 +13780,72 @@
     ],
     "skill": "percentages"
   },
+  "percent-applications": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
+  },
+  "percent-chain": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
+  },
+  "percent-change-final": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
+  },
   "percent-change-multiplier-entry": {
     "id": "combine-like-coefficient--sc",
     "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
@@ -12811,6 +13889,50 @@
       }
     ],
     "skill": "linear-expressions"
+  },
+  "percent-change-original": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
+  },
+  "percent-change-rate": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
   },
   "percent-forms-and-parts": {
     "id": "percent-amounts-blanks",
@@ -14278,6 +15400,72 @@
     ],
     "skill": "quadratic-equations"
   },
+  "quadratic-form-conversion": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
+  },
+  "quadratic-formula-positive": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
+  },
+  "quadratic-from-data": {
+    "id": "graph-quadratic-points--sg",
+    "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+    "title": "Graphs of quadratic functions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+    "duration": 906.119977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/graph-quadratic-points--sg/32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3/audio.m4a",
+        "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
+        "duration": 906.119977324263
+      }
+    ],
+    "skill": "quadratic-graphs"
+  },
   "quadratic-inequality-interval": {
     "id": "quadratic-factored-solutions--sq",
     "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
@@ -14300,6 +15488,28 @@
     ],
     "skill": "quadratic-equations"
   },
+  "quadratic-irrational-solutions": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
+  },
   "quadratic-negative-output": {
     "id": "quadratic-factored-solutions--sq",
     "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
@@ -14321,6 +15531,50 @@
       }
     ],
     "skill": "quadratic-equations"
+  },
+  "quadratic-parameter-root": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
+  },
+  "quadratic-real-solution-count": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
   },
   "quadratic-root-relations": {
     "id": "quadratic-factored-solutions--sq",
@@ -14900,6 +16154,28 @@
     ],
     "skill": "mass-volume"
   },
+  "reciprocal-division-choice": {
+    "id": "divide-fractions--sd",
+    "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+    "title": "Dividing fractions: what counts as one?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+    "duration": 447.91,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/divide-fractions--sd/5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a/audio.m4a",
+        "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
+        "duration": 447.91
+      }
+    ],
+    "skill": "fraction-division"
+  },
   "recover-linear-intercept": {
     "id": "linear-initial-value-meaning--sk",
     "version": "7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f",
@@ -15264,6 +16540,72 @@
     ],
     "skill": "arithmetic-patterns"
   },
+  "representative-sample-choice": {
+    "id": "representative-sample-choice--sr",
+    "version": "d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1",
+    "title": "Who you ask decides what a sample can tell you",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/audio.m4a",
+    "duration": 557.25,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/audio.m4a",
+        "version": "d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1",
+        "duration": 557.25
+      }
+    ],
+    "skill": "sampling"
+  },
+  "residual-value": {
+    "id": "residual-value--sr",
+    "version": "460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1",
+    "title": "Residuals and correlation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/audio.m4a",
+    "duration": 560.98,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/residual-value--sr/460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1/audio.m4a",
+        "version": "460a38c90abc4584e09f95b19625e94d4127f66b34e6e4aad4febd19317013d1",
+        "duration": 560.98
+      }
+    ],
+    "skill": "residuals-correlation"
+  },
+  "return-claim-check": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
+  },
   "rg-exponent-monomial-power": {
     "id": "product-of-powers-exponent--sp",
     "version": "7384e7fb1afdffe01338c96386cd74890316445de90f7b5fa6788efdd4fc1e0f",
@@ -15285,6 +16627,28 @@
       }
     ],
     "skill": "exponent-laws"
+  },
+  "rg-exponential-base-rate": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
   },
   "rg-factor-completely": {
     "id": "monic-quadratic-factorization--sm",
@@ -15955,6 +17319,50 @@
     ],
     "skill": "thirds-and-partitions"
   },
+  "sample-estimates-plot": {
+    "id": "representative-sample-choice--sr",
+    "version": "d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1",
+    "title": "Who you ask decides what a sample can tell you",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/audio.m4a",
+    "duration": 557.25,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/audio.m4a",
+        "version": "d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1",
+        "duration": 557.25
+      }
+    ],
+    "skill": "sampling"
+  },
+  "sample-proportion-estimate": {
+    "id": "representative-sample-choice--sr",
+    "version": "d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1",
+    "title": "Who you ask decides what a sample can tell you",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/audio.m4a",
+    "duration": 557.25,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/representative-sample-choice--sr/d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1/audio.m4a",
+        "version": "d14b330664df4e310afa253841645473c82fa30cacbb3e1f65bc928edfcde3b1",
+        "duration": 557.25
+      }
+    ],
+    "skill": "sampling"
+  },
   "sat-entry-absolute-equation": {
     "id": "absolute-value-affine-equation--sa",
     "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
@@ -15976,6 +17384,28 @@
       }
     ],
     "skill": "absolute-value-equations"
+  },
+  "sat-entry-fn-exponential": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
   },
   "sat-entry-fn-linear-notation": {
     "id": "function-evaluation--sf",
@@ -16196,6 +17626,28 @@
     ],
     "skill": "linear-equation-modeling"
   },
+  "sat-fn-exponential-choice": {
+    "id": "exponential-model-rule--se",
+    "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+    "title": "Exponential growth: one percent, a changing whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+    "duration": 797.3398866213151,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/exponential-model-rule--se/1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7/audio.m4a",
+        "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
+        "duration": 797.3398866213151
+      }
+    ],
+    "skill": "exponential-models"
+  },
   "sat-fn-line-equation-choice": {
     "id": "linear-initial-value-meaning--sk",
     "version": "7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f",
@@ -16330,6 +17782,28 @@
       }
     ],
     "skill": "scaled-graphs"
+  },
+  "scaled-elimination": {
+    "id": "elimination-equivalent--se",
+    "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+    "title": "Why elimination keeps the same solutions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+    "duration": 547.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+        "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+        "duration": 547.85
+      }
+    ],
+    "skill": "elimination-proof"
   },
   "scaled-picture-graph": {
     "id": "scaled-picture-graph--ss",
@@ -16800,6 +18274,28 @@
     ],
     "skill": "absolute-value"
   },
+  "signed-fraction-product": {
+    "id": "fl-integer-multiply-divide--sf",
+    "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+    "title": "A negative multiplier reverses direction",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+    "duration": 672.9299773242631,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fl-integer-multiply-divide--sf/fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f/audio.m4a",
+        "version": "fee5a6f6de339d7a5a4ec06ffa2792cf3a46a328003f726e15ad423d9ae3d28f",
+        "duration": 672.9299773242631
+      }
+    ],
+    "skill": "signed-multiplication"
+  },
   "signed-fraction-sum": {
     "id": "integer-addition--si",
     "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
@@ -16887,6 +18383,28 @@
       }
     ],
     "skill": "rational-stories"
+  },
+  "simple-interest-blanks": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
   },
   "simple-probability": {
     "id": "simple-probability--ss",
@@ -17227,6 +18745,28 @@
     ],
     "skill": "graph-solution-sets"
   },
+  "solve-by-completing-square": {
+    "id": "complete-square-monic--sc",
+    "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+    "title": "Any quadratic can be rewritten around one square",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+    "duration": 769.359977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complete-square-monic--sc/66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100/audio.m4a",
+        "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
+        "duration": 769.359977324263
+      }
+    ],
+    "skill": "complete-square"
+  },
   "solve-justify-formula": {
     "id": "formula-isolate--sf",
     "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
@@ -17270,6 +18810,28 @@
       }
     ],
     "skill": "linear-inequalities"
+  },
+  "solve-justify-linear": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
   },
   "solve-justify-quadratic": {
     "id": "quadratic-factored-solutions--sq",
@@ -18097,6 +19659,28 @@
     ],
     "skill": "mean-median"
   },
+  "step-reason-table": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
+  },
   "sticks-and-balls-needed": {
     "id": "build-shape-sticks-balls--sb",
     "version": "3a2c1f1492c586106dc1f88999c3952e58f73d05292772695d6ec152203b42f1",
@@ -18708,6 +20292,28 @@
       }
     ],
     "skill": "subtraction-within-20"
+  },
+  "successive-percent-change": {
+    "id": "successive-percent-change--ss",
+    "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+    "title": "A percent needs a whole",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+    "duration": 754.3001133786848,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/successive-percent-change--ss/65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e/audio.m4a",
+        "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
+        "duration": 754.3001133786848
+      }
+    ],
+    "skill": "percent-change"
   },
   "supply-price-choice": {
     "id": "profit-cost-breakeven--sp",
