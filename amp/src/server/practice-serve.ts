@@ -25,7 +25,6 @@ import {
   clientCanDraw,
   figureCapabilities,
   responseCapabilities,
-  generatedProblemSchema,
   type PublicProblem,
   type ProblemHint,
   type GeneratedProblem,
@@ -37,6 +36,7 @@ import {
   templates,
 } from "../math/engine";
 import { skills } from "../curriculum/catalog";
+import { servableProblem } from "./servable-problem";
 import {
   ApiError,
   type LearnerTransaction,
@@ -268,10 +268,10 @@ export async function serveBatch(
   const problems: PublicProblem[] = [];
   const hints: Record<string, ProblemHint> = {};
   for (const choice of selected) {
-    const problem: SavedProblem = generatedProblemSchema.parse(
+    const problem: SavedProblem = servableProblem(choice.template.id, (seed) =>
       generateProblemFor(
         choice.template.id,
-        randomUUID(),
+        seed,
         input.figureCapabilities,
         undefined,
         input.responseCapabilities,

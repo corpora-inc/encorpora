@@ -1,0 +1,4992 @@
+{
+  "id": "quadratic-factored-solutions--sq",
+  "title": "Solving quadratic equations",
+  "skill": "quadratic-equations",
+  "teaches": [
+    "quadratic-expanded-solutions",
+    "mcas-quadratic-zeros-select",
+    "square-root-solutions-slots",
+    "quadratic-negative-output"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          8,
+          8.2
+        ],
+        "points": {
+          "b1": [
+            0.3,
+            3.0
+          ],
+          "b2": [
+            7.7,
+            3.0
+          ],
+          "b3": [
+            7.7,
+            5.4
+          ],
+          "b4": [
+            0.3,
+            5.4
+          ],
+          "r1": [
+            4,
+            4.65
+          ],
+          "r2": [
+            4,
+            3.75
+          ],
+          "inR": [
+            5.6,
+            7.5
+          ],
+          "tailR": [
+            5.6,
+            6.9
+          ],
+          "tipR": [
+            4.7,
+            5.5
+          ],
+          "inL": [
+            2.4,
+            7.5
+          ],
+          "tailL": [
+            2.4,
+            6.9
+          ],
+          "tipL": [
+            3.3,
+            5.5
+          ],
+          "outA": [
+            4,
+            2.9
+          ],
+          "outB": [
+            4,
+            1.55
+          ],
+          "out": [
+            4,
+            0.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "box",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rule1",
+            "label": "\\text{square the number,}",
+            "at": "r1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "rule2",
+            "label": "\\text{then add the number}",
+            "at": "r2",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "aR",
+            "vector": [
+              "tailR",
+              "tipR"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "aL",
+            "vector": [
+              "tailL",
+              "tipL"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "aOut",
+            "vector": [
+              "outA",
+              "outB"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "qR",
+            "label": "?",
+            "at": "inR",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "qL",
+            "label": "?",
+            "at": "inL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "two",
+            "label": "2",
+            "at": "inR",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "six",
+            "label": "6",
+            "at": "out",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a rule. Take a number, square it, and then add the number you started with. Squaring means multiplying a number by itself.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Square a number, then add the number. Which numbers give 6?"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "rule",
+              "until": "square"
+            },
+            {
+              "do": "show",
+              "target": "rule1",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "rule2",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "aR",
+              "at": "started",
+              "until": "Squaring"
+            },
+            {
+              "do": "text",
+              "text": "Squared: a number times itself.",
+              "at": "Squaring"
+            },
+            {
+              "do": "highlight",
+              "target": "rule1",
+              "at": "multiplying"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our question runs backwards. The answer that comes out is six. What number went in?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "six",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try two. Two squared is two times two, which is four. Four plus two is six. So two works.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "qR",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "two",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "rule1",
+              "at": "squared",
+              "until": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "2^2+2",
+              "at": "squared",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=2\\cdot 2+2",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "rule2",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "=4+2",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "=6",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "six",
+              "at": "works"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But is two the only number that works? One lucky guess cannot tell us that. Think: could a different number come out as six too?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "two",
+              "until": "guess"
+            },
+            {
+              "do": "text",
+              "text": "Is there another number?",
+              "at": "guess"
+            },
+            {
+              "do": "draw",
+              "target": "aL",
+              "at": "different"
+            },
+            {
+              "do": "show",
+              "target": "qL",
+              "at": "different"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qL",
+                "six"
+              ],
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Call the unknown number *x*. The rule becomes an equation: *x* squared, plus *x*, equals six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+x=6"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{x^2}_{\\text{square it}}\\;+\\underbrace{x}_{\\text{add it}}=6",
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a quadratic equation: the highest power of *x* in it is two, the square.",
+          "pause": 1.84,
+          "do": [
+            {
+              "do": "term",
+              "word": "quadratic equation",
+              "meaning": "the highest power of $x$ is $2$",
+              "at": "quadratic"
+            },
+            {
+              "do": "write",
+              "tex": "x^2=x\\cdot x",
+              "at": "square",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A solution is a value of *x* that makes the equation true. To solve means to find every one of them, every number on the number line that works.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2^2+2=6\\;\\checkmark",
+              "at": "solution",
+              "fresh": true
+            },
+            {
+              "do": "term",
+              "word": "solve",
+              "meaning": "find every value of $x$ that makes it true",
+              "at": "solve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our first move is to make one side zero. Subtract six from both sides. The two sides were equal, and we did the same thing to both, so they are still equal.",
+          "pause": 1.19,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+x=6"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+x-6=6-6",
+              "at": "Subtract"
+            },
+            {
+              "do": "text",
+              "text": "Same step on both sides keeps them equal.",
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+x-6=0",
+              "at": "still",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, rewrite the left side as a multiplication. When *x* squared has no number in front, find two numbers that multiply to the last number, negative six, and add to the number in front of *x*, which is one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+x-6=0",
+              "keep": true
+            },
+            {
+              "do": "write",
+              "tex": "x^2+x-6=(x+\\ldots)(x+\\ldots)",
+              "at": "multiplication"
+            },
+            {
+              "do": "text",
+              "text": "Two numbers: multiply to $-6$,",
+              "at": "numbers"
+            },
+            {
+              "do": "text",
+              "text": "and add to $1$.",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three and negative two do it. Three times negative two is negative six, and three plus negative two is one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\cdot(-2)=-6",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "3+(-2)=1",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          8.3,
+          7.9
+        ],
+        "points": {
+          "Table": [
+            0,
+            7.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "Table",
+            "head": [
+              "$x$",
+              "$-2$"
+            ],
+            "rows": [
+              {
+                "label": "$x$",
+                "cells": [
+                  "$x^2$",
+                  "$-2x$"
+                ]
+              },
+              {
+                "label": "$3$",
+                "cells": [
+                  "$3x$",
+                  "$-6$"
+                ]
+              }
+            ],
+            "cell": [
+              2.9,
+              2.5
+            ],
+            "labelW": 2.1,
+            "corner": "$\\times$",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So write *x* plus three, times *x* minus two. Check it, by multiplying every term by every term.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+3)(x-2)",
+              "at": "write"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0"
+              ],
+              "at": "Check"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We get *x* squared, then negative two *x*, then three *x*, then negative six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=x^2-2x+3x-6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two middle pieces make one *x*, because the two numbers add to one. The last piece is their product, negative six. That is why the rule works. We are back to *x* squared plus *x* minus six.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.1"
+              ],
+              "at": "middle",
+              "until": "last"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "product",
+              "until": "back"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2+x-6\\;\\checkmark",
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The expressions being multiplied are called factors, so this is factored form. Our equation now says that a product equals zero.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "factors"
+            },
+            {
+              "do": "term",
+              "word": "factors",
+              "meaning": "the expressions being multiplied",
+              "at": "factors"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{(x+3)}_{\\text{factor}}\\underbrace{(x-2)}_{\\text{factor}}=0",
+              "at": "equation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.9,
+          -5.3,
+          6.7,
+          4.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "W": [
+            6,
+            0
+          ],
+          "C": [
+            6,
+            1
+          ],
+          "H": [
+            0,
+            1
+          ],
+          "midW": {
+            "mid": [
+              "O",
+              "W"
+            ]
+          },
+          "midH": {
+            "mid": [
+              "O",
+              "H"
+            ]
+          },
+          "NM": [
+            2.5,
+            2.8
+          ],
+          "NA": [
+            -1.7,
+            2.8
+          ],
+          "NB": [
+            6.6,
+            2.8
+          ],
+          "a0": [
+            -1,
+            2.62
+          ],
+          "b0": [
+            -1,
+            2.98
+          ],
+          "n0": [
+            -1,
+            2.7
+          ],
+          "a1": [
+            0,
+            2.62
+          ],
+          "b1": [
+            0,
+            2.98
+          ],
+          "n1": [
+            0,
+            2.7
+          ],
+          "a2": [
+            1,
+            2.62
+          ],
+          "b2": [
+            1,
+            2.98
+          ],
+          "n2": [
+            1,
+            2.7
+          ],
+          "a3": [
+            2,
+            2.62
+          ],
+          "b3": [
+            2,
+            2.98
+          ],
+          "n3": [
+            2,
+            2.7
+          ],
+          "a4": [
+            3,
+            2.62
+          ],
+          "b4": [
+            3,
+            2.98
+          ],
+          "n4": [
+            3,
+            2.7
+          ],
+          "a5": [
+            4,
+            2.62
+          ],
+          "b5": [
+            4,
+            2.98
+          ],
+          "n5": [
+            4,
+            2.7
+          ],
+          "a6": [
+            5,
+            2.62
+          ],
+          "b6": [
+            5,
+            2.98
+          ],
+          "n6": [
+            5,
+            2.7
+          ],
+          "a7": [
+            6,
+            2.62
+          ],
+          "b7": [
+            6,
+            2.98
+          ],
+          "n7": [
+            6,
+            2.7
+          ],
+          "M": [
+            6,
+            2.8
+          ],
+          "Vx": [
+            3,
+            0
+          ],
+          "Rd": [
+            4.1,
+            -3.2
+          ],
+          "g2a": [
+            1,
+            -0.9
+          ],
+          "g2b": [
+            6,
+            -0.9
+          ],
+          "g2L": [
+            3.5,
+            -1.0
+          ],
+          "g3a": [
+            0,
+            0
+          ],
+          "g3b": [
+            0,
+            -5
+          ],
+          "g3L": [
+            0.15,
+            -4.2
+          ],
+          "areaP": [
+            1.5,
+            -1.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "recPos",
+            "poly": [
+              "O",
+              "W",
+              "C",
+              "H"
+            ],
+            "fill": "accent-fill",
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "recNeg",
+            "poly": [
+              "O",
+              "W",
+              "C",
+              "H"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "NM",
+              "NA"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true,
+            "group": "nl"
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "NM",
+              "NB"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true,
+            "group": "nl"
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "a0",
+              "b0"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "a1",
+              "b1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "a2",
+              "b2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "a3",
+              "b3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "a4",
+              "b4"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "a5",
+              "b5"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "a6",
+              "b6"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k7",
+            "seg": [
+              "a7",
+              "b7"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "label": "-4",
+            "at": "n0",
+            "dir": "s",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t1",
+            "label": "-3",
+            "at": "n1",
+            "dir": "s",
+            "size": "s",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "label": "-2",
+            "at": "n2",
+            "dir": "s",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t3",
+            "label": "-1",
+            "at": "n3",
+            "dir": "s",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t4",
+            "label": "0",
+            "at": "n4",
+            "dir": "s",
+            "size": "s",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "t5",
+            "label": "1",
+            "at": "n5",
+            "dir": "s",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "t6",
+            "label": "2",
+            "at": "n6",
+            "dir": "s",
+            "size": "s",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "t7",
+            "label": "3",
+            "at": "n7",
+            "dir": "s",
+            "size": "s",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ghost2",
+            "seg": [
+              "g2a",
+              "g2b"
+            ],
+            "ink": "blue",
+            "w": 12
+          },
+          {
+            "id": "ghost3",
+            "seg": [
+              "g3a",
+              "g3b"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "vW",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "vH",
+            "vector": [
+              "O",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "mark",
+            "dot": "M",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "mx",
+            "label": "x=@x",
+            "at": "M",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "of": "Vx",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "w6",
+            "label": "x+3=6",
+            "at": "midW",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "ws",
+            "label": "x+3",
+            "at": "midW",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "w5",
+            "label": "x+3=5",
+            "at": "midW",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "wn",
+            "label": "x+3",
+            "at": "midW",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "w3",
+            "label": "x+3=3",
+            "at": "midW",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "w0",
+            "label": "x+3=0",
+            "at": "midW",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "w5n",
+            "label": "x+3=5",
+            "at": "midW",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "h1",
+            "label": "x-2=1",
+            "at": "midH",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "hs",
+            "label": "x-2",
+            "at": "midH",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "h0",
+            "label": "x-2=0",
+            "at": "midH",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "hm2",
+            "label": "x-2=-2",
+            "at": "midH",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "hm5",
+            "label": "x-2=-5",
+            "at": "midH",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "p6",
+            "label": "\\text{product}=6",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "p0",
+            "label": "\\text{product}=0",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "pm6",
+            "label": "\\text{product}=-6",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "area",
+            "label": "\\text{area }6",
+            "at": "areaP",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "gl2",
+            "label": "x=2:\\ 5\\times 0",
+            "at": "g2L",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "gl3",
+            "label": "x=-3:\\ 0\\times(-5)",
+            "at": "g3L",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now watch both factors at once. The marker on this number line is *x*. Start it at three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+3)(x-2)"
+            },
+            {
+              "do": "text",
+              "text": "Move $x$. Watch each factor."
+            },
+            {
+              "do": "highlight",
+              "target": "mark",
+              "at": "marker"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The blue arrow shows *x* plus three. Right now it measures six. The orange arrow shows *x* minus two. It measures one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "vW",
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": "w6",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "vH",
+              "at": "orange"
+            },
+            {
+              "do": "show",
+              "target": "h1",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Make the two arrows the sides of a rectangle. Its area shows the size of the product: six times one is six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "recPos",
+              "at": "rectangle",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "p6",
+              "at": "product"
+            },
+            {
+              "do": "write",
+              "tex": "x=3:\\quad 6\\times 1=6",
+              "at": "times",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Think: where can you move *x* so the rectangle has no area at all? How many places can you find?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "recPos",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "mark",
+              "at": "places"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide *x* down to two, and watch the orange side shrink.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p6",
+                "w6",
+                "h1"
+              ],
+              "at": "down",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "ws",
+                "hs"
+              ],
+              "at": "down",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  5,
+                  0
+                ],
+                "C": [
+                  5,
+                  0
+                ],
+                "H": [
+                  0,
+                  0
+                ],
+                "M": [
+                  5,
+                  2.8
+                ],
+                "Vx": [
+                  2,
+                  0
+                ]
+              },
+              "at": "down",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The orange side is gone. The rectangle has flattened into a line. It still has width, but no area at all. Five times zero is zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ws",
+                "hs"
+              ],
+              "at": "orange",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "w5",
+                "h0"
+              ],
+              "at": "orange",
+              "dur": 0.15
+            },
+            {
+              "do": "highlight",
+              "target": "vW",
+              "at": "flattened",
+              "until": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "x=2:\\quad 5\\times 0=0",
+              "at": "Five",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "p0",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep sliding, to zero. The rectangle opens up again, on the other side.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "recPos",
+                "p0",
+                "w5",
+                "h0"
+              ],
+              "at": "sliding",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "recNeg",
+                "wn",
+                "hs"
+              ],
+              "at": "sliding",
+              "dur": 0.1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  3,
+                  0
+                ],
+                "C": [
+                  3,
+                  -2
+                ],
+                "H": [
+                  0,
+                  -2
+                ],
+                "M": [
+                  3,
+                  2.8
+                ],
+                "Vx": [
+                  0,
+                  0
+                ]
+              },
+              "at": "zero",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "recNeg",
+              "at": "opens"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *x* minus two is negative two, so its arrow points down. That side still has length two, so there is area six. The product keeps the sign: three times negative two is negative six.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "wn",
+                "hs"
+              ],
+              "at": "Now",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "w3",
+                "hm2"
+              ],
+              "at": "Now",
+              "dur": 0.15
+            },
+            {
+              "do": "highlight",
+              "target": "vH",
+              "at": "down",
+              "until": "area"
+            },
+            {
+              "do": "show",
+              "target": "area",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "x=0:\\quad 3\\times(-2)=-6",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "pm6",
+              "at": "negative",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going, all the way to negative three. This time it is the blue side that shrinks.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "area",
+                "pm6",
+                "w3",
+                "hm2"
+              ],
+              "at": "going",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "wn",
+                "hs"
+              ],
+              "at": "going",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  0,
+                  0
+                ],
+                "C": [
+                  0,
+                  -5
+                ],
+                "H": [
+                  0,
+                  -5
+                ],
+                "M": [
+                  0,
+                  2.8
+                ],
+                "Vx": [
+                  -3,
+                  0
+                ]
+              },
+              "at": "way",
+              "dur": 3.2
+            },
+            {
+              "do": "highlight",
+              "target": "vW",
+              "at": "blue"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flat again, but the other way: an upright line, with height and no width. Zero times negative five is zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "wn",
+                "hs"
+              ],
+              "at": "again",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "w0",
+                "hm5"
+              ],
+              "at": "again",
+              "dur": 0.15
+            },
+            {
+              "do": "highlight",
+              "target": "vH",
+              "at": "upright",
+              "until": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "x=-3:\\quad 0\\times(-5)=0",
+              "at": "Zero",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "p0",
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the two flat rectangles side by side. At two, the second factor is zero. At negative three, the first factor is zero. Either collapse wipes out the area.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "w0",
+                "hm5",
+                "p0",
+                "vW",
+                "vH"
+              ],
+              "at": "Put"
+            },
+            {
+              "do": "draw",
+              "target": "ghost2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "gl2",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "ghost3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "gl3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But whenever both sides have some length, there is some area, so the product cannot be zero.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ghost2",
+                "ghost3",
+                "gl2",
+                "gl3"
+              ],
+              "at": "whenever"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  3,
+                  0
+                ],
+                "C": [
+                  3,
+                  -2
+                ],
+                "H": [
+                  0,
+                  -2
+                ],
+                "M": [
+                  3,
+                  2.8
+                ],
+                "Vx": [
+                  0,
+                  0
+                ]
+              },
+              "at": "whenever",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "vW",
+                "vH",
+                "w3",
+                "hm2"
+              ],
+              "at": "both"
+            },
+            {
+              "do": "show",
+              "target": "area",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": "pm6",
+              "at": "product"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is the zero product property. If a product is zero, at least one of its factors must be zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "zero-product property",
+              "meaning": "if $ab=0$, then $a=0$ or $b=0$",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "vW",
+              "at": "least",
+              "until": "factors"
+            },
+            {
+              "do": "highlight",
+              "target": "vH",
+              "at": "factors"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So our equation splits into two easier ones. Either *x* plus three equals zero, or *x* minus two equals zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+3)(x-2)=0"
+            },
+            {
+              "do": "write",
+              "tex": "x+3=0",
+              "at": "Either",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{or}\\;\\;x-2=0",
+              "at": "or",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the first, subtract three from both sides: *x* is negative three. In the second, add two to both sides: *x* is two.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "area",
+                "pm6",
+                "w3",
+                "hm2"
+              ],
+              "at": "first",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "wn",
+                "hs"
+              ],
+              "at": "first",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  0,
+                  0
+                ],
+                "C": [
+                  0,
+                  -5
+                ],
+                "H": [
+                  0,
+                  -5
+                ],
+                "M": [
+                  0,
+                  2.8
+                ],
+                "Vx": [
+                  -3,
+                  0
+                ]
+              },
+              "at": "first",
+              "dur": 2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wn",
+                "hs"
+              ],
+              "at": "negative",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "w0",
+                "hm5",
+                "p0"
+              ],
+              "at": "negative",
+              "dur": 0.15
+            },
+            {
+              "do": "hide",
+              "target": [
+                "w0",
+                "hm5",
+                "p0"
+              ],
+              "at": "second",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "wn",
+                "hs"
+              ],
+              "at": "second",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  5,
+                  0
+                ],
+                "C": [
+                  5,
+                  0
+                ],
+                "H": [
+                  0,
+                  0
+                ],
+                "M": [
+                  5,
+                  2.8
+                ],
+                "Vx": [
+                  2,
+                  0
+                ]
+              },
+              "at": "second",
+              "dur": 2
+            },
+            {
+              "do": "answer",
+              "tex": "x=-3\\quad\\text{or}\\quad x=2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wn",
+                "hs"
+              ],
+              "at": "two",
+              "nth": 2,
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "w5n",
+                "h0",
+                "p0"
+              ],
+              "at": "two",
+              "nth": 2,
+              "dur": 0.15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          8,
+          8.2
+        ],
+        "points": {
+          "b1": [
+            0.3,
+            3.0
+          ],
+          "b2": [
+            7.7,
+            3.0
+          ],
+          "b3": [
+            7.7,
+            5.4
+          ],
+          "b4": [
+            0.3,
+            5.4
+          ],
+          "r1": [
+            4,
+            4.65
+          ],
+          "r2": [
+            4,
+            3.75
+          ],
+          "inR": [
+            5.6,
+            7.5
+          ],
+          "tailR": [
+            5.6,
+            6.9
+          ],
+          "tipR": [
+            4.7,
+            5.5
+          ],
+          "inL": [
+            2.4,
+            7.5
+          ],
+          "tailL": [
+            2.4,
+            6.9
+          ],
+          "tipL": [
+            3.3,
+            5.5
+          ],
+          "outA": [
+            4,
+            2.9
+          ],
+          "outB": [
+            4,
+            1.55
+          ],
+          "out": [
+            4,
+            0.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "box",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rule1",
+            "label": "\\text{square the number,}",
+            "at": "r1",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "rule2",
+            "label": "\\text{then add the number}",
+            "at": "r2",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "aR",
+            "vector": [
+              "tailR",
+              "tipR"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "aL",
+            "vector": [
+              "tailL",
+              "tipL"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "aOut",
+            "vector": [
+              "outA",
+              "outB"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "neg",
+            "label": "-3",
+            "at": "inL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "two",
+            "label": "2",
+            "at": "inR",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "six",
+            "label": "6",
+            "at": "out",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now check negative three in the original rule. Negative three squared is positive nine. Nine plus negative three is six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+x=6"
+            },
+            {
+              "do": "write",
+              "tex": "(-3)^2+(-3)=9-3=6\\;\\checkmark",
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "Negative"
+            },
+            {
+              "do": "show",
+              "target": "six",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two we checked at the start. So two different inputs give the same output, six. Our guess found two; solving the equation also found negative three.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "Two",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "2^2+2=6\\;\\checkmark",
+              "at": "Two",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "neg",
+                "two"
+              ],
+              "at": "inputs",
+              "until": "Our"
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These two numbers are also called the zeros of *x* squared plus *x* minus six, because each one makes that expression equal zero. They are the roots of our equation.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "zeros"
+            },
+            {
+              "do": "term",
+              "word": "zeros (roots)",
+              "meaning": "the values that make $x^2+x-6$ equal $0$",
+              "at": "zeros"
+            },
+            {
+              "do": "write",
+              "tex": "(-3)^2+(-3)-6=0",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "2^2+2-6=0",
+              "at": "each",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "neg",
+                "two"
+              ],
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A quick way to read them: each zero is the number that makes its factor zero. For *x* plus three, that is the opposite number, negative three. For *x* minus two, it is positive two. This quick read works only when no number multiplies *x*.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "makes"
+            },
+            {
+              "do": "text",
+              "text": "A zero makes its factor $0$:",
+              "at": "makes"
+            },
+            {
+              "do": "write",
+              "tex": "x+3\\ \\to\\ -3",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "neg",
+              "at": "opposite",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "x-2\\ \\to\\ +2",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "positive",
+              "until": "This"
+            },
+            {
+              "do": "text",
+              "text": "Works for $x+3$, not for $2x+3$.",
+              "at": "works"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          8.3,
+          7.9
+        ],
+        "points": {
+          "Table": [
+            0,
+            7.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "Table",
+            "head": [
+              "$x$",
+              "$-1$"
+            ],
+            "rows": [
+              {
+                "label": "$2x$",
+                "cells": [
+                  "$2x^2$",
+                  "$-2x$"
+                ]
+              },
+              {
+                "label": "$3$",
+                "cells": [
+                  "$3x$",
+                  "$-3$"
+                ]
+              }
+            ],
+            "cell": [
+              2.9,
+              2.5
+            ],
+            "labelW": 2.1,
+            "corner": "$\\times$",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if a number multiplies *x* squared? Then the two-numbers rule does not work by itself. Two *x* squared can only come from two *x* times *x*, so the factors begin with two *x* and *x*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2+x-3=0"
+            },
+            {
+              "do": "text",
+              "text": "The two-numbers rule needs $x^2$ alone.",
+              "at": "rule"
+            },
+            {
+              "do": "text",
+              "text": "$2x^2$ can only be $2x$ times $x$.",
+              "at": "only"
+            },
+            {
+              "do": "write",
+              "tex": "(2x\\;\\ldots)(x\\;\\ldots)",
+              "at": "begin",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their last numbers must multiply to negative three. Try three and negative one: two *x* plus three, times *x* minus one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(2x+3)(x-1)",
+              "at": "Try",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0"
+              ],
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check that by multiplying: two *x* squared, negative two *x*, three *x*, and negative three. Together, that is two *x* squared plus *x* minus three. It matches. If it had not, we would try another pair.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.2",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=2x^2-2x+3x-3",
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "=2x^2+x-3\\;\\checkmark",
+              "at": "matches"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The product is zero, so one factor or the other is zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "factor"
+            },
+            {
+              "do": "write",
+              "tex": "2x+3=0",
+              "at": "factor",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{or}\\;\\;x-1=0",
+              "at": "other",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the first, *x* is multiplied by two, so do each step. Subtract three from both sides: two *x* equals negative three. Then divide both sides by two: *x* equals negative three halves.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Subtract $3$, then divide by $2$.",
+              "at": "step"
+            },
+            {
+              "do": "write",
+              "tex": "2x=-3",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=-\\tfrac{3}{2}",
+              "at": "halves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the second, add one to both sides: *x* equals one. So the two solutions are negative three halves, and one.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{or}\\;\\;x=1",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "x=-\\tfrac{3}{2}\\quad\\text{or}\\quad x=1",
+              "at": "solutions"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check both in the original equation. Negative three halves squared is nine fourths, and twice that is nine halves. Subtract three halves, then three, and you get zero.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check $x=-\\frac{3}{2}$:",
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "2\\left(\\tfrac94\\right)-\\tfrac32-3",
+              "at": "squared",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac92-\\tfrac32-3",
+              "at": "twice",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "3-3=0\\;\\checkmark",
+              "at": "zero",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With one: two plus one minus three is zero. Both solutions pass.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Check $x=1$:",
+              "at": "With"
+            },
+            {
+              "do": "write",
+              "tex": "2+1-3=0\\;\\checkmark",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -4.7,
+          3.8,
+          2.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "W": [
+            1.5,
+            0
+          ],
+          "C": [
+            1.5,
+            2
+          ],
+          "H": [
+            0,
+            2
+          ],
+          "midW": {
+            "mid": [
+              "O",
+              "W"
+            ]
+          },
+          "midH": {
+            "mid": [
+              "O",
+              "H"
+            ]
+          },
+          "g1a": [
+            0,
+            0
+          ],
+          "g1b": [
+            1,
+            0
+          ],
+          "g1L": {
+            "mid": [
+              "g1a",
+              "g1b"
+            ]
+          },
+          "g0a": [
+            0,
+            0
+          ],
+          "g0b": [
+            0,
+            -4
+          ],
+          "g0L": [
+            0.1,
+            -3.2
+          ],
+          "Rd": [
+            0.75,
+            2.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "rec",
+            "poly": [
+              "O",
+              "W",
+              "C",
+              "H"
+            ],
+            "fill": "accent-fill",
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "ghost1",
+            "seg": [
+              "g1a",
+              "g1b"
+            ],
+            "ink": "blue",
+            "w": 12
+          },
+          {
+            "id": "ghost0",
+            "seg": [
+              "g0a",
+              "g0b"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "vW",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "vH",
+            "vector": [
+              "O",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "lW",
+            "label": "x",
+            "at": "midW",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "lH",
+            "label": "4x-4",
+            "at": "midH",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "lH1",
+            "label": "4x-4=0",
+            "at": "O",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "at15",
+            "label": "x=1.5",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "at1",
+            "label": "x=1",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "at0",
+            "label": "x=0",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "gl1",
+            "label": "x=1:\\ 1\\times 0",
+            "at": "g1L",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "gl0",
+            "label": "x=0:\\ 0\\times(-4)",
+            "at": "g0L",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a quadratic with no last number. Both terms contain *x*, so factor it out: *x*, times four *x* minus four. The product is zero, so *x* is zero, or four *x* minus four is zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "4x^2-4x=0"
+            },
+            {
+              "do": "write",
+              "tex": "x(4x-4)=0",
+              "at": "factor"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rec",
+                "vW",
+                "vH",
+                "lW",
+                "lH",
+                "at15"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "x=0",
+              "at": "is",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{or}\\;\\;4x-4=0",
+              "at": "or",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rectangle has sides *x*, and four *x* minus four. Slide *x* down to one. The side four *x* minus four vanishes.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "at15",
+              "at": "Slide",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  1,
+                  0
+                ],
+                "C": [
+                  1,
+                  0
+                ],
+                "H": [
+                  0,
+                  0
+                ]
+              },
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "at1",
+              "at": "side"
+            },
+            {
+              "do": "draw",
+              "target": "ghost1",
+              "at": "vanishes"
+            },
+            {
+              "do": "show",
+              "target": "gl1",
+              "at": "vanishes"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lH",
+                "lW"
+              ],
+              "at": "vanishes",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "lH1",
+              "at": "vanishes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Solve four *x* minus four equals zero. Add four to both sides, and four *x* equals four. Divide both sides by four, and *x* equals one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ghost1",
+              "at": "Solve",
+              "until": "Add"
+            },
+            {
+              "do": "clear",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "4x=4",
+              "note": "+4",
+              "at": "Add",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=1",
+              "note": "\\div 4",
+              "at": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": "gl1",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide on to zero. Now the side *x* itself vanishes. That is the second collapse, the solution *x* equals zero.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "slide",
+              "target": [
+                "ghost1",
+                "gl1"
+              ],
+              "by": [
+                0.4,
+                1.5
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "at1",
+                "lW",
+                "lH1"
+              ],
+              "at": "zero",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "lH",
+              "at": "zero"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  0,
+                  0
+                ],
+                "C": [
+                  0,
+                  -4
+                ],
+                "H": [
+                  0,
+                  -4
+                ]
+              },
+              "at": "zero",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "at0",
+              "at": "vanishes"
+            },
+            {
+              "do": "draw",
+              "target": "ghost0",
+              "at": "collapse"
+            },
+            {
+              "do": "show",
+              "target": "gl0",
+              "at": "collapse"
+            },
+            {
+              "do": "answer",
+              "tex": "x=0\\quad\\text{or}\\quad x=1",
+              "at": "solution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the trap. It is tempting to divide both sides by *x*. That leaves four *x* minus four equals zero, and only the answer one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "tempting"
+            },
+            {
+              "do": "text",
+              "text": "Divide both sides by $x$?",
+              "at": "tempting",
+              "id": "bad"
+            },
+            {
+              "do": "write",
+              "tex": "4x-4=0,\\ \\ x=1",
+              "at": "leaves",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rec",
+                "ghost0",
+                "gl0",
+                "vH",
+                "lH",
+                "at0"
+              ],
+              "at": "only",
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The solution zero has disappeared. Dividing by *x* quietly assumes *x* is not zero, and we can never divide by zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Lost: $x=0$",
+              "at": "disappeared"
+            },
+            {
+              "do": "strike",
+              "target": "bad",
+              "at": "Dividing"
+            },
+            {
+              "do": "text",
+              "text": "Dividing by $x$ assumes $x\\neq 0$.",
+              "at": "assumes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rec",
+                "ghost0",
+                "gl0",
+                "vH",
+                "lH",
+                "at0"
+              ],
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": "gl0",
+              "at": "zero",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So never divide by something that could be zero. Factor it out, and keep it. Both zero and one make the original equation true.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4(0)^2-4(0)=0\\;\\checkmark",
+              "at": "Both",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "4(1)^2-4(1)=0\\;\\checkmark",
+              "at": "true",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, we need two numbers that multiply to nine and add to negative six. They are negative three and negative three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-6x+9=0",
+              "keep": true
+            },
+            {
+              "do": "write",
+              "tex": "x^2-6x+9=(\\ldots)(\\ldots)"
+            },
+            {
+              "do": "text",
+              "text": "Multiply to $9$, add to $-6$",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "(-3)(-3)=9",
+              "at": "They",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(-3)+(-3)=-6",
+              "at": "and",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(x-3)(x-3)=0",
+              "at": "three",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.9,
+          -1.6,
+          4.9,
+          4.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "W": [
+            3,
+            0
+          ],
+          "C": [
+            3,
+            3
+          ],
+          "H": [
+            0,
+            3
+          ],
+          "midW": {
+            "mid": [
+              "O",
+              "W"
+            ]
+          },
+          "midH": {
+            "mid": [
+              "O",
+              "H"
+            ]
+          },
+          "Rd": [
+            1.3,
+            4.1
+          ],
+          "d0": [
+            0,
+            0
+          ],
+          "d1": [
+            3,
+            0
+          ],
+          "d2": [
+            3,
+            3
+          ],
+          "d3": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "was1",
+            "seg": [
+              "d1",
+              "d2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "was2",
+            "seg": [
+              "d2",
+              "d3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "was3",
+            "seg": [
+              "d0",
+              "d1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "was4",
+            "seg": [
+              "d0",
+              "d3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "rec",
+            "poly": [
+              "O",
+              "W",
+              "C",
+              "H"
+            ],
+            "fill": "accent-fill",
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "vW",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "vH",
+            "vector": [
+              "O",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "pt",
+            "dot": "O",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "lW",
+            "label": "x-3=3",
+            "at": "midW",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "lH",
+            "label": "x-3=3",
+            "at": "midH",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "mW",
+            "label": "x-3",
+            "at": "midW",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "mH",
+            "label": "x-3",
+            "at": "midH",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "zW",
+            "label": "x-3=0",
+            "at": "midW",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "zH",
+            "label": "x-3=0",
+            "at": "midH",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "rd",
+            "label": "x=6",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "rd3",
+            "label": "x=3",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The two factors are the same, so the rectangle is a square. Here *x* is six, and each side is three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x-3)(x-3)=0"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rec",
+                "vW",
+                "vH",
+                "rd"
+              ],
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lW",
+                "lH"
+              ],
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide *x* down to three. Both sides shrink together, and the whole square closes into a single point.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "was1",
+                "was2",
+                "was3",
+                "was4"
+              ],
+              "at": "down",
+              "dur": 0.1
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rd",
+                "lW",
+                "lH"
+              ],
+              "at": "down",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "mW",
+                "mH"
+              ],
+              "at": "down",
+              "dur": 0.15
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  0,
+                  0
+                ],
+                "C": [
+                  0,
+                  0
+                ],
+                "H": [
+                  0,
+                  0
+                ]
+              },
+              "at": "down",
+              "dur": 3.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "mW",
+                "mH"
+              ],
+              "at": "point",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": [
+                "zW",
+                "zH"
+              ],
+              "at": "point",
+              "dur": 0.15
+            },
+            {
+              "do": "show",
+              "target": "rd3",
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": "pt",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both factors give the same answer, *x* equals three. We call it a repeated root: it comes from two matching factors, but it is one solution, so list it once.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "term",
+              "word": "repeated root",
+              "meaning": "two matching factors, one solution",
+              "at": "repeated"
+            },
+            {
+              "do": "answer",
+              "tex": "x=3",
+              "at": "once"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the check: nine, minus eighteen, plus nine, is zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3^2-6(3)+9=9-18+9=0\\;\\checkmark",
+              "at": "nine",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          8,
+          8.2
+        ],
+        "points": {
+          "b1": [
+            0.8,
+            3.0
+          ],
+          "b2": [
+            7.2,
+            3.0
+          ],
+          "b3": [
+            7.2,
+            5.2
+          ],
+          "b4": [
+            0.8,
+            5.2
+          ],
+          "r1": [
+            4,
+            4.1
+          ],
+          "inR": [
+            5.8,
+            6.9
+          ],
+          "tailR": [
+            5.8,
+            6.4
+          ],
+          "tipR": [
+            4.8,
+            5.3
+          ],
+          "inL": [
+            2.2,
+            6.9
+          ],
+          "tailL": [
+            2.2,
+            6.4
+          ],
+          "tipL": [
+            3.2,
+            5.3
+          ],
+          "xR": [
+            5.8,
+            7.8
+          ],
+          "xL": [
+            2.2,
+            7.8
+          ],
+          "outA": [
+            4,
+            2.9
+          ],
+          "outB": [
+            4,
+            1.55
+          ],
+          "out": [
+            4,
+            0.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "box",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rule",
+            "label": "\\text{square it}",
+            "at": "r1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "aR",
+            "vector": [
+              "tailR",
+              "tipR"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "aL",
+            "vector": [
+              "tailL",
+              "tipL"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "aOut",
+            "vector": [
+              "outA",
+              "outB"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "inR",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "mfive",
+            "label": "-5",
+            "at": "inL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "q",
+            "label": "x+1=\\,?",
+            "at": "inR",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "x4",
+            "label": "x=4",
+            "at": "xR",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "x6",
+            "label": "x=-6",
+            "at": "xL",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "tf",
+            "label": "25",
+            "at": "out",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes a square already stands alone. Here, some quantity, *x* plus one, is squared, and the result is twenty-five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+1)^2=25"
+            },
+            {
+              "do": "text",
+              "text": "What can $x+1$ be?"
+            },
+            {
+              "do": "draw",
+              "target": "aR",
+              "at": "quantity"
+            },
+            {
+              "do": "show",
+              "target": "q",
+              "at": "quantity"
+            },
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "squared",
+              "until": "result"
+            },
+            {
+              "do": "highlight",
+              "target": "tf",
+              "at": "result"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which numbers, squared, give twenty-five? Five does. So does negative five, because a negative times a negative is positive.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": "five",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "5^2=25",
+              "at": "Five",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "aL",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "mfive",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "(-5)^2=25",
+              "at": "positive",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* plus one is plus or minus five. That is shorthand for two equations: it equals five, or it equals negative five.",
+          "pause": 1.55,
+          "do": [
+            {
+              "do": "clear",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x+1=\\pm 5",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x+1=5",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "five",
+              "at": "equals",
+              "until": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{or}\\;\\;x+1=-5",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "mfive",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract one from both sides of each. *x* is four, or negative six.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=5-1=4"
+            },
+            {
+              "do": "write",
+              "tex": "x=-5-1=-6",
+              "at": "each",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "x4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "x6",
+              "at": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-6\\quad\\text{or}\\quad x=4",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: negative six plus one is negative five, and four plus one is five. Both of those square to twenty-five.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-6+1)^2=(-5)^2=25",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "x6",
+              "at": "negative",
+              "until": "four"
+            },
+            {
+              "do": "write",
+              "tex": "(4+1)^2=5^2=25",
+              "at": "four",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "x4",
+              "at": "four",
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": "tf",
+              "at": "Both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember this: the square root symbol alone means only the root that is not negative, so the square root of twenty-five is five. When you solve a squared equation, you must write the plus or minus yourself: *x* plus one is plus or minus the square root of twenty-five.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The square root symbol gives the root that is not negative."
+            },
+            {
+              "do": "highlight",
+              "target": "tf",
+              "at": "symbol",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "five",
+              "at": "negative",
+              "until": "When"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{25}=5",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "five",
+                "mfive"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "text",
+              "text": "Solving $(x+1)^2=25$:",
+              "at": "solve"
+            },
+            {
+              "do": "write",
+              "tex": "x+1=\\pm\\sqrt{25}=\\pm5",
+              "at": "plus",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          8,
+          8.2
+        ],
+        "points": {
+          "b1": [
+            0.8,
+            3.0
+          ],
+          "b2": [
+            7.2,
+            3.0
+          ],
+          "b3": [
+            7.2,
+            5.2
+          ],
+          "b4": [
+            0.8,
+            5.2
+          ],
+          "r1": [
+            4,
+            4.1
+          ],
+          "inR": [
+            5.8,
+            7.2
+          ],
+          "tailR": [
+            5.8,
+            6.6
+          ],
+          "tipR": [
+            4.8,
+            5.3
+          ],
+          "inL": [
+            2.2,
+            7.2
+          ],
+          "tailL": [
+            2.2,
+            6.6
+          ],
+          "tipL": [
+            3.2,
+            5.3
+          ],
+          "outA": [
+            4,
+            2.9
+          ],
+          "outB": [
+            4,
+            1.55
+          ],
+          "out": [
+            4,
+            0.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "box",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rule",
+            "label": "x^2+5x-6",
+            "at": "r1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "aR",
+            "vector": [
+              "tailR",
+              "tipR"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "aL",
+            "vector": [
+              "tailL",
+              "tipL"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "aOut",
+            "vector": [
+              "outA",
+              "outB"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "qR",
+            "label": "?",
+            "at": "inR",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "qL",
+            "label": "?",
+            "at": "inL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n2",
+            "label": "-2",
+            "at": "inR",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n3",
+            "label": "-3",
+            "at": "inL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "tw",
+            "label": "-12",
+            "at": "out",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here *f* of *x* names the output of this rule, when *x* goes in. We want every input whose output is negative twelve.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=x^2+5x-6"
+            },
+            {
+              "do": "text",
+              "text": "$f(x)$: the output when $x$ goes in",
+              "at": "names"
+            },
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "rule",
+              "until": "want"
+            },
+            {
+              "do": "show",
+              "target": "tw",
+              "at": "twelve",
+              "dur": 0.4
+            },
+            {
+              "do": "write",
+              "tex": "x^2+5x-6=-12",
+              "at": "twelve",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful. The zero product property needs a zero. A product of negative twelve could be three times negative four, or six times negative two, so neither factor is pinned down.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Zero-product needs a $0$.",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "$3(-4)=-12$",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "$6(-2)=-12$",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So first add twelve to both sides. Now one side is zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+5x-6=-12"
+            },
+            {
+              "do": "text",
+              "text": "Add $12$ to both sides.",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "tw",
+              "at": "twelve",
+              "until": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+5x+6=0",
+              "at": "Now",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two numbers that multiply to six and add to five are three and two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x+3)(x+2)=0",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* is negative three, or negative two.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "qL",
+                "qR"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "x=-3\\quad\\text{or}\\quad x=-2",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check in the original rule. For negative three: nine, minus fifteen, minus six, is negative twelve. For negative two: four, minus ten, minus six, is negative twelve.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check in $x^2+5x-6$:"
+            },
+            {
+              "do": "highlight",
+              "target": "n3",
+              "at": "three",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "f(-3)=9-15-6=-12",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "n2",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "f(-2)=4-10-6=-12",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These inputs give negative twelve. They are not the zeros of *f*, because zeros would give an output of zero.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tw",
+              "at": "twelve",
+              "until": "zeros"
+            },
+            {
+              "do": "text",
+              "text": "These give $-12$. They are not zeros of $f$.",
+              "at": "zeros"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -2.4,
+          3.4,
+          5.6
+        ],
+        "stretch": true,
+        "points": {
+          "mid": [
+            0,
+            -1
+          ],
+          "lft": [
+            -3.2,
+            -1
+          ],
+          "rgt": [
+            3.2,
+            -1
+          ],
+          "low": [
+            1.7,
+            -1.05
+          ],
+          "Q": {
+            "on": "sq",
+            "x": 2
+          },
+          "Rd": [
+            0,
+            5.15
+          ],
+          "eq": [
+            1.95,
+            2.7
+          ],
+          "pa1": [
+            1.93,
+            3.725
+          ],
+          "pa2": [
+            2.07,
+            4.285
+          ],
+          "pb1": [
+            -1.93,
+            3.725
+          ],
+          "pb2": [
+            -2.07,
+            4.285
+          ],
+          "xa1": [
+            2.95,
+            0
+          ],
+          "xa2": [
+            3.3,
+            0
+          ],
+          "xb1": [
+            -2.95,
+            0
+          ],
+          "xb2": [
+            -3.3,
+            0
+          ],
+          "ya1": [
+            0,
+            4.05
+          ],
+          "ya2": [
+            0,
+            4.45
+          ],
+          "yb1": [
+            0,
+            -1.75
+          ],
+          "yb2": [
+            0,
+            -2.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "xrange": [
+              -3.2,
+              3.2
+            ],
+            "yrange": [
+              -2,
+              4.3
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "xa1",
+              "xa2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "xb1",
+              "xb2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axU",
+            "vector": [
+              "ya1",
+              "ya2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axD",
+            "vector": [
+              "yb1",
+              "yb2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sq",
+            "plot": "x^2",
+            "from": -2.07,
+            "to": 2.07,
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "sqR",
+            "vector": [
+              "pa1",
+              "pa2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "sqL",
+            "vector": [
+              "pb1",
+              "pb2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "minusL",
+            "vector": [
+              "mid",
+              "lft"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "minusR",
+            "vector": [
+              "mid",
+              "rgt"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "minusT",
+            "label": "y=-1",
+            "at": "low",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "name",
+            "label": "y=x^2",
+            "at": "eq",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "pq",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "rd",
+            "label": "x^2=@y",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "of": "Q",
+            "pin": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. Subtract one from both sides, and the equation says *x* squared equals negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+1=0"
+            },
+            {
+              "do": "write",
+              "tex": "x^2=-1",
+              "at": "equation"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "minusL",
+                "minusR"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "minusT",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This graph shows the square of every input. Follow the point. A positive number squared is positive.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "sq",
+              "at": "graph",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "name",
+                "pq",
+                "rd",
+                "sqR",
+                "sqL"
+              ],
+              "at": "Follow"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1,
+              "at": "positive",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero squared is zero. That is as low as it gets. A negative number squared is positive again.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 0,
+              "at": "Zero",
+              "dur": 1.5
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": -1.5,
+              "at": "negative",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The curve never goes below zero, so it never reaches negative one. No real number, no number on the number line, squared gives negative one. This equation has no real solution.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "minusL",
+                "minusR"
+              ],
+              "at": "reaches"
+            },
+            {
+              "do": "text",
+              "text": "A real square is never negative.",
+              "at": "squared"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No real solution}",
+              "at": "solution"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.1,
+          -5.3,
+          6.7,
+          4.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "W": [
+            3,
+            0
+          ],
+          "C": [
+            3,
+            -2
+          ],
+          "H": [
+            0,
+            -2
+          ],
+          "midW": {
+            "mid": [
+              "O",
+              "W"
+            ]
+          },
+          "midH": {
+            "mid": [
+              "O",
+              "H"
+            ]
+          },
+          "NM": [
+            2.5,
+            2.8
+          ],
+          "NA": [
+            -1.7,
+            2.8
+          ],
+          "NB": [
+            6.6,
+            2.8
+          ],
+          "a1": [
+            0,
+            2.62
+          ],
+          "b1": [
+            0,
+            2.98
+          ],
+          "n1": [
+            0,
+            2.7
+          ],
+          "a4": [
+            3,
+            2.62
+          ],
+          "b4": [
+            3,
+            2.98
+          ],
+          "n4": [
+            3,
+            2.7
+          ],
+          "a6": [
+            5,
+            2.62
+          ],
+          "b6": [
+            5,
+            2.98
+          ],
+          "n6": [
+            5,
+            2.7
+          ],
+          "M": [
+            3,
+            2.8
+          ],
+          "s2": [
+            5,
+            2.8
+          ],
+          "s3": [
+            0,
+            2.8
+          ],
+          "Vx": [
+            0,
+            0
+          ],
+          "Rd": [
+            4.1,
+            -3.2
+          ],
+          "g2a": [
+            0,
+            0
+          ],
+          "g2b": [
+            5,
+            0
+          ],
+          "g2L": [
+            3.4,
+            -0.1
+          ],
+          "g3a": [
+            0,
+            0
+          ],
+          "g3b": [
+            0,
+            -5
+          ],
+          "g3L": [
+            0.15,
+            -4.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "recNeg",
+            "poly": [
+              "O",
+              "W",
+              "C",
+              "H"
+            ],
+            "fill": "gold-fill",
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "NM",
+              "NA"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "NM",
+              "NB"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "a1",
+              "b1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "a4",
+              "b4"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "a6",
+              "b6"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "label": "-3",
+            "at": "n1",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t4",
+            "label": "0",
+            "at": "n4",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t6",
+            "label": "2",
+            "at": "n6",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ghost2",
+            "seg": [
+              "g2a",
+              "g2b"
+            ],
+            "ink": "blue",
+            "w": 12
+          },
+          {
+            "id": "ghost3",
+            "seg": [
+              "g3a",
+              "g3b"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "vW",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "vH",
+            "vector": [
+              "O",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "root2",
+            "dot": "s2",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "root3",
+            "dot": "s3",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "mark",
+            "dot": "M",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "mx",
+            "label": "x=@x",
+            "at": "M",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "of": "Vx",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "pm6",
+            "label": "\\text{product}=-6",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "p0",
+            "label": "\\text{product}=0",
+            "at": "Rd",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "gl2",
+            "label": "x=2:\\ 5\\times 0",
+            "at": "g2L",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "gl3",
+            "label": "x=-3:\\ 0\\times(-5)",
+            "at": "g3L",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our rectangle. At two, one side vanishes. At negative three, the other side vanishes. Each flat rectangle is a solution.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+3)(x-2)=0"
+            },
+            {
+              "do": "text",
+              "text": "Each flat rectangle is a solution.",
+              "at": "Each"
+            },
+            {
+              "do": "hide",
+              "target": "pm6",
+              "at": "two",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  5,
+                  0
+                ],
+                "C": [
+                  5,
+                  0
+                ],
+                "H": [
+                  0,
+                  0
+                ],
+                "M": [
+                  5,
+                  2.8
+                ],
+                "Vx": [
+                  2,
+                  0
+                ]
+              },
+              "at": "two",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "ghost2",
+              "at": "vanishes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gl2",
+                "root2"
+              ],
+              "at": "vanishes"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "ghost2",
+                "gl2"
+              ],
+              "by": [
+                1,
+                -0.9
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  0,
+                  0
+                ],
+                "C": [
+                  0,
+                  -5
+                ],
+                "H": [
+                  0,
+                  -5
+                ],
+                "M": [
+                  0,
+                  2.8
+                ],
+                "Vx": [
+                  -3,
+                  0
+                ]
+              },
+              "at": "negative",
+              "dur": 2
+            },
+            {
+              "do": "draw",
+              "target": "ghost3",
+              "at": "vanishes",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "gl3",
+                "root3"
+              ],
+              "at": "vanishes",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Make one side zero. Factor. A product is zero when at least one factor is zero, so set each factor to zero and solve. When a square stands alone, take both square roots, plus and minus; a real number squared is never negative. Keep every solution, and check it in the original equation.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Make one side $0$. Factor."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "root2",
+                "root3"
+              ],
+              "at": "product"
+            },
+            {
+              "do": "text",
+              "text": "Set each factor to $0$ and solve.",
+              "at": "set"
+            },
+            {
+              "do": "text",
+              "text": "Square alone: take $\\pm$ the root.",
+              "at": "square"
+            },
+            {
+              "do": "text",
+              "text": "A real square is never negative.",
+              "at": "never"
+            },
+            {
+              "do": "text",
+              "text": "Keep every solution. Check it.",
+              "at": "Keep"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

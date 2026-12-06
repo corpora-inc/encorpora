@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { Lesson } from "../../../content/lessons";
-import { lessonFilms } from "../../../content/lesson-films";
 import type { GlossaryEntry } from "../../../glossary/types";
 import type { TemplateMetadata } from "../../../math/contracts";
 import { buildCorpus, type SearchDoc } from "../../../search/corpus";
 import { gradeOrder } from "../../BirthYearPrompt";
 import { learningCatalog } from "../../learning-transport";
+import { filmCatalogueOptions } from "../films/film-catalogue";
 import { qk } from "../../lib/keys";
 
 /** The search corpus outside the lessons library: the same catalog, lessons,
@@ -47,6 +47,9 @@ export function useSearchCorpus(enabled: boolean): readonly SearchDoc[] {
     staleTime: Infinity,
     enabled,
   }).data;
+  // The films are their own chunk, asked for with the catalog: the corpus is
+  // built once both are in, so a film never joins the results late.
+  const films = useQuery({ ...filmCatalogueOptions, enabled }).data;
   const [glossary, setGlossary] = useState(glossaryEntries);
   useEffect(() => {
     if (!enabled || glossary) return;
@@ -59,18 +62,18 @@ export function useSearchCorpus(enabled: boolean): readonly SearchDoc[] {
     };
   }, [enabled, glossary]);
   return useMemo(() => {
-    if (!catalog) return [];
-    const key = [catalog, glossary];
+    if (!catalog || !films) return [];
+    const key = [catalog, films, glossary];
     if (cache?.key.every((part, i) => part === key[i])) return cache.docs;
     const docs = buildCorpus({
       lessons: catalog.lessons,
       templates: catalog.templates,
       skills: catalog.skills,
       terms: glossary ?? [],
-      films: Object.values(lessonFilms),
+      films: Object.values(films),
       bandOrder: gradeOrder,
     });
     cache = { key, docs };
     return docs;
-  }, [catalog, glossary]);
+  }, [catalog, films, glossary]);
 }

@@ -1,0 +1,5586 @@
+{
+  "id": "model-quantity-roles--sm",
+  "title": "Naming the quantities in a model",
+  "skill": "model-quantities",
+  "teaches": [],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -10,
+          -7,
+          63,
+          63
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            22,
+            0
+          ],
+          "C": [
+            22,
+            40
+          ],
+          "D": [
+            0,
+            40
+          ],
+          "WL": [
+            0,
+            43.5
+          ],
+          "WR": [
+            22,
+            43.5
+          ],
+          "WR2": [
+            22,
+            2
+          ],
+          "P1": [
+            34,
+            2
+          ],
+          "P0": [
+            34,
+            0
+          ],
+          "Pm0": [
+            28,
+            0
+          ],
+          "Pm2": [
+            28,
+            2
+          ],
+          "Pa": [
+            22,
+            2
+          ],
+          "Pb": [
+            22,
+            0
+          ],
+          "RL": [
+            34,
+            43.5
+          ],
+          "RR": [
+            56,
+            43.5
+          ],
+          "R0": [
+            56,
+            0
+          ],
+          "E": [
+            34,
+            0
+          ],
+          "F": [
+            56,
+            0
+          ],
+          "G": [
+            56,
+            0
+          ],
+          "H": [
+            34,
+            0
+          ],
+          "I": [
+            34,
+            9
+          ],
+          "J": [
+            56,
+            9
+          ],
+          "K": [
+            56,
+            9
+          ],
+          "L": [
+            34,
+            9
+          ],
+          "S0": [
+            0,
+            40
+          ],
+          "S1": [
+            22,
+            40
+          ],
+          "StartL": [
+            11,
+            43.2
+          ],
+          "Surf": [
+            11,
+            40
+          ],
+          "Hs": [
+            28,
+            2.6
+          ],
+          "Ht": [
+            28,
+            7.4
+          ],
+          "Hc": [
+            28,
+            5
+          ],
+          "Vst": [
+            28,
+            2
+          ],
+          "Vname": [
+            28,
+            7.4
+          ],
+          "Vc": [
+            28,
+            1
+          ],
+          "Sc": [
+            45,
+            54
+          ],
+          "Top1": [
+            45,
+            60
+          ],
+          "Top2": [
+            45,
+            62.3
+          ],
+          "k12a": [
+            45,
+            59.8
+          ],
+          "k12b": [
+            45,
+            58.6
+          ],
+          "k3a": [
+            50.8,
+            54
+          ],
+          "k3b": [
+            49.6,
+            54
+          ],
+          "k6a": [
+            45,
+            48.2
+          ],
+          "k6b": [
+            45,
+            49.4
+          ],
+          "k9a": [
+            39.2,
+            54
+          ],
+          "k9b": [
+            40.4,
+            54
+          ],
+          "Hand": {
+            "on": "handpath",
+            "deg": 90
+          },
+          "Tl": [
+            45,
+            45.6
+          ],
+          "Clk": [
+            0,
+            0
+          ],
+          "g10a": [
+            53.4,
+            10
+          ],
+          "g10b": [
+            56,
+            10
+          ],
+          "g20a": [
+            53.4,
+            20
+          ],
+          "g20b": [
+            56,
+            20
+          ],
+          "g30a": [
+            53.4,
+            30
+          ],
+          "g30b": [
+            56,
+            30
+          ],
+          "g40a": [
+            53.4,
+            40
+          ],
+          "g40b": [
+            56,
+            40
+          ],
+          "g5a": [
+            54.6,
+            5
+          ],
+          "g5b": [
+            56,
+            5
+          ],
+          "g15a": [
+            54.6,
+            15
+          ],
+          "g15b": [
+            56,
+            15
+          ],
+          "g25a": [
+            54.6,
+            25
+          ],
+          "g25b": [
+            56,
+            25
+          ],
+          "g35a": [
+            54.6,
+            35
+          ],
+          "g35b": [
+            56,
+            35
+          ],
+          "Da": [
+            0,
+            31
+          ],
+          "Db": [
+            0,
+            40
+          ],
+          "Dc": [
+            0,
+            22
+          ],
+          "Dd": [
+            0,
+            31
+          ],
+          "B1": [
+            45,
+            4.5
+          ],
+          "B2": [
+            45,
+            13.5
+          ],
+          "CapT": [
+            11,
+            -3.6
+          ],
+          "CapR": [
+            45,
+            -3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "water",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "pipeW",
+            "poly": [
+              "Pb",
+              "Pm0",
+              "Pm2",
+              "Pa"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "pipeW2",
+            "poly": [
+              "Pm0",
+              "P0",
+              "P1",
+              "Pm2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "drain1",
+            "poly": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "drain2",
+            "poly": [
+              "I",
+              "J",
+              "K",
+              "L"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "wallL",
+            "seg": [
+              "A",
+              "WL"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "wallR",
+            "seg": [
+              "WR2",
+              "WR"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "floorT",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "pipeTop",
+            "seg": [
+              "Pa",
+              "P1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "pipeBot",
+            "seg": [
+              "Pb",
+              "P0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "rwallL",
+            "seg": [
+              "P1",
+              "RL"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rwallR",
+            "seg": [
+              "R0",
+              "RR"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "floorR",
+            "seg": [
+              "P0",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "g5",
+            "group": "grad",
+            "seg": [
+              "g5a",
+              "g5b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g10",
+            "group": "grad",
+            "seg": [
+              "g10a",
+              "g10b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g15",
+            "group": "grad",
+            "seg": [
+              "g15a",
+              "g15b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g20",
+            "group": "grad",
+            "seg": [
+              "g20a",
+              "g20b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g25",
+            "group": "grad",
+            "seg": [
+              "g25a",
+              "g25b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g30",
+            "group": "grad",
+            "seg": [
+              "g30a",
+              "g30b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g35",
+            "group": "grad",
+            "seg": [
+              "g35a",
+              "g35b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g40",
+            "group": "grad",
+            "seg": [
+              "g40a",
+              "g40b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n10",
+            "group": "grad",
+            "label": "10",
+            "at": "g10b",
+            "dir": "e",
+            "far": 0.4,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n20",
+            "group": "grad",
+            "label": "20",
+            "at": "g20b",
+            "dir": "e",
+            "far": 0.4,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n30",
+            "group": "grad",
+            "label": "30",
+            "at": "g30b",
+            "dir": "e",
+            "far": 0.4,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n40",
+            "group": "grad",
+            "label": "40",
+            "at": "g40b",
+            "dir": "e",
+            "far": 0.4,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "startLine",
+            "seg": [
+              "S0",
+              "S1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "startLabel",
+            "label": "\\begin{array}{c}\\text{starting volume:}\\\\ \\text{40 liters}\\end{array}",
+            "at": "StartL",
+            "dir": "n",
+            "far": 0.25,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "stem",
+            "seg": [
+              "Vst",
+              "Hc"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "valve",
+            "circle": "Vc",
+            "r": 1.7,
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "handle",
+            "seg": [
+              "Hs",
+              "Ht"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "valveName",
+            "label": "\\text{valve}",
+            "at": "Vname",
+            "dir": "n",
+            "far": 0.3,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "face",
+            "circle": "Sc",
+            "r": 6,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "crown",
+            "seg": [
+              "Top1",
+              "Top2"
+            ],
+            "ink": "ink",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "k12",
+            "seg": [
+              "k12a",
+              "k12b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "k3a",
+              "k3b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "k6a",
+              "k6b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k9",
+            "seg": [
+              "k9a",
+              "k9b"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "handpath",
+            "circle": "Sc",
+            "r": 4.6
+          },
+          {
+            "id": "hand",
+            "seg": [
+              "Sc",
+              "Hand"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "pin",
+            "dot": "Sc",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "tLive",
+            "label": "t=@x\\text{ min}",
+            "at": "Tl",
+            "of": "Clk",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "vLive",
+            "label": "V=@y\\text{ L}",
+            "at": "Surf",
+            "dir": "s",
+            "far": 0.55,
+            "size": "s",
+            "ink": "ink",
+            "halo": true
+          },
+          {
+            "id": "gap1",
+            "dim": [
+              "Da",
+              "Db"
+            ],
+            "side": "w",
+            "tex": "9\\text{ L}",
+            "ink": "warm"
+          },
+          {
+            "id": "gap2",
+            "dim": [
+              "Dc",
+              "Dd"
+            ],
+            "side": "w",
+            "tex": "9\\text{ L}",
+            "ink": "warm"
+          },
+          {
+            "id": "port1",
+            "label": "9\\text{ L}",
+            "at": "B1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "port2",
+            "label": "9\\text{ L}",
+            "at": "B2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "capT",
+            "label": "\\text{tank}",
+            "at": "CapT",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "capR",
+            "label": "\\text{water drained out}",
+            "at": "CapR",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This tank has straight sides, and it holds forty liters of water. When the valve opens, it drains nine liters every minute. How much water will be left after two minutes?",
+          "do": [
+            {
+              "do": "header",
+              "text": "A 40-liter tank drains 9 liters each minute. How much is left after 2 minutes?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wallL",
+                "wallR",
+                "floorT"
+              ],
+              "at": "straight",
+              "until": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "startLine",
+                "water"
+              ],
+              "at": "forty",
+              "until": "When"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "handle",
+                "valve"
+              ],
+              "at": "valve",
+              "until": "minute"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "face",
+                "hand"
+              ],
+              "at": "minute",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "water",
+              "at": "How"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "To answer, we build a model: a simplified picture, table, or equation that helps answer a question. It is built from quantities. A quantity is something we can measure or count.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Model: a simplified picture, table, or equation that helps answer a question.",
+              "at": "model"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wallL",
+                "wallR",
+                "floorT",
+                "water"
+              ],
+              "at": "picture",
+              "until": "question"
+            },
+            {
+              "do": "highlight",
+              "target": "startLine",
+              "at": "question",
+              "until": "quantity"
+            },
+            {
+              "do": "text",
+              "text": "Quantity: something we can measure or count.",
+              "at": "something"
+            },
+            {
+              "do": "highlight",
+              "target": "water",
+              "at": "measure"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So choose the quantities that serve the question. The color of the tank will not help. The water it starts with, how fast it drains, and how long it has been draining will.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "color"
+            },
+            {
+              "do": "text",
+              "text": "the color of the tank",
+              "tone": "muted",
+              "id": "colour",
+              "at": "color"
+            },
+            {
+              "do": "strike",
+              "target": "colour",
+              "at": "help"
+            },
+            {
+              "do": "text",
+              "text": "the water it starts with",
+              "at": "starts"
+            },
+            {
+              "do": "text",
+              "text": "how fast it drains",
+              "at": "fast"
+            },
+            {
+              "do": "text",
+              "text": "how long it has drained",
+              "at": "long"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "startLine",
+                "startLabel"
+              ],
+              "at": "starts",
+              "until": "fast"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "handle",
+                "valve"
+              ],
+              "at": "fast",
+              "until": "long"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "face",
+                "hand"
+              ],
+              "at": "long"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Give each changing quantity a letter. Say what it measures, and in what unit. Let *t* be the time since the valve opened, in minutes.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "water",
+              "at": "changing",
+              "until": "measures"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g10",
+                "g20",
+                "g30",
+                "g40"
+              ],
+              "at": "measures",
+              "until": "Let"
+            },
+            {
+              "do": "clear",
+              "at": "Let"
+            },
+            {
+              "do": "text",
+              "text": "$t$ = time since the valve opened, in minutes",
+              "id": "defT",
+              "at": "Let"
+            },
+            {
+              "do": "show",
+              "target": "tLive",
+              "at": "Let"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "face",
+                "tLive"
+              ],
+              "at": "time"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "And let *V* be the water left in the tank, in liters. Right now, that is forty.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$V$ = water left in the tank, in liters",
+              "id": "defV",
+              "at": "let"
+            },
+            {
+              "do": "show",
+              "target": "vLive",
+              "at": "water"
+            },
+            {
+              "do": "highlight",
+              "target": "vLive",
+              "at": "forty"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each of these letters is a variable: a letter that represents a quantity that can change. Writing only, *t* is time, would not be enough. Time since when? Counted in what?",
+          "do": [
+            {
+              "do": "text",
+              "text": "Variable: a letter for a quantity that can change.",
+              "at": "variable"
+            },
+            {
+              "do": "text",
+              "text": "$t$ = time",
+              "tone": "muted",
+              "id": "vague",
+              "at": "Writing"
+            },
+            {
+              "do": "strike",
+              "target": "vague",
+              "at": "enough"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "We pick a time, so time is the input: the independent quantity. The water left is what we predict. It depends on the time, so it is the dependent quantity.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "face",
+                "hand"
+              ],
+              "at": "pick",
+              "until": "input"
+            },
+            {
+              "do": "clear",
+              "at": "input"
+            },
+            {
+              "do": "text",
+              "text": "$t$ = time since the valve opened, in minutes. Independent: the input we choose.",
+              "at": "input"
+            },
+            {
+              "do": "highlight",
+              "target": "tLive",
+              "at": "input",
+              "until": "water"
+            },
+            {
+              "do": "highlight",
+              "target": "water",
+              "at": "water",
+              "until": "predict"
+            },
+            {
+              "do": "text",
+              "text": "$V$ = water left, in liters. Dependent: what we predict.",
+              "at": "predict"
+            },
+            {
+              "do": "highlight",
+              "target": "vLive",
+              "at": "predict",
+              "until": "depends"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "face",
+                "tLive"
+              ],
+              "at": "depends"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now open the valve, start the stopwatch, and watch one whole minute go by.",
+          "do": [
+            {
+              "do": "turn",
+              "target": "handle",
+              "about": "Hc",
+              "deg": 90,
+              "at": "open",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "pipeW2",
+                "drain1"
+              ],
+              "at": "start"
+            },
+            {
+              "do": "glide",
+              "point": "Hand",
+              "deg": -270,
+              "at": "watch",
+              "dur": 4.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "Clk": [
+                  1,
+                  0
+                ]
+              },
+              "at": "watch",
+              "dur": 4.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  22,
+                  31
+                ],
+                "D": [
+                  0,
+                  31
+                ],
+                "Surf": [
+                  11,
+                  31
+                ],
+                "G": [
+                  56,
+                  9
+                ],
+                "H": [
+                  34,
+                  9
+                ]
+              },
+              "at": "watch",
+              "dur": 4.5
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tLive",
+                "vLive"
+              ],
+              "at": "watch"
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly nine liters have left the tank. There they are, in the measuring container. And thirty-one liters stay behind.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tLive",
+                "vLive"
+              ],
+              "at": "Exactly"
+            },
+            {
+              "do": "show",
+              "target": "gap1",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "port1",
+              "at": "There"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "drain1",
+                "port1"
+              ],
+              "at": "There",
+              "until": "thirty-one"
+            },
+            {
+              "do": "clear",
+              "at": "thirty-one"
+            },
+            {
+              "do": "write",
+              "tex": "40\\text{ L}-9\\text{ L}=31\\text{ L}",
+              "note": "\\text{minute 1}",
+              "id": "m1",
+              "at": "thirty-one"
+            },
+            {
+              "do": "highlight",
+              "target": "vLive",
+              "at": "thirty-one"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dashed line remembers where the water started. Let the stopwatch run for one more minute.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "startLine",
+                "startLabel"
+              ],
+              "at": "dashed",
+              "until": "Let"
+            },
+            {
+              "do": "show",
+              "target": "drain2",
+              "at": "run"
+            },
+            {
+              "do": "glide",
+              "point": "Hand",
+              "deg": -630,
+              "at": "run",
+              "dur": 4.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "Clk": [
+                  2,
+                  0
+                ]
+              },
+              "at": "run",
+              "dur": 4.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  22,
+                  22
+                ],
+                "D": [
+                  0,
+                  22
+                ],
+                "Surf": [
+                  11,
+                  22
+                ],
+                "K": [
+                  56,
+                  18
+                ],
+                "L": [
+                  34,
+                  18
+                ]
+              },
+              "at": "run",
+              "dur": 4.5
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tLive",
+                "vLive"
+              ],
+              "at": "run"
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Another nine liters have left, and twenty-two liters remain.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tLive",
+                "vLive"
+              ],
+              "at": "Another"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap2",
+                "port2"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "31\\text{ L}-9\\text{ L}=22\\text{ L}",
+              "note": "\\text{minute 2}",
+              "id": "m2",
+              "at": "twenty-two"
+            },
+            {
+              "do": "highlight",
+              "target": "vLive",
+              "at": "twenty-two"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the two drained portions: same height, so same amount. Time changed, and so did the water left. The starting amount, and the nine liters leaving each minute, stayed put.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "drain1",
+                "port1",
+                "drain2",
+                "port2"
+              ],
+              "at": "drained",
+              "until": "Time"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tLive",
+                "vLive"
+              ],
+              "at": "Time",
+              "until": "starting"
+            },
+            {
+              "do": "clear",
+              "at": "changed"
+            },
+            {
+              "do": "text",
+              "text": "Changed: $t$ and $V$",
+              "at": "changed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "startLine",
+                "startLabel"
+              ],
+              "at": "starting",
+              "until": "leaving"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap1",
+                "gap2",
+                "port1",
+                "port2"
+              ],
+              "at": "leaving"
+            },
+            {
+              "do": "text",
+              "text": "Fixed: 40 L start, 9 L each minute",
+              "at": "stayed"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A quantity that stays fixed in a model is called a constant. One is the starting amount: forty liters.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "constant"
+            },
+            {
+              "do": "term",
+              "word": "constant",
+              "meaning": "A quantity that stays fixed in this model.",
+              "at": "constant"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{starting amount: }40\\text{ L}",
+              "fresh": true,
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "startLine",
+                "startLabel"
+              ],
+              "at": "starting"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other is the rate: how much the water in the tank changes in each one minute. Water is leaving, so the rate is negative nine liters per minute. Every minute makes the same change.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "handle",
+                "pipeW",
+                "pipeW2"
+              ],
+              "at": "rate",
+              "until": "changes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap1",
+                "gap2"
+              ],
+              "at": "changes",
+              "until": "leaving"
+            },
+            {
+              "do": "highlight",
+              "target": "water",
+              "at": "leaving",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "vLive",
+              "at": "so",
+              "until": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{rate: }{-9}\\ \\text{L per min}",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{per}=\\text{for each one}",
+              "fresh": true,
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "port1",
+                "port2"
+              ],
+              "at": "same"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now predict it without watching. Two minutes, at nine liters each minute, takes away two times nine liters. That is eighteen liters. Forty minus eighteen leaves twenty-two liters, exactly what we watched.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "takes"
+            },
+            {
+              "do": "write",
+              "tex": "40\\text{ L}-2\\times 9\\text{ L}",
+              "fresh": true,
+              "id": "q1",
+              "at": "takes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap1",
+                "gap2",
+                "port1",
+                "port2"
+              ],
+              "at": "takes",
+              "until": "Forty"
+            },
+            {
+              "do": "write",
+              "tex": "=40\\text{ L}-18\\text{ L}",
+              "id": "q2",
+              "at": "eighteen"
+            },
+            {
+              "do": "answer",
+              "tex": "22\\text{ L left after 2 minutes}",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": "vLive",
+              "at": "watched"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -4,
+          22.6,
+          17.4
+        ],
+        "points": {
+          "r0": [
+            -1.5,
+            0
+          ],
+          "r1": [
+            0,
+            0
+          ],
+          "r2": [
+            0,
+            16
+          ],
+          "r3": [
+            -1.5,
+            16
+          ],
+          "t1a": [
+            -0.4,
+            1
+          ],
+          "t1b": [
+            0,
+            1
+          ],
+          "t2a": [
+            -0.65,
+            2
+          ],
+          "t2b": [
+            0,
+            2
+          ],
+          "t3a": [
+            -0.4,
+            3
+          ],
+          "t3b": [
+            0,
+            3
+          ],
+          "t4a": [
+            -0.65,
+            4
+          ],
+          "t4b": [
+            0,
+            4
+          ],
+          "t5a": [
+            -0.4,
+            5
+          ],
+          "t5b": [
+            0,
+            5
+          ],
+          "t6a": [
+            -0.65,
+            6
+          ],
+          "t6b": [
+            0,
+            6
+          ],
+          "t7a": [
+            -0.4,
+            7
+          ],
+          "t7b": [
+            0,
+            7
+          ],
+          "t8a": [
+            -0.65,
+            8
+          ],
+          "t8b": [
+            0,
+            8
+          ],
+          "t9a": [
+            -0.4,
+            9
+          ],
+          "t9b": [
+            0,
+            9
+          ],
+          "t10a": [
+            -0.65,
+            10
+          ],
+          "t10b": [
+            0,
+            10
+          ],
+          "t11a": [
+            -0.4,
+            11
+          ],
+          "t11b": [
+            0,
+            11
+          ],
+          "t12a": [
+            -0.65,
+            12
+          ],
+          "t12b": [
+            0,
+            12
+          ],
+          "t13a": [
+            -0.4,
+            13
+          ],
+          "t13b": [
+            0,
+            13
+          ],
+          "t14a": [
+            -0.65,
+            14
+          ],
+          "t14b": [
+            0,
+            14
+          ],
+          "t15a": [
+            -0.4,
+            15
+          ],
+          "t15b": [
+            0,
+            15
+          ],
+          "N0": [
+            -1.5,
+            0
+          ],
+          "N2": [
+            -1.5,
+            2
+          ],
+          "N4": [
+            -1.5,
+            4
+          ],
+          "N6": [
+            -1.5,
+            6
+          ],
+          "N8": [
+            -1.5,
+            8
+          ],
+          "N10": [
+            -1.5,
+            10
+          ],
+          "N12": [
+            -1.5,
+            12
+          ],
+          "N14": [
+            -1.5,
+            14
+          ],
+          "cm": [
+            -0.75,
+            16
+          ],
+          "p1": [
+            2.4,
+            0
+          ],
+          "p2": [
+            7.0,
+            0
+          ],
+          "p3": [
+            6.3,
+            -2.8
+          ],
+          "p4": [
+            3.1,
+            -2.8
+          ],
+          "base": [
+            4.7,
+            0
+          ],
+          "Tip": [
+            4.7,
+            10
+          ],
+          "bl": [
+            4.3,
+            9.45
+          ],
+          "bm": [
+            4.7,
+            9.0
+          ],
+          "br": [
+            5.1,
+            9.45
+          ],
+          "a1": [
+            4.7,
+            8.2
+          ],
+          "a2": [
+            3.9,
+            9.35
+          ],
+          "a3": [
+            2.7,
+            9.5
+          ],
+          "a4": [
+            3.6,
+            8.35
+          ],
+          "c1": [
+            4.7,
+            8.2
+          ],
+          "c2": [
+            5.5,
+            9.35
+          ],
+          "c3": [
+            6.5,
+            9.5
+          ],
+          "c4": [
+            5.8,
+            8.35
+          ],
+          "d1": [
+            4.7,
+            3.4
+          ],
+          "d2": [
+            3.8,
+            4.8
+          ],
+          "d3": [
+            2.4,
+            5
+          ],
+          "d4": [
+            3.4,
+            3.6
+          ],
+          "e1": [
+            4.7,
+            4.4
+          ],
+          "e2": [
+            5.6,
+            5.8
+          ],
+          "e3": [
+            7.0,
+            6
+          ],
+          "e4": [
+            6,
+            4.6
+          ],
+          "Ga": [
+            0,
+            10
+          ],
+          "Gb": [
+            4.7,
+            10
+          ],
+          "S0": [
+            0,
+            10
+          ],
+          "S1": [
+            20,
+            10
+          ],
+          "SL": [
+            17.5,
+            10
+          ],
+          "u1": [
+            7.7,
+            10
+          ],
+          "u2": [
+            7.7,
+            12
+          ],
+          "u3": [
+            7.7,
+            14
+          ],
+          "cal": [
+            11.7,
+            6.4
+          ],
+          "calName": [
+            17.1,
+            6.4
+          ],
+          "w1": [
+            11.7,
+            5.25
+          ],
+          "w2": [
+            11.7,
+            2.95
+          ],
+          "Wl": [
+            17.1,
+            0
+          ],
+          "Wk": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ruler",
+            "poly": [
+              "r0",
+              "r1",
+              "r2",
+              "r3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "seg": [
+              "t1a",
+              "t1b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "t2",
+            "seg": [
+              "t2a",
+              "t2b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t3",
+            "seg": [
+              "t3a",
+              "t3b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "t4",
+            "seg": [
+              "t4a",
+              "t4b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t5",
+            "seg": [
+              "t5a",
+              "t5b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "t6",
+            "seg": [
+              "t6a",
+              "t6b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t7",
+            "seg": [
+              "t7a",
+              "t7b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "t8",
+            "seg": [
+              "t8a",
+              "t8b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t9",
+            "seg": [
+              "t9a",
+              "t9b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "t10",
+            "seg": [
+              "t10a",
+              "t10b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t11",
+            "seg": [
+              "t11a",
+              "t11b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "t12",
+            "seg": [
+              "t12a",
+              "t12b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t13",
+            "seg": [
+              "t13a",
+              "t13b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "t14",
+            "seg": [
+              "t14a",
+              "t14b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t15",
+            "seg": [
+              "t15a",
+              "t15b"
+            ],
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "N0",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "N2",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "N4",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "N6",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "N8",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "N10",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n12",
+            "label": "12",
+            "at": "N12",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n14",
+            "label": "14",
+            "at": "N14",
+            "dir": "w",
+            "far": 0.35,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "cmName",
+            "label": "\\text{cm}",
+            "at": "cm",
+            "dir": "n",
+            "far": 0.3,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pot",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "stalk",
+            "seg": [
+              "base",
+              "Tip"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "leafA",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "leafC",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "leafD",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "leafE",
+            "poly": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "bud",
+            "poly": [
+              "Tip",
+              "bl",
+              "bm",
+              "br"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "startH",
+            "seg": [
+              "S0",
+              "S1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "reach",
+            "seg": [
+              "Ga",
+              "Gb"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "startHL",
+            "label": "\\text{start: }10\\text{ cm}",
+            "at": "SL",
+            "dir": "n",
+            "far": 0.35,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hLive",
+            "label": "H=@y\\text{ cm}",
+            "at": "Tip",
+            "dir": "n",
+            "far": 0.6,
+            "size": "m",
+            "ink": "ink",
+            "halo": true
+          },
+          {
+            "id": "up1",
+            "dim": [
+              "u1",
+              "u2"
+            ],
+            "side": "e",
+            "tex": "2\\text{ cm}",
+            "ink": "warm"
+          },
+          {
+            "id": "up2",
+            "dim": [
+              "u2",
+              "u3"
+            ],
+            "side": "e",
+            "tex": "2\\text{ cm}",
+            "ink": "warm"
+          },
+          {
+            "id": "cal",
+            "grid": [
+              7,
+              2
+            ],
+            "at": "cal",
+            "size": [
+              1.54,
+              2.3
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "days",
+            "counters": "cal",
+            "n": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "calL",
+            "label": "\\text{one square per day}",
+            "at": "calName",
+            "dir": "n",
+            "far": 0.4,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "wk1",
+            "label": "\\text{week 1}",
+            "at": "w1",
+            "dir": "w",
+            "far": 0.25,
+            "size": "s"
+          },
+          {
+            "id": "wk2",
+            "label": "\\text{week 2}",
+            "at": "w2",
+            "dir": "w",
+            "far": 0.25,
+            "size": "s"
+          },
+          {
+            "id": "wLive",
+            "label": "\\text{weeks: }w=@x",
+            "at": "Wl",
+            "of": "Wk",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A quantity can grow, too. A seedling is ten centimeters tall, and in our model it grows two centimeters per week. How tall is it after fourteen days?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A 10 cm seedling grows 2 cm per week. How tall is it after 14 days?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "stalk",
+                "leafA",
+                "leafC",
+                "leafD",
+                "leafE",
+                "bud"
+              ],
+              "at": "seedling",
+              "until": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "startH",
+                "startHL"
+              ],
+              "at": "ten",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "ruler",
+              "at": "two",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "cal",
+              "at": "fourteen"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Name the quantities. Let *w* be the number of weeks since the first measurement, and let *H* be the height, in centimeters.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$w$ = weeks since the first measurement",
+              "at": "weeks"
+            },
+            {
+              "do": "show",
+              "target": "wLive",
+              "at": "weeks"
+            },
+            {
+              "do": "text",
+              "text": "$H$ = height of the seedling, in cm",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "hLive",
+              "at": "height"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why count weeks? The rate is in centimeters per week. But the question speaks in days, and seven days make one week.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ruler",
+              "at": "centimeters",
+              "until": "question"
+            },
+            {
+              "do": "text",
+              "text": "Rate: 2 cm for each 1 week",
+              "at": "rate"
+            },
+            {
+              "do": "highlight",
+              "target": "cal",
+              "at": "days"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here are the first seven days: one week. The seedling climbs two centimeters.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "days1",
+                "days2",
+                "days3",
+                "days4",
+                "days5",
+                "days6",
+                "days7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "wk1",
+              "at": "week"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Wk": [
+                  1,
+                  0
+                ]
+              },
+              "at": "week",
+              "dur": 2.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "Tip": [
+                  4.7,
+                  12
+                ],
+                "bl": [
+                  4.3,
+                  11.45
+                ],
+                "bm": [
+                  4.7,
+                  11.0
+                ],
+                "br": [
+                  5.1,
+                  11.45
+                ],
+                "a1": [
+                  4.7,
+                  10.2
+                ],
+                "a2": [
+                  3.9,
+                  11.35
+                ],
+                "a3": [
+                  2.7,
+                  11.5
+                ],
+                "a4": [
+                  3.6,
+                  10.35
+                ],
+                "c1": [
+                  4.7,
+                  10.2
+                ],
+                "c2": [
+                  5.5,
+                  11.35
+                ],
+                "c3": [
+                  6.5,
+                  11.5
+                ],
+                "c4": [
+                  5.8,
+                  10.35
+                ],
+                "Ga": [
+                  0,
+                  12
+                ],
+                "Gb": [
+                  4.7,
+                  12
+                ]
+              },
+              "at": "week",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "up1",
+              "at": "centimeters"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven more days: a second week, and two more centimeters. Fourteen days is two weeks.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "days8",
+                "days9",
+                "days10",
+                "days11",
+                "days12",
+                "days13",
+                "days14"
+              ],
+              "at": "Seven"
+            },
+            {
+              "do": "show",
+              "target": "wk2",
+              "at": "second"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Wk": [
+                  2,
+                  0
+                ]
+              },
+              "at": "second",
+              "dur": 2.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "Tip": [
+                  4.7,
+                  14
+                ],
+                "bl": [
+                  4.3,
+                  13.45
+                ],
+                "bm": [
+                  4.7,
+                  13.0
+                ],
+                "br": [
+                  5.1,
+                  13.45
+                ],
+                "a1": [
+                  4.7,
+                  12.2
+                ],
+                "a2": [
+                  3.9,
+                  13.35
+                ],
+                "a3": [
+                  2.7,
+                  13.5
+                ],
+                "a4": [
+                  3.6,
+                  12.35
+                ],
+                "c1": [
+                  4.7,
+                  12.2
+                ],
+                "c2": [
+                  5.5,
+                  13.35
+                ],
+                "c3": [
+                  6.5,
+                  13.5
+                ],
+                "c4": [
+                  5.8,
+                  12.35
+                ],
+                "Ga": [
+                  0,
+                  14
+                ],
+                "Gb": [
+                  4.7,
+                  14
+                ]
+              },
+              "at": "second",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "up2",
+              "at": "centimeters"
+            },
+            {
+              "do": "write",
+              "tex": "14\\text{ days}=2\\text{ weeks}",
+              "fresh": true,
+              "id": "conv",
+              "at": "Fourteen"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the units fit. Start with ten centimeters. Add two centimeters per week, times two weeks. Weeks cancel, and four centimeters of growth are left. The height is fourteen centimeters.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "10\\text{ cm}+\\tfrac{2\\text{ cm}}{\\cancel{\\text{week}}}\\times 2\\,\\cancel{\\text{weeks}}",
+              "fresh": true,
+              "id": "h1",
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "startH",
+              "at": "Start",
+              "until": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up1",
+                "up2"
+              ],
+              "at": "Add",
+              "until": "height"
+            },
+            {
+              "do": "write",
+              "tex": "=10\\text{ cm}+4\\text{ cm}",
+              "id": "h2",
+              "at": "four"
+            },
+            {
+              "do": "answer",
+              "tex": "H=14\\text{ cm}",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "hLive",
+              "at": "height"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Time and height change. The ten centimeters at the start, and the two centimeters per week, stay fixed. The words per week told us how to count *w*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "change"
+            },
+            {
+              "do": "text",
+              "text": "Changing: $w$ and $H$",
+              "at": "change"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wLive",
+                "hLive"
+              ],
+              "at": "change",
+              "until": "ten"
+            },
+            {
+              "do": "text",
+              "text": "Constant: 10 cm and 2 cm per week",
+              "at": "fixed"
+            },
+            {
+              "do": "highlight",
+              "target": "startH",
+              "at": "ten",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up1",
+                "up2"
+              ],
+              "at": "two",
+              "until": "words"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wk1",
+                "wk2"
+              ],
+              "at": "words"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -5.4,
+          25.5,
+          27.4
+        ],
+        "points": {
+          "Cc": [
+            12,
+            17
+          ],
+          "q12a": [
+            12,
+            23
+          ],
+          "q12b": [
+            12,
+            21.8
+          ],
+          "q1a": [
+            15,
+            22.2
+          ],
+          "q1b": [
+            14.5,
+            21.33
+          ],
+          "q2a": [
+            17.2,
+            20
+          ],
+          "q2b": [
+            16.33,
+            19.5
+          ],
+          "q3a": [
+            18,
+            17
+          ],
+          "q3b": [
+            16.8,
+            17
+          ],
+          "q4a": [
+            17.2,
+            14
+          ],
+          "q4b": [
+            16.33,
+            14.5
+          ],
+          "q5a": [
+            15,
+            11.8
+          ],
+          "q5b": [
+            14.5,
+            12.67
+          ],
+          "q6a": [
+            12,
+            11
+          ],
+          "q6b": [
+            12,
+            12.2
+          ],
+          "q7a": [
+            9,
+            11.8
+          ],
+          "q7b": [
+            9.5,
+            12.67
+          ],
+          "q8a": [
+            6.8,
+            14
+          ],
+          "q8b": [
+            7.67,
+            14.5
+          ],
+          "q9a": [
+            6,
+            17
+          ],
+          "q9b": [
+            7.2,
+            17
+          ],
+          "q10a": [
+            6.8,
+            20
+          ],
+          "q10b": [
+            7.67,
+            19.5
+          ],
+          "q11a": [
+            9,
+            22.2
+          ],
+          "q11b": [
+            9.5,
+            21.33
+          ],
+          "Mh": {
+            "on": "mpath",
+            "deg": 90
+          },
+          "MinL": [
+            12,
+            25.4
+          ],
+          "HrL": [
+            12,
+            9
+          ],
+          "Hr": [
+            0,
+            0
+          ],
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            12,
+            0
+          ],
+          "c": [
+            12,
+            4
+          ],
+          "d": [
+            0,
+            4
+          ],
+          "h1": [
+            12,
+            0
+          ],
+          "h2": [
+            12,
+            0
+          ],
+          "h3": [
+            12,
+            4
+          ],
+          "h4": [
+            12,
+            4
+          ],
+          "j1": [
+            20,
+            0
+          ],
+          "j2": [
+            20,
+            0
+          ],
+          "j3": [
+            20,
+            4
+          ],
+          "j4": [
+            20,
+            4
+          ],
+          "HelmL": [
+            6,
+            2
+          ],
+          "OneL": [
+            16,
+            2
+          ],
+          "HalfL": [
+            22,
+            2
+          ],
+          "Ta": [
+            12,
+            -0.2
+          ],
+          "Tb": [
+            24,
+            -0.2
+          ],
+          "Ha": [
+            0,
+            -0.2
+          ],
+          "Hb": [
+            12,
+            -0.2
+          ],
+          "Za": [
+            0,
+            4.4
+          ],
+          "Zb": [
+            24,
+            4.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "face",
+            "circle": "Cc",
+            "r": 6,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "q12",
+            "seg": [
+              "q12a",
+              "q12b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "q1a",
+              "q1b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q2",
+            "seg": [
+              "q2a",
+              "q2b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "q3a",
+              "q3b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "q4",
+            "seg": [
+              "q4a",
+              "q4b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q5",
+            "seg": [
+              "q5a",
+              "q5b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q6",
+            "seg": [
+              "q6a",
+              "q6b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "q7",
+            "seg": [
+              "q7a",
+              "q7b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q8",
+            "seg": [
+              "q8a",
+              "q8b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q9",
+            "seg": [
+              "q9a",
+              "q9b"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "q10",
+            "seg": [
+              "q10a",
+              "q10b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q11",
+            "seg": [
+              "q11a",
+              "q11b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "mpath",
+            "circle": "Cc",
+            "r": 4.6
+          },
+          {
+            "id": "mhand",
+            "seg": [
+              "Cc",
+              "Mh"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "cpin",
+            "dot": "Cc",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "min0",
+            "label": "0\\text{ minutes}",
+            "at": "MinL",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "min60",
+            "label": "60\\text{ minutes}",
+            "at": "MinL",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "min90",
+            "label": "90\\text{ minutes}",
+            "at": "MinL",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "hrLive",
+            "label": "\\text{hours: }h=@x",
+            "at": "HrL",
+            "of": "Hr",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "helm",
+            "poly": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "helmL",
+            "label": "\\text{helmet }\\$12",
+            "at": "HelmL",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "one",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "half",
+            "poly": [
+              "j1",
+              "j2",
+              "j3",
+              "j4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "oneL",
+            "label": "\\$8",
+            "at": "OneL",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "halfL",
+            "label": "\\$4",
+            "at": "HalfL",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "dimH",
+            "dim": [
+              "Ha",
+              "Hb"
+            ],
+            "side": "s",
+            "tex": "\\text{fixed fee}",
+            "ink": "violet"
+          },
+          {
+            "id": "dimT",
+            "dim": [
+              "Ta",
+              "Tb"
+            ],
+            "side": "s",
+            "tex": "\\text{time: }\\$12",
+            "ink": "gold"
+          },
+          {
+            "id": "dimAll",
+            "dim": [
+              "Za",
+              "Zb"
+            ],
+            "side": "n",
+            "tex": "\\text{total: }\\$24",
+            "ink": "ink",
+            "far": 0.6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes the question uses a different unit from the rate. A bike shop charges eight dollars per hour, plus a twelve dollar helmet fee, and part of an hour costs that part of eight dollars. What does a ninety minute ride cost?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Bike: 8 dollars per hour, plus a 12-dollar helmet fee. Cost of 90 minutes?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "face",
+                "min0"
+              ],
+              "at": "unit",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "mhand",
+              "at": "eight",
+              "until": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "helm",
+                "helmL"
+              ],
+              "at": "twelve",
+              "until": "part"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q12",
+                "q3",
+                "q6",
+                "q9"
+              ],
+              "at": "part",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "face",
+                "mhand"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "text",
+              "text": "rate: 8 dollars per hour",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "helmet fee: 12 dollars",
+              "at": "twelve"
+            },
+            {
+              "do": "text",
+              "text": "time: 90 minutes",
+              "at": "ninety"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let *h* be the rental time, in hours, to match dollars per hour. And let *C* be the total cost, in dollars.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Let"
+            },
+            {
+              "do": "text",
+              "text": "$h$ = rental time, in hours",
+              "at": "rental"
+            },
+            {
+              "do": "show",
+              "target": "hrLive",
+              "at": "rental"
+            },
+            {
+              "do": "text",
+              "text": "$C$ = total cost, in dollars",
+              "at": "total"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixty minutes, once around the clock, is one hour. Thirty more minutes, halfway around, is half an hour. Ninety minutes is one and a half hours.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "Mh",
+              "deg": -270,
+              "at": "Sixty",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": "min0",
+              "at": "Sixty"
+            },
+            {
+              "do": "show",
+              "target": "min60",
+              "at": "once"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Hr": [
+                  1,
+                  0
+                ]
+              },
+              "at": "Sixty",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Mh",
+              "deg": -450,
+              "at": "Thirty",
+              "dur": 2.2
+            },
+            {
+              "do": "hide",
+              "target": "min60",
+              "at": "Thirty"
+            },
+            {
+              "do": "show",
+              "target": "min90",
+              "at": "minutes",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "Hr": [
+                  1.5,
+                  0
+                ]
+              },
+              "at": "Thirty",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "90\\text{ min}=1.5\\text{ hours}",
+              "fresh": true,
+              "id": "c90",
+              "at": "Ninety"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "min90",
+                "hrLive"
+              ],
+              "at": "Ninety"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pay for the time first. Eight dollars per hour, times one and a half hours. One hour costs eight dollars, and half an hour costs half of that: four dollars.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\$8}{1\\text{ hour}}\\times 1.5\\text{ hours}",
+              "fresh": true,
+              "id": "u1",
+              "at": "Eight"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "Eight"
+            },
+            {
+              "do": "move",
+              "points": {
+                "h2": [
+                  20,
+                  0
+                ],
+                "h3": [
+                  20,
+                  4
+                ]
+              },
+              "at": "Eight",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "oneL",
+              "at": "costs"
+            },
+            {
+              "do": "show",
+              "target": "half",
+              "at": "half",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "j2": [
+                  24,
+                  0
+                ],
+                "j3": [
+                  24,
+                  4
+                ]
+              },
+              "at": "half",
+              "dur": 0.9,
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "halfL",
+              "at": "four"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hours divided by hours cancel, and dollars are left: eight plus four, twelve dollars for the time. A cost should come out in dollars, and it does, so the setup fits.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{\\$8}{1\\,\\cancel{\\text{hour}}}\\times 1.5\\,\\cancel{\\text{hours}}",
+              "id": "u2",
+              "at": "cancel"
+            },
+            {
+              "do": "write",
+              "tex": "=\\$12\\text{ for the time}",
+              "id": "u3",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "dimT",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "one",
+                "half"
+              ],
+              "at": "eight",
+              "until": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "dimT",
+              "at": "dollars",
+              "nth": 3
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then add the helmet fee. Dollars add to dollars: twelve dollars plus twelve dollars makes a total of twenty-four dollars.",
+          "do": [
+            {
+              "do": "show",
+              "target": "dimH",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "helm",
+                "helmL"
+              ],
+              "at": "helmet",
+              "until": "Dollars"
+            },
+            {
+              "do": "clear",
+              "at": "Dollars"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{\\$12}_{\\text{time}}+\\underbrace{\\$12}_{\\text{helmet}}",
+              "fresh": true,
+              "id": "s1",
+              "at": "Dollars"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "one",
+                "half"
+              ],
+              "at": "twelve",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "helm",
+              "at": "plus",
+              "until": "total"
+            },
+            {
+              "do": "answer",
+              "tex": "C=\\$24",
+              "at": "total"
+            },
+            {
+              "do": "show",
+              "target": "dimAll",
+              "at": "total"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Suppose we had put ninety minutes into the rate instead. Eight dollars per hour, times ninety minutes, does not give dollars: hours and minutes do not cancel. So seven hundred twenty dollars is wrong. Convert the minutes to hours first.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "min90",
+                "mhand"
+              ],
+              "at": "minutes",
+              "until": "Eight"
+            },
+            {
+              "do": "clear",
+              "at": "Eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\$8}{1\\text{ hour}}\\times 90\\text{ min}=\\$720\\,?",
+              "fresh": true,
+              "id": "bad",
+              "at": "Eight"
+            },
+            {
+              "do": "strike",
+              "target": "bad",
+              "at": "wrong"
+            },
+            {
+              "do": "text",
+              "text": "Hours and minutes do not cancel.",
+              "at": "hours"
+            },
+            {
+              "do": "text",
+              "text": "Convert the minutes to hours first.",
+              "at": "Convert"
+            }
+          ],
+          "pause": 2.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -10.5,
+          39,
+          39
+        ],
+        "points": {
+          "a0": [
+            0,
+            0
+          ],
+          "b0": [
+            6,
+            0
+          ],
+          "c0": [
+            6,
+            9
+          ],
+          "d0": [
+            0,
+            9
+          ],
+          "a1": [
+            10,
+            0
+          ],
+          "b1": [
+            16,
+            0
+          ],
+          "c1": [
+            16,
+            9
+          ],
+          "d1": [
+            10,
+            9
+          ],
+          "a2": [
+            20,
+            0
+          ],
+          "b2": [
+            26,
+            0
+          ],
+          "c2": [
+            26,
+            9
+          ],
+          "d2": [
+            20,
+            9
+          ],
+          "a3": [
+            30,
+            0
+          ],
+          "b3": [
+            36,
+            0
+          ],
+          "c3": [
+            36,
+            9
+          ],
+          "d3": [
+            30,
+            9
+          ],
+          "e1": [
+            16,
+            9
+          ],
+          "f1": [
+            10,
+            9
+          ],
+          "e2": [
+            26,
+            9
+          ],
+          "f2": [
+            20,
+            9
+          ],
+          "g2": [
+            26,
+            17
+          ],
+          "k2": [
+            20,
+            17
+          ],
+          "e3": [
+            36,
+            9
+          ],
+          "f3": [
+            30,
+            9
+          ],
+          "g3": [
+            36,
+            17
+          ],
+          "k3": [
+            30,
+            17
+          ],
+          "m3": [
+            36,
+            25
+          ],
+          "n3": [
+            30,
+            25
+          ],
+          "u1c": [
+            16,
+            9
+          ],
+          "u1d": [
+            10,
+            9
+          ],
+          "u2c": [
+            26,
+            17
+          ],
+          "u2d": [
+            20,
+            17
+          ],
+          "u3c": [
+            36,
+            25
+          ],
+          "u3d": [
+            30,
+            25
+          ],
+          "P0": [
+            3,
+            4.5
+          ],
+          "P1": [
+            13,
+            4.5
+          ],
+          "P2": [
+            23,
+            4.5
+          ],
+          "P3": [
+            33,
+            4.5
+          ],
+          "A1": [
+            13,
+            13
+          ],
+          "A2a": [
+            23,
+            13
+          ],
+          "A2": [
+            23,
+            21
+          ],
+          "A3a": [
+            33,
+            13
+          ],
+          "A3b": [
+            33,
+            21
+          ],
+          "A3": [
+            33,
+            29
+          ],
+          "T0": [
+            3,
+            9
+          ],
+          "T1": [
+            13,
+            17
+          ],
+          "T2": [
+            23,
+            25
+          ],
+          "T3": [
+            33,
+            33
+          ],
+          "L0": [
+            -1,
+            9
+          ],
+          "L1": [
+            37,
+            9
+          ],
+          "road0": [
+            -2,
+            -6.6
+          ],
+          "road1": [
+            38,
+            -6.6
+          ],
+          "M0": [
+            3,
+            -8.8
+          ],
+          "M1": [
+            13,
+            -8.8
+          ],
+          "M2": [
+            23,
+            -8.8
+          ],
+          "M3": [
+            33,
+            -8.8
+          ],
+          "x1": [
+            0.4,
+            -5.4
+          ],
+          "x2": [
+            6,
+            -5.4
+          ],
+          "x3": [
+            6,
+            -3.6
+          ],
+          "x4": [
+            4.8,
+            -3.5
+          ],
+          "x5": [
+            4,
+            -2
+          ],
+          "x6": [
+            1.8,
+            -2
+          ],
+          "x7": [
+            1,
+            -3.5
+          ],
+          "x8": [
+            0.4,
+            -3.6
+          ],
+          "wl": [
+            1.7,
+            -5.5
+          ],
+          "wr": [
+            4.7,
+            -5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "road",
+            "seg": [
+              "road0",
+              "road1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "car",
+            "group": "taxi",
+            "poly": [
+              "x1",
+              "x2",
+              "x3",
+              "x4",
+              "x5",
+              "x6",
+              "x7",
+              "x8"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "wheelL",
+            "group": "taxi",
+            "circle": "wl",
+            "r": 0.8,
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "wheelR",
+            "group": "taxi",
+            "circle": "wr",
+            "r": 0.8,
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "m0",
+            "label": "0\\text{ mi}",
+            "at": "M0",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "1\\text{ mi}",
+            "at": "M1",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "m2",
+            "label": "2\\text{ mi}",
+            "at": "M2",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "m3",
+            "label": "3\\text{ mi}",
+            "at": "M3",
+            "dir": "c",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "pick0",
+            "poly": [
+              "a0",
+              "b0",
+              "c0",
+              "d0"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "pick1",
+            "poly": [
+              "a1",
+              "b1",
+              "c1",
+              "d1"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "pick2",
+            "poly": [
+              "a2",
+              "b2",
+              "c2",
+              "d2"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "pick3",
+            "poly": [
+              "a3",
+              "b3",
+              "c3",
+              "d3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "add1",
+            "poly": [
+              "f1",
+              "e1",
+              "u1c",
+              "u1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "old2",
+            "poly": [
+              "f2",
+              "e2",
+              "g2",
+              "k2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "add2",
+            "poly": [
+              "k2",
+              "g2",
+              "u2c",
+              "u2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "old3a",
+            "poly": [
+              "f3",
+              "e3",
+              "g3",
+              "k3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "old3b",
+            "poly": [
+              "k3",
+              "g3",
+              "m3",
+              "n3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "add3",
+            "poly": [
+              "n3",
+              "m3",
+              "u3c",
+              "u3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "pickLine",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "v0",
+            "label": "\\$9",
+            "at": "P0",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "label": "\\$9",
+            "at": "P1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "v2",
+            "label": "\\$9",
+            "at": "P2",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "v3",
+            "label": "\\$9",
+            "at": "P3",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "p1",
+            "label": "{+}\\$8",
+            "at": "A1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "p2a",
+            "label": "\\$8",
+            "at": "A2a",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "p2",
+            "label": "{+}\\$8",
+            "at": "A2",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "p3a",
+            "label": "\\$8",
+            "at": "A3a",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "p3b",
+            "label": "\\$8",
+            "at": "A3b",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "p3",
+            "label": "{+}\\$8",
+            "at": "A3",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "F0",
+            "label": "\\$9",
+            "at": "T0",
+            "dir": "n",
+            "far": 0.5,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "F1",
+            "label": "\\$17",
+            "at": "T1",
+            "dir": "n",
+            "far": 0.5,
+            "size": "m"
+          },
+          {
+            "id": "F2",
+            "label": "\\$25",
+            "at": "T2",
+            "dir": "n",
+            "far": 0.5,
+            "size": "m"
+          },
+          {
+            "id": "F3",
+            "label": "\\$33",
+            "at": "T3",
+            "dir": "n",
+            "far": 0.5,
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A taxi charges nine dollars at pickup, and eight dollars for each mile. Let *d* be the distance driven, in miles, and let *F* be the fare, in dollars. Any letters would do: the definition is what tells us what each one means.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A taxi charges 9 dollars at pickup, plus 8 dollars for each mile."
+            },
+            {
+              "do": "text",
+              "text": "$d$ = distance driven, in miles",
+              "at": "distance"
+            },
+            {
+              "do": "text",
+              "text": "$F$ = fare, in dollars",
+              "at": "fare"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pick0",
+                "v0"
+              ],
+              "at": "nine",
+              "until": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Any letter works; its definition says what it means.",
+              "tone": "muted",
+              "at": "definition"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drive one mile. The nine dollar pickup fee is still nine dollars, and one block of eight dollars goes on top.",
+          "do": [
+            {
+              "do": "slide",
+              "target": "taxi",
+              "by": [
+                10,
+                0
+              ],
+              "at": "Drive",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "pick1",
+                "v1"
+              ],
+              "at": "pickup"
+            },
+            {
+              "do": "show",
+              "target": "pickLine",
+              "at": "still"
+            },
+            {
+              "do": "show",
+              "target": "add1",
+              "at": "block"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u1c": [
+                  16,
+                  17
+                ],
+                "u1d": [
+                  10,
+                  17
+                ]
+              },
+              "at": "block",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "p1",
+                "F1"
+              ],
+              "at": "top"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A second mile adds another eight, and a third mile adds another eight.",
+          "do": [
+            {
+              "do": "slide",
+              "target": "taxi",
+              "by": [
+                10,
+                0
+              ],
+              "at": "second",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "pick2",
+                "v2",
+                "old2",
+                "p2a",
+                "add2"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u2c": [
+                  26,
+                  25
+                ],
+                "u2d": [
+                  20,
+                  25
+                ]
+              },
+              "at": "adds",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "p2",
+                "F2"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "slide",
+              "target": "taxi",
+              "by": [
+                10,
+                0
+              ],
+              "at": "third",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "pick3",
+                "v3",
+                "old3a",
+                "old3b",
+                "p3a",
+                "p3b",
+                "add3"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u3c": [
+                  36,
+                  33
+                ],
+                "u3d": [
+                  30,
+                  33
+                ]
+              },
+              "at": "adds",
+              "nth": 2,
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "p3",
+                "F3"
+              ],
+              "at": "eight",
+              "nth": 2
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Distance and fare both change. Distance is the independent quantity, and the fare depends on it. So what is the constant rate? The change in the fare for each one mile: eight dollars per mile.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "m0",
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "at": "Distance",
+              "nth": 2,
+              "until": "fare",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "F0",
+                "F1",
+                "F2",
+                "F3"
+              ],
+              "at": "fare",
+              "nth": 2,
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{rate}=\\frac{8\\text{ dollars}}{1\\text{ mile}}",
+              "fresh": true,
+              "id": "rate",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "add1",
+                "add2",
+                "add3",
+                "p1",
+                "p2",
+                "p3"
+              ],
+              "at": "change",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Unit of the rate: dollars per mile",
+              "id": "dpm",
+              "at": "per"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The nine dollars is not that rate: it is a fixed amount, paid once. The fare is not the rate either: it is the total, and it keeps changing.",
+          "do": [
+            {
+              "do": "text",
+              "text": "9 dollars: a fixed starting amount",
+              "at": "fixed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pickLine",
+                "pick0",
+                "pick1",
+                "pick2",
+                "pick3"
+              ],
+              "at": "nine",
+              "until": "paid"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ],
+              "at": "paid",
+              "until": "fare"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "F0",
+                "F1",
+                "F2",
+                "F3"
+              ],
+              "at": "fare",
+              "until": "total"
+            },
+            {
+              "do": "text",
+              "text": "$F$: the changing total",
+              "at": "total"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "add1",
+                "add2",
+                "add3"
+              ],
+              "at": "total",
+              "until": "changing"
+            },
+            {
+              "do": "highlight",
+              "target": "F3",
+              "at": "changing"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The order of the units matters. Dollars per mile says what each mile adds to the fare. Miles per dollar would say how much farther each extra dollar takes you. The rule: a rate of change is measured in dependent units per one independent unit.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "adds"
+            },
+            {
+              "do": "text",
+              "text": "dollars per mile: what each mile adds to the fare",
+              "at": "adds"
+            },
+            {
+              "do": "text",
+              "text": "miles per dollar: how much farther each extra dollar goes",
+              "tone": "muted",
+              "at": "farther"
+            },
+            {
+              "do": "text",
+              "text": "Rule: a rate of change is in dependent units per one independent unit.",
+              "at": "rule"
+            }
+          ],
+          "pause": 2.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -0.85,
+          -11,
+          6.45,
+          51
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Wa": [
+            5.2,
+            0
+          ],
+          "Wb": [
+            6.2,
+            0
+          ],
+          "Wc": [
+            6.2,
+            40
+          ],
+          "Wd": [
+            5.2,
+            40
+          ],
+          "La": [
+            5.2,
+            44
+          ],
+          "Lb": [
+            6.2,
+            44
+          ],
+          "TankN": [
+            5.7,
+            -3.8
+          ],
+          "P": [
+            0,
+            40
+          ],
+          "Q": [
+            5.2,
+            40
+          ],
+          "Z": [
+            0,
+            40
+          ],
+          "A1": [
+            1,
+            31
+          ],
+          "A1x": [
+            1,
+            0
+          ],
+          "A1y": [
+            0,
+            31
+          ],
+          "A2": [
+            2,
+            22
+          ],
+          "A2x": [
+            2,
+            0
+          ],
+          "A2y": [
+            0,
+            22
+          ],
+          "A4": [
+            4,
+            4
+          ],
+          "A4N": [
+            4.3,
+            7.6
+          ],
+          "TN": [
+            5.7,
+            47
+          ],
+          "VN": [
+            5.2,
+            20
+          ],
+          "sx0": [
+            0,
+            0
+          ],
+          "sx1": [
+            1,
+            0
+          ],
+          "sy0": [
+            0,
+            10
+          ],
+          "sy1": [
+            0,
+            20
+          ],
+          "XA0": [
+            4,
+            0
+          ],
+          "XA1": [
+            4.75,
+            0
+          ],
+          "YA0": [
+            0,
+            42
+          ],
+          "YA1": [
+            0,
+            47.5
+          ],
+          "E": [
+            4.444,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "water",
+            "poly": [
+              "Wa",
+              "Wb",
+              "Wc",
+              "Wd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "wl",
+            "seg": [
+              "Wa",
+              "La"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "wr",
+            "seg": [
+              "Wb",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "wf",
+            "seg": [
+              "Wa",
+              "Wb"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tankName",
+            "label": "\\text{tank}",
+            "at": "TankN",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 10,
+            "yevery": 10,
+            "xrange": [
+              0,
+              4.6
+            ],
+            "yrange": [
+              0,
+              46
+            ],
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "tName",
+            "label": "t\\text{ (minutes)}",
+            "at": "TN",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true,
+            "flies": true
+          },
+          {
+            "id": "vName",
+            "label": "V\\text{ (liters)}",
+            "at": "VN",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true,
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "scaleX",
+            "seg": [
+              "sx0",
+              "sx1"
+            ],
+            "ink": "gold",
+            "w": 12
+          },
+          {
+            "id": "scaleY",
+            "seg": [
+              "sy0",
+              "sy1"
+            ],
+            "ink": "gold",
+            "w": 12
+          },
+          {
+            "id": "scaleXL",
+            "label": "1\\text{ min}",
+            "at": "scaleX",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "scaleYL",
+            "label": "10\\text{ L}",
+            "at": "scaleY",
+            "dir": "e",
+            "far": 0.6,
+            "size": "s",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "level",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "g1x",
+            "seg": [
+              "A1x",
+              "A1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "g2x",
+            "seg": [
+              "A2x",
+              "A2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "g1y",
+            "seg": [
+              "A1y",
+              "A1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "g2y",
+            "seg": [
+              "A2y",
+              "A2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "trace",
+            "seg": [
+              "Z",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "originL",
+            "label": "(0,\\,0)",
+            "at": "O",
+            "dir": "ne",
+            "size": "s",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "d0",
+            "dot": "Z",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d0L",
+            "label": "(0,\\,40)",
+            "at": "Z",
+            "dir": "ne",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "d1",
+            "dot": "A1",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d1L",
+            "label": "(1,\\,31)",
+            "at": "A1",
+            "dir": "ne",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "d2",
+            "dot": "A2",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d2L",
+            "label": "(2,\\,22)",
+            "at": "A2",
+            "dir": "ne",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "d4",
+            "dot": "A4",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d4L",
+            "label": "(4,\\,4)",
+            "at": "A4N",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "xArrow",
+            "vector": [
+              "XA0",
+              "XA1"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "yArrow",
+            "vector": [
+              "YA0",
+              "YA1"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "ink": "warm",
+            "r": 11
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now draw our tank as a graph. Time, the independent quantity, goes along the horizontal axis. Water left, the dependent quantity, goes up the vertical axis.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same tank, drawn as a graph"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ax",
+                "xArrow",
+                "yArrow"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "move",
+              "points": {
+                "TN": [
+                  2.4,
+                  -8
+                ]
+              },
+              "at": "time",
+              "dur": 1.5
+            },
+            {
+              "do": "text",
+              "text": "Across: time $t$, the independent quantity",
+              "at": "horizontal"
+            },
+            {
+              "do": "move",
+              "points": {
+                "VN": [
+                  1.25,
+                  47.2
+                ]
+              },
+              "at": "water",
+              "dur": 1.5
+            },
+            {
+              "do": "text",
+              "text": "Up: water left $V$, the dependent quantity",
+              "at": "vertical"
+            }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "A handy way to remember that: dry mix. Dependent, responding, *y* axis. Manipulated, independent, *x* axis. Manipulated means the one you set yourself.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "dry"
+            },
+            {
+              "do": "text",
+              "text": "Memory tip: DRY MIX",
+              "at": "dry"
+            },
+            {
+              "do": "text",
+              "text": "DRY: Dependent, Responding, $y$ axis",
+              "at": "Dependent"
+            },
+            {
+              "do": "text",
+              "text": "MIX: Manipulated, Independent, $x$ axis",
+              "at": "Manipulated"
+            },
+            {
+              "do": "text",
+              "text": "Here $y$ shows $V$, and $x$ shows $t$.",
+              "tone": "muted",
+              "at": "yourself"
+            },
+            {
+              "do": "highlight",
+              "target": "vName",
+              "at": "Dependent",
+              "until": "Manipulated"
+            },
+            {
+              "do": "highlight",
+              "target": "tName",
+              "at": "Manipulated"
+            }
+          ],
+          "pause": 2.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, choose a scale: the amount each interval stands for. Across, one interval is one minute. Up, one interval is ten liters. Four minutes and forty liters give us room for the start and the first four minutes.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "scale"
+            },
+            {
+              "do": "term",
+              "word": "scale",
+              "meaning": "The amount each interval on an axis stands for.",
+              "at": "scale"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "interval",
+              "until": "Across"
+            },
+            {
+              "do": "highlight",
+              "target": "water",
+              "at": "start"
+            },
+            {
+              "do": "show",
+              "target": [
+                "scaleX",
+                "scaleXL"
+              ],
+              "at": "Across"
+            },
+            {
+              "do": "text",
+              "text": "across: 1 interval = 1 minute",
+              "at": "Across"
+            },
+            {
+              "do": "show",
+              "target": [
+                "scaleY",
+                "scaleYL"
+              ],
+              "at": "Up"
+            },
+            {
+              "do": "text",
+              "text": "up: 1 interval = 10 liters",
+              "at": "Up"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The origin, where the axes cross, is the point zero, zero: zero minutes and zero liters, an empty tank at the start. That is not our tank, so our graph does not start there.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "scaleX",
+                "scaleXL",
+                "scaleY",
+                "scaleYL"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "origin",
+                "originL"
+              ],
+              "at": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "cross",
+              "until": "zero"
+            },
+            {
+              "do": "clear",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Origin $(0, 0)$: zero minutes and zero liters",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "origin",
+                "originL"
+              ],
+              "at": "minutes",
+              "until": "empty"
+            },
+            {
+              "do": "highlight",
+              "target": "wf",
+              "at": "empty",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "water",
+              "at": "not"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "At time zero it holds forty liters. So the graph starts up here, at zero minutes and forty liters, level with the water.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "water",
+                "wl",
+                "wr"
+              ],
+              "at": "forty",
+              "until": "starts"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d0L"
+              ],
+              "at": "starts"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "origin",
+                "originL"
+              ],
+              "at": "starts"
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "level"
+            },
+            {
+              "do": "text",
+              "text": "Our tank starts at $(0, 40)$",
+              "at": "starts"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let one minute pass. The water falls, and the graph point moves right and down, staying level with the water. It stops at thirty-one liters, just above the thirty mark.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "thirty-one"
+            },
+            {
+              "do": "show",
+              "target": "trace",
+              "at": "Let"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  1,
+                  31
+                ],
+                "Q": [
+                  5.2,
+                  31
+                ],
+                "Wc": [
+                  6.2,
+                  31
+                ],
+                "Wd": [
+                  5.2,
+                  31
+                ]
+              },
+              "at": "falls",
+              "dur": 4
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "d1L",
+                "g1x",
+                "g1y"
+              ],
+              "at": "stops"
+            },
+            {
+              "do": "text",
+              "text": "After 1 minute: 31 liters",
+              "at": "thirty-one"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more minute, and it reaches twenty-two liters, a little above the twenty mark.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  22
+                ],
+                "Q": [
+                  5.2,
+                  22
+                ],
+                "Wc": [
+                  6.2,
+                  22
+                ],
+                "Wd": [
+                  5.2,
+                  22
+                ]
+              },
+              "at": "One",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "d2L",
+                "g2x",
+                "g2y"
+              ],
+              "at": "twenty-two"
+            },
+            {
+              "do": "text",
+              "text": "After 2 minutes: 22 liters",
+              "at": "twenty-two"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep draining to four minutes. Forty liters, minus four times nine liters, leaves four liters. Every minute steps the same distance down, so the points fall along one straight path.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  4,
+                  4
+                ],
+                "Q": [
+                  5.2,
+                  4
+                ],
+                "Wc": [
+                  6.2,
+                  4
+                ],
+                "Wd": [
+                  5.2,
+                  4
+                ]
+              },
+              "at": "Keep",
+              "dur": 3.5
+            },
+            {
+              "do": "text",
+              "text": "4 minutes: $40 - 4 \\times 9 = 4$ liters",
+              "at": "Forty"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "minus",
+              "until": "leaves"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d4",
+                "d4L"
+              ],
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1x",
+                "g1y"
+              ],
+              "at": "Every",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g2x",
+                "g2y"
+              ],
+              "at": "same",
+              "until": "points"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d4"
+              ],
+              "at": "points",
+              "until": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "straight"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "When is the tank empty? Four liters are left, less than one more minute's nine. The line meets the time axis at forty divided by nine, about four point four minutes.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "When"
+            },
+            {
+              "do": "text",
+              "text": "When is the tank empty?",
+              "at": "When"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "d4L"
+              ],
+              "at": "Four",
+              "until": "line"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  4.444,
+                  0
+                ],
+                "Q": [
+                  5.2,
+                  0
+                ],
+                "Wc": [
+                  6.2,
+                  0
+                ],
+                "Wd": [
+                  5.2,
+                  0
+                ]
+              },
+              "at": "line",
+              "dur": 2.5
+            },
+            {
+              "do": "hide",
+              "target": "level",
+              "at": "axis"
+            },
+            {
+              "do": "show",
+              "target": "dE",
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "40\\div 9\\approx 4.4\\text{ minutes}",
+              "fresh": true,
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": "dE",
+              "at": "about"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now put the names together into one equation. The water left, *V*, is the forty liters we start with, minus nine liters for each minute, *t*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "equation"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{V}_{\\text{output}}=\\underbrace{40}_{\\text{start}}\\,\\underbrace{-\\,9}_{\\text{rate}}\\,\\underbrace{t}_{\\text{input}}",
+              "fresh": true,
+              "id": "eq",
+              "at": "equation"
+            },
+            {
+              "do": "highlight",
+              "target": "vName",
+              "at": "water",
+              "until": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d0L"
+              ],
+              "at": "forty",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "minus",
+              "until": "minute"
+            },
+            {
+              "do": "highlight",
+              "target": "tName",
+              "at": "minute"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it at two minutes. Forty minus nine times two is twenty-two liters, just as we watched.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "V=40-9\\times 2=22",
+              "fresh": true,
+              "at": "Forty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "d2L"
+              ],
+              "at": "twenty-two"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Before writing a model, name each quantity: what you measure, and in what unit. Then give it its job. Is it a variable or a constant? The independent input, or the dependent output? A starting amount, or a rate?",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Before"
+            },
+            {
+              "do": "header",
+              "text": "Before writing a model, name its quantities.",
+              "at": "Before"
+            },
+            {
+              "do": "text",
+              "text": "1. What do you measure, and in what unit?",
+              "at": "measure"
+            },
+            {
+              "do": "text",
+              "text": "2. Its job: a variable or a constant?",
+              "at": "job"
+            },
+            {
+              "do": "text",
+              "text": "3. Independent input or dependent output? Starting amount or rate?",
+              "at": "independent"
+            },
+            {
+              "do": "highlight",
+              "target": "tName",
+              "at": "independent",
+              "until": "dependent"
+            },
+            {
+              "do": "highlight",
+              "target": "vName",
+              "at": "dependent",
+              "until": "starting"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d0L"
+              ],
+              "at": "starting",
+              "until": "rate"
+            },
+            {
+              "do": "highlight",
+              "target": "trace",
+              "at": "rate"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

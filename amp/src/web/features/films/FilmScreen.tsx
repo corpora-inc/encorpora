@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   lessonFilmSchema,
   FILM_CAPABILITY,
-} from "../../../content/lesson-films";
+} from "../../../content/lesson-film-schema";
 import { request } from "../../lib/api";
 import { qk } from "../../lib/keys";
 import { skillCatalogOptions } from "../../lib/learning-view";

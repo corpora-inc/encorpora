@@ -1,0 +1,8355 @@
+{
+  "id": "successive-percent-change--ss",
+  "title": "A percent needs a whole",
+  "skill": "percent-change",
+  "teaches": [
+    "percent-change-final",
+    "percent-change-original",
+    "percent-change-rate",
+    "simple-interest-blanks",
+    "interest-table-type",
+    "loan-offer-compare-blanks"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "b1": [
+            1.4,
+            1.9
+          ],
+          "b2": [
+            5.4,
+            1.9
+          ],
+          "b3": [
+            5.75,
+            2.35
+          ],
+          "b4": [
+            5.75,
+            6.4
+          ],
+          "b5": [
+            5.35,
+            7.4
+          ],
+          "b6": [
+            4.45,
+            8.0
+          ],
+          "b7": [
+            2.35,
+            8.0
+          ],
+          "b8": [
+            1.45,
+            7.4
+          ],
+          "b9": [
+            1.05,
+            6.4
+          ],
+          "b10": [
+            1.05,
+            2.35
+          ],
+          "h1": [
+            2.55,
+            8.0
+          ],
+          "h2": [
+            2.75,
+            8.85
+          ],
+          "h3": [
+            3.4,
+            9.1
+          ],
+          "h4": [
+            4.05,
+            8.85
+          ],
+          "h5": [
+            4.25,
+            8.0
+          ],
+          "p1": [
+            1.9,
+            2.4
+          ],
+          "p2": [
+            4.9,
+            2.4
+          ],
+          "p3": [
+            4.9,
+            4.6
+          ],
+          "p4": [
+            4.5,
+            4.95
+          ],
+          "p5": [
+            2.3,
+            4.95
+          ],
+          "p6": [
+            1.9,
+            4.6
+          ],
+          "z1": [
+            2.35,
+            4.2
+          ],
+          "z2": [
+            4.45,
+            4.2
+          ],
+          "f1": [
+            1.3,
+            6.55
+          ],
+          "f2": [
+            3.4,
+            6.0
+          ],
+          "f3": [
+            5.5,
+            6.55
+          ],
+          "g1": [
+            6.5,
+            5.5
+          ],
+          "g2": [
+            7.45,
+            7.5
+          ],
+          "g3": [
+            11.5,
+            7.5
+          ],
+          "g4": [
+            11.5,
+            3.5
+          ],
+          "g5": [
+            7.45,
+            3.5
+          ],
+          "hole": [
+            7.35,
+            5.5
+          ],
+          "s1": [
+            5.35,
+            7.4
+          ],
+          "s2": [
+            6.55,
+            7.0
+          ],
+          "s3": [
+            7.35,
+            5.5
+          ],
+          "name": [
+            9.5,
+            6.65
+          ],
+          "price": [
+            9.5,
+            4.95
+          ],
+          "k1": [
+            7.5,
+            1.35
+          ],
+          "k2": [
+            11.5,
+            1.35
+          ],
+          "k3": [
+            11.5,
+            2.95
+          ],
+          "k4": [
+            7.5,
+            2.95
+          ],
+          "kc": [
+            9.5,
+            2.15
+          ],
+          "q": [
+            6.0,
+            0.55
+          ],
+          "price1": [
+            9.55,
+            5.4
+          ],
+          "price2": [
+            9.55,
+            4.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "handle",
+            "curve": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5"
+            ],
+            "ink": "accent",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "body",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "b6",
+              "b7",
+              "b8",
+              "b9",
+              "b10"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "flap",
+            "curve": [
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "pocket",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6"
+            ],
+            "fill": "gold-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "zip",
+            "seg": [
+              "z1",
+              "z2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "string",
+            "curve": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tag",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4",
+              "g5"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "holeDot",
+            "circle": "hole",
+            "r": 0.17,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "costName",
+            "label": "\\text{store's cost}",
+            "at": "name",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "costPrice",
+            "label": "\\$80",
+            "at": "price",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "sellName",
+            "label": "\\text{selling price}",
+            "at": "name",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "sellPrice",
+            "label": "\\$80",
+            "at": "price1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "sellPlus",
+            "label": "+\\,25\\%\\text{ of }\\$80",
+            "at": "price2",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "sticker",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "stickerText",
+            "label": "25\\%\\text{ off}",
+            "at": "kc",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ask",
+            "label": "\\text{Back to }\\$80\\text{?}",
+            "at": "q",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A store pays eighty dollars for this backpack.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "A store pays 80 dollars, marks up 25%, then takes 25% off. Back to 80?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It marks the price up twenty-five percent. A markup is money added to the store's cost to make the selling price.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "costName",
+                "costPrice"
+              ],
+              "at": "marks"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sellName",
+                "sellPrice",
+                "sellPlus"
+              ],
+              "at": "price"
+            },
+            {
+              "do": "text",
+              "text": "Markup: money added to the store's cost.",
+              "at": "markup"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Later it advertises twenty-five percent off. That discount is a reduction in the selling price.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "sticker",
+                "stickerText"
+              ],
+              "at": "advertises"
+            },
+            {
+              "do": "text",
+              "text": "Discount: a reduction in the selling price.",
+              "at": "discount"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Up twenty-five percent, then down twenty-five percent. Is the store back at eighty dollars? Make a guess.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sellPrice",
+                "sellPlus"
+              ],
+              "at": "Up",
+              "until": "down"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sticker",
+                "stickerText"
+              ],
+              "at": "down",
+              "until": "back"
+            },
+            {
+              "do": "show",
+              "target": "ask",
+              "at": "back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "c0b": [
+            0.9,
+            6.4
+          ],
+          "c80b": [
+            8.9,
+            6.4
+          ],
+          "c80t": [
+            8.9,
+            8.0
+          ],
+          "c0t": [
+            0.9,
+            8.0
+          ],
+          "c75b": [
+            8.4,
+            6.4
+          ],
+          "c75t": [
+            8.4,
+            8.0
+          ],
+          "s0": [
+            8.4,
+            6.4
+          ],
+          "s1": [
+            8.9,
+            6.4
+          ],
+          "s2": [
+            8.9,
+            8.0
+          ],
+          "s3": [
+            8.4,
+            8.0
+          ],
+          "k0": [
+            6.9,
+            6.4
+          ],
+          "k1": [
+            8.9,
+            6.4
+          ],
+          "k2": [
+            8.9,
+            8.0
+          ],
+          "k3": [
+            6.9,
+            8.0
+          ],
+          "kmid": {
+            "mid": [
+              "k0",
+              "k2"
+            ]
+          },
+          "rmid": {
+            "mid": [
+              "s0",
+              "k2"
+            ]
+          },
+          "d1a": [
+            2.9,
+            6.4
+          ],
+          "d1b": [
+            2.9,
+            8.0
+          ],
+          "d2a": [
+            4.9,
+            6.4
+          ],
+          "d2b": [
+            4.9,
+            8.0
+          ],
+          "d3a": [
+            6.9,
+            6.4
+          ],
+          "d3b": [
+            6.9,
+            8.0
+          ],
+          "d4a": [
+            8.9,
+            6.4
+          ],
+          "d4b": [
+            8.9,
+            8.0
+          ],
+          "q1": [
+            1.9,
+            7.2
+          ],
+          "q2": [
+            3.9,
+            7.2
+          ],
+          "q3": [
+            5.9,
+            7.2
+          ],
+          "q4": [
+            7.9,
+            7.2
+          ],
+          "n1": [
+            2.15,
+            7.2
+          ],
+          "n2": [
+            4.65,
+            7.2
+          ],
+          "n3": [
+            7.15,
+            7.2
+          ],
+          "t0a": [
+            0.9,
+            6.4
+          ],
+          "t0b": [
+            0.9,
+            6.15
+          ],
+          "t8a": [
+            8.9,
+            6.4
+          ],
+          "t8b": [
+            8.9,
+            6.15
+          ],
+          "tha": [
+            10.9,
+            6.4
+          ],
+          "thb": [
+            10.9,
+            6.15
+          ],
+          "z0": [
+            0.9,
+            5.75
+          ],
+          "z8": [
+            8.9,
+            5.75
+          ],
+          "zh": [
+            10.9,
+            5.75
+          ],
+          "bl": [
+            0.9,
+            8.1
+          ],
+          "br": [
+            8.9,
+            8.1
+          ],
+          "mid80": [
+            4.9,
+            7.2
+          ],
+          "mk": [
+            9.9,
+            7.2
+          ],
+          "nameA": [
+            4.9,
+            10.45
+          ],
+          "nameB": [
+            5.9,
+            10.45
+          ],
+          "up": [
+            9.9,
+            8.5
+          ],
+          "w0": [
+            0.9,
+            5.4
+          ],
+          "w1": [
+            10.9,
+            5.4
+          ],
+          "e1": [
+            0.9,
+            8.0
+          ],
+          "e2": [
+            8.9,
+            8.0
+          ],
+          "e3": [
+            8.9,
+            6.4
+          ],
+          "e4": [
+            0.9,
+            6.4
+          ],
+          "br75": [
+            8.4,
+            8.1
+          ],
+          "short": [
+            9.05,
+            7.2
+          ],
+          "a0": [
+            0.9,
+            3.25
+          ],
+          "a1": [
+            2.9,
+            3.25
+          ],
+          "a2": [
+            2.9,
+            4.65
+          ],
+          "a3": [
+            0.9,
+            4.65
+          ],
+          "amid": {
+            "mid": [
+              "a0",
+              "a2"
+            ]
+          },
+          "atxt": [
+            3.75,
+            3.95
+          ],
+          "rtxt": [
+            3.75,
+            1.7
+          ],
+          "v1": [
+            2.9,
+            4.65
+          ],
+          "v2": [
+            2.9,
+            1.0
+          ],
+          "r20": [
+            2.15,
+            1.7
+          ],
+          "r5": [
+            0.85,
+            1.7
+          ],
+          "rb0": [
+            0.9,
+            0.95
+          ],
+          "rb1": [
+            3.4,
+            0.95
+          ],
+          "five": [
+            3.15,
+            0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "cost",
+            "poly": [
+              "c0b",
+              "c80b",
+              "c80t",
+              "c0t"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cost75",
+            "poly": [
+              "c0b",
+              "c75b",
+              "c75t",
+              "c0t"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "slice",
+            "poly": [
+              "s0",
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "d1",
+            "seg": [
+              "d1a",
+              "d1b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "d2",
+            "seg": [
+              "d2a",
+              "d2b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "d3",
+            "seg": [
+              "d3a",
+              "d3b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "d4",
+            "seg": [
+              "d4a",
+              "d4b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "whole80",
+            "label": "\\$80",
+            "at": "mid80",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "p1",
+            "label": "\\$20",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "p2",
+            "label": "\\$20",
+            "at": "q2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "p3",
+            "label": "\\$20",
+            "at": "q3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "p4",
+            "label": "\\$20",
+            "at": "q4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "pcopy",
+            "label": "\\$20",
+            "at": "mk",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n1l",
+            "label": "\\$25",
+            "at": "n1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n2l",
+            "label": "\\$25",
+            "at": "n2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n3l",
+            "label": "\\$25",
+            "at": "n3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n4l",
+            "label": "\\$25",
+            "at": "rmid",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "flies": true
+          },
+          {
+            "id": "t0",
+            "seg": [
+              "t0a",
+              "t0b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t8",
+            "seg": [
+              "t8a",
+              "t8b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "th",
+            "seg": [
+              "tha",
+              "thb"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "z0l",
+            "label": "\\$0",
+            "at": "z0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "z8l",
+            "label": "\\$80",
+            "at": "z8",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "zhl",
+            "label": "\\$100",
+            "at": "zh",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "base",
+            "dim": [
+              "bl",
+              "br"
+            ],
+            "side": "n",
+            "tex": "100\\%",
+            "ink": "ink"
+          },
+          {
+            "id": "costTitle",
+            "label": "\\text{the cost, }\\$80",
+            "at": "nameA",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "sellTitle",
+            "label": "\\text{the selling price, }\\$100",
+            "at": "nameB",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "plus",
+            "label": "+25\\%",
+            "at": "up",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "of125",
+            "dim": [
+              "w0",
+              "w1"
+            ],
+            "side": "s",
+            "tex": "125\\%\\text{ of the cost}",
+            "ink": "warm"
+          },
+          {
+            "id": "e12",
+            "seg": [
+              "e1",
+              "e2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "e23",
+            "seg": [
+              "e2",
+              "e3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "e34",
+            "seg": [
+              "e3",
+              "e4"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "left75",
+            "dim": [
+              "bl",
+              "br75"
+            ],
+            "side": "n",
+            "tex": "\\$75\\text{ left}",
+            "ink": "ink"
+          },
+          {
+            "id": "short5",
+            "label": "\\$5\\text{ short}",
+            "at": "short",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "added",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "addedAmt",
+            "label": "\\$20",
+            "at": "amid",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "addedText",
+            "label": "\\text{added: }25\\%\\text{ of }\\$80",
+            "at": "atxt",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "rem20",
+            "label": "\\$20",
+            "at": "r20",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "rem5",
+            "label": "\\$5",
+            "at": "r5",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "rem25",
+            "dim": [
+              "rb0",
+              "rb1"
+            ],
+            "side": "s",
+            "tex": "\\$25",
+            "ink": "ink"
+          },
+          {
+            "id": "removedText",
+            "label": "\\text{removed: }25\\%\\text{ of }\\$100",
+            "at": "rtxt",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "v1",
+              "v2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let this bar stand for the cost. Its whole length, eighty dollars, is one hundred percent. The amount we call one hundred percent is the base.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The cost: 80 dollars is 100%.",
+              "at": "Let"
+            },
+            {
+              "do": "highlight",
+              "target": "cost",
+              "at": "bar",
+              "until": "length"
+            },
+            {
+              "do": "draw",
+              "target": "base",
+              "at": "length"
+            },
+            {
+              "do": "term",
+              "word": "base",
+              "meaning": "The whole a percent is taken of: the amount treated as 100%.",
+              "at": "amount"
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "base"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Percent means per hundred, the same cent as in a century, a hundred years. So twenty-five percent is twenty-five out of every hundred: one fourth.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Percent means per hundred.",
+              "at": "means"
+            },
+            {
+              "do": "write",
+              "tex": "25\\% = \\frac{25}{100} = \\frac{1}{4}",
+              "at": "So",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So cut the cost into four equal pieces. Each piece is twenty dollars.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "25\\% = \\frac{1}{4}"
+            },
+            {
+              "do": "hide",
+              "target": "whole80",
+              "at": "cut"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "d4"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "at": "Each"
+            },
+            {
+              "do": "write",
+              "tex": "\\$80 \\div 4 = \\$20",
+              "at": "twenty",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The markup is one fourth of the cost. So copy one piece, and attach it to the end.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "copy"
+            },
+            {
+              "do": "move",
+              "points": {
+                "k0": [
+                  6.9,
+                  3.3
+                ],
+                "k1": [
+                  8.9,
+                  3.3
+                ],
+                "k2": [
+                  8.9,
+                  4.9
+                ],
+                "k3": [
+                  6.9,
+                  4.9
+                ]
+              },
+              "at": "copy",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "k0": [
+                  8.9,
+                  6.4
+                ],
+                "k1": [
+                  10.9,
+                  6.4
+                ],
+                "k2": [
+                  10.9,
+                  8.0
+                ],
+                "k3": [
+                  8.9,
+                  8.0
+                ]
+              },
+              "at": "attach",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": "pcopy",
+              "at": "end"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The selling price is one hundred dollars: the whole cost and one more quarter. That is one hundred twenty-five percent of the cost.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "th",
+                "zhl"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "\\$80 + \\$20 = \\$100",
+              "at": "dollars",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "plus",
+              "at": "quarter"
+            },
+            {
+              "do": "draw",
+              "target": "of125",
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the sale: twenty-five percent off. Off of what? It comes off the price on the tag, so the base is now the whole selling price.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The sale: 25% off. Off of what?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "of125",
+                "plus"
+              ],
+              "at": "what"
+            },
+            {
+              "do": "highlight",
+              "target": "zhl",
+              "at": "price",
+              "until": "base"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cost",
+                "copy"
+              ],
+              "at": "base"
+            },
+            {
+              "do": "text",
+              "text": "Off the selling price: 100 dollars.",
+              "at": "selling"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the one hundred percent bracket. It stretches to take in all one hundred dollars.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "bracket"
+            },
+            {
+              "do": "hide",
+              "target": "costTitle",
+              "at": "stretches"
+            },
+            {
+              "do": "move",
+              "points": {
+                "br": [
+                  10.9,
+                  8.1
+                ]
+              },
+              "at": "stretches",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "sellTitle",
+              "at": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No dollar moves. But the quarter marks must move, because a quarter of a longer whole is a longer piece.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "p4",
+                "pcopy"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "move",
+              "points": {
+                "d1a": [
+                  3.4,
+                  6.4
+                ],
+                "d1b": [
+                  3.4,
+                  8.0
+                ],
+                "d2a": [
+                  5.9,
+                  6.4
+                ],
+                "d2b": [
+                  5.9,
+                  8.0
+                ],
+                "d3a": [
+                  8.4,
+                  6.4
+                ],
+                "d3b": [
+                  8.4,
+                  8.0
+                ],
+                "d4a": [
+                  10.9,
+                  6.4
+                ],
+                "d4b": [
+                  10.9,
+                  8.0
+                ]
+              },
+              "at": "move",
+              "nth": 1,
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four equal pieces again, but now each one is twenty-five dollars.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "n1l",
+                "n2l",
+                "n3l",
+                "n4l"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "write",
+              "tex": "\\$100 \\div 4 = \\$25",
+              "at": "dollars",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take one new quarter off. It carries away the whole twenty dollar markup, and five dollars of the cost as well.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cost75",
+                "slice"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cost",
+                "d4",
+                "base",
+                "sellTitle"
+              ],
+              "at": "Take"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "quarter"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s0": [
+                  0.9,
+                  1.0
+                ],
+                "s1": [
+                  1.4,
+                  1.0
+                ],
+                "s2": [
+                  1.4,
+                  2.4
+                ],
+                "s3": [
+                  0.9,
+                  2.4
+                ],
+                "k0": [
+                  1.4,
+                  1.0
+                ],
+                "k1": [
+                  3.4,
+                  1.0
+                ],
+                "k2": [
+                  3.4,
+                  2.4
+                ],
+                "k3": [
+                  1.4,
+                  2.4
+                ]
+              },
+              "at": "off",
+              "dur": 2.2
+            },
+            {
+              "do": "hide",
+              "target": "n4l",
+              "at": "off"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "markup",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "slice",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "rem20",
+              "at": "markup"
+            },
+            {
+              "do": "show",
+              "target": "rem5",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "rem25",
+              "at": "well"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventy-five dollars is left, short of the eighty the store paid. No, the store does not get its money back.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "left75",
+                "short5"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "\\$100 - \\$25 = \\$75",
+              "at": "dollars",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\$75 < \\$80",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the piece we added beside the piece we removed. Both were twenty-five percent. One was a quarter of eighty, the other a quarter of one hundred.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "added",
+                "addedAmt"
+              ],
+              "at": "added"
+            },
+            {
+              "do": "show",
+              "target": "removedText",
+              "at": "removed"
+            },
+            {
+              "do": "show",
+              "target": "addedText",
+              "at": "One"
+            },
+            {
+              "do": "draw",
+              "target": "guide",
+              "at": "other"
+            },
+            {
+              "do": "clear",
+              "at": "Both"
+            },
+            {
+              "do": "text",
+              "text": "Same percent, different wholes, different amounts.",
+              "at": "Both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is a quick way to write a change. First write the percent as a decimal: divide by one hundred. Twenty-five percent is zero point two five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "25\\% = 25 \\div 100 = 0.25",
+              "at": "divide",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "copy",
+                "slice"
+              ],
+              "at": "Twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A multiplier is the number you multiply by. Start with one, for the hundred percent you had. Add the decimal for an increase, or subtract it for a decrease.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Multiplier: the number you multiply by.",
+              "at": "multiplier"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{the whole: } 100\\% = 1",
+              "at": "one",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "added",
+              "at": "Add",
+              "until": "subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up: } 1 + 0.25 = 1.25",
+              "at": "increase",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "slice",
+                "copy"
+              ],
+              "at": "subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{down: } 1 - 0.25 = 0.75",
+              "at": "decrease",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A zero percent change has multiplier one plus zero, which is one. The price stays the same.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{no change: } 1 + 0 = 1",
+              "at": "zero",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighty times one point two five is one hundred. Then one hundred times zero point seven five is seventy-five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\$80 \\times 1.25 = \\$100",
+              "at": "Eighty",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\$100 \\times 0.75 = \\$75",
+              "at": "Then",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In one line: eighty, times one point two five, times zero point seven five, is seventy-five dollars. Each multiplier acts on the price it starts from.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\$80 \\times 1.25 \\times 0.75 = \\$75",
+              "at": "In"
+            },
+            {
+              "do": "highlight",
+              "target": "added",
+              "at": "two",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cost75",
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "zero",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "added",
+                "slice",
+                "copy"
+              ],
+              "at": "Each"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now swap the order. Take twenty-five percent off first: eighty times zero point seven five is sixty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Swap the order: 25% off first, then up 25%."
+            },
+            {
+              "do": "write",
+              "tex": "\\$80 \\times 0.75 = \\$60",
+              "at": "eighty",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then mark it up twenty-five percent. A quarter of sixty is only fifteen dollars. Sixty times one point two five is seventy-five: the same seventy-five dollars.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\$60 \\div 4 = \\$15",
+              "at": "quarter",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\$60 \\times 1.25 = \\$75",
+              "at": "Sixty",
+              "fresh": true,
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\$80 \\times 0.75 \\times 1.25 = \\$75",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both orders multiply by the same two numbers. One point two five times zero point seven five is zero point nine three seven five, less than one.",
+          "pause": 1.31,
+          "do": [
+            {
+              "do": "write",
+              "tex": "1.25 \\times 0.75 = 0.9375",
+              "at": "One",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "0.9375 < 1",
+              "at": "less",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This works for any percent. Whichever change comes first, the decrease is taken of the larger amount, and the increase of the smaller. So more comes off than went on: up and down by the same percent always ends lower.",
+          "pause": 2.27,
+          "do": [
+            {
+              "do": "clear",
+              "at": "works"
+            },
+            {
+              "do": "text",
+              "text": "Any percent, either order:",
+              "at": "any"
+            },
+            {
+              "do": "text",
+              "text": "The decrease is a share of the larger amount.",
+              "at": "decrease"
+            },
+            {
+              "do": "text",
+              "text": "The increase is a share of the smaller amount.",
+              "at": "increase"
+            },
+            {
+              "do": "write",
+              "tex": "\\$20 \\text{ off} > \\$15 \\text{ on}",
+              "at": "more",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Up, then down by the same percent: the price ends lower.",
+              "at": "always"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "o0": [
+            1,
+            7.7
+          ],
+          "o1": [
+            5,
+            7.7
+          ],
+          "o2": [
+            5,
+            9.1
+          ],
+          "o3": [
+            1,
+            9.1
+          ],
+          "om": [
+            3,
+            8.4
+          ],
+          "a0": [
+            1,
+            7.7
+          ],
+          "a1": [
+            5,
+            7.7
+          ],
+          "a2": [
+            5,
+            9.1
+          ],
+          "a3": [
+            1,
+            9.1
+          ],
+          "am": [
+            3,
+            4.3
+          ],
+          "b0": [
+            1,
+            7.7
+          ],
+          "b1": [
+            5,
+            7.7
+          ],
+          "b2": [
+            5,
+            9.1
+          ],
+          "b3": [
+            1,
+            9.1
+          ],
+          "bm": [
+            7,
+            4.3
+          ],
+          "c0": [
+            1,
+            7.7
+          ],
+          "c1": [
+            3,
+            7.7
+          ],
+          "c2": [
+            3,
+            9.1
+          ],
+          "c3": [
+            1,
+            9.1
+          ],
+          "cm": [
+            10,
+            4.3
+          ],
+          "tl": [
+            1,
+            9.2
+          ],
+          "tr": [
+            5,
+            9.2
+          ],
+          "k0": [
+            1,
+            3.6
+          ],
+          "k1": [
+            5,
+            3.6
+          ],
+          "k2": [
+            5.05,
+            3.6
+          ],
+          "k3": [
+            11,
+            3.6
+          ],
+          "u0": [
+            1,
+            5.1
+          ],
+          "u1": [
+            11,
+            5.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "orig",
+            "poly": [
+              "o0",
+              "o1",
+              "o2",
+              "o3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "origAmt",
+            "label": "\\$40",
+            "at": "om",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "origBase",
+            "dim": [
+              "tl",
+              "tr"
+            ],
+            "side": "n",
+            "tex": "100\\%",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kept",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "keptAmt",
+            "label": "\\$40",
+            "at": "am",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "more",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "moreAmt",
+            "label": "\\$40",
+            "at": "bm",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "half",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "halfAmt",
+            "label": "\\$20",
+            "at": "cm",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "keptDim",
+            "dim": [
+              "k0",
+              "k1"
+            ],
+            "side": "s",
+            "tex": "100\\%\\text{ kept}",
+            "ink": "blue"
+          },
+          {
+            "id": "moreDim",
+            "dim": [
+              "k2",
+              "k3"
+            ],
+            "side": "s",
+            "tex": "150\\%\\text{ added}",
+            "ink": "gold"
+          },
+          {
+            "id": "allDim",
+            "dim": [
+              "u0",
+              "u1"
+            ],
+            "side": "n",
+            "tex": "250\\% = 2.5\\text{ wholes}",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Multipliers handle big changes too. Suppose a forty dollar price rises by one hundred fifty percent.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A 40-dollar price rises by 150%. What is the new price?"
+            },
+            {
+              "do": "highlight",
+              "target": "origAmt",
+              "at": "forty",
+              "until": "rises"
+            },
+            {
+              "do": "highlight",
+              "target": "origBase",
+              "at": "rises"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the whole you started with. Then add one hundred fifty percent more: another whole, and a half.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "kept",
+              "at": "Keep"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a0": [
+                  1,
+                  3.6
+                ],
+                "a1": [
+                  5,
+                  3.6
+                ],
+                "a2": [
+                  5,
+                  5.0
+                ],
+                "a3": [
+                  1,
+                  5.0
+                ]
+              },
+              "at": "whole",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "keptAmt",
+                "keptDim"
+              ],
+              "at": "started"
+            },
+            {
+              "do": "show",
+              "target": "more",
+              "at": "add"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b0": [
+                  5,
+                  3.6
+                ],
+                "b1": [
+                  9,
+                  3.6
+                ],
+                "b2": [
+                  9,
+                  5.0
+                ],
+                "b3": [
+                  5,
+                  5.0
+                ]
+              },
+              "at": "add"
+            },
+            {
+              "do": "show",
+              "target": [
+                "moreAmt",
+                "half"
+              ],
+              "at": "another"
+            },
+            {
+              "do": "move",
+              "points": {
+                "c0": [
+                  9,
+                  3.6
+                ],
+                "c1": [
+                  11,
+                  3.6
+                ],
+                "c2": [
+                  11,
+                  5.0
+                ],
+                "c3": [
+                  9,
+                  5.0
+                ]
+              },
+              "at": "another"
+            },
+            {
+              "do": "show",
+              "target": [
+                "halfAmt",
+                "moreDim"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That makes two hundred fifty percent of the price. Divide by one hundred to write it as a decimal: two point five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "allDim"
+            },
+            {
+              "do": "write",
+              "tex": "100\\% + 150\\% = 250\\%",
+              "at": "makes",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "250 \\div 100 = 2.5",
+              "at": "Divide",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty times two point five is one hundred dollars.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\$40 \\times 2.5 = \\$100",
+              "at": "Forty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a0": [
+            0.6,
+            6.0
+          ],
+          "a1": [
+            6.6,
+            6.0
+          ],
+          "a2": [
+            6.6,
+            7.6
+          ],
+          "a3": [
+            0.6,
+            7.6
+          ],
+          "am": {
+            "mid": [
+              "a0",
+              "a2"
+            ]
+          },
+          "e0": [
+            6.6,
+            7.6
+          ],
+          "e1": [
+            8.6,
+            7.6
+          ],
+          "e2": [
+            8.6,
+            6.0
+          ],
+          "e3": [
+            6.6,
+            6.0
+          ],
+          "x1a": [
+            2.6,
+            6.0
+          ],
+          "x1b": [
+            2.6,
+            7.6
+          ],
+          "x2a": [
+            4.6,
+            6.0
+          ],
+          "x2b": [
+            4.6,
+            7.6
+          ],
+          "f0": [
+            4.6,
+            6.0
+          ],
+          "f1": [
+            6.6,
+            6.0
+          ],
+          "f2": [
+            6.6,
+            7.6
+          ],
+          "f3": [
+            4.6,
+            7.6
+          ],
+          "fm": [
+            7.6,
+            6.8
+          ],
+          "g0": [
+            8.6,
+            6.0
+          ],
+          "g1": [
+            10.6,
+            6.0
+          ],
+          "g2": [
+            10.6,
+            7.6
+          ],
+          "g3": [
+            8.6,
+            7.6
+          ],
+          "gm": {
+            "mid": [
+              "g0",
+              "g2"
+            ]
+          },
+          "q1": [
+            1.6,
+            6.8
+          ],
+          "q2": [
+            3.6,
+            6.8
+          ],
+          "q3": [
+            5.6,
+            6.8
+          ],
+          "ql": [
+            7.6,
+            6.8
+          ],
+          "t0": [
+            0.6,
+            7.75
+          ],
+          "t1": [
+            6.6,
+            7.75
+          ],
+          "v0": [
+            0.6,
+            8.0
+          ],
+          "v1": [
+            10.6,
+            8.0
+          ],
+          "w0": [
+            0.6,
+            5.8
+          ],
+          "w1": [
+            8.6,
+            5.8
+          ],
+          "tagp": [
+            4.6,
+            2.9
+          ],
+          "h0": [
+            6.6,
+            6.0
+          ],
+          "h1": [
+            8.6,
+            6.0
+          ],
+          "h2": [
+            8.6,
+            7.6
+          ],
+          "h3": [
+            6.6,
+            7.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "now",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "gap1",
+            "seg": [
+              "e0",
+              "e1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "start": true,
+            "group": "gap"
+          },
+          {
+            "id": "gap2",
+            "seg": [
+              "e1",
+              "e2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "start": true,
+            "group": "gap"
+          },
+          {
+            "id": "gap3",
+            "seg": [
+              "e2",
+              "e3"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "start": true,
+            "group": "gap"
+          },
+          {
+            "id": "fourth",
+            "poly": [
+              "f0",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "fourthB",
+            "poly": [
+              "h0",
+              "h1",
+              "h2",
+              "h3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "x1",
+            "seg": [
+              "x1a",
+              "x1b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "x2",
+            "seg": [
+              "x2a",
+              "x2b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "extra",
+            "poly": [
+              "g0",
+              "g1",
+              "g2",
+              "g3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "sixty",
+            "label": "\\$60",
+            "at": "am",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "r1",
+            "label": "\\$20",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "r2",
+            "label": "\\$20",
+            "at": "q2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "r3",
+            "label": "\\$20",
+            "at": "q3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "r4",
+            "label": "\\$20",
+            "at": "fm",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "r5",
+            "label": "\\$20",
+            "at": "gm",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "kept75",
+            "dim": [
+              "t0",
+              "t1"
+            ],
+            "side": "n",
+            "tex": "75\\% = \\$60",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "top125",
+            "dim": [
+              "v0",
+              "v1"
+            ],
+            "side": "n",
+            "tex": "125\\% = \\$100",
+            "ink": "warm"
+          },
+          {
+            "id": "askWhole",
+            "dim": [
+              "w0",
+              "w1"
+            ],
+            "side": "s",
+            "tex": "\\text{original: }100\\% = \\,?",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "gotWhole",
+            "dim": [
+              "w0",
+              "w1"
+            ],
+            "side": "s",
+            "tex": "\\text{original: }100\\% = \\$80",
+            "ink": "ink"
+          },
+          {
+            "id": "saleTag",
+            "label": "\\text{after }25\\%\\text{ off}",
+            "at": "tagp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "upTag",
+            "label": "\\text{after a }25\\%\\text{ markup}",
+            "at": "tagp",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now run it backward. After twenty-five percent off, a jacket costs sixty dollars. What did it cost before?",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "After 25% off, a jacket costs 60 dollars. What was the original price?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "now",
+                "sixty"
+              ],
+              "at": "sixty",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "askWhole",
+              "at": "before"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-five percent off leaves seventy-five percent: three quarters of the original. So sixty dollars is three equal quarters, twenty dollars each.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "100\\% - 25\\% = 75\\% = \\frac{3}{4}",
+              "at": "leaves",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "sixty",
+              "at": "equal"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "x1",
+                "x2"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "r2",
+                "r3"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "\\$60 \\div 3 = \\$20",
+              "at": "each",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the fourth quarter back. The original price was eighty dollars.",
+          "pause": 2.02,
+          "do": [
+            {
+              "do": "show",
+              "target": "fourth",
+              "at": "Put"
+            },
+            {
+              "do": "move",
+              "points": {
+                "f0": [
+                  6.6,
+                  6.0
+                ],
+                "f1": [
+                  8.6,
+                  6.0
+                ],
+                "f2": [
+                  8.6,
+                  7.6
+                ],
+                "f3": [
+                  6.6,
+                  7.6
+                ]
+              },
+              "at": "fourth",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "r4",
+              "at": "back"
+            },
+            {
+              "do": "hide",
+              "target": "askWhole",
+              "at": "original"
+            },
+            {
+              "do": "show",
+              "target": "gotWhole",
+              "at": "eighty"
+            },
+            {
+              "do": "answer",
+              "tex": "4 \\times \\$20 = \\$80",
+              "at": "eighty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the easy way. The original, times zero point seven five, gave sixty. Division undoes multiplication, so divide sixty by zero point seven five.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The easy way: divide by the multiplier."
+            },
+            {
+              "do": "highlight",
+              "target": "gotWhole",
+              "at": "original",
+              "until": "gave"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{original} \\times 0.75 = \\$60",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "kept75",
+              "at": "gave",
+              "until": "Division"
+            },
+            {
+              "do": "highlight",
+              "target": "now",
+              "at": "Division",
+              "until": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$60 \\div 0.75 = \\$80",
+              "at": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": "gotWhole",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding twenty-five percent to the sixty would not get you back. A quarter of sixty is only fifteen, and the discount was a quarter of the original.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$60 \\div 0.75 = \\$80"
+            },
+            {
+              "do": "highlight",
+              "target": "now",
+              "at": "sixty",
+              "until": "quarter"
+            },
+            {
+              "do": "watch",
+              "text": "Adding 25% of 60 gives only 75. The discount was 25% of the original.",
+              "at": "quarter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A markup is undone the same way. After a twenty-five percent markup, a price is one hundred dollars. That is five quarters of the original.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "After a 25% markup, a price is 100 dollars. What was the original price?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4",
+                "gotWhole",
+                "kept75",
+                "saleTag",
+                "gap",
+                "fourth"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "fourthB"
+            },
+            {
+              "do": "show",
+              "target": [
+                "askWhole",
+                "upTag"
+              ],
+              "at": "markup",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "extra",
+              "at": "price"
+            },
+            {
+              "do": "draw",
+              "target": "top125",
+              "at": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five equal pieces make one hundred, so each is twenty, and the original four make eighty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4",
+                "r5"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "write",
+              "tex": "\\$100 \\div 5 = \\$20",
+              "at": "each",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "askWhole",
+              "at": "original"
+            },
+            {
+              "do": "show",
+              "target": "gotWhole",
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "4 \\times \\$20 = \\$80",
+              "at": "eighty",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: the original, times one point two five, gave one hundred. So one hundred divided by one point two five is eighty.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{original} \\times 1.25 = \\$100",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\$100 \\div 1.25 = \\$80",
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "gotWhole",
+              "at": "divided"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a0": [
+            1,
+            7.0
+          ],
+          "a1": [
+            9,
+            7.0
+          ],
+          "a2": [
+            9,
+            8.4
+          ],
+          "a3": [
+            1,
+            8.4
+          ],
+          "x0": [
+            9,
+            7.0
+          ],
+          "x1": [
+            11,
+            7.0
+          ],
+          "x2": [
+            11,
+            8.4
+          ],
+          "x3": [
+            9,
+            8.4
+          ],
+          "xm": {
+            "mid": [
+              "x0",
+              "x2"
+            ]
+          },
+          "u1a": [
+            3,
+            7.0
+          ],
+          "u1b": [
+            3,
+            8.4
+          ],
+          "u2a": [
+            5,
+            7.0
+          ],
+          "u2b": [
+            5,
+            8.4
+          ],
+          "u3a": [
+            7,
+            7.0
+          ],
+          "u3b": [
+            7,
+            8.4
+          ],
+          "s0": [
+            1,
+            8.55
+          ],
+          "s1": [
+            9,
+            8.55
+          ],
+          "upn": [
+            6,
+            10.65
+          ],
+          "upr": [
+            6,
+            6.35
+          ],
+          "b0": [
+            1,
+            1.2
+          ],
+          "b1": [
+            9,
+            1.2
+          ],
+          "b2": [
+            9,
+            2.6
+          ],
+          "b3": [
+            1,
+            2.6
+          ],
+          "y0": [
+            9,
+            1.2
+          ],
+          "y1": [
+            11,
+            1.2
+          ],
+          "y2": [
+            11,
+            2.6
+          ],
+          "y3": [
+            9,
+            2.6
+          ],
+          "ym": {
+            "mid": [
+              "y0",
+              "y2"
+            ]
+          },
+          "v1a": [
+            3,
+            1.2
+          ],
+          "v1b": [
+            3,
+            2.6
+          ],
+          "v2a": [
+            5,
+            1.2
+          ],
+          "v2b": [
+            5,
+            2.6
+          ],
+          "v3a": [
+            7,
+            1.2
+          ],
+          "v3b": [
+            7,
+            2.6
+          ],
+          "v4a": [
+            9,
+            1.2
+          ],
+          "v4b": [
+            9,
+            2.6
+          ],
+          "r0": [
+            1,
+            2.75
+          ],
+          "r1": [
+            11,
+            2.75
+          ],
+          "dnn": [
+            6,
+            4.75
+          ],
+          "dnr": [
+            6,
+            0.35
+          ],
+          "am": [
+            5,
+            7.7
+          ],
+          "bm": [
+            5,
+            1.9
+          ],
+          "g1": [
+            2,
+            7.7
+          ],
+          "g2": [
+            4,
+            7.7
+          ],
+          "g3": [
+            6,
+            7.7
+          ],
+          "g4": [
+            8,
+            7.7
+          ],
+          "h1": [
+            2,
+            1.9
+          ],
+          "h2": [
+            4,
+            1.9
+          ],
+          "h3": [
+            6,
+            1.9
+          ],
+          "h4": [
+            8,
+            1.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "upBar",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "upX",
+            "poly": [
+              "x0",
+              "x1",
+              "x2",
+              "x3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "u1a",
+              "u1b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "u2a",
+              "u2b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "u3a",
+              "u3b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "upAmt",
+            "label": "\\$80",
+            "at": "am",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "upXAmt",
+            "label": "\\$20",
+            "at": "xm",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "uq1",
+            "label": "\\$20",
+            "at": "g1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "upQ"
+          },
+          {
+            "id": "uq2",
+            "label": "\\$20",
+            "at": "g2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "upQ"
+          },
+          {
+            "id": "uq3",
+            "label": "\\$20",
+            "at": "g3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "upQ"
+          },
+          {
+            "id": "uq4",
+            "label": "\\$20",
+            "at": "g4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "upQ"
+          },
+          {
+            "id": "dq1",
+            "label": "\\$20",
+            "at": "h1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "dnQ"
+          },
+          {
+            "id": "dq2",
+            "label": "\\$20",
+            "at": "h2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "dnQ"
+          },
+          {
+            "id": "dq3",
+            "label": "\\$20",
+            "at": "h3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "dnQ"
+          },
+          {
+            "id": "dq4",
+            "label": "\\$20",
+            "at": "h4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "dnQ"
+          },
+          {
+            "id": "upBase",
+            "dim": [
+              "s0",
+              "s1"
+            ],
+            "side": "n",
+            "tex": "\\text{start, }\\$80\\text{: }100\\%",
+            "ink": "ink"
+          },
+          {
+            "id": "upName",
+            "label": "\\text{up: }\\$80 \\to \\$100",
+            "at": "upn",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "upRes",
+            "label": "\\text{change is }\\tfrac{1}{4}\\text{ of the start}",
+            "at": "upr",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "dnBar",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "dnX",
+            "poly": [
+              "y0",
+              "y1",
+              "y2",
+              "y3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "v1",
+            "seg": [
+              "v1a",
+              "v1b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "v2",
+            "seg": [
+              "v2a",
+              "v2b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "v3",
+            "seg": [
+              "v3a",
+              "v3b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "v4",
+            "seg": [
+              "v4a",
+              "v4b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "dnXAmt",
+            "label": "\\$20",
+            "at": "ym",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "dnAmt",
+            "label": "\\$80",
+            "at": "bm",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "dnBase",
+            "dim": [
+              "r0",
+              "r1"
+            ],
+            "side": "n",
+            "tex": "\\text{start, }\\$100\\text{: }100\\%",
+            "ink": "ink"
+          },
+          {
+            "id": "dnName",
+            "label": "\\text{down: }\\$100 \\to \\$80",
+            "at": "dnn",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "dnRes",
+            "label": "\\text{change is }\\tfrac{1}{5}\\text{ of the start}",
+            "at": "dnr",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes the percent is the unknown. A price climbs from eighty dollars to one hundred. What percent increase is that?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A price goes from 80 to 100 dollars, then from 100 back to 80. What is each percent change?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "upX",
+                "upXAmt"
+              ],
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The change is twenty dollars. Compare it with where you started, eighty. Eighty is four twenties, so the rise is one fourth: twenty-five percent.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "upX",
+              "at": "change",
+              "until": "Compare"
+            },
+            {
+              "do": "draw",
+              "target": "upBase",
+              "at": "started"
+            },
+            {
+              "do": "hide",
+              "target": "upAmt",
+              "at": "Eighty"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "u1",
+                "u2",
+                "u3"
+              ],
+              "at": "Eighty"
+            },
+            {
+              "do": "show",
+              "target": "upQ",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "upRes",
+              "at": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{20}{80} = 25\\% \\text{ increase}",
+              "at": "percent",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now it falls from one hundred back to eighty. The change is twenty dollars again. But this time you started at one hundred.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dnName",
+                "dnBar",
+                "dnX"
+              ],
+              "at": "falls"
+            },
+            {
+              "do": "show",
+              "target": "dnAmt",
+              "at": "eighty"
+            },
+            {
+              "do": "show",
+              "target": "dnXAmt",
+              "at": "twenty"
+            },
+            {
+              "do": "draw",
+              "target": "dnBase",
+              "at": "started"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred is five twenties. So the fall is one fifth: a twenty percent decrease.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dnAmt",
+              "at": "hundred"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "dnQ",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "dnRes",
+              "at": "fifth"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{20}{100} = 20\\% \\text{ decrease}",
+              "at": "percent",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a line to remember. Percent change is new minus old, over old. The old amount, where you started, is always on the bottom.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Percent"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{percent change} = \\frac{\\text{new} - \\text{old}}{\\text{old}}",
+              "at": "Percent",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "upBase",
+                "dnBase"
+              ],
+              "at": "started"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the fall, eighty minus one hundred, over one hundred, is negative zero point two zero. Negative means a decrease: twenty percent.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dnName",
+              "at": "fall",
+              "until": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{80 - 100}{100} = -0.20",
+              "at": "eighty",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{negative: a }20\\%\\text{ decrease}",
+              "at": "Negative",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dnRes",
+              "at": "decrease"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "w0": [
+            0.9,
+            7.5
+          ],
+          "w1": [
+            10.9,
+            7.5
+          ],
+          "w2": [
+            10.9,
+            8.9
+          ],
+          "w3": [
+            0.9,
+            8.9
+          ],
+          "s1": [
+            2.9,
+            7.5
+          ],
+          "s2": [
+            2.9,
+            8.9
+          ],
+          "e1": [
+            3.4,
+            7.5
+          ],
+          "e2": [
+            3.4,
+            8.9
+          ],
+          "t0": [
+            0.9,
+            9.05
+          ],
+          "t1": [
+            10.9,
+            9.05
+          ],
+          "l20": [
+            4.6,
+            8.2
+          ],
+          "l25": [
+            6.0,
+            8.2
+          ],
+          "m0": [
+            0.9,
+            3.0
+          ],
+          "m1": [
+            8.9,
+            3.0
+          ],
+          "m2": [
+            8.9,
+            4.4
+          ],
+          "m3": [
+            0.9,
+            4.4
+          ],
+          "n0": [
+            8.9,
+            3.0
+          ],
+          "n1": [
+            10.9,
+            3.0
+          ],
+          "n2": [
+            10.9,
+            4.4
+          ],
+          "n3": [
+            8.9,
+            4.4
+          ],
+          "k1a": [
+            2.9,
+            3.0
+          ],
+          "k1b": [
+            2.9,
+            4.4
+          ],
+          "k2a": [
+            4.9,
+            3.0
+          ],
+          "k2b": [
+            4.9,
+            4.4
+          ],
+          "k3a": [
+            6.9,
+            3.0
+          ],
+          "k3b": [
+            6.9,
+            4.4
+          ],
+          "c1": [
+            1.9,
+            3.7
+          ],
+          "c2": [
+            3.9,
+            3.7
+          ],
+          "c3": [
+            5.9,
+            3.7
+          ],
+          "c4": [
+            7.9,
+            3.7
+          ],
+          "c5": [
+            9.9,
+            3.7
+          ],
+          "j0": [
+            0.9,
+            7.5
+          ],
+          "j1": [
+            0.9,
+            4.4
+          ],
+          "j2": [
+            3.4,
+            7.5
+          ],
+          "j3": [
+            10.9,
+            4.4
+          ],
+          "mag": [
+            3.4,
+            5.4
+          ],
+          "b0": [
+            0.9,
+            2.85
+          ],
+          "b1": [
+            8.9,
+            2.85
+          ],
+          "tru": [
+            5.9,
+            7.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "group",
+            "poly": [
+              "w0",
+              "w1",
+              "w2",
+              "w3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "share",
+            "poly": [
+              "w0",
+              "s1",
+              "s2",
+              "w3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "gain",
+            "poly": [
+              "s1",
+              "e1",
+              "e2",
+              "s2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "all",
+            "dim": [
+              "t0",
+              "t1"
+            ],
+            "side": "n",
+            "tex": "\\text{the whole group: }100\\%",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "was",
+            "label": "20\\%",
+            "at": "l20",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "is",
+            "label": "\\to 25\\%",
+            "at": "l25",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "j01",
+            "seg": [
+              "j0",
+              "j1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "lens"
+          },
+          {
+            "id": "j23",
+            "seg": [
+              "j2",
+              "j3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "lens"
+          },
+          {
+            "id": "magName",
+            "label": "\\text{magnified}",
+            "at": "mag",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "mshare",
+            "poly": [
+              "m0",
+              "m1",
+              "m2",
+              "m3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "mgain",
+            "poly": [
+              "n0",
+              "n1",
+              "n2",
+              "n3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "k3a",
+              "k3b"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "f1",
+            "label": "5\\%",
+            "at": "c1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "f2",
+            "label": "5\\%",
+            "at": "c2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "f3",
+            "label": "5\\%",
+            "at": "c3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "f4",
+            "label": "5\\%",
+            "at": "c4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "f5",
+            "label": "+5\\%",
+            "at": "c5",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "g1",
+            "label": "5",
+            "at": "c1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "marbles"
+          },
+          {
+            "id": "g2",
+            "label": "5",
+            "at": "c2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "marbles"
+          },
+          {
+            "id": "g3",
+            "label": "5",
+            "at": "c3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "marbles"
+          },
+          {
+            "id": "g4",
+            "label": "5",
+            "at": "c4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "marbles"
+          },
+          {
+            "id": "g5",
+            "label": "+5",
+            "at": "c5",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "marbles"
+          },
+          {
+            "id": "oldBase",
+            "dim": [
+              "b0",
+              "b1"
+            ],
+            "side": "s",
+            "tex": "\\text{old 20\\%: the new whole}",
+            "ink": "accent"
+          },
+          {
+            "id": "trueBase",
+            "dim": [
+              "b0",
+              "b1"
+            ],
+            "side": "s",
+            "tex": "\\text{true count: }20 = 100\\%",
+            "ink": "accent"
+          },
+          {
+            "id": "estName",
+            "label": "\\text{estimate: }25\\text{ marbles}",
+            "at": "tru",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Watch out when the amounts are already percents. Twenty percent of a school walks. Later, twenty-five percent does.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The share of students who walk rises from 20% to 25%. How big is the change?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "share",
+                "was"
+              ],
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gain",
+                "is"
+              ],
+              "at": "Later"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The plain difference of the two percents is five percentage points. Each point is one percent of the whole school.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "was",
+                "is"
+              ],
+              "at": "percents",
+              "until": "five"
+            },
+            {
+              "do": "text",
+              "text": "Percentage points: the plain difference of two percents.",
+              "at": "difference"
+            },
+            {
+              "do": "highlight",
+              "target": "gain",
+              "at": "points",
+              "until": "whole"
+            },
+            {
+              "do": "write",
+              "tex": "25\\% - 20\\% = 5\\text{ points}",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "all",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But how much did the walking share itself grow? Now the old share, twenty percent, is the whole. Magnify it: four pieces of five percent, and one more.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "share",
+                "was"
+              ],
+              "at": "old",
+              "until": "Magnify"
+            },
+            {
+              "do": "draw",
+              "target": "lens",
+              "at": "Magnify"
+            },
+            {
+              "do": "show",
+              "target": [
+                "magName",
+                "mshare",
+                "mgain"
+              ],
+              "at": "Magnify"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "k1",
+                "k2",
+                "k3"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1",
+                "f2",
+                "f3",
+                "f4"
+              ],
+              "at": "pieces"
+            },
+            {
+              "do": "show",
+              "target": "f5",
+              "at": "more"
+            },
+            {
+              "do": "draw",
+              "target": "oldBase",
+              "at": "more"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five out of the original twenty is one fourth. The share grew by twenty-five percent, though it rose only five points.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\frac{5}{20} = 25\\% \\text{ growth}",
+              "at": "fourth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Percent error makes the same comparison. A jar really holds twenty marbles, and you estimate twenty-five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "percent error",
+              "meaning": "The size of an estimate's error, as a percent of the true value."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "group",
+                "share",
+                "gain",
+                "all",
+                "was",
+                "is",
+                "lens",
+                "magName",
+                "oldBase",
+                "f1",
+                "f2",
+                "f3",
+                "f4",
+                "f5"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "marbles"
+            },
+            {
+              "do": "move",
+              "points": {
+                "m0": [
+                  0.9,
+                  5.2
+                ],
+                "m1": [
+                  8.9,
+                  5.2
+                ],
+                "m2": [
+                  8.9,
+                  6.6
+                ],
+                "m3": [
+                  0.9,
+                  6.6
+                ],
+                "n0": [
+                  8.9,
+                  5.2
+                ],
+                "n1": [
+                  10.9,
+                  5.2
+                ],
+                "n2": [
+                  10.9,
+                  6.6
+                ],
+                "n3": [
+                  8.9,
+                  6.6
+                ],
+                "k1a": [
+                  2.9,
+                  5.2
+                ],
+                "k1b": [
+                  2.9,
+                  6.6
+                ],
+                "k2a": [
+                  4.9,
+                  5.2
+                ],
+                "k2b": [
+                  4.9,
+                  6.6
+                ],
+                "k3a": [
+                  6.9,
+                  5.2
+                ],
+                "k3b": [
+                  6.9,
+                  6.6
+                ],
+                "c1": [
+                  1.9,
+                  5.9
+                ],
+                "c2": [
+                  3.9,
+                  5.9
+                ],
+                "c3": [
+                  5.9,
+                  5.9
+                ],
+                "c4": [
+                  7.9,
+                  5.9
+                ],
+                "c5": [
+                  9.9,
+                  5.9
+                ],
+                "b0": [
+                  0.9,
+                  5.05
+                ],
+                "b1": [
+                  8.9,
+                  5.05
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "trueBase",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "estName",
+              "at": "estimate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You are off by five. The base is the true value, not your guess.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mgain",
+              "at": "five",
+              "until": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "trueBase",
+              "at": "true"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five over twenty is a twenty-five percent error.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\frac{25 - 20}{20} = 25\\% \\text{ error}",
+              "at": "Five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a0": [
+            0.9,
+            8.2
+          ],
+          "a1": [
+            10.834,
+            8.2
+          ],
+          "a2": [
+            10.834,
+            9.5
+          ],
+          "a3": [
+            0.9,
+            9.5
+          ],
+          "am": [
+            5.867,
+            8.85
+          ],
+          "x1a": [
+            2.8868,
+            8.2
+          ],
+          "x1b": [
+            2.8868,
+            9.5
+          ],
+          "x2a": [
+            4.8736,
+            8.2
+          ],
+          "x2b": [
+            4.8736,
+            9.5
+          ],
+          "x3a": [
+            6.8604,
+            8.2
+          ],
+          "x3b": [
+            6.8604,
+            9.5
+          ],
+          "x4a": [
+            8.8472,
+            8.2
+          ],
+          "x4b": [
+            8.8472,
+            9.5
+          ],
+          "t0": [
+            0.9,
+            9.65
+          ],
+          "t1": [
+            10.834,
+            9.65
+          ],
+          "b0": [
+            0.9,
+            8.2
+          ],
+          "b1": [
+            8.8472,
+            8.2
+          ],
+          "b2": [
+            8.8472,
+            9.5
+          ],
+          "b3": [
+            0.9,
+            9.5
+          ],
+          "bm": [
+            4.874,
+            5.05
+          ],
+          "g1": [
+            10.834,
+            5.7
+          ],
+          "g2": [
+            10.834,
+            4.4
+          ],
+          "g0": [
+            8.8472,
+            5.7
+          ],
+          "g3": [
+            8.8472,
+            4.4
+          ],
+          "gm": [
+            9.84,
+            5.05
+          ],
+          "u0": [
+            0.9,
+            5.85
+          ],
+          "u1": [
+            8.8472,
+            5.85
+          ],
+          "c0": [
+            0.9,
+            4.4
+          ],
+          "c1": [
+            8.8472,
+            4.4
+          ],
+          "c2": [
+            8.8472,
+            5.7
+          ],
+          "c3": [
+            0.9,
+            5.7
+          ],
+          "cm": [
+            4.874,
+            2.05
+          ],
+          "x0": [
+            8.8472,
+            1.4
+          ],
+          "x1": [
+            9.44324,
+            1.4
+          ],
+          "x2": [
+            9.44324,
+            2.7
+          ],
+          "x3": [
+            8.8472,
+            2.7
+          ],
+          "tax": [
+            9.35,
+            3.15
+          ],
+          "z0": [
+            0.9,
+            1.25
+          ],
+          "z1": [
+            9.44324,
+            1.25
+          ],
+          "pl1": [
+            5.9,
+            5.4
+          ],
+          "pl2": [
+            5.9,
+            3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "plan1",
+            "label": "\\text{first: }20\\%\\text{ off}",
+            "at": "pl1",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "plan2",
+            "label": "\\text{then: }7.5\\%\\text{ sales tax}",
+            "at": "pl2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "list",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sale",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "x1s",
+            "seg": [
+              "x1a",
+              "x1b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "x2s",
+            "seg": [
+              "x2a",
+              "x2b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "x3s",
+            "seg": [
+              "x3a",
+              "x3b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "x4s",
+            "seg": [
+              "x4a",
+              "x4b"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "listAmt",
+            "label": "\\$49.67",
+            "at": "am",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "listBase",
+            "dim": [
+              "t0",
+              "t1"
+            ],
+            "side": "n",
+            "tex": "100\\%",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "listBaseNamed",
+            "dim": [
+              "t0",
+              "t1"
+            ],
+            "side": "n",
+            "tex": "\\$49.67\\text{: }100\\%",
+            "ink": "ink"
+          },
+          {
+            "id": "saleAmt",
+            "label": "\\$39.736",
+            "at": "bm",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "go1",
+            "seg": [
+              "g0",
+              "g1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "group": "gone"
+          },
+          {
+            "id": "go2",
+            "seg": [
+              "g1",
+              "g2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "group": "gone"
+          },
+          {
+            "id": "go3",
+            "seg": [
+              "g2",
+              "g3"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "group": "gone"
+          },
+          {
+            "id": "goneName",
+            "label": "-20\\%",
+            "at": "gm",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "saleBase",
+            "dim": [
+              "u0",
+              "u1"
+            ],
+            "side": "n",
+            "tex": "\\text{new base: }100\\%",
+            "ink": "ink"
+          },
+          {
+            "id": "final",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "finalAmt",
+            "label": "\\$39.736",
+            "at": "cm",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "taxBit",
+            "poly": [
+              "x0",
+              "x1",
+              "x2",
+              "x3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "taxName",
+            "label": "+7.5\\%\\text{ tax}",
+            "at": "tax",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "totalDim",
+            "dim": [
+              "z0",
+              "z1"
+            ],
+            "side": "s",
+            "tex": "\\text{total: }\\$42.7162",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a purchase with two changes. A book listed at forty-nine dollars and sixty-seven cents is twenty percent off. Then seven and a half percent sales tax is added to the reduced price.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A 49.67-dollar book: 20% off, then 7.5% sales tax. Total, to the nearest cent?"
+            },
+            {
+              "do": "highlight",
+              "target": "listAmt",
+              "at": "forty-nine",
+              "until": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "plan1",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "plan2",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty percent off keeps eighty percent: four of five equal parts. Multiply by zero point eight.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "plan1",
+                "plan2"
+              ]
+            },
+            {
+              "do": "hide",
+              "target": [
+                "listAmt",
+                "listBase"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "listBaseNamed",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "x1s",
+                "x2s",
+                "x3s",
+                "x4s"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "sale",
+              "at": "keeps"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b0": [
+                  0.9,
+                  4.4
+                ],
+                "b1": [
+                  8.8472,
+                  4.4
+                ],
+                "b2": [
+                  8.8472,
+                  5.7
+                ],
+                "b3": [
+                  0.9,
+                  5.7
+                ]
+              },
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "saleAmt",
+                "gone",
+                "goneName"
+              ],
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\$49.67 \\times 0.80 = \\$39.736",
+              "at": "Multiply",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That reduced price is the base for the tax. Add seven and a half percent of it: multiply by one point zero seven five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "saleBase",
+              "at": "base"
+            },
+            {
+              "do": "show",
+              "target": "final",
+              "at": "Add"
+            },
+            {
+              "do": "move",
+              "points": {
+                "c0": [
+                  0.9,
+                  1.4
+                ],
+                "c1": [
+                  8.8472,
+                  1.4
+                ],
+                "c2": [
+                  8.8472,
+                  2.7
+                ],
+                "c3": [
+                  0.9,
+                  2.7
+                ]
+              },
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": [
+                "finalAmt",
+                "taxBit",
+                "taxName"
+              ],
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\$39.736 \\times 1.075 = \\$42.7162",
+              "at": "multiply",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "totalDim",
+              "at": "five",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep every decimal until the end, then round the money to the nearest cent. The next digit is six, so round up: forty-two dollars and seventy-two cents.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Keep every decimal; round only the total.",
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": "totalDim",
+              "at": "end",
+              "until": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$42.7162 \\approx \\$42.72",
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a0": [
+            1,
+            7.4
+          ],
+          "a1": [
+            11,
+            7.4
+          ],
+          "a2": [
+            11,
+            8.8
+          ],
+          "a3": [
+            1,
+            8.8
+          ],
+          "am": [
+            6.2,
+            8.1
+          ],
+          "sn": [
+            6,
+            9.6
+          ],
+          "t0": [
+            1,
+            7.4
+          ],
+          "t1": [
+            1.5,
+            7.4
+          ],
+          "t2": [
+            1.5,
+            8.8
+          ],
+          "t3": [
+            1,
+            8.8
+          ],
+          "c0": [
+            1,
+            7.4
+          ],
+          "c1": [
+            1.5,
+            7.4
+          ],
+          "c2": [
+            1.5,
+            8.8
+          ],
+          "c3": [
+            1,
+            8.8
+          ],
+          "ctop": [
+            3.75,
+            4.8
+          ],
+          "pct": [
+            1.9,
+            6.7
+          ],
+          "f0": [
+            1,
+            3.4
+          ],
+          "f1": [
+            3.5,
+            3.4
+          ],
+          "f2": [
+            3.5,
+            4.8
+          ],
+          "f3": [
+            1,
+            4.8
+          ],
+          "fm": {
+            "mid": [
+              "f0",
+              "f2"
+            ]
+          },
+          "fn": [
+            2.0,
+            5.5
+          ],
+          "d0": [
+            1,
+            3.25
+          ],
+          "d1": [
+            4,
+            3.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "sales",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "salesName",
+            "label": "\\text{sales: }\\$800",
+            "at": "am",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tick",
+            "poly": [
+              "t0",
+              "t1",
+              "t2",
+              "t3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "pctName",
+            "label": "5\\% = \\$40",
+            "at": "pct",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "fixed",
+            "poly": [
+              "f0",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "fixedAmt",
+            "label": "\\$200",
+            "at": "fm",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "fixedName",
+            "label": "\\text{fixed pay}",
+            "at": "fn",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "comm",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "commAmt",
+            "label": "+\\$40",
+            "at": "ctop",
+            "dir": "ne",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "payDim",
+            "dim": [
+              "d0",
+              "d1"
+            ],
+            "side": "s",
+            "tex": "\\text{pay: }\\$240",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Commission is pay calculated as a percent of sales. A seller gets two hundred dollars of fixed pay, plus five percent commission on eight hundred dollars of sales.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "pay figured as a percent of sales",
+              "label": "commission"
+            },
+            {
+              "do": "highlight",
+              "target": "sales",
+              "at": "percent",
+              "until": "seller"
+            },
+            {
+              "do": "problem",
+              "text": "Pay: 200 dollars plus 5% of 800 dollars in sales. Total?",
+              "at": "seller"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fixed",
+                "fixedAmt",
+                "fixedName"
+              ],
+              "at": "fixed"
+            },
+            {
+              "do": "highlight",
+              "target": "salesName",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The base for the five percent is the sales. Five percent of eight hundred is forty dollars.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sales",
+              "at": "sales",
+              "until": "Five",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "tick",
+                "pctName"
+              ],
+              "at": "Five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "0.05 \\times \\$800 = \\$40",
+              "at": "forty",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move that forty next to the fixed pay.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "comm",
+              "at": "Move"
+            },
+            {
+              "do": "move",
+              "points": {
+                "c0": [
+                  3.5,
+                  3.4
+                ],
+                "c1": [
+                  4.0,
+                  3.4
+                ],
+                "c2": [
+                  4.0,
+                  4.8
+                ],
+                "c3": [
+                  3.5,
+                  4.8
+                ]
+              },
+              "at": "forty",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "commAmt",
+              "at": "pay"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Altogether, two hundred plus forty is two hundred forty dollars.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "payDim",
+              "at": "Altogether"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$200 + \\$40 = \\$240",
+              "at": "Altogether"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a0": [
+            0.6,
+            8.5
+          ],
+          "a1": [
+            8.6,
+            8.5
+          ],
+          "a2": [
+            8.6,
+            9.4
+          ],
+          "a3": [
+            0.6,
+            9.4
+          ],
+          "am": [
+            4.9,
+            8.95
+          ],
+          "b0": [
+            0.6,
+            6.1
+          ],
+          "b1": [
+            8.6,
+            6.1
+          ],
+          "b2": [
+            8.6,
+            7.0
+          ],
+          "b3": [
+            0.6,
+            7.0
+          ],
+          "bm": [
+            4.9,
+            6.55
+          ],
+          "c0": [
+            0.6,
+            3.7
+          ],
+          "c1": [
+            8.6,
+            3.7
+          ],
+          "c2": [
+            8.6,
+            4.6
+          ],
+          "c3": [
+            0.6,
+            4.6
+          ],
+          "cm": [
+            4.9,
+            4.15
+          ],
+          "d0": [
+            0.6,
+            1.3
+          ],
+          "d1": [
+            8.6,
+            1.3
+          ],
+          "d2": [
+            8.6,
+            2.2
+          ],
+          "d3": [
+            0.6,
+            2.2
+          ],
+          "dm": [
+            4.9,
+            1.75
+          ],
+          "btop": [
+            4.9,
+            7.6
+          ],
+          "ctop": [
+            4.9,
+            5.2
+          ],
+          "dtop": [
+            4.9,
+            2.8
+          ],
+          "t0": [
+            0.6,
+            8.5
+          ],
+          "t1": [
+            1.4,
+            8.5
+          ],
+          "t2": [
+            1.4,
+            9.4
+          ],
+          "t3": [
+            0.6,
+            9.4
+          ],
+          "tm": {
+            "mid": [
+              "t0",
+              "t2"
+            ]
+          },
+          "e0": [
+            0.6,
+            8.5
+          ],
+          "e1": [
+            1.4,
+            8.5
+          ],
+          "e2": [
+            1.4,
+            9.4
+          ],
+          "e3": [
+            0.6,
+            9.4
+          ],
+          "em": [
+            9.0,
+            6.55
+          ],
+          "f0": [
+            0.6,
+            8.5
+          ],
+          "f1": [
+            1.4,
+            8.5
+          ],
+          "f2": [
+            1.4,
+            9.4
+          ],
+          "f3": [
+            0.6,
+            9.4
+          ],
+          "fm": [
+            9.8,
+            4.15
+          ],
+          "g0": [
+            0.6,
+            8.5
+          ],
+          "g1": [
+            1.4,
+            8.5
+          ],
+          "g2": [
+            1.4,
+            9.4
+          ],
+          "g3": [
+            0.6,
+            9.4
+          ],
+          "gm": [
+            10.6,
+            1.75
+          ],
+          "c20": [
+            8.6,
+            3.7
+          ],
+          "c21": [
+            9.4,
+            3.7
+          ],
+          "c22": [
+            9.4,
+            4.6
+          ],
+          "c23": [
+            8.6,
+            4.6
+          ],
+          "c2m": {
+            "mid": [
+              "c20",
+              "c22"
+            ]
+          },
+          "d20": [
+            8.6,
+            1.3
+          ],
+          "d21": [
+            9.4,
+            1.3
+          ],
+          "d22": [
+            9.4,
+            2.2
+          ],
+          "d23": [
+            8.6,
+            2.2
+          ],
+          "d2m": {
+            "mid": [
+              "d20",
+              "d22"
+            ]
+          },
+          "d30": [
+            9.4,
+            1.3
+          ],
+          "d31": [
+            10.2,
+            1.3
+          ],
+          "d32": [
+            10.2,
+            2.2
+          ],
+          "d33": [
+            9.4,
+            2.2
+          ],
+          "d3m": {
+            "mid": [
+              "d30",
+              "d32"
+            ]
+          },
+          "l": [
+            0.6,
+            9.55
+          ],
+          "r": [
+            8.6,
+            9.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "y0",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "y0t",
+            "label": "\\text{start: }\\$200",
+            "at": "am",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "tenth",
+            "poly": [
+              "t0",
+              "t1",
+              "t2",
+              "t3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "tenthT",
+            "label": "20",
+            "at": "tm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "base",
+            "dim": [
+              "l",
+              "r"
+            ],
+            "side": "n",
+            "tex": "\\text{base: }100\\% = \\$200",
+            "ink": "ink"
+          },
+          {
+            "id": "y1",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "y1t",
+            "label": "\\text{year 1: }\\$220",
+            "at": "btop",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "y1in",
+            "label": "200",
+            "at": "bm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "y2",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "y2t",
+            "label": "\\text{year 2: }\\$240",
+            "at": "ctop",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "y2in",
+            "label": "200",
+            "at": "cm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "y2old",
+            "poly": [
+              "c20",
+              "c21",
+              "c22",
+              "c23"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "y2oldT",
+            "label": "20",
+            "at": "c2m",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "y3",
+            "poly": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "y3t",
+            "label": "\\text{year 3: }\\$260",
+            "at": "dtop",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "y3in",
+            "label": "200",
+            "at": "dm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "y3a",
+            "poly": [
+              "d20",
+              "d21",
+              "d22",
+              "d23"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "y3aT",
+            "label": "20",
+            "at": "d2m",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "y3b",
+            "poly": [
+              "d30",
+              "d31",
+              "d32",
+              "d33"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "y3bT",
+            "label": "20",
+            "at": "d3m",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "n1",
+            "poly": [
+              "e0",
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "n1T",
+            "label": "20",
+            "at": "em",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "n2",
+            "poly": [
+              "f0",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "n2T",
+            "label": "20",
+            "at": "fm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "n3",
+            "poly": [
+              "g0",
+              "g1",
+              "g2",
+              "g3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "n3T",
+            "label": "20",
+            "at": "gm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Interest is money earned on savings, or paid for borrowing. The principal is the amount you start with.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "interest",
+              "meaning": "Money earned on savings, or paid for borrowing."
+            },
+            {
+              "do": "term",
+              "word": "principal",
+              "meaning": "The starting amount.",
+              "at": "principal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Save two hundred dollars at ten percent a year, adding and taking out nothing. With simple interest, every year's ten percent is taken of the principal. The base never changes.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Simple interest: 10% of the 200-dollar principal, every year."
+            },
+            {
+              "do": "draw",
+              "target": "base",
+              "at": "simple"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tenth",
+                "tenthT"
+              ],
+              "at": "percent",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Year one adds a twenty dollar piece: two hundred twenty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "y1",
+                "n1"
+              ],
+              "at": "Year"
+            },
+            {
+              "do": "move",
+              "points": {
+                "e0": [
+                  8.6,
+                  6.1
+                ],
+                "e1": [
+                  9.4,
+                  6.1
+                ],
+                "e2": [
+                  9.4,
+                  7.0
+                ],
+                "e3": [
+                  8.6,
+                  7.0
+                ]
+              },
+              "at": "adds"
+            },
+            {
+              "do": "show",
+              "target": [
+                "y1t",
+                "n1T",
+                "y1in"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "200 + 20 = 220",
+              "at": "hundred",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Year two adds the same twenty: two hundred forty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "y2",
+                "y2old",
+                "y2oldT",
+                "n2"
+              ],
+              "at": "Year"
+            },
+            {
+              "do": "move",
+              "points": {
+                "f0": [
+                  9.4,
+                  3.7
+                ],
+                "f1": [
+                  10.2,
+                  3.7
+                ],
+                "f2": [
+                  10.2,
+                  4.6
+                ],
+                "f3": [
+                  9.4,
+                  4.6
+                ]
+              },
+              "at": "adds"
+            },
+            {
+              "do": "show",
+              "target": [
+                "y2t",
+                "n2T",
+                "y2in"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "220 + 20 = 240",
+              "at": "hundred",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Year three, the same again: two hundred sixty. Every new piece is the same size.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "y3",
+                "y3a",
+                "y3aT",
+                "y3b",
+                "y3bT",
+                "n3"
+              ],
+              "at": "Year"
+            },
+            {
+              "do": "move",
+              "points": {
+                "g0": [
+                  10.2,
+                  1.3
+                ],
+                "g1": [
+                  11.0,
+                  1.3
+                ],
+                "g2": [
+                  11.0,
+                  2.2
+                ],
+                "g3": [
+                  10.2,
+                  2.2
+                ]
+              },
+              "at": "same",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "y3t",
+                "n3T",
+                "y3in"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "240 + 20 = 260",
+              "at": "hundred",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a0": [
+            0.6,
+            8.5
+          ],
+          "a1": [
+            8.6,
+            8.5
+          ],
+          "a2": [
+            8.6,
+            9.4
+          ],
+          "a3": [
+            0.6,
+            9.4
+          ],
+          "am": [
+            4.9,
+            8.95
+          ],
+          "b0": [
+            0.6,
+            6.1
+          ],
+          "b1": [
+            8.6,
+            6.1
+          ],
+          "b2": [
+            8.6,
+            7.0
+          ],
+          "b3": [
+            0.6,
+            7.0
+          ],
+          "bm": [
+            4.9,
+            6.55
+          ],
+          "c0": [
+            0.6,
+            3.7
+          ],
+          "c1": [
+            9.4,
+            3.7
+          ],
+          "c2": [
+            9.4,
+            4.6
+          ],
+          "c3": [
+            0.6,
+            4.6
+          ],
+          "cm": [
+            4.9,
+            4.15
+          ],
+          "d0": [
+            0.6,
+            1.3
+          ],
+          "d1": [
+            10.28,
+            1.3
+          ],
+          "d2": [
+            10.28,
+            2.2
+          ],
+          "d3": [
+            0.6,
+            2.2
+          ],
+          "dm": [
+            4.9,
+            1.75
+          ],
+          "btop": [
+            4.9,
+            7.9
+          ],
+          "ctop": [
+            4.9,
+            5.55
+          ],
+          "dtop": [
+            4.9,
+            2.8
+          ],
+          "e0": [
+            0.6,
+            8.5
+          ],
+          "e1": [
+            1.4,
+            8.5
+          ],
+          "e2": [
+            1.4,
+            9.4
+          ],
+          "e3": [
+            0.6,
+            9.4
+          ],
+          "em": [
+            9.0,
+            6.55
+          ],
+          "f0": [
+            0.6,
+            6.1
+          ],
+          "f1": [
+            1.48,
+            6.1
+          ],
+          "f2": [
+            1.48,
+            7.0
+          ],
+          "f3": [
+            0.6,
+            7.0
+          ],
+          "fm": [
+            9.84,
+            4.15
+          ],
+          "g0": [
+            0.6,
+            3.7
+          ],
+          "g1": [
+            1.568,
+            3.7
+          ],
+          "g2": [
+            1.568,
+            4.6
+          ],
+          "g3": [
+            0.6,
+            4.6
+          ],
+          "gb": [
+            10.76,
+            0.8
+          ],
+          "l0": [
+            0.6,
+            9.5
+          ],
+          "l": [
+            0.6,
+            9.72
+          ],
+          "r": [
+            8.6,
+            9.72
+          ],
+          "r0": [
+            8.6,
+            9.5
+          ],
+          "pc": [
+            8.75,
+            9.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "y0",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "y0t",
+            "label": "\\text{start: }\\$200",
+            "at": "am",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "y1",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "y1t",
+            "label": "\\text{year 1: }\\$220",
+            "at": "btop",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "y1in",
+            "label": "200",
+            "at": "bm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "y2",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "y2t",
+            "label": "\\text{year 2: }\\$242",
+            "at": "ctop",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "y2in",
+            "label": "220",
+            "at": "cm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "y3",
+            "poly": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "y3t",
+            "label": "\\text{year 3: }\\$266.20",
+            "at": "dtop",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "y3in",
+            "label": "242",
+            "at": "dm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "n1",
+            "poly": [
+              "e0",
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "n1T",
+            "label": "20",
+            "at": "em",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "n2",
+            "poly": [
+              "f0",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "n2T",
+            "label": "22",
+            "at": "fm",
+            "dir": "c",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "n3",
+            "poly": [
+              "g0",
+              "g1",
+              "g2",
+              "g3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "n3T",
+            "label": "+24.20",
+            "at": "gb",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold"
+          },
+          {
+            "id": "bkL",
+            "seg": [
+              "l0",
+              "l"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "base"
+          },
+          {
+            "id": "bkT",
+            "seg": [
+              "l",
+              "r"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "base"
+          },
+          {
+            "id": "bkR",
+            "seg": [
+              "r",
+              "r0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "base"
+          },
+          {
+            "id": "bkP",
+            "label": "100\\%",
+            "at": "pc",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "group": "base"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Compound interest is different. Each year's ten percent is taken of the whole new balance, including interest already earned.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Compound interest: 10% of the newest balance."
+            },
+            {
+              "do": "show",
+              "target": "base",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Year one begins the same way: a tenth of two hundred is twenty, giving two hundred twenty. Adding a tenth is multiplying by one point one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "y1",
+                "n1"
+              ],
+              "at": "tenth"
+            },
+            {
+              "do": "move",
+              "points": {
+                "e0": [
+                  8.6,
+                  6.1
+                ],
+                "e1": [
+                  9.4,
+                  6.1
+                ],
+                "e2": [
+                  9.4,
+                  7.0
+                ],
+                "e3": [
+                  8.6,
+                  7.0
+                ]
+              },
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "y1t",
+                "n1T",
+                "y1in"
+              ],
+              "at": "giving"
+            },
+            {
+              "do": "write",
+              "tex": "200 \\times 1.1 = 220",
+              "at": "multiplying",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the bracket takes in all two hundred twenty. A tenth of that is twenty-two: two hundred forty-two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "l0": [
+                  0.6,
+                  7.1
+                ],
+                "l": [
+                  0.6,
+                  7.32
+                ],
+                "r": [
+                  9.4,
+                  7.32
+                ],
+                "r0": [
+                  9.4,
+                  7.1
+                ],
+                "pc": [
+                  9.55,
+                  7.35
+                ]
+              },
+              "at": "bracket"
+            },
+            {
+              "do": "show",
+              "target": [
+                "y2",
+                "n2"
+              ],
+              "at": "tenth"
+            },
+            {
+              "do": "move",
+              "points": {
+                "f0": [
+                  9.4,
+                  3.7
+                ],
+                "f1": [
+                  10.28,
+                  3.7
+                ],
+                "f2": [
+                  10.28,
+                  4.6
+                ],
+                "f3": [
+                  9.4,
+                  4.6
+                ]
+              },
+              "at": "twenty-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "y2t",
+                "n2T",
+                "y2in"
+              ],
+              "at": "forty-two"
+            },
+            {
+              "do": "write",
+              "tex": "220 \\times 1.1 = 242",
+              "at": "forty-two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stretch it again. A tenth of two hundred forty-two is twenty-four dollars and twenty cents. The balance becomes two hundred sixty-six dollars and twenty cents.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "l0": [
+                  0.6,
+                  4.7
+                ],
+                "l": [
+                  0.6,
+                  4.92
+                ],
+                "r": [
+                  10.28,
+                  4.92
+                ],
+                "r0": [
+                  10.28,
+                  4.7
+                ],
+                "pc": [
+                  10.4,
+                  4.95
+                ]
+              },
+              "at": "Stretch"
+            },
+            {
+              "do": "show",
+              "target": [
+                "y3",
+                "n3"
+              ],
+              "at": "tenth"
+            },
+            {
+              "do": "move",
+              "points": {
+                "g0": [
+                  10.28,
+                  1.3
+                ],
+                "g1": [
+                  11.248,
+                  1.3
+                ],
+                "g2": [
+                  11.248,
+                  2.2
+                ],
+                "g3": [
+                  10.28,
+                  2.2
+                ]
+              },
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": "n3T",
+              "at": "cents"
+            },
+            {
+              "do": "show",
+              "target": [
+                "y3t",
+                "y3in"
+              ],
+              "at": "balance"
+            },
+            {
+              "do": "write",
+              "tex": "242 \\times 0.1 = 24.20",
+              "at": "twenty-four",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "242 + 24.20 = 266.20",
+              "at": "balance",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "at": [
+            0.3,
+            9.8
+          ],
+          "u2": [
+            7.95,
+            2.5
+          ],
+          "h": [
+            6,
+            10.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "at",
+            "corner": "Year",
+            "head": [
+              "Simple",
+              "rise",
+              "Compound",
+              "rise"
+            ],
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "200",
+                  "—",
+                  "200",
+                  "—"
+                ]
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "220",
+                  "+20",
+                  "220",
+                  "+20"
+                ]
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "240",
+                  "+20",
+                  "242",
+                  "+22"
+                ]
+              },
+              {
+                "label": "3",
+                "cells": [
+                  "260",
+                  "+20",
+                  "266.20",
+                  "+24.20"
+                ]
+              }
+            ],
+            "cell": [
+              2.5,
+              1.3
+            ],
+            "labelW": 1.4,
+            "size": "m"
+          },
+          {
+            "id": "mult",
+            "label": "\\times 1.1\\text{ each year}",
+            "at": "u2",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put the balances side by side. Each rise is that year's interest: the new balance minus the one before.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A year's interest: the rise in the balance."
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.col.0",
+                "t.col.1",
+                "t.col.3"
+              ],
+              "at": "balances"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.col.2",
+                "t.col.4"
+              ],
+              "at": "rise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Simple interest rises by twenty, twenty, twenty: the same amount every year.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.col.2",
+              "at": "Simple"
+            },
+            {
+              "do": "text",
+              "text": "Simple: the same rise every year.",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compound interest rises by twenty, then twenty-two, then twenty-four dollars twenty. The rise grows, because each year multiplies the whole balance by one point one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.col.4",
+              "at": "Compound"
+            },
+            {
+              "do": "text",
+              "text": "Compound: the rise grows every year.",
+              "at": "grows"
+            },
+            {
+              "do": "show",
+              "target": "mult",
+              "at": "multiplies"
+            },
+            {
+              "do": "given",
+              "target": "t.col.3",
+              "at": "multiplies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Simple interest repeats one piece, so it has a short formula. *I* equals *P* *r* *t*: interest is principal, times the yearly rate as a decimal, times the years.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "I = P \\times r \\times t",
+              "label": "simple interest"
+            },
+            {
+              "do": "given",
+              "target": "t",
+              "at": "Simple"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "repeats",
+              "until": "equals"
+            },
+            {
+              "do": "text",
+              "text": "$I$: interest",
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "$P$: principal",
+              "at": "principal"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "principal",
+              "until": "times"
+            },
+            {
+              "do": "text",
+              "text": "$r$: yearly rate, as a decimal",
+              "at": "yearly"
+            },
+            {
+              "do": "text",
+              "text": "$t$: time in years",
+              "at": "years"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "years"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For three years, two hundred times zero point one times three is sixty dollars of interest. Add the principal, and the account holds two hundred sixty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "two",
+              "until": "times"
+            },
+            {
+              "do": "clear",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "200 \\times 0.10 \\times 3 = 60",
+              "at": "times",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "sixty",
+              "until": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "200 + 60 = 260",
+              "at": "Add",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.4.1",
+              "at": "holds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You can jump ahead the same way. After ten years, there are ten pieces of twenty: two hundred plus two hundred makes four hundred dollars.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "After 10 years, simple interest:",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "pieces",
+              "until": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "200 + 10 \\times 20 = 400",
+              "at": "plus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "a0": [
+            0.9,
+            6.7
+          ],
+          "a4": [
+            10.5,
+            6.7
+          ],
+          "a5": [
+            10.5,
+            8.1
+          ],
+          "a9": [
+            0.9,
+            8.1
+          ],
+          "a1": [
+            3.3,
+            6.7
+          ],
+          "a1t": [
+            3.3,
+            8.1
+          ],
+          "a2": [
+            5.7,
+            6.7
+          ],
+          "a2t": [
+            5.7,
+            8.1
+          ],
+          "a3": [
+            8.1,
+            6.7
+          ],
+          "a3t": [
+            8.1,
+            8.1
+          ],
+          "p1": [
+            2.1,
+            7.4
+          ],
+          "p2": [
+            4.5,
+            7.4
+          ],
+          "p3": [
+            6.9,
+            7.4
+          ],
+          "p4": [
+            9.3,
+            7.4
+          ],
+          "an": [
+            5.7,
+            9.0
+          ],
+          "b0": [
+            0.9,
+            2.9
+          ],
+          "b2": [
+            6.3,
+            2.9
+          ],
+          "b3": [
+            6.3,
+            4.3
+          ],
+          "b9": [
+            0.9,
+            4.3
+          ],
+          "b1": [
+            3.6,
+            2.9
+          ],
+          "b1t": [
+            3.6,
+            4.3
+          ],
+          "q1": [
+            2.25,
+            3.6
+          ],
+          "q2": [
+            4.95,
+            3.6
+          ],
+          "bn": [
+            5.7,
+            5.2
+          ],
+          "g0": [
+            6.3,
+            4.3
+          ],
+          "g1": [
+            10.5,
+            4.3
+          ],
+          "g2": [
+            10.5,
+            2.9
+          ],
+          "g3": [
+            6.3,
+            2.9
+          ],
+          "d0": [
+            6.3,
+            2.75
+          ],
+          "d1": [
+            10.5,
+            2.75
+          ],
+          "loanp": [
+            5.7,
+            10.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "A",
+            "poly": [
+              "a0",
+              "a4",
+              "a5",
+              "a9"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "As1",
+            "seg": [
+              "a1",
+              "a1t"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "Acut"
+          },
+          {
+            "id": "As2",
+            "seg": [
+              "a2",
+              "a2t"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "Acut"
+          },
+          {
+            "id": "As3",
+            "seg": [
+              "a3",
+              "a3t"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "Acut"
+          },
+          {
+            "id": "A1",
+            "label": "\\$48",
+            "at": "p1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "Aamt"
+          },
+          {
+            "id": "A2",
+            "label": "\\$48",
+            "at": "p2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "Aamt"
+          },
+          {
+            "id": "A3",
+            "label": "\\$48",
+            "at": "p3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "Aamt"
+          },
+          {
+            "id": "A4",
+            "label": "\\$48",
+            "at": "p4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "Aamt"
+          },
+          {
+            "id": "loan",
+            "label": "\\text{borrow }\\$600",
+            "at": "loanp",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "An",
+            "label": "8\\%\\text{ a year, }4\\text{ years}",
+            "at": "an",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "B",
+            "poly": [
+              "b0",
+              "b2",
+              "b3",
+              "b9"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "Bs",
+            "seg": [
+              "b1",
+              "b1t"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "B1",
+            "label": "\\$54",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "Bamt"
+          },
+          {
+            "id": "B2",
+            "label": "\\$54",
+            "at": "q2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "Bamt"
+          },
+          {
+            "id": "Bn",
+            "label": "9\\%\\text{ a year, }2\\text{ years}",
+            "at": "bn",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "g01",
+            "seg": [
+              "g0",
+              "g1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "group": "gap"
+          },
+          {
+            "id": "g12",
+            "seg": [
+              "g1",
+              "g2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "group": "gap"
+          },
+          {
+            "id": "g23",
+            "seg": [
+              "g2",
+              "g3"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "group": "gap"
+          },
+          {
+            "id": "diff",
+            "dim": [
+              "d0",
+              "d1"
+            ],
+            "side": "s",
+            "tex": "\\$84",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a real decision. To borrow six hundred dollars, one loan charges eight percent simple interest a year for four years. Another charges nine percent for two years. Which costs less?",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Borrow 600 dollars: 8% simple interest for 4 years, or 9% for 2 years. Which costs less?"
+            },
+            {
+              "do": "show",
+              "target": "loan",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "An",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "Bn",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "An",
+                "Bn"
+              ],
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At eight percent, each year costs forty-eight dollars, and there are four years: one hundred ninety-two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "A",
+                "Acut"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "show",
+              "target": "Aamt",
+              "at": "forty-eight"
+            },
+            {
+              "do": "write",
+              "tex": "600 \\times 0.08 \\times 4 = 192",
+              "at": "ninety-two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At nine percent, each year costs more, fifty-four dollars. But there are only two years: one hundred eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "B",
+                "Bs"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "show",
+              "target": "Bamt",
+              "at": "fifty-four"
+            },
+            {
+              "do": "write",
+              "tex": "600 \\times 0.09 \\times 2 = 108",
+              "at": "eight",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The nine percent loan charges more each year, but only for two years. Two years of fifty-four dollars is less than four years of forty-eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "2 \\times \\$54 < 4 \\times \\$48",
+              "at": "Two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So it costs eighty-four dollars less, though it must be paid back sooner. Compare each loan's total interest, not the rates alone.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "costs"
+            },
+            {
+              "do": "draw",
+              "target": "diff",
+              "at": "costs"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$192 - \\$108 = \\$84",
+              "at": "costs"
+            },
+            {
+              "do": "watch",
+              "text": "Compare each loan's total interest, not just the rates.",
+              "at": "Compare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          12,
+          11
+        ],
+        "points": {
+          "c0b": [
+            0.9,
+            6.4
+          ],
+          "c80b": [
+            8.9,
+            6.4
+          ],
+          "c80t": [
+            8.9,
+            8.0
+          ],
+          "c0t": [
+            0.9,
+            8.0
+          ],
+          "c75b": [
+            8.4,
+            6.4
+          ],
+          "c75t": [
+            8.4,
+            8.0
+          ],
+          "s0": [
+            8.4,
+            6.4
+          ],
+          "s1": [
+            8.9,
+            6.4
+          ],
+          "s2": [
+            8.9,
+            8.0
+          ],
+          "s3": [
+            8.4,
+            8.0
+          ],
+          "k0": [
+            6.9,
+            6.4
+          ],
+          "k1": [
+            8.9,
+            6.4
+          ],
+          "k2": [
+            8.9,
+            8.0
+          ],
+          "k3": [
+            6.9,
+            8.0
+          ],
+          "mk": [
+            9.9,
+            7.2
+          ],
+          "rmid": {
+            "mid": [
+              "s0",
+              "k2"
+            ]
+          },
+          "d1a": [
+            2.9,
+            6.4
+          ],
+          "d1b": [
+            2.9,
+            8.0
+          ],
+          "d2a": [
+            4.9,
+            6.4
+          ],
+          "d2b": [
+            4.9,
+            8.0
+          ],
+          "d3a": [
+            6.9,
+            6.4
+          ],
+          "d3b": [
+            6.9,
+            8.0
+          ],
+          "d4a": [
+            8.9,
+            6.4
+          ],
+          "d4b": [
+            8.9,
+            8.0
+          ],
+          "q1": [
+            1.9,
+            7.2
+          ],
+          "q2": [
+            3.9,
+            7.2
+          ],
+          "q3": [
+            5.9,
+            7.2
+          ],
+          "q4": [
+            7.9,
+            7.2
+          ],
+          "n1": [
+            2.15,
+            7.2
+          ],
+          "n2": [
+            4.65,
+            7.2
+          ],
+          "n3": [
+            7.15,
+            7.2
+          ],
+          "t0a": [
+            0.9,
+            6.4
+          ],
+          "t0b": [
+            0.9,
+            6.15
+          ],
+          "t8a": [
+            8.9,
+            6.4
+          ],
+          "t8b": [
+            8.9,
+            6.15
+          ],
+          "tha": [
+            10.9,
+            6.4
+          ],
+          "thb": [
+            10.9,
+            6.15
+          ],
+          "z0": [
+            0.9,
+            5.75
+          ],
+          "z8": [
+            8.9,
+            5.75
+          ],
+          "zh": [
+            10.9,
+            5.75
+          ],
+          "bl": [
+            0.9,
+            8.1
+          ],
+          "br": [
+            8.9,
+            8.1
+          ],
+          "e1": [
+            0.9,
+            8.0
+          ],
+          "e2": [
+            8.9,
+            8.0
+          ],
+          "e3": [
+            8.9,
+            6.4
+          ],
+          "e4": [
+            0.9,
+            6.4
+          ],
+          "br75": [
+            8.4,
+            8.1
+          ],
+          "short": [
+            9.05,
+            7.2
+          ],
+          "a0": [
+            0.9,
+            3.25
+          ],
+          "a1": [
+            2.9,
+            3.25
+          ],
+          "a2": [
+            2.9,
+            4.65
+          ],
+          "a3": [
+            0.9,
+            4.65
+          ],
+          "amid": {
+            "mid": [
+              "a0",
+              "a2"
+            ]
+          },
+          "atxt": [
+            3.75,
+            3.95
+          ],
+          "rtxt": [
+            3.75,
+            1.7
+          ],
+          "v1": [
+            2.9,
+            4.65
+          ],
+          "v2": [
+            2.9,
+            1.0
+          ],
+          "r20": [
+            2.15,
+            1.7
+          ],
+          "r5": [
+            0.85,
+            1.7
+          ],
+          "rb0": [
+            0.9,
+            0.95
+          ],
+          "rb1": [
+            3.4,
+            0.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "cost",
+            "poly": [
+              "c0b",
+              "c80b",
+              "c80t",
+              "c0t"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cost75",
+            "poly": [
+              "c0b",
+              "c75b",
+              "c75t",
+              "c0t"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "slice",
+            "poly": [
+              "s0",
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "d1",
+            "seg": [
+              "d1a",
+              "d1b"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "seg": [
+              "d2a",
+              "d2b"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "seg": [
+              "d3a",
+              "d3b"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "d4",
+            "seg": [
+              "d4a",
+              "d4b"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "p1",
+            "label": "\\$20",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "p2",
+            "label": "\\$20",
+            "at": "q2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "p3",
+            "label": "\\$20",
+            "at": "q3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "p4",
+            "label": "\\$20",
+            "at": "q4",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "pcopy",
+            "label": "\\$20",
+            "at": "mk",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n1l",
+            "label": "\\$25",
+            "at": "n1",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n2l",
+            "label": "\\$25",
+            "at": "n2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n3l",
+            "label": "\\$25",
+            "at": "n3",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "n4l",
+            "label": "\\$25",
+            "at": "rmid",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "flies": true
+          },
+          {
+            "id": "t0",
+            "seg": [
+              "t0a",
+              "t0b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t8",
+            "seg": [
+              "t8a",
+              "t8b"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "th",
+            "seg": [
+              "tha",
+              "thb"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "z0l",
+            "label": "\\$0",
+            "at": "z0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "z8l",
+            "label": "\\$80",
+            "at": "z8",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "zhl",
+            "label": "\\$100",
+            "at": "zh",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "base",
+            "dim": [
+              "bl",
+              "br"
+            ],
+            "side": "n",
+            "tex": "100\\%",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "e12",
+            "seg": [
+              "e1",
+              "e2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "e23",
+            "seg": [
+              "e2",
+              "e3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "e34",
+            "seg": [
+              "e3",
+              "e4"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true,
+            "group": "ghost"
+          },
+          {
+            "id": "left75",
+            "dim": [
+              "bl",
+              "br75"
+            ],
+            "side": "n",
+            "tex": "\\$75\\text{ left}",
+            "ink": "ink"
+          },
+          {
+            "id": "short5",
+            "label": "\\$5\\text{ short}",
+            "at": "short",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "added",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "addedAmt",
+            "label": "\\$20",
+            "at": "amid",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "addedText",
+            "label": "\\text{added: }25\\%\\text{ of }\\$80",
+            "at": "atxt",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "rem20",
+            "label": "\\$20",
+            "at": "r20",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "rem5",
+            "label": "\\$5",
+            "at": "r5",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "rem25",
+            "dim": [
+              "rb0",
+              "rb1"
+            ],
+            "side": "s",
+            "tex": "\\$25",
+            "ink": "ink"
+          },
+          {
+            "id": "removedText",
+            "label": "\\text{removed: }25\\%\\text{ of }\\$100",
+            "at": "rtxt",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "v1",
+              "v2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the backpack. The markup added a quarter of the eighty dollar cost: twenty dollars. Then the whole grew to one hundred, and the quarter marks moved out. A quarter grew to twenty-five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "25% of the 80-dollar cost is 20 dollars."
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "markup"
+            },
+            {
+              "do": "move",
+              "points": {
+                "k0": [
+                  8.9,
+                  6.4
+                ],
+                "k1": [
+                  10.9,
+                  6.4
+                ],
+                "k2": [
+                  10.9,
+                  8.0
+                ],
+                "k3": [
+                  8.9,
+                  8.0
+                ]
+              },
+              "at": "added"
+            },
+            {
+              "do": "show",
+              "target": [
+                "th",
+                "zhl",
+                "pcopy"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "move",
+              "points": {
+                "br": [
+                  10.9,
+                  8.1
+                ]
+              },
+              "at": "grew",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "p4",
+                "pcopy"
+              ],
+              "at": "moved"
+            },
+            {
+              "do": "move",
+              "points": {
+                "d1a": [
+                  3.4,
+                  6.4
+                ],
+                "d1b": [
+                  3.4,
+                  8.0
+                ],
+                "d2a": [
+                  5.9,
+                  6.4
+                ],
+                "d2b": [
+                  5.9,
+                  8.0
+                ],
+                "d3a": [
+                  8.4,
+                  6.4
+                ],
+                "d3b": [
+                  8.4,
+                  8.0
+                ],
+                "d4a": [
+                  10.9,
+                  6.4
+                ],
+                "d4b": [
+                  10.9,
+                  8.0
+                ]
+              },
+              "at": "moved",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "n1l",
+                "n2l",
+                "n3l",
+                "n4l"
+              ],
+              "at": "twenty-five"
+            },
+            {
+              "do": "text",
+              "text": "25% of the 100-dollar price is 25 dollars.",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add twenty, remove twenty-five, and you land five dollars short.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cost75",
+                "slice"
+              ],
+              "at": "remove"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cost",
+                "d4",
+                "base"
+              ],
+              "at": "remove"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "remove"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s0": [
+                  0.9,
+                  1.0
+                ],
+                "s1": [
+                  1.4,
+                  1.0
+                ],
+                "s2": [
+                  1.4,
+                  2.4
+                ],
+                "s3": [
+                  0.9,
+                  2.4
+                ],
+                "k0": [
+                  1.4,
+                  1.0
+                ],
+                "k1": [
+                  3.4,
+                  1.0
+                ],
+                "k2": [
+                  3.4,
+                  2.4
+                ],
+                "k3": [
+                  1.4,
+                  2.4
+                ]
+              },
+              "at": "remove",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "n4l",
+              "at": "remove"
+            },
+            {
+              "do": "show",
+              "target": [
+                "added",
+                "addedAmt",
+                "addedText",
+                "removedText",
+                "guide",
+                "rem20",
+                "rem5",
+                "rem25"
+              ],
+              "at": "land"
+            },
+            {
+              "do": "show",
+              "target": [
+                "left75",
+                "short5"
+              ],
+              "at": "short"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Always ask: percent of what? When the whole changes, the same percent is a different amount.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Always ask: percent of what?"
+            },
+            {
+              "do": "text",
+              "text": "When the whole changes, the same percent is a different amount.",
+              "at": "When"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "added",
+                "slice",
+                "copy"
+              ],
+              "at": "different"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Select fast PR checks and broad affected validation on main from changed paths."""
 
 import argparse
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -55,6 +56,98 @@ FILM_MANIFEST_TEST = 'tests/lesson-films.test.ts'
 RATCHET_BASELINE = 'amp/tests/architecture-ratchet.baseline.json'
 RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
 WEB = 'amp/src/web/'
+
+
+# Import attributes after a specifier: `with { type: "json" }`.
+_ATTRIBUTES = r"""(?:[^\S\n]+(?:with|assert)[^\S\n]*\{[^\n{}]*\})?"""
+# Relative module specifiers, read strictly: one line, no whitespace or
+# quotes, starting `./` or `../`, with an optional `?query` (Vite's `?url`).
+# Only these name files here; packages come from node_modules.
+_SPEC = r"""(["'])(\.\.?/[^\s"'`?]+)(?:\?[^\s"'`]*)?\1"""
+# Static imports and re-exports: `import … from "x"` and `export … from "x"`,
+# their `from` on the line that starts the statement or closes its braces.
+# Side-effect imports: `import "x"`. Dynamic imports: `import("x")` with a
+# plain string literal. The word `from` in a comment, a string or a template
+# literal is not one of these, nor is the text that follows it.
+STATIC_IMPORT = re.compile(
+    r"""^[^\S\n]*(?:(?:import|export)\b[^\n"'`;]*?[^\S\n]|[\w$,*{}\s]*\}[^\S\n]*)from[^\S\n]*""" + _SPEC + _ATTRIBUTES + r"""[^\S\n]*;?[^\S\n]*$""",
+    re.MULTILINE)
+SIDE_EFFECT_IMPORT = re.compile(r"""^[^\S\n]*import[^\S\n]*""" + _SPEC + _ATTRIBUTES + r"""[^\S\n]*;?[^\S\n]*$""", re.MULTILINE)
+DYNAMIC_IMPORT = re.compile(r"""(?<![\w$."'`])import\(\s*""" + _SPEC + r"""\s*\)""")
+RESOLVE = ('', '.ts', '.tsx', '.js', '.mjs', '.json', '/index.ts', '/index.tsx')
+CODE = ('.ts', '.tsx', '.js', '.mjs', '.jsx')
+
+
+def import_specifiers(text):
+    """The relative module specifiers a module imports, in order of appearance."""
+    found = []
+    for pattern in (STATIC_IMPORT, SIDE_EFFECT_IMPORT, DYNAMIC_IMPORT):
+        found.extend((match.start(), match.group(2)) for match in pattern.finditer(text))
+    return [specifier for _, specifier in sorted(found)]
+
+
+def _not_test(path):
+    return '__tests__' not in path.parts and not re.search(r'\.(test|spec)\.[cm]?[jt]sx?$', path.name)
+
+
+def _is_file(path):
+    """Whether path is a file. A path the filesystem cannot stat (too long, say)
+    is not one: logged, never a reason for the plan to fail."""
+    try:
+        return path.is_file()
+    except OSError as error:
+        print(f'amp_ci_plan: not a file, {path}: {error}', file=sys.stderr)
+        return False
+
+
+def _resolve(current, specifier):
+    """The file a relative specifier names, as the bundler resolves it, or None."""
+    try:
+        base = (current.parent / specifier).resolve()
+    except OSError as error:
+        print(f'amp_ci_plan: cannot resolve {specifier!r} from {current}: {error}', file=sys.stderr)
+        return None
+    for suffix in RESOLVE:
+        candidate = Path(str(base) + suffix)
+        if _is_file(candidate):
+            return candidate
+        if suffix == '' and specifier.endswith('.js') and _is_file(base.with_suffix('.ts')):
+            return base.with_suffix('.ts')
+    return None
+
+
+@lru_cache(maxsize=4)
+def browser_inputs(root=ROOT):
+    """Every file the web app's code imports, followed from amp/src/web through
+    relative imports (static and dynamic, tests excluded), wherever it lives:
+    a change to any of them changes what the build bundles for browsers."""
+    root = Path(root)
+    web = root / 'amp/src/web'
+    if not web.is_dir():
+        return frozenset()
+    pending = [p for p in sorted(web.rglob('*')) if p.suffix in CODE and _not_test(p)]
+    seen = set(pending)
+    while pending:
+        current = pending.pop()
+        try:
+            text = current.read_text()
+        except (OSError, UnicodeDecodeError) as error:
+            print(f'amp_ci_plan: cannot read {current}: {error}', file=sys.stderr)
+            continue
+        for specifier in import_specifiers(text):
+            candidate = _resolve(current, specifier)
+            if candidate is None:
+                continue
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                continue
+            if candidate in seen or not _not_test(candidate):
+                continue
+            seen.add(candidate)
+            if candidate.suffix in CODE:
+                pending.append(candidate)
+    return frozenset(p.relative_to(root).as_posix() for p in seen)
 
 
 def test_catalog(root):
@@ -189,18 +282,26 @@ def plan(paths, root=ROOT, full=False, quick=False):
             continue
         if not path.startswith('amp/'):
             continue
-        # The standalone film kit has its own unit job behind ci-gate.
-        if path.startswith('amp/film/'):
-            continue
-        # The published lesson films: data that only src/content/lesson-films.ts
-        # reads, and whose own test checks every entry. A publish is not a
-        # runtime change, so it must not start the build, browser and content
-        # suites that a change to src/ does.
+        # The published lesson films: data that src/content/lesson-films.ts
+        # reads, and whose own test checks every entry. The app bundles it
+        # (its own chunk, loaded where films are listed), so a publish changes
+        # browser code: it runs the build and its bundle budget. It starts no
+        # browser, database or content suites, as a change to src/ does.
         if path == FILM_MANIFEST:
             result['core'].append(FILM_MANIFEST_TEST)
             targeted['core'].append(FILM_MANIFEST_TEST)
-            result['typecheck'] = True
-            reasons.append('Published lesson-film manifest')
+            result.update(typecheck=True, build=True)
+            reasons.append('Published lesson-film manifest: bundled, so built and budgeted')
+            continue
+        # A file outside src/ that the app bundles (the film player, which the
+        # film screen imports) is browser code: the build and its budget.
+        if not path.startswith('amp/src/') and path in browser_inputs(root):
+            result.update(typecheck=True, build=True)
+            reasons.append('Bundled into the web app from outside src: ' + path)
+            if path.startswith('amp/film/'):
+                continue
+        # The standalone film kit has its own unit job behind ci-gate.
+        if path.startswith('amp/film/'):
             continue
         # The ratchet's counts: data only its own test reads.
         if path == RATCHET_BASELINE:

@@ -62,6 +62,7 @@ export function FigurePanelChoice({
   choice,
   value,
   onChange,
+  undrawn,
   locked,
   review,
 }: {
@@ -69,6 +70,9 @@ export function FigurePanelChoice({
   choice: PanelChoice;
   value: string;
   onChange: (value: string) => void;
+  /** The figure did not draw these panels: nothing here can be tapped, so
+   * the screen lists the choices instead. */
+  undrawn: () => void;
   locked: boolean;
   review: PanelReview | null;
 }) {
@@ -80,19 +84,35 @@ export function FigurePanelChoice({
     if (!host) return;
     const fit = () => {
       const next = measure(host, [...letters]);
-      if (!next)
-        console.error(
-          `AMP figure panels ${letters} are not drawn in problem ${problemId}`,
-        );
       setBoxes((old) => (same(old, next) ? old : next));
     };
     fit();
-    if (typeof ResizeObserver === "undefined") return;
+    // Panels still unmeasured once fonts and layout have settled were never
+    // drawn: list the choices, so there is always something to choose.
+    let live = true;
+    void document.fonts?.ready.then(() =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!live || measure(host, [...letters])) return;
+          console.error(
+            `AMP figure panels ${letters} are not drawn in problem ${problemId}; listing the choices instead`,
+          );
+          undrawn();
+        }),
+      ),
+    );
+    if (typeof ResizeObserver === "undefined")
+      return () => {
+        live = false;
+      };
     const observer = new ResizeObserver(fit);
     observer.observe(host);
     for (const figure of host.querySelectorAll(".figure"))
       observer.observe(figure);
-    return () => observer.disconnect();
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
   }, [problemId, letters]);
   return (
     <fieldset
