@@ -67,7 +67,7 @@ The follow-up job reads them back after it sends (`readBack`, `src/parent-follow
 
 Bounced, complained and failed are final and never asked again. Nothing is asked about a message more than 72 hours after acceptance or more than 24 times. A run makes at most 10 lookups (`READBACK_LIMIT`), one at a time, each with a 4-second timeout; Resend allows 10 requests a second per team.
 
-Failures are logged and never touch sending. A 401 or 403 on a lookup means the key cannot read (a sending-only key gets 401 `restricted_api_key`; read-back needs a full-access key): one `parent-followup-readback-off` warning line per run with the status, and no more lookups that run. A 429, a 5xx, a timeout or a network fault backs that message off, logs `parent-followup-readback-retry` with the reason, and ends the run's lookups; a 404 backs off that message only. Logs carry statuses and reasons, never an address, id or key.
+Failures are logged and never touch sending. A 401 or 403 on a lookup means the key cannot read (a sending-only key gets 401 `restricted_api_key`; read-back needs a full-access key): one `parent-followup-readback-off` warning line per run with the status, and no more lookups that run. A 429, a 5xx, a timeout or a network fault backs that message off, logs `parent-followup-readback-retry` with the reason, and ends the run's lookups; a 404 or another 4xx backs off that message only. Logs carry statuses and reasons, never an address, id or key.
 
 ## Operations
 

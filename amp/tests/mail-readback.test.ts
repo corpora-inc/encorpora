@@ -149,7 +149,7 @@ test("401 or 403: one line naming it, read-back off for the run, nothing recorde
   }
 });
 
-test("429, 5xx, a timeout or a throw end the run's lookups; a 404 skips one message", async () => {
+test("429, 5xx, a timeout or a throw end the run's lookups; a 404 or other 4xx skips one message", async () => {
   const stops: [LookupAnswer | Error, string][] = [
     [{ status: 429 }, "rate-limited"],
     [{ status: 500 }, "provider-error"],
@@ -180,12 +180,16 @@ test("429, 5xx, a timeout or a throw end the run's lookups; a 404 skips one mess
     assert.ok(logged.every((l) => !/provider-1/.test(l)));
   }
   const { pool } = endlessPool();
-  const answers: LookupAnswer[] = [{ status: 404 }, { lastEvent: "delivered" }];
+  const answers: LookupAnswer[] = [
+    { status: 404 },
+    { status: 422 },
+    { lastEvent: "delivered" },
+  ];
   const run = await readBack(pool, async () => answers.shift()!, {
-    limit: 2,
+    limit: 3,
     log: () => {},
   });
-  assert.deepEqual(run.skipped, { "not-found": 1 });
+  assert.deepEqual(run.skipped, { "not-found": 1, "provider-422": 1 });
   assert.equal(run.delivered, 1);
 });
 

@@ -186,7 +186,7 @@ async function recordUndeliverable(
 /** One run of read-back: at most `limit` lookups. A 401 or 403 means the key
  * cannot read (a sending-only key): one warning line and read-back stops for
  * the run. A 429, 5xx, timeout or network fault backs the message off and
- * ends the run's lookups; a 404 backs off that message only. Logs carry
+ * ends the run's lookups; a 404 or other 4xx backs off that message only. Logs carry
  * statuses and reasons, never an address, id or key. */
 export async function readBack(
   pool: Pool,
@@ -258,7 +258,9 @@ export async function readBack(
           ...("status" in answer ? { status: answer.status } : {}),
         }),
       );
-      if (reason === "not-found") continue;
+      // A 404 or another 4xx is about this message; the rest is the
+      // provider's trouble, so the run asks no more.
+      if (reason === "not-found" || /^provider-4/.test(reason)) continue;
       break;
     }
     const status = deliveryStatus(answer.lastEvent);
