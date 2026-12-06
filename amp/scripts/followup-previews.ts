@@ -55,17 +55,29 @@ export function followupPreviews(): {
       token: "SYNTHETIC-PREVIEW-TOKEN",
       content,
     });
+  // A prospect has not started yet (the first button); a paying account has
+  // (Continue learning, Open your class). The founder's own first name shows
+  // the greeting on the parent and teacher previews; the rest read "Hi,".
   const welcome = personas.flatMap(([persona, name]) =>
     (
       [
-        ["program", "prospect with Arizona ESA", "az-esa"],
-        ["no-program", "prospect, no program", null],
-        ["paying", "paying (no sales line)", null],
+        ["program", "prospect with Arizona ESA", "az-esa", true],
+        ["no-program", "prospect, no program", null, true],
+        ["paying", "paying, started (no sales lines)", null, false],
       ] as const
-    ).map(([key, audience, program]) => ({
+    ).map(([key, audience, program, prospect]) => ({
       id: `followup-welcome-${slug(persona)}-${key}`,
       title: `Welcome · ${name} · ${audience}`,
-      email: mail({ stage: "welcome", persona, fundsProgram: program }),
+      email: mail({
+        stage: "welcome",
+        persona,
+        firstName:
+          persona === "parent" || persona === "teacher" ? "Skylar" : null,
+        fundsProgram: program,
+        prospect,
+        started: !prospect,
+        hasClass: !prospect,
+      }),
     })),
   );
   // No sales line: the same words for every audience.
@@ -77,7 +89,12 @@ export function followupPreviews(): {
             {
               id: "followup-nudge-teacher",
               title: "Nudge · teacher · every audience",
-              email: mail({ stage: "nudge", persona, started: false }),
+              email: mail({
+                stage: "nudge",
+                persona,
+                firstName: "Skylar",
+                started: false,
+              }),
             },
           ]
         : [false, true].map((started) => ({
@@ -94,6 +111,7 @@ export function followupPreviews(): {
       email: mail({
         stage: "first_result",
         persona: "parent",
+        firstName: "Skylar",
         own: false,
         session: sampleSession,
         workbookUrl,
