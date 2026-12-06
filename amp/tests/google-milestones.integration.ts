@@ -12,6 +12,7 @@ import { signupNotice } from "../src/parent-followup/contracts.js";
 import { retainAdClick } from "../src/advertising/click-evidence.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import {
+  googleConversionDestinationKey,
   googleMilestoneRequest,
   type GoogleMilestoneEvent,
 } from "../src/advertising/google-data-manager.js";
@@ -22,6 +23,7 @@ import {
   milestoneDryRun,
   milestoneMeasurementConfig,
   milestoneReport,
+  runMilestoneMeasurement,
 } from "../src/advertising/milestone-measurement.js";
 import {
   collectSignupConversions,
@@ -44,95 +46,111 @@ const accepted = {
   fieldWarningCount: 0,
 };
 
+/** A fresh migrated schema, its pool, and fixtures in it. */
+async function inSchema(
+  run: (pool: Pool, fixtures: ReturnType<typeof fixturesFor>) => Promise<void>,
+) {
+  const url = process.env.AMP_TEST_DATABASE_URL!;
+  const schema = `milestones_${randomUUID().replaceAll("-", "")}`;
+  const admin = new Pool({ connectionString: url, max: 1 });
+  const scoped = new URL(url);
+  scoped.searchParams.set("options", `-c search_path=${schema}`);
+  const pool = new Pool({ connectionString: scoped.href, max: 5 });
+  try {
+    await admin.query(`CREATE SCHEMA ${schema}`);
+    await migrate(scoped.href);
+    await run(pool, fixturesFor(pool));
+  } finally {
+    await pool.end();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+}
+
+function fixturesFor(pool: Pool) {
+  /** A new parent account; `clickDaysAgo` gives it a Google ad click. */
+  async function parent(
+    id: string,
+    {
+      clickDaysAgo,
+      verified = true,
+    }: { clickDaysAgo?: number; verified?: boolean },
+  ) {
+    let cookie: string | undefined;
+    if (clickDaysAgo !== undefined) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const click = await retainAdClick(
+          client,
+          { provider: "google", identifiers: { gclid: `click-${id}` } },
+          undefined,
+          { campaign: "ar-efa-launch", source: "google", medium: "cpc" },
+          undefined,
+          "https://amp.corpora.inc/sign-up",
+        );
+        await client.query("COMMIT");
+        cookie = `__Host-amp-acquisition=${click.token}`;
+      } finally {
+        client.release();
+      }
+    }
+    const token = await createSignupIntent(
+      pool,
+      { program: "ar-efa", newsletter: false, notice: signupNotice },
+      cookie,
+    );
+    await pool.query(
+      "INSERT INTO amp_auth_users(id,name,email,\"emailVerified\") VALUES ($1,'Parent',$2,$3)",
+      [id, `${id}@example.com`, verified],
+    );
+    await completeSignup(pool, `amp.parent-signup=${token}`, id);
+    await markSignupVerified(pool, id);
+    if (clickDaysAgo !== undefined)
+      await pool.query(
+        `UPDATE amp_ad_click_evidence SET first_observed_at=now()-$2*interval '1 day',observed_at=now()-$2*interval '1 day'
+         WHERE journey_id=(SELECT acquisition_journey_id FROM amp_parent_followups WHERE user_id=$1)`,
+        [id, clickDaysAgo],
+      );
+  }
+  async function milestone(id: string, step: string, daysAgo: number) {
+    await pool.query(
+      "INSERT INTO amp_activation_milestones(account_id,step,persona,first_at) VALUES ($1,$2,'parent',date_trunc('milliseconds',now()-$3*interval '1 day'))",
+      [`amp|${id}`, step, daysAgo],
+    );
+  }
+  async function invoice(id: string, daysAgo: number) {
+    const learner = `learner-of-${id}`;
+    await pool.query(
+      "INSERT INTO amp_learners(id,account_id,name) VALUES ($1,$2,'Child Name') ON CONFLICT DO NOTHING",
+      [learner, `amp|${id}`],
+    );
+    await pool.query(
+      `INSERT INTO amp_funding_requests(id,account_id,learner_id,idempotency_key,offer_id,offer_revision,offer_snapshot,status,created_at,expires_at)
+       VALUES ($1,$2,$3,$4,'fixture-offer','1','{"programId":"ar-efa","jurisdiction":"AR"}','prepared',
+         date_trunc('milliseconds',now()-$5*interval '1 day'),now()+interval '1 day')`,
+      [randomUUID(), `amp|${id}`, learner, randomUUID(), daysAgo],
+    );
+  }
+  return { parent, milestone, invoice };
+}
+
 test(
   "Google milestone conversions: eligible ad-attributed account holders only, once each, at the milestone's time, nothing about a learner",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
-  async () => {
-    const url = process.env.AMP_TEST_DATABASE_URL!;
-    const schema = `milestones_${randomUUID().replaceAll("-", "")}`;
-    const admin = new Pool({ connectionString: url, max: 1 });
-    const scoped = new URL(url);
-    scoped.searchParams.set("options", `-c search_path=${schema}`);
-    const pool = new Pool({ connectionString: scoped.href, max: 5 });
-    const count = async (sql: string) =>
-      (await pool.query(sql)).rows[0].n as number;
-    // The engine retries a failed send, so a throwing stub alone proves
-    // nothing: record any call that must not happen.
-    const unexpected: string[] = [];
-    const never = (why: string) => ({
-      milestone: async (): Promise<typeof accepted> => {
-        unexpected.push(why);
-        throw new Error(why);
-      },
-    });
-    try {
-      await admin.query(`CREATE SCHEMA ${schema}`);
-      await migrate(scoped.href);
-
-      /** A new parent account; `clickDaysAgo` gives it a Google ad click. */
-      async function parent(
-        id: string,
-        {
-          clickDaysAgo,
-          verified = true,
-        }: { clickDaysAgo?: number; verified?: boolean },
-      ) {
-        let cookie: string | undefined;
-        if (clickDaysAgo !== undefined) {
-          const client = await pool.connect();
-          try {
-            await client.query("BEGIN");
-            const click = await retainAdClick(
-              client,
-              { provider: "google", identifiers: { gclid: `click-${id}` } },
-              undefined,
-              { campaign: "ar-efa-launch", source: "google", medium: "cpc" },
-              undefined,
-              "https://amp.corpora.inc/sign-up",
-            );
-            await client.query("COMMIT");
-            cookie = `__Host-amp-acquisition=${click.token}`;
-          } finally {
-            client.release();
-          }
-        }
-        const token = await createSignupIntent(
-          pool,
-          { program: "ar-efa", newsletter: false, notice: signupNotice },
-          cookie,
-        );
-        await pool.query(
-          "INSERT INTO amp_auth_users(id,name,email,\"emailVerified\") VALUES ($1,'Parent',$2,$3)",
-          [id, `${id}@example.com`, verified],
-        );
-        await completeSignup(pool, `amp.parent-signup=${token}`, id);
-        await markSignupVerified(pool, id);
-        if (clickDaysAgo !== undefined)
-          await pool.query(
-            `UPDATE amp_ad_click_evidence SET first_observed_at=now()-$2*interval '1 day',observed_at=now()-$2*interval '1 day'
-             WHERE journey_id=(SELECT acquisition_journey_id FROM amp_parent_followups WHERE user_id=$1)`,
-            [id, clickDaysAgo],
-          );
-      }
-      async function milestone(id: string, step: string, daysAgo: number) {
-        await pool.query(
-          "INSERT INTO amp_activation_milestones(account_id,step,persona,first_at) VALUES ($1,$2,'parent',date_trunc('milliseconds',now()-$3*interval '1 day'))",
-          [`amp|${id}`, step, daysAgo],
-        );
-      }
-      async function invoice(id: string, daysAgo: number) {
-        const learner = `learner-of-${id}`;
-        await pool.query(
-          "INSERT INTO amp_learners(id,account_id,name) VALUES ($1,$2,'Child Name') ON CONFLICT DO NOTHING",
-          [learner, `amp|${id}`],
-        );
-        await pool.query(
-          `INSERT INTO amp_funding_requests(id,account_id,learner_id,idempotency_key,offer_id,offer_revision,offer_snapshot,status,created_at,expires_at)
-           VALUES ($1,$2,$3,$4,'fixture-offer','1','{"programId":"ar-efa","jurisdiction":"AR"}','prepared',
-             date_trunc('milliseconds',now()-$5*interval '1 day'),now()+interval '1 day')`,
-          [randomUUID(), `amp|${id}`, learner, randomUUID(), daysAgo],
-        );
-      }
+  () =>
+    inSchema(async (pool, { parent, milestone, invoice }) => {
+      const count = async (sql: string) =>
+        (await pool.query(sql)).rows[0].n as number;
+      // The engine retries a failed send, so a throwing stub alone proves
+      // nothing: record any call that must not happen.
+      const unexpected: string[] = [];
+      const never = (why: string) => ({
+        milestone: async (): Promise<typeof accepted> => {
+          unexpected.push(why);
+          throw new Error(why);
+        },
+      });
       const firstAt = async (id: string, step: string) =>
         (
           await pool.query(
@@ -500,10 +518,206 @@ test(
       );
       assert.equal(signups, 7);
       assert.deepEqual(unexpected, [], "nothing was sent that must not be");
-    } finally {
-      await pool.end();
-      await admin.query(`DROP SCHEMA ${schema} CASCADE`);
-      await admin.end();
-    }
-  },
+    }),
+);
+
+test(
+  "notBefore: an event earlier than it is never queued, sent or counted, by any path",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  () =>
+    inSchema(async (pool, { parent, milestone, invoice }) => {
+      const notBefore: string = (
+        await pool.query(
+          `SELECT to_char(date_trunc('second',now()-interval '10 days') AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS at`,
+        )
+      ).rows[0].at;
+      const queued = async (
+        milestoneName: string,
+        destination: typeof learnerAdded,
+      ) =>
+        (
+          await pool.query(
+            "SELECT user_id,stopped_reason FROM amp_google_milestone_exports WHERE milestone=$1 AND destination_key=$2 ORDER BY user_id",
+            [milestoneName, googleConversionDestinationKey(destination)],
+          )
+        ).rows;
+      /** Deliver everything due; the clicks of what was sent. */
+      async function deliverAll(
+        name: "learner_added" | "invoice_started",
+        destination: typeof learnerAdded,
+        start?: string,
+      ) {
+        const clicks: string[] = [];
+        const client = {
+          milestone: async (input: GoogleMilestoneEvent) => {
+            clicks.push(input.adIdentifiers.gclid!);
+            return accepted;
+          },
+        };
+        while (
+          await deliverMilestoneConversion(
+            pool,
+            name,
+            destination,
+            client,
+            start,
+          )
+        );
+        return clicks.sort();
+      }
+
+      // Each account clicked 40 days ago; notBefore is 10 days ago.
+      await parent("before", { clickDaysAgo: 40 });
+      await milestone("before", "learner_added", 20);
+      await invoice("before", 15);
+      await parent("after", { clickDaysAgo: 40 });
+      await milestone("after", "learner_added", 5);
+      await invoice("after", 3);
+      // Exactly at notBefore counts.
+      await parent("boundary", { clickDaysAgo: 40 });
+      await pool.query(
+        "INSERT INTO amp_activation_milestones(account_id,step,persona,first_at) VALUES ('amp|boundary','learner_added','parent',$1)",
+        [notBefore],
+      );
+      // The first invoice is the milestone: a later one does not move it.
+      await parent("straddle", { clickDaysAgo: 40 });
+      await invoice("straddle", 12);
+      await invoice("straddle", 2);
+
+      const both = (start?: string) =>
+        milestoneMeasurementConfig.parse({
+          ...(start ? { notBefore: start } : {}),
+          learner_added: learnerAdded,
+          invoice_started: invoiceStarted,
+        });
+
+      // Dry run: unset, Google's window alone; set, only from notBefore on.
+      assert.deepEqual(await milestoneDryRun(pool, both()), {
+        learner_added: { reached: 3, eligible: 3 },
+        invoice_started: { reached: 3, eligible: 3 },
+      });
+      assert.deepEqual(await milestoneDryRun(pool, both(notBefore)), {
+        learner_added: { reached: 2, eligible: 2 },
+        invoice_started: { reached: 1, eligible: 1 },
+      });
+
+      // Collection, one event key first and the other added later: both
+      // stay forward-only, and re-collection adds nothing.
+      assert.deepEqual(
+        await collectMilestoneConversions(
+          pool,
+          milestoneMeasurementConfig.parse({
+            notBefore,
+            learner_added: learnerAdded,
+          }),
+        ),
+        { learner_added: 2 },
+      );
+      assert.deepEqual(
+        await collectMilestoneConversions(pool, both(notBefore)),
+        {
+          learner_added: 0,
+          invoice_started: 1,
+        },
+      );
+      assert.deepEqual(
+        await collectMilestoneConversions(pool, both(notBefore)),
+        {
+          learner_added: 0,
+          invoice_started: 0,
+        },
+      );
+      assert.deepEqual(await queued("learner_added", learnerAdded), [
+        { user_id: "after", stopped_reason: null },
+        { user_id: "boundary", stopped_reason: null },
+      ]);
+      assert.deepEqual(await queued("invoice_started", invoiceStarted), [
+        { user_id: "after", stopped_reason: null },
+      ]);
+      assert.deepEqual(await milestoneDryRun(pool, both(notBefore)), {
+        learner_added: { reached: 2, eligible: 0 },
+        invoice_started: { reached: 1, eligible: 0 },
+      });
+      assert.deepEqual(
+        await deliverAll("learner_added", learnerAdded, notBefore),
+        ["click-after", "click-boundary"],
+      );
+      assert.deepEqual(
+        await deliverAll("invoice_started", invoiceStarted, notBefore),
+        ["click-after"],
+      );
+
+      // Rows queued before notBefore was set: delivery stops the earlier
+      // event unsent, and nothing queues it again for that destination.
+      const legacy = { ...learnerAdded, conversionActionId: "333" };
+      assert.deepEqual(
+        await collectMilestoneConversions(
+          pool,
+          milestoneMeasurementConfig.parse({ learner_added: legacy }),
+        ),
+        { learner_added: 3 },
+      );
+      // The scheduled path: runMilestoneMeasurement with notBefore set.
+      const sentByRun: string[] = [];
+      assert.deepEqual(
+        await runMilestoneMeasurement(
+          pool,
+          milestoneMeasurementConfig.parse({
+            notBefore,
+            learner_added: legacy,
+          }),
+          () => ({
+            milestone: async (input: GoogleMilestoneEvent) => {
+              sentByRun.push(input.adIdentifiers.gclid!);
+              return accepted;
+            },
+            status: async () => ({
+              status: "SUCCESS" as const,
+              recordCount: "1",
+              warnings: [],
+              errors: [],
+              fieldWarningCount: 0,
+            }),
+          }),
+        ),
+        { learner_added: { collected: 0, delivered: 3, checked: 2 } },
+      );
+      assert.deepEqual(sentByRun.sort(), ["click-after", "click-boundary"]);
+      assert.deepEqual(await queued("learner_added", legacy), [
+        { user_id: "after", stopped_reason: null },
+        { user_id: "before", stopped_reason: "before-not-before" },
+        { user_id: "boundary", stopped_reason: null },
+      ]);
+      assert.deepEqual(
+        await collectMilestoneConversions(
+          pool,
+          milestoneMeasurementConfig.parse({ learner_added: legacy }),
+        ),
+        { learner_added: 0 },
+      );
+      assert.deepEqual(
+        (await milestoneReport(pool)).filter(({ state }) =>
+          state.startsWith("stopped:"),
+        ),
+        [
+          {
+            milestone: "learner_added",
+            state: "stopped:before-not-before",
+            count: 1,
+          },
+        ],
+      );
+
+      // Moving notBefore earlier admits the never-queued events that are now
+      // on or after it, as long as Google's window and eligibility allow.
+      const earlier: string = (
+        await pool.query(
+          `SELECT to_char(date_trunc('second',now()-interval '30 days') AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') AS at`,
+        )
+      ).rows[0].at;
+      assert.deepEqual(await collectMilestoneConversions(pool, both(earlier)), {
+        learner_added: 1,
+        invoice_started: 2,
+      });
+    }),
 );

@@ -81,11 +81,11 @@ An event carries the original Google click identifier, a random transaction refe
 
 Learner activity is not reported. `first_answer`, `answers_20`, `workbook_opened` and the class steps are learning activity and progress. The privacy notice says ad events "contain no email, birth year, learner name, answer, progress or purchase value", and AMP's measurement docs say no learner activity goes to an advertising platform. The configuration refuses these names. Reporting them would take a notice change first, then code.
 
-The privacy notice describes signup events only. Before configuring a destination, its "Ad clicks, signups and purchases" section must also name these two events.
+The privacy notice's "Ad clicks, signups and purchases" section names these two events from 2026-12-06T22:45:00Z. Events before then happened under a notice that did not name them, so production sets `notBefore` to that time (see Configuration).
 
 ### Delivery
 
-Delivery matches the signup export and shares its code (`src/advertising/google-account-conversions.ts`). The outbox `amp_google_milestone_exports` (migration 0170) holds one row per account, event and destination. A worker leases a row, takes the account's privacy lock, rechecks eligibility and sends. A failed or uncertain send retries the same transaction reference 15 minutes later; Google deduplicates it. Stop reasons: `attribution-withdrawn`, `milestone-removed`, `attempts-exhausted` (after eight tries) and `event-expired` (89 days). Accepted means Google returned a receipt, not that it matched a click. Removing the click evidence (withdrawal, expiry, learning-consent withdrawal, learning-data deletion) removes the rows; account deletion does too. The family export lists them as `milestone-ad-measurement`.
+Delivery matches the signup export and shares its code (`src/advertising/google-account-conversions.ts`). The outbox `amp_google_milestone_exports` (migration 0170) holds one row per account, event and destination. A worker leases a row, takes the account's privacy lock, rechecks eligibility and sends. A failed or uncertain send retries the same transaction reference 15 minutes later; Google deduplicates it. Stop reasons: `attribution-withdrawn`, `milestone-removed`, `before-not-before` (queued before `notBefore` was set), `attempts-exhausted` (after eight tries) and `event-expired` (89 days). Accepted means Google returned a receipt, not that it matched a click. Removing the click evidence (withdrawal, expiry, learning-consent withdrawal, learning-data deletion) removes the rows; account deletion does too. The family export lists them as `milestone-ad-measurement`.
 
 ### Configuration
 
@@ -93,6 +93,7 @@ Off by default. Set `AMP_GOOGLE_MILESTONE_CONFIG` to a private JSON file (mode `
 
 ```json
 {
+  "notBefore": "2026-12-06T22:45:00Z",
   "learner_added": {
     "conversionCustomerId": "1234567890",
     "conversionActionId": "111"
@@ -104,6 +105,8 @@ Off by default. Set `AMP_GOOGLE_MILESTONE_CONFIG` to a private JSON file (mode `
   }
 }
 ```
+
+`notBefore` is optional: a UTC instant (`YYYY-MM-DDTHH:MM:SSZ`). An event earlier than it is never queued, sent or counted by `dry-run`, and a row queued before it was set stops unsent. Without it a first run backfills the last 89 days. Production uses `2026-12-06T22:45:00Z`, when the privacy notice first named these events. The job refuses a value that is not such an instant or is more than a day ahead. Moving it earlier admits events not yet queued that are now on or after it; rows already stopped stay stopped. An image older than this key refuses the file and runs no milestones.
 
 `loginCustomerId` is optional, as in the signup destination. Each event needs its own conversion action, separate from the signup's and the purchase's. The job refuses two events sharing an action, and an event sharing the signup's action when `AMP_GOOGLE_SIGNUP_CONFIG` is also set (the scheduled signup job always has it). It cannot check the purchase action; keep it distinct by hand. Create each as a click-import (`UPLOAD_CLICKS`) action counting one conversion per click, without a value.
 
