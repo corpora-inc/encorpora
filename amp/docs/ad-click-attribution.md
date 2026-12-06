@@ -85,8 +85,10 @@ ownership under the exclusive account privacy lock. Invalid, missing or expired
 handles do not block purchasing. A failed binding logs only a fixed diagnostic;
 no handle, provider identifier or request body enters that log.
 
-Global Privacy Control and Do Not Track stop collection and clear the cookie.
-On authenticated requests they also invoke existing permission withdrawal.
+Global Privacy Control stops collection and clears the cookie, on the site, in
+the app and on the server. Do Not Track has no legal force and is ignored
+everywhere (#2334); the privacy notice says so. On authenticated requests GPC
+also invokes existing permission withdrawal.
 Provider withdrawal deletes the associated evidence and prevents binding new
 evidence for that provider until the preference changes. Learning withdrawal
 and deletion erase both providers' associated evidence. Family exports include

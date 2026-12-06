@@ -159,8 +159,9 @@ export function Legal({
             Learning routes do not collect it.
           </p>
           <p>
-            Global Privacy Control and Do Not Track prevent this collection and
-            clear the browser reference. Identified purchase attribution appears
+            Global Privacy Control prevents this collection and clears the
+            browser reference. AMP does not respond to Do Not Track signals for
+            this collection. Identified purchase attribution appears
             in the parent’s data export. Withdrawing a provider’s
             purchase-sharing preference deletes that provider’s associated click
             evidence; learning-consent withdrawal and learning-data deletion
@@ -173,13 +174,17 @@ export function Legal({
             or OpenAI ad, AMP may send that provider the original ad identifier,
             signup time and a random event reference. Meta also receives the
             signup-page address and the browser’s user agent, which AMP retains
-            for up to seven days. These events measure which ads lead to signups
-            and help improve ad delivery. They contain no email, birth year,
-            learner name, answer, progress or purchase value. Google and OpenAI
-            events request no user-level ad personalization. Browser privacy
-            signals and provider collection withdrawals stop future sharing.
-            Removing the underlying click evidence removes its local signup
-            delivery records; it does not recall information a provider has
+            for up to seven days. For the same accounts, AMP may also tell
+            Google when the account holder adds a learner or creates an
+            education-funds invoice, with the same ad identifier, the time and a
+            random reference. These events contain no learner details, answers
+            or progress. All these events measure which ads lead to signups and
+            later steps and help improve ad delivery. They contain no email,
+            birth year, learner name, answer, progress or purchase value. Google and OpenAI
+            events request no user-level ad personalization. Global Privacy
+            Control and provider collection withdrawals stop future sharing.
+            Removing the underlying click evidence removes its local delivery
+            records; it does not recall information a provider has
             already received. Local delivery records expire after 90 days.
           </p>
           <h2>Free-account context and emails</h2>
@@ -218,8 +223,8 @@ export function Legal({
             Unconverted requests expire; linked request labels follow the
             financial-record retention period and appear in the parent’s family
             export. We do not send these records to an advertising platform.
-            Global Privacy Control and Do Not Track prevent capturing new
-            campaign labels with a request.
+            Global Privacy Control prevents capturing new campaign labels with a
+            request.
           </p>
           <p>
             To resume an Arkansas purchase after parent-consent emails, AMP
@@ -227,7 +232,7 @@ export function Legal({
             expiration, scoped to the signed-in parent account. It contains
             permitted campaign labels and an expiration time, not consent tokens
             or learner details. Preparing a quote or leaving that consent flow
-            clears it. Privacy signals remove its campaign labels. This
+            clears it. Global Privacy Control removes its campaign labels. This
             continuation works across tabs on the same device; it is not sent to
             an advertising platform.
           </p>
@@ -267,9 +272,8 @@ export function Legal({
             purchasing or learning access. Each can be withdrawn independently.
             Withdrawal stops future sharing; it does not recall information
             already received by the provider. Learning-data deletion,
-            learning-consent withdrawal, and Global Privacy Control or Do Not
-            Track received on an authenticated AMP request withdraw all
-            preferences. AMP retains permission evidence for its duration and up
+            learning-consent withdrawal, and Global Privacy Control received on
+            an authenticated AMP request withdraw all preferences. AMP retains permission evidence for its duration and up
             to 90 days after withdrawal or expiry. A minimal opt-out setting
             stays until you change it, so expiry of that evidence cannot resume
             collection. The family export includes these settings and
@@ -412,8 +416,10 @@ export function Legal({
             addresses, invoice identifiers or form contents to Google Analytics.
             Assessment, practice, lessons and family-account pages use our
             first-party measurement instead. Google advertising personalization
-            is disabled for this measurement. We honor browser Do Not Track and
-            Global Privacy Control signals. See{" "}
+            is disabled for this measurement. On this website, Do Not Track and
+            Global Privacy Control turn it off. In the AMP app, Global Privacy
+            Control turns off its advertising use, and Do Not Track has no
+            effect. See{" "}
             <a href="https://policies.google.com/technologies/partner-sites">
               how Google uses information from sites that use its services
             </a>

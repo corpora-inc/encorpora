@@ -82,8 +82,9 @@ Older unclassified records have `unknown` traffic kind and may include tests.
 The report exposes coverage by traffic kind so uncertainty is visible. Historical
 durations and missing acquisition context are not reconstructed.
 
-Collection and optional checkout-attribution headers honor browser Do Not Track
-and Global Privacy Control. Native shells
+Collection and optional checkout-attribution headers honor browser Global
+Privacy Control. Do Not Track has no legal force and the app ignores it; the
+public site's own measurement scripts still stop on it. Native shells
 do not send web funnel events. Events and engagement records follow the 90-day
 funnel retention policy. Page records expire independently even for browsers that
 continue visiting; deleting a visitor also deletes its page records. No page
@@ -105,7 +106,7 @@ engagement or learner activity is exported to an advertising platform.
 
 The browser check drives the actual application and collector against a temporary
 PostgreSQL schema, verifies SPA navigation, attribution and automated-traffic
-exclusion, and confirms that Do Not Track suppresses collection.
+exclusion, and confirms that Global Privacy Control suppresses collection.
 
 ## Acquisition report
 
@@ -201,7 +202,7 @@ psql "$AMP_DATABASE_URL" -f amp/scripts/invoice-funnel.sql
 
 ## Google Analytics traffic reports
 
-The production marketing and parent purchase pages also send page views and a fixed set of purchase-flow actions to GA4. The shared Google tag is in `src/analytics/google-analytics.ts`; it contains a public measurement ID, not a credential. Preview domains, native apps, known staff browsers, WebDriver sessions, Do Not Track and Global Privacy Control are excluded. Google advertising personalization and Google signals are disabled. Analytics storage defaults to denied in the EEA, UK and Switzerland.
+The production marketing and parent purchase pages also send page views and a fixed set of purchase-flow actions to GA4. The shared Google tag is in `src/analytics/google-analytics.ts`; it contains a public measurement ID, not a credential. Preview domains, native apps, known staff browsers and WebDriver sessions are excluded. On the public site, Do Not Track and Global Privacy Control also turn GA off; in the app, Global Privacy Control denies ad storage and ad user data, and Do Not Track has no effect. Google advertising personalization and Google signals are disabled. Analytics storage defaults to denied in the EEA, UK and Switzerland.
 
 Page titles use fixed public route labels, such as “Create Your Account | AMP” and “Arizona ESA | AMP”, from `src/analytics/page-titles.ts`. They never read arbitrary document titles or account data. Use the page-path dimension to distinguish older visits recorded with the generic title; new labels do not rewrite historical events. Browser titles for private app screens are separate from GA eligibility.
 
@@ -215,7 +216,7 @@ Use GA4 Traffic acquisition, Pages and screens, and Realtime for standard visito
 
 ### Pitch events
 
-The first-party collector forwards a fixed list of actions to GA (`forwarded` in `src/analytics/google-analytics.ts`). Each GA event carries only the parameters below, rebuilt from validated values; other first-party props are dropped. Every forwarded event and page view on a URL with a listed `program` also carries `program`. The same Do Not Track, Global Privacy Control, staff-browser, WebDriver, native-app and learning-route exclusions apply.
+The first-party collector forwards a fixed list of actions to GA (`forwarded` in `src/analytics/google-analytics.ts`). Each GA event carries only the parameters below, rebuilt from validated values; other first-party props are dropped. Every forwarded event and page view on a URL with a listed `program` also carries `program`. The same privacy-signal, staff-browser, WebDriver, native-app and learning-route exclusions apply.
 
 | First-party event           | GA event         | Parameters                                                                                         |
 | --------------------------- | ---------------- | -------------------------------------------------------------------------------------------------- |
