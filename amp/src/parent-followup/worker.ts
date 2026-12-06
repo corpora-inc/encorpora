@@ -77,6 +77,9 @@ const PURCHASED = (account: string) =>
 const ROW = `SELECT o.*,p.email,p.unsubscribe_token,p.unsubscribed_at,
   u.email AS current_email,u."emailVerified" AS verified,u.name AS account_name,
   c.user_id IS NOT NULL AS has_contact,c.suppressed_at,c.hold_reason,
+  -- A bounce or a complaint read back on any of the account's mail (readback.ts).
+  (SELECT b.delivery_status FROM amp_parent_followup_outbox b WHERE b.user_id=o.user_id
+    AND b.delivery_status IN ('bounced','complained') ORDER BY b.delivery_status_at LIMIT 1) AS undeliverable,
   EXISTS(SELECT 1 FROM amp_acquisition_contact_events e WHERE e.user_id=o.user_id AND e.kind='reply') AS replied,
   k.category,
   a.approved_at AS template_approved_at,a.reference AS template_reference,
@@ -123,6 +126,7 @@ export function stopReason(row: Row, live: boolean): string | null {
     return "retired";
   if (row.has_contact && !live) return "founder-managed";
   if (!row.has_contact) return "no-contact";
+  if (row.undeliverable) return row.undeliverable as string;
   if (row.unsubscribed_at) return "unsubscribed";
   if (row.suppressed_at) return "suppressed";
   if (row.hold_reason) return "held";

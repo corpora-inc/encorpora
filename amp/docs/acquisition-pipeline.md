@@ -51,7 +51,12 @@ Automatic mail is live ([Going live](parent-signup.md#going-live)). Its
 welcome, nudge and first-result note land here as messages with channel `app`
 and intents `welcome`, `nudge` and `first-result`, so a hand batch sees them
 and never repeats them; a hand welcome already recorded means no automatic
-one. `approve-template` records the founder's go for one template version;
+one. A hard bounce or a spam complaint on automatic mail is read back from
+the provider ([Bounces and complaints](parent-signup.md#bounces-and-complaints)):
+it suppresses the contact (`suppression_reason` `bounce` or `complaint`) and
+records a `bounce` or `optout` event keyed `app-bounced-<row>` or
+`app-complained-<row>`, as `record-event` would, so hand mail holds it too.
+`approve-template` records the founder's go for one template version;
 a template without one sends nothing. Authentication, security, consent
 and purchase email are separate.
 
