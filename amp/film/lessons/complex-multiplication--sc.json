@@ -1,0 +1,4626 @@
+{
+  "id": "complex-multiplication--sc",
+  "title": "Calculating with complex numbers",
+  "skill": "complex-numbers",
+  "teaches": [
+    "complex-parts",
+    "powers-of-i-sum",
+    "complex-quadratic-solve",
+    "nonmonic-complex-quadratic"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -4,
+          4.6,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            4.3,
+            0
+          ],
+          "YT": [
+            0,
+            4.3
+          ],
+          "YB": [
+            0,
+            -4
+          ],
+          "RN": [
+            3.2,
+            0.6
+          ],
+          "Pi": [
+            0,
+            1
+          ],
+          "Pmi": [
+            0,
+            -1
+          ],
+          "A": [
+            2,
+            0
+          ],
+          "P": [
+            2,
+            3
+          ],
+          "E1": [
+            1,
+            0
+          ],
+          "T23": [
+            2,
+            3
+          ],
+          "T20": [
+            2,
+            0
+          ],
+          "T03": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "numline",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "imag",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "one",
+            "vector": [
+              "O",
+              "E1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "qone",
+            "vector": [
+              "O",
+              "E1"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "realname",
+            "label": "\\text{real axis}",
+            "at": "RN",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "imagname",
+            "label": "\\text{imaginary axis}",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "dPi",
+            "dot": "Pi",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "lPi",
+            "label": "i",
+            "at": "Pi",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dPmi",
+            "dot": "Pmi",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "lPmi",
+            "label": "-i",
+            "at": "Pmi",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "up",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "arr",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "lacross",
+            "label": "2",
+            "at": "across",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lup",
+            "label": "3",
+            "at": "up",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lP",
+            "label": "2+3i",
+            "at": "T23",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l20",
+            "label": "2+0i",
+            "at": "T20",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l03",
+            "label": "0+3i",
+            "at": "T03",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This film is about a new kind of number, made to answer a question that ordinary numbers cannot: what number, multiplied by itself, gives negative one?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "header",
+              "text": "What number times itself is -1?"
+            },
+            {
+              "do": "problem",
+              "text": "What number, multiplied by itself, gives $-1$?"
+            },
+            {
+              "do": "highlight",
+              "target": "numline",
+              "at": "kind",
+              "until": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "numline",
+              "at": "multiplied"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try numbers on this line. Two times two is four. Negative two times negative two is also four. Zero times zero is zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "numline",
+              "at": "Try",
+              "until": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cdot2=4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "(-2)(-2)=4",
+              "at": "also"
+            },
+            {
+              "do": "write",
+              "tex": "0\\cdot0=0",
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A negative times a negative is positive. So the square of a real number is never negative, and this line has no answer.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "A real number squared is never negative.",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "numline",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So we invent one. Call it i, and give it one property: i times i equals negative one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Call"
+            },
+            {
+              "do": "term",
+              "word": "i",
+              "meaning": "the number with $i\\cdot i=-1$",
+              "at": "Call"
+            },
+            {
+              "do": "write",
+              "tex": "i^2=-1",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where does i live? Look at the real axis. Multiplying by negative one turns the arrow for one around to negative one: a half turn.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "realname",
+              "at": "real"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "arrow"
+            },
+            {
+              "do": "turn",
+              "target": "one",
+              "about": "O",
+              "deg": 180,
+              "at": "around",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "$\\times(-1)$: a half turn.",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying by i twice must do the same, because i times i is negative one. So what move, done twice, makes a half turn?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "one",
+              "at": "twice",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "$\\times i$, twice, is $\\times(-1)$.",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "one",
+              "at": "move"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A quarter turn. So i is one, turned a quarter turn: straight up, off the real axis. That opens a second axis through zero, at a right angle. It is called the imaginary axis, and imaginary is only a name. Negative i is one step down.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "one",
+              "at": "A"
+            },
+            {
+              "do": "show",
+              "target": "qone",
+              "at": "quarter"
+            },
+            {
+              "do": "turn",
+              "target": "qone",
+              "about": "O",
+              "deg": 90,
+              "at": "turned",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dPi",
+                "lPi"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "imag",
+              "at": "second"
+            },
+            {
+              "do": "hide",
+              "target": "qone",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "imagname",
+              "at": "imaginary"
+            },
+            {
+              "do": "text",
+              "text": "$\\times i$: a quarter turn.",
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dPmi",
+                "lPmi"
+              ],
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now mix both directions. Go two steps right, then three steps up. The arrow from zero to that spot is the complex number two plus three i.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "qone",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "lacross",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "lup",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "arr",
+              "at": "arrow"
+            },
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "plus"
+            },
+            {
+              "do": "clear",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "2+3i",
+              "fresh": true,
+              "note": "\\text{ a complex number}",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every complex number has this shape: a plus b i, with a and b real. The a is the real part: how far right. The b is the imaginary part: how far up.",
+          "pause": 2.23,
+          "do": [
+            {
+              "do": "write",
+              "tex": "a+bi",
+              "fresh": true,
+              "at": "shape"
+            },
+            {
+              "do": "term",
+              "word": "real part",
+              "meaning": "the $a$ in $a+bi$: how far right",
+              "at": "part",
+              "nth": 1
+            },
+            {
+              "do": "term",
+              "word": "imaginary part",
+              "meaning": "the $b$ in $a+bi$: how far up",
+              "at": "part",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "up",
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here the real part is two and the imaginary part is three. Not three i: the imaginary part is the number that multiplies i.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$2+3i$: real part $2$, imaginary part $3$.",
+              "at": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "real",
+              "until": "imaginary"
+            },
+            {
+              "do": "highlight",
+              "target": "up",
+              "at": "imaginary"
+            },
+            {
+              "do": "watch",
+              "text": "The imaginary part is $3$, not $3i$.",
+              "at": "Not"
+            },
+            {
+              "do": "highlight",
+              "target": "lup",
+              "at": "multiplies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plain numbers fit too. Shrink the upward part to nothing: two is two plus zero i, an arrow on the real line. Shrink the rightward part: three i is zero plus three i, an arrow up the imaginary axis.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lP",
+                "lacross",
+                "lup"
+              ],
+              "at": "Shrink",
+              "nth": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  0
+                ]
+              },
+              "at": "Shrink",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "l20",
+              "at": "plus",
+              "nth": 1
+            },
+            {
+              "do": "write",
+              "tex": "2=2+0i",
+              "fresh": true,
+              "at": "plus",
+              "nth": 1
+            },
+            {
+              "do": "hide",
+              "target": "l20",
+              "at": "Shrink",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  0,
+                  0
+                ],
+                "P": [
+                  0,
+                  3
+                ]
+              },
+              "at": "Shrink",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "l03",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "3i=0+3i",
+              "fresh": true,
+              "at": "plus",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -2.3,
+          2.3,
+          2.3
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            1,
+            0
+          ],
+          "N": [
+            0,
+            1
+          ],
+          "W": [
+            -1,
+            0
+          ],
+          "S": [
+            0,
+            -1
+          ],
+          "XL": [
+            -1.9,
+            0
+          ],
+          "XR": [
+            1.9,
+            0
+          ],
+          "YB": [
+            0,
+            -1.9
+          ],
+          "YT": [
+            0,
+            1.9
+          ],
+          "T": {
+            "on": "unit",
+            "deg": 0
+          },
+          "A1": [
+            0.5,
+            0
+          ],
+          "A2": [
+            0.4619,
+            0.1913
+          ],
+          "A3": [
+            0.3536,
+            0.3536
+          ],
+          "A4": [
+            0.1913,
+            0.4619
+          ],
+          "A5": [
+            0,
+            0.5
+          ],
+          "B2": [
+            -0.1913,
+            0.4619
+          ],
+          "B3": [
+            -0.3536,
+            0.3536
+          ],
+          "B4": [
+            -0.4619,
+            0.1913
+          ],
+          "B5": [
+            -0.5,
+            0
+          ],
+          "C2": [
+            -0.4619,
+            -0.1913
+          ],
+          "C3": [
+            -0.3536,
+            -0.3536
+          ],
+          "C4": [
+            -0.1913,
+            -0.4619
+          ],
+          "C5": [
+            0,
+            -0.5
+          ],
+          "D2": [
+            0.1913,
+            -0.4619
+          ],
+          "D3": [
+            0.3536,
+            -0.3536
+          ],
+          "D4": [
+            0.4619,
+            -0.1913
+          ],
+          "X1": [
+            0.95,
+            0.95
+          ],
+          "X2": [
+            -0.95,
+            0.95
+          ],
+          "X3": [
+            -0.95,
+            -0.95
+          ],
+          "X4": [
+            0.95,
+            -0.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "unit",
+            "circle": "O",
+            "r": 1,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "arc1",
+            "curve": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "arc2",
+            "curve": [
+              "A5",
+              "B2",
+              "B3",
+              "B4",
+              "B5"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "arc3",
+            "curve": [
+              "B5",
+              "C2",
+              "C3",
+              "C4",
+              "C5"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "arc4",
+            "curve": [
+              "C5",
+              "D2",
+              "D3",
+              "D4",
+              "A1"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "O",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "1",
+            "at": "E",
+            "dir": "se",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lN",
+            "label": "i",
+            "at": "N",
+            "dir": "ne",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "lW",
+            "label": "-1",
+            "at": "W",
+            "dir": "sw",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "lS",
+            "label": "-i",
+            "at": "S",
+            "dir": "se",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "q1",
+            "label": "\\times i",
+            "at": "X1",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "q2",
+            "label": "\\times i",
+            "at": "X2",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "q3",
+            "label": "\\times i",
+            "at": "X3",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "q4",
+            "label": "\\times i",
+            "at": "X4",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now follow that turn around a circle. Here is the number one, an arrow of length one, pointing right. Multiply it by i, again and again.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Multiplying by i, again and again"
+            },
+            {
+              "do": "problem",
+              "text": "Multiply $1$ by $i$, again and again."
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One times i is i, and i is straight up. The arrow made a quarter turn, counterclockwise. Its length did not change.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "1\\times i=i",
+              "at": "is"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 90,
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "lN",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "arc1",
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "counterclockwise"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "length"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply by i again: i times i is i squared, which is negative one. The arrow turns another quarter and points left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "i\\times i=i^2=-1",
+              "at": "squared"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 180,
+              "at": "turns"
+            },
+            {
+              "do": "draw",
+              "target": "arc2",
+              "at": "turns"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q2",
+                "lW"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two quarter turns make a half turn, and a half turn is exactly what multiplying by negative one does. That is i squared equals negative one: the minus sign, made visible.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "arc1",
+                "arc2"
+              ],
+              "at": "Two",
+              "until": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "lW",
+              "at": "half",
+              "until": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "at": "squared"
+            },
+            {
+              "do": "text",
+              "text": "Two quarter turns make a half turn: $\\times(-1)$.",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "exactly",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lW",
+                "q2"
+              ],
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep turning. A third quarter lands on negative i, and the fourth brings the arrow home to one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 270,
+              "at": "third"
+            },
+            {
+              "do": "draw",
+              "target": "arc3",
+              "at": "third"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q3",
+                "lS"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "clear",
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "i^3=i^2\\cdot i=-i",
+              "fresh": true,
+              "at": "lands"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 360,
+              "at": "fourth"
+            },
+            {
+              "do": "draw",
+              "target": "arc4",
+              "at": "fourth"
+            },
+            {
+              "do": "show",
+              "target": "q4",
+              "at": "fourth"
+            },
+            {
+              "do": "write",
+              "tex": "i^4=i^2\\cdot i^2=(-1)(-1)=1",
+              "fresh": true,
+              "at": "home"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the powers of i cycle through four values, counterclockwise: one, i, negative one, negative i, and round again.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "term",
+              "word": "cycle of four",
+              "meaning": "$1,\\ i,\\ -1,\\ -i$, then again",
+              "at": "cycle"
+            },
+            {
+              "do": "highlight",
+              "target": "lE",
+              "at": "one",
+              "until": "i",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "lN",
+              "at": "i",
+              "nth": 2,
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "lW",
+              "at": "negative",
+              "until": "negative",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "lS",
+              "at": "negative",
+              "nth": 2,
+              "until": "round"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "round"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -1.8,
+          4.6,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            2,
+            0
+          ],
+          "P": [
+            2,
+            3
+          ],
+          "B": [
+            0,
+            2
+          ],
+          "R": [
+            -3,
+            2
+          ],
+          "M": [
+            -1.5,
+            2
+          ],
+          "IB": [
+            0,
+            -1.4
+          ],
+          "IT": [
+            0,
+            4.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "numline",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "imag",
+            "seg": [
+              "IB",
+              "IT"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ghost",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "up",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "arr",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "2+3i",
+            "at": "P",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lacross",
+            "label": "2",
+            "at": "across",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lup",
+            "label": "3",
+            "at": "up",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "2i",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lM",
+            "label": "3",
+            "at": "M",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lR",
+            "label": "-3+2i",
+            "at": "R",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "That worked for the arrow one. Now find i times two plus three i. Multiplying by i turns the whole arrow a quarter turn, so watch its two parts: the two right and the three up.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "i times a complex number"
+            },
+            {
+              "do": "problem",
+              "text": "Find $i(2+3i)$.",
+              "id": "pr3"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lP",
+                "ghost"
+              ],
+              "at": "find",
+              "until": "Multiplying"
+            },
+            {
+              "do": "highlight",
+              "target": "arr",
+              "at": "whole",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "two",
+              "nth": 3,
+              "until": "three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "up",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two to the right swings up, and becomes two up. The three that went up swings left, and becomes three to the left.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lacross",
+                "lup"
+              ],
+              "at": "swings"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "across",
+                "up",
+                "arr"
+              ],
+              "about": "O",
+              "deg": 90,
+              "at": "swings"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "becomes"
+            },
+            {
+              "do": "show",
+              "target": "lM",
+              "at": "left",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arrow lands at negative three plus two i. Check it with algebra: i times two is two i, and i times three i is three i squared, which is negative three. The same spot.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "lR",
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "i(2+3i)=2i+3i^2",
+              "at": "algebra"
+            },
+            {
+              "do": "write",
+              "tex": "=2i-3",
+              "at": "squared"
+            },
+            {
+              "do": "answer",
+              "tex": "-3+2i",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.8,
+          -1.2,
+          3.8,
+          6.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            2,
+            3
+          ],
+          "O2": [
+            0,
+            0
+          ],
+          "P2": [
+            2,
+            3
+          ],
+          "R": [
+            -1,
+            5
+          ],
+          "RX": [
+            -1,
+            0
+          ],
+          "RY": [
+            0,
+            5
+          ],
+          "R3": [
+            -3,
+            2
+          ],
+          "CM": [
+            1.3,
+            4.4
+          ],
+          "IB": [
+            0,
+            -1.2
+          ],
+          "IT": [
+            0,
+            5.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "numline",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "imag",
+            "seg": [
+              "IB",
+              "IT"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "orig",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lo",
+            "label": "2+3i",
+            "at": "orig",
+            "dir": "se",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "copy",
+            "vector": [
+              "O2",
+              "P2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "lc",
+            "label": "\\text{copy}",
+            "at": "copy",
+            "dir": "nw",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lR3",
+            "label": "-3+2i",
+            "at": "R3",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lCM",
+            "label": "i(2+3i)",
+            "at": "CM",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "gx",
+            "seg": [
+              "R",
+              "RX"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "gy",
+            "seg": [
+              "R",
+              "RY"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lY",
+            "label": "5i",
+            "at": "RY",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "sum",
+            "vector": [
+              "O",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "lsum",
+            "label": "-1+5i",
+            "at": "R",
+            "dir": "nw",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a product. Find two plus three i, times one plus i. Split one plus i into one and i. By the distributive property, that is the arrow, plus the arrow times i.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Multiplying two complex numbers"
+            },
+            {
+              "do": "problem",
+              "text": "Find $(2+3i)(1+i)$."
+            },
+            {
+              "do": "write",
+              "tex": "(2+3i)+(2+3i)i",
+              "fresh": true,
+              "at": "Split"
+            },
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "arrow",
+              "until": "plus",
+              "untilNth": 4
+            },
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "times",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Copy the arrow. Turn the copy a quarter turn, as i does, and it points to negative three plus two i.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "copy",
+                "lc"
+              ],
+              "at": "Copy"
+            },
+            {
+              "do": "hide",
+              "target": "lc",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "O2",
+              "deg": 90,
+              "at": "Turn"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": "lR3",
+              "at": "points"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide the turned copy, without turning it again, until its tail sits on the tip of the original.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lR3",
+              "at": "slide"
+            },
+            {
+              "do": "slide",
+              "target": "copy",
+              "by": [
+                2,
+                3
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "tip"
+            },
+            {
+              "do": "show",
+              "target": "lCM",
+              "at": "tail"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Predict where this lands. Sideways: two right, then three left, ends at negative one. Upward: three, then two more, makes five. So the sum ends at negative one plus five i.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "right",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "left",
+              "until": "ends"
+            },
+            {
+              "do": "draw",
+              "target": "gx",
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "Upward",
+              "until": "more"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "more",
+              "until": "makes"
+            },
+            {
+              "do": "draw",
+              "target": "gy",
+              "at": "makes"
+            },
+            {
+              "do": "show",
+              "target": "lY",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "sum",
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "lsum",
+              "at": "ends",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the algebra, which must find the same spot. Multiply out both parts of the split: four products in all, the ones many people call FOIL.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sum",
+                "lsum"
+              ],
+              "at": "same",
+              "until": "Multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "orig",
+                "copy"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two plus three i stays as it is. Two plus three i, times i, is two i plus three i squared.",
+          "pause": 1.78,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=2+3i+2i+3i^2",
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "stays",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Replace i squared with negative one, so three i squared is negative three. Group the parts: two minus three is negative one, and three i plus two i is five i. Negative one plus five i: exactly where the arrow landed.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2+3i+2i+3i^2",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=2+3i+2i-3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "2-3=-1",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "3i+2i=5i",
+              "fresh": true,
+              "at": "three",
+              "nth": 4
+            },
+            {
+              "do": "highlight",
+              "target": "gx",
+              "at": "two",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "gy",
+              "at": "three",
+              "nth": 4
+            },
+            {
+              "do": "answer",
+              "tex": "-1+5i",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sum",
+                "lsum"
+              ],
+              "at": "exactly"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -3.2,
+          5,
+          6.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            2,
+            3
+          ],
+          "B": [
+            1,
+            -2
+          ],
+          "O2": [
+            0,
+            0
+          ],
+          "B2": [
+            1,
+            -2
+          ],
+          "O3": [
+            0,
+            0
+          ],
+          "B3": [
+            1,
+            -2
+          ],
+          "S": [
+            3,
+            1
+          ],
+          "D": [
+            1,
+            5
+          ],
+          "NB": [
+            -1,
+            2
+          ],
+          "NB2": [
+            4.6,
+            4.6
+          ],
+          "IB": [
+            0,
+            -2.7
+          ],
+          "IT": [
+            0,
+            5.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "numline",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -2,
+              4
+            ],
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "imag",
+            "seg": [
+              "IB",
+              "IT"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "va",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "2+3i",
+            "at": "P",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "vb",
+            "vector": [
+              "O",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "lb",
+            "label": "1-2i",
+            "at": "B",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "vbc",
+            "vector": [
+              "O2",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "sum",
+            "vector": [
+              "O",
+              "S"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "lS",
+            "label": "3+i",
+            "at": "S",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "vneg",
+            "vector": [
+              "O3",
+              "B3"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "lneg",
+            "label": "-1+2i",
+            "at": "NB",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "dif",
+            "vector": [
+              "O",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "lD",
+            "label": "1+5i",
+            "at": "D",
+            "dir": "ne",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Adding and subtracting also have a picture. Take two plus three i and one minus two i. The second has imaginary part negative two, so its arrow goes one right and two down.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Add and subtract"
+            },
+            {
+              "do": "problem",
+              "text": "Add and subtract $2+3i$ and $1-2i$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "va",
+                "la"
+              ],
+              "at": "Take",
+              "until": "second"
+            },
+            {
+              "do": "draw",
+              "target": "vb",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "vb",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To add, slide a copy of it to the tip of the first arrow. We land three right and one up. In symbols, group real parts with real parts, and imaginary with imaginary: two plus one is three, and three i minus two i is i. Three plus i.",
+          "pause": 1.9,
+          "do": [
+            {
+              "do": "show",
+              "target": "vbc",
+              "at": "copy"
+            },
+            {
+              "do": "slide",
+              "target": "vbc",
+              "by": [
+                2,
+                3
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "draw",
+              "target": "sum",
+              "at": "land"
+            },
+            {
+              "do": "highlight",
+              "target": "sum",
+              "at": "three",
+              "until": "symbols"
+            },
+            {
+              "do": "clear",
+              "at": "symbols"
+            },
+            {
+              "do": "write",
+              "tex": "(2+3i)+(1-2i)",
+              "fresh": true,
+              "at": "symbols"
+            },
+            {
+              "do": "write",
+              "tex": "2+1=3",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "3i-2i=i",
+              "fresh": true,
+              "at": "three",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "lS",
+              "at": "Three",
+              "nth": 4
+            },
+            {
+              "do": "answer",
+              "tex": "3+i",
+              "at": "Three",
+              "nth": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To subtract, add the opposite. The opposite of one minus two i is a half turn of that arrow: negative one plus two i. Subtracting flips both signs of the number you subtract.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "vbc",
+                "sum",
+                "lS"
+              ],
+              "at": "subtract"
+            },
+            {
+              "do": "write",
+              "tex": "(2+3i)-(1-2i)",
+              "fresh": true,
+              "at": "subtract"
+            },
+            {
+              "do": "show",
+              "target": "vneg",
+              "at": "opposite",
+              "nth": 2
+            },
+            {
+              "do": "turn",
+              "target": "vneg",
+              "about": "O3",
+              "deg": 180,
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "lneg",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "(2+3i)+(-1+2i)",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vneg",
+                "lneg"
+              ],
+              "at": "flips"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide it onto the tip of the first arrow. Group the parts: two minus one is one, and three i plus two i is five i. We land at one plus five i.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(2+3i)+(-1+2i)",
+              "fresh": true,
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "vneg",
+              "by": [
+                2,
+                3
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "NB": "NB2"
+              },
+              "at": "Slide"
+            },
+            {
+              "do": "write",
+              "tex": "2-1=1",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "3i+2i=5i",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "dif",
+              "at": "land"
+            },
+            {
+              "do": "show",
+              "target": "lD",
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "1+5i",
+              "at": "five",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -2.3,
+          2.3,
+          2.3
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            1,
+            0
+          ],
+          "N": [
+            0,
+            1
+          ],
+          "W": [
+            -1,
+            0
+          ],
+          "S": [
+            0,
+            -1
+          ],
+          "XL": [
+            -1.9,
+            0
+          ],
+          "XR": [
+            1.9,
+            0
+          ],
+          "YB": [
+            0,
+            -1.9
+          ],
+          "YT": [
+            0,
+            1.9
+          ],
+          "T": {
+            "on": "unit",
+            "deg": 0
+          }
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "unit",
+            "circle": "O",
+            "r": 1,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "O",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "1",
+            "at": "E",
+            "dir": "se",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lN",
+            "label": "i",
+            "at": "N",
+            "dir": "ne",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lW",
+            "label": "-1",
+            "at": "W",
+            "dir": "sw",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lS",
+            "label": "-i",
+            "at": "S",
+            "dir": "se",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Simplify i to the seventeenth. Powers of i are repeated quarter turns, and four turns bring the arrow back to the start, so whole laps can be thrown away.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Powers of i repeat every four"
+            },
+            {
+              "do": "problem",
+              "text": "Simplify $i^{17}$."
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "repeated",
+              "until": "four"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 360,
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Four turns: a full lap, back to $1$.",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "lE",
+              "at": "start"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventeen is four times four, plus one. Sixteen turns change nothing, and one turn is left: i.",
+          "pause": 1.68,
+          "do": [
+            {
+              "do": "write",
+              "tex": "17=4\\cdot4+1",
+              "at": "Seventeen"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 1440,
+              "at": "Sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "i^{17}=(i^4)^4\\cdot i=1\\cdot i",
+              "at": "Sixteen"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 1530,
+              "at": "left"
+            },
+            {
+              "do": "answer",
+              "tex": "i",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So here is the rule. Divide the exponent by four and keep the remainder. Remainder zero gives one, one gives i, two gives negative one, and three gives negative i.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{remainder}:\\ 0,\\ 1,\\ 2,\\ 3",
+              "fresh": true,
+              "at": "rule"
+            },
+            {
+              "do": "write",
+              "tex": "i^n:\\ 1,\\ i,\\ -1,\\ -i",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a longer one, where x is a real number. Replace each power of i first, and only then collect.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Simplify $-2xi^{2}-3i^{4}+2xi^{11}-3xi^{6}$, with $x$ real."
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "Replace",
+              "until": "only"
+            },
+            {
+              "do": "highlight",
+              "target": "lN",
+              "at": "collect"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "i squared is negative one. i to the fourth is one. Eleven is eight plus three, so i to the eleventh is negative i. Six is four plus two, so i to the sixth is negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 1620,
+              "at": "squared"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 1800,
+              "at": "fourth"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 2070,
+              "at": "eleventh"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 2340,
+              "at": "sixth"
+            },
+            {
+              "do": "write",
+              "tex": "=-2x(-1)-3+2x(-i)-3x(-1)",
+              "at": "sixth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply and collect. The real parts: two x plus three x is five x, then minus three. The imaginary part is negative two x.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=2x-3-2xi+3x",
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=(2x+3x-3)-2xi",
+              "at": "real"
+            },
+            {
+              "do": "answer",
+              "tex": "(5x-3)-2xi",
+              "at": "imaginary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -3.4,
+          8.4,
+          3.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "N2": [
+            0,
+            2
+          ],
+          "S2": [
+            0,
+            -2
+          ],
+          "C": [
+            7,
+            -2
+          ],
+          "CX": [
+            7,
+            0
+          ],
+          "IB": [
+            0,
+            -3
+          ],
+          "IT": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "numline",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -2,
+              8
+            ],
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "imag",
+            "seg": [
+              "IB",
+              "IT"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "vN",
+            "vector": [
+              "O",
+              "N2"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "lN",
+            "label": "2i",
+            "at": "N2",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "vS",
+            "vector": [
+              "O",
+              "S2"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "lS",
+            "label": "-2i",
+            "at": "S2",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "cr",
+            "seg": [
+              "O",
+              "CX"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "cd",
+            "seg": [
+              "CX",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "vC",
+            "vector": [
+              "O",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "lcr",
+            "label": "7",
+            "at": "cr",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lcd",
+            "label": "-2",
+            "at": "cd",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lC",
+            "label": "7-2i",
+            "at": "C",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Write seven minus the square root of negative four in the form a plus b i. We need a number whose square is negative four. Try two i: two i squared is four times i squared, and that is negative four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Square roots of negative numbers"
+            },
+            {
+              "do": "problem",
+              "text": "Write $7-\\sqrt{-4}$ in the form $a+bi$."
+            },
+            {
+              "do": "highlight",
+              "target": "numline",
+              "at": "root",
+              "until": "form"
+            },
+            {
+              "do": "highlight",
+              "target": "imag",
+              "at": "whose",
+              "until": "Try"
+            },
+            {
+              "do": "draw",
+              "target": "vN",
+              "at": "Try"
+            },
+            {
+              "do": "show",
+              "target": "lN",
+              "at": "Try"
+            },
+            {
+              "do": "write",
+              "tex": "(2i)^2=2^2\\cdot i^2=4(-1)=-4",
+              "fresh": true,
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the square root of negative four, as the radical sign means it, is two i. The radical names one value, the upward one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{-4}=2i",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vN",
+                "lN"
+              ],
+              "at": "upward"
+            },
+            {
+              "do": "highlight",
+              "target": "vN",
+              "at": "means",
+              "until": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But negative two i also squares to negative four. So x squared equals negative four has two solutions, two i and negative two i: one up, one down.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "vS",
+              "at": "negative",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "lS",
+              "at": "negative",
+              "nth": 1
+            },
+            {
+              "do": "clear",
+              "at": "squares"
+            },
+            {
+              "do": "write",
+              "tex": "(-2i)^2=4i^2=-4",
+              "fresh": true,
+              "at": "squares"
+            },
+            {
+              "do": "text",
+              "text": "$x^2=-4$ has two solutions: $x=\\pm2i$.",
+              "at": "solutions"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vN",
+                "lN"
+              ],
+              "at": "up",
+              "until": "down"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vS",
+                "lS"
+              ],
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In general, for m greater than zero, the square root of negative m is i times the square root of m. Pull out the i first.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{-m}=i\\sqrt m\\quad(m>0)",
+              "fresh": true,
+              "at": "general"
+            },
+            {
+              "do": "text",
+              "text": "Pull out the $i$ first, then take the root.",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our problem: seven minus the square root of negative four is seven minus two i. Its real part is seven, and its imaginary part is negative two: seven right, two down.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "vN",
+                "lN",
+                "vS",
+                "lS"
+              ],
+              "at": "problem"
+            },
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "7-\\sqrt{-4}=7-2i",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "draw",
+              "target": "cr",
+              "at": "seven",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "lcr",
+              "at": "seven",
+              "nth": 3
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cd",
+                "vC"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "lcd",
+                "lC"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "7-2i",
+              "at": "imaginary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -1.3,
+          5.8,
+          5.8
+        ],
+        "points": {
+          "Q00": [
+            0,
+            0
+          ],
+          "Q30": [
+            3,
+            0
+          ],
+          "Q50": [
+            5,
+            0
+          ],
+          "Q33": [
+            3,
+            3
+          ],
+          "Q03": [
+            0,
+            3
+          ],
+          "Q53": [
+            5,
+            3
+          ],
+          "Q05": [
+            0,
+            5
+          ],
+          "Q35": [
+            3,
+            5
+          ],
+          "Q55": [
+            5,
+            5
+          ],
+          "C1": [
+            1.5,
+            1.5
+          ],
+          "C2": [
+            4,
+            1.5
+          ],
+          "C3": [
+            1.5,
+            4
+          ],
+          "C4": [
+            4,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "sq",
+            "poly": [
+              "Q00",
+              "Q30",
+              "Q33",
+              "Q03"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "rs",
+            "poly": [
+              "Q30",
+              "Q50",
+              "Q53",
+              "Q33"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "ts",
+            "poly": [
+              "Q03",
+              "Q33",
+              "Q35",
+              "Q05"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "hole1",
+            "seg": [
+              "Q35",
+              "Q55"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "hole2",
+            "seg": [
+              "Q55",
+              "Q53"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "cn",
+            "poly": [
+              "Q33",
+              "Q53",
+              "Q55",
+              "Q35"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "lx2",
+            "label": "x^2",
+            "at": "C1",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "l2x1",
+            "label": "2x",
+            "at": "C2",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "l2x2",
+            "label": "2x",
+            "at": "C3",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "lq",
+            "label": "?",
+            "at": "C4",
+            "dir": "c",
+            "size": "xl",
+            "ink": "muted"
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "C4",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink"
+          },
+          {
+            "id": "dx1",
+            "dim": [
+              "Q00",
+              "Q30"
+            ],
+            "side": "s",
+            "tex": "x"
+          },
+          {
+            "id": "d21",
+            "dim": [
+              "Q30",
+              "Q50"
+            ],
+            "side": "s",
+            "tex": "2"
+          },
+          {
+            "id": "dx2",
+            "dim": [
+              "Q00",
+              "Q03"
+            ],
+            "side": "w",
+            "tex": "x"
+          },
+          {
+            "id": "d22",
+            "dim": [
+              "Q03",
+              "Q05"
+            ],
+            "side": "w",
+            "tex": "2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Solve two x squared plus eight x plus twenty-six equals zero, over the complex numbers. Divide every term by two, so x squared has coefficient one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Complete the square"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $2x^2+8x+26=0$ over the complex numbers."
+            },
+            {
+              "do": "text",
+              "text": "Divide every term by $2$.",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+4x+13=0",
+              "at": "coefficient"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq",
+                "lx2",
+                "dx1",
+                "dx2"
+              ],
+              "at": "squared",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move thirteen across: x squared plus four x equals negative thirteen. Picture the left side: a square, x by x, and two strips, each two by x. A square with a corner missing. The picture only shows which piece is missing; the algebra holds for any x, complex too.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x^2+4x=-13",
+              "at": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "Picture",
+              "until": "strips"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rs",
+                "ts",
+                "l2x1",
+                "l2x2",
+                "d21",
+                "d22"
+              ],
+              "at": "strips"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hole1",
+                "hole2"
+              ],
+              "at": "missing"
+            },
+            {
+              "do": "show",
+              "target": "lq",
+              "at": "missing"
+            },
+            {
+              "do": "highlight",
+              "target": "lq",
+              "at": "missing",
+              "nth": 2,
+              "until": "algebra"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dx1",
+                "dx2"
+              ],
+              "at": "any"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The missing corner is two by two: four. Add four to both sides, so the equation stays true. Now the left side is one complete square: x plus two, squared.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sq",
+                "rs",
+                "ts",
+                "cn"
+              ],
+              "at": "complete",
+              "until": "plus"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lq",
+                "hole1",
+                "hole2"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cn",
+                "l4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+4x=-13",
+              "fresh": true,
+              "at": "corner"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+4x+4=-13+4",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2)^2=-9",
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number whose square is negative nine is plus or minus three i. So x plus two is plus or minus three i, and subtracting two gives x equals negative two plus or minus three i.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x+2=\\pm3i",
+              "at": "minus",
+              "nth": 1
+            },
+            {
+              "do": "answer",
+              "tex": "x=-2\\pm3i",
+              "at": "subtracting"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5,
+          -4.2,
+          3,
+          4.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Z1": [
+            -2,
+            3
+          ],
+          "Z2": [
+            -2,
+            -3
+          ],
+          "M": [
+            -2,
+            0
+          ],
+          "IB": [
+            0,
+            -3.9
+          ],
+          "IT": [
+            0,
+            3.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "numline",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              2
+            ],
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "imag",
+            "seg": [
+              "IB",
+              "IT"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "O",
+              "Z1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "O",
+              "Z2"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "l1",
+            "label": "-2+3i",
+            "at": "Z1",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l2",
+            "label": "-2-3i",
+            "at": "Z2",
+            "dir": "w",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "mir",
+            "seg": [
+              "Z1",
+              "Z2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "blue",
+            "r": 10
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Check x equals negative two plus three i in the original equation. First, x squared is four, minus twelve i, plus nine i squared: negative five minus twelve i.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Check in the original equation"
+            },
+            {
+              "do": "problem",
+              "text": "Check $x=-2+3i$ in $2x^2+8x+26=0$."
+            },
+            {
+              "do": "draw",
+              "target": "v1",
+              "at": "Check"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "x^2=4-12i+9i^2",
+              "fresh": true,
+              "at": "First"
+            },
+            {
+              "do": "write",
+              "tex": "=-5-12i",
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then two x squared is negative ten minus twenty-four i, and eight x is negative sixteen plus twenty-four i. Add twenty-six. The i terms cancel, and negative ten minus sixteen plus twenty-six is zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2x^2=-10-24i",
+              "fresh": true,
+              "at": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "8x=-16+24i",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Add $26$. The $i$ terms cancel:",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "-10-16+26=0",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other answer, negative two minus three i, is its mirror image across the real axis: the same real part, the opposite imaginary part. Its check is the same with every i flipped, so it gives zero too.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "v2",
+              "at": "other"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "minus"
+            },
+            {
+              "do": "draw",
+              "target": "mir",
+              "at": "mirror"
+            },
+            {
+              "do": "clear",
+              "at": "mirror"
+            },
+            {
+              "do": "text",
+              "text": "Mirror image: same real part, opposite imaginary part.",
+              "at": "mirror"
+            },
+            {
+              "do": "show",
+              "target": "dM",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Flip every $i$ in the check: the sum is $0$ again.",
+              "at": "flipped"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We call them conjugates. With real coefficients, nonreal solutions always come as a conjugate pair, because the plus or minus of the square root gives opposite imaginary parts.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "term",
+              "word": "conjugates",
+              "meaning": "same real part, opposite imaginary parts",
+              "at": "conjugates"
+            },
+            {
+              "do": "highlight",
+              "target": "dM",
+              "at": "real",
+              "until": "pair"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2"
+              ],
+              "at": "pair",
+              "until": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l1",
+                "l2"
+              ],
+              "at": "opposite"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run it backward to build an equation from its solutions. From negative two plus or minus three i, x plus two squared is negative nine. Expand, add nine: x squared plus four x plus thirteen equals zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Build it back from the pair:",
+              "at": "backward"
+            },
+            {
+              "do": "write",
+              "tex": "x+2=\\pm3i",
+              "fresh": true,
+              "at": "From"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2)^2=-9",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+4x+4=-9",
+              "at": "Expand"
+            },
+            {
+              "do": "answer",
+              "tex": "x^2+4x+13=0",
+              "at": "nine",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Do the completing once, with letters. Start with A x squared plus B x plus C equals zero, A not zero. Multiply by four A.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The quadratic formula is completing the square, once and for all"
+            },
+            {
+              "do": "write",
+              "tex": "Ax^2+Bx+C=0",
+              "fresh": true,
+              "at": "Start"
+            },
+            {
+              "do": "text",
+              "text": "with $A\\neq0$",
+              "tone": "muted",
+              "at": "not"
+            },
+            {
+              "do": "write",
+              "tex": "4A^2x^2+4ABx+4AC=0",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why multiply by four A, instead of dividing by A? It keeps fractions away, and the first term becomes two A x, squared. The middle term, four A B x, is two times two A x times B.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Multiply, not divide: no fractions.",
+              "at": "fractions"
+            },
+            {
+              "do": "text",
+              "text": "$4A^2x^2=(2Ax)^2$",
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "$4ABx=2\\cdot(2Ax)\\cdot B$",
+              "at": "middle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So move four A C across, and add B squared to both sides. The left side is now a perfect square: two A x plus B, squared.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "4A^2x^2+4ABx=-4AC",
+              "fresh": true,
+              "at": "move"
+            },
+            {
+              "do": "write",
+              "tex": "4A^2x^2+4ABx+B^2=B^2-4AC",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "(2Ax+B)^2=B^2-4AC",
+              "at": "now"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take both square roots, plus or minus. Subtract B, then divide by two A. That is the quadratic formula.",
+          "pause": 2.25,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(2Ax+B)^2=B^2-4AC",
+              "fresh": true,
+              "at": "Take"
+            },
+            {
+              "do": "write",
+              "tex": "2Ax+B=\\pm\\sqrt{B^2-4AC}",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "2Ax=-B\\pm\\sqrt{B^2-4AC}",
+              "at": "Subtract"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\dfrac{-B\\pm\\sqrt{B^2-4AC}}{2A}",
+              "at": "formula"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read it aloud: x equals negative B, plus or minus the square root of B squared minus four A C, all over two A.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\dfrac{-B\\pm\\sqrt{B^2-4AC}}{2A}",
+              "at": "Read"
+            },
+            {
+              "do": "text",
+              "text": "On top: $-B\\pm\\sqrt{B^2-4AC}$",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "All over $2A$",
+              "at": "over"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.2,
+          -2.6,
+          4.2,
+          12
+        ],
+        "stretch": true,
+        "points": {
+          "R1a": [
+            -1.4142,
+            0
+          ],
+          "R1b": [
+            1.4142,
+            0
+          ],
+          "R2": [
+            0,
+            0
+          ],
+          "K": [
+            0.4,
+            11.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "p1",
+            "plot": "x^2-2",
+            "from": -3,
+            "to": 3,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "d1a",
+            "dot": "R1a",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "d1b",
+            "dot": "R1b",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "c1",
+            "label": "\\text{crosses twice}",
+            "at": "K",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "p2",
+            "plot": "x^2",
+            "from": -3,
+            "to": 3,
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "d2",
+            "dot": "R2",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "c2",
+            "label": "\\text{touches once}",
+            "at": "K",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "p3",
+            "plot": "x^2+2",
+            "from": -2.8,
+            "to": 2.8,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "c3",
+            "label": "\\text{never reaches the axis}",
+            "at": "K",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "p4",
+            "plot": "2*x^2-5*x+7",
+            "from": 0.15,
+            "to": 3,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "c4",
+            "label": "\\text{never reaches the axis}",
+            "at": "K",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The part under the root, B squared minus four A C, is the discriminant. The graph of y equals A x squared plus B x plus C is a parabola, and the real solutions are where it meets the x-axis.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The discriminant sorts solutions"
+            },
+            {
+              "do": "term",
+              "word": "discriminant",
+              "meaning": "$B^2-4AC$, the part under the root",
+              "at": "part"
+            },
+            {
+              "do": "text",
+              "text": "$y=Ax^2+Bx+C$: a parabola",
+              "at": "graph"
+            },
+            {
+              "do": "draw",
+              "target": "p1",
+              "at": "parabola"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1a",
+                "d1b"
+              ],
+              "at": "meets"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Positive: two real solutions, and the parabola crosses the axis twice. Zero: one repeated solution, and it just touches. Negative: the square root is i times a real number, so the solutions are a conjugate pair, and the parabola never reaches the axis.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "Positive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1a",
+                "d1b"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "text",
+              "text": "$>0$: two real solutions",
+              "at": "Positive"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p1",
+                "d1a",
+                "d1b",
+                "c1"
+              ],
+              "at": "Zero"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "p2",
+                "d2"
+              ],
+              "at": "Zero"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "Zero"
+            },
+            {
+              "do": "text",
+              "text": "$=0$: one repeated solution",
+              "at": "Zero"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p2",
+                "d2",
+                "c2"
+              ],
+              "at": "Negative"
+            },
+            {
+              "do": "draw",
+              "target": "p3",
+              "at": "Negative"
+            },
+            {
+              "do": "text",
+              "text": "$<0$: two nonreal solutions",
+              "at": "conjugate"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Solve two x squared minus five x equals negative seven. First put it in the form A x squared plus B x plus C equals zero: add seven to both sides. Then A is two, B is negative five, and C is seven.",
+          "pause": 1.86,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p3",
+                "c3"
+              ]
+            },
+            {
+              "do": "problem",
+              "text": "Solve $2x^2-5x=-7$."
+            },
+            {
+              "do": "text",
+              "text": "Form: $Ax^2+Bx+C=0$",
+              "tone": "muted",
+              "at": "form"
+            },
+            {
+              "do": "write",
+              "tex": "2x^2-5x+7=0",
+              "at": "add"
+            },
+            {
+              "do": "draw",
+              "target": "p4",
+              "at": "add"
+            },
+            {
+              "do": "text",
+              "text": "$A=2,\\ B=-5,\\ C=7$",
+              "at": "seven",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The discriminant is negative five squared minus four times two times seven: twenty-five minus fifty-six, which is negative thirty-one. Negative, so the solutions are complex, and the parabola never reaches the axis.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$A=2,\\ B=-5,\\ C=7$"
+            },
+            {
+              "do": "write",
+              "tex": "(-5)^2-4\\cdot2\\cdot7",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "=25-56",
+              "at": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "=-31",
+              "at": "which"
+            },
+            {
+              "do": "highlight",
+              "target": "p4",
+              "at": "Negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "parabola"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put it in the formula. Negative B is five, plus or minus the square root of negative thirty-one, over two A, which is four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$A=2,\\ B=-5,\\ C=7$"
+            },
+            {
+              "do": "text",
+              "text": "$B^2-4AC=-31$"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\dfrac{-B\\pm\\sqrt{B^2-4AC}}{2A}",
+              "fresh": true,
+              "at": "formula"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\dfrac{5\\pm\\sqrt{-31}}{4}",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "p4",
+              "at": "four",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That root is i times the square root of thirty-one. Both terms on top share the denominator four, so the real part is five fourths, and the imaginary part is plus or minus the square root of thirty-one over four.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\dfrac{5\\pm i\\sqrt{31}}{4}",
+              "fresh": true,
+              "at": "root"
+            },
+            {
+              "do": "highlight",
+              "target": "p4",
+              "at": "times"
+            },
+            {
+              "do": "text",
+              "text": "Both terms share the denominator $4$.",
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": "c4",
+              "at": "denominator",
+              "until": "real"
+            },
+            {
+              "do": "highlight",
+              "target": "p4",
+              "at": "part"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\dfrac54\\pm\\dfrac{\\sqrt{31}}{4}\\,i",
+              "at": "imaginary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which method should you use? Let the form choose. A square alone: take roots. Anything else: complete the square, or use the formula, which is the same completed square.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Choose the method by the form"
+            },
+            {
+              "do": "text",
+              "text": "A square alone, like $x^2=-4$: take the roots.",
+              "at": "Let"
+            },
+            {
+              "do": "text",
+              "text": "Anything else: complete the square, or use the formula.",
+              "at": "Anything"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -2.3,
+          2.3,
+          2.3
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            1,
+            0
+          ],
+          "N": [
+            0,
+            1
+          ],
+          "W": [
+            -1,
+            0
+          ],
+          "S": [
+            0,
+            -1
+          ],
+          "XL": [
+            -1.9,
+            0
+          ],
+          "XR": [
+            1.9,
+            0
+          ],
+          "YB": [
+            0,
+            -1.9
+          ],
+          "YT": [
+            0,
+            1.9
+          ],
+          "T": {
+            "on": "unit",
+            "deg": 0
+          },
+          "U": {
+            "on": "unit",
+            "deg": 360
+          },
+          "A1": [
+            0.5,
+            0
+          ],
+          "A2": [
+            0.4619,
+            0.1913
+          ],
+          "A3": [
+            0.3536,
+            0.3536
+          ],
+          "A4": [
+            0.1913,
+            0.4619
+          ],
+          "A5": [
+            0,
+            0.5
+          ],
+          "B2": [
+            -0.1913,
+            0.4619
+          ],
+          "B3": [
+            -0.3536,
+            0.3536
+          ],
+          "B4": [
+            -0.4619,
+            0.1913
+          ],
+          "B5": [
+            -0.5,
+            0
+          ],
+          "C2": [
+            -0.4619,
+            -0.1913
+          ],
+          "C3": [
+            -0.3536,
+            -0.3536
+          ],
+          "C4": [
+            -0.1913,
+            -0.4619
+          ],
+          "C5": [
+            0,
+            -0.5
+          ],
+          "D2": [
+            0.1913,
+            -0.4619
+          ],
+          "D3": [
+            0.3536,
+            -0.3536
+          ],
+          "D4": [
+            0.4619,
+            -0.1913
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "unit",
+            "circle": "O",
+            "r": 1,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ccw1",
+            "curve": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "ccw2",
+            "curve": [
+              "A5",
+              "B2",
+              "B3",
+              "B4",
+              "B5"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "cw1",
+            "curve": [
+              "A1",
+              "D4",
+              "D3",
+              "D2",
+              "C5"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "cw2",
+            "curve": [
+              "C5",
+              "C4",
+              "C3",
+              "C2",
+              "B5"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "O",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "arrow2",
+            "vector": [
+              "O",
+              "U"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "lE",
+            "label": "1",
+            "at": "E",
+            "dir": "se",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lN",
+            "label": "i",
+            "at": "N",
+            "dir": "ne",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lW",
+            "label": "-1",
+            "at": "W",
+            "dir": "sw",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lS",
+            "label": "-i",
+            "at": "S",
+            "dir": "se",
+            "size": "l",
+            "ink": "ink",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the first question: what number, multiplied by itself, gives negative one?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What number times itself is -1?"
+            },
+            {
+              "do": "problem",
+              "text": "What number, multiplied by itself, gives $-1$?"
+            },
+            {
+              "do": "highlight",
+              "target": "lW",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "i is one answer. Times i is a quarter turn, so i times i is two quarter turns, counterclockwise: the half turn to negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "i\\cdot i=-1",
+              "fresh": true,
+              "at": "answer"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 90,
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "ccw1",
+              "at": "two"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": 180,
+              "at": "counterclockwise"
+            },
+            {
+              "do": "draw",
+              "target": "ccw2",
+              "at": "counterclockwise"
+            },
+            {
+              "do": "highlight",
+              "target": "lW",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative i is the other answer. Two quarter turns clockwise, through negative i, land on negative one too.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "arrow2",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "(-i)(-i)=-1",
+              "fresh": true,
+              "at": "other"
+            },
+            {
+              "do": "glide",
+              "point": "U",
+              "deg": 270,
+              "at": "clockwise"
+            },
+            {
+              "do": "draw",
+              "target": "cw1",
+              "at": "clockwise"
+            },
+            {
+              "do": "highlight",
+              "target": "lS",
+              "at": "through"
+            },
+            {
+              "do": "glide",
+              "point": "U",
+              "deg": 180,
+              "at": "land"
+            },
+            {
+              "do": "draw",
+              "target": "cw2",
+              "at": "land"
+            },
+            {
+              "do": "highlight",
+              "target": "lW",
+              "at": "too"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So use ordinary arithmetic, and replace i squared with negative one. Every negative number has two square roots, like plus or minus two i for negative four.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Use ordinary arithmetic.",
+              "at": "ordinary"
+            },
+            {
+              "do": "text",
+              "text": "Replace $i^2$ with $-1$.",
+              "at": "replace"
+            },
+            {
+              "do": "text",
+              "text": "Every negative number has two square roots, like $\\pm2i$ for $-4$.",
+              "at": "Every"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
