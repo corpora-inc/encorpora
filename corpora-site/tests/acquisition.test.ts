@@ -25,12 +25,15 @@ test('ad identifiers travel only in a first-party POST and are removed from the 
   assert.equal(body.labels.creative,'efa-math'); assert.ok(!JSON.stringify(body).includes('not-collected'));
   assert.ok(!result.replaced[0].includes('gclid')&&!result.replaced[0].includes('fbclid'));
 });
-test('privacy signals clear the opaque reference without transmitting ad identifiers',()=>{
-  for(const privacy of [{globalPrivacyControl:true},{doNotTrack:'1'}]) {
-    const result=run('?fbclid=Private_Click',privacy);
-    assert.deepEqual(JSON.parse(result.sent[0].options.body),{optOut:true});
-    assert.equal(result.replaced[0],'/esa/arkansas-efa/');
-  }
+test('Global Privacy Control clears the opaque reference without transmitting ad identifiers',()=>{
+  const result=run('?fbclid=Private_Click',{globalPrivacyControl:true});
+  assert.deepEqual(JSON.parse(result.sent[0].options.body),{optOut:true});
+  assert.equal(result.replaced[0],'/esa/arkansas-efa/');
+});
+test('Do Not Track alone does not stop ad-click collection (the app and server ignore it too)',()=>{
+  const result=run('?fbclid=Meta_DNT&gclid=Google_DNT',{doNotTrack:'1'});
+  assert.deepEqual(JSON.parse(result.sent[0].options.body).clicks,[{provider:'google',identifiers:{gclid:'Google_DNT'}},{provider:'meta',identifiers:{fbclid:'Meta_DNT'}}]);
+  assert.equal(result.replaced[0],'/esa/arkansas-efa/');
 });
 test('learner routes, organic visits and malformed or duplicate identifiers do not capture',()=>{
   for(const result of [run('?gclid=Click',{},'/try','','/esa/arkansas-efa/'),run('?gclid=Click',{},'/esa/arkansas-efa/','',null),run('?utm_source=google'),run('?gclid=one&gclid=two'),run('?gclid=person%40example.test')]) assert.equal(result.sent.length,0);
@@ -141,11 +144,12 @@ test('every education-funds guide and the funds index record a click, with or wi
     assert.equal(bare.replaced[0],`${path}?utm_source=google`);
     const labelled=JSON.parse(run('?gclid=Guide_1&utm_campaign=az-esa-launch&utm_source=google&utm_medium=cpc&utm_content=az-esa-math',{},path).sent[0].options.body);
     assert.deepEqual(labelled.labels,{campaign:'az-esa-launch',source:'google',medium:'cpc',creative:'az-esa-math'});
-    for(const privacy of [{globalPrivacyControl:true},{doNotTrack:'1'}]){
-      const optedOut=run('?gclid=Guide_1',privacy,path);
-      assert.deepEqual(JSON.parse(optedOut.sent[0].options.body),{optOut:true});
-      assert.equal(optedOut.replaced[0],path);
-    }
+    const optedOut=run('?gclid=Guide_1',{globalPrivacyControl:true},path);
+    assert.deepEqual(JSON.parse(optedOut.sent[0].options.body),{optOut:true});
+    assert.equal(optedOut.replaced[0],path);
+    const dnt=run('?gclid=Guide_1',{doNotTrack:'1'},path);
+    assert.deepEqual(JSON.parse(dnt.sent[0].options.body),{clicks:[{provider:'google',identifiers:{gclid:'Guide_1'}}],sourcePath:path});
+    assert.equal(dnt.replaced[0],path);
   }
 });
 

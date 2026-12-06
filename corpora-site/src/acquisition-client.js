@@ -15,7 +15,9 @@
     for (const key of ids) query.delete(key);
     try { history.replaceState(history.state, "", location.pathname + (query.size ? `?${query}` : "") + location.hash); } catch {}
   }
-  const optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1";
+  // Global Privacy Control is the binding opt-out. Do Not Track has no legal
+  // force and is ignored, as in the AMP app and on the server (#2334).
+  const optedOut = navigator.globalPrivacyControl === true;
   const clicks = [];
   if (Object.keys(google).length) clicks.push({provider:"google",identifiers:google});
   if (!optedOut && fbclid) {
