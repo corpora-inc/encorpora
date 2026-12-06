@@ -138,8 +138,10 @@ export const configSchema = z
       });
   });
 export type SiteConfig = z.infer<typeof configSchema>;
-/** The build's date (UTC), the day guidance reviews are judged against. */
-export const buildDay = () => new Date().toISOString().slice(0, 10);
+/** The build's date (UTC), the day guidance reviews are judged against:
+ * read once, so the warnings and every page of one build agree. */
+let day: string | undefined;
+export const buildDay = () => (day ??= new Date().toISOString().slice(0, 10));
 /** A route whose `reviewedUntil` has passed. It still publishes: its pages
  * say when the guidance was last reviewed instead of claiming it is valid. */
 export const reviewExpired = (
@@ -160,7 +162,9 @@ export async function loadConfig(
     const entry = `${route.state} ${route.program}, reviewed until ${route.reviewedUntil}`;
     console.warn(`Funding guidance review expired: ${entry}`);
     if (process.env.GITHUB_ACTIONS)
-      console.log(`::warning title=Funding guidance review expired::${entry}`);
+      console.log(
+        `::warning title=Funding guidance review expired::${entry.replaceAll("%", "%25")}`,
+      );
   }
   return config;
 }

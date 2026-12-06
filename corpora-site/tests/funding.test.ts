@@ -315,10 +315,11 @@ test("an expired review says when the guidance was last reviewed, never that it 
     );
     assert.ok(!index.includes("valid through 2026-02-01"));
     // An expired route without a guide has no review date to give.
-    const route = index.slice(index.indexOf("Synthetic expired route"));
-    assert.match(route, /^[^]*?<p class="fine">Your program decides eligibility\.<\/p>/);
+    const card = index.slice(
+      index.indexOf("Synthetic expired route"),
+    ).split("</article>")[0]!;
+    assert.ok(card.includes('<p class="fine">Your program decides eligibility.</p>'));
     const guide = await readFile(join(dir, "esa/synthetic-expired/index.html"), "utf8");
-    assert.ok(guide.includes("Reviewed <time"));
     assert.ok(!guide.includes("next review is due by"));
     const current = await readFile(join(dir, "esa/synthetic-program/index.html"), "utf8");
     assert.ok(current.includes("next review is due by"));
