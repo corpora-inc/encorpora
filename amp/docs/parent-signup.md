@@ -53,11 +53,25 @@ Merged: migration 0167 dropped the 0072 trigger `amp_suppress_acquisition_follow
 
 Setting `ACQUISITION_MAIL_LIVE` back to false stops every automatic mail at its next row (`founder-managed`).
 
-Bounces and complaints are not read back yet. A provider refusal (400, 409, 422) stops the row. A 401 or 403 means our key or sending setup is wrong: the row is not stopped and retries under its usual limits, and the run ends at once.
+A provider refusal (400, 409, 422) stops the row. A 401 or 403 means our key or sending setup is wrong: the row is not stopped and retries under its usual limits, and the run ends at once.
+
+### Bounces and complaints
+
+The follow-up job reads them back after it sends (`readBack`, `src/parent-followup/readback.ts`; migration 0169). It looks up recently accepted automatic mail by the provider id kept in the row's `receipt`, with Resend's retrieve-email endpoint (`GET /emails/{id}`, https://resend.com/docs/api-reference/emails/retrieve-email) and its `last_event`. Never in a request.
+
+- **Hard bounce** (`bounced`, a permanent rejection; or `suppressed`, the provider's own list of past hard bounces and complaints): the row records `delivery_status` `bounced`. Every unsent automatic row of the account stops (`bounced`), the planner queues no more, and the worker stops any row that gets queued anyway. The acquisition contact is suppressed (`suppression_reason` `bounce`) with a `bounce` event (`app-bounced-<row>`), so the hand pipeline holds it too (`do_not_contact`).
+- **Complaint** (`complained`, marked as spam): the same with `complained`, suppression reason `complaint` and an `optout` event. It is also an unsubscribe: `unsubscribed_at` is set and `newsletter` turned off.
+- **Delivered** (`delivered`, `opened`, `clicked`): recorded, nothing else. Asked again every 6 hours, because a complaint only ever follows delivery.
+- **Soft bounce** (`delivery_delayed`; Resend retries up to 14 hours, then reports `bounced`), `sent`, `queued` or anything new: nothing changes; asked again after 5, 10, 20 … up to 360 minutes.
+- **Failed or canceled**: recorded as `failed`, final, no action on the account.
+
+Bounced, complained and failed are final and never asked again. Nothing is asked about a message more than 72 hours after acceptance or more than 24 times. A run makes at most 10 lookups (`READBACK_LIMIT`), one at a time, each with a 4-second timeout; Resend allows 10 requests a second per team.
+
+Failures are logged and never touch sending. A 401 or 403 on a lookup means the key cannot read (a sending-only key gets 401 `restricted_api_key`; read-back needs a full-access key): one `parent-followup-readback-off` warning line per run with the status, and no more lookups that run. A 429, a 5xx, a timeout or a network fault backs that message off, logs `parent-followup-readback-retry` with the reason, and ends the run's lookups; a 404 backs off that message only. Logs carry statuses and reasons, never an address, id or key.
 
 ## Operations
 
-Set `AMP_PARENT_FOLLOWUP=enabled`, the existing `AMP_ACCOUNTS_URL`, `AMP_MAIL_FROM`, `AMP_MAIL_RESEND_API_KEY`, and the company’s deliverable `AMP_PARENT_FOLLOWUP_POSTAL_ADDRESS` in private runtime configuration. Schedule `npm run parent:followup` every minute. The job queues what is due, sends at most 20 due messages per run and removes expired signup intents. Its log line counts rows sent, unclear and stopped by reason. A 401 or 403 from the provider ends the run with an error line naming the status (`parent-followup-provider-setup`) and the job exits 1. Run only one production schedule; stage uses synthetic recipients and transport stubs.
+Set `AMP_PARENT_FOLLOWUP=enabled`, the existing `AMP_ACCOUNTS_URL`, `AMP_MAIL_FROM`, `AMP_MAIL_RESEND_API_KEY`, and the company’s deliverable `AMP_PARENT_FOLLOWUP_POSTAL_ADDRESS` in private runtime configuration. Schedule `npm run parent:followup` every minute. The job queues what is due, sends at most 20 due messages per run and removes expired signup intents. Its log line counts rows sent, unclear and stopped by reason. A 401 or 403 from the provider ends the run with an error line naming the status (`parent-followup-provider-setup`) and the job exits 1. Then it reads back bounces and complaints; the same line's `readback` counts lookups (`checked`), answers (`delivered`, `bounced`, `complained`, `failed`, `pending`) and lookups skipped by reason (`skipped`: `key-cannot-read`, `not-found`, `rate-limited`, `provider-error`, `timeout`, `network`, `unreadable`). Read-back is off when `readback.off` holds a status (401 or 403) and each run logs `parent-followup-readback-off`: give the job a full-access key to turn it on. Sending carries on either way. A database fault in read-back logs `parent-followup-readback-failed` and the job exits 1. Run only one production schedule; stage uses synthetic recipients and transport stubs.
 
 Google signup measurement uses `npm run advertising:signup` with private `AMP_GOOGLE_SIGNUP_CONFIG` and the existing `AMP_GOOGLE_MEASUREMENT_CREDENTIALS`. The signup destination must be a separate registration conversion action, with no purchase value. The job records new, verified parent registrations only, deduplicates them, retries with a stable transaction reference and checks provider processing status. Accepted ingestion is not proof of ad attribution. Ad collection withdrawals and expiry remove the associated export payloads. Purchases keep their separate measurement path.
 

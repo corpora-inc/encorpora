@@ -17,6 +17,12 @@ import { TEMPLATE_VERSIONS } from "./contracts.js";
 /** A learner whose answers count: the account's own, not a practice profile. */
 const REAL_LEARNER = `l.deleted_at IS NULL AND NOT l.simulation`;
 
+/** No more mail to an account whose mail bounced or drew a complaint
+ * (readback.ts). */
+const DELIVERABLE = (account: string) =>
+  `NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox b WHERE b.user_id=${account}
+    AND b.delivery_status IN ('bounced','complained'))`;
+
 /** Answers for the first-result note: the first session ends on a result at
  * its `FIRST_RESULT_ANSWERS`th answer (learning/first-result.ts, shared with
  * the web app's result); a session of 5 or more that has gone quiet for 30
@@ -40,6 +46,7 @@ export async function planFollowups(pool: Pool) {
        AND r.ready_at<=now() AND r.ready_at>now()-interval '6 hours'
        AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage='welcome')
        AND NOT EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=p.user_id AND m.intent_key='welcome')
+       AND ${DELIVERABLE("p.user_id")}
      ON CONFLICT (user_id,stage) DO NOTHING`,
     [TEMPLATE_VERSIONS.welcome],
   );
@@ -61,6 +68,7 @@ export async function planFollowups(pool: Pool) {
        WHERE w.stage='welcome' AND w.accepted_at IS NOT NULL AND w.template_version IS NOT NULL
          AND w.accepted_at>now()-interval '14 days'
          AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=w.user_id AND o.stage IN ('nudge','first_result'))
+         AND ${DELIVERABLE("w.user_id")}
      ) x
      WHERE x.answers<$2 AND x.due<=now() AND x.due>now()-interval '3 hours'
      ON CONFLICT (user_id,stage) DO NOTHING`,
@@ -88,6 +96,7 @@ export async function planFollowups(pool: Pool) {
        WHERE p.unsubscribed_at IS NULL AND s.at IS NOT NULL
          AND s.at<=now() AND s.at>now()-interval '24 hours'
          AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage='first_result')
+         AND ${DELIVERABLE("p.user_id")}
        ORDER BY p.user_id,s.at
      ) x
      ON CONFLICT (user_id,stage) DO NOTHING`,
