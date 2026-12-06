@@ -287,7 +287,7 @@ export async function paymentHistory(
 /**
  * Saves the student's name for one payment, once. A retry with the same name
  * succeeds; any other name is refused, here and by the table's trigger
- * (migration 0172). Support corrects a name (docs/payment-records.md).
+ * (migration 0171). Support corrects a name (docs/payment-records.md).
  * Returns null when the account owns no such payment.
  */
 export async function recordStudentName(
