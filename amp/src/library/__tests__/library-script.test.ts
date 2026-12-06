@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { beforeAll, describe, expect, it } from "vitest";
 import { libraryScript } from "../../../scripts/lib/library-script";
 import { pageAt, type SkillPage } from "../catalog";
-import { LIBRARY_STORAGE_KEY } from "../contract";
+import { LIBRARY_STORAGE_KEY, MAP_ARRIVAL_KEY } from "../contract";
 import type { LibraryAssets } from "../shell";
 import { renderSkillPage } from "../skill-page";
 
@@ -24,6 +24,7 @@ type Window = {
   navigator: Navigator;
   localStorage: Storage;
   sessionStorage: Storage;
+  history: History;
   HTMLElement: typeof HTMLElement;
   MouseEvent: typeof MouseEvent;
   Event: typeof Event;
@@ -42,8 +43,6 @@ const assets: LibraryAssets = {
   mathFonts: [],
   gate: "/assets/library-gate-00000000.js",
   script: "/assets/library-00000000.js",
-  appEntry: "/assets/index-00000000.js",
-  appCss: [],
   filmPlayer: "/assets/library-film-00000000.js",
   filmCss: "/assets/library-film-00000000.css",
 };
@@ -122,6 +121,24 @@ describe("the library's scripts with zod and React stood in for", () => {
     expect(window.localStorage.getItem(LIBRARY_STORAGE_KEY)).toContain(
       "quietUntil",
     );
+    // "See it on the map": a plain link to the map, which this tab hands
+    // the skill; nothing of the app comes to this page.
+    const map = document.querySelector<HTMLAnchorElement>("a[data-map-link]")!;
+    expect(map.getAttribute("href")).toBe("/pathways");
+    const press = new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+    });
+    map.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(false);
+    expect(
+      JSON.parse(window.sessionStorage.getItem(MAP_ARRIVAL_KEY)!),
+    ).toMatchObject({ skill: "fraction-addition" });
+    expect(document.getElementById("root")).toBeNull();
+    expect(document.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(
+      2,
+    );
     // Try it free: the visit asked for, sign-up told why, the events sent.
     document
       .querySelector<HTMLElement>("a[data-try='page']")!
@@ -143,6 +160,31 @@ describe("the library's scripts with zod and React stood in for", () => {
     expect(errors).toEqual([]);
     // Nothing went wrong quietly either: every catch in these scripts logs.
     expect(said.filter((line) => /AMP library/.test(line))).toEqual([]);
+    window.close();
+  });
+
+  it("read the page in a tab whose history entry the app made: never the app over it", () => {
+    const page = pageAt("/pathways/fraction-addition") as SkillPage;
+    const html = renderSkillPage(page, assets);
+    const { window } = new jsdom.JSDOM(html, {
+      url: "https://amp.corpora.inc/pathways/fraction-addition",
+      runScripts: "outside-only",
+      pretendToBeVisual: true,
+    });
+    // A reload of an entry the app's router made, with a skill's sheet.
+    window.history.replaceState(
+      { __TSR_key: "k", __TSR_index: 3, sheet: "skill:fraction-addition" },
+      "",
+    );
+    window.localStorage.setItem("amp.signed-in", "1");
+    window.eval(gate);
+    window.eval(script);
+    const root = window.document.documentElement;
+    expect(root.hasAttribute("data-boot")).toBe(false);
+    expect(root.getAttribute("data-ask")).toBe("member");
+    expect(window.document.getElementById("root")).toBeNull();
+    expect(window.document.querySelector('meta[name="amp-app-entry"]')).toBeNull();
+    expect(window.document.querySelector(".library-page")!.hasAttribute("hidden")).toBe(false);
     window.close();
   });
 });

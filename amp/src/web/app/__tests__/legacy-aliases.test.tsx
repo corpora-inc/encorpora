@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { usePanelsStore } from "../../features/account/panels";
+import { MAP_ARRIVAL_KEY } from "../../../library/contract";
 import { useViewStore, viewScope } from "../../features/school/view-store";
 import { layerScope, useLayerStore } from "../../nav/layer-store";
 import { meOptions, queryClient, sessionOptions } from "../../lib/query";
@@ -167,8 +168,16 @@ const ADULT_ME = {
   adultPractice: { eligible: true, learner: { id: OWN, name: "Ines" } },
   practiceProfiles: [{ id: PROFILE, label: "Grade 4" }],
 };
-function enter(world: World, consent = false, me?: object) {
+function enter(
+  world: World,
+  consent = false,
+  me?: object,
+  session: Record<string, string> = {},
+) {
   queryClient.clear();
+  sessionStorage.clear();
+  for (const [key, value] of Object.entries(session))
+    sessionStorage.setItem(key, value);
   queryClient.setQueryData(
     sessionOptions.queryKey,
     world === "signed out" ? null : SESSION,
@@ -201,6 +210,8 @@ type Example = {
   view?: Record<string, unknown>;
   /** Their `/me`, where the row reads it. */
   me?: object;
+  /** This tab's storage as the row finds it. */
+  session?: Record<string, string>;
   /** Progress's kept view for the adult's own learner, afterwards. */
   progress?: Record<string, unknown>;
 };
@@ -372,38 +383,64 @@ const EXAMPLES: Example[] = [
   },
   // A lesson AMP no longer has; one it has opens in its reader (below).
   { from: "/lessons/retired-lesson", world: "adult", lands: "/pathways" },
-  // Your own map names its skill in its address (/pathways/<skill>); the
-  // skill and what is over it go into the map's store.
+  // A lesson page's "See it on the map" hands the tab its skill: the map
+  // opens it as the entry's sheet, in place (nav/map-arrival.ts).
+  {
+    from: "/pathways",
+    world: "adult",
+    session: {
+      [MAP_ARRIVAL_KEY]: JSON.stringify({ skill: "s1", at: Date.now() }),
+    },
+    lands: "/pathways",
+    sheet: "skill:s1",
+  },
+  // Your own map opens its skill as the entry's sheet (nav/map-sheet.ts);
+  // the skill and what is over it go into the map's store. The skill's own
+  // address is its lesson page.
   {
     from: "/pathways?skill=s1&view=3d",
     world: "signed out",
     // 3D becomes this device's choice of view.
-    lands: "/pathways/s1",
+    lands: "/pathways",
+    sheet: "skill:s1",
     layers: ["skill:s1"],
   },
   {
     from: "/pathways?open=skill%3As2",
     world: "signed out",
-    lands: "/pathways/s2",
+    lands: "/pathways",
+    sheet: "skill:s2",
     layers: ["skill:s2"],
   },
+  // Met by the app only where no library is served (the development
+  // server, the native app) and in a tab's history from before.
   {
     from: "/pathways/s1?lesson=t1",
     world: "adult",
-    lands: "/pathways/s1",
+    lands: "/pathways",
+    sheet: "skill:s1",
     layers: ["skill:s1", "lesson:t1"],
   },
-  // An ad's label stays on the skill's address, which is then no row's.
+  {
+    from: "/pathways/s1",
+    world: "signed out",
+    lands: "/pathways",
+    sheet: "skill:s1",
+    layers: ["skill:s1"],
+  },
+  // An ad's label stays on the map's address, which is then no row's.
   {
     from: "/pathways?skill=s1&utm_campaign=x",
     world: "signed out",
-    lands: "/pathways/s1?utm_campaign=x",
+    lands: "/pathways?utm_campaign=x",
+    sheet: "skill:s1",
     layers: ["skill:s1"],
   },
   {
     from: "/pathways?open=skill%3As1%2Clesson%3At1",
     world: "signed out",
-    lands: "/pathways/s1",
+    lands: "/pathways",
+    sheet: "skill:s1",
     layers: ["skill:s1", "lesson:t1"],
   },
   {
@@ -735,7 +772,7 @@ const shape = (href: string) => {
 
 /** The row an example's address is handled by, in its world. */
 async function rowOf(example: Example): Promise<LegacyAlias | undefined> {
-  enter(example.world, example.consent, example.me);
+  enter(example.world, example.consent, example.me, example.session);
   try {
     return (await aliasTarget(at(example.from)))?.alias;
   } catch {
@@ -770,7 +807,7 @@ test("every row has an example that reaches it", async () => {
 
 for (const example of EXAMPLES)
   test(`${example.world}: ${example.from} is one hop to ${example.lands}`, async () => {
-    enter(example.world, example.consent, example.me);
+    enter(example.world, example.consent, example.me, example.session);
     const { router, hops } = routerAt(example.from);
     await router.load();
     const { pathname, searchStr, hash } = router.state.location;

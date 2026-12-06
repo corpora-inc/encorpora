@@ -2,6 +2,8 @@ import { useSessionOrNull } from "../lib/session";
 import { useLocation, useRouter, useSearch } from "@tanstack/react-router";
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { closeTo } from "../lib/return-to";
+import { OWN_MAP, onOwnMap, sheetSkill, skillSheet } from "./map-sheet";
+import { closeSheet, showSheet } from "./sheet-state";
 import {
   closeDepth,
   FOR_KEY,
@@ -15,7 +17,6 @@ import {
 import {
   layerActions,
   layerScope,
-  pathwaysSkill,
   pushed,
   stackOf,
   swapped,
@@ -100,10 +101,16 @@ export function settleLegacyLayers(
   // Whose the layers are goes into the store with them: no trace is left.
   params.delete(FOR_KEY);
   const query = params.toString();
+  // Your own map: its newest skill is the entry's sheet (nav/map-sheet.ts),
+  // the store keeps it at the foot of what is over it.
+  const top = onOwnMap(location.pathname)
+    ? stack.map((layer) => layer.kind).lastIndexOf("skill")
+    : -1;
   return {
     scope: layerScope(location.pathname, accountId),
-    stack,
+    stack: top >= 0 ? stack.slice(top) : stack,
     href: `${location.pathname}${query ? `?${query}` : ""}${location.hash ? `#${location.hash}` : ""}`,
+    ...(top >= 0 ? { sheet: skillSheet(stack[top]!.id) } : {}),
   };
 }
 
@@ -121,14 +128,6 @@ export function useLayerScope() {
   const accountId = useSessionOrNull()?.accountId;
   return layerScope(pathname, accountId);
 }
-
-/** Your own Pathways (`/pathways`, `/pathways/<skill>`): its skill is its
- * address, the layers over that skill are the store's. */
-const OWN_MAP = "/pathways";
-const onOwnMap = (pathname: string) =>
-  (pathname.replace(/\/+$/, "") || "/") === OWN_MAP ||
-  pathwaysSkill(pathname) !== undefined;
-const skillAddress = (id: string) => `${OWN_MAP}/${encodeURIComponent(id)}`;
 
 /** The layer stack on this screen (nav/layer-store.ts), and opening and
  * closing its layers (a link, a key, a row's handler, the frame's trail),
@@ -150,20 +149,19 @@ export function useLayers() {
         shareableHref(location.pathname, location.searchStr, next),
       ...layerActions(scope),
     };
-  // Your own Pathways: the skill open over the map is the screen's own
-  // address (/pathways/<skill>), so Back closes it, a refresh keeps it and
-  // a link shares it. What opens over that skill (a lesson) is the store's.
-  // The store keeps the skill a stack was opened over at its foot: layers
-  // left over another skill (Back closed it, a link named another) are
-  // not this one's.
-  const skill = pathwaysSkill(location.pathname);
+  // Your own map (nav/map-sheet.ts): the skill open over it is the sheet of
+  // the map's history entry, so Back closes it and a refresh keeps it; what
+  // opens over that skill (a lesson) is the store's. The store keeps the
+  // skill a stack was opened over at its foot: layers left over another
+  // skill (Back closed it) are not this one's.
+  const skill = sheetSkill(location.state);
   const foot = kept[0]?.kind === "skill" ? kept[0].id : undefined;
   const over =
     foot === skill
       ? kept.slice(skill ? 1 : 0).filter((layer) => layer.kind !== "skill")
       : [];
   const stack: Layer[] = skill ? [{ kind: "skill", id: skill }, ...over] : over;
-  /** The newest skill in a stack is the address; what is over it stays. */
+  /** The newest skill in a stack is the sheet; what is over it stays. */
   const split = (next: Layer[]) => {
     const at = next.map((layer) => layer.kind).lastIndexOf("skill");
     return {
@@ -171,13 +169,18 @@ export function useLayers() {
       rest: next.slice(at + 1),
     };
   };
+  // A skill alone is shared by its own page, the lesson (`/pathways/<id>`,
+  // a library document); a stack over it by the map's older `?open=`, which
+  // the router moves into the sheet and the store at once.
   const href = (next: Layer[]) => {
     const { base, rest } = split(next);
-    return shareableHref(
-      base ? skillAddress(base) : OWN_MAP,
-      location.searchStr,
-      rest,
-    );
+    return base && !rest.length
+      ? skillPagePath(base)
+      : shareableHref(
+          OWN_MAP,
+          location.searchStr,
+          base ? [{ kind: "skill", id: base }, ...rest] : rest,
+        );
   };
   const apply = (next: Layer[], direction: 1 | -1) => {
     const { base, rest } = split(next);
@@ -190,15 +193,10 @@ export function useLayers() {
       );
     if (base === skill) return;
     // Closed: back to the map, as Back would (one entry, never a new one).
-    if (!base) closeTo(router, OWN_MAP);
+    if (!base) closeSheet(router, skillSheet(skill!));
     // Another skill from one (Builds on): the same entry, so Back still
     // closes the sheet to the map. From the map: a new entry.
-    else
-      void router.navigate({
-        href: skillAddress(base),
-        replace: skill !== undefined,
-        resetScroll: false,
-      });
+    else showSheet(router, skillSheet(base));
   };
   return {
     scope,
@@ -215,6 +213,11 @@ export function useLayers() {
     replaceTop: (layer: Layer) => apply(swapped(stack, layer), 1),
   };
 }
+
+/** A skill's own page: its lesson, in the open library (a document, never
+ * the app's; library/catalog.ts `skillPath`). */
+export const skillPagePath = (id: string) =>
+  `${OWN_MAP}/${encodeURIComponent(id)}`;
 
 /**
  * The one link to a detail (docs/design/ia.md, "Navigation"): it opens the

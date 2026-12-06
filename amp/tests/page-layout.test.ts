@@ -651,7 +651,7 @@ const BACK_PATTERNS: [string, RegExp][] = [
 const BACK_OWNERS = new Set([
   "lib/return-to.ts",
   "nav/links.tsx",
-  "nav/sheet.ts",
+  "nav/sheet-state.ts",
 ]);
 
 const withoutComments = (source: string) =>

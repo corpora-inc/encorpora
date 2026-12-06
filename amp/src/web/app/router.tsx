@@ -879,10 +879,11 @@ const inventory = createRoute({
     "InventoryScreen",
   ),
 });
-/** One map for the whole curriculum: a skill opens over it, at its own
- * address (`/pathways/<skill>`, `pathwaysSkill` below), and choosing or
- * closing one never moves the map (its camera, full screen and orbit stay
- * as they were). */
+/** One map for the whole curriculum: a skill opens over it as the entry's
+ * sheet (nav/map-sheet.ts), and choosing or closing one never moves the map
+ * (its camera, full screen and orbit stay as they were). A skill's own
+ * address, `/pathways/<skill>`, is its lesson page, never the app's
+ * (app/legacy-aliases.ts has the one row for it). */
 const pathways = createRoute({
   getParentRoute: () => root,
   path: "/pathways",
@@ -921,16 +922,6 @@ const pathways = createRoute({
 const pathwaysIndex = createRoute({
   getParentRoute: () => pathways,
   path: "/",
-});
-/** A skill open over your own map: the map stays mounted under it (this
- * route draws nothing of its own; nav/links.tsx `useLayers` reads the
- * skill from the address), and it is the map's overlay one leaf below it,
- * so Back to the map keeps the map's scroll (`overList`). Its space is
- * the map's (`pathways`, the deepest route that declares one). */
-const pathwaysSkill = createRoute({
-  getParentRoute: () => pathways,
-  path: "$skill",
-  staticData: { overList: true },
 });
 /** A learner's workbooks are a tab of their Progress. The address names
  * the learner (`$learnerId`): the screen reads it from there, and once the
@@ -1969,7 +1960,7 @@ export const router = createRouter({
     startConsent,
     startVerify,
     inventory,
-    pathways.addChildren([pathwaysIndex, pathwaysSkill]),
+    pathways.addChildren([pathwaysIndex]),
     workbookHistory,
     workbookDay,
     workbookResults,
@@ -2203,6 +2194,15 @@ router.subscribe("onResolved", ({ toLocation }) => {
     href: legacy.href,
     replace: true,
     resetScroll: false,
+    // Your own map's skill is its entry's sheet (nav/map-sheet.ts).
+    ...(legacy.sheet
+      ? {
+          state: {
+            ...(router.history.location.state as object),
+            sheet: legacy.sheet,
+          } as never,
+        }
+      : {}),
   });
 });
 const SIGNED_OUT_KEY = "amp.signed-out-redirect";

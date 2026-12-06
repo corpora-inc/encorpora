@@ -25,7 +25,14 @@ import {
 import { Loading } from "../../ui/Loading";
 import { noteHelp } from "../../lib/help-events";
 import { attendWhilePlaying, useHelpSurface } from "../../lib/use-help";
-import { closeTo, previousEntry, returnTarget } from "../../lib/return-to";
+import {
+  closesBack,
+  closeTo,
+  previousEntry,
+  returnTarget,
+  type ClosingRouter,
+} from "../../lib/return-to";
+import { OWN_MAP, skillOnMap } from "../../nav/map-sheet";
 import "./film-route.css";
 
 /** Where the film was opened (the entry before it in this tab's history):
@@ -44,13 +51,25 @@ export function filmFrom(value: unknown) {
     ? from
     : undefined;
 }
-/** Where closing the film goes: where it was opened, or else its skill's
- * own address on the map (the map, while its skill isn't known). */
-export function filmReturn(value: unknown, skill?: string) {
-  return (
-    filmFrom(value) ??
-    (skill ? `/pathways/${encodeURIComponent(skill)}` : "/pathways")
-  );
+/** Where closing the film goes: where it was opened, or else the map with
+ * its skill open (the map, while its skill isn't known). */
+export function filmReturn(
+  value: unknown,
+  skill?: string,
+): { href: string; state?: object } {
+  const from = filmFrom(value);
+  return from ? { href: from } : skill ? skillOnMap(skill) : { href: OWN_MAP };
+}
+/** Closes the film: Back where it was opened (closeTo); with nothing to go
+ * Back to, to its target with that target's state (the map with the
+ * skill's sheet open). */
+export function closeFilm(
+  router: ClosingRouter,
+  target: { href: string; state?: object },
+) {
+  if (target.state && !closesBack(router.history.location, target.href))
+    void router.navigate({ ...target, replace: true } as never);
+  else closeTo(router, target.href);
 }
 export function FilmScreen() {
   // `/lessons/<type>/watch`, or `…/watch/<problem>` when the film is help
@@ -85,7 +104,8 @@ export function FilmScreen() {
     catalog.data?.templates.find((type) => type.id === templateId)?.skillId;
   // The player mounts once its way out is known, so it never remounts.
   const ready = !!film && (!!opener || !!film.skill || !catalog.isPending);
-  const back = filmReturn(opener, skill);
+  const way = filmReturn(opener, skill);
+  const back = way.href;
   const problemId = problem;
   // "Report this film": the moment the flag was pressed, while its sheet is
   // open over the paused film.
@@ -124,7 +144,10 @@ export function FilmScreen() {
       ...film,
       // An overlay over where it was opened: ✕ closes to it, as the
       // browser's Back does.
-      close: { href: back, onClose: () => closeTo(router, back) },
+      close: {
+        href: back,
+        onClose: () => closeFilm(router, filmReturn(opener, skill)),
+      },
       onPlayingChange: (playing) => {
         attending?.();
         attending = playing ? attendWhilePlaying() : null;
@@ -146,7 +169,7 @@ export function FilmScreen() {
       dispose();
       document.title = previous;
     };
-  }, [film, ready, back, router, templateId, problemId]);
+  }, [film, ready, back, opener, skill, router, templateId, problemId]);
   return (
     <>
       <main className="film-route" ref={host}>
@@ -168,7 +191,7 @@ export function FilmScreen() {
               onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey) return;
                 event.preventDefault();
-                closeTo(router, back);
+                closeFilm(router, way);
               }}
             >
               Close
