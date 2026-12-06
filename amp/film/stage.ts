@@ -495,11 +495,23 @@ function separateLabels(root: HTMLElement) {
   });
   const k = root.getBoundingClientRect().width / root.offsetWidth || 1;
   const gap = 6;
+  // Each label's box, read again only after a nudge moves it (or a label
+  // around or inside it): the same boxes as asking every pair each pass.
+  const boxes = new Map<HTMLElement, DOMRect>();
+  const box = (el: HTMLElement) => {
+    let r = boxes.get(el);
+    if (!r) boxes.set(el, (r = el.getBoundingClientRect()));
+    return r;
+  };
+  const nudge = (el: HTMLElement, dx: number, dy: number) => {
+    nudgeLabel(el, dx, dy);
+    for (const other of boxes.keys()) if (other === el || el.contains(other) || other.contains(el)) boxes.delete(other);
+  };
   for (let pass = 0; pass < 8; pass++) {
     let moved = false;
     for (let i = 0; i < els.length; i++) {
       for (let j = i + 1; j < els.length; j++) {
-        const a = els[i]!.getBoundingClientRect(), b = els[j]!.getBoundingClientRect();
+        const a = box(els[i]!), b = box(els[j]!);
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
         const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox <= 0.5 || oy <= 0.5) continue;
@@ -508,11 +520,11 @@ function separateLabels(root: HTMLElement) {
         if (fixedA && fixedB) continue;
         const dx = ox <= oy ? ((a.left + a.width / 2 <= b.left + b.width / 2 ? -1 : 1) * ((ox + gap) / 2)) / k : 0;
         const dy = oy < ox ? ((a.top + a.height / 2 <= b.top + b.height / 2 ? -1 : 1) * ((oy + gap) / 2)) / k : 0;
-        if (fixedA) nudgeLabel(els[j]!, -2 * dx, -2 * dy);
-        else if (fixedB) nudgeLabel(els[i]!, 2 * dx, 2 * dy);
+        if (fixedA) nudge(els[j]!, -2 * dx, -2 * dy);
+        else if (fixedB) nudge(els[i]!, 2 * dx, 2 * dy);
         else {
-          nudgeLabel(els[i]!, dx, dy);
-          nudgeLabel(els[j]!, -dx, -dy);
+          nudge(els[i]!, dx, dy);
+          nudge(els[j]!, -dx, -dy);
         }
         moved = true;
       }
@@ -673,7 +685,7 @@ type GrowFault = "card" | "label" | "neighbour";
  * Why this grown group must shrink. `labelGap` is the overlap a label is
  * allowed: negative keeps air, positive allows a hair of overlap.
  */
-function growFault(members: (SVGElement | HTMLElement)[], fit: HTMLElement, labelGap: number): GrowFault | null {
+function growFault(members: (SVGElement | HTMLElement)[], fit: HTMLElement, labelGap: number, near?: () => Neighbours): GrowFault | null {
   const mine = new Set<Element>(members);
   const grown: Box4[] = [];
   let rest: Box4 | null = null;
@@ -703,29 +715,72 @@ function growFault(members: (SVGElement | HTMLElement)[], fit: HTMLElement, labe
   const home: Box4 = rest;
   const sx = fit.getBoundingClientRect().width / (fit.offsetWidth || 1);
   const slop = Math.max(0.4, 0.6 * sx);
-  let fault: GrowFault | null = null;
-  const see = (node: Element, opac: number): boolean => {
-    if (mine.has(node) || node.classList.contains("film-em") || node.classList.contains("film-things-extent")) return false;
-    const cs = getComputedStyle(node);
-    if (cs.display === "none" || cs.visibility === "hidden") return false;
-    const o = opac * (Number.parseFloat(cs.opacity) || 0);
-    if (o < 0.45) return false;
-    if (isPaint(node) && ![...mine].some((m) => m.contains(node) || node.contains(m))) {
-      const box = node.getBoundingClientRect();
+  // Everything else on the card that shows, in the order a walk of the card
+  // meets it; the first that the grown group would touch is the fault.
+  const { nodes } = near ? near() : new Neighbours(fit);
+  for (let i = 0; i < nodes.length; ) {
+    const n = nodes[i]!;
+    if (n.skip || mine.has(n.el)) {
+      i = n.end + 1;
+      continue;
+    }
+    const node = n.el;
+    if (n.paint && ![...mine].some((m) => m.contains(node) || node.contains(m))) {
+      const box = n.box();
       const ocx = (box.left + box.right) / 2, ocy = (box.top + box.bottom) / 2;
       const outside = !(ocx > home.l && ocx < home.r && ocy > home.t && ocy < home.b);
-      const label = node instanceof HTMLElement && node.classList.contains("film-label");
-      if (outside && box.width >= 0.5 && grown.some((g) => boxesMeet(g, { l: box.left, t: box.top, r: box.right, b: box.bottom }, label ? labelGap : slop))) {
-        fault = label ? "label" : "neighbour";
-        return true;
-      }
+      if (outside && box.width >= 0.5 && grown.some((g) => boxesMeet(g, { l: box.left, t: box.top, r: box.right, b: box.bottom }, n.label ? labelGap : slop)))
+        return n.label ? "label" : "neighbour";
     }
-    if (node instanceof HTMLElement && node.classList.contains("film-label")) return false;
-    for (const c of node.children) if (see(c, o)) return true;
-    return false;
-  };
-  for (const c of fit.children) if (see(c, 1)) return fault;
+    i = n.label ? n.end + 1 : i + 1;
+  }
   return null;
+}
+type Neighbour = { el: Element; end: number; skip: boolean; paint: boolean; label: boolean; box: () => DOMRect };
+/**
+ * The card as `growFault` walks it, read once while `limitGrow` sizes every
+ * light of one frame: each node under the card in walk order, with what a
+ * light's size does not change (whether it shows, its opacity from the card
+ * down, whether it is ink, whether it is a label). Only boxes move when a light
+ * grows: each is read when first asked for and read again after a grown element
+ * over, under or at it changes (`moved`). The answers are the walk's own; the
+ * card is no longer restyled and measured node by node for every trial size.
+ */
+class Neighbours {
+  nodes: Neighbour[] = [];
+  private boxes = new Map<Element, DOMRect>();
+  private index = new Map<Element, number>();
+  constructor(private fit: HTMLElement) {
+    const visit = (node: Element, opac: number) => {
+      const i = this.nodes.length;
+      const n: Neighbour = { el: node, end: i, skip: true, paint: false, label: false, box: () => this.box(node) };
+      this.nodes.push(n);
+      this.index.set(node, i);
+      if (node.classList.contains("film-em") || node.classList.contains("film-things-extent")) return;
+      const cs = getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden") return;
+      const o = opac * (Number.parseFloat(cs.opacity) || 0);
+      if (o < 0.45) return;
+      n.skip = false;
+      n.paint = isPaint(node);
+      n.label = node instanceof HTMLElement && node.classList.contains("film-label");
+      if (!n.label) for (const c of node.children) visit(c, o);
+      n.end = this.nodes.length - 1;
+    };
+    for (const c of fit.children) visit(c, 1);
+  }
+  private box(el: Element) {
+    let box = this.boxes.get(el);
+    if (!box) this.boxes.set(el, (box = el.getBoundingClientRect()));
+    return box;
+  }
+  /** `el` was scaled: its box, its descendants' and its ancestors' are stale. */
+  moved(el: Element) {
+    for (let up: Element | null = el; up && up !== this.fit; up = up.parentElement) this.boxes.delete(up);
+    const i = this.index.get(el);
+    if (i !== undefined) for (let k = i; k <= this.nodes[i]!.end; k++) this.boxes.delete(this.nodes[k]!.el);
+    else for (const c of el.querySelectorAll("*")) this.boxes.delete(c);
+  }
 }
 function growGroups(root: HTMLElement) {
   const nodes = [...root.querySelectorAll<SVGElement | HTMLElement>("[data-grow]")].filter((el) => !el.classList.contains("film-em"));
@@ -750,17 +805,27 @@ function litFaults(fit: HTMLElement): GrowFault[] {
 }
 function limitGrow(root: HTMLElement) {
   const groups = growGroups(root);
+  // The card's other ink, walked once for every group and trial size; a
+  // group's boxes are read again after it is scaled.
+  let scan: Neighbours | undefined;
+  const near = () => (scan ??= new Neighbours(root));
+  const size = (members: (SVGElement | HTMLElement)[], factor: number) => {
+    for (const el of members) {
+      setFactor(el, factor);
+      scan?.moved(el);
+    }
+  };
   for (const members of groups.values()) {
-    if (!growFault(members, root, -LABEL_AIR)) continue;
+    if (!growFault(members, root, -LABEL_AIR, near)) continue;
     let lo = 0, hi = 1;
     for (let n = 0; n < 12; n++) {
       const mid = (lo + hi) / 2;
-      for (const el of members) setFactor(el, mid);
-      if (growFault(members, root, -LABEL_AIR)) hi = mid;
+      size(members, mid);
+      if (growFault(members, root, -LABEL_AIR, near)) hi = mid;
       else lo = mid;
     }
-    for (const el of members) setFactor(el, lo);
-    if (growFault(members, root, -LABEL_AIR)) for (const el of members) setFactor(el, 0);
+    size(members, lo);
+    if (growFault(members, root, -LABEL_AIR, near)) size(members, 0);
   }
   // Keep the collision groups separate: combining their boxes would hide the
   // neighbours between them. Only share the smallest permitted growth, and
@@ -3147,19 +3212,28 @@ class Board {
   colHead: (Head | null)[] = [];
   /** When the last word is said: the camera pulls back to the whole example and every line lights up, held to the end. */
   finale = Infinity;
-  constructor(root: HTMLElement, shots: { list: Entry[]; t0: number; hasFig: boolean }[], public duration: number, lastWord = Infinity, public L: Layout = WIDE) {
+  /** A board built a step at a time (`stepped`): what is left to build. */
+  building?: Generator<void, void>;
+  constructor(root: HTMLElement, shots: { list: Entry[]; t0: number; hasFig: boolean }[], public duration: number, lastWord = Infinity, public L: Layout = WIDE, stepped = false) {
     this.win = div("film-board", root);
     this.surface = div("film-surface", this.win);
     this.recapCard = div("film-recap", root);
     this.recapCard.style.cssText = `left:${L.recap.x}px;top:${L.recap.y}px;width:${L.recap.w}px;height:${L.recap.h}px`;
     this.recapCard.classList.add(`film-recap-${L.name}`);
     this.shotMeta = shots.map((s) => ({ t0: s.t0, hasFig: s.hasFig }));
+    const building = this.build(root, shots, lastWord);
+    if (stepped) this.building = building;
+    else while (!building.next().done);
+  }
+  /** The board's lines, columns and camera: a shot, a column, a pass per step. */
+  private *build(root: HTMLElement, shots: { list: Entry[]; t0: number; hasFig: boolean }[], lastWord: number): Generator<void, void> {
     const recapList = this.recapList = div("film-recap-list", this.recapCard);
     let col = this.newCol();
     const events: { t: number; kind: string; item?: BoardItem; shot?: number; col?: number; idx?: number; opens?: boolean }[] = [];
     let head: Head | null = null;
     const mixed = new Set<number>();
-    shots.forEach((sh, si) => {
+    for (let si = 0; si < shots.length; si++) {
+      const sh = shots[si]!;
       events.push({ t: sh.t0, kind: "shot", shot: si });
       // a header ends with its shot, unless it keeps
       if (head && !head.keep) { head.t1 = sh.t0; head = null; }
@@ -3273,14 +3347,16 @@ class Board {
         this.items.push(item);
         events.push({ t: e.t0, kind: "item", item, shot: si });
       }
-    });
+      yield;
+    }
     for (const it of this.items) {
       const v = it.stack;
       if (v && v.times.length !== v.plan.steps.length)
         this.issues.push(`Shot ${it.shot + 1}: the stack "${it.id}" has ${v.plan.steps.length} columns to work but ${v.times.length} "column" beats. Give each column its own beat, right to left, and say what happens in it.`);
     }
     this.fitHeads(shots);
-    this.layout();
+    yield;
+    yield* this.layout();
     if (this.recapItems.length && Number.isFinite(lastWord)) {
       this.finale = lastWord + 0.15;
       events.push({ t: this.finale, kind: "finale" });
@@ -3344,8 +3420,9 @@ class Board {
    * Reason labels share one edge for the whole run: a margin column when it
    * fits, otherwise the left edge of the equations.
    */
-  layout() {
-    this.cols.forEach((c, ci) => {
+  *layout(): Generator<void, void> {
+    for (let ci = 0; ci < this.cols.length; ci++) {
+      const c = this.cols[ci]!;
       // the largest type, up to 84 px, at which the column fits the window it is written in
       const room = (this.home[ci] ?? this.L.full).w - 24;
       let size = 84;
@@ -3408,7 +3485,8 @@ class Board {
       for (const it of its) { it.top = it.el.offsetTop; it.bottom = it.el.offsetTop + it.el.offsetHeight; }
       this.flights(its);
       this.strikes(ci, its);
-    });
+      yield;
+    }
     // columns side by side, packed by what they hold
     let x = 0;
     this.cols.forEach((c, ci) => {
@@ -3973,6 +4051,8 @@ class Board {
 }
 
 // ------------------------------------------------------------------ the film
+/** Actions whose middle moments a shot's frame must also hold (`lockFrames`). */
+const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut"]);
 /** An app figure mounted into a shot's card (film/example.tsx): how to draw it at t, and what its checks found. */
 export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes?: string[] };
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
@@ -4039,8 +4119,15 @@ function geoContinues(a: GeoStage, aList: Entry[], b: GeoStage, bList: Entry[], 
   return !(gone && come);
 }
 export class Film {
-  shots: { el: HTMLElement; t0: number; t1: number; geo?: GeoStage; list: Entry[]; extern?: (t: number) => void; mount?: FigureMount; hasFig: boolean; /** Fades in only after the shot before it has gone (see `seek`). */ dip?: boolean; pose: FigurePose | null; fill: number }[] = [];
-  board: Board;
+  shots: { el: HTMLElement; t0: number; t1: number; geo?: GeoStage; list: Entry[]; extern?: (t: number) => void; mount?: FigureMount; hasFig: boolean; /** Fades in only after the shot before it has gone (see `seek`). */ dip?: boolean; pose: FigurePose | null; fill: number; /** Its frame is fitted (`lockFrames`); a lazy film fits each shot as it is needed. */ locked: boolean; /** Fitting under way, one drawn moment per step. */ locking?: Generator<void, void> }[] = [];
+  board!: Board;
+  /** A lazy film is built a step at a time (`prepare`): what is left to build. */
+  private building?: Generator<void, void>;
+  /** Shots are fitted when first shown, or a step at a time between frames (`step`), not all up front. */
+  private lazy: boolean;
+  /** Runs fitting work as it runs while the film is built: the live player
+   * draws the stage unscaled for it, so a shot fitted later is fitted the same. */
+  private measure: (work: () => void) => void;
   issues: string[] = [];
   /** Worth knowing, not wrong: printed as notes, never a reason to stop. */
   notes: string[] = [];
@@ -4048,8 +4135,10 @@ export class Film {
   L: Layout;
   /** Longest stretch of speech with nothing changing on screen; --dry passes a stricter limit, since its timing is estimated. */
   still = 7.5;
-  constructor(root: HTMLElement, public script: Script, public timing: Timing, mountFigure?: (host: HTMLElement, shot: Shot, list: Entry[]) => FigureMount | undefined, opts: { checks?: boolean; layout?: Layout; still?: number; voices?: readonly VoiceSpec[] } = {}) {
+  constructor(root: HTMLElement, public script: Script, public timing: Timing, mountFigure?: (host: HTMLElement, shot: Shot, list: Entry[]) => FigureMount | undefined, opts: { checks?: boolean; layout?: Layout; still?: number; voices?: readonly VoiceSpec[]; lazy?: boolean; measure?: (work: () => void) => void } = {}) {
     if (opts.still) this.still = opts.still;
+    this.lazy = !!opts.lazy && opts.checks === false;
+    this.measure = opts.measure ?? ((work) => work());
     this.duration = timing.duration;
     const L0 = opts.layout ?? WIDE;
     root.style.width = `${L0.w}px`;
@@ -4057,9 +4146,18 @@ export class Film {
     root.dataset.layout = L0.name;
     // Roles still choose the recorded voice. Nothing about them is drawn.
     resolveCast(script, timing.voices, opts.voices);
-    const L = (this.L = L0);
+    this.L = L0;
+    const building = this.build(root, mountFigure, opts.checks);
+    if (this.lazy) this.building = building;
+    else while (!building.next().done);
+  }
+  /** The shots and the board: a shot, a column, a pass per step. */
+  private *build(root: HTMLElement, mountFigure: ((host: HTMLElement, shot: Shot, list: Entry[]) => FigureMount | undefined) | undefined, checks: boolean | undefined): Generator<void, void> {
+    const { script, timing } = this;
+    const L = this.L;
     const FIG = L.fig;
-    script.shots.forEach((shot, i) => {
+    for (let i = 0; i < script.shots.length; i++) {
+      const shot = script.shots[i]!;
       const times = timing.shots[i]!;
       // a shot begins to fade half a second before the next shot's first word (its t1, below)
       const next = timing.shots[i + 1]?.[0];
@@ -4085,15 +4183,18 @@ export class Film {
       const prev = this.shots[i - 1];
       const dip = hasFig && !!before && JSON.stringify(before) !== JSON.stringify(shot.figure)
         && !(prev?.geo && geo && geoContinues(prev.geo, prev.list, geo, list, t0));
-      this.shots.push({ el, t0, t1: Infinity, geo, list, extern: mount?.seek, mount, hasFig, dip, pose: null, fill: 0 });
-    });
+      this.shots.push({ el, t0, t1: Infinity, geo, list, extern: mount?.seek, mount, hasFig, dip, pose: null, fill: 0, locked: false });
+      yield;
+    }
     this.shots.forEach((s, i) => { s.t1 = this.shots[i + 1]?.t0 ?? Infinity; });
-    this.lockFrames();
+    if (!this.lazy) this.lockFrames();
     const lastShot = timing.shots[timing.shots.length - 1]!;
-    this.board = new Board(root, this.shots, this.duration, lastShot[lastShot.length - 1]!.end, L);
+    this.board = new Board(root, this.shots, this.duration, lastShot[lastShot.length - 1]!.end, L, this.lazy);
+    if (this.board.building) yield* this.board.building;
+    this.board.building = undefined;
     this.issues.push(...this.board.issues);
     // a player skips the authoring checks: they cost time and the film already passed them
-    if (opts.checks !== false) {
+    if (checks !== false) {
       this.checkFigures();
       this.checkScreen();
       this.checkRecap();
@@ -4115,10 +4216,39 @@ export class Film {
    * place. Between shots the pose eases from the previous shot's frame.
    */
   lockFrames() {
-    const motion = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut"]);
-    for (const s of this.shots) {
+    for (const s of this.shots) this.finishFit(s);
+  }
+  /** Fit this shot now, or finish fitting it. */
+  private finishFit(s: Film["shots"][number]) {
+    if (s.locked) return;
+    const fitting = (s.locking ??= this.fitSteps(s));
+    while (!fitting.next().done);
+  }
+  /**
+   * `lockFrames` for one shot, a drawn moment at a time. A lazy film fits a
+   * shot while it is off screen: shown (so its parts measure as they do while
+   * the film is built) but transparent, and set back as it was after.
+   */
+  private *fitSteps(s: Film["shots"][number]): Generator<void, void> {
+    const shown = this.lazy ? { visibility: s.el.style.visibility, opacity: s.el.style.opacity } : null;
+    if (shown) {
+      s.el.style.visibility = "visible";
+      s.el.style.opacity = "0";
+    }
+    try {
+      yield* this.fitShot(s);
+    } finally {
+      s.locked = true;
+      s.locking = undefined;
+      if (shown) {
+        s.el.style.visibility = shown.visibility;
+        s.el.style.opacity = shown.opacity;
+      }
+    }
+  }
+  private *fitShot(s: Film["shots"][number]): Generator<void, void> {
       const root = s.el.querySelector<HTMLElement>(".film-fit");
-      if (!root || (!s.geo && !s.extern)) continue;
+      if (!root || (!s.geo && !s.extern)) return;
       const end = Math.min(s.t1 === Infinity ? this.duration : s.t1, this.duration) - 0.04;
       const start = Math.max(0, s.t0) + 0.02;
       const raw = [start, Math.max(start, end)];
@@ -4126,7 +4256,7 @@ export class Film {
         raw.push(e.t0, e.t0 + e.dur);
         if (e.a.do === "highlight") raw.push(e.highlightEnd === undefined ? e.t0 + EMPH_IN + 0.02 : highlightHeld(e.t0, e.highlightEnd), e.highlightEnd ?? e.beatEnd);
         for (const end of e.sceneEnds ?? []) if (end !== undefined) raw.push(sceneHighlightHeld(e.t0, end, e.dur), end + e.dur);
-        if (motion.has(e.a.do)) raw.push(e.t0 + e.dur * 0.33, e.t0 + e.dur * 0.66);
+        if (FIT_MOTION.has(e.a.do)) raw.push(e.t0 + e.dur * 0.33, e.t0 + e.dur * 0.66);
       }
       // every thing this shot will show or move, including while it is in the air and while it is lit
       if (s.geo?.thingsModel) for (const t of s.geo.thingsModel.sampleTimes()) raw.push(t);
@@ -4141,7 +4271,10 @@ export class Film {
           for (const n of got.values()) score += Math.abs(n.dx) + Math.abs(n.dy);
           if (score >= bestScore) { bestScore = score; best = got; }
         };
-        for (const t of times) drawAt(t);
+        for (const t of times) {
+          drawAt(t);
+          yield;
+        }
         s.geo.nudgeReport = null;
         s.geo.labelNudges = best;
       }
@@ -4149,8 +4282,10 @@ export class Film {
       for (const t of times) {
         drawAt(t);
         const ink = measureInk(root);
-        if (!ink) continue;
-        L = Math.min(L, ink.l); T = Math.min(T, ink.t); R = Math.max(R, ink.r); B = Math.max(B, ink.b);
+        if (ink) {
+          L = Math.min(L, ink.l); T = Math.min(T, ink.t); R = Math.max(R, ink.r); B = Math.max(B, ink.b);
+        }
+        yield;
       }
       const area = root.getBoundingClientRect();
       const pose = Number.isFinite(L) ? poseFrom(root, { l: L, t: T, r: R, b: B }) : null;
@@ -4160,7 +4295,28 @@ export class Film {
         s.fill = area.width > 1 ? Math.max((R - L) * pose.s / area.width, (B - T) * pose.s / area.height) : 0;
         applyPose(root, pose);
       }
-    }
+  }
+  /** A lazy film's shot is fitted before it is first drawn. */
+  private ensureFit(i: number) {
+    const s = this.shots[i];
+    if (s && !s.locked) this.measure(() => this.finishFit(s));
+  }
+  /**
+   * One step of fitting the shots a lazy film has not fitted yet, the shot at
+   * `t` and those after it first. Small enough to run between frames; false
+   * once every shot is fitted.
+   */
+  step(t: number): boolean {
+    let now = 0;
+    this.shots.forEach((s, i) => { if (s.t0 <= t) now = i; });
+    const order = [...this.shots.keys()].sort((a, b) => (a >= now ? a - now : this.shots.length + now - a) - (b >= now ? b - now : this.shots.length + now - b));
+    const next = order.map((i) => this.shots[i]!).find((s) => !s.locked);
+    if (!next) return false;
+    this.measure(() => {
+      const fitting = (next.locking ??= this.fitSteps(next));
+      fitting.next();
+    });
+    return this.shots.some((s) => !s.locked);
   }
   /** The shot's pose, gliding in from the previous shot's frame. Fixed after that. */
   poseAt(i: number, t: number): FigurePose | null {
@@ -4360,14 +4516,58 @@ export class Film {
     out.push([this.duration - 0.05, this.duration + 0.1]);
     return out;
   }
+  /** How present shot i is at t. */
+  private shotOpacity(i: number, t: number) {
+    const s = this.shots[i]!;
+    // The film, and each shot, eases in. Nothing is fully present on the first frame.
+    const inn = i === 0 ? ease(t / 0.7) : s.dip ? ease((t - s.t0 - 0.28) / 0.45) : ease((t - s.t0) / DISSOLVE_IN);
+    // the last shot never fades: the film ends on its summary, held
+    const out = s.t1 === Infinity ? 1 : 1 - ease((t - s.t1) / FADE_OUT);
+    return inn * out;
+  }
+  /**
+   * One step of making a lazy film ready to show `t`: building it, then
+   * fitting the shots `seek(t)` would fit. Small enough to run between
+   * frames; false once `seek(t)` has nothing left to do but draw.
+   */
+  prepare(t: number): boolean {
+    if (this.building) {
+      const building = this.building;
+      this.measure(() => {
+        if (building.next().done) this.building = undefined;
+      });
+      return true;
+    }
+    if (!this.lazy) return false;
+    const next = this.shown(t).map((i) => this.shots[i]!).find((s) => !s.locked);
+    if (!next) return false;
+    this.measure(() => {
+      (next.locking ??= this.fitSteps(next)).next();
+    });
+    return true;
+  }
+  /** The shots on screen at t, each after the shot it glides from. */
+  private shown(t: number) {
+    const out: number[] = [];
+    this.shots.forEach((_, i) => {
+      if (this.shotOpacity(i, t) <= 0.002) return;
+      if (i > 0) out.push(i - 1);
+      out.push(i);
+    });
+    return out;
+  }
   seek(t: number) {
+    // A film still being built is finished first.
+    const building = this.building;
+    if (building) this.measure(() => { while (!building.next().done); });
+    this.building = undefined;
+    // A lazy film fits every shot on screen at t, and the shot each glides from, before drawing any.
+    if (this.lazy) for (const i of this.shown(t)) this.ensureFit(i);
     this.shots.forEach((s, i) => {
-      // The film, and each shot, eases in. Nothing is fully present on the first frame.
-      const inn = i === 0 ? ease(t / 0.7) : s.dip ? ease((t - s.t0 - 0.28) / 0.45) : ease((t - s.t0) / DISSOLVE_IN);
-      // the last shot never fades: the film ends on its summary, held
-      const out = s.t1 === Infinity ? 1 : 1 - ease((t - s.t1) / FADE_OUT);
-      const o = inn * out;
+      const o = this.shotOpacity(i, t);
       const on = o > 0.002;
+      // A shot being fitted stays transparent until its fitting is done.
+      if (!on && s.locking) return;
       s.el.style.visibility = on ? "visible" : "hidden";
       if (!on) return;
       s.el.style.opacity = String(o);
