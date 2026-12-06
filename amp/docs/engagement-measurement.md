@@ -168,6 +168,11 @@ The persona is the first answer tapped on "What brings you to AMP?"
 Accounts from before the table existed were filled from the records they had
 already left. Milestones follow funnel analytics: kept 90 days, included in
 the family export, erased with learning data and with the account.
+For ad-attributed accounts, `learner_added` (and the first education-funds
+invoice) can also go to Google as observe-only conversions, each to its own
+configured action ([Google milestone conversions](signup-conversions.md#google-milestone-conversions)).
+The learning steps (`first_answer`, `answers_20`, `workbook_opened`, class
+answers) never do.
 
 The weekly funnel by persona, with step-to-step conversion, is one read-only
 `SELECT` that needs no application code (internal staff accounts excluded):
@@ -315,7 +320,7 @@ Account-linked detail is first-party only and expires after 90 days. Family data
 exports include the account's events. Learning-data deletion erases that account's
 diagnostic history and rotates a server-owned collection generation so old queued events cannot recreate it, even with an inaccurate device clock. The account keeps only that random generation marker after erasure; it contains no event history or activity date.
 A document open during learning-data deletion stops contributing account diagnostics until its account context is refreshed or the page reloads. No account-linked journey or learning activity is sent to Google Analytics or
-advertising platforms. GA measures only approved public acquisition and purchase
+advertising platforms, apart from two configured account-holder milestones (below). GA measures only approved public acquisition and purchase
 routes; it retires when a document enters a learning/private route. First-party
 measurement covers the later return to the paywall within that document.
 

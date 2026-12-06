@@ -63,21 +63,35 @@ const purchaseSchema = z.strictObject({
 });
 export type GooglePurchase = z.infer<typeof purchaseSchema>;
 
+/** An account holder's own action, reported as a conversion: the original
+ * click, a random reference and the time. No revenue, email or learner data;
+ * the strict schema refuses any other field. */
+const accountEventSchema = (prefix: RegExp) =>
+  z.strictObject({
+    transactionId: z.string().regex(prefix),
+    occurredAt: instant,
+    adIdentifiers: googleClickIdentifiersSchema,
+  });
 /** A verified parent registration; no revenue, email or learner data. */
-const signupSchema = z.strictObject({
-  transactionId: z.string().regex(/^amp_signup_[a-f0-9]{32}$/),
-  occurredAt: instant,
-  adIdentifiers: googleClickIdentifiersSchema,
-});
+const signupSchema = accountEventSchema(/^amp_signup_[a-f0-9]{32}$/);
 export type GoogleSignup = z.infer<typeof signupSchema>;
-export function googleSignupRequest(
+/** The account holder's later milestones, each its own conversion action
+ * (docs/signup-conversions.md#google-milestone-conversions). Only actions
+ * the account holder takes: learner activity (answers, workbooks) is not
+ * an advertising event, so it has no name here. */
+export const GOOGLE_MILESTONES = ["learner_added", "invoice_started"] as const;
+export type GoogleMilestone = (typeof GOOGLE_MILESTONES)[number];
+const milestoneSchema = accountEventSchema(
+  new RegExp(`^amp_(?:${GOOGLE_MILESTONES.join("|")})_[a-f0-9]{32}$`),
+);
+export type GoogleMilestoneEvent = z.infer<typeof milestoneSchema>;
+function accountEventRequest(
   config: GoogleConversionDestination,
-  input: GoogleSignup,
-  mode: "validate" | "ingest" = "validate",
-  now = new Date(),
+  event: GoogleSignup | GoogleMilestoneEvent,
+  mode: "validate" | "ingest",
+  now: Date,
 ) {
-  const signup = parse(signupSchema, input, "invalid_signup");
-  const at = Date.parse(signup.occurredAt);
+  const at = Date.parse(event.occurredAt);
   if (at > +now || at < +now - 90 * 86400_000)
     throw new GoogleConversionError(
       "event_outside_delivery_window",
@@ -87,15 +101,41 @@ export function googleSignupRequest(
     destinations: [destination(config)],
     events: [
       {
-        transactionId: signup.transactionId,
-        eventTimestamp: signup.occurredAt,
+        transactionId: event.transactionId,
+        eventTimestamp: event.occurredAt,
         eventSource: "WEB",
-        adIdentifiers: signup.adIdentifiers,
+        adIdentifiers: event.adIdentifiers,
         consent: { adPersonalization: "CONSENT_DENIED" },
       },
     ],
     validateOnly: mode === "validate",
   };
+}
+export function googleSignupRequest(
+  config: GoogleConversionDestination,
+  input: GoogleSignup,
+  mode: "validate" | "ingest" = "validate",
+  now = new Date(),
+) {
+  return accountEventRequest(
+    config,
+    parse(signupSchema, input, "invalid_signup"),
+    mode,
+    now,
+  );
+}
+export function googleMilestoneRequest(
+  config: GoogleConversionDestination,
+  input: GoogleMilestoneEvent,
+  mode: "validate" | "ingest" = "validate",
+  now = new Date(),
+) {
+  return accountEventRequest(
+    config,
+    parse(milestoneSchema, input, "invalid_milestone"),
+    mode,
+    now,
+  );
 }
 
 type Outcome = "not_sent" | "rejected" | "unknown";
@@ -398,6 +438,16 @@ export class GoogleDataManager {
     now = new Date(),
   ) {
     return this.send(googleSignupRequest(this.config, input, mode, now), mode);
+  }
+  async milestone(
+    input: GoogleMilestoneEvent,
+    mode: "validate" | "ingest" = "validate",
+    now = new Date(),
+  ) {
+    return this.send(
+      googleMilestoneRequest(this.config, input, mode, now),
+      mode,
+    );
   }
   async restate(
     input: GooglePurchase,

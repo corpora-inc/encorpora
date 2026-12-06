@@ -995,6 +995,17 @@ export class FamilyRepository {
       if (
         (
           await client.query(
+            "SELECT to_regclass('amp_google_milestone_exports') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "milestone-ad-measurement",
+          "SELECT jsonb_build_object('provider','google','milestone',milestone,'occurredAt',payload->>'occurredAt','attempts',attempts,'processing',processing,'stoppedReason',stopped_reason) AS value FROM amp_google_milestone_exports WHERE 'amp|'||user_id=$1 ORDER BY created_at,id",
+        ]);
+      if (
+        (
+          await client.query(
             "SELECT to_regclass('amp_meta_advertising_permissions') AS relation",
           )
         ).rows[0]?.relation

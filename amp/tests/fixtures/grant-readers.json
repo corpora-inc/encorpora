@@ -160,6 +160,41 @@
     "reason": "Commercial interest evidence explicitly excludes adult:%; free teaching access is not a purchase signal."
   },
   {
+    "path": "src/advertising/google-account-conversions.ts",
+    "hash": "ff6fe453fca0363a069cf309abe4cdb72a203528557c77ec4a8814ed8ecf3571",
+    "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
+  },
+  {
+    "path": "src/advertising/google-account-conversions.ts",
+    "hash": "b6676cd8220bd01844cb28076c37cb0007f3ac08b331f75a383fc96a850f4447",
+    "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
+  },
+  {
+    "path": "src/advertising/google-account-conversions.ts",
+    "hash": "a73a82dfddd0c02c464c5f6591ad1dd5d9300d8f6a72fd3e44838c5a7bacee0b",
+    "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
+  },
+  {
+    "path": "src/advertising/google-account-conversions.ts",
+    "hash": "16f015dac786b906c61074b35f9031406a98f9678c9d184daa70922dbea9eba1",
+    "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
+  },
+  {
+    "path": "src/advertising/google-account-conversions.ts",
+    "hash": "a91f922eaa4044225bc8eb742b148dad86d1e2780995f8484d65025e3b314390",
+    "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
+  },
+  {
+    "path": "src/advertising/google-account-conversions.ts",
+    "hash": "4fb6012144930c4e6ca0611d1d08fb0479fe1f5311f16efa871a84827ff7b7e5",
+    "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
+  },
+  {
+    "path": "src/advertising/milestone-measurement.ts",
+    "hash": "a3167a267c5468570af8e6d054c217aa7a37ae9bdd13a0374249bbc75a6eb285",
+    "reason": "Google milestone conversions: the dry-run and candidate statements are composed from fixed per-milestone sources (activation milestones, funding requests); they never read the grant ledger or authorize learning."
+  },
+  {
     "path": "src/advertising/permission.ts",
     "hash": "f80fa9866649b2067f779c55f84b88a015d76d647220163945886cb2bf9d5f9d",
     "reason": "Dynamic relation comes from the closed Google, Meta and OpenAI permission-table mapping; it reads measurement permission, not learning grants."
