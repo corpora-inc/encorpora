@@ -339,7 +339,10 @@ function clever(origin: string): EmailBlock[] {
     "AMP is a Clever Certified Partner. Classes roster and students sign in through Clever.",
     "Assignments and grades go straight to Google Classroom, Canvas and Schoology.",
     "On ClassLink, another LMS, or a spreadsheet? Tell us what your school uses, and we’ll connect AMP to it.",
-    { link: { label: "AMP for schools", url: page(origin, "/schools") } },
+    {
+      link: { label: "AMP for schools", url: page(origin, "/schools") },
+      lead: "AMP for schools:",
+    },
   ];
 }
 
@@ -552,7 +555,10 @@ function firstResult(
       },
       `The next session starts from here. Every answer tells AMP ${where} to work on, anywhere from counting to precalculus.`,
       "A few minutes and the Next button. That’s all it takes.",
-      { button: { label: "Continue learning", url: home(origin) } },
+      {
+        button: { label: "Continue learning", url: home(origin) },
+        lead: "Continue learning:",
+      },
       ...(content.workbookUrl
         ? [
             {
@@ -564,6 +570,7 @@ function firstResult(
             `Need a break from the screen? Print a workbook. Each one is made fresh for ${content.own ? "you, at your exact level" : "one learner, at their exact level"}, with ${PARTS}. Every one is unique.`,
             {
               link: { label: "Print a workbook", url: content.workbookUrl },
+              lead: "Print a workbook:",
             },
           ]
         : []),
