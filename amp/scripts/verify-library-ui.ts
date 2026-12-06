@@ -40,6 +40,8 @@
  *   the player's code; play starts the film in the same box as the
  *   placeholder, with no shift, in the tall edition on a phone and the wide
  *   one on a desktop; a keyboard starts and pauses it; its play is recorded;
+ * - a speed kept from an earlier visit is the speed each film plays, and
+ *   full screen is an icon named for the state it would change;
  * - nothing is requested from another origin but the film's still, and,
  *   once it is played, its data and narration.
  *
@@ -485,6 +487,34 @@ try {
     await page.keyboard.press("Space");
     await page.waitForTimeout(300);
     check("keyboard: Space plays it again", !(await audio()));
+    await done(context);
+  }
+
+  // ---- A kept speed, and full screen -----------------------------------------
+  // A speed chosen on an earlier visit is the speed each film plays, the
+  // first and the next; full screen is an icon whose name follows the state.
+  {
+    const context = await open(browser, { viewport: { width: 1280, height: 900 }, storage: { local: { "live-speed": "1.5" } } });
+    const page = await context.newPage();
+    for (const film of films) {
+      await load(page, `/films/${film}`);
+      await page.locator("[data-film-start]").first().click();
+      await page.waitForSelector('[data-film-state="playing"]', { timeout: 30_000 }).catch(() => {});
+      const speed = await page.evaluate(() => ({
+        shown: document.querySelector(".library-player .live-speed")?.textContent,
+        rate: (document.querySelector(".library-player audio") as HTMLAudioElement | null)?.playbackRate,
+      }));
+      check(`speed ${film}: plays at the 1.5× it shows`, speed.shown === "1.5×" && speed.rate === 1.5, speed);
+    }
+    const button = page.locator(".library-player .live-fullscreen");
+    const named = (name: string) =>
+      page.getByRole("button", { name, exact: true }).waitFor({ timeout: 5_000 }).then(() => true, () => false);
+    const size = await button.boundingBox();
+    check("full screen: an icon at least 44 px", !!size && size.width >= 44 && size.height >= 44 && !(await button.textContent()), size);
+    await button.click();
+    check("full screen: named to exit once in it", await named("Exit full screen"));
+    await page.evaluate(() => document.exitFullscreen());
+    check("full screen: named to enter once the browser left it", await named("Full screen"));
     await done(context);
   }
 

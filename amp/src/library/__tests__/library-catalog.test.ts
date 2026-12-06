@@ -91,7 +91,10 @@ describe("the library catalog", () => {
     if (fractions.kind !== "skill") throw new Error("not a skill page");
     // The film made for the skill comes first.
     expect(fractions.films[0]?.slug).toBe("fraction-addition");
-    const complex = pageAt("/pathways/complex-numbers")!;
-    expect(complex.kind === "skill" && complex.films).toEqual([]);
+    // Every film is on the page of each skill it teaches.
+    for (const film of films) {
+      const page = pageAt(`/pathways/${film.skillId}`);
+      if (page?.kind === "skill") expect(page.films.map((f) => f.slug)).toContain(film.slug);
+    }
   });
 });

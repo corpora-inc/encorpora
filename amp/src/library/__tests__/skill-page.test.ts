@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { pageAt, type SkillPage } from "../catalog";
+import { libraryPages, pageAt, type SkillPage } from "../catalog";
 import type { LibraryAssets } from "../shell";
 import { renderSkillPage } from "../skill-page";
 
@@ -150,7 +150,10 @@ describe("what differs between the three", () => {
     expect(doc.querySelector("video")).toBeNull();
     expect(html).not.toMatch(/\.mp4|\.vtt/);
     expect(html).not.toMatch(/<(?:script|link)[^>]+library-film-/);
-    expect(render("complex-numbers").doc.querySelector("[data-library-film]")).toBeNull();
+    // A skill with no film yet (films keep coming, so none is named here).
+    const bare = libraryPages().find((page) => page.kind === "skill" && !page.films.length);
+    expect(bare).toBeDefined();
+    expect(render(bare!.path.split("/").at(-1)!).doc.querySelector("[data-library-film]")).toBeNull();
   });
 
   it("renders math at build time, and links KaTeX only where there is math", () => {

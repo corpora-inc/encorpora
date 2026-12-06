@@ -19,7 +19,7 @@ html:has(.live-index), html:has(.live-index) body { overflow: auto; }
 .live-status[hidden], .live [hidden] { display: none; }
 .live-status p { margin: 0; }
 .live-status .amp-wave { margin: 0 auto 10px; }
-.live-retry, .live-fullscreen { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--color-border-strong); border-radius: 22px; background: var(--color-surface); color: var(--color-on-surface); font: 600 14px/1 system-ui; cursor: pointer; white-space: nowrap; }
+.live-retry { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--color-border-strong); border-radius: 22px; background: var(--color-surface); color: var(--color-on-surface); font: 600 14px/1 system-ui; cursor: pointer; white-space: nowrap; }
 .live-retry { margin-top: 10px; }
 .live-tools .live-back { font-size: 14px; color: var(--color-on-surface); }
 .live-bar { flex-shrink: 0; }
@@ -73,6 +73,9 @@ html:has(.live-index), html:has(.live-index) body { overflow: auto; }
 .live-flag { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--color-border-strong); border-radius: 50%; box-sizing: border-box; background: transparent; color: var(--color-muted-text); cursor: pointer; }
 .live-flag:hover { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }
 .live-flag svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.live-fullscreen { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--color-border-strong); border-radius: 50%; box-sizing: border-box; background: transparent; color: var(--color-on-surface); cursor: pointer; }
+.live-fullscreen:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }
+.live-fullscreen svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* A phone on its side: the picture takes the whole screen and the bar floats over its foot. */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -150,7 +153,6 @@ html:has(.live-index), html:has(.live-index) body { overflow: auto; }
 @media (max-width: 380px) {
   .live-tools { gap: 8px; }
   .live-speed { width: 56px; }
-  .live-fullscreen { padding-inline: 10px; }
 }
 
 /* before the first play: title and length, centered above the play mark */

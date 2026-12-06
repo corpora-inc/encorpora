@@ -221,6 +221,18 @@ try {
       await page.screenshot({
         path: `${shots}/film-${viewport.width}-${theme}.png`,
       });
+      // Full screen is an icon named for what it does, and it follows the
+      // real state when the browser leaves full screen (Esc).
+      await page
+        .getByRole("button", { name: "Full screen", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Exit full screen", exact: true })
+        .waitFor();
+      await page.evaluate(() => document.exitFullscreen());
+      await page
+        .getByRole("button", { name: "Full screen", exact: true })
+        .waitFor();
       // The film closes (no in-page Back) to the lesson it opened from.
       await page.getByRole("link", { name: "Close film", exact: true }).click();
       await watch.waitFor();
@@ -239,8 +251,19 @@ try {
         await watch.waitFor();
         await watch.click();
         await ready(page);
+        // A speed chosen before is the speed the film plays after a reload.
+        await page.locator(".live-speed").click();
+        await page.getByRole("menuitemradio", { name: "1.5×" }).click();
         await page.reload();
         await ready(page);
+        assert.equal(await page.locator(".live-speed").textContent(), "1.5×");
+        assert.equal(
+          await page.evaluate(() => document.querySelector("audio")!.playbackRate),
+          1.5,
+          "The film plays at the speed it shows after a reload",
+        );
+        await page.locator(".live-speed").click();
+        await page.getByRole("menuitemradio", { name: "1×" }).click();
         await page
           .getByRole("link", { name: "Close film", exact: true })
           .click();

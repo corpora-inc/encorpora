@@ -134,9 +134,42 @@ export function mountFilmPlayer(
   const speedMenu = el("div", "live-speed-menu", speedWrap);
   speedMenu.setAttribute("role", "menu");
   speedMenu.hidden = true;
-  const fullscreen = el("button", "live-fullscreen", controls, "Full screen");
+  // An icon, as the flag and ✕ are: the corners point out to enter full
+  // screen and in to leave it. Its name says which.
+  const fullscreen = el("button", "live-fullscreen", controls);
+  fullscreen.type = "button";
   fullscreen.hidden =
     options.fullscreen === false || !document.fullscreenEnabled;
+  const corners = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  corners.setAttribute("viewBox", "0 0 24 24");
+  corners.setAttribute("aria-hidden", "true");
+  const cornersPath = document.createElementNS(corners.namespaceURI, "path");
+  corners.appendChild(cornersPath);
+  fullscreen.appendChild(corners);
+  /** The element full screen now. Safari before 16.4 says it only with the
+   * webkit prefix. */
+  const fullscreenNow = () =>
+    document.fullscreenElement ??
+    (document as Document & { webkitFullscreenElement?: Element | null })
+      .webkitFullscreenElement ??
+    null;
+  /** The button follows the real state: Esc and the browser's own exit
+   * leave full screen without it. */
+  const showFullscreen = () => {
+    const on = fullscreenNow() === shell;
+    const name = on ? "Exit full screen" : "Full screen";
+    fullscreen.setAttribute("aria-label", name);
+    fullscreen.title = name;
+    cornersPath.setAttribute(
+      "d",
+      on
+        ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+        : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+    );
+  };
+  showFullscreen();
+  document.addEventListener("fullscreenchange", showFullscreen);
+  document.addEventListener("webkitfullscreenchange", showFullscreen);
   const plainClick = (event: MouseEvent) =>
     !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0;
   if (options.backHref && options.backLabel) {
@@ -485,6 +518,10 @@ export function mountFilmPlayer(
   };
   const rates = [0.75, 1, 1.25, 1.5, 2];
   const setRate = (rate: number) => {
+    // Loading narration (a new film, a retry) resets the element's speed to
+    // its default speed: the default is the chosen speed too, or a stored
+    // speed shows on the button and the film plays at 1×.
+    audio.defaultPlaybackRate = rate;
     audio.playbackRate = rate;
     audio.preservesPitch = true;
     speed.textContent = `${rate}×`;
@@ -496,8 +533,8 @@ export function mountFilmPlayer(
       );
     try {
       localStorage.setItem("live-speed", String(rate));
-    } catch {
-      /* Storage is optional. */
+    } catch (error) {
+      console.warn("Lesson film: the speed could not be kept.", error);
     }
   };
   const closeSpeed = () => {
@@ -519,8 +556,8 @@ export function mountFilmPlayer(
   try {
     const value = Number(localStorage.getItem("live-speed"));
     if (rates.includes(value)) savedRate = value;
-  } catch {
-    /* Storage is optional. */
+  } catch (error) {
+    console.warn("Lesson film: the kept speed could not be read.", error);
   }
   setRate(savedRate);
   speed.onclick = () => {
@@ -540,11 +577,15 @@ export function mountFilmPlayer(
     }
   });
   fullscreen.onclick = () => {
-    const operation = document.fullscreenElement
+    const leaving = !!fullscreenNow();
+    const operation = leaving
       ? document.exitFullscreen()
       : shell.requestFullscreen();
-    void operation.catch(() => {
-      console.error("Lesson film full screen could not open.");
+    void operation.catch((error: unknown) => {
+      console.error(
+        `Lesson film full screen could not ${leaving ? "close" : "open"}.`,
+        error,
+      );
     });
   };
   const keydown = (event: KeyboardEvent) => {
@@ -637,6 +678,8 @@ export function mountFilmPlayer(
     disposed = true;
     abort?.abort();
     observer.disconnect();
+    document.removeEventListener("fullscreenchange", showFullscreen);
+    document.removeEventListener("webkitfullscreenchange", showFullscreen);
     cancelAnimationFrame(raf);
     stopIdle(ahead);
     nextStep = undefined;
