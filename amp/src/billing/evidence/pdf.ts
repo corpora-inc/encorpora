@@ -38,10 +38,20 @@ export async function paymentPdf(
       (selected === 0 && !record.observations[0]?.refunds.length))
   )
     throw new BillingError("adjustment_not_found", 404);
-  // When the recorded facts last changed. The record's own verification time
-  // moves on every webhook replay; printing it would change the receipt.
+  // When the recorded facts last changed: the first of the latest run of
+  // observations with the same refunds (a review between two equal verified
+  // observations adds one with nothing new). The record's own verification
+  // time moves on every webhook replay; printing it would change the receipt.
+  const latest = record.observations.length - 1;
+  let since = latest;
+  while (
+    since > 0 &&
+    JSON.stringify(record.observations[since - 1]!.refunds) ===
+      JSON.stringify(record.observations[latest]!.refunds)
+  )
+    since--;
   const factsAsOf =
-    record.observations.at(-1)?.observedAt ??
+    record.observations[since]?.observedAt ??
     new Date(b.paidAt * 1000).toISOString();
   const document = await PDFDocument.create();
   document.setTitle(

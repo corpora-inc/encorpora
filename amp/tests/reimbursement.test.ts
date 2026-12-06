@@ -99,10 +99,22 @@ test("a paid receipt prints the stored student name, invoice number and card tra
   const first = await paymentPdf(record);
   assert.equal(JSON.stringify(record), before);
   // A later webhook replay moves the record's verification time and
-  // nothing else: the receipt does not change.
+  // nothing else, and an observation with the same facts after a passing
+  // review adds nothing new: the receipt does not change.
   assert.deepEqual(
     first,
-    await paymentPdf({ ...record, observedAt: "2026-12-06T09:00:00.000Z" }),
+    await paymentPdf({
+      ...record,
+      observedAt: "2026-12-06T09:00:00.000Z",
+      observations: [
+        ...record.observations,
+        {
+          ...structuredClone(record.observations.at(-1)!),
+          id: "9a3c1f4e-6b2d-4e8a-9f1c-2d3e4f5a6b7c",
+          observedAt: "2026-12-06T09:00:00.000Z",
+        },
+      ],
+    }),
   );
   const text = await pdfText(first);
   for (const expected of [

@@ -77,18 +77,23 @@ export function Receipts({
   const [error, setError] = useState("");
   const [downloaded, setDownloaded] = useState(false);
   const pending = useRef<AbortController | null>(null);
+  // The receipt on screen: a save that answers after another is opened
+  // says nothing there.
+  const shown = useRef(selected);
+  shown.current = selected;
   useEffect(() => {
-    // A renewal for the same learner starts from the name saved before.
+    // A renewal for the same learner starts from the name saved before
+    // (newest first, as the list is).
+    const earlier =
+      record?.learnerReference &&
+      all.find(
+        (p) =>
+          p.id !== record.id &&
+          p.learnerReference === record.learnerReference &&
+          (savedNames[p.id] ?? p.studentName),
+      );
     setName(
-      (record &&
-        all.find(
-          (p) =>
-            p.id !== record.id &&
-            p.studentName &&
-            record.learnerReference &&
-            p.learnerReference === record.learnerReference,
-        )?.studentName) ??
-        "",
+      earlier ? (savedNames[earlier.id] ?? earlier.studentName ?? "") : "",
     );
     setNameError("");
     setSaving(false);
@@ -150,14 +155,15 @@ export function Receipts({
         fallback: "The name didn’t save. Check your connection and try again.",
         details: { payment: record.id },
       });
-      setNameError(
-        fixed
-          ? "This payment already has a student name. Email support@corpora.inc to correct it."
-          : message,
-      );
       if (fixed) void records.refetch();
+      if (shown.current === record.id)
+        setNameError(
+          fixed
+            ? "This payment already has a student name. Email support@corpora.inc to correct it."
+            : message,
+        );
     } finally {
-      setSaving(false);
+      if (shown.current === record.id) setSaving(false);
     }
   }
   async function download(adjustment?: string) {

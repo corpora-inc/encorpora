@@ -151,3 +151,34 @@ test("a name already saved elsewhere is shown, not overwritten", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText(/already has a student name/)).toBeTruthy();
 });
+
+test("a renewal for the same learner starts from the name saved before", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("/reimbursement-programs"))
+        return Response.json({ programs: [] });
+      return Response.json({
+        records: [
+          { ...RECORD, learnerReference: "learner-a" },
+          {
+            ...RECORD,
+            id: "pay-0",
+            learnerReference: "learner-a",
+            studentName: "Ada Example",
+          },
+        ],
+        nextCursor: null,
+      });
+    }),
+  );
+  await open();
+  expect(
+    (
+      screen.getByRole("textbox", {
+        name: "Student name",
+      }) as HTMLInputElement
+    ).value,
+  ).toBe("Ada Example");
+});
