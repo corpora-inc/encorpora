@@ -111,7 +111,7 @@ async function answer(pool: Pool, learnerId: string, n: number, ago = "0") {
   }
 }
 const approveAll = async (pool: Pool) => {
-  for (const templateVersion of ["welcome-v1", "nudge-v1", "first-result-v1"])
+  for (const templateVersion of ["welcome-v2", "nudge-v2", "first-result-v2"])
     await runPipelineCommand(pool, {
       action: "approve-template",
       templateVersion,
@@ -183,7 +183,7 @@ test(
           stage: "welcome",
           stopped_reason: null,
           sent: false,
-          template_version: "welcome-v1",
+          template_version: "welcome-v2",
         },
       ]);
       // The default the job runs with is on.
@@ -200,7 +200,7 @@ test(
           stage: "welcome",
           stopped_reason: null,
           sent: true,
-          template_version: "welcome-v1",
+          template_version: "welcome-v2",
         },
       ]);
     }),
@@ -226,7 +226,7 @@ test(
         (
           await runPipelineCommand(pool, {
             action: "approve-template",
-            templateVersion: "welcome-v1",
+            templateVersion: "welcome-v2",
             reference: "founder read the rendered previews, test",
           })
         ).replay,
@@ -235,18 +235,20 @@ test(
       await assert.rejects(
         runPipelineCommand(pool, {
           action: "approve-template",
-          templateVersion: "welcome-v1",
+          templateVersion: "welcome-v2",
           reference: "another",
         }),
         /already approved/,
       );
-      await assert.rejects(
-        runPipelineCommand(pool, {
-          action: "approve-template",
-          templateVersion: "welcome-v9",
-          reference: "x",
-        }),
-      );
+      // Only the current versions can be approved: never a rejected v1.
+      for (const templateVersion of ["welcome-v9", "welcome-v1", "nudge-v1"])
+        await assert.rejects(
+          runPipelineCommand(pool, {
+            action: "approve-template",
+            templateVersion,
+            reference: "x",
+          }),
+        );
 
       await signup(pool, "family", { program: "az-esa" });
       await persona(pool, "family", "parent");
@@ -256,9 +258,20 @@ test(
       const [welcome, ...more] = await drain(pool);
       assert.equal(more.length, 0);
       assert.equal(welcome!.to, "family@example.com");
-      assert.equal(welcome!.subject, "Your AMP account is ready");
+      assert.equal(welcome!.subject, "Your next step is waiting");
       assert.equal(welcome!.reply_to, "support@corpora.inc");
-      assert.match(welcome!.text, /^Next: start your child’s first session\./);
+      // Greeted by the account's first name; a prospect who has not answered.
+      assert.match(
+        welcome!.text,
+        /^Hi Reader,\n\nThanks for signing up for Adaptive Math Pathways\./,
+      );
+      assert.match(
+        welcome!.text,
+        /\nStart learning:\nhttps:\/\/amp\.example\.com\/\n/,
+      );
+      assert.match(welcome!.text, /Infinite, personalized workbooks/);
+      assert.match(welcome!.text, /print 5 workbooks along the way/);
+      assert.match(welcome!.text, /happy to give out scholarships/);
       assert.match(
         welcome!.text,
         /Have Arizona ESA funds\? They can pay for AMP\.\n[^\n]*\/purchase\/arizona-esa\n/,
@@ -276,10 +289,10 @@ test(
           channel: "app",
           sender: "hello@example.com",
           recipient: "family@example.com",
-          subject: "Your AMP account is ready",
+          subject: "Your next step is waiting",
           receipt: true,
           approval_reference:
-            "template:welcome-v1:founder read the rendered previews, test",
+            "template:welcome-v2:founder read the rendered previews, test",
         },
       ]);
       // A hand batch can no longer record a second welcome.
@@ -336,16 +349,20 @@ test(
       const mails = new Map((await drain(pool)).map((m) => [m.to, m]));
       assert.match(
         mails.get("quiet@example.com")!.text,
-        /^Next: tell us who is learning\. Setup takes a minute\./,
+        /Tell us who is learning\. Setup takes a minute\./,
       );
-      assert.doesNotMatch(mails.get("quiet@example.com")!.text, /funds/);
+      assert.match(mails.get("quiet@example.com")!.text, /Finish setup:\n/);
+      assert.doesNotMatch(
+        mails.get("quiet@example.com")!.text,
+        /funds\? They can pay/,
+      );
       assert.match(
         mails.get("chose@example.com")!.text,
-        /^Next: make your class\./,
+        /\nMake your class:\n/,
       );
       assert.match(
         mails.get("chose@example.com")!.text,
-        /Rostering and sign-in through Clever\./,
+        /AMP is a Clever Certified Partner\. Classes roster and students sign in through Clever\./,
       );
 
       // A moment older than its window is never reached back for.
@@ -493,7 +510,7 @@ test(
       );
       assert.match(
         sent.get("some@example.com")!.text,
-        /^The first session is eight answers\. It ends with a starting level and a workbook to print\./,
+        /\n\nThe first session is eight answers\. It ends with a starting level and a workbook to print\./,
       );
       assert.equal(sent.size, 2);
       assert.equal(
@@ -565,7 +582,10 @@ test(
       // numbers, no workbook link once the free workbooks are used.
       const shortNote = sent.get("short@example.com")!;
       assert.equal(shortNote.subject, "Your child’s first AMP session");
-      assert.doesNotMatch(shortNote.text, /answers|minute|Grade|workbook/);
+      assert.doesNotMatch(
+        shortNote.text,
+        /\d+ answers?|\d+ minutes?|Grade \d|workbook/,
+      );
 
       // With the provider named in the notice, a child's numbers go.
       await pool.query(
@@ -688,7 +708,7 @@ test(
       await planFollowups(pool);
       await answer(pool, own, 8);
       await pool.query(
-        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v1',now(),now()+interval '1 day',$2)",
+        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v2',now(),now()+interval '1 day',$2)",
         [randomUUID(), own],
       );
       const token = (

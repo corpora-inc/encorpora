@@ -314,7 +314,12 @@ test("follow-up mail sends both parts", async () => {
   const mail = followupMail(config, {
     email: "parent@example.com",
     token: "synthetic-token",
-    content: { stage: "welcome", persona: "parent", fundsProgram: null },
+    content: {
+      stage: "welcome",
+      persona: "parent",
+      fundsProgram: null,
+      prospect: true,
+    },
   });
   hasBothParts(
     await captured(() => resendTransport(config)(mail, "synthetic-id")),
@@ -356,43 +361,122 @@ test("automatic mail keeps its copy rules", () => {
       assert.ok(!url.includes("?"), `${id}: ${url}`);
       assert.doesNotMatch(url, /\/(try|sign-up|sign-in)\b/, `${id}: ${url}`);
     }
-    assert.doesNotMatch(all, /certif/i, id);
-    assert.doesNotMatch(all, /partner/i, id);
+    // "Certified" only in Clever's own badge name, never for ESSA Tier 4.
+    const unbadged = all.replace(/Clever Certified Partner/g, "");
+    assert.doesNotMatch(unbadged, /certif/i, id);
+    assert.doesNotMatch(unbadged, /partner/i, id);
     assert.doesNotMatch(all, /about 20 answers/i, id);
     assert.doesNotMatch(all, /\b(only|just)\b/i, id);
     assert.doesNotMatch(all, /\$|price|per month|per year/i, id);
     // "Your child" only where the reader said they are a parent.
     if (!/-parent(-|$)/.test(id)) assert.doesNotMatch(all, /your child/i, id);
+    // Signed by the founder, with the reply invitation, in both parts.
+    assert.match(
+      text,
+      /I read every reply\.[\s\S]*\nSkylar\nCorpora Inc\n/,
+      id,
+    );
+    assert.match(html, /Skylar<br>Corpora Inc/, id);
+    // One primary button.
+    assert.equal(
+      [...html.matchAll(/class="amp-(?:hero-)?button"/g)].length,
+      1,
+      `${id}: one button`,
+    );
   }
   const byId = new Map(previews.map((p) => [p.id, p.email]));
   const text = (id: string) => byId.get(id)!.text;
-  // The welcome: one next step first, the proof, and the funds line last,
-  // for a prospect with a known program only.
+  const welcomes = [...byId.keys()].filter((id) => id.includes("-welcome-"));
+  assert.equal(welcomes.length, 18);
+  // The welcome: the pitch and the button, how it works, infinite workbooks,
+  // the free start (prospects), the funds section (a known program), more
+  // about AMP, the founder's note.
   const welcome = text("followup-welcome-parent-program");
   assert.equal(
     byId.get("followup-welcome-parent-program")!.subject,
-    "Your AMP account is ready",
+    "Your next step is waiting",
   );
-  assert.ok(
-    welcome.startsWith("Next: start your child’s first session."),
-    welcome,
-  );
+  assert.ok(welcome.startsWith("Hi Skylar,\n\nThanks for signing up"), welcome);
   const order = [
-    "Next: start your child’s first session.",
-    "Meets ESSA Tier 4. Our logic model is published.",
-    "https://amp.corpora.inc/research",
-    "An approved vendor for Arizona ESA, Arkansas EFA and New Hampshire EFA.",
-    "Every lesson, counting to precalculus, in one library.",
-    "https://amp.corpora.inc/pathways",
+    "The best in math education is waiting for you, and the whole secret is to put the time in.",
+    "Start learning:\nhttps://amp.corpora.inc/\n",
+    "Stuck? Open a hint or the lesson.",
+    "anywhere from counting to precalculus",
+    "Infinite, personalized workbooks",
+    "Print as many as you like, forever. Every one is unique.",
+    "Get started with an assessment for free, and print 5 workbooks along the way.",
+    "A few minutes and the Next button. That’s all it takes.",
+    "AMP is an approved vendor for Arizona ESA, Arkansas EFA and New Hampshire EFA.",
     "Have Arizona ESA funds? They can pay for AMP.",
     "https://amp.corpora.inc/purchase/arizona-esa",
+    "Meets ESSA Tier 4.",
+    "https://amp.corpora.inc/research\n",
+    "https://amp.corpora.inc/pathways",
+    "https://amp.corpora.inc/research/pilot",
+    "https://amp.corpora.inc/versus",
+    "I read every reply.",
+    "I’m happy to give out scholarships.",
     "Questions? Reply, or write to support@corpora.inc.",
   ].map((line) => welcome.indexOf(line));
   assert.ok(
     order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)),
     String(order),
   );
-  // The funds line links to the program's own page, the same address the
+  // Every welcome carries the research, the lessons, the comparisons, the
+  // range and the workbooks; the HTML says what the text says.
+  for (const id of welcomes) {
+    const { html } = byId.get(id)!;
+    for (const line of [
+      "Meets ESSA Tier 4.",
+      "/research",
+      "/pathways",
+      "/versus",
+      "counting to precalculus",
+      "Infinite, personalized workbooks",
+      "Print as many as you like, forever.",
+    ])
+      assert.ok(text(id).includes(line), `${id}: ${line}`);
+    // Every line of the text is in the HTML (case aside: kickers are
+    // capitals in text, styled so in HTML; rows read "Label: line").
+    const shown = html
+      .replace(/<style[\s\S]*?<\/style>|<title>[\s\S]*?<\/title>/g, "")
+      .replace(/<\/?(?:a|strong|span)\b[^>]*>/g, "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&middot;/g, ":")
+      .replace(/&amp;/g, "&")
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .replace(/ :/g, ":")
+      .toLowerCase();
+    for (const line of text(id).split("\n"))
+      if (line.trim() && !/^https?:/.test(line))
+        assert.ok(
+          shown.includes(line.replace(/:$/, "").toLowerCase()),
+          `${id}: HTML lacks "${line}"`,
+        );
+  }
+  // Paying, family and staff accounts: no free start, no scholarship, no funds.
+  for (const id of welcomes.filter((id) => id.endsWith("-paying"))) {
+    assert.doesNotMatch(text(id), /for free|free for 30 days|scholarship/, id);
+    assert.doesNotMatch(text(id), /funds\? They can pay/, id);
+  }
+  for (const id of welcomes.filter((id) => !id.endsWith("-paying")))
+    assert.match(text(id), /scholarships/, id);
+  // Buttons by who the account is for and how far it got.
+  const button = (id: string) =>
+    /class="amp-on-hero-button"[^>]*>([^<]+)</.exec(byId.get(id)!.html)![1];
+  assert.equal(button("followup-welcome-parent-no-program"), "Start learning");
+  assert.equal(button("followup-welcome-parent-paying"), "Continue learning");
+  assert.equal(
+    button("followup-welcome-teacher-no-program"),
+    "Make your class",
+  );
+  assert.equal(button("followup-welcome-teacher-paying"), "Open your class");
+  assert.equal(button("followup-welcome-school-program"), "Open the demo");
+  assert.equal(button("followup-welcome-unknown-program"), "Finish setup");
+  assert.match(text("followup-welcome-myself-no-program"), /^Hi,\n/);
+  // The funds section links to the program's own page, the same address the
   // app routes (signed out, its invoice form; signed in, the pay sheet on
   // Education funds), with no query string.
   assert.match(
@@ -408,28 +492,39 @@ test("automatic mail keeps its copy rules", () => {
   for (const id of byId.keys())
     if (!id.endsWith("-program"))
       assert.doesNotMatch(text(id), /funds\? They can pay/, id);
-  // Schools read the /schools page's Clever line instead of the vendor line.
+  // Teachers and schools get the Clever section, their 30-day class and no
+  // vendor line (unless their account names a program); everyone else the
+  // vendor line and no Clever section.
   for (const persona of ["teacher", "school"]) {
-    assert.match(
-      text(`followup-welcome-${persona}-program`),
-      /Rostering and sign-in through Clever\./,
-    );
-    assert.doesNotMatch(
-      text(`followup-welcome-${persona}-program`),
-      /approved vendor/,
-    );
+    const t = text(`followup-welcome-${persona}-no-program`);
+    assert.match(t, /AMP is a Clever Certified Partner\./);
+    assert.match(t, /Google Classroom, Canvas and Schoology/);
+    assert.match(t, /free for 30 days/);
+    assert.doesNotMatch(t, /approved vendor|assessment for free/);
   }
-  assert.match(text("followup-welcome-myself-paying"), /approved vendor/);
-  // The nudge, in the founder's words.
+  for (const persona of ["parent", "myself", "tutor", "unknown"]) {
+    const t = text(`followup-welcome-${persona}-paying`);
+    assert.match(t, /approved vendor/, persona);
+    assert.doesNotMatch(t, /Clever Certified/, persona);
+  }
+  // The nudge: come back, in the founder's words.
   assert.match(
     text("followup-nudge-parent-not-started"),
-    /The first session is eight answers\. It ends with a starting level and a workbook to print\.\nhttps:\/\/amp\.corpora\.inc\/\n/,
+    /Start learning:\nhttps:\/\/amp\.corpora\.inc\/\n\nThe first session is eight answers\. It ends with a starting level and a workbook to print\.\n/,
+  );
+  assert.match(
+    text("followup-nudge-parent-started"),
+    /Continue learning:\nhttps:\/\/amp\.corpora\.inc\//,
   );
   assert.match(
     text("followup-nudge-teacher"),
-    /Make your class and share its code\. Each student starts at their own level\./,
+    /^Hi Skylar,\n\nMake your class and share its code\. Each student starts at their own level\./,
   );
-  // The note: what the session did, the level as a starting estimate.
+  for (const id of byId.keys())
+    if (id.includes("-nudge-"))
+      assert.doesNotMatch(text(id), /for free|scholarship|funds/, id);
+  // The note: what the session showed, the level as a starting estimate,
+  // what comes next.
   const note = text("followup-first-result-parent");
   assert.equal(
     byId.get("followup-first-result-parent")!.subject,
@@ -440,12 +535,14 @@ test("automatic mail keeps its copy rules", () => {
     "- 5 minutes",
     "- Fractions: Grade 3",
     "From 8 answers. It sharpens with practice.",
+    "WHAT COMES NEXT",
+    "Infinite, personalized workbooks",
     "/learners/00000000-0000-4000-8000-0000000000aa/workbooks",
   ])
     assert.ok(note.includes(line), line);
   // Without the provider in the consent notice, a child's numbers stay in AMP.
   const bare = text("followup-first-result-parent-no-numbers");
-  assert.doesNotMatch(bare, /answers|minute|Grade|right/);
+  assert.doesNotMatch(bare, /\d+ answers?|\d+ minutes?|Grade \d|\d+ right/);
   assert.equal(
     byId.get("followup-first-result-myself")!.subject,
     "Your first AMP session",

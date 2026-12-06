@@ -5,6 +5,8 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { TEMPLATE_VERSIONS } from "../src/parent-followup/contracts.js";
+import { clearFirstName } from "../src/parent-followup/mail.js";
 import {
   ACQUISITION_MAIL_LIVE,
   stopReason,
@@ -15,11 +17,7 @@ const ready = (stage: "welcome" | "nudge" | "first_result") => ({
   id: "row",
   user_id: "parent",
   stage,
-  template_version: {
-    welcome: "welcome-v1",
-    nudge: "nudge-v1",
-    first_result: "first-result-v1",
-  }[stage],
+  template_version: TEMPLATE_VERSIONS[stage],
   template_approved_at: new Date(Date.now() - 86_400_000),
   template_reference: "test",
   send_by: new Date(Date.now() + 3_600_000),
@@ -87,6 +85,9 @@ test("every other gate still stops the row, with its reason", () => {
     [{ category: "internal" }, "not-a-prospect"],
     [{ has_contact: false }, "no-contact"],
     [{ intent_taken: true }, "already-welcomed"],
+    // The rejected v1 words never send, even with an approval on record.
+    [{ template_version: "welcome-v1" }, "retired"],
+    [{ template_version: "nudge-v2" }, "retired"],
   ];
   for (const [change, reason] of stops)
     assert.equal(
@@ -96,4 +97,38 @@ test("every other gate still stops the row, with its reason", () => {
     );
   // The switch stays a switch: off, an acquisition contact gets nothing.
   assert.equal(stopReason(ready("welcome"), false), "founder-managed");
+});
+
+test("the v2 templates are the ones the approval names", () => {
+  assert.deepEqual(TEMPLATE_VERSIONS, {
+    welcome: "welcome-v2",
+    nudge: "nudge-v2",
+    first_result: "first-result-v2",
+  });
+  for (const stage of ["nudge", "first_result"] as const)
+    assert.equal(
+      stopReason(
+        { ...ready(stage), template_version: `${stage.replace("_", "-")}-v1` },
+        ACQUISITION_MAIL_LIVE,
+      ),
+      "retired",
+      stage,
+    );
+});
+
+test("a mail greets by first name only when the name has a clear one", () => {
+  for (const [name, first] of [
+    ["Skylar Saveland", "Skylar"],
+    ["  Anne-Marie  Duval", "Anne-Marie"],
+    ["José", "José"],
+    ["O’Neil", "O’Neil"],
+    ["skyl", null],
+    ["SKYLAR", null],
+    ["Mom", null],
+    ["J", null],
+    ["J. Smith", null],
+    ["", null],
+    [null, null],
+  ] as const)
+    assert.equal(clearFirstName(name), first, String(name));
 });

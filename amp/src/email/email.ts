@@ -32,6 +32,12 @@ export interface EmailLink {
  * - `code` is a code to type, large and selectable.
  * - `lines` keeps its lines together (an address, a signature).
  * - `list` is a bulleted list; in plain text each item is "- item".
+ * - `section` opens a part of a longer email: a rule, a small kicker and a
+ *   serif title (optional). In plain text, the kicker in capitals over the
+ *   title.
+ * - `rows` is a list of named links ("More about AMP"): a bold label, one
+ *   line and the link's label. In plain text, "Label: line" and the URL. A
+ *   row may have no link.
  */
 export type EmailBlock =
   | string
@@ -39,7 +45,29 @@ export type EmailBlock =
   | { link: EmailLink; lead?: string; sameLine?: boolean }
   | { code: string }
   | { lines: readonly string[] }
-  | { list: readonly string[] };
+  | { list: readonly string[] }
+  | { section: { kicker: string; title?: string } }
+  | { rows: readonly EmailRow[] };
+
+/** One named link in a `rows` block. */
+export interface EmailRow {
+  label: string;
+  line: string;
+  link?: EmailLink;
+}
+
+/**
+ * The opening band of a longer email (the welcome): a kicker, a serif title
+ * and a few paragraphs on the brand's deep green, with the email's one button.
+ * In plain text the kicker and title are left out (the subject carries them),
+ * the paragraphs stay, and the button is its label and URL.
+ */
+export interface EmailHero {
+  kicker: string;
+  title: string;
+  body: readonly string[];
+  button?: EmailLink;
+}
 
 export interface EmailContent {
   /** The AMP origin the mark is served from (`<origin>/icon-192.png`). */
@@ -48,6 +76,8 @@ export interface EmailContent {
   /** A heading above the body, HTML only (the subject already carries it in
    * plain text). Omit when the first paragraph already says it. */
   heading?: string;
+  /** An opening band in place of `heading` (see `EmailHero`). */
+  hero?: EmailHero;
   /** The inbox preview line. Defaults to the first paragraph. */
   preheader?: string;
   body: readonly EmailBlock[];
@@ -78,6 +108,13 @@ export const EMAIL_TOKENS = {
   link: { light: "primary", dark: "primary" },
   code: { light: "answer", dark: "answer" },
   codeBorder: { light: "answer-border", dark: "answer-border" },
+  // The hero band: deep green in both themes, its kicker a lighter green, and
+  // its button the reverse of the band.
+  hero: { light: "primary", dark: "success" },
+  onHero: { light: "on-primary", dark: "on-success" },
+  heroAccent: { light: "secondary", dark: "success-accent" },
+  heroButton: { light: "on-primary", dark: "primary" },
+  onHeroButton: { light: "primary", dark: "on-primary" },
 } as const;
 type Role = keyof typeof EMAIL_TOKENS;
 export const EMAIL_COLORS: Record<"light" | "dark", Record<Role, string>> = {
@@ -92,6 +129,11 @@ export const EMAIL_COLORS: Record<"light" | "dark", Record<Role, string>> = {
     link: "#1f5f55",
     code: "#ffffff",
     codeBorder: "#78887f",
+    hero: "#1f5f55",
+    onHero: "#fffefa",
+    heroAccent: "#e3eee8",
+    heroButton: "#fffefa",
+    onHeroButton: "#1f5f55",
   },
   dark: {
     page: "#122522",
@@ -104,6 +146,11 @@ export const EMAIL_COLORS: Record<"light" | "dark", Record<Role, string>> = {
     link: "#8bd1b5",
     code: "#122522",
     codeBorder: "#6f8c80",
+    hero: "#1f4630",
+    onHero: "#d3f2dd",
+    heroAccent: "#91d6ac",
+    heroButton: "#8bd1b5",
+    onHeroButton: "#102320",
   },
 };
 
@@ -165,7 +212,45 @@ function textOf(block: EmailBlock): string {
   }
   if ("code" in block) return block.code;
   if ("lines" in block) return block.lines.join("\n");
+  if ("section" in block)
+    return [block.section.kicker.toUpperCase(), block.section.title]
+      .filter(Boolean)
+      .join("\n");
+  if ("rows" in block)
+    return block.rows
+      .map(
+        ({ label, line, link }) =>
+          `${label}: ${line}${link ? `\n${link.url}` : ""}`,
+      )
+      .join("\n\n");
   return block.list.map((item) => `- ${item}`).join("\n\n");
+}
+
+/** The hero's plain text: its paragraphs, then the button's label and URL. */
+function heroText(hero: EmailHero): string[] {
+  return [
+    ...hero.body,
+    ...(hero.button ? [`${hero.button.label}:\n${hero.button.url}`] : []),
+  ];
+}
+
+const KICKER = `margin:0 0 8px;font-family:${SANS};font-size:12px;line-height:16px;letter-spacing:2px;text-transform:uppercase;font-weight:600;`;
+
+/** The last two words held together, so a hero line never ends on one. */
+const noWidow = (html: string) => html.replace(/ (\S+)$/, "&nbsp;$1");
+
+/** The hero band, its own row above the card. */
+function heroHtml(hero: EmailHero): string {
+  const c = EMAIL_COLORS.light;
+  const button = hero.button
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 8px;border-collapse:separate;"><tr><td class="amp-hero-button" align="center" bgcolor="${c.heroButton}" style="border-radius:10px;background-color:${c.heroButton};mso-padding-alt:14px 24px;"><a href="${escape(safeUrl(hero.button.url))}" class="amp-on-hero-button" style="display:inline-block;padding:14px 24px;font-family:${SANS};font-size:16px;font-weight:600;line-height:20px;color:${c.onHeroButton};text-decoration:none;border-radius:10px;">${escape(hero.button.label)}</a></td></tr></table>`
+    : "";
+  return `<tr><td class="amp-hero amp-hero-pad" bgcolor="${c.hero}" style="padding:32px 32px 28px;background-color:${c.hero};border-radius:16px 16px 0 0;word-break:break-word;overflow-wrap:anywhere;">
+<p class="amp-hero-accent" style="${KICKER}color:${c.heroAccent};">${escape(hero.kicker)}</p>
+<h1 class="amp-on-hero" style="margin:0 0 16px;font-family:${SERIF};font-size:30px;line-height:1.2;font-weight:600;color:${c.onHero};">${escape(hero.title)}</h1>
+${hero.body.map((text) => `<p class="amp-on-hero" style="${PARAGRAPH}color:${c.onHero};">${noWidow(escape(text)).replace(/\n/g, "<br>")}</p>`).join("\n")}
+${button}
+</td></tr>`;
 }
 
 /** What HTML shows of a lead: nothing when it only repeats the label
@@ -178,7 +263,7 @@ function leadBefore(lead: string | undefined, label: string) {
     : (lead ?? "");
 }
 
-function htmlOf(block: EmailBlock, small: boolean): string {
+function htmlOf(block: EmailBlock, small: boolean, first = false): string {
   const c = EMAIL_COLORS.light;
   const ink = small ? "amp-muted" : "amp-ink";
   const color = small ? c.muted : c.ink;
@@ -211,6 +296,16 @@ function htmlOf(block: EmailBlock, small: boolean): string {
   if ("code" in block)
     return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;border-collapse:separate;"><tr><td class="amp-code" style="padding:14px 22px;border:1px solid ${c.codeBorder};border-radius:12px;background-color:${c.code};"><span class="amp-ink" style="font-family:${MONO};font-size:34px;line-height:40px;font-weight:600;letter-spacing:6px;color:${c.ink};-webkit-user-select:all;user-select:all;">${escape(block.code)}</span></td></tr></table>`;
   if ("lines" in block) return p(rich(block.lines.join("\n"), c.link));
+  if ("section" in block)
+    // The first section needs no rule: the card's top edge is one.
+    return `${first ? "" : `<div class="amp-rule" style="height:0;margin:8px 0 24px;border-top:1px solid ${c.border};font-size:0;line-height:0;">&nbsp;</div>\n`}<p class="amp-link" style="${KICKER}color:${c.link};${block.section.title ? "" : "margin-bottom:12px;"}">${escape(block.section.kicker)}</p>${block.section.title ? `\n<h2 class="amp-ink" style="margin:0 0 12px;font-family:${SERIF};font-size:22px;line-height:1.3;font-weight:600;color:${c.ink};">${escape(block.section.title)}</h2>` : ""}`;
+  if ("rows" in block)
+    return block.rows
+      .map(
+        ({ label, line, link }) =>
+          `<p class="amp-ink" style="margin:0 0 14px;font-family:${SANS};font-size:15px;line-height:1.55;color:${c.ink};"><strong>${escape(label)}</strong> &middot; ${escape(line)}${link ? ` <a href="${escape(safeUrl(link.url))}" class="amp-link" style="color:${c.link};font-weight:600;text-decoration:underline;white-space:nowrap;">${escape(link.label)}</a>` : ""}</p>`,
+      )
+      .join("\n");
   return `<ul class="${ink}" style="margin:0 0 16px;padding:0 0 0 22px;font-family:${SANS};font-size:${small ? 13 : 16}px;line-height:1.6;color:${color};">${block.list
     .map((item) => `<li style="margin:0 0 8px;">${rich(item, c.link)}</li>`)
     .join("")}</ul>`;
@@ -233,6 +328,12 @@ function styleSheet() {
       `${prefix}.amp-button{background-color:${d.button}!important;}`,
       `${prefix}.amp-on-button{color:${d.onButton}!important;}`,
       `${prefix}.amp-code{background-color:${d.code}!important;border-color:${d.codeBorder}!important;}`,
+      `${prefix}.amp-rule{border-color:${d.border}!important;}`,
+      `${prefix}.amp-hero{background-color:${d.hero}!important;}`,
+      `${prefix}.amp-on-hero{color:${d.onHero}!important;}`,
+      `${prefix}.amp-hero-accent{color:${d.heroAccent}!important;}`,
+      `${prefix}.amp-hero-button{background-color:${d.heroButton}!important;}`,
+      `${prefix}.amp-on-hero-button{color:${d.onHeroButton}!important;}`,
     ].join("");
   return [
     ":root{color-scheme:light dark;supported-color-schemes:light dark;}",
@@ -240,26 +341,31 @@ function styleSheet() {
     "a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;}",
     `@media (prefers-color-scheme:dark){${dark("")}}`,
     dark("[data-ogsc] ").replace(/background-color:[^!]+!important;/g, ""),
-    `[data-ogsb] .amp-page{background-color:${d.page}!important;}[data-ogsb] .amp-card{background-color:${d.card}!important;}[data-ogsb] .amp-button{background-color:${d.button}!important;}[data-ogsb] .amp-code{background-color:${d.code}!important;}`,
-    "@media (max-width:480px){.amp-gutter{padding:16px 8px!important;}.amp-inner{padding:24px 20px 8px!important;}}",
+    `[data-ogsb] .amp-page{background-color:${d.page}!important;}[data-ogsb] .amp-card{background-color:${d.card}!important;}[data-ogsb] .amp-button{background-color:${d.button}!important;}[data-ogsb] .amp-code{background-color:${d.code}!important;}[data-ogsb] .amp-hero{background-color:${d.hero}!important;}[data-ogsb] .amp-hero-button{background-color:${d.heroButton}!important;}`,
+    "@media (max-width:480px){.amp-gutter{padding:16px 8px!important;}.amp-inner{padding:24px 20px 8px!important;}.amp-hero-pad{padding:28px 20px 24px!important;}}",
   ].join("\n");
 }
 
 /** Both parts of an email from one content. */
 export function renderEmail(content: EmailContent): Email {
-  const { origin, subject, heading, body, footer = [] } = content;
+  const { origin, subject, heading, hero, body, footer = [] } = content;
   if (/[\r\n]/.test(subject)) throw new Error("Email subject has a line break");
+  if (hero && heading) throw new Error("An email has a hero or a heading");
   const c = EMAIL_COLORS.light;
   const mark = new URL(EMAIL_MARK_PATH, safeUrl(origin)).href;
   const preheader = (
     content.preheader ??
+    hero?.body[0] ??
     body.find((block): block is string => typeof block === "string") ??
     ""
   )
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 160);
-  const text = [...body, ...footer].map(textOf).join("\n\n");
+  const text = [
+    ...(hero ? heroText(hero) : []),
+    ...[...body, ...footer].map(textOf),
+  ].join("\n\n");
   const html = `<!doctype html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -287,8 +393,8 @@ ${styleSheet()}
 <td class="amp-ink" style="vertical-align:middle;font-family:${SERIF};font-size:19px;line-height:24px;color:${c.ink};">${escape(brand.expansion)}</td>
 </tr></table>
 </td></tr>
-<tr><td class="amp-card amp-inner" bgcolor="${c.card}" style="padding:32px 32px 16px;background-color:${c.card};border:1px solid ${c.border};border-radius:16px;word-break:break-word;overflow-wrap:anywhere;">
-${heading ? `<h1 class="amp-ink" style="margin:0 0 16px;font-family:${SERIF};font-size:26px;line-height:1.25;font-weight:600;color:${c.ink};">${escape(heading)}</h1>\n` : ""}${body.map((block) => htmlOf(block, false)).join("\n")}
+${hero ? `${heroHtml(hero)}\n` : ""}<tr><td class="amp-card amp-inner" bgcolor="${c.card}" style="padding:32px 32px 16px;background-color:${c.card};border:1px solid ${c.border};${hero ? "border-top:0;border-radius:0 0 16px 16px;" : "border-radius:16px;"}word-break:break-word;overflow-wrap:anywhere;">
+${heading ? `<h1 class="amp-ink" style="margin:0 0 16px;font-family:${SERIF};font-size:26px;line-height:1.25;font-weight:600;color:${c.ink};">${escape(heading)}</h1>\n` : ""}${body.map((block, i) => htmlOf(block, false, i === 0)).join("\n")}
 </td></tr>
 ${
   footer.length

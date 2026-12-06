@@ -49,11 +49,13 @@ export type AutomaticStage = Exclude<FollowupStage, "reminder">;
 
 /** The template each automatic stage renders. A row sends only when its
  * version has the founder's approval (`amp_mail_template_approvals`), so a
- * change to a template's words is a new version and needs a new read. */
+ * change to a template's words is a new version and needs a new read. A row
+ * queued under any other version (v1, rejected 2026-12-05 and never sent)
+ * stops unsent as `retired` (worker.ts `stopReason`). */
 export const TEMPLATE_VERSIONS = {
-  welcome: "welcome-v1",
-  nudge: "nudge-v1",
-  first_result: "first-result-v1",
+  welcome: "welcome-v2",
+  nudge: "nudge-v2",
+  first_result: "first-result-v2",
 } as const satisfies Record<AutomaticStage, string>;
 export const templateVersions = Object.values(TEMPLATE_VERSIONS);
 

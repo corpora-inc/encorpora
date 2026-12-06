@@ -5,10 +5,12 @@ import { disclosesResend } from "../parent-consent/resend.js";
 import type { ConsentPolicy } from "../parent-consent/contracts.js";
 import {
   ACQUISITION_INTENTS,
+  TEMPLATE_VERSIONS,
   type AutomaticStage,
   type MailPersona,
 } from "./contracts.js";
 import {
+  clearFirstName,
   followupMail,
   type FollowupMail,
   type MailConfig,
@@ -73,7 +75,7 @@ const PURCHASED = (account: string) =>
 
 /** Everything a row's gates and words need, read with the row. */
 const ROW = `SELECT o.*,p.email,p.unsubscribe_token,p.unsubscribed_at,
-  u.email AS current_email,u."emailVerified" AS verified,
+  u.email AS current_email,u."emailVerified" AS verified,u.name AS account_name,
   c.user_id IS NOT NULL AS has_contact,c.suppressed_at,c.hold_reason,
   EXISTS(SELECT 1 FROM amp_acquisition_contact_events e WHERE e.user_id=o.user_id AND e.kind='reply') AS replied,
   k.category,
@@ -111,7 +113,14 @@ export function stopReason(row: Row, live: boolean): string | null {
   const persona = row.persona as MailPersona;
   const stage = row.stage as string;
   if (row.category === "internal") return "not-a-prospect";
-  if (!row.template_version || stage === "reminder") return "retired";
+  // A row of a template that is no longer the stage's (the rejected v1s)
+  // never sends, whatever approval it has.
+  if (
+    !row.template_version ||
+    stage === "reminder" ||
+    row.template_version !== TEMPLATE_VERSIONS[stage as AutomaticStage]
+  )
+    return "retired";
   if (row.has_contact && !live) return "founder-managed";
   if (!row.has_contact) return "no-contact";
   if (row.unsubscribed_at) return "unsubscribed";
@@ -177,25 +186,32 @@ async function compose(
 ): Promise<FollowupMail> {
   const stage = row.stage as AutomaticStage;
   const persona = (row.persona ?? null) as MailPersona;
+  const firstName = clearFirstName(row.account_name);
   let content: MailContent;
   if (stage === "welcome") {
-    // The funds line is a sales line: only for a prospect, never for a paying,
-    // family, staff or internal account.
+    // The free start, the scholarship and the funds lines are sales lines:
+    // only for a prospect, never for a paying, family, staff or internal
+    // account.
     const prospect =
       (!row.category || row.category === "prospect") && !row.purchased;
     content = {
       stage,
       persona,
+      firstName,
+      prospect,
+      started: row.answers > 0,
+      hasClass: row.has_class === true,
       fundsProgram: prospect ? await accountProgram(db, row.user_id) : null,
     };
   } else if (stage === "nudge") {
-    content = { stage, persona, started: row.answers > 0 };
+    content = { stage, persona, firstName, started: row.answers > 0 };
   } else {
     const own = row.learner_adult === true;
     const numbers = own || (await providerDisclosed(db));
     content = {
       stage,
       persona,
+      firstName,
       own,
       session: numbers ? await firstSession(db, row.learner) : null,
       workbookUrl:
