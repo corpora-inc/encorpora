@@ -1,7 +1,9 @@
-// First-party acquisition on the parent-facing AMP and EFA pages; no learning events.
+// First-party acquisition on the parent-facing AMP overview and education-funds
+// pages; no learning events. The build names the landing page in
+// data-acquisition-source, only on those pages, and the AMP server checks it.
 (() => {
   const script = document.querySelector("script[data-acquisition-endpoint]");
-  if (!script || !["/amp/", "/esa/arkansas-efa/", "/esa/arizona-esa/", "/esa/new-hampshire-efa/"].includes(location.pathname)) return;
+  if (!script || !script.dataset.acquisitionSource || script.dataset.acquisitionSource !== location.pathname) return;
   const query = new URLSearchParams(location.search);
   const ids = ["gclid", "gbraid", "wbraid", "fbclid"];
   const opaque = /^[A-Za-z0-9._~+=/-]{1,2048}$/;

@@ -1,14 +1,33 @@
 # Ad click evidence and purchase attribution
 
-The Arkansas marketing page captures acquisition identifiers separately
-from learner activity and binds each provider's last observed click before an
-owned invoice or checkout was created. A binding does not establish payment,
-permission to share information, or platform attribution.
+AMP's ad landing pages capture acquisition identifiers separately from learner
+activity and bind each provider's last observed click before an owned invoice
+or checkout was created. A binding does not establish payment, permission to
+share information, or platform attribution.
+
+## Where a click is recorded
+
+| Origin | Pages | Client |
+| --- | --- | --- |
+| `https://amp.corpora.inc` | `/` and `/sign-up` | `src/web/lib/openai-acquisition.ts` |
+| `https://amp.corpora.inc` | `/versus` and every `/versus/<slug>` in `src/versus/catalog.json` | `src/web/lib/openai-acquisition.ts` |
+| `https://corpora.inc` | `/amp/`, `/esa/` and every `/esa/<slug>/` guide the site configuration publishes | `corpora-site/src/acquisition-client.js` |
+
+The landing-page shapes live in `src/advertising/landing-paths.ts`. The app
+client reads them at boot, before the router runs, so a comparison page keeps
+its click when the visitor signs up later. The site build adds the capture
+script, naming its page, only to the overview, the funds index and each
+configured guide. The server (`src/advertising/ad-click-sources.ts`) accepts a
+page only from the origin that serves it, checks comparisons against the
+versus catalog and guides against the site's slug rule, and stores the
+canonical URL. Learning routes, query strings and other URLs are refused.
+Migration 0169 keeps the same shapes in the table. OpenAI references are
+recorded only at `/` and `/sign-up`.
 
 `retainAdClick` accepts Google `gclid`, `gbraid` and `wbraid`, or Meta `fbclid`,
 `fbc` and `fbp`. Values are case-sensitive and are not hashed for provider
-matching. The repository records the server observation time and the fixed
-Arkansas marketing-page address. It rejects arbitrary URLs, learner fields,
+matching. The repository records the server observation time and the
+canonical landing-page address. It rejects arbitrary URLs, learner fields,
 empty identifiers, future Meta cookie times and mixed-provider payloads.
 
 The opaque browser handle is a random 256-bit value; only its SHA-256 digest is
@@ -42,7 +61,7 @@ empty bindings.
 
 ## Collection and purchase binding
 
-The production Arkansas page loads `acquisition-client.js`. It sends actual
+The site's landing pages load `acquisition-client.js`. It sends actual
 Google click IDs and an actual Meta click ID with any existing Meta cookies to
 `POST /api/v1/advertising/acquisition`. Only allowlisted campaign labels accompany
 the IDs. The page removes click parameters from its address and never adds them

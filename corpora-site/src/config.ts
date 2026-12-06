@@ -1,5 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
+import {
+  FUNDING_GUIDE_SLUG,
+  FUNDING_GUIDE_SLUG_MAX,
+} from "../../amp/src/advertising/landing-paths.js";
 const text = z
   .string()
   .trim()
@@ -26,10 +30,8 @@ const route = z.strictObject({
   reviewedUntil: z.iso.date(),
   page: z
     .strictObject({
-      slug: z
-        .string()
-        .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
-        .max(80),
+      // The same rule the AMP server checks a guide's landing page by.
+      slug: z.string().regex(FUNDING_GUIDE_SLUG).max(FUNDING_GUIDE_SLUG_MAX),
       summary: text.max(240),
       presentation: z
         .strictObject({

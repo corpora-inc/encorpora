@@ -105,7 +105,7 @@ These rows partition the included cash movements; the creative rows are not extr
 
 ## Acquisition deployment boundary
 
-The capture endpoint accepts an optional `sourcePath` from exactly `/amp/`, `/esa/arkansas-efa/` and `/esa/arizona-esa/`. It stores only the corresponding canonical Corpora URL, never query strings or arbitrary destinations. Requests from an older client without this field retain the legacy Arkansas source URL; historical rows are not rewritten or treated as proof of a different landing page.
+The capture endpoint accepts an optional `sourcePath` naming one of the landing pages listed in [ad click attribution](ad-click-attribution.md#where-a-click-is-recorded). It stores only the corresponding canonical URL, never query strings or arbitrary destinations. Requests from an older client without this field retain the legacy Arkansas source URL; historical rows are not rewritten or treated as proof of a different landing page.
 
 Deploy the API and migration before publishing a client that sends `sourcePath` or Arizona labels. The older strict API rejects these fields. Accepting Arizona labels does not establish an enabled Arizona offer, a complete browser purchase route or Google/Meta delivery support. Those integrations need their own deployment and verified-payment checks before Arizona ads can run.
 

@@ -91,3 +91,62 @@ test("signup entrance retains Google and Meta clicks before social sign-in", () 
     "/sign-up?return=free-practice&program=ar-efa",
   );
 });
+
+test.each([
+  [
+    "https://amp.corpora.inc/versus/aleks?gclid=Google-Click&utm_source=google",
+    "/versus/aleks",
+    "/versus/aleks?utm_source=google",
+  ],
+  [
+    "https://amp.corpora.inc/versus/aleks/?gbraid=Google-Click",
+    "/versus/aleks",
+    "/versus/aleks/",
+  ],
+  ["https://amp.corpora.inc/versus?gclid=Google-Click", "/versus", "/versus"],
+  ["https://amp.corpora.inc/versus/?gclid=Google-Click", "/versus", "/versus/"],
+])(
+  "a comparison page records the ad click before the app routes: %s",
+  (url, sourcePath, address) => {
+    at(url);
+    captureOpenAIEntry();
+    const body = JSON.parse(send.mock.calls[0][1].body);
+    expect(body.sourcePath).toBe(sourcePath);
+    expect(body.clicks).toEqual([
+      {
+        provider: "google",
+        identifiers: url.includes("gbraid")
+          ? { gbraid: "Google-Click" }
+          : { gclid: "Google-Click" },
+      },
+    ]);
+    expect(replace).toHaveBeenCalledWith({ kept: true }, "", address);
+  },
+);
+
+test.each([
+  "https://amp.corpora.inc/versus/aleks/extra?gclid=Google-Click",
+  "https://amp.corpora.inc/versusx?gclid=Google-Click",
+  "https://amp.corpora.inc/esa/utah-fits-all/?gclid=Google-Click",
+])("other app paths still do not collect: %s", (url) => {
+  at(url);
+  captureOpenAIEntry();
+  expect(send).not.toHaveBeenCalled();
+});
+
+test("a comparison page honors Global Privacy Control", () => {
+  at("https://amp.corpora.inc/versus/aleks?gclid=Google-Click");
+  vi.stubGlobal("navigator", { ...navigator, globalPrivacyControl: true });
+  captureOpenAIEntry();
+  expect(JSON.parse(send.mock.calls[0][1].body)).toEqual({ optOut: true });
+  expect(replace).toHaveBeenCalledWith({ kept: true }, "", "/versus/aleks");
+});
+
+test("a comparison page removes an OpenAI reference without recording it", () => {
+  at("https://amp.corpora.inc/versus/aleks?oppref=Opaque&gclid=Google-Click");
+  captureOpenAIEntry();
+  expect(JSON.parse(send.mock.calls[0][1].body).clicks).toEqual([
+    { provider: "google", identifiers: { gclid: "Google-Click" } },
+  ]);
+  expect(replace).toHaveBeenCalledWith({ kept: true }, "", "/versus/aleks");
+});

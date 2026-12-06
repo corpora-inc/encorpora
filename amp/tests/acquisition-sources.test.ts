@@ -1,0 +1,127 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import Fastify from "fastify";
+import type { Pool } from "pg";
+import { registerAcquisitionRoutes } from "../src/advertising/acquisition.js";
+import { adClickSourceSchema } from "../src/advertising/click-evidence.js";
+import versusCatalog from "../src/versus/catalog.json";
+
+const site = "https://corpora.inc";
+const app = "https://amp.corpora.inc";
+const clicks = [{ provider: "google", identifiers: { gclid: "Synthetic_1" } }];
+
+/** A path the route accepts reaches the database; this pool has none, so an
+ * accepted capture answers 503 and a refused one answers 400 first. */
+async function capture(origin: string, body: object) {
+  let connected = 0;
+  const pool = {
+    connect: async () => {
+      connected++;
+      throw new Error("no database in this test");
+    },
+  } as unknown as Pool;
+  const server = Fastify();
+  await registerAcquisitionRoutes(server, { pool, origin: site });
+  const response = await server.inject({
+    method: "POST",
+    url: "/api/v1/advertising/acquisition",
+    headers: { origin },
+    payload: body,
+  });
+  await server.close();
+  return { status: response.statusCode, connected };
+}
+const accepted = { status: 503, connected: 1 };
+const refused = { status: 400, connected: 0 };
+
+test("the app's comparison pages record a click, with or without labels", async () => {
+  assert.ok(versusCatalog.length > 0);
+  for (const sourcePath of [
+    "/versus",
+    ...versusCatalog.map((entry) => `/versus/${entry.slug}`),
+  ])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks }),
+      accepted,
+      sourcePath,
+    );
+  assert.deepEqual(
+    await capture(app, {
+      sourcePath: "/versus/aleks",
+      clicks,
+      labels: { campaign: "ar-efa-launch", source: "google", medium: "cpc" },
+    }),
+    accepted,
+  );
+});
+
+test("every education-funds guide on the site records a click", async () => {
+  for (const sourcePath of [
+    "/esa/",
+    "/esa/utah-fits-all/",
+    "/esa/utah-carson-smith-opportunity-scholarship/",
+    "/esa/wyoming-esa/",
+    "/esa/arkansas-efa/",
+    "/amp/",
+  ])
+    assert.deepEqual(
+      await capture(site, { sourcePath, clicks }),
+      accepted,
+      sourcePath,
+    );
+});
+
+test("made-up pages and pages from the other origin are refused", async () => {
+  for (const [origin, sourcePath] of [
+    [app, "/versus/not-a-real-comparison"],
+    [app, "/versus/aleks/extra"],
+    [app, "/versus/"],
+    [app, "/esa/utah-fits-all/"],
+    [app, "/try"],
+    [app, "/family"],
+    [site, "/versus/aleks"],
+    [site, "/sign-up"],
+    [site, "/esa/utah-fits-all"],
+    [site, "/esa/Utah/"],
+    [site, "/esa/../amp/"],
+    [site, "/esa/utah-fits-all/extra/"],
+    [site, "/samples/"],
+    [site, "https://evil.invalid/esa/"],
+  ])
+    assert.deepEqual(
+      await capture(origin, { sourcePath, clicks }),
+      refused,
+      `${origin} ${sourcePath}`,
+    );
+  // The app must name its page; only the site's legacy client may omit it.
+  assert.deepEqual(await capture(app, { clicks }), refused);
+  assert.deepEqual(await capture(site, { clicks }), accepted);
+  assert.deepEqual(
+    await capture("https://evil.invalid", { sourcePath: "/esa/", clicks }),
+    { status: 403, connected: 0 },
+  );
+});
+
+test("the repository stores only real landing pages", () => {
+  for (const url of [
+    "https://amp.corpora.inc/versus",
+    "https://amp.corpora.inc/versus/aleks",
+    "https://corpora.inc/esa/",
+    "https://corpora.inc/esa/wyoming-esa/",
+    "https://corpora.inc/esa/arkansas-efa/",
+    "https://amp.corpora.inc/",
+    "https://amp.corpora.inc/sign-up",
+    "https://corpora.inc/amp/",
+  ])
+    assert.ok(adClickSourceSchema.safeParse(url).success, url);
+  for (const url of [
+    "https://amp.corpora.inc/versus/not-a-real-comparison",
+    "https://corpora.inc/versus/aleks",
+    "https://amp.corpora.inc/esa/",
+    "https://corpora.inc/esa/wyoming-esa",
+    "https://corpora.inc/esa/wyoming-esa/?gclid=x",
+    "http://corpora.inc/esa/",
+    "https://evil.invalid/esa/",
+  ])
+    assert.ok(!adClickSourceSchema.safeParse(url).success, url);
+});
