@@ -39,7 +39,9 @@ import "../counter-builder.css";
 import "../peg-board.css";
 import "../equal-addends.css";
 import "../lesson-video.css";
-// Lesson reading rhythm sets the reading surface over everything above.
+// The lesson sheet and the reading rhythm set the reading surface over
+// everything above.
+import "../lesson-sheet.css";
 import "../lesson-reading.css";
 // After everything it sits on: the one treatment for a wait on the server.
 import "../ui/loading.css";

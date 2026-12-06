@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ReferenceLesson } from "../content/ReferenceLesson";
 import { PrintMathText } from "../content/PrintMathText";
 import { PrintExerciseBody } from "../content/print-exercise";
 import type { ProblemLessonView } from "../content/problem-lessons";
 import type { GeneratedProblem } from "../math/contracts";
 import { answerText } from "../math/selection-response";
 import { skills } from "../curriculum/catalog";
-import { Figure } from "../web/Figure";
 import { neighborLabel, skillNeighbors } from "../web/features/pathways/neighbors";
 import {
   clockTime,
@@ -19,8 +17,9 @@ import {
 } from "./catalog";
 import { FilmPlayer } from "./film-player";
 import { DATA } from "./contract";
-import { readingExample, tryProblems, workedExamples } from "./problems";
-import { ReadingMath } from "./reading-math";
+import { tryProblems, workedExamples } from "./problems";
+import { ExampleSheet, ReferenceSheet, ShortSheet } from "./lesson-sheet";
+import { LessonSheet } from "../content/LessonSheet";
 import { shareMathPaths } from "./math-paths";
 import { markPaper } from "./paper";
 import {
@@ -140,17 +139,7 @@ function Lessons({ page }: { page: SkillPage }) {
       <h2 id={lessonAnchor(lesson.id)}>
         <PrintMathText text={lesson.title} />
       </h2>
-      <h3>Goals</h3>
-      <ul className="library-goals">
-        {lesson.objectives.map((objective, i) => (
-          <li key={i}>
-            <PrintMathText text={objective} />
-          </li>
-        ))}
-      </ul>
-      {/* No partner note: it speaks to a parent, and these pages don't
-          know who is reading. */}
-      <ReferenceLesson lesson={lesson} partner={false} still />
+      <ReferenceSheet lesson={lesson} />
     </article>
   );
   const open = page.lessons.slice(0, OPEN_LESSONS);
@@ -175,67 +164,7 @@ function ShortLesson({ lesson }: { lesson: ProblemLessonView }) {
   return (
     <article className="library-lesson">
       <h2 id={SHORT_LESSON}>{lesson.title}</h2>
-      <p className="summary">
-        <PrintMathText text={lesson.intuition ?? lesson.goal} />
-      </p>
-      {lesson.intuition && (
-        <p>
-          <PrintMathText text={lesson.goal} />
-        </p>
-      )}
-      <h3>Method</h3>
-      <ol>
-        {lesson.method.map((step, i) => (
-          <li key={i}>
-            <PrintMathText text={step} />
-          </li>
-        ))}
-      </ol>
-      {lesson.watch && (
-        <>
-          <h3>Watch for</h3>
-          <p>
-            <PrintMathText text={lesson.watch} />
-          </p>
-        </>
-      )}
-      {lesson.principle && (
-        <>
-          <h3>Principle</h3>
-          <p>
-            <PrintMathText text={lesson.principle} />
-          </p>
-        </>
-      )}
-    </article>
-  );
-}
-
-/** A worked example in its reading form (problems.ts `readingExample`). */
-function Example({ lesson }: { lesson: ProblemLessonView }) {
-  const example = readingExample(lesson);
-  return (
-    <article className="library-example">
-      <h3>{example.title}</h3>
-      <p>
-        <ReadingMath text={example.prompt} />
-      </p>
-      {example.sentence && (
-        <p className="library-sentence">
-          <ReadingMath text={example.sentence} />
-        </p>
-      )}
-      {example.figure && <Figure figure={example.figure} />}
-      <ol className="library-steps">
-        {example.steps.map((step, i) => (
-          <li key={i}>
-            <ReadingMath text={step} />
-          </li>
-        ))}
-      </ol>
-      <p className="library-answer">
-        <strong>Answer:</strong> <ReadingMath text={example.answer} />
-      </p>
+      <ShortSheet lesson={lesson} />
     </article>
   );
 }
@@ -246,9 +175,11 @@ function Examples({ examples }: { examples: ProblemLessonView[] }) {
   return (
     <section className="library-section" aria-labelledby={EXAMPLES}>
       <h2 id={EXAMPLES}>Worked examples</h2>
-      {open.map((lesson) => (
-        <Example key={lesson.templateId} lesson={lesson} />
-      ))}
+      <LessonSheet as="div">
+        {open.map((lesson) => (
+          <ExampleSheet key={lesson.templateId} lesson={lesson} />
+        ))}
+      </LessonSheet>
       {more.length > 0 && (
         <details className="library-more">
           <summary>
@@ -256,9 +187,11 @@ function Examples({ examples }: { examples: ProblemLessonView[] }) {
               ? "One more example"
               : `${more.length} more examples`}
           </summary>
-          {more.map((lesson) => (
-            <Example key={lesson.templateId} lesson={lesson} />
-          ))}
+          <LessonSheet as="div">
+            {more.map((lesson) => (
+              <ExampleSheet key={lesson.templateId} lesson={lesson} />
+            ))}
+          </LessonSheet>
         </details>
       )}
     </section>

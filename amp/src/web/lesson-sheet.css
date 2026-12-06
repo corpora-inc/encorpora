@@ -1,0 +1,468 @@
+/*
+ * The lesson sheet: a problem type's short lesson (web/ProblemLesson.tsx) in
+ * the practice panel, on its own lesson page and in pathways, and the open
+ * library's lessons (src/library), which build theirs from the same parts
+ * (content/LessonSheet.tsx). This file is the one source of the sheet's look:
+ * the app loads it in its global cascade (app/styles.ts) and the library
+ * build puts it in the library's stylesheet (scripts/build-library.tsx).
+ * Tokens only.
+ *
+ * Its rules first set the sheet's parts (the eyebrow labels, the example
+ * frame, the "Watch for" callout, the principle's panel, the definitions),
+ * then the reading rhythm over them, then a full lesson's own parts.
+ */
+
+/* The app's element defaults (style.css: a paragraph in the muted ink, a
+   list item's 8 px below it), at the same weight, so a page without them
+   (the open library) sets a lesson the same. */
+:where(.problem-lesson) p {
+  margin-top: 0;
+  color: var(--color-muted-text);
+}
+:where(.problem-lesson) li {
+  margin-bottom: 8px;
+}
+
+.problem-lesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  font-size: 16px;
+  line-height: 1.55;
+}
+/* Part labels: small capitals in the subtle ink, set as tight as the app
+   shell sets every heading (theme.css `.shell :is(h2, h3)`). */
+.problem-lesson h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--color-subtle-text);
+}
+.problem-lesson ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.problem-lesson li + li {
+  margin-top: 4px;
+}
+.lesson-goal {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.lesson-terms {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.lesson-terms div {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr;
+  gap: 12px;
+}
+.lesson-terms dt {
+  font-weight: 700;
+}
+.lesson-terms dd {
+  margin: 0;
+  color: var(--color-muted-text);
+}
+/* A long term would squeeze its meaning into a sliver: stack them instead. */
+@media (max-width: 520px) {
+  .lesson-terms div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+.lesson-example {
+  padding: 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+.lesson-example .figure {
+  display: block;
+  width: 100%;
+  max-height: min(200px, var(--figure-cap-height, 200px));
+  margin: 8px 0;
+}
+.lesson-example-prompt {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.lesson-example-answer {
+  margin: 8px 0 0;
+}
+/* A multi-part example, read-only: a sentence with numbered boxes, then
+   what each box asks for and offers. Nothing here looks pressable. */
+.lesson-example-parts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.lesson-example-sentence {
+  margin: 0;
+  white-space: pre-line;
+}
+.lesson-blank {
+  display: inline-block;
+  min-width: 2em;
+  margin: 0 2px;
+  padding: 0 6px;
+  border-bottom: 2px solid var(--color-border-strong);
+  color: var(--color-subtle-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: baseline;
+}
+.problem-lesson .lesson-example-blanks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.problem-lesson .lesson-example-blanks li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+}
+.lesson-example-blanks .lesson-blank {
+  margin: 0;
+}
+.lesson-example-options {
+  display: block;
+  color: var(--color-muted-text);
+}
+.lesson-example-shared {
+  margin: 0;
+}
+.lesson-example-shared-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-subtle-text);
+}
+.lesson-watch {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 10px 10px 0;
+  background: var(--color-secondary);
+  font-size: 15px;
+}
+.problem-lesson {
+  color: var(--color-on-surface);
+}
+.lesson-example .figure {
+  max-width: 460px;
+  margin-inline: auto;
+}
+.lesson-watch strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.lesson-example,
+.lesson-watch {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+.lesson-principle {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-secondary);
+  /* A paragraph's ink (style.css), for a panel of several. */
+  color: var(--color-muted-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.lesson-principle strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+/* Typeset math sits on the text baseline at the text's size; a little
+   smaller in the principle's panel. */
+.lesson-principle :is(.math, .print-math) .katex {
+  font-size: 1.05em;
+}
+
+/* Lesson reading rhythm: the short lesson (ProblemLesson) in the practice
+   panel, on its own lesson page and in pathways, and the full lesson
+   (ReferenceLesson) in the library reader. Loaded last in the global cascade
+   (app/styles.ts), so these rules set the reading surface over the
+   structural and theme defaults.
+
+   One rhythm everywhere: body copy at 1.65, a measure of about 70
+   characters, 32 px between the lesson's parts, 16 px inside them and 12 px
+   between steps. Printed lessons and publications keep their own type: every
+   full-lesson rule here is screen only. */
+
+.problem-lesson {
+  --lesson-leading: 1.65;
+  /* About 70 characters of body text. */
+  --lesson-measure: 36em;
+  /* Between the lesson's parts, and between a heading or a callout and what
+     follows it. */
+  --lesson-part-gap: var(--space-6);
+  --lesson-block-gap: var(--space-4);
+  --lesson-step-gap: var(--space-3);
+  gap: var(--lesson-part-gap);
+  /* One reading column; a wide lesson page keeps its lines comfortable. */
+  max-inline-size: 42rem;
+  font-size: var(--text-body);
+  line-height: var(--lesson-leading);
+}
+.problem-lesson :is(p, li, dd) {
+  max-inline-size: var(--lesson-measure);
+}
+/* Part labels: a quiet eyebrow with room beneath it. */
+.problem-lesson h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.3;
+}
+.problem-lesson .key-words h3 {
+  margin-bottom: var(--space-3);
+}
+.problem-lesson .lesson-goal {
+  font-size: 18px;
+  line-height: var(--lesson-leading);
+}
+
+/* Numbered steps hang in their own column: tabular, in the accent ink. */
+.problem-lesson ol {
+  padding-inline-start: 1.75em;
+}
+.problem-lesson ol > li {
+  padding-inline-start: 0.25em;
+}
+.problem-lesson ol > li::marker {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.problem-lesson li + li {
+  margin-top: var(--lesson-step-gap);
+}
+
+/* The worked example: a framed page with its question, choices, model,
+   steps and answer each in their own band. */
+.problem-lesson .lesson-example {
+  padding: var(--space-5);
+}
+.problem-lesson .lesson-example-prompt {
+  margin: 0 0 var(--lesson-block-gap);
+  line-height: var(--lesson-leading);
+}
+/* The example's choices (A to D), then its numbered steps. */
+.problem-lesson .lesson-example > ol[type="A"] {
+  margin: 0 0 var(--lesson-block-gap);
+}
+.problem-lesson .lesson-example > ol[type="A"] > li + li {
+  margin-top: var(--space-2);
+}
+.problem-lesson .lesson-example > ol:not([type]) {
+  margin-top: var(--lesson-block-gap);
+}
+.problem-lesson .lesson-example .figure {
+  margin-block: var(--lesson-block-gap);
+}
+.problem-lesson .lesson-example .scene-player {
+  margin-block: var(--lesson-block-gap);
+}
+.problem-lesson .lesson-example-answer {
+  max-inline-size: none;
+  margin: var(--lesson-block-gap) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  line-height: var(--lesson-leading);
+}
+.problem-lesson .lesson-example-parts {
+  gap: var(--space-3);
+  margin-bottom: var(--lesson-block-gap);
+}
+.problem-lesson .lesson-example-blanks {
+  gap: var(--space-2);
+}
+.problem-lesson .lesson-example-shared {
+  line-height: var(--lesson-leading);
+}
+
+/* Callouts: the label, then the copy at full reading leading. */
+.problem-lesson .lesson-watch,
+.problem-lesson .lesson-principle {
+  padding: var(--space-4) var(--space-5);
+  font-size: inherit;
+  line-height: var(--lesson-leading);
+}
+.problem-lesson .lesson-watch {
+  max-inline-size: none;
+}
+.problem-lesson .lesson-watch strong {
+  margin-bottom: var(--space-1);
+  line-height: 1.3;
+}
+.problem-lesson .lesson-principle {
+  max-inline-size: none;
+  margin-bottom: var(--space-5);
+}
+
+/* Definitions: one table-like list. The term column is as wide as the
+   longest term (wrapping between words past 12 em), every meaning starts on
+   the same line, and a hairline separates entries. A narrow panel stacks
+   each term over its meaning. */
+.problem-lesson .lesson-formal {
+  container: lesson-formal / inline-size;
+}
+.problem-lesson .lesson-terms {
+  display: grid;
+  grid-template-columns: fit-content(12em) minmax(0, 1fr);
+  column-gap: var(--space-5);
+  row-gap: 0;
+  margin: 0;
+}
+.problem-lesson .lesson-terms > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 0 var(--space-5);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.problem-lesson .lesson-terms > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.problem-lesson .lesson-terms > div:last-child {
+  padding-bottom: 0;
+}
+.problem-lesson .lesson-terms dt {
+  font-weight: 700;
+  line-height: var(--lesson-leading);
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+.problem-lesson .lesson-terms dd {
+  margin: 0;
+  color: var(--color-on-surface);
+  line-height: var(--lesson-leading);
+}
+@container lesson-formal (max-width: 30rem) {
+  .problem-lesson .lesson-terms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .problem-lesson .lesson-terms > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+/* Typeset fractions and roots in running text keep clear of the lines above
+   and below them; the margin belongs to the formula's own box, so plain
+   lines keep their height. */
+.problem-lesson :is(p, li, dd) .math .base:has(.mfrac, .sqrt) {
+  margin-block: 0.2em;
+}
+
+/* Narrow panels: the frame and callouts give the text more of the width. */
+@media (max-width: 520px) {
+  .problem-lesson {
+    --lesson-part-gap: 28px;
+  }
+  .problem-lesson .lesson-example {
+    padding: var(--space-4);
+  }
+  .problem-lesson .lesson-watch,
+  .problem-lesson .lesson-principle {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* The narrowest phones: steps hang closer and the example frame gives its
+   text the width. */
+@media (max-width: 380px) {
+  .problem-lesson .lesson-example {
+    padding: var(--space-4) var(--space-3);
+  }
+  .problem-lesson ol {
+    padding-inline-start: 1.5em;
+  }
+  .problem-lesson ol > li {
+    padding-inline-start: 0.15em;
+  }
+}
+
+/* One reading column (--measure-reading): every block of a lesson sits on
+   it, its prose at the column's full width. */
+.problem-lesson {
+  --lesson-measure: 100%;
+  max-inline-size: var(--measure-reading);
+}
+
+/* A full lesson's parts (the open library's lessons, library/lesson-sheet.tsx):
+   its goals, the topics of its opening and method (a title over
+   paragraphs and an illustration), several cautions in the callout, and
+   the principle's topics in its panel. */
+.problem-lesson .lesson-goals {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+.problem-lesson :is(.lesson-goals, .lesson-watch ul) > li::marker {
+  color: var(--color-primary);
+}
+.problem-lesson .lesson-topic {
+  max-inline-size: var(--lesson-measure);
+}
+.problem-lesson .lesson-topic + .lesson-topic,
+.problem-lesson .lesson-goal + .lesson-topic {
+  margin-top: var(--space-5);
+}
+.problem-lesson .lesson-topic h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-on-surface);
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.problem-lesson .lesson-topic p {
+  margin: 0 0 var(--lesson-block-gap);
+  line-height: var(--lesson-leading);
+}
+.problem-lesson .lesson-topic > :last-child {
+  margin-bottom: 0;
+}
+.problem-lesson .lesson-opening > p + p {
+  margin: var(--lesson-block-gap) 0 0;
+  line-height: var(--lesson-leading);
+}
+.problem-lesson .lesson-watch ul {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+.problem-lesson .lesson-watch li {
+  margin-bottom: 0;
+}
+.problem-lesson .lesson-watch li + li {
+  margin-top: var(--space-2);
+}
+.problem-lesson .lesson-principle .lesson-topic h4 {
+  margin-bottom: var(--space-1);
+}

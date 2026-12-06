@@ -37,7 +37,7 @@ const server = await createServer({
             await vite.transformIndexHtml(
               url.pathname,
               `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module">
-import React from 'react';import{createRoot}from'react-dom/client';import{${reference ? "ReferenceLesson" : "ProblemLesson"}}from'${reference ? "/src/content/ReferenceLesson.tsx" : "/src/web/ProblemLesson.tsx"}';import'/src/web/style.css';import'/src/web/theme.css';import'/src/web/practice.css';import'/src/web/scene/scene-player.css';import'katex/dist/katex.min.css';
+import React from 'react';import{createRoot}from'react-dom/client';import{${reference ? "ReferenceLesson" : "ProblemLesson"}}from'${reference ? "/src/content/ReferenceLesson.tsx" : "/src/web/ProblemLesson.tsx"}';import'/src/web/style.css';import'/src/web/theme.css';import'/src/web/lesson-sheet.css';import'/src/web/practice.css';import'/src/web/scene/scene-player.css';import'katex/dist/katex.min.css';
 document.documentElement.dataset.theme=${JSON.stringify(url.searchParams.get("theme") ?? "light")};
 createRoot(document.getElementById('root')).render(React.createElement('main',{style:{padding:16,maxWidth:760,margin:'0 auto'}},React.createElement('article',{className:'card lesson-reader'},React.createElement('h2',null,${JSON.stringify(lesson.title)}),React.createElement(${reference ? "ReferenceLesson" : "ProblemLesson"},{lesson:${json}}))));
 </script></body></html>`,

@@ -14,6 +14,13 @@ import { LessonVideo } from "./LessonVideo";
 import { GlossaryBlock, GlossaryProvider } from "./ui/Glossary";
 import { KeyWords } from "./ui/KeyWords";
 import { FilmLink } from "./features/films/FilmLink";
+import {
+  LessonAnswer,
+  LessonPart,
+  LessonSheet,
+  LessonTerms,
+  LessonWatch,
+} from "../content/LessonSheet";
 
 const LessonAnimation = lazy(
   () => import("./lesson-animation/LessonAnimation"),
@@ -143,7 +150,7 @@ export function ProblemLesson({
   const answer = blocks.example.at(-1)!;
   return (
     <GlossaryProvider payload={lesson}>
-      <article className="problem-lesson">
+      <LessonSheet>
         {film && lesson.film && (
           <FilmLink
             templateId={lesson.templateId}
@@ -166,8 +173,11 @@ export function ProblemLesson({
             help={help}
           />
         )}
-        <section className="lesson-example" data-template={lesson.templateId}>
-          <h3>Example</h3>
+        <LessonPart
+          label="Example"
+          className="lesson-example"
+          template={lesson.templateId}
+        >
           <GlossaryBlock texts={blocks.example}>
             <p className="lesson-example-prompt">
               <MathText text={lesson.example.prompt} />
@@ -224,16 +234,12 @@ export function ProblemLesson({
                 </li>
               ))}
             </ol>
-            <p className="lesson-example-answer">
-              Answer:{" "}
-              <strong>
-                <MathText text={answer} />
-              </strong>
-            </p>
+            <LessonAnswer>
+              <MathText text={answer} />
+            </LessonAnswer>
           </GlossaryBlock>
-        </section>
-        <section>
-          <h3>Method</h3>
+        </LessonPart>
+        <LessonPart label="Method">
           <GlossaryBlock texts={blocks.method}>
             <ol className="lesson-method">
               {lesson.method.map((step, index) => (
@@ -243,42 +249,38 @@ export function ProblemLesson({
               ))}
             </ol>
           </GlossaryBlock>
-        </section>
+        </LessonPart>
         {lesson.watch && (
           <GlossaryBlock texts={blocks.watch}>
-            <p className="lesson-watch">
-              <strong>Watch for</strong>
+            <LessonWatch>
               <MathText text={lesson.watch} />
-            </p>
+            </LessonWatch>
           </GlossaryBlock>
         )}
         {(lesson.principle || lesson.terms.length > 0) && (
           <GlossaryBlock texts={blocks.formal}>
-            <section className="lesson-formal">
-              <h3>Principle and definitions</h3>
+            <LessonPart
+              label="Principle and definitions"
+              className="lesson-formal"
+            >
               {lesson.principle && (
                 <p className="lesson-principle">
                   <MathText text={lesson.principle} />
                 </p>
               )}
               {lesson.terms.length > 0 && (
-                <dl className="lesson-terms">
-                  {lesson.terms.map(({ term, meaning }) => (
-                    <div key={term}>
-                      <dt>
-                        <MathText text={term} />
-                      </dt>
-                      <dd>
-                        <MathText text={meaning} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <LessonTerms
+                  terms={lesson.terms.map(({ term, meaning }) => ({
+                    key: term,
+                    term: <MathText text={term} />,
+                    meaning: <MathText text={meaning} />,
+                  }))}
+                />
               )}
-            </section>
+            </LessonPart>
           </GlossaryBlock>
         )}
-      </article>
+      </LessonSheet>
     </GlossaryProvider>
   );
 }

@@ -43,7 +43,14 @@
  * - a speed kept from an earlier visit is the speed each film plays, and
  *   full screen is an icon named for the state it would change;
  * - nothing is requested from another origin but the film's still, and,
- *   once it is played, its data and narration.
+ *   once it is played, its data and narration;
+ * - a lesson reads as the app's lesson sheet: its example frame, labels,
+ *   numerals, answer line, "Watch for" callout, principle panel, glossary
+ *   words and math compute the same styles as the app's sheet (the practice
+ *   panel, scripts/lib/lesson-sheet-harness.ts) for the same lesson, at 320,
+ *   768 and 1280, light and dark, so the two can't drift;
+ * - a glossary word opens its definition, with a pointer, by keyboard and
+ *   with JavaScript off, and Escape closes it.
  *
  * `--shots` saves each page whole; a page taller than Chromium's 16,384 px
  * capture is saved a screen at a time.
@@ -69,6 +76,7 @@ import { secureChromium } from "../browser-security.mjs";
 import { visitStarts, VISIT_ANSWERS } from "../src/learning/visit-start";
 import { LIBRARY_STORAGE_KEY } from "../src/library/contract";
 import { distServer } from "./lib/dist-server";
+import { lessonSheetHarness } from "./lib/lesson-sheet-harness";
 import { FIGURES, coveringPages, figureContrast, figureKinds } from "./lib/figure-contrast";
 
 const chromium = secureChromium(rawChromium);
@@ -299,6 +307,9 @@ async function layout(page: Page, tag: string) {
       ),
     ]
       .filter((element) => {
+        // A glossary word's target is its 44 px ::after (glossary-term.css),
+        // checked with the lesson sheet.
+        if (element.classList.contains("glossary-term")) return false;
         const box = element.getBoundingClientRect();
         return box.width > 0 && box.height < 44;
       })
@@ -328,6 +339,155 @@ async function accessible(page: Page, tag: string) {
     violations.map(
       (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`,
     ),
+  );
+}
+
+/** The lesson sheet's parts, by name: each side's selector for it. The
+ * app's is the short lesson in the practice panel; the library's, the
+ * page's full lesson and its worked example of the same problem type. */
+const SHEET_PARTS: Record<
+  string,
+  { app: string; library: string; only?: readonly string[] }
+> = {
+  "example frame": {
+    app: ".lesson-example",
+    library: ".library-lesson .lesson-example",
+  },
+  "example label": {
+    app: ".lesson-example > h3",
+    library: ".library-lesson .lesson-example > h3",
+  },
+  "example prompt": {
+    app: ".lesson-example-prompt",
+    library: ".library-lesson .lesson-example-prompt",
+  },
+  "example step": {
+    app: ".lesson-example > ol:not([type]) > li",
+    library: ".library-lesson .lesson-example > ol:not([type]) > li",
+  },
+  "answer line": {
+    app: ".lesson-example-answer",
+    library: ".library-lesson .lesson-example-answer",
+  },
+  answer: {
+    app: ".lesson-example-answer strong",
+    library: ".library-lesson .lesson-example-answer strong",
+  },
+  "part label": {
+    app: ".lesson-formal > h3",
+    library: ".library-lesson .lesson-formal > h3",
+  },
+  opening: { app: ".lesson-goal", library: ".library-lesson .lesson-goal" },
+  callout: { app: ".lesson-watch", library: ".library-lesson .lesson-watch" },
+  "callout label": {
+    app: ".lesson-watch > strong",
+    library: ".library-lesson .lesson-watch > strong",
+  },
+  panel: {
+    app: ".lesson-principle",
+    library: ".library-lesson .lesson-principle",
+  },
+  "panel text": {
+    app: ".lesson-principle",
+    library: ".library-lesson .lesson-principle p",
+    only: ["color", "font-family", "font-size", "font-weight", "line-height"],
+  },
+  "worked example frame": {
+    app: ".lesson-example",
+    library:
+      "#library-examples ~ .problem-lesson [data-template='add-fractions']",
+  },
+  "worked example step": {
+    app: ".lesson-example > ol:not([type]) > li",
+    library:
+      "#library-examples ~ .problem-lesson [data-template='add-fractions'] > ol > li",
+  },
+  "worked example answer": {
+    app: ".lesson-example-answer strong",
+    library:
+      "#library-examples ~ .problem-lesson [data-template='add-fractions'] .lesson-example-answer strong",
+  },
+  "glossary word": {
+    app: ".lesson-example .glossary-term",
+    library: "#library-examples ~ .problem-lesson .glossary-term",
+  },
+  "glossary mark": {
+    app: ".lesson-example .glossary-term-mark",
+    library: "#library-examples ~ .problem-lesson .glossary-term-mark",
+  },
+  math: {
+    app: ".lesson-example li .katex",
+    library: "#library-examples ~ .problem-lesson li .katex",
+  },
+};
+/** What a part's look is, and its list numeral's. */
+const SHEET_STYLES = [
+  "color",
+  "background-color",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "line-height",
+  "letter-spacing",
+  "text-transform",
+  "text-decoration-line",
+  "text-decoration-style",
+  "text-decoration-color",
+  "border-top-width",
+  "border-top-style",
+  "border-top-color",
+  "border-left-width",
+  "border-left-style",
+  "border-left-color",
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-bottom-left-radius",
+  "border-bottom-right-radius",
+  "padding-top",
+  "padding-right",
+  "padding-bottom",
+  "padding-left",
+  "margin-bottom",
+];
+async function sheetStyles(page: Page, side: "app" | "library") {
+  return page.evaluate(
+    ({ parts, styles }) => {
+      const out: Record<string, Record<string, string> | null> = {};
+      for (const [name, selector] of Object.entries(parts)) {
+        const element = document.querySelector(selector);
+        if (!element) {
+          out[name] = null;
+          continue;
+        }
+        const style = getComputedStyle(element);
+        const values: Record<string, string> = {};
+        for (const property of styles)
+          values[property] = style.getPropertyValue(property);
+        if (element.tagName === "LI") {
+          const marker = getComputedStyle(element, "::marker");
+          for (const property of [
+            "color",
+            "font-weight",
+            "font-size",
+            "font-variant-numeric",
+          ])
+            values[`::marker ${property}`] = marker.getPropertyValue(property);
+        }
+        if (element.classList.contains("glossary-term")) {
+          const target = getComputedStyle(element, "::after");
+          values["::after height"] = target.height;
+        }
+        out[name] = values;
+      }
+      return out;
+    },
+    {
+      parts: Object.fromEntries(
+        Object.entries(SHEET_PARTS).map(([name, part]) => [name, part[side]]),
+      ),
+      styles: SHEET_STYLES,
+    },
   );
 }
 
@@ -387,6 +547,120 @@ try {
         await capture(page, `${address.split("/").at(-1)}-${width}-${theme}`);
         await done(context);
       }
+
+  // ---- A lesson reads as the app's lesson sheet ------------------------------
+  // The same parts compute the same styles as the app's sheet for the same
+  // lesson (Adding fractions, and its problem type's short lesson), so the
+  // library's lessons and the app's can't drift.
+  {
+    const sheet = await lessonSheetHarness();
+    try {
+      for (const width of [320, 768, 1280])
+        for (const theme of themes) {
+          const tag = `lesson sheet ${width} ${theme}`;
+          const viewport = { width, height: 900 };
+          const appContext = await browser.newContext({
+            viewport,
+            colorScheme: theme,
+          });
+          await appContext.addInitScript("globalThis.__name ??= (f) => f;");
+          const appPage = await appContext.newPage();
+          await appPage.goto(sheet.url("dialog", "add-fractions"));
+          await appPage.locator(".problem-lesson").waitFor();
+          await appPage.evaluate(() => document.fonts.ready);
+          const app = await sheetStyles(appPage, "app");
+          await appContext.close();
+          const context = await open(browser, { viewport, colorScheme: theme });
+          const page = await context.newPage();
+          await load(page, "/pathways/fraction-addition");
+          const library = await sheetStyles(page, "library");
+          for (const name of Object.keys(SHEET_PARTS)) {
+            const a = app[name];
+            const b = library[name];
+            check(`${tag} ${name}: on both pages`, !!a && !!b, {
+              app: !!a,
+              library: !!b,
+            });
+            if (!a || !b) continue;
+            const differ = (SHEET_PARTS[name]!.only ?? Object.keys(a)).filter(
+              (property) => a[property] !== b[property],
+            );
+            check(
+              `${tag} ${name}: as the app sets it`,
+              !differ.length,
+              differ.map(
+                (property) =>
+                  `${property}: app ${a[property]}, library ${b[property]}`,
+              ),
+            );
+          }
+          if (width === 320 && theme === "light") {
+            // A glossary word opens its definition: by keyboard, Escape
+            // closes it and the word keeps the focus.
+            const word = page
+              .locator("#library-examples ~ .problem-lesson .glossary-term")
+              .first();
+            const target = await word.getAttribute("popovertarget");
+            const definition = page.locator(`[id="${target}"]`);
+            check(
+              `${tag} a glossary word names its definition`,
+              !!target && (await definition.count()) === 1,
+              target,
+            );
+            check(
+              `${tag} a definition is hidden until asked for`,
+              !(await definition.isVisible()),
+            );
+            await word.focus();
+            await page.keyboard.press("Enter");
+            check(
+              `${tag} Enter opens the definition`,
+              await definition.isVisible(),
+            );
+            const placed = await definition.boundingBox();
+            check(
+              `${tag} the definition sits on the screen`,
+              !!placed &&
+                placed.y >= 0 &&
+                placed.y + placed.height <= 900 + 1 &&
+                placed.x >= 0 &&
+                placed.x + placed.width <= width + 1,
+              placed,
+            );
+            await accessible(page, `${tag} with a definition open`);
+            await page.keyboard.press("Escape");
+            check(`${tag} Escape closes it`, !(await definition.isVisible()));
+            check(
+              `${tag} the word keeps the focus`,
+              await word.evaluate((el) => el === document.activeElement),
+            );
+            await word.click();
+            check(`${tag} a press opens it`, await definition.isVisible());
+            await definition.locator(".term-card-close").click();
+            check(`${tag} Close closes it`, !(await definition.isVisible()));
+          }
+          await done(context);
+        }
+      // Without JavaScript the definitions open as well: they're popovers.
+      const context = await open(browser, { javaScriptEnabled: false });
+      const page = await context.newPage();
+      await load(page, "/pathways/fraction-addition");
+      const word = page
+        .locator("#library-examples ~ .problem-lesson .glossary-term")
+        .first();
+      const definition = page.locator(
+        `[id="${await word.getAttribute("popovertarget")}"]`,
+      );
+      await word.click();
+      check(
+        "JavaScript off: a glossary word opens its definition",
+        await definition.isVisible(),
+      );
+      await done(context);
+    } finally {
+      await sheet.close();
+    }
+  }
 
   // ---- Films play in the app's live player, in the page -----------------------
   // A watch page whose film has a still, and a skill page whose film is a

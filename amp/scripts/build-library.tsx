@@ -226,6 +226,13 @@ const app = appFiles(index);
 const math = await mathStylesheet(assetNames);
 const tokens = await readFile(new URL("src/web/ui/tokens.css", amp), "utf8");
 const ownCss = await readFile(new URL("src/library/library.css", amp), "utf8");
+// The app's own look for a lesson and its glossary words, the same files
+// the app loads (web/app/styles.ts), after the library's rules.
+const lessonCss = await Promise.all(
+  ["src/web/lesson-sheet.css", "src/web/ui/glossary-term.css"].map((file) =>
+    readFile(new URL(file, amp), "utf8"),
+  ),
+);
 const css = await minifyCss(
   [
     libraryTokens(tokens),
@@ -234,6 +241,7 @@ const css = await minifyCss(
     printMathStyles,
     printRules(),
     ownCss,
+    ...lessonCss,
   ].join("\n"),
 );
 
