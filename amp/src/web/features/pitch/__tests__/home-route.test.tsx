@@ -168,7 +168,12 @@ test("a signed-out visitor at / sees the pitch, with ad context kept", async () 
   expect(
     screen.getByRole("heading", { name: "Give it 30 days." }),
   ).toBeTruthy();
-  expect(screen.getByText(/^\*Refunds go back the way you paid/)).toBeTruthy();
+  // A purchase a scholarship program reimbursed is refunded to the program.
+  expect(
+    screen.getByText(/^\*Refunds go back the way you paid/).textContent,
+  ).toContain(
+    "If a scholarship program reimbursed the purchase, the refund goes to that program, not to the card.",
+  );
   // Try it free goes through the free-parent sign-up with its intent.
   await act(async () =>
     fireEvent.click(screen.getAllByRole("button", { name: "Try it free" })[0]!),

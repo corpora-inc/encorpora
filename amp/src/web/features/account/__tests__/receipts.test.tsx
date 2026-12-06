@@ -4,9 +4,11 @@ import { afterEach, expect, test, vi } from "vitest";
 import { queryClient } from "../../../lib/query";
 import { Receipts } from "../Receipts";
 
-/* A receipt the server refuses for a reason the parent can fix says what to
-   do, next to the download, and goes when they fix it; a name the PDF can't
-   print is said before anything is sent. */
+/* The student's name is billing data for one payment: saved once, then
+   fixed, and every download prints what is stored. A receipt the server
+   refuses for a reason the parent can fix says what to do, next to the
+   download, and goes when they fix it; a name the PDF can't print is said
+   before anything is sent. */
 
 const SESSION = { accountId: "amp|parent", token: "t" };
 const RECORD = {
@@ -27,24 +29,35 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function serve(receipt: () => Response) {
-  const receipts: string[] = [];
+type Call = { url: string; method: string; body: unknown };
+function serve(
+  receipt: () => Response,
+  record: Record<string, unknown> = RECORD,
+  name: (body: unknown) => Response = (body) => Response.json(body),
+) {
+  const calls: Call[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input instanceof Request ? input.url : input);
+      const method = init?.method ?? "GET";
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       if (url.includes("/reimbursement-programs"))
         return Response.json({ programs: [] });
       if (url.endsWith("/receipt.pdf")) {
-        receipts.push(url);
+        calls.push({ url, method, body });
         return receipt();
       }
+      if (url.endsWith("/student-name")) {
+        calls.push({ url, method, body });
+        return name(body);
+      }
       if (url.includes("/api/v1/payments"))
-        return Response.json({ records: [RECORD], nextCursor: null });
+        return Response.json({ records: [record], nextCursor: null });
       return Response.json({});
     }),
   );
-  return receipts;
+  return calls;
 }
 
 async function open() {
@@ -57,29 +70,115 @@ async function open() {
   return screen.findByRole("button", { name: "Download receipt" });
 }
 
-test("a program's required learner name is asked for, and the ask goes once typed", async () => {
+test("the student name is saved once for the payment, then shown fixed with the way to correct it", async () => {
+  const calls = serve(() => new Response("%PDF", { status: 200 }));
+  await open();
+  expect(screen.queryByText(/not saved to the account/)).toBeNull();
+  expect(screen.queryByText(/entered by parent/)).toBeNull();
+  fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
+    target: { value: " Élodie Muñoz " },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Élodie Muñoz")).toBeTruthy();
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.url).toMatch(/\/api\/v1\/payments\/pay-1\/student-name$/);
+  expect(calls[0]!.method).toBe("PUT");
+  expect(calls[0]!.body).toEqual({ studentName: "Élodie Muñoz" });
+  expect(screen.queryByRole("textbox", { name: "Student name" })).toBeNull();
+  expect(
+    screen.getByText(/To correct it, email support@corpora.inc/),
+  ).toBeTruthy();
+});
+
+test("a payment with a saved name shows it and asks nothing", async () => {
+  serve(() => new Response("%PDF", { status: 200 }), {
+    ...RECORD,
+    studentName: "Ada Example",
+  });
+  await open();
+  expect(screen.getByText("Ada Example")).toBeTruthy();
+  expect(screen.queryByRole("textbox", { name: "Student name" })).toBeNull();
+});
+
+test("the download sends no name: the receipt prints what is stored", async () => {
+  const calls = serve(() => new Response("%PDF", { status: 200 }));
+  const download = await open();
+  fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
+    target: { value: "Unsaved Example" },
+  });
+  fireEvent.click(download);
+  await vi.waitFor(() => expect(calls.length).toBe(1));
+  expect(calls[0]!.body).toEqual({});
+});
+
+test("a program's required student name is asked for, and the ask goes once typed", async () => {
   serve(() =>
-    Response.json({ error: "receipt_learner_name_required" }, { status: 400 }),
+    Response.json({ error: "receipt_student_name_required" }, { status: 400 }),
   );
   fireEvent.click(await open());
   expect((await screen.findByRole("alert")).textContent).toBe(
-    "Enter the learner name required by your program.",
+    "Save the student name your program requires.",
   );
-  fireEvent.change(screen.getByRole("textbox", { name: /Learner name/ }), {
+  fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
     target: { value: "Élodie Muñoz" },
   });
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
 test("a name the PDF can't print is said before anything is sent", async () => {
-  const receipts = serve(() => new Response("%PDF", { status: 200 }));
-  const download = await open();
-  fireEvent.change(screen.getByRole("textbox", { name: /Learner name/ }), {
+  const calls = serve(() => new Response("%PDF", { status: 200 }));
+  await open();
+  fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
     target: { value: "测试" },
   });
-  fireEvent.click(download);
-  expect((await screen.findByRole("alert")).textContent).toMatch(
-    /basic Latin letters/,
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(
+    await screen.findByText(/basic Latin letters and some accents/),
+  ).toBeTruthy();
+  expect(calls).toEqual([]);
+});
+
+test("a name already saved elsewhere is shown, not overwritten", async () => {
+  serve(
+    () => new Response("%PDF", { status: 200 }),
+    RECORD,
+    () => Response.json({ error: "student_name_fixed" }, { status: 409 }),
   );
-  expect(receipts).toEqual([]);
+  await open();
+  fireEvent.change(screen.getByRole("textbox", { name: "Student name" }), {
+    target: { value: "Other Example" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText(/already has a student name/)).toBeTruthy();
+});
+
+test("a renewal for the same learner starts from the name saved before", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("/reimbursement-programs"))
+        return Response.json({ programs: [] });
+      return Response.json({
+        records: [
+          { ...RECORD, learnerReference: "learner-a" },
+          {
+            ...RECORD,
+            id: "pay-0",
+            learnerReference: "learner-a",
+            studentName: "Ada Example",
+          },
+        ],
+        nextCursor: null,
+      });
+    }),
+  );
+  await open();
+  expect(
+    (
+      screen.getByRole("textbox", {
+        name: "Student name",
+      }) as HTMLInputElement
+    ).value,
+  ).toBe("Ada Example");
 });
