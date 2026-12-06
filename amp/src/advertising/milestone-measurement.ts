@@ -29,14 +29,31 @@ import {
  */
 export { GOOGLE_MILESTONES, type GoogleMilestone };
 
+const destinations = {
+  learner_added: googleDestinationSchema.optional(),
+  invoice_started: googleDestinationSchema.optional(),
+} satisfies Record<GoogleMilestone, unknown>;
+
+/** A start set just before a notice goes live may lead the clock by a day;
+ * a later one is a typo that would silently stop every event. */
+const NOT_BEFORE_LEAD_MS = 86400_000;
+
 export const milestoneMeasurementConfig = z
   .strictObject({
-    learner_added: googleDestinationSchema.optional(),
-    invoice_started: googleDestinationSchema.optional(),
-  } satisfies Record<GoogleMilestone, unknown>)
+    ...destinations,
+    /** Forward-only: an event earlier than this UTC instant is never
+     * queued, sent or counted, whatever Google's window would allow. */
+    notBefore: z.iso
+      .datetime()
+      .refine(
+        (at) => Date.parse(at) <= Date.now() + NOT_BEFORE_LEAD_MS,
+        "notBefore is more than a day in the future",
+      )
+      .optional(),
+  })
   .superRefine((config, ctx) => {
-    const keys = Object.values(config).map((destination) =>
-      googleConversionDestinationKey(destination!),
+    const keys = configuredMilestones(config).map(([, destination]) =>
+      googleConversionDestinationKey(destination),
     );
     if (new Set(keys).size !== keys.length)
       ctx.addIssue({
@@ -49,7 +66,9 @@ export type MilestoneMeasurementConfig = z.infer<
 >;
 
 /** The milestones with a destination, in a fixed order. */
-export function configuredMilestones(config: MilestoneMeasurementConfig) {
+export function configuredMilestones(
+  config: Partial<Record<GoogleMilestone, GoogleConversionDestination>>,
+) {
   return GOOGLE_MILESTONES.flatMap((milestone) => {
     const destination = config[milestone];
     return destination ? [[milestone, destination] as const] : [];
@@ -90,31 +109,40 @@ const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
   },
 };
 
-/** Inside Google's window: a day short of 90 days old, as signups expire. */
-const RECENT =
-  "m.occurred_at>now()-interval '89 days' AND m.occurred_at<=now()";
+/** Inside Google's window: a day short of 90 days old, as signups expire.
+ * With `notBefore` (parameter `$n`), also not earlier than it. */
+const recent = (notBefore: string | undefined, n: number) =>
+  `m.occurred_at>now()-interval '89 days' AND m.occurred_at<=now()${notBefore === undefined ? "" : ` AND m.occurred_at>=$${n}::timestamptz`}`;
 
 /** The signup export's eligibility, plus the milestone: reached after the
  * attributed click and within 90 days of it. `$1` destination key, `$2` the
- * milestone. */
-function candidates(milestone: GoogleMilestone, limit: number | null) {
+ * milestone, `$3` notBefore when set. */
+function candidates(
+  milestone: GoogleMilestone,
+  limit: number | null,
+  notBefore: string | undefined,
+) {
   return `WITH m AS (${SOURCES[milestone].reached})
     SELECT p.user_id,m.occurred_at,c.identifiers,c.id AS evidence_id FROM amp_parent_followups p
     JOIN m ON m.account_id='amp|'||p.user_id
     JOIN amp_ad_click_journeys j ON j.id=p.acquisition_journey_id AND j.account_id='amp|'||p.user_id AND j.expires_at>now()
     JOIN LATERAL (SELECT id,identifiers,first_observed_at FROM amp_ad_click_evidence c WHERE c.journey_id=j.id AND c.provider='google' AND c.observed_at<=p.verified_at ORDER BY c.first_observed_at DESC,c.sequence DESC LIMIT 1) c ON true
-    WHERE p.new_account AND p.verified_at IS NOT NULL AND ${RECENT}
+    WHERE p.new_account AND p.verified_at IS NOT NULL AND ${recent(notBefore, 3)}
       AND m.occurred_at>=c.first_observed_at AND m.occurred_at<c.first_observed_at+interval '90 days'
       AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||p.user_id AND w.provider='google')
       AND NOT EXISTS(SELECT 1 FROM amp_google_milestone_exports e WHERE e.user_id=p.user_id AND e.milestone=$2 AND e.destination_key=$1)
     ORDER BY m.occurred_at${limit ? ` LIMIT ${limit}` : ""}`;
 }
 
-const queue = (milestone: GoogleMilestone): AccountConversionQueue => ({
+const queue = (
+  milestone: GoogleMilestone,
+  notBefore?: string,
+): AccountConversionQueue => ({
   table: "amp_google_milestone_exports",
   milestone,
   prefix: `amp_${milestone}_`,
-  candidates: candidates(milestone, 100),
+  candidates: candidates(milestone, 100, notBefore),
+  notBefore,
   current: CURRENT_ACCOUNT_HOLDER,
   source: SOURCES[milestone].exists,
 });
@@ -130,22 +158,24 @@ export async function collectMilestoneConversions(
   for (const [milestone, destination] of configuredMilestones(config))
     collected[milestone] = await collectAccountConversions(
       pool,
-      queue(milestone),
+      queue(milestone, config.notBefore),
       googleConversionDestinationKey(destination),
     );
   return collected;
 }
 
-/** Deliver at most one due conversion of a milestone. False when none is due. */
+/** Deliver at most one due conversion of a milestone. False when none is due.
+ * A queued event earlier than `notBefore` stops unsent. */
 export async function deliverMilestoneConversion(
   pool: Pool,
   milestone: GoogleMilestone,
   destination: GoogleConversionDestination,
   client: Client,
+  notBefore?: string,
 ) {
   return deliverAccountConversion(
     pool,
-    queue(milestone),
+    queue(milestone, notBefore),
     googleConversionDestinationKey(destination),
     (payload) => client.milestone(payload as GoogleMilestoneEvent, "ingest"),
   );
@@ -185,13 +215,19 @@ export async function runMilestoneMeasurement(
     const key = googleConversionDestinationKey(destination);
     const collected = await collectAccountConversions(
       pool,
-      queue(milestone),
+      queue(milestone, config.notBefore),
       key,
     );
     let delivered = 0;
     while (
       delivered < deliveries &&
-      (await deliverMilestoneConversion(pool, milestone, destination, client))
+      (await deliverMilestoneConversion(
+        pool,
+        milestone,
+        destination,
+        client,
+        config.notBefore,
+      ))
     )
       delivered++;
     const checked = await diagnoseAccountConversions(
@@ -206,8 +242,9 @@ export async function runMilestoneMeasurement(
 }
 
 /** Read-only counts for each configured milestone: accounts that reached it
- * inside Google's window, and those eligible and not yet queued (what the
- * next run would queue). Writes nothing and sends nothing. */
+ * inside Google's window and not before `notBefore`, and those eligible and
+ * not yet queued (what the next run would queue). Writes nothing and sends
+ * nothing. */
 export async function milestoneDryRun(
   pool: Pool,
   config: MilestoneMeasurementConfig,
@@ -215,13 +252,16 @@ export async function milestoneDryRun(
   const counts: Partial<
     Record<GoogleMilestone, { reached: number; eligible: number }>
   > = {};
+  const { notBefore } = config;
+  const after = notBefore === undefined ? [] : [notBefore];
   for (const [milestone, destination] of configuredMilestones(config)) {
     const reached = await pool.query(
-      `WITH m AS (${SOURCES[milestone].reached}) SELECT count(*)::int AS n FROM m WHERE ${RECENT}`,
+      `WITH m AS (${SOURCES[milestone].reached}) SELECT count(*)::int AS n FROM m WHERE ${recent(notBefore, 1)}`,
+      after,
     );
     const eligible = await pool.query(
-      `SELECT count(*)::int AS n FROM (${candidates(milestone, null)}) x`,
-      [googleConversionDestinationKey(destination), milestone],
+      `SELECT count(*)::int AS n FROM (${candidates(milestone, null, notBefore)}) x`,
+      [googleConversionDestinationKey(destination), milestone, ...after],
     );
     counts[milestone] = {
       reached: reached.rows[0].n,

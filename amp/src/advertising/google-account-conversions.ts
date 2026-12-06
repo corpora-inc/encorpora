@@ -26,8 +26,12 @@ export interface AccountConversionQueue {
   /** The transaction reference's prefix, e.g. `amp_signup_`. */
   prefix: string;
   /** Rows (user_id, occurred_at, identifiers, evidence_id) not yet queued.
-   * `$1` is the destination key and, for a milestone, `$2` its name. */
+   * `$1` is the destination key, then a milestone's name, then `notBefore`
+   * when set; the query leaves out events earlier than it. */
   candidates: string;
+  /** An ISO instant: an event earlier than this is never sent. Rows queued
+   * before it was set stop as `before-not-before`. */
+  notBefore?: string;
   /** A row while the account is still eligible to share. `$1` is user_id. */
   current: string;
   /** A row while the milestone's own record, at the exported time, still
@@ -52,12 +56,20 @@ const scoped = (queue: AccountConversionQueue) =>
 /** Google stops accepting an event 90 days after it happened. */
 const EXPIRY_MS = 89 * 86400_000;
 
+/** An event strictly earlier than the queue's `notBefore`. */
+export const beforeNotBefore = (occurredAt: string, notBefore?: string) =>
+  notBefore !== undefined && Date.parse(occurredAt) < Date.parse(notBefore);
+
 export async function collectAccountConversions(
   pool: Pool,
   queue: AccountConversionQueue,
   key: string,
 ) {
-  const leads = await pool.query(queue.candidates, [key, ...scoped(queue)]);
+  const leads = await pool.query(queue.candidates, [
+    key,
+    ...scoped(queue),
+    ...(queue.notBefore === undefined ? [] : [queue.notBefore]),
+  ]);
   let count = 0;
   for (const lead of leads.rows) {
     const id = randomUUID();
@@ -143,11 +155,13 @@ export async function deliverAccountConversion(
           !(await db.query(queue.source, [job.user_id, job.payload.occurredAt]))
             .rowCount
         ? "milestone-removed"
-        : job.attempts > 8
-          ? "attempts-exhausted"
-          : Date.parse(job.payload.occurredAt) < Date.now() - EXPIRY_MS
-            ? "event-expired"
-            : null;
+        : beforeNotBefore(job.payload.occurredAt, queue.notBefore)
+          ? "before-not-before"
+          : job.attempts > 8
+            ? "attempts-exhausted"
+            : Date.parse(job.payload.occurredAt) < Date.now() - EXPIRY_MS
+              ? "event-expired"
+              : null;
     if (stop) {
       await db.query(
         `UPDATE ${queue.table} SET stopped_reason=$2,lease_until=NULL WHERE id=$1 AND lease_id=$3`,
