@@ -19,7 +19,9 @@ import {
 import { signupNotice } from "../src/parent-followup/contracts.js";
 import { planFollowups } from "../src/parent-followup/planner.js";
 import {
+  deliverDue,
   deliverParentFollowup,
+  resendTransport,
   type Transport,
 } from "../src/parent-followup/worker.js";
 import type { FollowupMail } from "../src/parent-followup/mail.js";
@@ -109,7 +111,7 @@ async function answer(pool: Pool, learnerId: string, n: number, ago = "0") {
   }
 }
 const approveAll = async (pool: Pool) => {
-  for (const templateVersion of ["welcome-v1", "nudge-v1", "first-result-v1"])
+  for (const templateVersion of ["welcome-v2", "nudge-v2", "first-result-v2"])
     await runPipelineCommand(pool, {
       action: "approve-template",
       templateVersion,
@@ -123,64 +125,36 @@ const outbox = async (pool: Pool, id: string) =>
       [id],
     )
   ).rows;
-/** Delivers everything due, live (the go-live state), collecting what went. */
-async function drain(pool: Pool, live = true) {
+/** Delivers everything due as the job does, collecting what went. */
+async function drain(pool: Pool, options: { live?: boolean } = {}) {
   const sent: FollowupMail[] = [];
   const send: Transport = async (mail) => {
     sent.push(mail);
     return { accepted: `re_${randomUUID()}` };
   };
-  while (await deliverParentFollowup(pool, config, send, { live }));
+  while (await deliverParentFollowup(pool, config, send, options));
   return sent;
 }
-/** The go-live migration's first half, in this schema only. */
-const dropSuppression = (pool: Pool) =>
-  pool.query(
-    "DROP TRIGGER amp_suppress_acquisition_followup ON amp_parent_followup_outbox",
-  );
 
 test(
-  "while sending is off nothing goes, approvals or not, and the queue keeps the reason",
+  "live: a queued row waits for the worker's gates, the job's default sends it, and the switch still holds",
   options,
   () =>
     withSchema(async (pool) => {
-      await signup(pool, "parent", { program: "az-esa" });
-      await persona(pool, "parent", "parent");
-      assert.deepEqual(
-        await outbox(pool, "parent"),
-        [],
-        "signup queues nothing",
-      );
+      // Switched off, an acquisition contact's row stops unsent.
+      await signup(pool, "held");
+      await persona(pool, "held", "parent");
       await approveAll(pool);
-      assert.deepEqual(await planFollowups(pool), {
-        welcome: 1,
-        nudge: 0,
-        firstResult: 0,
-      });
-      // The 0072 trigger stops the row as it is queued.
-      assert.deepEqual(await outbox(pool, "parent"), [
-        {
-          stage: "welcome",
-          stopped_reason: "founder-managed",
-          sent: false,
-          template_version: "welcome-v1",
-        },
-      ]);
-      // Clearing the stop by hand still sends nothing: the worker's own lock.
-      await pool.query(
-        "UPDATE amp_parent_followup_outbox SET stopped_at=NULL,stopped_reason=NULL",
+      await planFollowups(pool);
+      await deliverParentFollowup(
+        pool,
+        config,
+        async () => assert.fail("sent while off"),
+        { live: false },
       );
-      assert.deepEqual(await drain(pool, false), []);
       assert.equal(
-        (await outbox(pool, "parent"))[0].stopped_reason,
+        (await outbox(pool, "held"))[0].stopped_reason,
         "founder-managed",
-      );
-      // And the default the job runs with is off.
-      await pool.query(
-        "UPDATE amp_parent_followup_outbox SET stopped_at=NULL,stopped_reason=NULL",
-      );
-      await deliverParentFollowup(pool, config, async () =>
-        assert.fail("sent while off"),
       );
       assert.equal(
         (
@@ -190,6 +164,45 @@ test(
         ).rows[0].n,
         0,
       );
+
+      await signup(pool, "parent", { program: "az-esa" });
+      await persona(pool, "parent", "parent");
+      assert.deepEqual(
+        await outbox(pool, "parent"),
+        [],
+        "signup queues nothing",
+      );
+      assert.deepEqual(await planFollowups(pool), {
+        welcome: 1,
+        nudge: 0,
+        firstResult: 0,
+      });
+      // Nothing stops the row as it is queued: the 0072 trigger is gone.
+      assert.deepEqual(await outbox(pool, "parent"), [
+        {
+          stage: "welcome",
+          stopped_reason: null,
+          sent: false,
+          template_version: "welcome-v2",
+        },
+      ]);
+      // The default the job runs with is on.
+      const sent: string[] = [];
+      while (
+        await deliverParentFollowup(pool, config, async (mail) => {
+          sent.push(mail.to);
+          return { accepted: "re_live" };
+        })
+      );
+      assert.deepEqual(sent, ["parent@example.com"]);
+      assert.deepEqual(await outbox(pool, "parent"), [
+        {
+          stage: "welcome",
+          stopped_reason: null,
+          sent: true,
+          template_version: "welcome-v2",
+        },
+      ]);
     }),
 );
 
@@ -198,7 +211,6 @@ test(
   options,
   () =>
     withSchema(async (pool) => {
-      await dropSuppression(pool);
       // Ready when the first run is done; no approval, no send.
       await signup(pool, "parent", { program: "az-esa" });
       await persona(pool, "parent", "parent");
@@ -214,7 +226,7 @@ test(
         (
           await runPipelineCommand(pool, {
             action: "approve-template",
-            templateVersion: "welcome-v1",
+            templateVersion: "welcome-v2",
             reference: "founder read the rendered previews, test",
           })
         ).replay,
@@ -223,18 +235,20 @@ test(
       await assert.rejects(
         runPipelineCommand(pool, {
           action: "approve-template",
-          templateVersion: "welcome-v1",
+          templateVersion: "welcome-v2",
           reference: "another",
         }),
         /already approved/,
       );
-      await assert.rejects(
-        runPipelineCommand(pool, {
-          action: "approve-template",
-          templateVersion: "welcome-v9",
-          reference: "x",
-        }),
-      );
+      // Only the current versions can be approved: never a rejected v1.
+      for (const templateVersion of ["welcome-v9", "welcome-v1", "nudge-v1"])
+        await assert.rejects(
+          runPipelineCommand(pool, {
+            action: "approve-template",
+            templateVersion,
+            reference: "x",
+          }),
+        );
 
       await signup(pool, "family", { program: "az-esa" });
       await persona(pool, "family", "parent");
@@ -244,9 +258,20 @@ test(
       const [welcome, ...more] = await drain(pool);
       assert.equal(more.length, 0);
       assert.equal(welcome!.to, "family@example.com");
-      assert.equal(welcome!.subject, "Your AMP account is ready");
+      assert.equal(welcome!.subject, "Your next step is waiting");
       assert.equal(welcome!.reply_to, "support@corpora.inc");
-      assert.match(welcome!.text, /^Next: start your child’s first session\./);
+      // Greeted by the account's first name; a prospect who has not answered.
+      assert.match(
+        welcome!.text,
+        /^Hi Reader,\n\nThanks for signing up for Adaptive Math Pathways\./,
+      );
+      assert.match(
+        welcome!.text,
+        /\nStart learning:\nhttps:\/\/amp\.example\.com\/\n/,
+      );
+      assert.match(welcome!.text, /Infinite, personalized workbooks/);
+      assert.match(welcome!.text, /print 5 workbooks along the way/);
+      assert.match(welcome!.text, /happy to give out scholarships/);
       assert.match(
         welcome!.text,
         /Have Arizona ESA funds\? They can pay for AMP\.\n[^\n]*\/purchase\/arizona-esa\n/,
@@ -264,10 +289,10 @@ test(
           channel: "app",
           sender: "hello@example.com",
           recipient: "family@example.com",
-          subject: "Your AMP account is ready",
+          subject: "Your next step is waiting",
           receipt: true,
           approval_reference:
-            "template:welcome-v1:founder read the rendered previews, test",
+            "template:welcome-v2:founder read the rendered previews, test",
         },
       ]);
       // A hand batch can no longer record a second welcome.
@@ -324,16 +349,20 @@ test(
       const mails = new Map((await drain(pool)).map((m) => [m.to, m]));
       assert.match(
         mails.get("quiet@example.com")!.text,
-        /^Next: tell us who is learning\. Setup takes a minute\./,
+        /Tell us who is learning\. Setup takes a minute\./,
       );
-      assert.doesNotMatch(mails.get("quiet@example.com")!.text, /funds/);
+      assert.match(mails.get("quiet@example.com")!.text, /Finish setup:\n/);
+      assert.doesNotMatch(
+        mails.get("quiet@example.com")!.text,
+        /funds\? They can pay/,
+      );
       assert.match(
         mails.get("chose@example.com")!.text,
-        /^Next: make your class\./,
+        /\nMake your class:\n/,
       );
       assert.match(
         mails.get("chose@example.com")!.text,
-        /Rostering and sign-in through Clever\./,
+        /AMP is a Clever Certified Partner\. Classes roster and students sign in through Clever\./,
       );
 
       // A moment older than its window is never reached back for.
@@ -359,7 +388,6 @@ test(
 
 test("who gets no mail, and who gets no sales line", options, () =>
   withSchema(async (pool) => {
-    await dropSuppression(pool);
     await approveAll(pool);
     // Possibly a child's own: "myself", then the under-13 way to a parent's
     // setup, so no adult learner of its own.
@@ -433,7 +461,6 @@ test(
   options,
   () =>
     withSchema(async (pool) => {
-      await dropSuppression(pool);
       await approveAll(pool);
       for (const id of ["none", "some", "enough", "mailed"]) {
         await signup(pool, id);
@@ -483,7 +510,7 @@ test(
       );
       assert.match(
         sent.get("some@example.com")!.text,
-        /^The first session is eight answers\. It ends with a starting level and a workbook to print\./,
+        /\n\nThe first session is eight answers\. It ends with a starting level and a workbook to print\./,
       );
       assert.equal(sent.size, 2);
       assert.equal(
@@ -507,7 +534,6 @@ test(
   options,
   () =>
     withSchema(async (pool) => {
-      await dropSuppression(pool);
       await approveAll(pool);
       await signup(pool, "adult");
       await persona(pool, "adult", "myself");
@@ -556,7 +582,10 @@ test(
       // numbers, no workbook link once the free workbooks are used.
       const shortNote = sent.get("short@example.com")!;
       assert.equal(shortNote.subject, "Your child’s first AMP session");
-      assert.doesNotMatch(shortNote.text, /answers|minute|Grade|workbook/);
+      assert.doesNotMatch(
+        shortNote.text,
+        /\d+ answers?|\d+ minutes?|Grade \d|workbook/,
+      );
 
       // With the provider named in the notice, a child's numbers go.
       await pool.query(
@@ -589,7 +618,6 @@ test(
   options,
   () =>
     withSchema(async (pool) => {
-      await dropSuppression(pool);
       await approveAll(pool);
       await signup(pool, "retry");
       await persona(pool, "retry", "parent");
@@ -597,15 +625,10 @@ test(
       const calls: { mail: FollowupMail; id: string }[] = [];
       // An ambiguous result: the same bytes and key next time; the record
       // stays "sending", which holds any hand send.
-      await deliverParentFollowup(
-        pool,
-        config,
-        async (mail, id) => {
-          calls.push({ mail, id });
-          return null;
-        },
-        { live: true },
-      );
+      await deliverParentFollowup(pool, config, async (mail, id) => {
+        calls.push({ mail, id });
+        return null;
+      });
       assert.equal(
         (
           await pool.query(
@@ -617,15 +640,10 @@ test(
       await pool.query(
         "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE user_id='retry'",
       );
-      await deliverParentFollowup(
-        pool,
-        config,
-        async (mail, id) => {
-          calls.push({ mail, id });
-          return { accepted: "re_receipt" };
-        },
-        { live: true },
-      );
+      await deliverParentFollowup(pool, config, async (mail, id) => {
+        calls.push({ mail, id });
+        return { accepted: "re_receipt" };
+      });
       assert.deepEqual(calls[0], calls[1]);
       assert.deepEqual(
         (
@@ -644,28 +662,20 @@ test(
       const entered = new Promise<void>((r) => {
         started = r;
       });
-      const firstSend = deliverParentFollowup(
-        pool,
-        config,
-        async () => {
-          started();
-          await new Promise<void>((r) => {
-            finish = r;
-          });
-          return null;
-        },
-        { live: true },
-      );
+      const firstSend = deliverParentFollowup(pool, config, async () => {
+        started();
+        await new Promise<void>((r) => {
+          finish = r;
+        });
+        return null;
+      });
       await entered;
       await pool.query(
         "UPDATE amp_parent_followup_outbox SET lease_until=now()-interval '1 second' WHERE user_id='race'",
       );
-      await deliverParentFollowup(
-        pool,
-        config,
-        async () => ({ accepted: "race-receipt" }),
-        { live: true },
-      );
+      await deliverParentFollowup(pool, config, async () => ({
+        accepted: "race-receipt",
+      }));
       finish();
       await firstSend;
       assert.deepEqual(
@@ -680,12 +690,9 @@ test(
       await signup(pool, "refused");
       await persona(pool, "refused", "parent");
       await planFollowups(pool);
-      await deliverParentFollowup(
-        pool,
-        config,
-        async () => ({ stopped: "provider-422" }),
-        { live: true },
-      );
+      await deliverParentFollowup(pool, config, async () => ({
+        stopped: "provider-422",
+      }));
       assert.equal(
         (
           await pool.query(
@@ -701,7 +708,7 @@ test(
       await planFollowups(pool);
       await answer(pool, own, 8);
       await pool.query(
-        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v1',now(),now()+interval '1 day',$2)",
+        "INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by,learner_id) VALUES ($1,'stop','first_result','first-result-v2',now(),now()+interval '1 day',$2)",
         [randomUUID(), own],
       );
       const token = (
@@ -725,5 +732,85 @@ test(
           .stopped_reason,
         "retired",
       );
+    }),
+);
+
+test(
+  "a 401 or 403 is our setup, not a refusal: the row waits, the run ends loudly; 400, 409 and 422 stop the row",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      for (const id of ["one", "two", "three"]) {
+        await signup(pool, id);
+        await persona(pool, id, "parent");
+      }
+      await planFollowups(pool);
+      const keyed = { ...config, apiKey: "re_synthetic_never_logged" };
+      const answers: number[] = [];
+      let calls = 0;
+      const realFetch = globalThis.fetch;
+      globalThis.fetch = async () => {
+        calls++;
+        return new Response("{}", { status: answers.shift()! });
+      };
+      const messages = async () =>
+        Object.fromEntries(
+          (
+            await pool.query(
+              "SELECT status,count(*)::int n FROM amp_acquisition_messages GROUP BY status",
+            )
+          ).rows.map((r) => [r.status, r.n]),
+        );
+      try {
+        for (const status of [401, 403]) {
+          answers.push(status);
+          calls = 0;
+          const logged: string[] = [];
+          const run = await deliverDue(pool, keyed, resendTransport(keyed), {
+            log: (line: string) => logged.push(line),
+          });
+          assert.equal(calls, 1, `the run ends at the first ${status}`);
+          assert.deepEqual(run, {
+            processed: 1,
+            sent: 0,
+            unclear: 1,
+            stopped: {},
+            halted: status,
+          });
+          assert.equal(logged.length, 1);
+          assert.match(logged[0]!, new RegExp(`"status":${status}`));
+          assert.doesNotMatch(logged[0]!, /re_synthetic_never_logged/);
+        }
+        // Neither row stopped; their messages wait, uncancelled, for a retry.
+        assert.deepEqual(
+          (
+            await pool.query(
+              "SELECT count(*)::int n FROM amp_parent_followup_outbox WHERE stopped_at IS NOT NULL",
+            )
+          ).rows[0].n,
+          0,
+        );
+        assert.deepEqual(await messages(), { sending: 2 });
+
+        // A real refusal still stops the row, and the run counts each reason.
+        await pool.query(
+          "UPDATE amp_parent_followup_outbox SET available_at=now()",
+        );
+        answers.push(400, 409, 422);
+        const run = await deliverDue(pool, keyed, resendTransport(keyed), {
+          log: () => assert.fail("a refusal is not a setup fault"),
+        });
+        assert.deepEqual(run, {
+          processed: 3,
+          sent: 0,
+          unclear: 0,
+          stopped: { "provider-400": 1, "provider-409": 1, "provider-422": 1 },
+          halted: null,
+        });
+        assert.deepEqual(await messages(), { cancelled: 3 });
+      } finally {
+        globalThis.fetch = realFetch;
+      }
     }),
 );

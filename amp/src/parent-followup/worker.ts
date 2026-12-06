@@ -5,10 +5,12 @@ import { disclosesResend } from "../parent-consent/resend.js";
 import type { ConsentPolicy } from "../parent-consent/contracts.js";
 import {
   ACQUISITION_INTENTS,
+  TEMPLATE_VERSIONS,
   type AutomaticStage,
   type MailPersona,
 } from "./contracts.js";
 import {
+  clearFirstName,
   followupMail,
   type FollowupMail,
   type MailConfig,
@@ -20,16 +22,34 @@ import { FIRST_RESULT_MIN_ANSWERS } from "./planner.js";
 export type Transport = (
   mail: FollowupMail,
   id: string,
-) => Promise<{ accepted: string } | { stopped: string } | null>;
+) => Promise<
+  { accepted: string } | { stopped: string } | { setup: number } | null
+>;
+/** The provider refused our credentials or sending setup (HTTP 401 or 403):
+ * our fault, not the recipient's. The row is retried like any unclear
+ * outcome and the run ends at once, so one bad key costs one attempt. The
+ * message names the status, never the key. */
+export class ProviderSetupError extends Error {
+  constructor(readonly status: number) {
+    super(
+      `Mail provider refused our setup (HTTP ${status}): check the provider key and sending domain. Delivery stopped for this run; rows retry.`,
+    );
+    this.name = "ProviderSetupError";
+  }
+}
+/** What became of one row: sent with the provider's id, stopped with its
+ * reason, or unclear (retried later with the same key). */
+export type Delivery =
+  { sent: string } | { stopped: string } | { unclear: string };
 
 /**
- * Whether automatic mail may reach an acquisition contact. Off: every new
- * account is one, so nothing sends while this is false, whatever the queue
- * holds. Going live is one small change that sets it and drops the 0072
- * trigger `amp_suppress_acquisition_followup` (docs/parent-signup.md,
- * "Going live").
+ * Whether automatic mail may reach an acquisition contact. On since the
+ * founder's go (docs/parent-signup.md, "Going live"; migration 0167 dropped
+ * the 0072 trigger that stopped those rows as they were queued). Every new
+ * account is one, so setting this back to false stops all automatic mail at
+ * the next row, whatever the queue holds.
  */
-export const ACQUISITION_MAIL_LIVE = false;
+export const ACQUISITION_MAIL_LIVE = true;
 
 /** A school's address may be a student's (founder, 2026-11-13): it gets mail
  * only when the account said it teaches or runs a school. The operator's
@@ -55,7 +75,7 @@ const PURCHASED = (account: string) =>
 
 /** Everything a row's gates and words need, read with the row. */
 const ROW = `SELECT o.*,p.email,p.unsubscribe_token,p.unsubscribed_at,
-  u.email AS current_email,u."emailVerified" AS verified,
+  u.email AS current_email,u."emailVerified" AS verified,u.name AS account_name,
   c.user_id IS NOT NULL AS has_contact,c.suppressed_at,c.hold_reason,
   EXISTS(SELECT 1 FROM amp_acquisition_contact_events e WHERE e.user_id=o.user_id AND e.kind='reply') AS replied,
   k.category,
@@ -93,7 +113,14 @@ export function stopReason(row: Row, live: boolean): string | null {
   const persona = row.persona as MailPersona;
   const stage = row.stage as string;
   if (row.category === "internal") return "not-a-prospect";
-  if (!row.template_version || stage === "reminder") return "retired";
+  // A row of a template that is no longer the stage's (the rejected v1s)
+  // never sends, whatever approval it has.
+  if (
+    !row.template_version ||
+    stage === "reminder" ||
+    row.template_version !== TEMPLATE_VERSIONS[stage as AutomaticStage]
+  )
+    return "retired";
   if (row.has_contact && !live) return "founder-managed";
   if (!row.has_contact) return "no-contact";
   if (row.unsubscribed_at) return "unsubscribed";
@@ -159,25 +186,32 @@ async function compose(
 ): Promise<FollowupMail> {
   const stage = row.stage as AutomaticStage;
   const persona = (row.persona ?? null) as MailPersona;
+  const firstName = clearFirstName(row.account_name);
   let content: MailContent;
   if (stage === "welcome") {
-    // The funds line is a sales line: only for a prospect, never for a paying,
-    // family, staff or internal account.
+    // The free start, the scholarship and the funds lines are sales lines:
+    // only for a prospect, never for a paying, family, staff or internal
+    // account.
     const prospect =
       (!row.category || row.category === "prospect") && !row.purchased;
     content = {
       stage,
       persona,
+      firstName,
+      prospect,
+      started: row.answers > 0,
+      hasClass: row.has_class === true,
       fundsProgram: prospect ? await accountProgram(db, row.user_id) : null,
     };
   } else if (stage === "nudge") {
-    content = { stage, persona, started: row.answers > 0 };
+    content = { stage, persona, firstName, started: row.answers > 0 };
   } else {
     const own = row.learner_adult === true;
     const numbers = own || (await providerDisclosed(db));
     content = {
       stage,
       persona,
+      firstName,
       own,
       session: numbers ? await firstSession(db, row.learner) : null,
       workbookUrl:
@@ -235,14 +269,14 @@ async function recordClaim(
 }
 
 /** A bounded scheduler job. Immutable payload and provider idempotency cover
- * lost responses. `live` exists for tests of the switched-on path; the job
+ * lost responses. `live` exists for tests of the switched-off path; the job
  * passes nothing and gets `ACQUISITION_MAIL_LIVE`. */
 export async function deliverParentFollowup(
   pool: Pool,
   config: MailConfig,
   send: Transport,
   { live = ACQUISITION_MAIL_LIVE }: { live?: boolean } = {},
-) {
+): Promise<Delivery | false> {
   const db = await pool.connect();
   let job;
   try {
@@ -268,7 +302,7 @@ export async function deliverParentFollowup(
         [row.id],
       );
       await db.query("COMMIT");
-      return true;
+      return { stopped: reason };
     }
     const mail: FollowupMail = row.payload ?? (await compose(db, config, row));
     const lease = randomUUID();
@@ -303,7 +337,7 @@ export async function deliverParentFollowup(
       "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
       [job.id],
     );
-    return true;
+    return { stopped: "preferences-changed" };
   }
   let result: Awaited<ReturnType<Transport>> = null;
   try {
@@ -313,6 +347,8 @@ export async function deliverParentFollowup(
   }
   const accepted = result && "accepted" in result ? result.accepted : null;
   const stopped = result && "stopped" in result ? result.stopped : null;
+  // A setup fault (401, 403) is an unclear outcome for the row: neither
+  // accepted nor stopped, same key next time, under the usual limits.
   const updated = await pool.query(
     `UPDATE amp_parent_followup_outbox SET accepted_at=CASE WHEN $2::text IS NOT NULL THEN now() ELSE NULL END,
     receipt=$2,stopped_at=CASE WHEN $3::text IS NOT NULL THEN now() ELSE NULL END,stopped_reason=$3,
@@ -334,7 +370,58 @@ export async function deliverParentFollowup(
       "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
       [job.id],
     );
-  return true;
+  if (result && "setup" in result) throw new ProviderSetupError(result.setup);
+  if (!updated.rowCount) return { unclear: "superseded" };
+  if (accepted) return { sent: accepted };
+  if (stopped) return { stopped };
+  return { unclear: "no-answer" };
+}
+
+/** One run of the job: up to `limit` due rows, and what became of each. A
+ * setup fault ends the run and is logged as an error with its status. */
+export async function deliverDue(
+  pool: Pool,
+  config: MailConfig,
+  send: Transport,
+  {
+    limit = 20,
+    log = (line: string) => console.error(line),
+  }: { limit?: number; log?: (line: string) => void } = {},
+) {
+  const run = {
+    processed: 0,
+    sent: 0,
+    unclear: 0,
+    stopped: {} as Record<string, number>,
+    halted: null as number | null,
+  };
+  while (run.processed < limit) {
+    let delivery: Delivery | false;
+    try {
+      delivery = await deliverParentFollowup(pool, config, send);
+    } catch (error) {
+      if (!(error instanceof ProviderSetupError)) throw error;
+      run.processed++;
+      run.unclear++;
+      run.halted = error.status;
+      log(
+        JSON.stringify({
+          event: "parent-followup-provider-setup",
+          severity: "ERROR",
+          status: error.status,
+          message: error.message,
+        }),
+      );
+      break;
+    }
+    if (!delivery) break;
+    run.processed++;
+    if ("sent" in delivery) run.sent++;
+    else if ("unclear" in delivery) run.unclear++;
+    else
+      run.stopped[delivery.stopped] = (run.stopped[delivery.stopped] ?? 0) + 1;
+  }
+  return run;
 }
 export function resendTransport(config: MailConfig): Transport {
   return async (mail, id) => {
@@ -353,7 +440,9 @@ export function resendTransport(config: MailConfig): Transport {
       const result = (await response.json()) as { id?: string };
       return typeof result.id === "string" ? { accepted: result.id } : null;
     }
-    return [400, 401, 403, 409, 422].includes(response.status)
+    if (response.status === 401 || response.status === 403)
+      return { setup: response.status };
+    return [400, 409, 422].includes(response.status)
       ? { stopped: `provider-${response.status}` }
       : null;
   };

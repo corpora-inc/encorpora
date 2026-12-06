@@ -1,4 +1,10 @@
-import { renderEmail, type EmailBlock } from "../email/email.js";
+import { brand } from "../brand.js";
+import {
+  renderEmail,
+  type EmailBlock,
+  type EmailHero,
+  type EmailRow,
+} from "../email/email.js";
 import type { MailPersona } from "./contracts.js";
 import type { FirstSession } from "./summary.js";
 export interface FollowupMail {
@@ -40,28 +46,44 @@ export const PROGRAM_PATH: Readonly<Record<string, string>> = {
 };
 
 /**
- * What one automatic mail says, decided by the worker from the account:
+ * What one automatic mail says, decided by the worker from the account. Each
+ * is signed by the founder and opens "Hi <first name>," when the account's
+ * name has a clear one (`firstName`), else "Hi,".
  *
- * - `welcome`: the persona's one next step, the proof block, and the funds
- *   line, last, only for a prospect whose program is known (`fundsProgram`),
- *   with a link to that program's page (`PROGRAM_PATH`).
- * - `nudge`: one come-back line. `started` says whether the learner answered
- *   anything yet. No sales line.
- * - `first_result`: what the first session did. `session` is null when the
- *   numbers may not go in a mail (a child's, while the consent notice does
- *   not name the mail provider): the note then says only that it is done.
- *   No sales line.
+ * - `welcome`: the pitch and the one button, how AMP works, infinite
+ *   workbooks, the Clever section for teachers and schools, the funds section
+ *   for a prospect whose program is known (`fundsProgram`, `PROGRAM_PATH`),
+ *   then "More about AMP" (research, lessons, comparisons). The free-start and
+ *   scholarship lines go to a `prospect` only: never a paying, family, staff
+ *   or internal account. `started` (answers given) and `hasClass` pick the
+ *   button.
+ * - `nudge`: come back and take the next step. `started` says whether the
+ *   learner answered anything yet. No sales line.
+ * - `first_result`: what the first session showed and what comes next.
+ *   `session` is null when the numbers may not go in a mail (a child's, while
+ *   the consent notice does not name the mail provider): the note then says
+ *   only that it is done. No sales line.
  */
 export type MailContent =
   | {
       stage: "welcome";
       persona: MailPersona;
+      firstName?: string | null;
       fundsProgram: string | null;
+      prospect: boolean;
+      started?: boolean;
+      hasClass?: boolean;
     }
-  | { stage: "nudge"; persona: MailPersona; started: boolean }
+  | {
+      stage: "nudge";
+      persona: MailPersona;
+      firstName?: string | null;
+      started: boolean;
+    }
   | {
       stage: "first_result";
       persona: MailPersona;
+      firstName?: string | null;
       /** The account's own learner (persona myself), not a child. */
       own: boolean;
       session: FirstSession | null;
@@ -69,166 +91,499 @@ export type MailContent =
       workbookUrl: string | null;
     };
 
-const home = (origin: string) => new URL("/", origin).href;
+/** Names that are not a person's first name, as sign-up forms fill them. */
+const NOT_A_NAME = new Set(
+  "mom dad mum mama papa parent parents family home teacher tutor school student kid kids test user admin math amp me hello info".split(
+    " ",
+  ),
+);
 
-/** The next step a welcome leads with, by who the account is for. Only the
- * parent's says "your child"; everyone else's says "you" or names no one. */
-const NEXT: Record<
-  Exclude<MailPersona, null> | "unknown",
-  { line: string; button: string }
-> = {
+/** The first name to greet, or null when the account's name has no clear one:
+ * its first word, a capital then lower case ("Skylar", "Anne-Marie",
+ * "O’Neil"), not a role word. Anything else ("skyl", "SKYLAR", "Mom") greets
+ * with "Hi,". */
+export function clearFirstName(name: string | null | undefined) {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  return first.length >= 2 &&
+    first.length <= 24 &&
+    /^\p{Lu}\p{Ll}*(?:['’-]\p{Lu}?\p{Ll}+)*$/u.test(first) &&
+    /\p{Ll}/u.test(first) &&
+    !NOT_A_NAME.has(first.toLowerCase())
+    ? first
+    : null;
+}
+
+const greeting = (firstName: string | null | undefined) =>
+  firstName ? `Hi ${firstName},` : "Hi,";
+
+const home = (origin: string) => new URL("/", origin).href;
+const page = (origin: string, path: string) => new URL(path, origin).href;
+
+type Persona = Exclude<MailPersona, null> | "unknown";
+const schoolSide = (persona: Persona) =>
+  persona === "teacher" || persona === "school";
+
+/** The welcome's one button, by who the account is for and how far it got. */
+function welcomeButton(
+  persona: Persona,
+  started: boolean,
+  hasClass: boolean,
+): string {
+  if (persona === "teacher")
+    return hasClass ? "Open your class" : "Make your class";
+  if (persona === "school") return "Open the demo";
+  if (persona === "unknown") return "Finish setup";
+  if (started) return "Continue learning";
+  return persona === "tutor" ? "Add a student" : "Start learning";
+}
+
+/** Who the pitch's "best in math education" waits for. */
+const WAITING_FOR: Record<Persona, string> = {
+  parent: "you",
+  myself: "you",
+  unknown: "you",
+  tutor: "your students",
+  teacher: "your class",
+  school: "your school",
+};
+
+/** How it works, by persona: the first step, then what every answer does.
+ * Only "myself" says "you"; families read "the learner". */
+const FIRST_STEP =
+  "Stuck? Open a hint or the lesson. Think it through, answer, and click Next.";
+const HOW: Record<Persona, { title: string; body: string[] }> = {
   parent: {
-    line: "Next: start your child’s first session. AMP finds the level as they answer, then picks each next step.",
-    button: "Start the first session",
-  },
-  myself: {
-    line: "Next: your first session. AMP starts near your level and adjusts with every answer.",
-    button: "Start practicing",
-  },
-  teacher: {
-    line: "Next: make your class. Students sign in with Clever, a class code or a printed card, and each works at their own level.",
-    button: "Make your class",
-  },
-  tutor: {
-    line: "Next: add your first student. AMP finds their level and plans each next step.",
-    button: "Add a student",
-  },
-  school: {
-    line: "Next: open the demo school to see what teachers and students see.",
-    button: "Open the demo",
+    title: "The right next step, every time",
+    body: [
+      `Take the first step. ${FIRST_STEP}`,
+      "Every answer tells AMP where the learner really is, so the next step is always the right one to work on, anywhere from counting to precalculus. A learner who keeps showing up moves through math as fast as they possibly can.",
+    ],
   },
   unknown: {
-    line: "Next: tell us who is learning. Setup takes a minute.",
-    button: "Finish setup",
+    title: "The right next step, every time",
+    body: [
+      `Tell us who is learning. Setup takes a minute. Then take the first step. ${FIRST_STEP}`,
+      "Every answer tells AMP where the learner really is, so the next step is always the right one to work on, anywhere from counting to precalculus. A learner who keeps showing up moves through math as fast as they possibly can.",
+    ],
+  },
+  myself: {
+    title: "The right next step, every time",
+    body: [
+      `Take the first step. ${FIRST_STEP}`,
+      "Every answer tells AMP where you really are, so the next step is always the right one to work on, anywhere from counting to precalculus. Keep showing up, and you move through math as fast as you possibly can.",
+    ],
+  },
+  tutor: {
+    title: "The right next step for every student",
+    body: [
+      `Add your first student, then take the first step together. ${FIRST_STEP}`,
+      "Every answer tells AMP where the student really is, so the next step is always the right one to work on, anywhere from counting to precalculus. A student who keeps showing up moves through math as fast as they possibly can.",
+    ],
+  },
+  teacher: {
+    title: "Every student at their own level",
+    body: [
+      "Make your class and share its code. Students sign in with Clever, a class code or a printed card.",
+      "Every answer tells AMP where each student really is, so each one’s next step is the right one to work on, anywhere from counting to precalculus. Students who keep showing up move through math as fast as they possibly can.",
+    ],
+  },
+  school: {
+    title: "Every student at their own level",
+    body: [
+      "Open the demo school to see what teachers and students see: a class at work, every student at their own level.",
+      "Every answer tells AMP where each student really is, so each one’s next step is the right one to work on, anywhere from counting to precalculus. Students who keep showing up move through math as fast as they possibly can.",
+    ],
   },
 };
 
-/** The proof under a welcome's next step. Every line is a fact the product
- * already states: the research page's ESSA Tier 4 rationale, the funded
- * programs' vendor approval (or, for schools, the `/schools` page's Clever
- * line, `web/features/schools/CleverCertified.tsx`), and the library's
- * range (`curriculum/catalog.ts`: counting, kindergarten, to precalculus). */
-function proof(origin: string, persona: MailPersona): EmailBlock[] {
-  const schools = persona === "teacher" || persona === "school";
+/** The workbook section (founder, 2026-12-05: always "Infinite, personalized
+ * workbooks", each made fresh for one learner, forever). The parts are
+ * docs/daily-workbooks.md's: warm-up, today's idea, practice, review, a
+ * challenge, and the answer key with worked steps. */
+const PARTS =
+  "a warm-up, a lesson, practice, review, a challenge, and worked answers";
+const WORKBOOKS: Record<Persona, string> = {
+  parent: `Need a break from the screen? Print a workbook. Each one is made fresh for one learner, at their exact level, with ${PARTS}.`,
+  unknown: `Need a break from the screen? Print a workbook. Each one is made fresh for one learner, at their exact level, with ${PARTS}.`,
+  myself: `Need a break from the screen? Print a workbook. Each one is made fresh for you, at your exact level, with ${PARTS}.`,
+  tutor: `Need a break from the screen? Print a workbook for each student. Each one is made fresh for one student, at their exact level, with ${PARTS}.`,
+  teacher: `Need a break from the screen? Print a stack for the whole class. Each workbook is made fresh for one student, at their exact level, with ${PARTS}.`,
+  school: `Need a break from the screen? Print a stack for a whole class. Each workbook is made fresh for one student, at their exact level, with ${PARTS}.`,
+};
+const FOREVER = "Print as many as you like, forever. Every one is unique.";
+
+/** The free start, as the product gives it: a learner's free assessment, with
+ * a workbook before the first answer and another every 20 answers, five in
+ * all (docs/daily-workbooks.md); a teacher's first class, free for 30 days
+ * (docs/schools.md, the pilot). */
+const FREE: Record<Persona, string> = {
+  parent:
+    "Get started with an assessment for free, and print 5 workbooks along the way.",
+  unknown:
+    "Get started with an assessment for free, and print 5 workbooks along the way.",
+  myself:
+    "Get started with an assessment for free, and print 5 workbooks along the way.",
+  tutor:
+    "Each student gets started with an assessment for free, and 5 workbooks to print along the way.",
+  teacher:
+    "Your first class is free for 30 days: every student practices at their own level, and you can print their workbooks.",
+  school:
+    "A teacher’s first class is free for 30 days: every student practices at their own level, with workbooks to print.",
+};
+
+/** The reply invitation, by who the account is for. */
+const REPLY: Record<Persona, string> = {
+  parent:
+    "Reply to this email and tell me who you’re teaching: your own kids, a classroom, tutoring students, or yourself. I read every reply.",
+  unknown:
+    "Reply to this email and tell me who you’re teaching: your own kids, a classroom, tutoring students, or yourself. I read every reply.",
+  myself:
+    "Reply to this email and tell me what you’re working toward. I read every reply.",
+  tutor:
+    "Reply to this email and tell me about your students. I read every reply.",
+  teacher:
+    "Reply to this email and tell me about your class. I read every reply.",
+  school:
+    "Reply to this email and tell me about your school. I read every reply.",
+};
+
+const SCHOLARSHIP =
+  "If cost is ever in the way, say so. I’m happy to give out scholarships.";
+const SIGNATURE: EmailBlock = { lines: ["Skylar", "Corpora Inc"] };
+
+/** The funded programs AMP is an approved vendor for. */
+const VENDOR =
+  "AMP is an approved vendor for Arizona ESA, Arkansas EFA and New Hampshire EFA.";
+
+/** "More about AMP": every line a fact the product states. ESSA Tier 4 is the
+ * research page's rationale (never "certified"); the library's range is
+ * `curriculum/catalog.ts`'s; the pilot study's offer is `/research/pilot`'s
+ * (`research/report.ts` `pilotPage`); comparisons are `/versus`. */
+function more(
+  origin: string,
+  persona: Persona,
+  vendorRow: boolean,
+): EmailRow[] {
+  const school = schoolSide(persona);
   return [
     {
-      link: {
-        label: "Read the research",
-        url: new URL("/research", origin).href,
-      },
-      lead: "Meets ESSA Tier 4. Our logic model is published.",
+      label: "The research",
+      line: "Meets ESSA Tier 4. Each part of AMP and the published evidence behind it.",
+      link: { label: "Read the research", url: page(origin, "/research") },
     },
-    schools
-      ? "Rostering and sign-in through Clever."
-      : "An approved vendor for Arizona ESA, Arkansas EFA and New Hampshire EFA.",
     {
-      link: {
-        label: "Open the library",
-        url: new URL("/pathways", origin).href,
+      label: "Every lesson",
+      line: "Counting to precalculus, in one library, free to read.",
+      link: { label: "Open the lessons", url: page(origin, "/pathways") },
+    },
+    ...(school
+      ? [
+          {
+            label: "The AMP study",
+            line: "Use AMP free while we measure it. Tell us about your school.",
+            link: {
+              label: "Join the study",
+              url: page(origin, "/schools/study"),
+            },
+          },
+        ]
+      : persona === "myself"
+        ? []
+        : [
+            {
+              label: "The pilot study",
+              line: "Free AMP during the study, and a report on the learner’s growth.",
+              link: {
+                label: "Join the list",
+                url: page(origin, "/research/pilot"),
+              },
+            },
+          ]),
+    ...(school
+      ? []
+      : [
+          {
+            label: "Teachers and schools",
+            line: "Every student at their own level, with rostering and sign-in through Clever.",
+            link: { label: "AMP for schools", url: page(origin, "/schools") },
+          },
+          {
+            label: "Tutors",
+            line: "Practice and workbooks for every student you teach.",
+            link: {
+              label: "AMP for tutors",
+              url: "https://corpora.inc/tutors/",
+            },
+          },
+        ]),
+    {
+      label: "How AMP compares",
+      line: "AMP beside the other math programs, with sources.",
+      link: { label: "See the comparisons", url: page(origin, "/versus") },
+    },
+    ...(vendorRow ? [{ label: "Education funds", line: VENDOR }] : []),
+  ];
+}
+
+/** For teachers and schools: the Clever and LMS facts
+ * (`web/features/schools/CleverCertified.tsx`, docs/clever-lms-connect.md),
+ * and anything else connected on request (founder, 2026-11-25). */
+function clever(origin: string): EmailBlock[] {
+  return [
+    {
+      section: {
+        kicker: "For your classroom",
+        title: "Clever Certified Partner",
       },
-      lead: "Every lesson, counting to precalculus, in one library.",
+    },
+    "AMP is a Clever Certified Partner. Classes roster and students sign in through Clever.",
+    "Assignments and grades go straight to Google Classroom, Canvas and Schoology.",
+    "On ClassLink, another LMS, or a spreadsheet? Tell us what your school uses, and we’ll connect AMP to it.",
+    {
+      link: { label: "AMP for schools", url: page(origin, "/schools") },
+      lead: "AMP for schools:",
     },
   ];
 }
 
-function body(
+interface Composed {
+  subject: string;
+  preheader: string;
+  hero: EmailHero;
+  body: EmailBlock[];
+}
+
+function welcome(
   origin: string,
-  content: MailContent,
-): { subject: string; heading?: string; body: EmailBlock[] } {
-  const open = home(origin);
-  if (content.stage === "welcome") {
-    const next = NEXT[content.persona ?? "unknown"];
-    const program = content.fundsProgram;
-    const funds =
-      program && PROGRAM_SHORT[program] && PROGRAM_PATH[program]
-        ? {
-            name: PROGRAM_SHORT[program],
-            url: new URL(PROGRAM_PATH[program], origin).href,
-          }
-        : null;
-    return {
-      subject: "Your AMP account is ready",
-      heading: "Your AMP account is ready",
+  content: Extract<MailContent, { stage: "welcome" }>,
+): Composed {
+  const persona: Persona = content.persona ?? "unknown";
+  const program = content.fundsProgram;
+  const funds =
+    content.prospect &&
+    program &&
+    PROGRAM_SHORT[program] &&
+    PROGRAM_PATH[program]
+      ? {
+          name: PROGRAM_SHORT[program],
+          url: page(origin, PROGRAM_PATH[program]),
+        }
+      : null;
+  const school = schoolSide(persona);
+  const how = HOW[persona];
+  return {
+    subject: "Your next step is waiting",
+    preheader: `Thanks for signing up for ${brand.expansion}. The best in math education is waiting for ${WAITING_FOR[persona]}.`,
+    hero: {
+      kicker: "Welcome to AMP",
+      title: "Your next step is waiting",
       body: [
-        { button: { label: next.button, url: open }, lead: next.line },
-        ...proof(origin, content.persona),
-        ...(funds
-          ? [
-              {
-                link: { label: `Pay with ${funds.name}`, url: funds.url },
-                lead: `Have ${funds.name} funds? They can pay for AMP.`,
+        greeting(content.firstName),
+        `Thanks for signing up for ${brand.expansion}. The best in math education is waiting for ${WAITING_FOR[persona]}, and the whole secret is to put the time in.`,
+      ],
+      button: {
+        label: welcomeButton(
+          persona,
+          content.started ?? false,
+          content.hasClass ?? false,
+        ),
+        url: home(origin),
+      },
+    },
+    body: [
+      { section: { kicker: "How it works", title: how.title } },
+      ...how.body,
+      {
+        section: {
+          kicker: "Workbooks",
+          title: "Infinite, personalized workbooks",
+        },
+      },
+      WORKBOOKS[persona],
+      FOREVER,
+      ...(content.prospect ? [FREE[persona]] : []),
+      "A few minutes and the Next button. That’s all it takes.",
+      ...(school ? clever(origin) : []),
+      ...(funds
+        ? [
+            {
+              section: {
+                kicker: "Education funds",
+                title: "An approved vendor",
               },
-            ]
-          : []),
+            },
+            VENDOR,
+            {
+              link: { label: `Pay with ${funds.name}`, url: funds.url },
+              lead: `Have ${funds.name} funds? They can pay for AMP.`,
+            },
+          ]
+        : []),
+      {
+        section: { kicker: "More about AMP", title: "Whoever you’re teaching" },
+      },
+      { rows: more(origin, persona, !school && !funds) },
+      { section: { kicker: "A note from Skylar" } },
+      REPLY[persona],
+      ...(content.prospect ? [SCHOLARSHIP] : []),
+      SIGNATURE,
+    ],
+  };
+}
+
+function nudge(
+  origin: string,
+  content: Extract<MailContent, { stage: "nudge" }>,
+): Composed {
+  const hi = greeting(content.firstName);
+  const reply =
+    "Reply to this email if anything gets in the way. I read every reply.";
+  if (content.persona === "teacher")
+    return {
+      subject: "Next: make your class",
+      preheader:
+        "Make your class and share its code. Each student starts at their own level.",
+      hero: {
+        kicker: "Your next step",
+        title: "Make your class",
+        body: [
+          hi,
+          "Make your class and share its code. Each student starts at their own level.",
+        ],
+        button: { label: "Make your class", url: home(origin) },
+      },
+      body: [
+        "Students sign in with Clever, a class code or a printed card. Every answer tells AMP where each student really is, so each one’s next step is the right one to work on, anywhere from counting to precalculus.",
+        "Need a break from the screen? Print a stack for the whole class: infinite, personalized workbooks, each made fresh for one student.",
+        "A few minutes and the Next button. That’s all it takes.",
+        reply,
+        SIGNATURE,
       ],
     };
-  }
-  if (content.stage === "nudge") {
-    if (content.persona === "teacher")
-      return {
-        subject: "Next: make your class",
-        body: [
-          {
-            button: { label: "Open AMP", url: open },
-            lead: "Make your class and share its code. Each student starts at their own level.",
-          },
-        ],
-      };
-    return {
-      subject: content.started
+  const own = content.persona === "myself";
+  const where = own
+    ? "where you really are, so your next step is always the right one"
+    : "where the learner really is, so the next step is always the right one";
+  return {
+    subject: content.started
+      ? "Pick up where you left off"
+      : "Your first session is ready",
+    preheader: content.started
+      ? "The first session is under way. A few more answers and it’s done."
+      : "The first session is eight answers. It ends with a starting level and a workbook to print.",
+    hero: {
+      kicker: "Your next step",
+      title: content.started
         ? "Pick up where you left off"
         : "Your first session is ready",
       body: [
-        {
-          button: { label: "Open AMP", url: open },
-          lead: "The first session is eight answers. It ends with a starting level and a workbook to print.",
-        },
+        hi,
+        content.started
+          ? "The first session is under way. A few more answers and it’s done."
+          : "Take the first step today. AMP starts working from the very first answer.",
       ],
-    };
-  }
+      button: {
+        label: content.started ? "Continue learning" : "Start learning",
+        url: home(origin),
+      },
+    },
+    body: [
+      "The first session is eight answers. It ends with a starting level and a workbook to print.",
+      `${FIRST_STEP} Every answer tells AMP ${where} to work on, anywhere from counting to precalculus.`,
+      "A few minutes and the Next button. That’s all it takes.",
+      reply,
+      SIGNATURE,
+    ],
+  };
+}
+
+function firstResult(
+  origin: string,
+  content: Extract<MailContent, { stage: "first_result" }>,
+): Composed {
   const parent = content.persona === "parent" && !content.own;
   const subject = parent
     ? "Your child’s first AMP session"
     : content.own
       ? "Your first AMP session"
       : "The first AMP session";
-  const workbook: EmailBlock[] = content.workbookUrl
-    ? [
-        {
-          link: { label: "Print a workbook", url: content.workbookUrl },
-          lead: "Print a workbook:",
-        },
-      ]
-    : [];
   const s = content.session;
-  if (!s)
-    return {
-      subject,
-      body: [
-        "First session done. The starting level and what comes next are in AMP.",
-        { button: { label: "Open AMP", url: open } },
-        ...workbook,
-      ],
-    };
-  const answers = `${s.answers} ${s.answers === 1 ? "answer" : "answers"}, ${s.correct} right`;
-  const minutes = Math.max(1, Math.round(s.minutes));
+  const answers = (n: number) => `${n} ${n === 1 ? "answer" : "answers"}`;
+  const showed: EmailBlock[] = s
+    ? (() => {
+        const minutes = Math.max(1, Math.round(s.minutes));
+        return [
+          { section: { kicker: "The results", title: "What it showed" } },
+          {
+            list: [
+              `${answers(s.answers)}, ${s.correct} right`,
+              `${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
+            ],
+          },
+          ...(s.levels.length
+            ? [
+                "Starting level:",
+                { list: s.levels.map((l) => `${l.area}: ${l.level}`) },
+                `From ${answers(s.answers)}. It sharpens with practice.`,
+              ]
+            : []),
+        ];
+      })()
+    : [];
+  const where = content.own
+    ? "where you really are, so your next step is always the right one"
+    : "where the learner really is, so the next step is always the right one";
   return {
     subject,
+    preheader: s
+      ? "First session done. Here is what it showed, and what comes next."
+      : "First session done. The starting level and what comes next are in AMP.",
+    hero: {
+      kicker: "First session done",
+      title: subject,
+      body: [
+        greeting(content.firstName),
+        s
+          ? "First session done. Here is what it showed, and what comes next."
+          : "First session done. The starting level and what comes next are in AMP.",
+      ],
+    },
     body: [
-      "First session done.",
-      { list: [answers, `${minutes} ${minutes === 1 ? "minute" : "minutes"}`] },
-      ...(s.levels.length
+      ...showed,
+      {
+        section: { kicker: "What comes next", title: "The next step is ready" },
+      },
+      `The next session starts from here. Every answer tells AMP ${where} to work on, anywhere from counting to precalculus.`,
+      "A few minutes and the Next button. That’s all it takes.",
+      {
+        button: { label: "Continue learning", url: home(origin) },
+        lead: "Continue learning:",
+      },
+      ...(content.workbookUrl
         ? [
-            "Starting level:",
-            { list: s.levels.map((l) => `${l.area}: ${l.level}`) },
-            `From ${s.answers} ${s.answers === 1 ? "answer" : "answers"}. It sharpens with practice.`,
+            {
+              section: {
+                kicker: "Workbooks",
+                title: "Infinite, personalized workbooks",
+              },
+            },
+            `Need a break from the screen? Print a workbook. Each one is made fresh for ${content.own ? "you, at your exact level" : "one learner, at their exact level"}, with ${PARTS}. Every one is unique.`,
+            {
+              link: { label: "Print a workbook", url: content.workbookUrl },
+              lead: "Print a workbook:",
+            },
           ]
         : []),
-      "Next: the next session starts from here and adjusts with every answer.",
-      { button: { label: "Continue", url: open } },
-      ...workbook,
+      "Reply to this email with any question about the session. I read every reply.",
+      SIGNATURE,
     ],
   };
+}
+
+function body(origin: string, content: MailContent): Composed {
+  if (content.stage === "welcome") return welcome(origin, content);
+  if (content.stage === "nudge") return nudge(origin, content);
+  return firstResult(origin, content);
 }
 
 /** One automatic mail, both parts, with the support contact, the postal
@@ -241,11 +596,17 @@ export function followupMail(
     `/api/v1/parent-followup/unsubscribe/${input.token}`,
     config.origin,
   ).href;
-  const { subject, heading, body: blocks } = body(config.origin, input.content);
+  const {
+    subject,
+    preheader,
+    hero,
+    body: blocks,
+  } = body(config.origin, input.content);
   const email = renderEmail({
     origin: config.origin,
     subject,
-    ...(heading ? { heading } : {}),
+    preheader,
+    hero,
     body: blocks,
     footer: [
       `Questions? Reply, or write to ${SUPPORT_ADDRESS}.`,
