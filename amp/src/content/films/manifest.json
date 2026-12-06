@@ -4853,11 +4853,11 @@
   },
   "depreciation-recursion": {
     "id": "geometric-rule-forms--sg",
-    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
     "title": "Rules for a geometric sequence",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-    "duration": 455.22,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+    "duration": 508.93,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -4865,10 +4865,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
-        "duration": 455.22
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+        "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
+        "duration": 508.93
       }
     ],
     "skill": "geometric-sequences"
@@ -8471,11 +8471,11 @@
   },
   "geometric-rule-forms": {
     "id": "geometric-rule-forms--sg",
-    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
     "title": "Rules for a geometric sequence",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-    "duration": 455.22,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+    "duration": 508.93,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -8483,21 +8483,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
-        "duration": 455.22
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+        "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
+        "duration": 508.93
       }
     ],
     "skill": "geometric-sequences"
   },
   "geometric-sequence": {
     "id": "geometric-rule-forms--sg",
-    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
     "title": "Rules for a geometric sequence",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-    "duration": 455.22,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+    "duration": 508.93,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -8505,21 +8505,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
-        "duration": 455.22
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+        "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
+        "duration": 508.93
       }
     ],
     "skill": "geometric-sequences"
   },
   "geometric-sequence-as-function": {
     "id": "geometric-rule-forms--sg",
-    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
     "title": "Rules for a geometric sequence",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-    "duration": 455.22,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+    "duration": 508.93,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -8527,21 +8527,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
-        "duration": 455.22
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+        "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
+        "duration": 508.93
       }
     ],
     "skill": "geometric-sequences"
   },
   "geometric-sequence-rule": {
     "id": "geometric-rule-forms--sg",
-    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
     "title": "Rules for a geometric sequence",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-    "duration": 455.22,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+    "duration": 508.93,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -8549,21 +8549,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
-        "duration": 455.22
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+        "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
+        "duration": 508.93
       }
     ],
     "skill": "geometric-sequences"
   },
   "geometric-signed-term": {
     "id": "geometric-rule-forms--sg",
-    "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
+    "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
     "title": "Rules for a geometric sequence",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-    "duration": 455.22,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+    "duration": 508.93,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -8571,10 +8571,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce/audio.m4a",
-        "version": "d1bbd8c4e6a9bb4c7a7b5fffc1a5af3b1b8351c53129f18d839eca54e7a692ce",
-        "duration": 455.22
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-rule-forms--sg/1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441/audio.m4a",
+        "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
+        "duration": 508.93
       }
     ],
     "skill": "geometric-sequences"
@@ -8804,11 +8804,11 @@
   },
   "graph-of-proportional-rate": {
     "id": "proportional-graph--sp",
-    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
     "title": "One multiplier, every pair",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-    "duration": 438.41,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+    "duration": 439.6599546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -8816,10 +8816,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
-        "duration": 438.41
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+        "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
+        "duration": 439.6599546485261
       }
     ],
     "skill": "proportional-relationships"
@@ -15072,6 +15072,28 @@
     ],
     "skill": "integer-powers"
   },
+  "precise-geometric-definitions": {
+    "id": "precise-geometric-definitions--sp",
+    "version": "7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655",
+    "title": "Every word in a definition has a job",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/audio.m4a",
+    "duration": 707.5,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/audio.m4a",
+        "version": "7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655",
+        "duration": 707.5
+      }
+    ],
+    "skill": "geometric-definitions"
+  },
   "precision-report-critique": {
     "id": "justified-report-from-measurements--sj",
     "version": "b9a95a44397a3740040d598bc871a5df6fd9d03c9a94ba13e6c0707a4cfc7ee4",
@@ -15367,11 +15389,11 @@
   },
   "proportional-graph": {
     "id": "proportional-graph--sp",
-    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
     "title": "One multiplier, every pair",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-    "duration": 438.41,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+    "duration": 439.6599546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -15379,21 +15401,21 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
-        "duration": 438.41
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+        "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
+        "duration": 439.6599546485261
       }
     ],
     "skill": "proportional-relationships"
   },
   "proportional-match-table": {
     "id": "proportional-graph--sp",
-    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
     "title": "One multiplier, every pair",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-    "duration": 438.41,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+    "duration": 439.6599546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -15401,21 +15423,21 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
-        "duration": 438.41
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+        "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
+        "duration": 439.6599546485261
       }
     ],
     "skill": "proportional-relationships"
   },
   "proportional-rule-choice": {
     "id": "proportional-graph--sp",
-    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
     "title": "One multiplier, every pair",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-    "duration": 438.41,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+    "duration": 439.6599546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -15423,10 +15445,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
-        "duration": 438.41
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+        "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
+        "duration": 439.6599546485261
       }
     ],
     "skill": "proportional-relationships"
@@ -19463,6 +19485,28 @@
     ],
     "skill": "pythagorean-theorem"
   },
+  "spherical-geometry-compare": {
+    "id": "precise-geometric-definitions--sp",
+    "version": "7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655",
+    "title": "Every word in a definition has a job",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/audio.m4a",
+    "duration": 707.5,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/precise-geometric-definitions--sp/7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655/audio.m4a",
+        "version": "7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655",
+        "duration": 707.5
+      }
+    ],
+    "skill": "geometric-definitions"
+  },
   "split-array-part": {
     "id": "regions-to-whole--so",
     "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
@@ -22540,11 +22584,11 @@
   },
   "unit-price": {
     "id": "proportional-graph--sp",
-    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
     "title": "One multiplier, every pair",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-    "duration": 438.41,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+    "duration": 439.6599546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -22552,10 +22596,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
-        "duration": 438.41
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+        "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
+        "duration": 439.6599546485261
       }
     ],
     "skill": "proportional-relationships"
@@ -22856,11 +22900,11 @@
   },
   "variation-constant": {
     "id": "proportional-graph--sp",
-    "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
+    "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
     "title": "One multiplier, every pair",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-    "duration": 438.41,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+    "duration": 439.6599546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -22868,10 +22912,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d/audio.m4a",
-        "version": "60edb66780d766933b95024ab73e7dc131ef448c554e51f4e55ae4a3c4785b6d",
-        "duration": 438.41
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/proportional-graph--sp/916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06/audio.m4a",
+        "version": "916f06e400caefd36317cf5b12b4563bfcd60be2b459f3b5581fc2697e2d1f06",
+        "duration": 439.6599546485261
       }
     ],
     "skill": "proportional-relationships"
