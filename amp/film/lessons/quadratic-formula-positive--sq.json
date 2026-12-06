@@ -1,0 +1,5601 @@
+{
+  "id": "quadratic-formula-positive--sq",
+  "title": "The quadratic formula",
+  "skill": "quadratic-formula",
+  "teaches": [
+    "quadratic-irrational-solutions",
+    "quadratic-real-solution-count",
+    "quadratic-parameter-root"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.35,
+          5.85,
+          3.3
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "La": [
+            -1.4,
+            0
+          ],
+          "Lb": [
+            -1.72,
+            0
+          ],
+          "Ra": [
+            5.4,
+            0
+          ],
+          "Rb": [
+            5.76,
+            0
+          ],
+          "Q1": [
+            0.5,
+            1.6
+          ],
+          "Q2": [
+            2.0,
+            1.6
+          ],
+          "P4": [
+            4,
+            0
+          ],
+          "P5": [
+            5,
+            0
+          ],
+          "T4": [
+            4,
+            0.9
+          ],
+          "T5": [
+            5,
+            1.75
+          ],
+          "Mid": [
+            4.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -1.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "q1",
+            "label": "\\text{?}",
+            "at": "Q1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "q2",
+            "label": "\\text{?}",
+            "at": "Q2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "between",
+            "seg": [
+              "P4",
+              "P5"
+            ],
+            "ink": "warm",
+            "w": 11
+          },
+          {
+            "id": "d4",
+            "dot": "P4",
+            "ink": "ink",
+            "r": 11
+          },
+          {
+            "id": "d5",
+            "dot": "P5",
+            "ink": "ink",
+            "r": 11
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "P4",
+              "T4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "P5",
+              "T5"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "v4",
+            "label": "\\text{gives }0",
+            "at": "T4",
+            "dir": "n",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "v5",
+            "label": "\\text{gives }10",
+            "at": "T5",
+            "dir": "n",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "here",
+            "label": "\\text{gives }2\\text{ in here}",
+            "at": "Mid",
+            "dir": "s",
+            "far": 3.1,
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two numbers are hiding on this line. Put either one in for *x*, and two *x* squared, minus eight *x*, comes out to exactly two. Where are they?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x=2"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "at": "hiding"
+            },
+            {
+              "do": "text",
+              "text": "Two values of $x$ make this true.",
+              "at": "comes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "at": "Where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let's test a number. At four: two times sixteen is thirty-two, and eight times four is thirty-two. That gives zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "d4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "2(4)^2-8(4)=0",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s4",
+                "v4"
+              ],
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At five: fifty minus forty gives ten.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "d5",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "2(5)^2-8(5)=10",
+              "at": "fifty",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "s5",
+                "v5"
+              ],
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We want two, which lies between zero and ten. So one hidden number is somewhere between four and five. Guessing decimals only creeps closer. We want it exactly, and its partner too.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "between",
+              "at": "somewhere"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q1": [
+                  4.5,
+                  0.45
+                ]
+              },
+              "at": "somewhere",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "here",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "One solution is between $4$ and $5$.",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "q2",
+              "at": "partner"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "First, the words. This equation is quadratic: the highest power of *x* is two, and *x* squared means *x* times *x*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x=2"
+            },
+            {
+              "do": "term",
+              "word": "quadratic",
+              "meaning": "the highest power of $x$ is $2$",
+              "at": "equation"
+            },
+            {
+              "do": "write",
+              "tex": "x^2=x\\cdot x",
+              "at": "means",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number that makes the equation true is a solution, also called a root.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "solution"
+            },
+            {
+              "do": "term",
+              "word": "solution, or root",
+              "meaning": "a value of $x$ that makes it true",
+              "at": "solution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quadratic formula needs zero on one side. So subtract two from both sides.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x^2-8x-2=0",
+              "at": "subtract",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now match it to the standard pattern: *a* *x* squared, plus *b* *x*, plus *c*, equals zero. The letter *a* cannot be zero, or the *x* squared term would be gone.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x-2=0"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{a}x^2+\\cw{b}x+\\cv{c}=0",
+              "at": "pattern"
+            },
+            {
+              "do": "write",
+              "tex": "a\\ne0",
+              "at": "cannot",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here *a* is two, *b* is negative eight, and *c* is negative two. Each number keeps its sign.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{a=2}\\quad \\cw{b=-8}\\quad \\cv{c=-2}",
+              "at": "two",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Each number keeps its sign.",
+              "at": "keeps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Before any formula, let's solve this once by completing the square. Divide every term by two. Then add one to both sides.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x-2=0"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-4x-1=0",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-4x=1",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We want the left side to be a perfect square: one quantity times itself. Watch *x* minus two, times *x* minus two. It gives *x* squared, minus two *x*, minus two *x* again, plus four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-4x=1"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)(x-2)",
+              "at": "Watch",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=x^2-2x-2x+4",
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "tex": "=x^2-4x\\cg{+4}",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So our left side is only missing a four. Add four to both sides, so the equation stays true.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x^2-4x\\cg{+4}=1\\cg{+4}",
+              "at": "Add",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When *x* squared has no number in front, take the number in front of *x*, here negative four. Half it, square it, and add it to both sides.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "When it is $1x^2$,",
+              "at": "When"
+            },
+            {
+              "do": "text",
+              "text": "take the number in front of $x$:",
+              "at": "take"
+            },
+            {
+              "do": "text",
+              "text": "half it, square it, add it to both sides.",
+              "at": "Half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of negative four is negative two. Squared, that is four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{-4}{2}=-2",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(-2)^2=4",
+              "at": "Squared",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the left side is *x* minus two, squared. And the right side is five.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-4x+4=5",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "(x-2)^2=5",
+              "at": "squared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.35,
+          5.85,
+          3.5
+        ],
+        "points": {
+          "La": [
+            -1.4,
+            0
+          ],
+          "Lb": [
+            -1.72,
+            0
+          ],
+          "Ra": [
+            5.4,
+            0
+          ],
+          "Rb": [
+            5.76,
+            0
+          ],
+          "C": [
+            2,
+            0
+          ],
+          "Cu": [
+            2,
+            1
+          ],
+          "A1": [
+            3,
+            0
+          ],
+          "A2": [
+            3,
+            1
+          ],
+          "A3": [
+            2,
+            1
+          ],
+          "K": [
+            2.5,
+            0.5
+          ],
+          "T": [
+            2.5,
+            1
+          ],
+          "K1": [
+            3.08,
+            0.5
+          ],
+          "M0": [
+            2,
+            0
+          ],
+          "M1": [
+            4.236,
+            0
+          ],
+          "M2": [
+            4.236,
+            2.236
+          ],
+          "M3": [
+            2,
+            2.236
+          ],
+          "N1": [
+            -0.236,
+            0
+          ],
+          "NK": [
+            0.882,
+            1.118
+          ],
+          "NT": [
+            0.882,
+            2.236
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -1.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "sq",
+            "poly": [
+              "C",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "side",
+            "seg": [
+              "C",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "M0",
+              "M1",
+              "M2",
+              "M3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "copyside",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "center",
+            "dot": "C",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "step",
+            "label": "x-2",
+            "at": "T",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ar1",
+            "label": "\\text{area }1",
+            "at": "K1",
+            "dir": "e",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "ar4",
+            "label": "\\text{area }4",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "ar9",
+            "label": "\\text{area }9",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "ar5",
+            "label": "\\text{area }5",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "len1",
+            "label": "1",
+            "at": "T",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "len2",
+            "label": "2",
+            "at": "T",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "len3",
+            "label": "3",
+            "at": "T",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "len5",
+            "label": "\\sqrt5",
+            "at": "T",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ptR",
+            "dot": "A1",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "nameR",
+            "label": "2+\\sqrt5",
+            "at": "A1",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ar5L",
+            "label": "\\text{area }5",
+            "at": "NK",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "len5L",
+            "label": "\\sqrt5",
+            "at": "NT",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "ptL",
+            "dot": "N1",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "nameL",
+            "label": "2-\\sqrt5",
+            "at": "N1",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now see what that says. Here is two. *x* minus two is the step from two to *x*. Squaring it builds a square on that step. We need a square with area five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2)^2=5"
+            },
+            {
+              "do": "text",
+              "text": "Goal: make the square's area $5$."
+            },
+            {
+              "do": "show",
+              "target": "center",
+              "at": "Here"
+            },
+            {
+              "do": "draw",
+              "target": "side",
+              "at": "step"
+            },
+            {
+              "do": "show",
+              "target": "step",
+              "at": "step"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "builds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try a step of one. The area is one: too small.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "step"
+            },
+            {
+              "do": "show",
+              "target": "len1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "ar1",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A step of two gives area four. Still too small.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "len1",
+                "ar1"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  4,
+                  0
+                ],
+                "A2": [
+                  4,
+                  2
+                ],
+                "A3": [
+                  2,
+                  2
+                ],
+                "K": [
+                  3,
+                  1
+                ],
+                "T": [
+                  3,
+                  2
+                ]
+              },
+              "at": "step",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "len2",
+              "at": "gives"
+            },
+            {
+              "do": "show",
+              "target": "ar4",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A step of three gives area nine. Too big!",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "len2",
+                "ar4"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  5,
+                  0
+                ],
+                "A2": [
+                  5,
+                  3
+                ],
+                "A3": [
+                  2,
+                  3
+                ],
+                "K": [
+                  3.5,
+                  1.5
+                ],
+                "T": [
+                  3.5,
+                  3
+                ]
+              },
+              "at": "step",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "len3",
+              "at": "gives"
+            },
+            {
+              "do": "show",
+              "target": "ar9",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So pull it back, until the area is exactly five. That side length has a name: the square root of five. It is the positive number whose square is five.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "len3",
+                "ar9"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  4.236,
+                  0
+                ],
+                "A2": [
+                  4.236,
+                  2.236
+                ],
+                "A3": [
+                  2,
+                  2.236
+                ],
+                "K": [
+                  3.118,
+                  1.118
+                ],
+                "T": [
+                  3.118,
+                  2.236
+                ]
+              },
+              "at": "pull",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "ar5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "len5",
+              "at": "root"
+            },
+            {
+              "do": "term",
+              "word": "$\\sqrt5$",
+              "meaning": "the positive number whose square is $5$",
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at two, travel root five to the right, and you land on one hidden number: two plus root five.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "side",
+              "at": "travel",
+              "until": "land"
+            },
+            {
+              "do": "show",
+              "target": "ptR",
+              "at": "land"
+            },
+            {
+              "do": "show",
+              "target": "nameR",
+              "at": "plus"
+            },
+            {
+              "do": "clear",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "x=2+\\sqrt5",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a step to the left can be just as long. Flip a copy of the square across two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "copy",
+                "copyside"
+              ],
+              "at": "Flip",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": [
+                "copy",
+                "copyside"
+              ],
+              "over": [
+                "C",
+                "Cu"
+              ],
+              "at": "copy",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same side, same area: five. This time *x* minus two is negative root five, and a negative times a negative is positive. So it works too. The other number is two minus root five.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ar5L",
+                "len5L"
+              ],
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "(-\\sqrt5)^2=5",
+              "at": "negative",
+              "nth": 3,
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "ptL",
+              "at": "other"
+            },
+            {
+              "do": "show",
+              "target": "nameL",
+              "at": "minus",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x=2-\\sqrt5",
+              "at": "minus",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both hidden numbers, found together. We write the two choices in one line with the sign plus or minus: *x* equals two, plus or minus root five.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "sign"
+            },
+            {
+              "do": "text",
+              "text": "$\\pm$ means plus or minus: two choices.",
+              "at": "sign"
+            },
+            {
+              "do": "answer",
+              "tex": "x=2\\pm\\sqrt5",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five is not a perfect square, so root five is irrational: no fraction of two integers equals it. The root sign gives the exact value. As decimals, these are about four point two four, and negative zero point two four. There is our number between four and five.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=2\\pm\\sqrt5",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Irrational: not a fraction of two integers.",
+              "at": "irrational"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "side",
+                "copyside"
+              ],
+              "at": "exact",
+              "until": "decimals"
+            },
+            {
+              "do": "write",
+              "tex": "x\\approx4.24",
+              "at": "decimals",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "ptR",
+              "at": "decimals",
+              "until": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "x\\approx-0.24",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "ptL",
+              "at": "negative",
+              "until": "There"
+            },
+            {
+              "do": "highlight",
+              "target": "ptR",
+              "at": "There"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.35,
+          5.85,
+          3.5
+        ],
+        "points": {
+          "La": [
+            -1.4,
+            0
+          ],
+          "Lb": [
+            -1.72,
+            0
+          ],
+          "Ra": [
+            5.4,
+            0
+          ],
+          "Rb": [
+            5.76,
+            0
+          ],
+          "C": [
+            2,
+            0
+          ],
+          "A1": [
+            4.236,
+            0
+          ],
+          "A2": [
+            4.236,
+            2.236
+          ],
+          "A3": [
+            2,
+            2.236
+          ],
+          "K": [
+            3.118,
+            1.118
+          ],
+          "B1": [
+            -0.236,
+            0
+          ],
+          "B2": [
+            -0.236,
+            2.236
+          ],
+          "B3": [
+            2,
+            2.236
+          ],
+          "J": [
+            0.882,
+            1.118
+          ],
+          "Top": [
+            2,
+            2.95
+          ],
+          "Gone": [
+            2,
+            0.9
+          ],
+          "Neg": [
+            2,
+            2.1
+          ],
+          "U1": [
+            3.5,
+            0
+          ],
+          "U2": [
+            3.5,
+            1.5
+          ],
+          "U3": [
+            2,
+            1.5
+          ],
+          "UK": [
+            2.75,
+            0.75
+          ],
+          "W1": [
+            0.5,
+            0
+          ],
+          "W2": [
+            0.5,
+            1.5
+          ],
+          "W3": [
+            2,
+            1.5
+          ],
+          "WK": [
+            1.25,
+            0.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "tryR",
+            "poly": [
+              "C",
+              "U1",
+              "U2",
+              "U3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "tryL",
+            "poly": [
+              "C",
+              "W1",
+              "W2",
+              "W3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "tryRl",
+            "label": "{>}\\,0",
+            "at": "UK",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "tryLl",
+            "label": "{>}\\,0",
+            "at": "WK",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "zero",
+            "label": "0^2=0",
+            "at": "C",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l"
+          },
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -1.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "sqR",
+            "poly": [
+              "C",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sqL",
+            "poly": [
+              "C",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sideR",
+            "seg": [
+              "C",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "sideL",
+            "seg": [
+              "C",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "center",
+            "dot": "C",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "ptR",
+            "dot": "A1",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "ptL",
+            "dot": "B1",
+            "ink": "blue",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "r5",
+            "label": "\\text{area }5",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "\\text{area }5",
+            "at": "J",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "r4",
+            "label": "\\text{area }4",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l4",
+            "label": "\\text{area }4",
+            "at": "J",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r1",
+            "label": "1",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "J",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "cm2",
+            "label": "c=-2",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "c0",
+            "label": "c=0",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "c6",
+            "label": "c=6",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "c8",
+            "label": "c=8",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "c10",
+            "label": "c=10",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "q0",
+            "label": "c:\\ -2\\to0",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "q8",
+            "label": "c:\\ 6\\to8",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "one",
+            "label": "\\text{both at }x=2",
+            "at": "C",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l"
+          },
+          {
+            "id": "ptM",
+            "dot": "C",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "twice",
+            "label": "2+0=2-0=2",
+            "at": "Gone",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "neg",
+            "label": "\\text{area }{-1}\\,?",
+            "at": "Neg",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "none",
+            "label": "\\text{no point on the line}",
+            "at": "C",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now our second question: could changing just one number make these two points meet? Call the last number *c*. Right now, *c* is negative two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x+c=0"
+            },
+            {
+              "do": "text",
+              "text": "What happens as $c$ changes?",
+              "at": "changing"
+            },
+            {
+              "do": "highlight",
+              "target": "cm2",
+              "at": "Right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the same steps: divide by two, move the constant, and add four. The area of the square is four minus *c* over two.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x^2-4x=-\\frac{c}{2}",
+              "at": "move"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)^2=4-\\frac{c}{2}",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At negative two, that is four plus one: area five. Now raise *c* to zero. Before anything moves: will the points spread apart, or come closer?",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2)^2=4-\\frac{c}{2}"
+            },
+            {
+              "do": "text",
+              "text": "$c=-2$: area $5$, two solutions",
+              "at": "five"
+            },
+            {
+              "do": "hide",
+              "target": "cm2",
+              "at": "raise"
+            },
+            {
+              "do": "show",
+              "target": "q0",
+              "at": "raise"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ptR",
+                "ptL"
+              ],
+              "at": "points"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area drops to four, so each step shrinks to two. Both points slide inward by the same amount, to zero and four. That is why four gave zero earlier.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "r5",
+                "l5",
+                "q0"
+              ],
+              "at": "drops"
+            },
+            {
+              "do": "show",
+              "target": "c0",
+              "at": "drops"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  4,
+                  0
+                ],
+                "A2": [
+                  4,
+                  2
+                ],
+                "A3": [
+                  2,
+                  2
+                ],
+                "K": [
+                  3,
+                  1
+                ],
+                "B1": [
+                  0,
+                  0
+                ],
+                "B2": [
+                  0,
+                  2
+                ],
+                "B3": [
+                  2,
+                  2
+                ],
+                "J": [
+                  1,
+                  1
+                ]
+              },
+              "at": "drops",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "r4",
+                "l4"
+              ],
+              "at": "inward"
+            },
+            {
+              "do": "text",
+              "text": "$c=0$: area $4$, so $x=0$ or $4$",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Raise *c* to six. The area is one, and the points are at one and three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c0",
+                "r4",
+                "l4"
+              ],
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": "c6",
+              "at": "area"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  3,
+                  0
+                ],
+                "A2": [
+                  3,
+                  1
+                ],
+                "A3": [
+                  2,
+                  1
+                ],
+                "K": [
+                  2.5,
+                  0.5
+                ],
+                "B1": [
+                  1,
+                  0
+                ],
+                "B2": [
+                  1,
+                  1
+                ],
+                "B3": [
+                  2,
+                  1
+                ],
+                "J": [
+                  1.5,
+                  0.5
+                ]
+              },
+              "at": "area",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "l1"
+              ],
+              "at": "points"
+            },
+            {
+              "do": "text",
+              "text": "$c=6$: area $1$, so $x=1$ or $3$",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your turn. Make *c* eight. What is the area now, and where do the two points go?",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "c6",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "q8",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqR",
+                "sqL"
+              ],
+              "at": "area",
+              "until": "where"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ptR",
+                "ptL"
+              ],
+              "at": "where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four minus four is zero. The square closes up, and the two points meet at two. The answer has not vanished. There is exactly one distinct solution, called a repeated root, because both choices, plus zero and minus zero, give two.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "r1",
+                "l1",
+                "q8"
+              ],
+              "at": "closes"
+            },
+            {
+              "do": "show",
+              "target": "c8",
+              "at": "closes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  2,
+                  0
+                ],
+                "A2": [
+                  2,
+                  0
+                ],
+                "A3": [
+                  2,
+                  0
+                ],
+                "K": [
+                  2,
+                  0
+                ],
+                "B1": [
+                  2,
+                  0
+                ],
+                "B2": [
+                  2,
+                  0
+                ],
+                "B3": [
+                  2,
+                  0
+                ],
+                "J": [
+                  2,
+                  0
+                ]
+              },
+              "at": "closes",
+              "dur": 2.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sqR",
+                "sqL",
+                "sideR",
+                "sideL"
+              ],
+              "at": "vanished"
+            },
+            {
+              "do": "show",
+              "target": [
+                "one",
+                "ptM"
+              ],
+              "at": "meet"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ptR",
+                "ptL",
+                "center"
+              ],
+              "at": "meet"
+            },
+            {
+              "do": "text",
+              "text": "$c=8$: area $0$, one solution: $x=2$",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "ptM",
+              "at": "repeated",
+              "until": "because"
+            },
+            {
+              "do": "show",
+              "target": "twice",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now push *c* to ten. The square would need an area of negative one. Is there any step along this line that can do that?",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c8",
+                "one",
+                "ptM",
+                "twice"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "c10",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "neg",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "step"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. A step to the right makes a square with positive area. A step to the left does too. No step at all gives zero. Nothing gives negative one. So there are no real solutions. Then where did the two points go? Keep that question.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tryR",
+                "tryRl"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tryL",
+                "tryLl"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tryR",
+                "tryRl",
+                "tryL",
+                "tryLl"
+              ],
+              "at": "all"
+            },
+            {
+              "do": "show",
+              "target": "zero",
+              "at": "all"
+            },
+            {
+              "do": "hide",
+              "target": "zero",
+              "at": "Nothing"
+            },
+            {
+              "do": "show",
+              "target": "none",
+              "at": "real"
+            },
+            {
+              "do": "text",
+              "text": "$c=10$: area $-1$, no real solution",
+              "at": "real"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "We keep making the same moves. So let's make them once, with letters. Divide every term by *a*, and move the constant to the right.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "ax^2+bx+c=0\\quad(a\\ne0)"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+\\frac{b}{a}x+\\frac{c}{a}=0",
+              "at": "Divide",
+              "note": "\\div a"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+\\frac{b}{a}x=-\\frac{c}{a}",
+              "at": "move"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number in front of *x* is *b* over *a*. Half of it is *b* over two *a*. Its square is *b* squared over four *a* squared. Add that to both sides.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{b}{a}\\div2=\\frac{b}{2a}",
+              "at": "Half",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\frac{b}{2a}\\right)^2=\\cg{\\frac{b^2}{4a^2}}",
+              "at": "Its",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x^2+\\frac{b}{a}x+\\cg{\\frac{b^2}{4a^2}}=\\cg{\\frac{b^2}{4a^2}}-\\frac{c}{a}",
+              "at": "Add",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The left side is a perfect square again.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(x+\\frac{b}{2a}\\right)^2=\\frac{b^2}{4a^2}-\\frac{c}{a}",
+              "at": "perfect",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the right, *c* over *a* needs the same bottom. Multiply its top and bottom by four *a*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{c}{a}=\\frac{4ac}{4a^2}",
+              "at": "Multiply",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the right side is a single fraction.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(x+\\tfrac{b}{2a}\\right)^2=\\frac{b^2-4ac}{4a^2}",
+              "at": "right",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply both sides by four *a* squared. On the right, it cancels the bottom. On the left, write four *a* squared as two *a*, squared.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4a^2\\left(x+\\tfrac{b}{2a}\\right)^2=b^2-4ac",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{(2a)^2}\\left(x+\\tfrac{b}{2a}\\right)^2=b^2-4ac",
+              "at": "write"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A square times a square is the square of the product, so the two *a* goes inside.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\bigl(\\cg{2a}\\left(x+\\tfrac{b}{2a}\\right)\\bigr)^2=b^2-4ac",
+              "at": "product"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inside, two *a* times *x* is two *a* *x*, and two *a* times *b* over two *a* is just *b*.",
+          "pause": 1.46,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2a\\cdot x+2a\\cdot\\tfrac{b}{2a}=2ax+b",
+              "at": "Inside",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(2ax+b)^2=b^2-4ac",
+              "at": "just",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Something squared equals *b* squared minus four *a* *c*. So that something is the square root, or its opposite: plus or minus.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(2ax+b)^2=b^2-4ac",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "2ax+b=\\pm\\sqrt{b^2-4ac}",
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract *b* from both sides. Then divide both sides by two *a*. On the right, the whole top is divided: both parts.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2ax=-b\\pm\\sqrt{b^2-4ac}",
+              "at": "Subtract",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the quadratic formula. Many people remember it by singing it to the tune of Pop Goes the Weasel. *x* equals negative *b*, plus or minus square root, *b* squared minus four *a* *c*, all over two *a*.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+              "label": "The quadratic formula"
+            },
+            {
+              "do": "text",
+              "text": "Sing it to “Pop Goes the Weasel”:",
+              "at": "singing"
+            },
+            {
+              "do": "text",
+              "text": "“$x$ equals negative $b$, plus or minus square root,",
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "$b$ squared minus four $a$ $c$, all over two $a$.”",
+              "at": "squared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.75,
+          5.85,
+          3.4
+        ],
+        "points": {
+          "La": [
+            -1.4,
+            0
+          ],
+          "Lb": [
+            -1.72,
+            0
+          ],
+          "Ra": [
+            5.4,
+            0
+          ],
+          "Rb": [
+            5.76,
+            0
+          ],
+          "C": [
+            2,
+            0
+          ],
+          "A1": [
+            4.236,
+            0
+          ],
+          "A2": [
+            4.236,
+            2.236
+          ],
+          "A3": [
+            2,
+            2.236
+          ],
+          "B1": [
+            -0.236,
+            0
+          ],
+          "B2": [
+            -0.236,
+            2.236
+          ],
+          "B3": [
+            2,
+            2.236
+          ],
+          "TR": [
+            3.5,
+            2.236
+          ],
+          "TL": [
+            0.5,
+            2.236
+          ],
+          "Gone": [
+            2,
+            1.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -1.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "sqR",
+            "poly": [
+              "C",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sqL",
+            "poly": [
+              "C",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sideR",
+            "seg": [
+              "C",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "sideL",
+            "seg": [
+              "C",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "center",
+            "dot": "C",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "ptR",
+            "dot": "A1",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "ptL",
+            "dot": "B1",
+            "ink": "blue",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "mid",
+            "label": "\\text{center }{-}\\dfrac{b}{2a}",
+            "at": "C",
+            "dir": "s",
+            "far": 3.4,
+            "size": "l"
+          },
+          {
+            "id": "offR",
+            "label": "+\\dfrac{\\sqrt{b^2-4ac}}{2a}",
+            "at": "TR",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "offL",
+            "label": "-\\dfrac{\\sqrt{b^2-4ac}}{2a}",
+            "at": "TL",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dR",
+            "label": "+\\dfrac{\\sqrt{D}}{2a}",
+            "at": "TR",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dL",
+            "label": "-\\dfrac{\\sqrt{D}}{2a}",
+            "at": "TL",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "ptM",
+            "dot": "C",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "neg",
+            "label": "\\text{area below }0\\,?",
+            "at": "Gone",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Split the fraction in two, and look at our picture. The first part, negative *b* over two *a*, is the center. For our equation, that is eight over four: two.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{-b}{2a}\\pm\\frac{\\sqrt{b^2-4ac}}{2a}",
+              "at": "fraction",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqR",
+                "sqL"
+              ],
+              "at": "picture",
+              "until": "first"
+            },
+            {
+              "do": "show",
+              "target": "mid",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": "center",
+              "at": "center",
+              "until": "equation"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{-b}{2a}=\\frac{8}{4}=2",
+              "at": "eight",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second part is the step. Take it once with plus, and once with minus. One center, two opposite steps. That is the whole formula.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "offR",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sideR",
+                "ptR"
+              ],
+              "at": "plus",
+              "until": "minus"
+            },
+            {
+              "do": "show",
+              "target": "offL",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sideL",
+                "ptL"
+              ],
+              "at": "minus",
+              "until": "That"
+            },
+            {
+              "do": "text",
+              "text": "One center, two opposite steps.",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number under the root, *b* squared minus four *a* *c*, is called the discriminant. Call it *D*. The square of each step is *D* over four *a* squared. The bottom is always positive, so the sign of *D* decides everything.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sideR",
+                "sideL"
+              ],
+              "at": "root",
+              "until": "discriminant"
+            },
+            {
+              "do": "clear",
+              "at": "discriminant"
+            },
+            {
+              "do": "term",
+              "word": "discriminant",
+              "meaning": "$D=b^2-4ac$",
+              "at": "discriminant"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "offR",
+                "offL"
+              ],
+              "at": "Call"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dR",
+                "dL"
+              ],
+              "at": "Call"
+            },
+            {
+              "do": "write",
+              "tex": "(\\text{step})^2=\\frac{D}{4a^2}",
+              "at": "square",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "$4a^2>0$, so $D$ sets the sign.",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If *D* is positive, the square has a positive area, so there is a step each way: two real solutions.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "$D>0$: two real solutions",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ptR",
+                "ptL"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqR",
+                "sqL"
+              ],
+              "at": "area",
+              "until": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If *D* is zero, the square closes up, and the two solutions become one.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dR",
+                "dL"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  2,
+                  0
+                ],
+                "A2": [
+                  2,
+                  0
+                ],
+                "A3": [
+                  2,
+                  0
+                ],
+                "B1": [
+                  2,
+                  0
+                ],
+                "B2": [
+                  2,
+                  0
+                ],
+                "B3": [
+                  2,
+                  0
+                ]
+              },
+              "at": "closes",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "ptM",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ptR",
+                "ptL",
+                "center"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "$D=0$: one repeated real solution",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If *D* is negative, the square would need a negative area. There are no real solutions.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqR",
+                "sqL",
+                "sideR",
+                "sideL",
+                "ptM"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "neg",
+              "at": "area"
+            },
+            {
+              "do": "text",
+              "text": "$D<0$: no real solutions",
+              "at": "no"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.35,
+          5.85,
+          3.2
+        ],
+        "points": {
+          "La": [
+            -1.4,
+            0
+          ],
+          "Lb": [
+            -1.72,
+            0
+          ],
+          "Ra": [
+            5.4,
+            0
+          ],
+          "Rb": [
+            5.76,
+            0
+          ],
+          "C": [
+            2,
+            0
+          ],
+          "A1": [
+            4.236,
+            0
+          ],
+          "A2": [
+            4.236,
+            2.236
+          ],
+          "A3": [
+            2,
+            2.236
+          ],
+          "B1": [
+            -0.236,
+            0
+          ],
+          "B2": [
+            -0.236,
+            2.236
+          ],
+          "B3": [
+            2,
+            2.236
+          ],
+          "TR": [
+            3.118,
+            2.236
+          ],
+          "TL": [
+            0.882,
+            2.236
+          ],
+          "Q": [
+            2,
+            1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -1.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "q",
+            "label": "\\text{The same two points?}",
+            "at": "Q",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sqR",
+            "poly": [
+              "C",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "sqL",
+            "poly": [
+              "C",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "sideR",
+            "seg": [
+              "C",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "sideL",
+            "seg": [
+              "C",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "center",
+            "dot": "C",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "ptR",
+            "dot": "A1",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "ptL",
+            "dot": "B1",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "lenR",
+            "label": "\\sqrt5",
+            "at": "TR",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lenL",
+            "label": "\\sqrt5",
+            "at": "TL",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nameR",
+            "label": "2+\\sqrt5",
+            "at": "A1",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "nameL",
+            "label": "2-\\sqrt5",
+            "at": "B1",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now put the formula to work on our first puzzle. *a* is two, *b* is negative eight, *c* is negative two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x-2=0"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "formula",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "a=2,\\ \\ b=-8,\\ \\ c=-2",
+              "at": "two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A good habit: wrap each negative number in parentheses.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "D=(-8)^2-4(2)(-2)",
+              "at": "wrap",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative eight squared is sixty-four. Four times two times negative two is negative sixteen, and subtracting that adds sixteen. *D* is eighty: positive, so expect two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "D=64-(-16)",
+              "at": "sixty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "subtracting",
+              "until": "positive"
+            },
+            {
+              "do": "write",
+              "tex": "D=80",
+              "at": "eighty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the numbers in the formula. Negative *b* is the opposite of negative eight, which is positive eight. And two *a* is two times two: four.",
+          "pause": 2.31,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{-(-8)\\pm\\sqrt{80}}{2(2)}",
+              "at": "Put",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-(-8)=8",
+              "at": "positive",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{8\\pm\\sqrt{80}}{4}",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighty is sixteen times five, and the root of sixteen is four. So root eighty is four root five.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{80}=\\sqrt{16\\cdot5}",
+              "at": "sixteen",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=4\\sqrt5",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{8\\pm4\\sqrt5}{4}",
+              "at": "So",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now divide both parts of the top by four. Eight divided by four is two. Four root five divided by four is root five. And there they are: the very same two points.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{8\\pm4\\sqrt5}{4}",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "x=2\\pm\\sqrt5",
+              "at": "root"
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "there"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqR",
+                "sqL",
+                "sideR",
+                "sideL",
+                "center",
+                "lenR",
+                "lenL"
+              ],
+              "at": "there"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ptR",
+                "ptL",
+                "nameR",
+                "nameL"
+              ],
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.75,
+          -1.35,
+          6.75,
+          2.95
+        ],
+        "points": {
+          "La": [
+            -0.4,
+            0
+          ],
+          "Lb": [
+            -0.72,
+            0
+          ],
+          "Ra": [
+            6.4,
+            0
+          ],
+          "Rb": [
+            6.72,
+            0
+          ],
+          "C": [
+            3,
+            0
+          ],
+          "A1": [
+            5,
+            0
+          ],
+          "A2": [
+            5,
+            2
+          ],
+          "A3": [
+            3,
+            2
+          ],
+          "K": [
+            4,
+            1
+          ],
+          "TR": [
+            4,
+            2
+          ],
+          "B1": [
+            1,
+            0
+          ],
+          "B2": [
+            1,
+            2
+          ],
+          "B3": [
+            3,
+            2
+          ],
+          "J": [
+            2,
+            1
+          ],
+          "TL": [
+            2,
+            2
+          ],
+          "Q": [
+            3,
+            1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -0.4,
+              6.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "q",
+            "label": "x=\\,?",
+            "at": "Q",
+            "dir": "c",
+            "size": "xl",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sqR",
+            "poly": [
+              "C",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "sqL",
+            "poly": [
+              "C",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "sideR",
+            "seg": [
+              "C",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "sideL",
+            "seg": [
+              "C",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "center",
+            "dot": "C",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "ptR",
+            "dot": "A1",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "ptL",
+            "dot": "B1",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "lenR",
+            "label": "2",
+            "at": "TR",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lenL",
+            "label": "2",
+            "at": "TL",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "ar",
+            "label": "\\text{area }4",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "al",
+            "label": "\\text{area }4",
+            "at": "J",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "nameR",
+            "label": "x=5",
+            "at": "A1",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "nameL",
+            "label": "x=1",
+            "at": "B1",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nameC",
+            "label": "\\text{center }3",
+            "at": "C",
+            "dir": "s",
+            "far": 3.2,
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new one. Here *a* is one, since *x* squared means one *x* squared. *b* is negative six, and *c* is five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-6x+5=0"
+            },
+            {
+              "do": "write",
+              "tex": "a=1",
+              "at": "since",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "b=-6,\\ \\ c=5",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The discriminant is thirty-six minus twenty: sixteen. This time it is a perfect square.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "D=(-6)^2-4(1)(5)=16",
+              "at": "thirty-six",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* is six, plus or minus four, all over two. Center three, with a step of two each way.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=\\frac{6\\pm4}{2}",
+              "at": "six",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "Center"
+            },
+            {
+              "do": "show",
+              "target": [
+                "center",
+                "nameC"
+              ],
+              "at": "Center"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqR",
+                "sqL",
+                "sideR",
+                "sideL",
+                "lenR",
+                "lenL",
+                "ar",
+                "al"
+              ],
+              "at": "step"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take one branch at a time. Six plus four is ten, and half of ten is five. Six minus four is two, and half of two is one. Notice that each whole top was divided by two.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{6+4}{2}=5",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "ptR",
+                "nameR"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{6-4}{2}=1",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "ptL",
+                "nameL"
+              ],
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Factoring agrees. Negative one times negative five is five, and negative one plus negative five is negative six. So the left side is *x* minus one, times *x* minus five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "(-1)(-5)=5",
+              "at": "Negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(-1)+(-5)=-6",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(x-1)(x-5)=0",
+              "at": "left",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A product is zero only when one of its factors is zero. So *x* minus one is zero, or *x* minus five is zero: *x* is one or five. When you can spot the factors, that is quick. The formula works every time.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "So one factor is $0$:",
+              "at": "product"
+            },
+            {
+              "do": "write",
+              "tex": "x-1=0",
+              "at": "So",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x-5=0",
+              "at": "or",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "x=1\\ \\text{or}\\ x=5",
+              "at": "one",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ptL",
+                "nameL",
+                "ptR",
+                "nameR"
+              ],
+              "at": "spot",
+              "until": "formula"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "center",
+                "nameC"
+              ],
+              "at": "formula"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now one full of negatives, where slips happen. *a* is negative six, *b* is negative six, *c* is three. Parentheses on.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-6x^2-6x+3=0"
+            },
+            {
+              "do": "write",
+              "tex": "a=-6,\\ \\ b=-6,\\ \\ c=3",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "D=(-6)^2-4(-6)(3)",
+              "at": "Parentheses",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-six, minus negative seventy-two. That is thirty-six plus seventy-two: one hundred eight.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "D=36+72=108",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative *b* is positive six. Two *a* is negative twelve.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-b=6,\\quad 2a=-12",
+              "at": "positive",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{6\\pm\\sqrt{108}}{-12}",
+              "at": "twelve",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Simplify the root by finding its largest square factor. One hundred eight is thirty-six times three. The root of thirty-six, six, comes outside.",
+          "pause": 1.56,
+          "do": [
+            {
+              "do": "clear",
+              "at": "thirty-six"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{108}=\\sqrt{36\\cdot3}=6\\sqrt3",
+              "at": "thirty-six",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{6\\pm6\\sqrt3}{-12}",
+              "at": "outside",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both parts of the top, and the bottom, share a factor of six. Divide all three by six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{6\\pm6\\sqrt3}{-12}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{1\\pm\\sqrt3}{-2}",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To make the bottom positive, multiply top and bottom by negative one. Every sign on top flips, and the bottom becomes two. The plus choice becomes negative one minus root three. The minus choice becomes negative one plus root three.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{(1\\pm\\sqrt3)(-1)}{(-2)(-1)}",
+              "at": "multiply",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(-2)(-1)=2",
+              "at": "bottom",
+              "nth": 3,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1+\\sqrt3}{-2}=\\frac{-1-\\sqrt3}{2}",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1-\\sqrt3}{-2}=\\frac{-1+\\sqrt3}{2}",
+              "at": "minus",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two choices traded places, and both answers are still there. *x* equals negative one, plus or minus root three, all over two.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "answers"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\frac{-1\\pm\\sqrt3}{2}",
+              "at": "answers"
+            },
+            {
+              "do": "text",
+              "text": "Divide every term on top, and the bottom.",
+              "at": "root"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes a question only asks how many real solutions there are. Real numbers are the numbers on the number line.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2+3=0"
+            },
+            {
+              "do": "text",
+              "text": "How many real solutions?",
+              "at": "many"
+            },
+            {
+              "do": "term",
+              "word": "real number",
+              "meaning": "a number on the number line",
+              "at": "Real"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here there is no *x* term, so *b* is zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "a=2,\\ \\ b=0,\\ \\ c=3",
+              "at": "zero",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The discriminant is zero minus twenty-four: negative twenty-four. Negative means zero real solutions, and we never had to solve.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "D=0^2-4(2)(3)=-24",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "D<0:\\ \\text{no real solutions}",
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It makes sense. Two *x* squared is never below zero, so after adding three, it can never reach zero.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "never"
+            },
+            {
+              "do": "write",
+              "tex": "2x^2\\ge0",
+              "at": "never",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "2x^2+3\\ge3",
+              "at": "adding",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.75,
+          -2.1,
+          4.75,
+          1.75
+        ],
+        "points": {
+          "Li": [
+            1.6,
+            0.7
+          ],
+          "Lni": [
+            1.6,
+            -0.98
+          ],
+          "La": [
+            -0.4,
+            0
+          ],
+          "Lb": [
+            -0.72,
+            0
+          ],
+          "Ra": [
+            4.4,
+            0
+          ],
+          "Rb": [
+            4.72,
+            0
+          ],
+          "t0a": [
+            0,
+            0.09
+          ],
+          "t0b": [
+            0,
+            -0.09
+          ],
+          "t1a": [
+            1,
+            0.09
+          ],
+          "t1b": [
+            1,
+            -0.09
+          ],
+          "t2a": [
+            2,
+            0.09
+          ],
+          "t2b": [
+            2,
+            -0.09
+          ],
+          "t3a": [
+            3,
+            0.09
+          ],
+          "t3b": [
+            3,
+            -0.09
+          ],
+          "t4a": [
+            4,
+            0.09
+          ],
+          "t4b": [
+            4,
+            -0.09
+          ],
+          "N0": [
+            0,
+            -0.09
+          ],
+          "N1": [
+            1,
+            -0.09
+          ],
+          "N2": [
+            2,
+            -0.09
+          ],
+          "N3": [
+            3,
+            -0.09
+          ],
+          "N4": [
+            4,
+            -0.09
+          ],
+          "C": [
+            2,
+            0
+          ],
+          "U": [
+            2,
+            1
+          ],
+          "V": [
+            2,
+            -1
+          ],
+          "Ask": [
+            2,
+            0.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "La",
+              "Ra"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "t0a",
+              "t0b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "t1a",
+              "t1b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "t2a",
+              "t2b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "t3a",
+              "t3b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "t4a",
+              "t4b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "N0",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "N2",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ask",
+            "label": "\\text{area }{-1}\\,?",
+            "at": "Ask",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "N3",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "N4",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "up",
+            "vector": [
+              "C",
+              "U"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "down",
+            "vector": [
+              "C",
+              "V"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "center",
+            "dot": "C",
+            "ink": "ink",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "pu",
+            "dot": "U",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "pv",
+            "dot": "V",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "li",
+            "label": "+i",
+            "at": "Li",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lni",
+            "label": "-i",
+            "at": "Lni",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nu",
+            "label": "2+i",
+            "at": "U",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "nv",
+            "label": "2-i",
+            "at": "V",
+            "dir": "s",
+            "far": 1.2,
+            "size": "xl",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now return to *c* equals ten, where the square needed an area of negative one. The discriminant is sixty-four minus eighty: negative sixteen.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x+10=0"
+            },
+            {
+              "do": "show",
+              "target": "ask",
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)^2=-1",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "D=(-8)^2-4(2)(10)",
+              "at": "discriminant",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "D=64-80=-16",
+              "at": "eighty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No number on the line can do this. So mathematicians introduce a new number, called *i*, with one defining fact: *i* squared equals negative one.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "line",
+              "at": "line",
+              "until": "new"
+            },
+            {
+              "do": "hide",
+              "target": "ask",
+              "at": "new"
+            },
+            {
+              "do": "clear",
+              "at": "new"
+            },
+            {
+              "do": "term",
+              "word": "$i$",
+              "meaning": "a new number",
+              "at": "new"
+            },
+            {
+              "do": "write",
+              "tex": "i^2=-1",
+              "at": "squared",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then a square root of negative sixteen is four *i*, because four *i*, squared, is sixteen times negative one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "because"
+            },
+            {
+              "do": "write",
+              "tex": "(4i)^2=16i^2=-16",
+              "at": "because",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{-16}=4i",
+              "at": "sixteen",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the formula keeps working: eight, plus or minus the root of negative sixteen, all over four. Put in four *i*. Then divide both parts by four: two, plus or minus *i*.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{8\\pm\\sqrt{-16}}{4}",
+              "at": "eight",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac{8\\pm4i}{4}",
+              "at": "Put"
+            },
+            {
+              "do": "answer",
+              "tex": "x=2\\pm i",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These are complex solutions, written *a* plus or minus *b* *i*. Here *a* and *b* are any two real numbers, not the coefficients. In ours, they are two and one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "complex"
+            },
+            {
+              "do": "write",
+              "tex": "x=2\\pm i",
+              "at": "complex",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Complex: $a\\pm bi$, with $a$, $b$ real",
+              "at": "complex"
+            },
+            {
+              "do": "write",
+              "tex": "2\\pm1i",
+              "at": "ours",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "center",
+                "n2"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So that is where the two points went: off the number line. Picture *i* as one step straight up. Then here is two plus *i*, and here is two minus *i*. Same center, two opposite steps.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "line",
+                "arrL",
+                "arrR"
+              ],
+              "at": "number",
+              "until": "Picture"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "up"
+            },
+            {
+              "do": "hide",
+              "target": "n2",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "li",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pu",
+                "nu"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lni",
+                "pv",
+                "nv"
+              ],
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check them. Take away two, and you are left with *i* or negative *i*. Either one, squared, is negative one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "(2\\pm i-2)^2=(\\pm i)^2",
+              "at": "left",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "(\\pm i)^2=-1",
+              "at": "squared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.35,
+          5.85,
+          3.3
+        ],
+        "points": {
+          "La": [
+            -1.4,
+            0
+          ],
+          "Lb": [
+            -1.72,
+            0
+          ],
+          "Ra": [
+            5.4,
+            0
+          ],
+          "Rb": [
+            5.76,
+            0
+          ],
+          "C": [
+            2,
+            0
+          ],
+          "A1": [
+            4,
+            0
+          ],
+          "A2": [
+            4,
+            2
+          ],
+          "A3": [
+            2,
+            2
+          ],
+          "K": [
+            3,
+            1
+          ],
+          "B1": [
+            0,
+            0
+          ],
+          "B2": [
+            0,
+            2
+          ],
+          "B3": [
+            2,
+            2
+          ],
+          "J": [
+            1,
+            1
+          ],
+          "Top": [
+            2,
+            2.75
+          ],
+          "Q": [
+            2,
+            1.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "xrange": [
+              -1.4,
+              5.4
+            ],
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "q",
+            "label": "c=\\,?",
+            "at": "Q",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "sqR",
+            "poly": [
+              "C",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "sqL",
+            "poly": [
+              "C",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "sideR",
+            "seg": [
+              "C",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "sideL",
+            "seg": [
+              "C",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "ptR",
+            "dot": "A1",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "ptL",
+            "dot": "B1",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "ar",
+            "label": "\\text{area }4",
+            "at": "K",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "al",
+            "label": "\\text{area }4",
+            "at": "J",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "c0",
+            "label": "c=0",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "c8",
+            "label": "c=-8",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "one",
+            "label": "\\text{one root: }x=2",
+            "at": "C",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l"
+          },
+          {
+            "id": "ptM",
+            "dot": "C",
+            "ink": "gold",
+            "r": 18
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a question in reverse. Which value of *c* gives this equation exactly one distinct real solution? Think of the moment the two points met.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "-2x^2+8x+c=0"
+            },
+            {
+              "do": "text",
+              "text": "One real solution: $c=\\,?$",
+              "at": "value"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "exactly",
+              "until": "Think"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "moment"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They met when the discriminant was zero. Here *a* is negative two, and *b* is eight.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "D=8^2-4(-2)c=0",
+              "at": "negative",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is sixty-four plus eight *c* equals zero. Subtract sixty-four, then divide by eight: *c* is negative eight.",
+          "pause": 1.97,
+          "do": [
+            {
+              "do": "write",
+              "tex": "64+8c=0",
+              "at": "sixty-four"
+            },
+            {
+              "do": "answer",
+              "tex": "c=-8",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it. With *c* negative eight, the left side is negative two times *x* minus two, squared. It is zero only when *x* is two.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "c8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ptM",
+                "one"
+              ],
+              "at": "only"
+            },
+            {
+              "do": "write",
+              "tex": "-2x^2+8x-8=0",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-2(x-2)^2=0",
+              "at": "squared"
+            },
+            {
+              "do": "answer",
+              "tex": "x=2",
+              "at": "only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -2.1,
+          5.85,
+          3.3
+        ],
+        "points": {
+          "La": [
+            -1.4,
+            0
+          ],
+          "Lb": [
+            -1.72,
+            0
+          ],
+          "Ra": [
+            5.4,
+            0
+          ],
+          "Rb": [
+            5.76,
+            0
+          ],
+          "C": [
+            2,
+            0
+          ],
+          "A1": [
+            4.236,
+            0
+          ],
+          "A2": [
+            4.236,
+            2.236
+          ],
+          "A3": [
+            2,
+            2.236
+          ],
+          "B1": [
+            -0.236,
+            0
+          ],
+          "B2": [
+            -0.236,
+            2.236
+          ],
+          "B3": [
+            2,
+            2.236
+          ],
+          "PR": [
+            4.236,
+            0
+          ],
+          "PL": [
+            -0.236,
+            0
+          ],
+          "U": [
+            2,
+            1
+          ],
+          "V": [
+            2,
+            -1
+          ],
+          "Top": [
+            2,
+            2.8
+          ],
+          "R5": [
+            4.236,
+            0
+          ],
+          "L5": [
+            -0.236,
+            0
+          ],
+          "tma": [
+            -1,
+            0.09
+          ],
+          "tmb": [
+            -1,
+            -0.09
+          ],
+          "tAa": [
+            0,
+            0.09
+          ],
+          "tAb": [
+            0,
+            -0.09
+          ],
+          "tBa": [
+            1,
+            0.09
+          ],
+          "tBb": [
+            1,
+            -0.09
+          ],
+          "tCa": [
+            2,
+            0.09
+          ],
+          "tCb": [
+            2,
+            -0.09
+          ],
+          "tDa": [
+            3,
+            0.09
+          ],
+          "tDb": [
+            3,
+            -0.09
+          ],
+          "tEa": [
+            4,
+            0.09
+          ],
+          "tEb": [
+            4,
+            -0.09
+          ],
+          "tFa": [
+            5,
+            0.09
+          ],
+          "tFb": [
+            5,
+            -0.09
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "seg": [
+              "La",
+              "Ra"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrR",
+            "vector": [
+              "Ra",
+              "Rb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "arrL",
+            "vector": [
+              "La",
+              "Lb"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "km",
+            "seg": [
+              "tma",
+              "tmb"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nm",
+            "label": "-1",
+            "at": "tmb",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kA",
+            "seg": [
+              "tAa",
+              "tAb"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "0",
+            "at": "tAb",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kB",
+            "seg": [
+              "tBa",
+              "tBb"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "1",
+            "at": "tBb",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kC",
+            "seg": [
+              "tCa",
+              "tCb"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "2",
+            "at": "tCb",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kD",
+            "seg": [
+              "tDa",
+              "tDb"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nD",
+            "label": "3",
+            "at": "tDb",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kE",
+            "seg": [
+              "tEa",
+              "tEb"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nE",
+            "label": "4",
+            "at": "tEb",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "kF",
+            "seg": [
+              "tFa",
+              "tFb"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nF",
+            "label": "5",
+            "at": "tFb",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "sqR",
+            "poly": [
+              "C",
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sqL",
+            "poly": [
+              "C",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sideR",
+            "seg": [
+              "C",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "sideL",
+            "seg": [
+              "C",
+              "B1"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "up",
+            "vector": [
+              "C",
+              "U"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "down",
+            "vector": [
+              "C",
+              "V"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "center",
+            "dot": "C",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "ptR",
+            "dot": "PR",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "ptL",
+            "dot": "PL",
+            "ink": "blue",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "ptM",
+            "dot": "C",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "cm2",
+            "label": "c=-2",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "c6",
+            "label": "c=6",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "c8",
+            "label": "c=8",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "c10",
+            "label": "c=10",
+            "at": "Top",
+            "dir": "c",
+            "size": "xl",
+            "ink": "violet"
+          },
+          {
+            "id": "nu",
+            "label": "2+i",
+            "at": "U",
+            "dir": "e",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "nv",
+            "label": "2-i",
+            "at": "V",
+            "dir": "s",
+            "far": 1.2,
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "nameR",
+            "label": "2+\\sqrt5",
+            "at": "R5",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "nameL",
+            "label": "2-\\sqrt5",
+            "at": "L5",
+            "dir": "s",
+            "far": 3.2,
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more look, at two *x* squared minus eight *x* plus *c*. The formula gives a center, with two opposite steps.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x+c=0"
+            },
+            {
+              "do": "text",
+              "text": "A center, plus or minus a step.",
+              "at": "formula"
+            },
+            {
+              "do": "highlight",
+              "target": "center",
+              "at": "center",
+              "until": "steps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ptR",
+                "ptL",
+                "sideR",
+                "sideL"
+              ],
+              "at": "steps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "While the discriminant is positive, there are two real solutions. As *c* rises, it shrinks, and they move together. At zero, they meet: one real solution.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "$D>0$: two real solutions",
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": "cm2",
+              "at": "shrinks"
+            },
+            {
+              "do": "show",
+              "target": "c6",
+              "at": "shrinks"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  3,
+                  0
+                ],
+                "A2": [
+                  3,
+                  1
+                ],
+                "A3": [
+                  2,
+                  1
+                ],
+                "B1": [
+                  1,
+                  0
+                ],
+                "B2": [
+                  1,
+                  1
+                ],
+                "B3": [
+                  2,
+                  1
+                ],
+                "PR": [
+                  3,
+                  0
+                ],
+                "PL": [
+                  1,
+                  0
+                ]
+              },
+              "at": "shrinks",
+              "dur": 2
+            },
+            {
+              "do": "hide",
+              "target": "c6",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "c8",
+              "at": "zero"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  2,
+                  0
+                ],
+                "A2": [
+                  2,
+                  0
+                ],
+                "A3": [
+                  2,
+                  0
+                ],
+                "B1": [
+                  2,
+                  0
+                ],
+                "B2": [
+                  2,
+                  0
+                ],
+                "B3": [
+                  2,
+                  0
+                ],
+                "PR": [
+                  2,
+                  0
+                ],
+                "PL": [
+                  2,
+                  0
+                ]
+              },
+              "at": "zero",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "ptM",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ptR",
+                "ptL",
+                "center"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "$D=0$: one real solution",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Below zero, they leave the number line: no real solutions, but two complex ones.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqR",
+                "sqL",
+                "sideR",
+                "sideL",
+                "ptM",
+                "c8"
+              ],
+              "at": "Below"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ptR",
+                "ptL",
+                "center",
+                "c10"
+              ],
+              "at": "Below"
+            },
+            {
+              "do": "move",
+              "points": {
+                "PR": [
+                  2,
+                  1
+                ],
+                "PL": [
+                  2,
+                  -1
+                ]
+              },
+              "at": "leave",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "nC",
+              "at": "leave"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "up",
+                "down"
+              ],
+              "at": "leave",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "$D<0$: no real solutions",
+              "at": "no"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nu",
+                "nv"
+              ],
+              "at": "complex"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And our first puzzle? Its discriminant is eighty: positive. Its two hidden numbers are found exactly: two plus root five, and two minus root five.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "puzzle"
+            },
+            {
+              "do": "header",
+              "tex": "2x^2-8x-2=0",
+              "at": "puzzle"
+            },
+            {
+              "do": "show",
+              "target": "nC",
+              "at": "puzzle"
+            },
+            {
+              "do": "write",
+              "tex": "D=80>0",
+              "at": "eighty",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nu",
+                "nv",
+                "up",
+                "down",
+                "c10"
+              ],
+              "at": "puzzle"
+            },
+            {
+              "do": "show",
+              "target": "cm2",
+              "at": "puzzle"
+            },
+            {
+              "do": "move",
+              "points": {
+                "PR": [
+                  4.236,
+                  0
+                ],
+                "PL": [
+                  -0.236,
+                  0
+                ],
+                "A1": [
+                  4.236,
+                  0
+                ],
+                "A2": [
+                  4.236,
+                  2.236
+                ],
+                "A3": [
+                  2,
+                  2.236
+                ],
+                "B1": [
+                  -0.236,
+                  0
+                ],
+                "B2": [
+                  -0.236,
+                  2.236
+                ],
+                "B3": [
+                  2,
+                  2.236
+                ]
+              },
+              "at": "puzzle",
+              "dur": 0.05
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqR",
+                "sqL",
+                "sideR",
+                "sideL"
+              ],
+              "at": "puzzle"
+            },
+            {
+              "do": "answer",
+              "tex": "x=2\\pm\\sqrt5",
+              "at": "found"
+            },
+            {
+              "do": "show",
+              "target": "nameR",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "nameL",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, to solve any quadratic: get zero on one side, and read *a*, *b* and *c* with their signs.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+              "label": "The quadratic formula"
+            },
+            {
+              "do": "text",
+              "text": "1. Get $0$ on one side.",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "2. Read $a$, $b$, $c$ with their signs.",
+              "at": "read"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put them in the formula: a center, and a step each way. The discriminant tells whether there are two, one, or no real solutions.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "3. Put them in the formula.",
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ptR",
+                "ptL",
+                "sideR",
+                "sideL"
+              ],
+              "at": "step"
+            },
+            {
+              "do": "text",
+              "text": "4. $D$ tells how many real solutions.",
+              "at": "discriminant"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

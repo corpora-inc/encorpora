@@ -856,6 +856,28 @@
     ],
     "skill": "operation-properties"
   },
+  "assume-solution-check": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
+  },
   "average-rate-display": {
     "id": "average-rate-display--sa",
     "version": "3ed344785a68bcbb25b994e40a492226bb0981ca49c76a621e297f8e7273d23f",
@@ -2793,6 +2815,28 @@
     ],
     "skill": "complete-square"
   },
+  "complete-square-first-steps": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
+  },
   "complete-square-monic": {
     "id": "complete-square-monic--sc",
     "version": "66bd46db56849d80dccf1ef1a4beca2546ca9803975772ba4b755087ccab8100",
@@ -2836,6 +2880,28 @@
       }
     ],
     "skill": "complete-square"
+  },
+  "complete-square-step-property": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
   },
   "complete-square-term": {
     "id": "complete-square-monic--sc",
@@ -5344,6 +5410,28 @@
     ],
     "skill": "elapsed-time"
   },
+  "elimination-equivalent": {
+    "id": "elimination-equivalent--se",
+    "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+    "title": "Why elimination keeps the same solutions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+    "duration": 547.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+        "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+        "duration": 547.85
+      }
+    ],
+    "skill": "elimination-proof"
+  },
   "equal-addends-array": {
     "id": "array-add-rows-total--sa",
     "version": "ec8aac943e93c8c0f731987d916c06545eecc4dd2b495cc991995a6bb523fed5",
@@ -5613,6 +5701,28 @@
         "duration": 121.85
       }
     ]
+  },
+  "equation-step-property": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
   },
   "equivalent-denominator": {
     "id": "equivalent-numerator--se",
@@ -8801,6 +8911,28 @@
     ],
     "skill": "exponential-models"
   },
+  "half-plane-inequality": {
+    "id": "half-plane-inequality--sh",
+    "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+    "title": "Graphing linear inequalities",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+    "duration": 767.07,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+        "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+        "duration": 767.07
+      }
+    ],
+    "skill": "inequality-regions"
+  },
   "hierarchy-statement": {
     "id": "quadrilateral-names--sq",
     "version": "afdf56d1bbad7ded76937268d88ce95d9d7c7b8897544b145dadb18e7f53646f",
@@ -9248,6 +9380,28 @@
       }
     ],
     "skill": "linear-inequalities"
+  },
+  "inequality-solution-point": {
+    "id": "half-plane-inequality--sh",
+    "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+    "title": "Graphing linear inequalities",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+    "duration": 767.07,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/half-plane-inequality--sh/7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2/audio.m4a",
+        "version": "7e9223bba2f8a1748a57bcf4b307ac8deaed807da614c31865ed0e731a2720e2",
+        "duration": 767.07
+      }
+    ],
+    "skill": "inequality-regions"
   },
   "inequality-solution-set": {
     "id": "inequality-number-line-choice--si",
@@ -10251,6 +10405,28 @@
       }
     ],
     "skill": "factors-multiples"
+  },
+  "literal-equation-solve": {
+    "id": "literal-equation-solve--sl",
+    "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+    "title": "Linear equations with letter coefficients",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+    "duration": 624.07,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+        "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+        "duration": 624.07
+      }
+    ],
+    "skill": "symbolic-linear-constraints"
   },
   "loan-compare-options": {
     "id": "linear-initial-value-meaning--sk",
@@ -13401,6 +13577,28 @@
     ],
     "skill": "parallelogram-proofs"
   },
+  "parameter-solution-count": {
+    "id": "literal-equation-solve--sl",
+    "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+    "title": "Linear equations with letter coefficients",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+    "duration": 624.07,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/literal-equation-solve--sl/cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9/audio.m4a",
+        "version": "cefd0f1f4d0b234c3e53daa879cd8263743a6fc600a138ba6a83dc268c8b32f9",
+        "duration": 624.07
+      }
+    ],
+    "skill": "symbolic-linear-constraints"
+  },
   "partial-products-by-place": {
     "id": "area-model-product--sa",
     "version": "63d849e131abce1bbee3b8944bfc88493b5d7b2faf0a856874a4ca7d45523641",
@@ -15224,6 +15422,28 @@
     ],
     "skill": "quadratic-graphs"
   },
+  "quadratic-formula-positive": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
+  },
   "quadratic-from-data": {
     "id": "graph-quadratic-points--sg",
     "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
@@ -15268,6 +15488,28 @@
     ],
     "skill": "quadratic-equations"
   },
+  "quadratic-irrational-solutions": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
+  },
   "quadratic-negative-output": {
     "id": "quadratic-factored-solutions--sq",
     "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
@@ -15289,6 +15531,50 @@
       }
     ],
     "skill": "quadratic-equations"
+  },
+  "quadratic-parameter-root": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
+  },
+  "quadratic-real-solution-count": {
+    "id": "quadratic-formula-positive--sq",
+    "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+    "title": "The quadratic formula",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+    "duration": 913.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-formula-positive--sq/a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903/audio.m4a",
+        "version": "a2357d4be7d772f9be1cbf90ca4a94f1767b3e2c97858ca115228fd716b81903",
+        "duration": 913.45
+      }
+    ],
+    "skill": "quadratic-formula"
   },
   "quadratic-root-relations": {
     "id": "quadratic-factored-solutions--sq",
@@ -17497,6 +17783,28 @@
     ],
     "skill": "scaled-graphs"
   },
+  "scaled-elimination": {
+    "id": "elimination-equivalent--se",
+    "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+    "title": "Why elimination keeps the same solutions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+    "duration": 547.85,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/elimination-equivalent--se/552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe/audio.m4a",
+        "version": "552e6aa9455943883476f3fa3ef687f430b0fe22c6fc99ffc618bf61dbb5a6fe",
+        "duration": 547.85
+      }
+    ],
+    "skill": "elimination-proof"
+  },
   "scaled-picture-graph": {
     "id": "scaled-picture-graph--ss",
     "version": "3811102c9afb216eda6a9c200fab4cdcbc4a094bf22101e5071bf2f56aa12738",
@@ -18503,6 +18811,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "solve-justify-linear": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
+  },
   "solve-justify-quadratic": {
     "id": "quadratic-factored-solutions--sq",
     "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
@@ -19328,6 +19658,28 @@
       }
     ],
     "skill": "mean-median"
+  },
+  "step-reason-table": {
+    "id": "equation-step-property--se",
+    "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+    "title": "Why each equation step is valid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+    "duration": 687.61,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equation-step-property--se/e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76/audio.m4a",
+        "version": "e405cc9a85b270da6e6396ea218cc5d5b765dd1958226b8519cf5fbd8b74ea76",
+        "duration": 687.61
+      }
+    ],
+    "skill": "equation-reasoning"
   },
   "sticks-and-balls-needed": {
     "id": "build-shape-sticks-balls--sb",
