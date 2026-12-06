@@ -17,7 +17,7 @@ import {
 import { pageCopy } from "./page-copy.js";
 import { cardHeight, cardWidth } from "./social-card.js";
 import { Contact, Legal, legalTitles, type LegalPage } from "./legal.js";
-import { formatPrice, type SiteConfig } from "./config.js";
+import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
   fundingForPath,
@@ -522,8 +522,13 @@ function Esa({ config }: { config: SiteConfig }) {
                       {/* Eligibility line stays: administrators, not vendors,
                           approve each purchase (amp/docs/funded-purchases.md). */}
                       <p className="fine">
-                        Guidance review valid through {route.reviewedUntil}.
-                        Your program decides eligibility.
+                        {`${
+                          !reviewExpired(route)
+                            ? `Guidance review valid through ${route.reviewedUntil}. `
+                            : route.page
+                              ? `Guidance last reviewed ${route.page.reviewedOn}. `
+                              : ""
+                        }Your program decides eligibility.`}
                       </p>
                     </article>
                   ))}

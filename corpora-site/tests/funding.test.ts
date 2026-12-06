@@ -279,3 +279,50 @@ test("enabled invoice forms link to the correct program without an email request
     } finally { await rm(dir, { recursive: true, force: true }); }
   }
 });
+
+test("an expired review says when the guidance was last reviewed, never that it is still valid", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "corpora-funding-expired-"));
+  try {
+    const config = configSchema.parse({
+      siteUrl: "https://site.example.invalid",
+      funding: [
+        {
+          ...fundingFixture,
+          state: "UT",
+          program: "Synthetic expired guide",
+          reviewedUntil: "2026-02-01",
+          page: { ...fundingFixture.page, slug: "synthetic-expired" },
+        },
+        {
+          ...fundingFixture,
+          state: "WY",
+          program: "Synthetic expired route",
+          reviewedUntil: "2026-02-01",
+          page: undefined,
+        },
+        fundingFixture,
+      ],
+    });
+    await buildSite(config, dir);
+    const index = await readFile(join(dir, "esa/index.html"), "utf8");
+    // A current entry renders as before.
+    assert.ok(
+      index.includes("Guidance review valid through 2099-01-01. Your program decides eligibility."),
+    );
+    // An expired guide names its last review instead.
+    assert.ok(
+      index.includes("Guidance last reviewed 2026-01-01. Your program decides eligibility."),
+    );
+    assert.ok(!index.includes("valid through 2026-02-01"));
+    // An expired route without a guide has no review date to give.
+    const route = index.slice(index.indexOf("Synthetic expired route"));
+    assert.match(route, /^[^]*?<p class="fine">Your program decides eligibility\.<\/p>/);
+    const guide = await readFile(join(dir, "esa/synthetic-expired/index.html"), "utf8");
+    assert.ok(guide.includes("Reviewed <time"));
+    assert.ok(!guide.includes("next review is due by"));
+    const current = await readFile(join(dir, "esa/synthetic-program/index.html"), "utf8");
+    assert.ok(current.includes("next review is due by"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
