@@ -30,7 +30,8 @@ export interface AccountConversionQueue {
   candidates: string;
   /** A row while the account is still eligible to share. `$1` is user_id. */
   current: string;
-  /** A row while the milestone's own record still exists. `$1` is user_id. */
+  /** A row while the milestone's own record, at the exported time, still
+   * exists. `$1` is user_id, `$2` the event time. */
   source?: string;
 }
 
@@ -138,7 +139,9 @@ export async function deliverAccountConversion(
     const current = await db.query(queue.current, [job.user_id]);
     const stop = !current.rowCount
       ? "attribution-withdrawn"
-      : queue.source && !(await db.query(queue.source, [job.user_id])).rowCount
+      : queue.source &&
+          !(await db.query(queue.source, [job.user_id, job.payload.occurredAt]))
+            .rowCount
         ? "milestone-removed"
         : job.attempts > 8
           ? "attempts-exhausted"

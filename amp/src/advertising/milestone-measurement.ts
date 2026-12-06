@@ -72,7 +72,7 @@ export function assertSeparateFromSignup(
 
 /** Each milestone's source of truth: when the account first reached it
  * (`reached`: account_id, occurred_at), and whether that record still exists
- * (`exists`, `$1` user_id). Learner added is the activation milestone the
+ * (`exists`, `$1` user_id, `$2` the exported time). Learner added is the activation milestone the
  * funnel reports read; invoice started is the account's first funding request
  * (an invoice made on the form and claimed keeps its creation time). */
 const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
@@ -80,12 +80,13 @@ const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
     reached:
       "SELECT account_id,first_at AS occurred_at FROM amp_activation_milestones WHERE step='learner_added'",
     exists:
-      "SELECT 1 FROM amp_activation_milestones WHERE account_id='amp|'||$1 AND step='learner_added'",
+      "SELECT 1 FROM amp_activation_milestones WHERE account_id='amp|'||$1 AND step='learner_added' AND date_trunc('milliseconds',first_at)=$2::timestamptz",
   },
   invoice_started: {
     reached:
       "SELECT account_id,min(created_at) AS occurred_at FROM amp_funding_requests WHERE account_id LIKE 'amp|%' GROUP BY account_id",
-    exists: "SELECT 1 FROM amp_funding_requests WHERE account_id='amp|'||$1",
+    exists:
+      "SELECT 1 FROM amp_funding_requests WHERE account_id='amp|'||$1 AND date_trunc('milliseconds',created_at)=$2::timestamptz",
   },
 };
 

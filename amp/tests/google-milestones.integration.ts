@@ -56,6 +56,15 @@ test(
     const pool = new Pool({ connectionString: scoped.href, max: 5 });
     const count = async (sql: string) =>
       (await pool.query(sql)).rows[0].n as number;
+    // The engine retries a failed send, so a throwing stub alone proves
+    // nothing: record any call that must not happen.
+    const unexpected: string[] = [];
+    const never = (why: string) => ({
+      milestone: async (): Promise<typeof accepted> => {
+        unexpected.push(why);
+        throw new Error(why);
+      },
+    });
     try {
       await admin.query(`CREATE SCHEMA ${schema}`);
       await migrate(scoped.href);
@@ -244,9 +253,12 @@ test(
           await deliverMilestoneConversion(pool, name, destination, client)
         );
         assert.equal(
-          await deliverMilestoneConversion(pool, name, destination, {
-            milestone: async () => assert.fail("duplicate milestone"),
-          }),
+          await deliverMilestoneConversion(
+            pool,
+            name,
+            destination,
+            never("duplicate milestone"),
+          ),
           false,
         );
       }
@@ -365,14 +377,21 @@ test(
       assert.deepEqual(await collectMilestoneConversions(pool, learnerOnly), {
         learner_added: 1,
       });
+      // Queued in time, delivered too late: age the milestone and its row.
       await pool.query(
-        `UPDATE amp_google_milestone_exports SET payload=jsonb_set(payload,'{occurredAt}',to_jsonb(to_char((now()-interval '89 days 1 hour') AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))
-         WHERE user_id='expiring'`,
+        "UPDATE amp_activation_milestones SET first_at=date_trunc('milliseconds',now()-interval '89 days 1 hour') WHERE account_id='amp|expiring'",
+      );
+      await pool.query(
+        `UPDATE amp_google_milestone_exports e SET payload=jsonb_set(payload,'{occurredAt}',to_jsonb(to_char(m.first_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))
+         FROM amp_activation_milestones m WHERE e.user_id='expiring' AND m.account_id='amp|expiring' AND m.step='learner_added'`,
       );
       assert.equal(
-        await deliverMilestoneConversion(pool, "learner_added", learnerAdded, {
-          milestone: async () => assert.fail("expired milestone sent"),
-        }),
+        await deliverMilestoneConversion(
+          pool,
+          "learner_added",
+          learnerAdded,
+          never("expired milestone sent"),
+        ),
         true,
       );
       assert.equal(
@@ -416,12 +435,39 @@ test(
       await pool.query(
         "DELETE FROM amp_activation_milestones WHERE account_id='amp|erased'",
       );
-      await deliverMilestoneConversion(pool, "learner_added", learnerAdded, {
-        milestone: async () => assert.fail("erased milestone sent"),
-      });
+      await deliverMilestoneConversion(
+        pool,
+        "learner_added",
+        learnerAdded,
+        never("erased milestone sent"),
+      );
       assert.equal(
         await count(
           "SELECT count(*)::int n FROM amp_google_milestone_exports WHERE user_id='erased' AND stopped_reason='milestone-removed'",
+        ),
+        1,
+      );
+
+      // The record at the exported time must still exist: a later invoice
+      // does not stand in for an erased first one.
+      await parent("invoice-erased", { clickDaysAgo: 3 });
+      await invoice("invoice-erased", 2);
+      await invoice("invoice-erased", 1);
+      await collectMilestoneConversions(pool, both);
+      await pool.query(
+        "DELETE FROM amp_funding_requests WHERE account_id='amp|invoice-erased' AND created_at<now()-interval '36 hours'",
+      );
+      while (
+        await deliverMilestoneConversion(
+          pool,
+          "invoice_started",
+          invoiceStarted,
+          never("erased invoice sent"),
+        )
+      );
+      assert.equal(
+        await count(
+          "SELECT count(*)::int n FROM amp_google_milestone_exports WHERE user_id='invoice-erased' AND stopped_reason='milestone-removed'",
         ),
         1,
       );
@@ -442,7 +488,7 @@ test(
         enabled: true,
         destination: { ...learnerAdded, conversionActionId: "333" },
       };
-      assert.equal(await collectSignupConversions(pool, signup), 6);
+      assert.equal(await collectSignupConversions(pool, signup), 7);
       let signups = 0;
       while (
         await deliverSignupConversion(pool, signup, {
@@ -452,7 +498,8 @@ test(
           },
         })
       );
-      assert.equal(signups, 6);
+      assert.equal(signups, 7);
+      assert.deepEqual(unexpected, [], "nothing was sent that must not be");
     } finally {
       await pool.end();
       await admin.query(`DROP SCHEMA ${schema} CASCADE`);

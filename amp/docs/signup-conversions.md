@@ -75,7 +75,7 @@ Google can also receive two later milestones for the same ad-attributed accounts
 | `learner_added`   | The account holder added a child or student.            | `amp_activation_milestones`, step `learner_added` (the funnel reports' step)                           | the milestone's `first_at` |
 | `invoice_started` | An education-funds invoice was created for the account. | the account's first `amp_funding_requests` row; an invoice made on the public form counts once claimed | that row's `created_at`    |
 
-Eligibility is the signup export's: a new parent account whose verified email is still its sign-in email, an unexpired ad journey owned by the account, Google click evidence observed before verification, and no Google collection withdrawal. The milestone must come after that click, within 90 days of it, and less than 89 days ago. So a run backfills only milestones still inside Google's window, and only for accounts eligible now. Delivery rechecks the account, the withdrawal and the milestone's own record. If learning-data deletion or retention has erased the milestone, the row stops unsent.
+Eligibility is the signup export's: a new parent account whose verified email is still its sign-in email, an unexpired ad journey owned by the account, Google click evidence observed before verification, and no Google collection withdrawal. The milestone must come after that click, within 90 days of it, and less than 89 days ago. So a run backfills only milestones still inside Google's window, and only for accounts eligible now. Delivery rechecks the account, the withdrawal and the milestone's own record at the exported time. If learning-data deletion or retention has erased that record, the row stops unsent; a later invoice does not stand in for an erased first one.
 
 An event carries the original Google click identifier, a random transaction reference (`amp_<event>_` and 32 hex digits), the milestone time and denied ad personalization. Nothing else: no email, account id, learner id, name, birth year, grade, answer, progress or value. The request schema refuses any other field.
 
@@ -105,9 +105,9 @@ Off by default. Set `AMP_GOOGLE_MILESTONE_CONFIG` to a private JSON file (mode `
 }
 ```
 
-`loginCustomerId` is optional, as in the signup destination. Each event needs its own conversion action, separate from the signup's; the job refuses a shared one. Create each as a click-import (`UPLOAD_CLICKS`) action counting one conversion per click, without a value.
+`loginCustomerId` is optional, as in the signup destination. Each event needs its own conversion action, separate from the signup's and the purchase's. The job refuses two events sharing an action, and an event sharing the signup's action when `AMP_GOOGLE_SIGNUP_CONFIG` is also set (the scheduled signup job always has it). It cannot check the purchase action; keep it distinct by hand. Create each as a click-import (`UPLOAD_CLICKS`) action counting one conversion per click, without a value.
 
-The scheduled `npm run advertising:signup` also runs the milestones when `AMP_GOOGLE_MILESTONE_CONFIG` is set. It uses the same `AMP_DATABASE_URL` and `AMP_GOOGLE_MEASUREMENT_CREDENTIALS`, and logs a separate `milestone-measurement` line of counts. Operators can run it alone from `amp/`:
+The scheduled `npm run advertising:signup` also runs the milestones when `AMP_GOOGLE_MILESTONE_CONFIG` is set. It uses the same `AMP_DATABASE_URL` and `AMP_GOOGLE_MEASUREMENT_CREDENTIALS`, and logs a separate `milestone-measurement` line of counts. The signup configuration's `enabled: false` does not pause milestones; remove a key, or the variable, to stop one. Operators can run it alone from `amp/`:
 
 ```sh
 npm run advertising:milestones -- report       # queue rows by event and state; works unconfigured
