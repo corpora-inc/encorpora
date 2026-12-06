@@ -72,17 +72,19 @@ test("accepted printable repertoire agrees with the PDF font and composes accent
   for (const studentName of ["Šimon Žák", "Œuvre", "Élodie"])
     await paymentPdf({ ...syntheticPaymentRecord, studentName });
 });
-function pdfText(bytes: Uint8Array, layout = true): Promise<string> {
+/** The PDF's text, laid out, or in drawing order ("raw": each column whole). */
+function pdfText(
+  bytes: Uint8Array,
+  mode: "layout" | "raw" = "layout",
+): Promise<string> {
   return (async () => {
     const directory = await mkdtemp(join(tmpdir(), "amp-reimbursement-"));
     try {
       const path = join(directory, "receipt.pdf");
       await writeFile(path, bytes);
-      return execFileSync(
-        "pdftotext",
-        [...(layout ? ["-layout"] : []), path, "-"],
-        { encoding: "utf8" },
-      );
+      return execFileSync("pdftotext", [`-${mode}`, path, "-"], {
+        encoding: "utf8",
+      });
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
@@ -151,14 +153,58 @@ test("a paid receipt prints the stored student name, invoice number and card tra
     ).includes("Élodie Muñoz"),
   );
 });
+test("a single-item paid receipt is one page, with the student, item, total and proof of payment on it", async () => {
+  const long = (prefix: string) =>
+    (prefix + " extensive reviewed wording".repeat(10)).slice(0, 180);
+  for (const product of [
+    syntheticPaymentRecord.baseline!.profile.product,
+    { title: long("Title"), description: long("Description") },
+  ]) {
+    const record = structuredClone(syntheticPaymentRecord);
+    record.observations = [record.observations[0]!];
+    record.successfulRefundMinor = 0;
+    record.netPaidMinor = record.baseline!.paidMinor;
+    record.studentName = "Élodie Muñoz";
+    record.baseline!.invoiceNumber = "SYNTH-0001";
+    record.baseline!.invoiceCustomerName = "Invoice Parent";
+    record.baseline!.billingName = "Paying Parent";
+    record.baseline!.cardLast4 = "4242";
+    record.baseline!.profile.product = product;
+    const bytes = await paymentPdf(record);
+    assert.equal((await PDFDocument.load(bytes)).getPageCount(), 1);
+    const text = await pdfText(bytes);
+    for (const expected of [
+      "Student name",
+      "Élodie Muñoz",
+      "Invoice number",
+      "SYNTH-0001",
+      product.title.slice(0, 40),
+      "Total paid (USD): $120.00",
+      "Card transaction ID",
+      "ch_synthetic",
+      "card ending in 4242",
+      "Discounts: $0.00",
+      "Additional fees: $0.00",
+      "No refunds",
+      record.id,
+      "learner-synthetic-reference",
+      "https://example.test/support",
+    ])
+      assert.ok(text.includes(expected), expected);
+    // The money comes before the small print.
+    assert.ok(
+      text.indexOf("Total paid") < text.indexOf("learner-synthetic-reference"),
+    );
+  }
+});
 test("a receipt without a stored name or invoice number labels what it has", async () => {
   const record = structuredClone(syntheticPaymentRecord);
-  const text = await pdfText(await paymentPdf(record));
+  const text = await pdfText(await paymentPdf(record), "raw");
   assert.equal(text.includes("Student name"), false);
   assert.match(text, /Invoice number\s+in_synthetic/);
   assert.match(text, /Card transaction ID\s+ch_synthetic/);
   delete record.baseline!.paymentMethod;
-  const legacy = await pdfText(await paymentPdf(record));
+  const legacy = await pdfText(await paymentPdf(record), "raw");
   assert.ok(legacy.includes("Not recorded"));
   assert.match(legacy, /Transaction ID\s+ch_synthetic/);
 });

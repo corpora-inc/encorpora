@@ -45,6 +45,8 @@ Programs that reimburse a card purchase ([commerce](commerce-experience.md#card-
 - **Invoice number**: Stripe's invoice number, captured from the finalized invoice into the baseline of payments recorded from now on. A baseline stored before it has none and never gains one on replay; its receipt labels the Stripe invoice ID as the invoice number.
 - **Card transaction ID**: the Stripe charge ID (`Transaction ID` for other methods).
 
+A paid receipt for one item without refunds is one page. The facts a reviewer checks come first: invoice number, date paid, seller, student name, the item and its term, then subtotal, tax, discounts and fees (always $0.00 on a verified invoice), and the total paid, then the payer and the payment method and transaction ID. The long reference IDs, the time the facts were recorded, the support links and the disclaimers follow in small print. A receipt with refunds lists them and may run longer.
+
 Every input is a stored fact, so each download of a record is byte-identical: the document's "as of" time is when its facts last changed (the latest observation), not the record's verification time, which moves on every webhook replay. Times print in UTC; the payer's time zone is not part of the record, and printing in the reader's zone would change the document between downloads.
 
 **Correcting a student name.** Support verifies the request with the account owner, then, in one transaction:
