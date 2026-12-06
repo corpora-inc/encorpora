@@ -1,5 +1,6 @@
 import { Select } from "./PremiumControls";
 import { Button } from "./ui/Button";
+import { Form } from "./ui/Form";
 import { TextField } from "./ui/TextField";
 import { receiptFields } from "../billing/evidence/reimbursement.js";
 import { useReimbursementPrograms } from "./ReimbursementGuide.js";
@@ -29,9 +30,8 @@ export function ReceiptStudentName({
       </div>
     );
   return (
-    <form
+    <Form
       className="receipt-student receipt-student-form"
-      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         onSave();
@@ -54,7 +54,7 @@ export function ReceiptStudentName({
       >
         Save
       </Button>
-    </form>
+    </Form>
   );
 }
 
