@@ -9,7 +9,15 @@ import { answerText } from "../math/selection-response";
 import { skills } from "../curriculum/catalog";
 import { Figure } from "../web/Figure";
 import { neighborLabel, skillNeighbors } from "../web/features/pathways/neighbors";
-import { filmPath, hasPage, skillPath, type LibraryFilm, type SkillPage } from "./catalog";
+import {
+  clockTime,
+  filmPath,
+  hasPage,
+  skillPath,
+  type LibraryFilm,
+  type SkillPage,
+} from "./catalog";
+import { FilmPlayer } from "./film-player";
 import { DATA } from "./contract";
 import { readingExample, tryProblems, workedExamples } from "./problems";
 import { ReadingMath } from "./reading-math";
@@ -27,7 +35,7 @@ import { skillPageData } from "./structured-data";
 
 /*
  * A skill's page, `/pathways/<skill>` (design §2.1): the lesson, worked
- * examples, the skill's film when it has a real video file, three problems
+ * examples, the skill's film when it has one, three problems
  * to try with "Check" panels, the hand-off to `/try-it`, the ask slot, and
  * the skill's neighbors. All of it is in the HTML, with math typeset at
  * build time; the page loads no app code.
@@ -38,47 +46,39 @@ const OPEN_LESSONS = 3;
 /** Worked examples shown open. */
 const OPEN_EXAMPLES = 3;
 
-const time = (seconds: number) => {
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-};
-
-function Film({ film }: { film: LibraryFilm }) {
-  const watch = filmPath(film.slug);
+/** The skill's films: the first plays here; any others are a link each
+ * to their own page. */
+function Films({ films }: { films: readonly LibraryFilm[] }) {
+  const [first, ...more] = films;
+  if (!first) return null;
+  const watch = filmPath(first.slug);
   return (
     <section className="library-film" aria-labelledby="library-film-heading">
       <h2 id="library-film-heading" className="library-visually-hidden">
-        Video
+        Film
       </h2>
-      <div className="library-video">
-        <video
-          controls
-          preload="none"
-          playsInline
-          crossOrigin="anonymous"
-          poster={film.posterUrl}
-          width={film.width}
-          height={film.height}
-          {...{ [DATA.video]: film.id }}
-        >
-          <source src={film.videoUrl} type="video/mp4" />
-          <track
-            kind="captions"
-            src={film.captionsUrl}
-            srcLang="en"
-            label="English"
-            default
-          />
-        </video>
-      </div>
-      <p className="library-film-meta">
-        <span>{film.title}</span>
-        <span>{time(film.durationSeconds)} · English captions</span>
-      </p>
+      <FilmPlayer film={first} />
       {hasPage(watch) && (
         <p className="library-film-watch">
-          <a href={watch}>Watch with transcript</a>
+          <a href={watch}>
+            {first.transcript ? "Watch with transcript" : "Open the film’s page"}
+          </a>
         </p>
+      )}
+      {more.some((film) => hasPage(filmPath(film.slug))) && (
+        <ul className="library-film-more" aria-label="More films">
+          {more
+            .filter((film) => hasPage(filmPath(film.slug)))
+            .map((film) => (
+              <li key={film.id}>
+                <a href={filmPath(film.slug)}>{film.title}</a>
+                <span className="library-note">
+                  {" "}
+                  · {clockTime(film.durationSeconds)}
+                </span>
+              </li>
+            ))}
+        </ul>
       )}
     </section>
   );
@@ -358,9 +358,7 @@ export function SkillPageView({ page }: { page: SkillPage }) {
         </p>
       </header>
       <OnThisPage page={page} examples={examples} />
-      {page.films.map((film) => (
-        <Film key={film.id} film={film} />
-      ))}
+      <Films films={page.films} />
       <section className="library-section" aria-label="Lesson">
         {page.lessons.length ? (
           <Lessons page={page} />
@@ -408,6 +406,7 @@ export function renderSkillPage(
       image={image}
       data={skillPageData(page)}
       math={math}
+      film={page.films.length > 0}
     >
       <div data-library-slot="" />
     </LibraryDocument>,

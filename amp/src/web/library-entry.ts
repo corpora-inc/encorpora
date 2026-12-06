@@ -11,11 +11,13 @@
  *    (features/pitch/TryFree.tsx): to `/try-it` where this server takes
  *    answers before an account, else to sign-up, which learns why.
  * 3. First-party events (library/collect.ts).
- * 4. A library video's play and end.
+ * 4. A page's films: the placeholder, then the app's live player on a
+ *    press (library/film-host.ts), and each film's play and end.
  * 5. "Check" panels opened.
  * 6. "See it on the map": the app boots over the page, at the same address.
  */
 import { dismissAsk } from "../library/ask-rule";
+import { filmBoxes } from "../library/film-host";
 import { flushNow, record, recordLanding } from "../library/collect";
 import {
   ASK_ATTR,
@@ -191,22 +193,8 @@ function start() {
       { once: true },
     );
 
-  for (const video of document.querySelectorAll<HTMLVideoElement>(
-    `video[${DATA.video}]`,
-  )) {
-    const film = video.getAttribute(DATA.video)!;
-    const place = kind === "film" ? "film" : "skill";
-    video.addEventListener(
-      "play",
-      () => record("library_video", { film, place, step: "play" }),
-      { once: true },
-    );
-    video.addEventListener(
-      "ended",
-      () => record("library_video", { film, place, step: "complete" }),
-      { once: true },
-    );
-  }
+  const place = kind === "film" ? "film" : "skill";
+  filmBoxes((film, step) => record("library_video", { film, place, step }));
 
   // The ask card seen: once, when half of it is on screen.
   const slot = document.querySelector<HTMLElement>(`[${DATA.askSlot}]`);

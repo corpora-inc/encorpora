@@ -2,8 +2,8 @@
  * The open library's skill pages in a real browser, from the production
  * build as nginx serves it (lib/dist-server.ts). Three skills: an early
  * grade with a film, a middle grade with math, a high-school course; and
- * two watch pages (`/films/<slug>`): the film on the first screen,
- * captioned, with its transcript and a VideoObject.
+ * two watch pages (`/films/<slug>`): the film's box on the first screen,
+ * with its transcript, a LearningResource and no video file anywhere.
  *
  * At 320, 390, 768 and 1280, light and dark:
  * - no horizontal overflow, no layout shift (CLS 0) through the whole page,
@@ -34,14 +34,20 @@
  *   page reaches the end of a long page;
  * - every figure kind on the 336 pages, in the dark theme: its words,
  *   strokes and fills meet contrast (lib/figure-contrast.ts);
- * - nothing is requested from another origin but the film's poster and
- *   captions.
+ * - a film plays in the app's live player, drawn in the page (a still and a
+ *   card, at 320 and 1440, light and dark): nothing of the player or the
+ *   film is fetched before a visitor reaches for it; reaching fetches only
+ *   the player's code; play starts the film in the same box as the
+ *   placeholder, with no shift, in the tall edition on a phone and the wide
+ *   one on a desktop; a keyboard starts and pauses it; its play is recorded;
+ * - nothing is requested from another origin but the film's still, and,
+ *   once it is played, its data and narration.
  *
  * `--shots` saves each page whole; a page taller than Chromium's 16,384 px
  * capture is saved a screen at a time.
  *
- * The API is synthetic; nothing leaves the machine but the poster's and
- * captions' GETs.
+ * The API is synthetic; nothing leaves the machine but GETs of a film's
+ * published still, data and narration from the CDN.
  *
  *     npm run build && npx tsx scripts/verify-library-ui.ts
  *       [--port 4821] [--dist dist] [--widths 320,390,768,1280]
@@ -140,11 +146,11 @@ async function open(
     const url = new URL(route.request().url());
     if (url.origin === origin) return route.continue();
     foreign.push(`${route.request().resourceType()} ${url.host}${url.pathname}`);
-    // The film's poster and captions are public GETs; its video is never
-    // preloaded.
+    // A film's still, data and narration are public GETs (when each is
+    // asked for is checked where films play).
     if (
       url.host === CDN &&
-      ["image", "texttrack"].includes(route.request().resourceType())
+      ["image", "fetch", "media"].includes(route.request().resourceType())
     )
       return route.continue();
     return route.abort();
@@ -348,17 +354,18 @@ try {
         check(`${tag} no script errors`, !errors.length, errors);
         if (address.startsWith("/films/")) {
           const film = await page.evaluate(() => ({
-            video: !!document.querySelector("video[poster] source[src$='.mp4']"),
-            captions: !!document.querySelector("video track[kind='captions']"),
+            box: !!document.querySelector("[data-library-film] button[data-film-start]"),
+            video: document.querySelectorAll("video").length,
+            mp4: /\.mp4|\.vtt/.test(document.documentElement.outerHTML),
             transcript: (document.querySelector(".library-transcript")?.textContent ?? "").length,
             data: [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(
               (s) => (JSON.parse(s.textContent ?? "{}")["@graph"] ?? []).map((n: { "@type": string }) => n["@type"]),
             ),
-            videoTop: document.querySelector("video")?.getBoundingClientRect().top ?? 9e9,
+            top: document.querySelector("[data-library-film]")?.getBoundingClientRect().top ?? 9e9,
           }));
-          check(`${tag} the film, captioned, with its transcript`, film.video && film.captions && film.transcript > 200, film);
-          check(`${tag} a VideoObject`, film.data.includes("VideoObject"), film.data);
-          check(`${tag} the film starts on the first screen`, film.videoTop < found.viewport, film.videoTop);
+          check(`${tag} the film's box and its transcript, no video file`, film.box && !film.video && !film.mp4 && film.transcript > 200, film);
+          check(`${tag} a LearningResource, no VideoObject`, film.data.includes("LearningResource") && !film.data.includes("VideoObject"), film.data);
+          check(`${tag} the film starts on the first screen`, film.top < found.viewport, film.top);
         }
         // The header is one row; one Try it free shows at a time.
         const header = await page.locator(".library-header").evaluate((el) => el.getBoundingClientRect().height);
@@ -378,6 +385,106 @@ try {
         await capture(page, `${address.split("/").at(-1)}-${width}-${theme}`);
         await done(context);
       }
+
+  // ---- Films play in the app's live player, in the page -----------------------
+  // A watch page whose film has a still, and a skill page whose film is a
+  // card; a phone and a desktop; light and dark.
+  for (const [address, film] of [
+    ["/films/count-objects", "count-objects"],
+    ["/pathways/fraction-addition", "add-fractions--sa"],
+  ] as const)
+    for (const width of [320, 1440])
+      for (const theme of themes) {
+        const tag = `film ${address} ${width} ${theme}`;
+        sent = [];
+        const context = await open(browser, {
+          viewport: { width, height: width < 600 ? 740 : 900 },
+          colorScheme: theme,
+        });
+        const page = await context.newPage();
+        const errors: string[] = [];
+        page.on("pageerror", (error) => errors.push(String(error)));
+        const asked: string[] = [];
+        page.on("request", (request) => asked.push(`${request.resourceType()} ${request.url()}`));
+        const ofPlayer = (list: string[]) => list.filter((r) => /library-film-|KaTeX_/.test(r));
+        const ofFilm = (list: string[]) => list.filter((r) => /\/data\.json|\/audio\.m4a/.test(r));
+        await load(page, address);
+        const box = page.locator("[data-library-film]").first();
+        await box.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        check(`${tag}: nothing of the player or the film before it's wanted`, !ofPlayer(asked).length && !ofFilm(asked).length, [...ofPlayer(asked), ...ofFilm(asked)]);
+        const rest = await box.boundingBox();
+        if (shots) await page.screenshot({ path: join(shots, `film-${address.split("/").at(-1)}-${width}-${theme}-rest.png`) });
+        // Reaching for it fetches the player's code, and nothing of the film.
+        await page.locator("[data-film-start]").first().hover();
+        await page.waitForTimeout(1500);
+        check(`${tag}: reaching for it fetches only the player's code`, ofPlayer(asked).some((r) => /library-film-[\w-]+\.js$/.test(r)) && !ofFilm(asked).length, [...ofPlayer(asked), ...ofFilm(asked)]);
+        await page.locator("[data-film-start]").first().click();
+        await page.waitForSelector('[data-film-state="playing"]', { timeout: 30_000 }).catch(() => {});
+        check(`${tag}: play starts the film`, (await page.locator('[data-film-state="playing"]').count()) === 1);
+        const t0 = await page.evaluate(() => (document.querySelector(".library-player audio") as HTMLAudioElement | null)?.currentTime ?? -1);
+        await page.waitForTimeout(1500);
+        const playing = await page.evaluate(() => {
+          const audio = document.querySelector(".library-player audio") as HTMLAudioElement | null;
+          const live = document.querySelector(".library-player .live")?.getBoundingClientRect();
+          return {
+            time: audio?.currentTime ?? -1,
+            paused: audio?.paused ?? true,
+            layout: document.querySelector(".library-player #film")?.getAttribute("data-layout"),
+            live: live && { x: live.x + scrollX, y: live.y + scrollY, width: live.width, height: live.height },
+            cls: (window as unknown as { __cls: number }).__cls,
+            overflow: document.documentElement.scrollWidth - innerWidth,
+          };
+        });
+        check(`${tag}: the narration runs`, !playing.paused && playing.time > t0 + 0.5, { t0, ...playing });
+        const after = await box.boundingBox();
+        check(`${tag}: the playing film fills the placeholder's box`,
+          !!rest && !!after && !!playing.live &&
+          Math.abs(rest.y - after.y) < 1 && Math.abs(rest.height - after.height) < 1 && Math.abs(rest.width - after.width) < 1 &&
+          Math.abs(playing.live.width - (after.width - 2)) < 2 && Math.abs(playing.live.height - (after.height - 2)) < 2,
+          { rest, after, live: playing.live });
+        check(`${tag}: the ${width < 600 ? "tall" : "wide"} edition`, playing.layout === (width < 600 ? "tall" : "wide"), playing.layout);
+        check(`${tag}: no shift, no overflow`, playing.cls === 0 && playing.overflow <= 0, playing);
+        check(`${tag}: the film's data and narration from its published files`, ofFilm(asked).length >= 2, ofFilm(asked));
+        if (shots) await page.screenshot({ path: join(shots, `film-${address.split("/").at(-1)}-${width}-${theme}-playing.png`) });
+        // Space pauses it: the player has the keys.
+        await page.keyboard.press("Space");
+        await page.waitForTimeout(400);
+        check(`${tag}: Space pauses`, await page.evaluate(() => (document.querySelector(".library-player audio") as HTMLAudioElement).paused));
+        if (shots) await page.screenshot({ path: join(shots, `film-${address.split("/").at(-1)}-${width}-${theme}-paused.png`) });
+        await page.waitForTimeout(2500);
+        const recorded = events().filter((e) => e.event === "library_video");
+        check(`${tag}: library_video play recorded`, recorded.length === 1 && JSON.stringify(recorded[0]!.props) === JSON.stringify({ film, place: address.startsWith("/films/") ? "film" : "skill", step: "play" }), recorded);
+        check(`${tag}: no script errors`, !errors.length, errors);
+        await done(context);
+      }
+
+  // ---- A film by keyboard ------------------------------------------------------
+  {
+    const context = await open(browser, { viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    await load(page, "/films/count-objects");
+    let reached = false;
+    for (let i = 0; i < 40 && !reached; i++) {
+      await page.keyboard.press("Tab");
+      reached = await page.evaluate(() => document.activeElement?.hasAttribute("data-film-start") ?? false);
+    }
+    check("keyboard: Tab reaches the film's play button", reached);
+    const ring = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
+    check("keyboard: the play button shows its focus", ring !== "none", ring);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector('[data-film-state="playing"]', { timeout: 30_000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const audio = () => page.evaluate(() => (document.querySelector(".library-player audio") as HTMLAudioElement | null)?.paused ?? true);
+    check("keyboard: Enter starts the film", !(await audio()));
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(300);
+    check("keyboard: Space pauses it", await audio());
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(300);
+    check("keyboard: Space plays it again", !(await audio()));
+    await done(context);
+  }
 
   const skill = skills[0]!;
   const path = `/pathways/${skill}`;
@@ -708,9 +815,13 @@ try {
   }
 
   const elsewhere = [...new Set(foreign)].filter(
-    (request) => !/^(image|texttrack) /.test(request) || !request.includes(CDN),
+    (request) =>
+      !request.includes(CDN) ||
+      !(/^image .*\/poster\.\w+$/.test(request) ||
+        /^fetch .*\/data\.json$/.test(request) ||
+        /^media .*\/audio\.m4a$/.test(request)),
   );
-  check("nothing from another origin but the film's poster and captions", !elsewhere.length, elsewhere);
+  check("nothing from another origin but a film's still, data and narration", !elsewhere.length, elsewhere);
 } finally {
   await browser.close();
   await server.close();

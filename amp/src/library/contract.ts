@@ -45,8 +45,28 @@ export const DATA = {
   tryLabel: "data-try-label",
   /** A "Check" panel (`<details>`), numbered 1 to 3. */
   check: "data-check",
-  /** A library video: its film id. */
-  video: "data-library-video",
+  /** A film's player box: its film id. The box holds what the player
+   * needs, from the manifest at build time, so nothing is asked of the
+   * server: */
+  film: "data-library-film",
+  /** …its published data (`data.json`) and narration (`audio.m4a`), */
+  filmData: "data-film-data",
+  filmAudio: "data-film-audio",
+  /** …its title and running time in seconds. */
+  filmTitle: "data-film-title",
+  filmDuration: "data-film-duration",
+  /** The box's state (library/film-host.ts): absent at rest, `starting`
+   * while the player loads behind the placeholder, `playing` once the film
+   * has started (the placeholder steps aside, the player is the box). */
+  filmState: "data-film-state",
+  /** The placeholder's play button. */
+  filmStart: "data-film-start",
+  /** Where the player mounts, under the placeholder. */
+  filmStage: "data-film-stage",
+  /** The film player's module and its stylesheets (meta names), on pages
+   * with a film; loaded only when a visitor reaches for one. */
+  filmPlayerMeta: "amp-film-player",
+  filmCssMeta: "amp-film-css",
   /** "See it on the map": boots the app over the page. */
   mapBoot: "data-map-boot",
   /** The app's entry and stylesheets, for booting it (meta names). */

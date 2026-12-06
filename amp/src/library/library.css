@@ -352,39 +352,287 @@ body.library {
 
 /* ---- The film ------------------------------------------------------------ */
 
-.library-video {
+/*
+ * A film's box (library/film-player.tsx): the placeholder at rest, then the
+ * app's live player (film/player.ts) in the same box, so nothing on the page
+ * moves when it takes over. The box is the player's shape: its picture and
+ * its control bar. Wide boxes show the film's wide edition (16:9); a narrow
+ * column gives a tall box, and the player draws its tall edition, as it does
+ * on a phone in the app. The bar is the player's height: one row, or two
+ * where the player wraps it (live.css, 600 px).
+ */
+.library-film {
+  container-type: inline-size;
+}
+.library-player {
+  --film-bar: 60px;
+  position: relative;
+  height: calc(100cqw * 9 / 16 + var(--film-bar));
   overflow: hidden;
   border-radius: var(--radius-panel);
   border: 1px solid var(--color-border);
-  background: var(--color-surface-sunken);
+  background: var(--color-surface);
+  isolation: isolate;
 }
-.library-video video {
+@media (max-width: 600px) {
+  .library-player {
+    --film-bar: 110px;
+  }
+}
+@container (max-width: 559px) {
+  .library-player {
+    /* Tall, within the screen, and never so short the picture turns wide. */
+    height: calc(
+      clamp(125cqw, 100svh - var(--space-6) - var(--film-bar), 178cqw) +
+        var(--film-bar)
+    );
+  }
+}
+
+.library-player-stage {
+  position: absolute;
+  inset: 0;
+}
+/* The player, inline: in its box, not over the screen (live.css places it
+   fixed over everything, as the app's film screen does). */
+.library-player .live {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+}
+html:has(.library-player .live),
+html:has(.library-player .live) body.library {
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+/* The page names the film; the player's own title card is the app's. */
+.library-player .live-poster {
+  display: none;
+}
+
+/* The placeholder: a still (or a card), the play button, title and time. */
+.library-player-start {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--film-bar);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.library-player-start:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius-panel);
+}
+.library-player-poster {
+  grid-area: 1 / 1;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 100%;
+  object-fit: cover;
+  background: var(--color-surface-sunken);
 }
-.library-film-meta {
+.library-player-disc {
+  grid-area: 1 / 1;
+  place-self: center;
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-figure-accent);
+  box-shadow: 0 2px 14px var(--color-shadow);
+  transition: transform 0.2s ease;
+}
+.library-player-disc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  transform: translateX(2px);
+  background: var(--color-on-primary);
+  clip-path: polygon(22% 8%, 92% 50%, 22% 92%);
+}
+.library-player-start:hover .library-player-disc {
+  transform: scale(1.06);
+}
+.library-player-card {
+  grid-row: 2;
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0 var(--space-3);
-  margin: var(--space-2) 0 0 !important;
-  color: var(--color-muted-text);
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0 var(--space-4);
   font-size: var(--text-label);
 }
-.library-film-meta > span:first-child {
-  color: var(--color-on-surface);
+.library-player-title {
+  min-width: 0;
+  overflow: hidden;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+.library-player-time {
+  flex: none;
+  color: var(--color-muted-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* No still: a card with the film's title, its length and the play button. */
+.library-player--card .library-player-start {
+  grid-template-rows: none;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      var(--color-figure-accent-fill) 0%,
+      transparent 70%
+    ),
+    var(--color-surface-sunken);
+}
+.library-player--card .library-player-disc {
+  grid-area: auto;
+  order: 2;
+}
+.library-player--card .library-player-card {
+  grid-row: auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0;
+  text-align: center;
+}
+.library-player--card .library-player-title {
+  max-width: 22em;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4.2cqw, 28px);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* A tall box with a still: the card, the still at its head. */
+@container (max-width: 559px) {
+  .library-player:not(.library-player--card) .library-player-start {
+    grid-template-rows: none;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4);
+    background:
+      radial-gradient(
+        120% 90% at 50% 0%,
+        var(--color-figure-accent-fill) 0%,
+        transparent 70%
+      ),
+      var(--color-surface-sunken);
+  }
+  .library-player:not(.library-player--card) .library-player-poster {
+    grid-area: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-control);
+    box-shadow: 0 1px 8px var(--color-shadow);
+  }
+  .library-player:not(.library-player--card) .library-player-disc {
+    grid-area: auto;
+    order: 2;
+  }
+  .library-player:not(.library-player--card) .library-player-card {
+    grid-row: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0;
+    text-align: center;
+  }
+  .library-player:not(.library-player--card) .library-player-title {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 4.2cqw, 28px);
+    line-height: 1.3;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+/* Without JavaScript the film can't play: no button that does nothing. */
+html:not([data-ask]) .library-player-disc {
+  display: none;
+}
+html:not([data-ask]) .library-player-start {
+  cursor: default;
+}
+
+/* Pressed: the button breathes while the player loads behind it. */
+[data-film-state="starting"] .library-player-start {
+  cursor: progress;
+}
+[data-film-state="starting"] .library-player-disc::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--color-figure-accent);
+  opacity: 0.5;
+  animation: library-film-breathe 1.2s ease-in-out infinite;
+}
+@keyframes library-film-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-film-state="starting"] .library-player-disc::after {
+    animation: none;
+  }
+  .library-player-start {
+    transition: none;
+  }
+}
+/* Playing: the player is the box. */
+[data-film-state="playing"] .library-player-start {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
+
 /* Its own line, and a whole target. */
 .library-film-watch {
-  margin: 0 !important;
+  margin: var(--space-2) 0 0 !important;
 }
 .library-film-watch a {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
+}
+.library-film-more {
+  margin: 0 !important;
+  padding-left: var(--space-5) !important;
 }
 
 /* ---- Problems to try ------------------------------------------------------ */

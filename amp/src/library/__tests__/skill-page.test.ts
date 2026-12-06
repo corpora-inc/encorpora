@@ -18,6 +18,8 @@ const assets: LibraryAssets = {
   script: "/assets/library-00000000.js",
   appEntry: "/assets/index-00000000.js",
   appCss: ["/assets/index-00000000.css"],
+  filmPlayer: "/assets/library-film-00000000.js",
+  filmCss: "/assets/library-film-00000000.css",
 };
 
 /** Three skills: an early grade with a film, a middle grade with math
@@ -138,19 +140,17 @@ describe.each(fixtures)("the skill page for %s", (id) => {
 });
 
 describe("what differs between the three", () => {
-  it("shows the film where a real video exists, sized before it loads", () => {
-    const { doc } = render("fraction-addition");
-    const video = doc.querySelector("video[data-library-video]")!;
-    expect(video).not.toBeNull();
-    expect(video.getAttribute("preload")).toBe("none");
-    expect(video.getAttribute("poster")).toMatch(/^https:\/\//);
-    expect(video.getAttribute("width")).toBe("1920");
-    expect(video.getAttribute("height")).toBe("1080");
-    expect(video.querySelector("source")?.getAttribute("src")).toMatch(/\.mp4$/);
-    expect(video.querySelector('track[kind="captions"]')?.getAttribute("srclang")).toBe(
-      "en",
-    );
-    expect(render("complex-numbers").doc.querySelector("video")).toBeNull();
+  it("shows its film in the player's box, with nothing of the player loaded", () => {
+    const { doc, html } = render("fraction-addition");
+    const box = doc.querySelector("[data-library-film]")!;
+    expect(box).not.toBeNull();
+    expect(box.getAttribute("data-film-data")).toMatch(/^https:\/\/.+\/data\.json$/);
+    expect(box.getAttribute("data-film-audio")).toMatch(/^https:\/\/.+\/audio\.m4a$/);
+    expect(box.querySelector("button[data-film-start]")).not.toBeNull();
+    expect(doc.querySelector("video")).toBeNull();
+    expect(html).not.toMatch(/\.mp4|\.vtt/);
+    expect(html).not.toMatch(/<(?:script|link)[^>]+library-film-/);
+    expect(render("complex-numbers").doc.querySelector("[data-library-film]")).toBeNull();
   });
 
   it("renders math at build time, and links KaTeX only where there is math", () => {

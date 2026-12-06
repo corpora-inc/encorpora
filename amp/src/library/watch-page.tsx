@@ -6,7 +6,6 @@ import {
   skillPath,
   type FilmPage,
 } from "./catalog";
-import { DATA } from "./contract";
 import {
   AskSlot,
   LibraryDocument,
@@ -14,21 +13,26 @@ import {
   breadcrumbData,
   visitAnswersWord,
   type LibraryAssets,
+  type ShareImage,
 } from "./shell";
+import { FilmPlayer } from "./film-player";
 import { ORGANIZATION_ID } from "./structured-data";
 
 /*
  * A film's watch page, `/films/<slug>` (design §2.1): the film is the
  * page's main content, near the top at every width, with its transcript as
  * text, the skills it teaches, the hand-off to `/try-it` and the ask slot.
- * The file plays from our CDN in the browser's own player: no third-party
- * player. Everything is in the HTML; the page reads without JavaScript.
+ * The film plays in the app's own live player, drawn in the browser from
+ * its published data (library/film-player.tsx): there is no video file, so
+ * the page names none. Everything else is in the HTML and reads without
+ * JavaScript.
  */
 
 /** The files a watch page links that the build writes for it. */
 export type WatchFiles = {
-  /** The transcript as a text file (`/assets/<slug>-transcript-<hash>.txt`). */
-  transcript: string;
+  /** The transcript as a text file (`/assets/<slug>-transcript-<hash>.txt`),
+   * when the film has one. */
+  transcript?: string;
 };
 
 /** ISO 8601 duration of whole seconds: "PT1M30S". */
@@ -44,9 +48,9 @@ const paragraphs = (transcript: string) =>
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
 
-/** One `@graph` (design §3.2): the VideoObject, as Google's video docs ask
- * (name, description, thumbnail, upload time with a timezone, the file,
- * its length), and the breadcrumbs. No `embedUrl`: the page is the player. */
+/** One `@graph` (design §3.2): the film as a `LearningResource`, part of
+ * its skill's lesson, and the breadcrumbs. No `VideoObject`: a video
+ * result needs a file the page plays, and the page plays none. */
 export function filmPageData(page: FilmPage) {
   const url = absoluteUrl(page.path);
   const { film } = page;
@@ -54,29 +58,17 @@ export function filmPageData(page: FilmPage) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "VideoObject",
-        "@id": `${url}#video`,
+        "@type": "LearningResource",
+        "@id": `${url}#film`,
         name: film.title,
         description: page.description,
-        thumbnailUrl: film.posterUrl,
-        uploadDate: film.uploadDate,
-        contentUrl: film.videoUrl,
-        duration: isoDuration(film.durationSeconds),
-        width: film.width,
-        height: film.height,
-        encodingFormat: "video/mp4",
-        inLanguage: "en",
-        transcript: film.transcript,
-        caption: {
-          "@type": "MediaObject",
-          contentUrl: film.captionsUrl,
-          encodingFormat: "text/vtt",
-          inLanguage: "en",
-        },
-        educationalLevel: page.gradeLabel,
-        isAccessibleForFree: true,
-        isFamilyFriendly: true,
         url,
+        inLanguage: "en",
+        isAccessibleForFree: true,
+        educationalLevel: page.gradeLabel,
+        learningResourceType: "Lesson",
+        timeRequired: isoDuration(film.durationSeconds),
+        ...(film.poster ? { image: film.poster.url } : {}),
         isPartOf: { "@id": `${absoluteUrl(skillPath(page.skillId))}#lesson` },
         creator: {
           "@type": "Organization",
@@ -104,49 +96,32 @@ export function WatchPageView({
       <header className="library-intro">
         <h1>{film.title}</h1>
         <p className="library-placement">
-          {clockTime(film.durationSeconds)} · English captions ·{" "}
-          {page.gradeLabel}
+          {clockTime(film.durationSeconds)} · {page.gradeLabel}
         </p>
       </header>
-      <section className="library-film" aria-label="Video">
-        <div className="library-video">
-          <video
-            controls
-            preload="none"
-            playsInline
-            crossOrigin="anonymous"
-            poster={film.posterUrl}
-            width={film.width}
-            height={film.height}
-            {...{ [DATA.video]: film.id }}
-          >
-            <source src={film.videoUrl} type="video/mp4" />
-            <track
-              kind="captions"
-              src={film.captionsUrl}
-              srcLang="en"
-              label="English"
-              default
-            />
-          </video>
-        </div>
+      <section className="library-film" aria-label="Film">
+        <FilmPlayer film={film} lead />
       </section>
-      <section
-        className="library-section library-transcript"
-        aria-labelledby="library-transcript"
-      >
-        <h2 id="library-transcript">Transcript</h2>
-        {paragraphs(film.transcript).map((paragraph, i) => (
-          <p key={i} className="library-transcript-text">
-            {paragraph}
-          </p>
-        ))}
-        <p className="library-transcript-file">
-          <a href={files.transcript} download={`${film.slug}-transcript.txt`}>
-            Download transcript (.txt)
-          </a>
-        </p>
-      </section>
+      {film.transcript && (
+        <section
+          className="library-section library-transcript"
+          aria-labelledby="library-transcript"
+        >
+          <h2 id="library-transcript">Transcript</h2>
+          {paragraphs(film.transcript).map((paragraph, i) => (
+            <p key={i} className="library-transcript-text">
+              {paragraph}
+            </p>
+          ))}
+          {files.transcript && (
+            <p className="library-transcript-file">
+              <a href={files.transcript} download={`${film.slug}-transcript.txt`}>
+                Download transcript (.txt)
+              </a>
+            </p>
+          )}
+        </section>
+      )}
       <section className="library-links" aria-labelledby="library-practice">
         <h2 id="library-practice">
           {page.skills.length === 1 ? "Practice this skill" : "Practice these skills"}
@@ -179,20 +154,27 @@ export function renderWatchPage(
   page: FilmPage,
   assets: LibraryAssets,
   files: WatchFiles,
+  /** The share image without a still: the skill's card. */
+  card?: ShareImage,
 ): string {
   const html = renderToStaticMarkup(
     <LibraryDocument
       page={page}
       assets={assets}
-      image={{
-        url: page.film.posterUrl,
-        alt: `A still from the video: ${page.film.title}.`,
-        width: page.film.width,
-        height: page.film.height,
-      }}
+      image={
+        page.film.poster
+          ? {
+              url: page.film.poster.url,
+              alt: `A still from the film: ${page.film.title}.`,
+              width: page.film.poster.width,
+              height: page.film.poster.height,
+            }
+          : card
+      }
       data={filmPageData(page)}
       math={false}
-      poster={page.film.posterUrl}
+      poster={page.film.poster?.url}
+      film
     >
       <WatchPageView page={page} files={files} />
     </LibraryDocument>,

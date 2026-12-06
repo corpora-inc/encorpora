@@ -2,13 +2,16 @@
 // Node, not jsdom: the catalog draws problems with node:crypto, which the
 // browser transform stubs (vite.config.ts). Pages are parsed with jsdom.
 /*
- * Watch pages (`/films/<slug>`, design §2.1 and §3.2): one per film that
- * exists as a file, each a whole document that reads without JavaScript,
- * with its VideoObject and breadcrumbs, linked from its skill's page.
+ * Watch pages (`/films/<slug>`, design §2.1 and §3.2): one per lesson film
+ * in the manifest, each a whole document that reads without JavaScript,
+ * with the film's player box (the app's live player, no video file), its
+ * transcript, its LearningResource and breadcrumbs, linked from its skill's
+ * page. No page names a video file.
  */
 import { createRequire } from "node:module";
 import { describe, expect, test } from "vitest";
 import { templates } from "../../math/engine";
+import { lessonFilms } from "../../content/lesson-films";
 import { libraryPropsSchemas } from "../../analytics/library-events";
 import {
   DESCRIPTION_MAX,
@@ -44,12 +47,13 @@ const assets: LibraryAssets = {
   script: "/assets/library-bbbbbbbb.js",
   appEntry: "/assets/index-cccccccc.js",
   appCss: ["/assets/index-dddddddd.css"],
+  filmPlayer: "/assets/library-film-ffffffff.js",
+  filmCss: "/assets/library-film-gggggggg.css",
 };
 const transcriptUrl = (page: FilmPage) =>
   `/assets/${page.film.slug}-transcript-eeeeeeee.txt`;
 
-/** The films with a real MP4 (design §0.3): corpora.inc's 13 levels, one
- * of which is the app's own fraction-addition lesson video. */
+/** The watch pages the library first published, at addresses that stay. */
 const SLUGS = [
   "count-objects",
   "make-ten-remainder",
@@ -65,6 +69,7 @@ const SLUGS = [
   "rational-two-denominators",
   "complex-plane-forms",
 ];
+const CDN = /^https:\/\/d38iwc9748jekz\.cloudfront\.net\/amp\/[^?#]+$/;
 
 const filmPages = () =>
   libraryPages().filter((page): page is FilmPage => page.kind === "film");
@@ -82,48 +87,58 @@ function graph(doc: Document) {
 }
 
 describe("the catalog", () => {
-  test("has one watch page per film file, at /films/<slug>", () => {
-    expect(filmPages().map((page) => page.film.slug).sort()).toEqual(
-      [...SLUGS].sort(),
-    );
+  test("has one watch page per lesson film in the manifest, at /films/<slug>", () => {
+    const ids = new Set(Object.values(lessonFilms).map((film) => film.id));
+    expect(filmPages().map((page) => page.film.id).sort()).toEqual([...ids].sort());
     for (const slug of SLUGS) {
       expect(hasPage(filmPath(slug)), slug).toBe(true);
       expect(pageAt(filmPath(slug))?.kind).toBe("film");
     }
   });
 
-  test("a film is listed once, by slug and by file", () => {
+  test("a film is listed once, at a slug of its own", () => {
     const films = libraryFilms();
     expect(new Set(films.map((film) => film.slug)).size).toBe(films.length);
-    expect(new Set(films.map((film) => film.sha256)).size).toBe(films.length);
+    expect(new Set(films.map((film) => film.id)).size).toBe(films.length);
     for (const film of films) {
-      // The slug is the film id without its `--variant`.
-      expect(film.slug).toBe(film.id.replace(/--[a-z0-9-]+$/, ""));
       expect(film.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      // The film id without its `--variant`, unless pinned.
+      if (film.id !== "add-fractions--sa")
+        expect(film.slug).toBe(film.id.replace(/--[a-z0-9-]+$/, ""));
     }
+    // The first watch page of fraction addition keeps its address.
+    expect(libraryFilms().find((film) => film.id === "add-fractions--sa")?.slug).toBe(
+      "fraction-addition",
+    );
   });
 
-  test("a film's facts are files on the CDN, with a timezone on the date", () => {
+  test("a film plays from the manifest's published files, with the words it says", () => {
     for (const film of libraryFilms()) {
-      for (const url of [film.videoUrl, film.posterUrl, film.captionsUrl])
-        expect(url, film.slug).toMatch(
-          /^https:\/\/d38iwc9748jekz\.cloudfront\.net\/amp\/[^?#]+$/,
-        );
-      expect(film.videoUrl).toMatch(/\.mp4$/);
-      expect(film.captionsUrl).toMatch(/\.vtt$/);
-      expect(film.uploadDate).toMatch(
-        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/,
-      );
-      expect(film.width / film.height).toBeCloseTo(16 / 9, 2);
-      expect(film.durationSeconds).toBeGreaterThan(1);
-      expect(film.transcript.length).toBeGreaterThan(100);
+      const published = Object.values(lessonFilms).find((entry) => entry.id === film.id)!;
+      expect(film.dataUrl).toBe(published.dataUrl);
+      expect(film.audioUrl).toBe(published.audioUrl);
+      expect(film.version).toBe(published.version);
+      expect(film.durationSeconds).toBe(published.duration);
+      expect(film.dataUrl).toMatch(CDN);
+      expect(film.audioUrl).toMatch(CDN);
+      if (film.poster) {
+        expect(film.poster.url).toMatch(CDN);
+        expect(film.poster.url).toMatch(/\.(?:jpg|png|webp)$/);
+      }
     }
+    // Every film has its transcript (scripts/library-transcripts.ts), read
+    // from the version it plays.
+    expect(libraryFilms().filter((film) => !film.transcript).map((film) => film.id)).toEqual([]);
   });
 
   test("a watch page teaches the skills of the problem types that play its film", () => {
     const skillOf = new Map(templates.map((t) => [t.id, t.skillId]));
     for (const page of filmPages()) {
-      const taught = new Set(page.film.templateIds.map((id) => skillOf.get(id)));
+      const taught = new Set(
+        [page.film.skillId, ...page.film.templateIds.map((id) => skillOf.get(id))].filter(
+          (id): id is string => !!id,
+        ),
+      );
       expect(page.skills.map((skill) => skill.id).sort()).toEqual(
         [...taught].sort(),
       );
@@ -144,14 +159,22 @@ describe("the catalog", () => {
         TITLE_MAX,
       );
       expect(page.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
-      expect(page.description).not.toMatch(/\?.*\?.*\?/);
     }
+  });
+
+  test("every skill whose problem types play a film shows one", () => {
+    const filmed = new Set(
+      Object.keys(lessonFilms).map((id) => templates.find((t) => t.id === id)?.skillId),
+    );
+    for (const page of libraryPages())
+      if (page.kind === "skill")
+        expect(page.films.length > 0, page.skillId).toBe(filmed.has(page.skillId));
   });
 });
 
 describe("a watch page", () => {
   for (const page of filmPages()) {
-    test(`${page.path} reads whole without JavaScript`, () => {
+    test(`${page.path} reads whole without JavaScript, and names no video file`, () => {
       const html = renderWatchPage(page, assets, {
         transcript: transcriptUrl(page),
       });
@@ -168,23 +191,31 @@ describe("a watch page", () => {
         doc.querySelector(`main[${DATA.kind}]`)?.getAttribute(DATA.kind),
       ).toBe("film");
 
-      // One video, its box reserved before the poster loads, nothing fetched
-      // before a tap, captions as a track, the file from our CDN.
-      const videos = doc.querySelectorAll("video");
-      expect(videos.length).toBe(1);
-      const video = videos[0]!;
-      expect(video.getAttribute("poster")).toBe(film.posterUrl);
-      expect(video.getAttribute("width")).toBe(String(film.width));
-      expect(video.getAttribute("height")).toBe(String(film.height));
-      expect(video.getAttribute("preload")).toBe("none");
-      expect(video.hasAttribute("controls")).toBe(true);
-      expect(video.getAttribute(DATA.video)).toBe(film.id);
-      expect(video.querySelector("source")?.getAttribute("src")).toBe(film.videoUrl);
-      const track = video.querySelector("track")!;
-      expect(track.getAttribute("kind")).toBe("captions");
-      expect(track.getAttribute("src")).toBe(film.captionsUrl);
-      expect(track.getAttribute("srclang")).toBe("en");
-      expect(track.hasAttribute("default")).toBe(true);
+      // One film box, with what the player needs baked in; no video.
+      expect(doc.querySelector("video, source, track")).toBeNull();
+      expect(html).not.toMatch(/\.mp4|\.vtt|VideoObject|video\/mp4/);
+      const boxes = doc.querySelectorAll(`[${DATA.film}]`);
+      expect(boxes.length).toBe(1);
+      const box = boxes[0]!;
+      expect(box.getAttribute(DATA.film)).toBe(film.id);
+      expect(box.getAttribute(DATA.filmData)).toBe(film.dataUrl);
+      expect(box.getAttribute(DATA.filmAudio)).toBe(film.audioUrl);
+      expect(box.getAttribute(DATA.filmTitle)).toBe(film.title);
+      expect(Number(box.getAttribute(DATA.filmDuration))).toBe(film.durationSeconds);
+      expect(box.querySelector(`[${DATA.filmStage}]`)).not.toBeNull();
+      const start = box.querySelector(`button[${DATA.filmStart}]`)!;
+      expect(start.getAttribute("type")).toBe("button");
+      expect(start.getAttribute("aria-label")).toContain(film.title);
+      // The player's files are named, never loaded by the document.
+      expect(
+        doc.querySelector(`meta[name="${DATA.filmPlayerMeta}"]`)?.getAttribute("content"),
+      ).toBe(assets.filmPlayer);
+      expect(
+        [...doc.querySelectorAll(`meta[name="${DATA.filmCssMeta}"]`)].map((meta) =>
+          meta.getAttribute("content"),
+        ),
+      ).toEqual([assets.filmCss, assets.mathCss]);
+      expect(html).not.toMatch(/<(?:script|link)[^>]+library-film-/);
       // Its play and end are reported by the library's events, whose
       // schema takes this film id.
       expect(
@@ -195,17 +226,25 @@ describe("a watch page", () => {
         }).success,
       ).toBe(true);
 
-      // The poster is the page's first image: fetched early, one URL.
+      // A still where the film has one: the page's first image, one URL.
       const preload = doc.querySelector('link[rel="preload"][as="image"]');
-      expect(preload?.getAttribute("href")).toBe(film.posterUrl);
-      expect(preload?.getAttribute("fetchpriority")).toBe("high");
-      // Fetched as the video fetches its poster, or the browser fetches twice.
-      expect(preload?.getAttribute("crossorigin")).toBe(
-        video.getAttribute("crossorigin"),
-      );
-      expect(
-        doc.querySelector('meta[property="og:image"]')?.getAttribute("content"),
-      ).toBe(film.posterUrl);
+      if (film.poster) {
+        const img = box.querySelector("img")!;
+        expect(img.getAttribute("src")).toBe(film.poster.url);
+        expect(img.getAttribute("alt")).toBe("");
+        expect(img.getAttribute("width")).toBe(String(film.poster.width));
+        expect(img.hasAttribute("loading")).toBe(false);
+        expect(preload?.getAttribute("href")).toBe(film.poster.url);
+        expect(preload?.getAttribute("fetchpriority")).toBe("high");
+        expect(preload?.hasAttribute("crossorigin")).toBe(img.hasAttribute("crossorigin"));
+        expect(
+          doc.querySelector('meta[property="og:image"]')?.getAttribute("content"),
+        ).toBe(film.poster.url);
+      } else {
+        expect(box.querySelector("img")).toBeNull();
+        expect(box.classList.contains("library-player--card")).toBe(true);
+        expect(preload).toBeNull();
+      }
 
       // The transcript, as text in the page, and as a file.
       const transcript = doc.querySelector("#library-transcript")!
@@ -251,28 +290,29 @@ describe("a watch page", () => {
       expect(html).not.toMatch(/\$\d/);
     });
 
-    test(`${page.path} describes its video as Google's video docs ask`, () => {
+    test(`${page.path} is a LearningResource, part of its skill's lesson`, () => {
       const doc = parse(
         renderWatchPage(page, assets, { transcript: transcriptUrl(page) }),
       );
       const nodes = graph(doc);
-      const video = nodes.find((node) => node["@type"] === "VideoObject")!;
+      expect(nodes.map((node) => node["@type"]).sort()).toEqual([
+        "BreadcrumbList",
+        "LearningResource",
+      ]);
+      const resource = nodes.find((node) => node["@type"] === "LearningResource")!;
       const film = page.film;
-      expect(video["@id"]).toBe(`${absoluteUrl(page.path)}#video`);
-      expect(video.name).toBe(film.title);
-      expect(video.description).toBe(page.description);
-      expect(video.thumbnailUrl).toBe(film.posterUrl);
-      expect(video.contentUrl).toBe(film.videoUrl);
-      expect(video.uploadDate).toBe(film.uploadDate);
-      expect(String(video.uploadDate)).toMatch(/(?:Z|[+-]\d{2}:\d{2})$/);
-      expect(video.duration).toMatch(/^PT(?:\d+M)?\d+S$/);
-      const [, m, s] = /^PT(?:(\d+)M)?(\d+)S$/.exec(String(video.duration))!;
+      expect(resource["@id"]).toBe(`${absoluteUrl(page.path)}#film`);
+      expect(resource.name).toBe(film.title);
+      expect(resource.description).toBe(page.description);
+      expect(resource.timeRequired).toMatch(/^PT(?:\d+M)?\d+S$/);
+      const [, m, s] = /^PT(?:(\d+)M)?(\d+)S$/.exec(String(resource.timeRequired))!;
       expect(Number(m ?? 0) * 60 + Number(s)).toBe(
         Math.round(film.durationSeconds),
       );
-      expect(video.transcript).toBe(film.transcript);
-      expect(video).not.toHaveProperty("embedUrl");
-      expect(video.isPartOf).toEqual({
+      if (film.poster) expect(resource.image).toBe(film.poster.url);
+      for (const key of ["contentUrl", "embedUrl", "thumbnailUrl", "uploadDate", "video"])
+        expect(resource).not.toHaveProperty(key);
+      expect(resource.isPartOf).toEqual({
         "@id": `${absoluteUrl(skillPath(page.skillId))}#lesson`,
       });
 
@@ -286,17 +326,34 @@ describe("a watch page", () => {
   }
 });
 
-test("a skill page links its film's watch page, by the catalog", () => {
+test("a skill page plays its film and links the film's watch page, by the catalog", () => {
   const film = filmPages().find((page) => page.film.slug === "rectangle-area")!;
   const skill = pageAt(skillPath(film.skillId)) as SkillPage;
-  expect(skill.films.map((f) => f.slug)).toContain("rectangle-area");
-  const doc = parse(renderSkillPage(skill, assets));
+  expect(skill.films[0]?.slug).toBe("rectangle-area");
+  const html = renderSkillPage(skill, assets);
+  const doc = parse(html);
+  expect(doc.querySelector(`[${DATA.film}]`)?.getAttribute(DATA.film)).toBe(film.film.id);
+  expect(doc.querySelector("video")).toBeNull();
+  expect(html).not.toMatch(/\.mp4|VideoObject/);
+  expect(doc.querySelector(`meta[name="${DATA.filmPlayerMeta}"]`)).not.toBeNull();
+  // Below the first screen: its still loads lazily.
+  expect(doc.querySelector(`[${DATA.film}] img`)?.getAttribute("loading")).toBe("lazy");
   const watch = doc.querySelector<HTMLAnchorElement>(
     `a[href="${filmPath("rectangle-area")}"]`,
   );
   expect(watch?.textContent).toBe("Watch with transcript");
   const lesson = graph(doc).find((node) => node["@type"] === "LearningResource")!;
-  expect(lesson.video).toEqual([
-    { "@id": `${absoluteUrl(filmPath("rectangle-area"))}#video` },
-  ]);
+  expect(lesson.hasPart).toEqual(
+    skill.films.map((f) => ({ "@id": `${absoluteUrl(filmPath(f.slug))}#film` })),
+  );
+  expect(lesson).not.toHaveProperty("video");
+});
+
+test("a skill page with no film names no film player", () => {
+  const skill = libraryPages().find(
+    (page): page is SkillPage => page.kind === "skill" && !page.films.length,
+  )!;
+  const doc = parse(renderSkillPage(skill, assets));
+  expect(doc.querySelector(`[${DATA.film}]`)).toBeNull();
+  expect(doc.querySelector(`meta[name="${DATA.filmPlayerMeta}"]`)).toBeNull();
 });

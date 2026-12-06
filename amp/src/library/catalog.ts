@@ -10,7 +10,7 @@ import { strandNames } from "../web/BirthYearPrompt";
 import { publicOrigin } from "../web/app/route-head";
 import { brand } from "../brand";
 import type { LibraryKind } from "./contract";
-import { publishedFilms } from "./films";
+import { libraryFilmList } from "./films";
 
 /*
  * The open library's catalog: the one owner of its URLs, titles,
@@ -18,11 +18,10 @@ import { publishedFilms } from "./films";
  * data and the sitemap read their addresses here, and nothing else builds a
  * library URL. No address carries a query string.
  *
- * Slice 1 builds one page type, the skill page (`/pathways/<skill>`, 336).
- * Other page types join by adding their pages to `libraryPages`: a link to a
- * page appears where the catalog has that page (`hasPage`), so a skill page
- * starts linking a film's watch page or its grade's hub the build those pages
- * ship in, and never before.
+ * Two page types: the skill page (`/pathways/<skill>`, 336) and a film's
+ * watch page (`/films/<slug>`, one per lesson film). Other page types join
+ * by adding their pages to `libraryPages`: a link to a page appears where
+ * the catalog has that page (`hasPage`), and never before.
  */
 
 export const LIBRARY_ORIGIN = publicOrigin;
@@ -38,9 +37,7 @@ export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 150;
 
 export const skillPath = (id: string) => `/pathways/${id}`;
-/** A film's watch page (design §2): its slug is the film id with any
- * `--variant` removed when that is unique. Watch pages are built by the
- * film lane; until a film's page is in `libraryPages`, nothing links it. */
+/** A film's watch page (design §2); its slug is library/films.ts `filmSlug`. */
 export const filmPath = (slug: string) => `/films/${slug}`;
 export const absoluteUrl = (path: string) => `${LIBRARY_ORIGIN}${path}`;
 
@@ -62,25 +59,26 @@ export type LibraryPageBase = {
   skillId?: string;
 };
 
-/** A film that exists as a file: the only kind a page may embed. */
+/** A lesson film, as a page plays it: the app's live player draws it from
+ * its published data and narration (no video file). */
 export type LibraryFilm = {
   id: string;
   slug: string;
   title: string;
+  /** The published version, which `dataUrl` and `audioUrl` name. */
+  version: string;
+  dataUrl: string;
+  audioUrl: string;
   durationSeconds: number;
-  videoUrl: string;
-  posterUrl: string;
-  captionsUrl: string;
-  width: number;
-  height: number;
-  transcript: string;
+  /** Its narration as text, paragraphs separated by a blank line, when it
+   * was read from this version (library/films.ts). */
+  transcript?: string;
+  /** A still from the film, where one exists. */
+  poster?: { url: string; width: number; height: number };
+  /** The problem types that play it, in the manifest's order. */
   templateIds: string[];
   /** The skill the film was made for, when its manifest names one. */
   skillId?: string;
-  /** When the file was first published (ISO 8601, with a timezone). */
-  uploadDate: string;
-  /** The video file's SHA-256: one file, one film. */
-  sha256: string;
 };
 
 export type SkillLink = { id: string; title: string; path: string; note?: string };
@@ -115,8 +113,8 @@ export type LibraryPage = SkillPage | FilmPage;
 /** "Grade 5", "Kindergarten", "Algebra 1". */
 export const gradeLabel = (band: string) => bandLabel(band);
 
-/** The films that exist as files (design §0.3; library/films.ts). */
-export const libraryFilms = (): readonly LibraryFilm[] => publishedFilms();
+/** Every lesson film (library/films.ts). */
+export const libraryFilms = (): readonly LibraryFilm[] => libraryFilmList();
 
 /** A title within TITLE_MAX, trimmed at a word boundary, never mid-word. */
 export function fitTitle(candidates: string[]): string {
@@ -161,9 +159,14 @@ function skillPage(skill: Skill, films: readonly LibraryFilm[]): SkillPage {
   const taught = own
     .flatMap((template) => lessonsByTemplate.get(template.id) ?? [])
     .filter((lesson) => !seen.has(lesson.id) && !!seen.add(lesson.id));
-  const ownFilms = films.filter((film) =>
-    film.templateIds.some((id) => own.some((template) => template.id === id)),
-  );
+  // The films its problem types play, the one made for this skill first.
+  const ownIds = new Set(own.map((template) => template.id));
+  const ownFilms = films
+    .filter((film) => film.templateIds.some((id) => ownIds.has(id)))
+    .sort(
+      (a, b) =>
+        Number(b.skillId === skill.id) - Number(a.skillId === skill.id),
+    );
   const grade = gradeLabel(skill.gradeBand);
   const path = skillPath(skill.id);
   // The skill's own words: lessons are shared between skills, so a
@@ -208,23 +211,36 @@ export const clockTime = (seconds: number) => {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 };
 
-/** The opening of a transcript within DESCRIPTION_MAX: its first two
- * sentences, or one, or the first cut short at a word. */
-function filmDescription(transcript: string): string {
-  const plain = transcript.replace(/\s+/g, " ").trim();
+/** A film page's descriptions, best first (the first one no other page
+ * has is its own): the opening of its transcript within DESCRIPTION_MAX
+ * (two sentences, or one, or the first cut short at a word), then its title
+ * before that opening, then its title, its skill and its length. */
+function filmDescriptions(film: LibraryFilm, skill: Skill): string[] {
+  const own = describe(
+    `${film.title}: ${firstSentence(skill.description)}`,
+    `A ${clockTime(film.durationSeconds)} lesson film.`,
+  );
+  if (!film.transcript) return [own];
+  const plain = film.transcript.replace(/\s+/g, " ").trim();
   const first = firstSentence(plain);
   const two = `${first} ${firstSentence(plain.slice(first.length).trim())}`;
-  if (two.length <= DESCRIPTION_MAX) return two;
-  if (first.length <= DESCRIPTION_MAX) return first;
-  const cut = first.slice(0, DESCRIPTION_MAX - 1);
-  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,:;-]+$/, "")}…`;
+  const cut = (text: string) => {
+    if (text.length <= DESCRIPTION_MAX) return text;
+    const short = text.slice(0, DESCRIPTION_MAX - 1);
+    return `${short.slice(0, short.lastIndexOf(" ")).replace(/[\s,:;-]+$/, "")}…`;
+  };
+  return [
+    two.length <= DESCRIPTION_MAX ? two : cut(first),
+    cut(`${film.title}. ${first}`),
+    own,
+  ];
 }
 
 const skillOfTemplate = new Map(
   templates.map((template) => [template.id, template.skillId]),
 );
 
-function filmPage(film: LibraryFilm): FilmPage {
+function filmPage(film: LibraryFilm, taken: Set<string>): FilmPage {
   const taught = [
     ...new Set(
       [film.skillId, ...film.templateIds.map((id) => skillOfTemplate.get(id))]
@@ -252,7 +268,12 @@ function filmPage(film: LibraryFilm): FilmPage {
         `${film.title} (video)`,
         film.title,
       ]) + TITLE_SUFFIX,
-    description: filmDescription(film.transcript),
+    description: (() => {
+      const options = filmDescriptions(film, own);
+      const free = options.find((text) => !taken.has(text)) ?? options[0]!;
+      taken.add(free);
+      return free;
+    })(),
     breadcrumbs: [
       { label: "Pathways", path: MAP_PATH },
       { label: own.title, path: skillPath(own.id) },
@@ -276,9 +297,10 @@ export function libraryPages(): readonly LibraryPage[] {
     .map((skill): LibraryPage => skillPage(skill, films));
   // Watch pages, in their skills' order.
   const order = new Map(pages.map((page, i) => [page.skillId, i]));
+  const taken = new Set(pages.map((page) => page.description));
   pages.push(
     ...films
-      .map(filmPage)
+      .map((film) => filmPage(film, taken))
       .sort((a, b) => (order.get(a.skillId) ?? 0) - (order.get(b.skillId) ?? 0)),
   );
   built = { pages, byPath: new Map(pages.map((page) => [page.path, page])) };

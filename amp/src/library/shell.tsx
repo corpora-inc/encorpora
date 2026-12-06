@@ -37,6 +37,10 @@ export type LibraryAssets = {
   /** The app's entry and stylesheets, for "See it on the map". */
   appEntry: string;
   appCss: readonly string[];
+  /** The film player's module and stylesheet (web/library-film.ts), loaded
+   * when a visitor reaches for a film. */
+  filmPlayer: string;
+  filmCss: string;
 };
 
 /** A page's share image; 1200×630 unless it says otherwise. */
@@ -172,6 +176,7 @@ export function LibraryDocument({
   data,
   math,
   poster,
+  film,
   children,
 }: {
   page: LibraryPageBase;
@@ -183,6 +188,8 @@ export function LibraryDocument({
   math: boolean;
   /** The page's main image, fetched first (a watch page's poster). */
   poster?: string;
+  /** The page plays a film: name the player's files, for when it's wanted. */
+  film?: boolean;
   children: ReactNode;
 }) {
   const canonical = absoluteUrl(page.path);
@@ -215,15 +222,7 @@ export function LibraryDocument({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         {poster && (
-          // CORS, as the `<video crossorigin>` that shows it asks for it
-          // (its captions are a cross-origin track): one request, not two.
-          <link
-            rel="preload"
-            as="image"
-            href={poster}
-            crossOrigin="anonymous"
-            fetchPriority="high"
-          />
+          <link rel="preload" as="image" href={poster} fetchPriority="high" />
         )}
         <link rel="stylesheet" href={assets.css} data-library-css="" />
         {math && (
@@ -245,6 +244,15 @@ export function LibraryDocument({
         {assets.appCss.map((css) => (
           <meta key={css} name={DATA.appCssMeta} content={css} />
         ))}
+        {film && (
+          <>
+            <meta name={DATA.filmPlayerMeta} content={assets.filmPlayer} />
+            {/* The film sets its math in KaTeX, with KaTeX's faces. */}
+            {[assets.filmCss, assets.mathCss].map((css) => (
+              <meta key={css} name={DATA.filmCssMeta} content={css} />
+            ))}
+          </>
+        )}
         <meta property="og:type" content="article" {...own} />
         <meta property="og:site_name" content={brandTitle} />
         <meta property="og:title" content={page.title} {...own} />

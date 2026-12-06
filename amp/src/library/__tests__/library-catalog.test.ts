@@ -79,20 +79,18 @@ describe("the library catalog", () => {
     expect(fitTitle(["too long ".repeat(10), "Short"])).toBe("Short");
   });
 
-  it("shows only films that exist as files, on their skills' pages and their own", () => {
+  it("shows every lesson film, on its skills' pages and its own", () => {
     const films = libraryFilms();
-    expect(films.length).toBeGreaterThan(0);
+    expect(films.length).toBeGreaterThan(200);
     for (const film of films) {
-      expect(film.videoUrl).toMatch(/^https:\/\/.+\.mp4$/);
-      expect(film.posterUrl).toMatch(/^https:\/\//);
-      expect(film.captionsUrl).toMatch(/\.vtt$/);
+      expect(film.dataUrl).toMatch(/^https:\/\/.+\/data\.json$/);
+      expect(film.audioUrl).toMatch(/^https:\/\/.+\/audio\.m4a$/);
       expect(hasPage(filmPath(film.slug))).toBe(true);
     }
     const fractions = pageAt("/pathways/fraction-addition")!;
     if (fractions.kind !== "skill") throw new Error("not a skill page");
-    expect(fractions.films.map((f) => f.slug)).toContain(
-      "fraction-addition",
-    );
+    // The film made for the skill comes first.
+    expect(fractions.films[0]?.slug).toBe("fraction-addition");
     const complex = pageAt("/pathways/complex-numbers")!;
     expect(complex.kind === "skill" && complex.films).toEqual([]);
   });

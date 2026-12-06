@@ -1,121 +1,80 @@
 import { lessonFilms } from "../content/lesson-films";
-import { lessonVideos } from "../content/lesson-videos";
 import type { LibraryFilm } from "./catalog";
-import published from "./videos.json";
+import posters from "./posters.json";
+import transcripts from "./transcripts.json";
 
 /*
- * The films that exist as files (design §0.3), the only films a library
- * page may embed. Two sources, each the one owner of its facts:
+ * The library's films: every lesson film in the app's manifest
+ * (content/films/manifest.json), each played on its page by the app's own
+ * live player from its published data and narration (web/library-film.ts).
+ * No video file: a film is drawn in the browser.
  *
- * - `videos.json`, keyed by watch-page slug: the MP4s rendered from the
- *   app's lesson films (content/films/manifest.json) and published on the
- *   CDN, with their poster, captions, upload time and transcript. A film's
- *   title and the problem types that play it are the film manifest's.
- * - the app's lesson videos (content/lesson-videos.ts), which own their
- *   own files; when each was published is the library's fact
- *   (`LESSON_VIDEO_UPLOADS`), kept out of the app's code.
- *
- * The same file is never listed twice (corpora.inc published the fraction
- * lesson video again, byte for byte, under its own address).
+ * Two facts the manifest doesn't carry, each in its own file:
+ * - `transcripts.json`: each film's narration as text, read from the
+ *   `data.json` it plays (scripts/library-transcripts.ts). A transcript is
+ *   used only for the version it was read from, so a page never shows words
+ *   its film doesn't say.
+ * - `posters.json`: a still for the films that have one, as an image.
  */
 
-type PublishedFilm = {
-  /** The lesson film's id (content/films/manifest.json `id`). */
-  film: string;
-  videoUrl: string;
-  posterUrl: string;
-  captionsUrl: string;
-  width: number;
-  height: number;
-  durationSeconds: number;
-  sha256: string;
-  uploadDate: string;
-  /** Paragraphs, one per shot, separated by a blank line. */
-  transcript: string;
+type Transcript = { version: string; transcript: string };
+type Poster = { url: string; width: number; height: number };
+
+/**
+ * A watch page's slug (design §2): the film id without its `--variant`.
+ * A slug, once published, never changes: `SLUG_PINS` keeps the ones that
+ * aren't the rule's, and a new film whose slug is taken fails the build
+ * (pin one of the two here) rather than moving a page that exists.
+ */
+const SLUG_PINS: Record<string, string> = {
+  // The skill's first watch page was its lesson video's, at this address.
+  "add-fractions--sa": "fraction-addition",
 };
-
-/** A watch page's slug: the film id without its `--variant` (design §2). */
-export const filmSlug = (id: string) => id.replace(/--[a-z0-9-]+$/, "");
-
-const bindings = new Map<string, string[]>();
-for (const [templateId, film] of Object.entries(lessonFilms))
-  bindings.set(film.id, [...(bindings.get(film.id) ?? []), templateId]);
-
-function fromManifest(slug: string, entry: PublishedFilm): LibraryFilm {
-  const templateIds = bindings.get(entry.film);
-  const film = templateIds && lessonFilms[templateIds[0]!];
-  if (!film) throw new Error(`videos.json ${slug}: no lesson film ${entry.film}`);
-  return {
-    id: film.id,
-    slug,
-    title: film.title,
-    skillId: film.skill,
-    durationSeconds: entry.durationSeconds,
-    videoUrl: entry.videoUrl,
-    posterUrl: entry.posterUrl,
-    captionsUrl: entry.captionsUrl,
-    width: entry.width,
-    height: entry.height,
-    transcript: entry.transcript,
-    templateIds,
-    uploadDate: entry.uploadDate,
-    sha256: entry.sha256,
-  };
-}
-
-function fromLessonVideo(video: (typeof lessonVideos)[number]): LibraryFilm {
-  const asset = (name: string) => {
-    const file = video.assets[name];
-    if (!file) throw new Error(`Film ${video.id} has no ${name}`);
-    return file;
-  };
-  const uploadDate = LESSON_VIDEO_UPLOADS[video.id];
-  if (!uploadDate) throw new Error(`Film ${video.id} has no upload date`);
-  return {
-    id: video.id,
-    slug: filmSlug(video.id),
-    title: video.title,
-    durationSeconds: video.durationSeconds,
-    // The clean landscape cut; its captions are a track, not burned in.
-    videoUrl: asset("video").url,
-    posterUrl: asset("poster").url,
-    captionsUrl: asset("captions").url,
-    width: 1920,
-    height: 1080,
-    transcript: video.transcript,
-    templateIds: video.templateIds,
-    uploadDate,
-    sha256: asset("video").sha256,
-  };
-}
-
-/** When each lesson video's file was first published on the CDN (its
- * Last-Modified): a watch page's `uploadDate`, ISO 8601 with a timezone. */
-const LESSON_VIDEO_UPLOADS: Record<string, string> = {
-  "fraction-addition": "2026-10-30T22:23:37Z",
-};
+export const filmSlug = (id: string) =>
+  SLUG_PINS[id] ?? id.replace(/--[a-z0-9-]+$/, "");
 
 let films: LibraryFilm[] | undefined;
 
-/** Every film file, the lesson videos first; each slug and file once. */
-export function publishedFilms(): readonly LibraryFilm[] {
+/** Every film once, in the manifest's order, each at its own slug. */
+export function libraryFilmList(): readonly LibraryFilm[] {
   if (films) return films;
-  const all = [
-    ...lessonVideos.map(fromLessonVideo),
-    ...Object.entries(published as Record<string, PublishedFilm>).map(
-      ([slug, entry]) => fromManifest(slug, entry),
-    ),
-  ];
-  const slugs = new Set<string>();
-  const files = new Set<string>();
-  for (const film of all) {
-    if (film.slug !== filmSlug(film.id))
-      throw new Error(`Film ${film.id}: slug ${film.slug} is not its own`);
-    if (slugs.has(film.slug)) throw new Error(`Two films at ${film.slug}`);
-    if (files.has(film.sha256)) throw new Error(`${film.slug}: a file listed twice`);
-    slugs.add(film.slug);
-    files.add(film.sha256);
+  const byId = new Map<string, LibraryFilm>();
+  for (const [templateId, film] of Object.entries(lessonFilms)) {
+    const known = byId.get(film.id);
+    if (known) {
+      known.templateIds.push(templateId);
+      known.skillId ??= film.skill;
+      continue;
+    }
+    const transcript = (transcripts as Record<string, Transcript>)[film.id];
+    const poster = (posters as Record<string, Poster>)[film.id];
+    byId.set(film.id, {
+      id: film.id,
+      slug: filmSlug(film.id),
+      title: film.title,
+      version: film.version,
+      dataUrl: film.dataUrl,
+      audioUrl: film.audioUrl,
+      durationSeconds: film.duration,
+      templateIds: [templateId],
+      ...(film.skill ? { skillId: film.skill } : {}),
+      ...(transcript?.version === film.version
+        ? { transcript: transcript.transcript }
+        : {}),
+      ...(poster ? { poster } : {}),
+    });
   }
-  films = all;
+  const slugs = new Map<string, string>();
+  for (const film of byId.values()) {
+    const taken = slugs.get(film.slug);
+    if (taken)
+      throw new Error(
+        `Films ${taken} and ${film.id} would share /films/${film.slug}: pin one in library/films.ts SLUG_PINS`,
+      );
+    slugs.set(film.slug, film.id);
+  }
+  for (const id of [...Object.keys(posters), ...Object.keys(SLUG_PINS)])
+    if (!byId.has(id)) throw new Error(`library/films.ts: no lesson film ${id}`);
+  films = [...byId.values()];
   return films;
 }

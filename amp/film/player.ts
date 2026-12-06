@@ -36,6 +36,15 @@ export type PlayerOptions = {
    * pauses the film and hands over the moment it was pressed. Absent: no
    * flag. */
   report?: (moment: { seconds: number; layout: Layout["name"] }) => void;
+  /** Play as soon as the picture and the narration are ready (a page whose
+   * own play button opened the player). A browser that holds it for a press
+   * leaves the film at its poster, as without it. */
+  autoplay?: boolean;
+  /** The element to play the narration through, when the host made one in
+   * the press that opened the player (a browser lets that element play). */
+  audio?: HTMLAudioElement;
+  /** Called when the film can't load or play, as its message shows. */
+  onError?: () => void;
 };
 export const filmClock = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -193,7 +202,8 @@ export function mountFilmPlayer(
       onClose();
     };
   }
-  const audio = el("audio", "", shell);
+  const audio = options.audio ?? document.createElement("audio");
+  shell.appendChild(audio);
   audio.preload = "auto";
   let disposed = false,
     film: Film | undefined,
@@ -235,6 +245,7 @@ export function mountFilmPlayer(
     wave.style.display = "none";
     message.textContent = text;
     retry.hidden = false;
+    options.onError?.();
   };
   const fit = () => {
     if (!layout) return;
@@ -336,10 +347,17 @@ export function mountFilmPlayer(
   };
   audio.onerror = () =>
     fail("The narration could not load. Check your connection and retry.");
+  let autoplay = !!options.autoplay;
   audio.oncanplay = () => {
     if (film) {
       disable(false);
       status.hidden = true;
+      if (autoplay && audio.paused) {
+        autoplay = false;
+        void audio.play().catch((error: unknown) => {
+          console.warn("Lesson film: the browser held playback for a press.", error);
+        });
+      }
     }
   };
   const rates = [0.75, 1, 1.25, 1.5, 2];

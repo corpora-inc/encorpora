@@ -5,9 +5,10 @@ import { breadcrumbData } from "./shell";
  * Each library page's structured data: one `@graph` (design §3.2). Every
  * page has a `BreadcrumbList` matching its visible breadcrumbs and names
  * Corpora as publisher, by the `@id` the home document defines
- * (scripts/build-home-document.ts). A skill page is a `LearningResource`;
- * it never carries a full `VideoObject` (it is not the film's watch page),
- * only a reference to the watch page's video once that page exists.
+ * (scripts/build-home-document.ts). A skill page is a `LearningResource`,
+ * with its films' watch pages as its parts (each a `LearningResource` of
+ * its own, library/watch-page.tsx). No `VideoObject` anywhere: the films
+ * are drawn in the browser, not played from a video file.
  */
 
 export const ORGANIZATION_ID = "https://corpora.inc/#organization";
@@ -51,8 +52,8 @@ export function skillPageData(page: SkillPage) {
         })),
         ...(watchPages.length
           ? {
-              video: watchPages.map((path) => ({
-                "@id": `${absoluteUrl(path)}#video`,
+              hasPart: watchPages.map((path) => ({
+                "@id": `${absoluteUrl(path)}#film`,
               })),
             }
           : {}),

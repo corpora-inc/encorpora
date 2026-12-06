@@ -31,6 +31,8 @@ const assets: LibraryAssets = {
   script: "/assets/library-00000000.js",
   appEntry: "/assets/index-00000000.js",
   appCss: [],
+  filmPlayer: "/assets/library-film-00000000.js",
+  filmCss: "/assets/library-film-00000000.css",
 };
 
 /** A blank's number where its box should be: `(1)/18`, `18/(2)`. */

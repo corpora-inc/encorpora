@@ -3,8 +3,8 @@ import { LIBRARY_ORIGIN, absoluteUrl, libraryDocumentPaths } from "./catalog";
 /*
  * The site's sitemaps (design §3.3): `/sitemap.xml` is an index, and each
  * kind of page has its own file under it. Today one: every public page,
- * the library's from its catalog; and the video sitemap
- * (library/video-sitemap.ts), one entry per watch page.
+ * the library's from its catalog. No video sitemap: the films are drawn in
+ * the browser, and a video sitemap names a video file.
  */
 
 /** The public pages that are not the library's, in the order listed. */

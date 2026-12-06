@@ -4,7 +4,9 @@
  * the stylesheet they share, and the sitemaps. Runs after `vite build` and
  * build-public-pathways (its share cards), before build-home-document (which
  * rewrites dist/index.html). The pages load no app: "See it on the map"
- * imports the app's entry, named in each document.
+ * imports the app's entry, named in each document. A page with a film
+ * names the film player's module (web/library-film.ts), built here on its
+ * own and loaded only when a visitor reaches for the film.
  *
  *   tsx scripts/build-library.tsx [--only <skill-id>|films/<slug>,…]
  */
@@ -12,18 +14,20 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { transform } from "esbuild";
-import { LIBRARY_TARGET, libraryScript } from "./lib/library-script";
+import {
+  LIBRARY_TARGET,
+  filmPlayerScript,
+  libraryScript,
+} from "./lib/library-script";
 import { printFigureCss, publicationCss } from "../src/content/print-exercise";
 import { printMathStyles } from "../src/content/PrintMathText";
 import {
   libraryPages,
-  type FilmPage,
   type LibraryPage,
 } from "../src/library/catalog";
 import type { LibraryAssets, ShareImage } from "../src/library/shell";
 import { renderSkillPage } from "../src/library/skill-page";
 import { renderWatchPage } from "../src/library/watch-page";
-import { VIDEO_SITEMAP, videoSitemap } from "../src/library/video-sitemap";
 import {
   PAGES_SITEMAP,
   publicPagePaths,
@@ -233,6 +237,12 @@ const css = await minifyCss(
   ].join("\n"),
 );
 
+// The film player: its module, its stylesheet and the files they link (the
+// money art, named as the app's build names it, so the same file).
+const filmPlayer = await filmPlayerScript();
+for (const file of [filmPlayer.js, filmPlayer.css, ...filmPlayer.files])
+  await writeFile(new URL(file.name, assetsDir), file.contents);
+
 const assets: LibraryAssets = {
   css: await emit("library", "css", css),
   mathCss: await emit("library-katex", "css", await minifyCss(math.css)),
@@ -241,6 +251,8 @@ const assets: LibraryAssets = {
   script: await emit("library", "js", await libraryScript("src/web/library-entry.ts")),
   appEntry: app.entry,
   appCss: app.css,
+  filmPlayer: `/assets/${filmPlayer.js.name}`,
+  filmCss: `/assets/${filmPlayer.css.name}`,
 };
 
 const cards = JSON.parse(
@@ -254,23 +266,39 @@ const onlyKey = (page: LibraryPage) =>
 const pages = libraryPages().filter((page) => !only || only.has(onlyKey(page)));
 
 /** A page's whole document. */
+/** A skill's share card, for its page and for a watch page with no still. */
+function shareCard(skillId: string, title: string): ShareImage {
+  const card = cards[skillId];
+  if (!card) throw new Error(`${skillId}: no share card`);
+  return {
+    url: `https://amp.corpora.inc${card}`,
+    alt: `${title}, on AMP's map of math skills.`,
+  };
+}
+
 async function render(page: LibraryPage): Promise<string> {
   if (page.kind === "film") {
     // The transcript as a file too, immutable beside the library's assets.
-    const transcript = await emit(
-      `${page.film.slug}-transcript`,
-      "txt",
-      `${page.film.title}\n\n${page.film.transcript}\n`,
+    const transcript =
+      page.film.transcript &&
+      (await emit(
+        `${page.film.slug}-transcript`,
+        "txt",
+        `${page.film.title}\n\n${page.film.transcript}\n`,
+      ));
+    const skill = page.skills[0]!;
+    return renderWatchPage(
+      page,
+      assets,
+      transcript ? { transcript } : {},
+      shareCard(skill.id, skill.title),
     );
-    return renderWatchPage(page, assets, { transcript });
   }
-  const card = cards[page.skillId!];
-  if (!card) throw new Error(`${page.path}: no share card`);
-  const image: ShareImage = {
-    url: `https://amp.corpora.inc${card}`,
-    alt: `${page.skill.title}, on AMP's map of math skills.`,
-  };
-  return linkImages(renderSkillPage(page, assets, image), coins, page.path);
+  return linkImages(
+    renderSkillPage(page, assets, shareCard(page.skillId!, page.skill.title)),
+    coins,
+    page.path,
+  );
 }
 if (only && pages.length !== only.size)
   throw new Error(`--only: no page for some of ${[...only].join(", ")}`);
@@ -300,12 +328,7 @@ for (const page of pages) {
 if (!only) {
   const versus = readVersus().catalog.map((entry) => versusPath(entry.slug));
   await writeFile(new URL(PAGES_SITEMAP, dist), urlset(publicPagePaths(versus)));
-  const films = pages.filter((page): page is FilmPage => page.kind === "film");
-  await writeFile(new URL(VIDEO_SITEMAP, dist), videoSitemap(films));
-  await writeFile(
-    new URL("sitemap.xml", dist),
-    sitemapIndex([PAGES_SITEMAP, VIDEO_SITEMAP]),
-  );
+  await writeFile(new URL("sitemap.xml", dist), sitemapIndex([PAGES_SITEMAP]));
   await writeFile(new URL("robots.txt", dist), robotsTxt());
 }
 
@@ -314,5 +337,5 @@ sizes.sort((a, b) => a - b);
 console.log(
   `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
     `Page gzip: median ${sizes[sizes.length >> 1]} B, largest ${sizes.at(-1)} B. ` +
-    `Stylesheet ${gz(css)} B gzip.`,
+    `Stylesheet ${gz(css)} B gzip. Film player ${gz(String(filmPlayer.js.contents))} B gzip, its stylesheet ${gz(String(filmPlayer.css.contents))} B.`,
 );
