@@ -136,14 +136,16 @@ test("a paid receipt prints the stored student name, invoice number and card tra
     "100 Example Street",
     "Jan 1, 2026",
     "Jan 1, 2027",
-    "Quantity: 1",
-    "Subtotal before tax: $111.11",
-    "Discounts: $0.00",
-    "Additional fees: $0.00",
-    "Tax: $8.89",
-    "Total paid (USD): $120.00",
+    /Description\s+Qty\s+Amount/,
+    /Subtotal before tax\s+\$111\.11/,
+    /Discounts\s+\$0\.00/,
+    /Additional fees\s+\$0\.00/,
+    /Tax\s+\$8\.89/,
+    /Total paid \(USD\)\s+\$120\.00/,
   ])
-    assert.ok(text.includes(expected), expected);
+    if (typeof expected === "string")
+      assert.ok(text.includes(expected), expected);
+    else assert.match(text, expected);
   for (const absent of ["entered by parent", "Learner name"])
     assert.equal(text.includes(absent), false, absent);
   // The adjustment for a refund names the same student.
@@ -179,12 +181,13 @@ test("a single-item paid receipt is one page, with the student, item, total and 
       "Invoice number",
       "SYNTH-0001",
       product.title.slice(0, 40),
-      "Total paid (USD): $120.00",
+      "Total paid (USD)",
+      "$120.00",
       "Card transaction ID",
       "ch_synthetic",
       "card ending in 4242",
-      "Discounts: $0.00",
-      "Additional fees: $0.00",
+      "Discounts",
+      "Additional fees",
       "No refunds",
       record.id,
       "learner-synthetic-reference",
@@ -195,6 +198,106 @@ test("a single-item paid receipt is one page, with the student, item, total and 
     assert.ok(
       text.indexOf("Total paid") < text.indexOf("learner-synthetic-reference"),
     );
+  }
+});
+/** Each word pdftotext finds on page one, with its box. */
+async function pdfWords(bytes: Uint8Array) {
+  const directory = await mkdtemp(join(tmpdir(), "amp-receipt-words-"));
+  try {
+    const path = join(directory, "receipt.pdf");
+    await writeFile(path, bytes);
+    const html = execFileSync(
+      "pdftotext",
+      ["-bbox", "-f", "1", "-l", "1", path, "-"],
+      {
+        encoding: "utf8",
+      },
+    );
+    return [
+      ...html.matchAll(
+        /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g,
+      ),
+    ].map(([, x0, y0, x1, y1, word]) => ({
+      x0: Number(x0),
+      y0: Number(y0),
+      x1: Number(x1),
+      y1: Number(y1),
+      word: word!.replaceAll("&amp;", "&"),
+    }));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+test("a receipt reads as an invoice: header facts, a line-item table, money on one column edge and a payment panel", async () => {
+  const record = structuredClone(syntheticPaymentRecord);
+  record.studentName = "Élodie Muñoz";
+  record.baseline!.invoiceNumber = "SYNTH-0001";
+  record.baseline!.billingName = "Paying Parent";
+  record.baseline!.cardLast4 = "4242";
+  const bytes = await paymentPdf(record);
+  const text = await pdfText(bytes);
+  // The invoice number and date paid share the header, beside the title.
+  assert.match(
+    text,
+    /Invoice number\s+Date paid\s*\nPaid receipt\s+PAID\s+SYNTH-0001\s+Jan 1, 2026/,
+  );
+  assert.match(text, /Seller\s+Student name/);
+  assert.match(text, /Description\s+Qty\s+Amount/);
+  assert.match(text, /Payment method\s+Payment method billing name/);
+  assert.match(text, /Card transaction ID\s+Date paid/);
+  // A plain range for the term.
+  assert.equal(text.includes("end exclusive"), false);
+  assert.match(text, /Purchased term: Jan 1, 2026, [^\n]+ to Jan 1, 2027/);
+  // Every amount, the line item's and each total, ends on one edge.
+  const words = await pdfWords(bytes);
+  const money = words.filter((item) => /^\$\d/.test(item.word));
+  assert.ok(money.length >= 6, String(money.length));
+  for (const item of money)
+    assert.ok(Math.abs(item.x1 - money[0]!.x1) < 0.01, JSON.stringify(item));
+  // Nothing runs off the page's margins.
+  for (const item of words) {
+    assert.ok(item.x0 >= 53 && item.x1 <= 559, JSON.stringify(item));
+    assert.ok(item.y0 >= 20 && item.y1 <= 772, JSON.stringify(item));
+  }
+});
+test("long names and wording stay whole and inside the page", async () => {
+  const record = structuredClone(syntheticPaymentRecord);
+  record.observations = [record.observations[0]!];
+  record.successfulRefundMinor = 0;
+  record.netPaidMinor = record.baseline!.paidMinor;
+  // 60 characters, one word of them longer than the column at full size.
+  record.studentName =
+    "Maximiliana Alexandra Wolfeschlegelsteinhausen-Bergdorffson";
+  record.baseline!.billingName = record.studentName;
+  record.baseline!.profile.product = {
+    title: ("Title" + " extensive reviewed wording".repeat(10)).slice(0, 180),
+    description: (
+      "Description" + " extensive reviewed wording".repeat(10)
+    ).slice(0, 180),
+  };
+  const bytes = await paymentPdf(record);
+  assert.equal((await PDFDocument.load(bytes)).getPageCount(), 1);
+  const words = await pdfWords(bytes);
+  assert.ok(
+    words.some((item) => item.word === "Wolfeschlegelsteinhausen-Bergdorffson"),
+  );
+  for (const item of words) {
+    assert.ok(item.x0 >= 53 && item.x1 <= 559, JSON.stringify(item));
+    assert.ok(item.y0 >= 20 && item.y1 <= 772, JSON.stringify(item));
+  }
+  // The title and a long invoice id beside it do not overlap, on the
+  // receipt or the refund adjustment.
+  const longId = structuredClone(syntheticPaymentRecord);
+  longId.baseline!.invoiceId = "in_1PqRsTuVwXyZaBcDeFgHiJkLmN";
+  for (const adjustment of [undefined, longId.observations[1]!.id]) {
+    const header = (
+      await pdfWords(await paymentPdf(longId, adjustment))
+    ).filter((item) => item.y0 > 80 && item.y1 < 140);
+    const id = header.find((item) => item.word === longId.baseline!.invoiceId);
+    assert.ok(id, "invoice id in the header");
+    for (const item of header)
+      if (item.x0 < id.x0)
+        assert.ok(item.x1 < id.x0 - 8, JSON.stringify([item, id]));
   }
 });
 test("a receipt without a stored name or invoice number labels what it has", async () => {

@@ -45,7 +45,16 @@ Programs that reimburse a card purchase ([commerce](commerce-experience.md#card-
 - **Invoice number**: Stripe's invoice number, captured from the finalized invoice into the baseline of payments recorded from now on. A baseline stored before it has none and never gains one on replay; its receipt labels the Stripe invoice ID as the invoice number.
 - **Card transaction ID**: the Stripe charge ID (`Transaction ID` for other methods).
 
-A paid receipt for one item without refunds is one page. The facts a reviewer checks come first: invoice number, date paid, seller, student name, the item and its term, then subtotal, tax, discounts and fees (always $0.00 on a verified invoice), and the total paid, then the payer and the payment method and transaction ID. The long reference IDs, the time the facts were recorded, the support links and the disclaimers follow in small print. A receipt with refunds lists them and may run longer.
+A paid receipt for one item is one page, and so is one with a refund. It reads as an invoice, in the app's palette:
+
+- **Header:** the AMP wave and name, the title with a PAID marker, and the invoice number and date paid at the right.
+- **Parties:** the seller at the left; the student name (large) and the paying customer at the right.
+- **Line item:** a table (Description, Qty, Amount): the item title, then its description, SKU and purchased term in small type.
+- **Totals:** on the amount column: subtotal, tax, discounts and fees (always $0.00 on a verified invoice), a rule, then Total paid (USD). With refunds, successful refunds and net recorded payment follow.
+- **Payment panel:** payment method, billing name, card transaction ID and date paid, on a tint.
+- **Small print:** reference IDs, when the facts were recorded, what refund statuses mean, support links and disclaimers, at the foot of the last page.
+
+Labels keep their words as written ("Student name", "Invoice number", "Card transaction ID", "Total paid (USD)"), so a reviewer's search finds them. Widths are measured without kerning, as pdf-lib draws, so every amount ends on one edge. Many refunds run onto more pages.
 
 Every input is a stored fact, so each download of a record is byte-identical: the document's "as of" time is when its facts last changed (the latest observation), not the record's verification time, which moves on every webhook replay. Times print in UTC; the payer's time zone is not part of the record, and printing in the reader's zone would change the document between downloads.
 
