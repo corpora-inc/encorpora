@@ -226,23 +226,23 @@ describe("a watch page", () => {
         }).success,
       ).toBe(true);
 
-      // A still where the film has one: the page's first image, one URL.
+      // A still where the film has one, shown (and fetched, first) in the
+      // light theme only: the dark theme shows the card.
       const preload = doc.querySelector('link[rel="preload"][as="image"]');
+      const still = box.querySelector<HTMLElement>(".library-player-still");
+      expect(box.querySelector("img")).toBeNull();
+      expect(box.classList.contains("library-player--still")).toBe(!!film.poster);
       if (film.poster) {
-        const img = box.querySelector("img")!;
-        expect(img.getAttribute("src")).toBe(film.poster.url);
-        expect(img.getAttribute("alt")).toBe("");
-        expect(img.getAttribute("width")).toBe(String(film.poster.width));
-        expect(img.hasAttribute("loading")).toBe(false);
+        expect(still?.getAttribute("style")).toBe(`--library-still:url("${film.poster.url}")`);
+        expect(still?.getAttribute("aria-hidden")).toBe("true");
         expect(preload?.getAttribute("href")).toBe(film.poster.url);
         expect(preload?.getAttribute("fetchpriority")).toBe("high");
-        expect(preload?.hasAttribute("crossorigin")).toBe(img.hasAttribute("crossorigin"));
+        expect(preload?.getAttribute("media")).toBe("(prefers-color-scheme: light)");
         expect(
           doc.querySelector('meta[property="og:image"]')?.getAttribute("content"),
         ).toBe(film.poster.url);
       } else {
-        expect(box.querySelector("img")).toBeNull();
-        expect(box.classList.contains("library-player--card")).toBe(true);
+        expect(still).toBeNull();
         expect(preload).toBeNull();
       }
 
@@ -336,8 +336,6 @@ test("a skill page plays its film and links the film's watch page, by the catalo
   expect(doc.querySelector("video")).toBeNull();
   expect(html).not.toMatch(/\.mp4|VideoObject/);
   expect(doc.querySelector(`meta[name="${DATA.filmPlayerMeta}"]`)).not.toBeNull();
-  // Below the first screen: its still loads lazily.
-  expect(doc.querySelector(`[${DATA.film}] img`)?.getAttribute("loading")).toBe("lazy");
   const watch = doc.querySelector<HTMLAnchorElement>(
     `a[href="${filmPath("rectangle-area")}"]`,
   );

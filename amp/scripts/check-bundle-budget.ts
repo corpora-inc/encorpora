@@ -133,9 +133,10 @@ const budget = {
   libraryCss: 12 * KB,
   /** The film player a library page loads when a visitor presses play
    * (web/library-film.ts: the app's live player, film/player.ts, with React,
-   * KaTeX and the figures it draws), never before: 2026-12-05, 328.8 KB.
+   * KaTeX and the figures it draws), never before: 2026-12-05, 330.3 KB
+   * (with the sliced build of #2708).
    * It replaces a video file: one 90 s film was a 2.6 MB MP4. */
-  libraryFilmJs: 330 * KB,
+  libraryFilmJs: 331 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB. */
   libraryFilmCss: 6 * KB,
 };

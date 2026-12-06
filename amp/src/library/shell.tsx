@@ -222,7 +222,14 @@ export function LibraryDocument({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         {poster && (
-          <link rel="preload" as="image" href={poster} fetchPriority="high" />
+          // Shown in the light theme only (library.css).
+          <link
+            rel="preload"
+            as="image"
+            href={poster}
+            fetchPriority="high"
+            media="(prefers-color-scheme: light)"
+          />
         )}
         <link rel="stylesheet" href={assets.css} data-library-css="" />
         {math && (

@@ -406,7 +406,9 @@ try {
         page.on("pageerror", (error) => errors.push(String(error)));
         const asked: string[] = [];
         page.on("request", (request) => asked.push(`${request.resourceType()} ${request.url()}`));
-        const ofPlayer = (list: string[]) => list.filter((r) => /library-film-|KaTeX_/.test(r));
+        // The player's module and stylesheet (a skill page's own math
+        // faces are the page's, preloaded with it).
+        const ofPlayer = (list: string[]) => list.filter((r) => /library-film-/.test(r));
         const ofFilm = (list: string[]) => list.filter((r) => /\/data\.json|\/audio\.m4a/.test(r));
         await load(page, address);
         const box = page.locator("[data-library-film]").first();

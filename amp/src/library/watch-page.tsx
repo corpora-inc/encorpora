@@ -100,7 +100,7 @@ export function WatchPageView({
         </p>
       </header>
       <section className="library-film" aria-label="Film">
-        <FilmPlayer film={film} lead />
+        <FilmPlayer film={film} />
       </section>
       {film.transcript && (
         <section

@@ -468,17 +468,20 @@ export function mountFilmPlayer(
   audio.onerror = () =>
     fail("The narration could not load. Check your connection and retry.");
   let autoplay = !!options.autoplay;
-  audio.oncanplay = () => {
-    if (film) {
-      disable(false);
-      status.hidden = true;
-      if (autoplay && audio.paused) {
-        autoplay = false;
-        void audio.play().catch((error: unknown) => {
-          console.warn("Lesson film: the browser held playback for a press.", error);
-        });
-      }
+  /** The film shows and its narration can play: the controls work, and a
+   * film asked to start on its own starts, once. */
+  const playable = () => {
+    disable(false);
+    status.hidden = true;
+    if (autoplay && audio.paused) {
+      autoplay = false;
+      void audio.play().catch((error: unknown) => {
+        console.warn("Lesson film: the browser held playback for a press.", error);
+      });
     }
+  };
+  audio.oncanplay = () => {
+    if (film) playable();
   };
   const rates = [0.75, 1, 1.25, 1.5, 2];
   const setRate = (rate: number) => {
@@ -615,10 +618,9 @@ export function mountFilmPlayer(
       // What the narration did meanwhile, as its events say once a film shows.
       if (audio.error)
         fail("The narration could not load. Check your connection and retry.");
-      else if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
-        disable(false);
-        status.hidden = true;
-      } else waiting("Loading narration…");
+      else if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA)
+        playable();
+      else waiting("Loading narration…");
     } catch (error) {
       if (!disposed && !controller.signal.aborted) {
         console.error("Lesson film: the lesson could not load.", error);

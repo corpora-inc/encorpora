@@ -411,22 +411,31 @@ html:has(.library-player .live) body.library {
   display: none;
 }
 
-/* The placeholder: a still (or a card), the play button, title and time. */
+/* The placeholder: a card with the film's title, its length and the play
+   button. */
 .library-player-start {
   position: absolute;
   inset: 0;
   z-index: 1;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--film-bar);
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
   width: 100%;
   margin: 0;
-  padding: 0;
+  padding: var(--space-6) var(--space-5);
   border: 0;
   border-radius: inherit;
-  background: var(--color-surface);
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      var(--color-figure-accent-fill) 0%,
+      transparent 70%
+    ),
+    var(--color-surface-sunken);
   color: var(--color-on-surface);
   font: inherit;
-  text-align: start;
+  text-align: center;
   cursor: pointer;
   transition: opacity 0.25s ease;
 }
@@ -434,17 +443,8 @@ html:has(.library-player .live) body.library {
   outline-offset: -3px;
   border-radius: var(--radius-panel);
 }
-.library-player-poster {
-  grid-area: 1 / 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: var(--color-surface-sunken);
-}
 .library-player-disc {
-  grid-area: 1 / 1;
-  place-self: center;
+  order: 2;
   position: relative;
   width: 72px;
   height: 72px;
@@ -468,106 +468,109 @@ html:has(.library-player .live) body.library {
   transform: scale(1.06);
 }
 .library-player-card {
-  grid-row: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
-  padding: 0 var(--space-4);
-  font-size: var(--text-label);
 }
 .library-player-title {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.library-player-time {
-  flex: none;
-  color: var(--color-muted-text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* No still: a card with the film's title, its length and the play button. */
-.library-player--card .library-player-start {
-  grid-template-rows: none;
-  align-content: center;
-  justify-items: center;
-  gap: var(--space-5);
-  padding: var(--space-6) var(--space-5);
-  background:
-    radial-gradient(
-      120% 90% at 50% 0%,
-      var(--color-figure-accent-fill) 0%,
-      transparent 70%
-    ),
-    var(--color-surface-sunken);
-}
-.library-player--card .library-player-disc {
-  grid-area: auto;
-  order: 2;
-}
-.library-player--card .library-player-card {
-  grid-row: auto;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0;
-  text-align: center;
-}
-.library-player--card .library-player-title {
   max-width: 22em;
   font-family: var(--font-display);
   font-size: clamp(20px, 4.2cqw, 28px);
   font-weight: 600;
   line-height: 1.3;
-  white-space: normal;
   text-wrap: balance;
 }
+.library-player-time {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+.library-player-still {
+  display: none;
+}
 
-/* A tall box with a still: the card, the still at its head. */
-@container (max-width: 559px) {
-  .library-player:not(.library-player--card) .library-player-start {
-    grid-template-rows: none;
-    align-content: center;
-    justify-items: center;
-    gap: var(--space-5);
-    padding: var(--space-5) var(--space-4);
-    background:
-      radial-gradient(
-        120% 90% at 50% 0%,
-        var(--color-figure-accent-fill) 0%,
-        transparent 70%
-      ),
+/* A film's still, where it has one. Stills are drawn on the film's light
+   paper, so they show in the light theme only: in the dark the card stands
+   in, and the still is never fetched (it is a background, set here). */
+@media (prefers-color-scheme: light) {
+  .library-player--still .library-player-still {
+    display: block;
+    width: 100%;
+    background: var(--library-still) center / cover no-repeat
       var(--color-surface-sunken);
   }
-  .library-player:not(.library-player--card) .library-player-poster {
-    grid-area: auto;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-control);
-    box-shadow: 0 1px 8px var(--color-shadow);
-  }
-  .library-player:not(.library-player--card) .library-player-disc {
-    grid-area: auto;
-    order: 2;
-  }
-  .library-player:not(.library-player--card) .library-player-card {
-    grid-row: auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--space-2);
+  /* Wide: the still is the picture, the title and time the bar under it. */
+  .library-player--still .library-player-start {
+    grid-template-rows: minmax(0, 1fr) var(--film-bar);
+    align-content: stretch;
+    justify-items: stretch;
+    gap: 0;
     padding: 0;
-    text-align: center;
+    background: var(--color-surface);
+    text-align: start;
   }
-  .library-player:not(.library-player--card) .library-player-title {
-    font-family: var(--font-display);
-    font-size: clamp(20px, 4.2cqw, 28px);
-    line-height: 1.3;
-    white-space: normal;
-    text-wrap: balance;
+  .library-player--still .library-player-still,
+  .library-player--still .library-player-disc {
+    grid-area: 1 / 1;
+  }
+  .library-player--still .library-player-disc {
+    place-self: center;
+  }
+  .library-player--still .library-player-card {
+    grid-row: 2;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
+  .library-player--still .library-player-title {
+    overflow: hidden;
+    font-family: inherit;
+    font-size: var(--text-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Tall: the card, the still at its head. */
+  @container (max-width: 559px) {
+    .library-player--still .library-player-start {
+      grid-template-rows: none;
+      align-content: center;
+      justify-items: center;
+      gap: var(--space-5);
+      padding: var(--space-5) var(--space-4);
+      background:
+        radial-gradient(
+          120% 90% at 50% 0%,
+          var(--color-figure-accent-fill) 0%,
+          transparent 70%
+        ),
+        var(--color-surface-sunken);
+      text-align: center;
+    }
+    .library-player--still .library-player-still {
+      grid-area: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-control);
+      box-shadow: 0 1px 8px var(--color-shadow);
+    }
+    .library-player--still .library-player-disc {
+      grid-area: auto;
+      place-self: auto;
+    }
+    .library-player--still .library-player-card {
+      grid-row: auto;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: 0;
+    }
+    .library-player--still .library-player-title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 4.2cqw, 28px);
+      white-space: normal;
+    }
   }
 }
 
