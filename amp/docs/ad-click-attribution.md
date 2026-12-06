@@ -21,7 +21,7 @@ configured guide. The server (`src/advertising/ad-click-sources.ts`) accepts a
 page only from the origin that serves it, checks comparisons against the
 versus catalog and guides against the site's slug rule, and stores the
 canonical URL. Learning routes, query strings and other URLs are refused.
-Migration 0169 keeps the same shapes in the table. OpenAI references are
+Migration 0171 keeps the same shapes in the table. OpenAI references are
 recorded only at `/` and `/sign-up`.
 
 `retainAdClick` accepts Google `gclid`, `gbraid` and `wbraid`, or Meta `fbclid`,
