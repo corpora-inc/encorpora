@@ -33,6 +33,7 @@ import { openMenu, practiceHere } from "./ui-controls";
 import { openHome } from "./launcher";
 import { resolveTheme, type Rgba } from "./color-system";
 import { practicePath } from "../src/web/features/spaces/identity";
+import { FIRST_RESULT_ANSWERS } from "../src/learning/first-result";
 
 const chromium = secureChromium(rawChromium);
 const url = process.env.AMP_TEST_DATABASE_URL;
@@ -356,6 +357,15 @@ async function run(look: "calm" | "bold") {
     await page.getByRole("button", { name: /^Next/ }).click();
     await page.locator(".feedback").waitFor({ state: "detached" });
     await page.locator("#answer").waitFor();
+    // Next after the eighth answer opens the first result over the next
+    // problem (learning/first-result.ts); Keep going, then on. Its world
+    // turned under the sheet, so this turn is not watched.
+    if (answered === FIRST_RESULT_ANSWERS) {
+      const keepGoing = page.getByRole("button", { name: "Keep going" });
+      await keepGoing.click();
+      await keepGoing.waitFor({ state: "detached" });
+      continue;
+    }
     // The new problem's world turns (400 ms): one property, every role.
     // Nothing else runs while it does.
     const turned = await page.evaluate(() => performance.now());

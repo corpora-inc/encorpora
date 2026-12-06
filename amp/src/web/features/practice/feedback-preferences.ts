@@ -61,6 +61,31 @@ export const useFeedbackPreferences = create<Preferences>()(
 );
 
 let context: AudioContext | undefined;
+/**
+ * Opens the sound's context ahead of the first answer, while the learner
+ * reads: opening it starts the device's audio, the slowest thing an answer
+ * did (about 130 ms of a slow laptop's main thread), and the first Check
+ * paid it in the task that shows the press and starts the verdict. Only on
+ * a page someone has already pressed or typed in, where the browser lets a
+ * context start without a gesture of its own; otherwise the answer's
+ * gesture opens it, as before (prepareFeedbackSound).
+ */
+export function warmFeedbackSound() {
+  if (
+    context ||
+    !useFeedbackPreferences.getState().sound ||
+    typeof AudioContext === "undefined" ||
+    !(navigator as { userActivation?: { hasBeenActive: boolean } })
+      .userActivation?.hasBeenActive
+  )
+    return;
+  try {
+    context = new AudioContext();
+  } catch (error) {
+    // Sound is optional; the answer's gesture tries again.
+    console.warn("Feedback sound not opened ahead", error);
+  }
+}
 /** Called from the answer gesture so browsers can unlock audio before grading. */
 export function prepareFeedbackSound() {
   if (
