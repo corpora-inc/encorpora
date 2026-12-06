@@ -162,6 +162,8 @@ try {
       .map((item) => ({ id: item.id, observedAt: item.observedAt })),
   };
   let mode: "records" | "review" | "empty" | "error" = "records";
+  // The student name the synthetic server holds for the payment.
+  let studentName: string | null = null;
   const user = {
     id: "payment-fixture",
     name: "Sample parent",
@@ -216,18 +218,26 @@ try {
       return route.fulfill({ json: { requests: [] } });
     if (path === "/api/v1/payments/reimbursement-programs")
       return route.fulfill({ json: { programs } });
+    if (path.endsWith("/student-name")) {
+      const name = String(request.postDataJSON().studentName);
+      if (studentName && studentName !== name)
+        return route.fulfill({
+          status: 409,
+          json: { error: "student_name_fixed" },
+        });
+      studentName = name;
+      return route.fulfill({ json: { studentName } });
+    }
     if (path.endsWith(".pdf")) {
       const details = request.method() === "POST" ? request.postDataJSON() : {};
-      if (details.programId && !details.learnerName?.trim())
+      if (details.programId && !studentName)
         return route.fulfill({
           status: 400,
-          json: { error: "receipt_learner_name_required" },
+          json: { error: "receipt_student_name_required" },
         });
       return route.fulfill({
         contentType: "application/pdf",
-        body: Buffer.from(
-          await paymentPdf(record, undefined, details.learnerName),
-        ),
+        body: Buffer.from(await paymentPdf({ ...record, studentName })),
       });
     }
     if (path === "/api/v1/payments")
@@ -242,6 +252,7 @@ try {
                     : [
                         {
                           ...summary,
+                          studentName,
                           status: mode === "review" ? "review" : "verified",
                         },
                       ],
@@ -317,46 +328,73 @@ try {
       .filter({ hasText: "Your PDF is ready" })
       .waitFor();
   }
-  // A program that needs the learner's name: asked for inline, then printed.
+  // A program that needs the student's name: asked for once, saved with the
+  // payment, then shown fixed and printed on every download.
   for (const size of [
     { width: 320, height: 568 },
     { width: 390, height: 844 },
+    { width: 1024, height: 768 },
     { width: 1280, height: 900 },
   ]) {
+    studentName = null;
     await page.setViewportSize(size);
     await receipts();
     await item().first().click();
-    await page.getByText("Add details for reimbursement").click();
-    await choose(
-      page.getByRole("button", { name: "Reimbursement program (optional)" }),
-      programs[0]!.id,
-    );
+    await page.getByText("Reimbursement program", { exact: true }).click();
+    const programField = page.getByRole("button", {
+      name: "Program",
+      exact: true,
+    });
+    // Any resize closes an open list (ui/popover-owner.ts); on a loaded
+    // machine the viewport change above can land after the list opens. A
+    // closed list is opened again, at most twice more.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await choose(programField, programs[0]!.id);
+        break;
+      } catch (error) {
+        if (attempt === 3) throw error;
+        console.warn(`Program list closed before the choice (${attempt})`);
+      }
+    }
     await page.getByRole("button", { name: "Download receipt" }).click();
     await page
       .getByRole("alert")
-      .filter({ hasText: "Enter the learner name required by your program." })
+      .filter({ hasText: "Save the student name your program requires." })
       .waitFor();
-    await page
-      .getByRole("textbox", { name: /Learner name/ })
-      .fill("Élodie Muñoz");
-    await page.getByRole("alert").waitFor({ state: "detached" });
-    await shot(`receipt-details-${size.width}`);
-    const saved = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download receipt" }).click();
-    const named = await saved;
-    const path = new URL(`named-receipt-${size.width}.pdf`, directory).pathname;
-    await named.saveAs(path);
+    const field = page.getByRole("textbox", { name: "Student name" });
+    await field.fill("测试");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByText(/basic Latin letters/).waitFor();
+    assert.equal(studentName, null, "an unprintable name is not sent");
+    await field.fill("Élodie Muñoz");
+    await shot(`student-name-${size.width}`);
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByText("To correct it, email support@corpora.inc.").waitFor();
+    assert.equal(await field.count(), 0, "a saved name is not asked again");
+    await shot(`student-name-saved-${size.width}`);
+    for (const attempt of [1, 2]) {
+      const saved = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Download receipt" }).click();
+      const path = new URL(
+        `named-receipt-${size.width}-${attempt}.pdf`,
+        directory,
+      ).pathname;
+      await (await saved).saveAs(path);
+      assert.ok(
+        execFileSync("pdftotext", [path, "-"], { encoding: "utf8" }).includes(
+          "Élodie Muñoz",
+        ),
+      );
+    }
     assert.ok(
-      execFileSync("pdftotext", [path, "-"], { encoding: "utf8" }).includes(
-        "Élodie Muñoz",
+      (
+        await readFile(new URL(`named-receipt-${size.width}-1.pdf`, directory))
+      ).equals(
+        await readFile(new URL(`named-receipt-${size.width}-2.pdf`, directory)),
       ),
+      "every download is the same receipt",
     );
-    await page.getByRole("textbox", { name: /Learner name/ }).fill("测试");
-    await page.getByRole("button", { name: "Download receipt" }).click();
-    await page
-      .getByRole("alert")
-      .filter({ hasText: "basic Latin letters" })
-      .waitFor();
   }
   // A payment still being checked offers no download; none, and a failed
   // read, say so in place.
@@ -400,7 +438,7 @@ try {
   await shot("detail-125-percent");
   assert.deepEqual(failures, []);
   console.log(
-    "Receipts: PDF text/raster proof, Billing's list and detail, reimbursement name, review, empty and error passed.",
+    "Receipts: PDF text/raster proof, Billing's list and detail, stored student name, review, empty and error passed.",
   );
 } finally {
   await browser.close();

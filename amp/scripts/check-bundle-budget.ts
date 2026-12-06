@@ -99,8 +99,11 @@ const budget = {
   entryJs: 300.5 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
-   * for "Try it free" and the visit it resumes. */
-  pitchJs: 160 * KB,
+   * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
+   * 163,848 B, 8 B over 160 KB: the guarantee's footnote says a purchase a
+   * scholarship program reimbursed is refunded to that program
+   * (features/billing/guarantee.ts `REIMBURSED_REFUND_RULE`). */
+  pitchJs: 160.2 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */

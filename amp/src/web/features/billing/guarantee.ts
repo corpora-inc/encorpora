@@ -14,8 +14,11 @@ export const REFUND_POLICY_URL = "https://corpora.inc/legal/refund/";
 export const GUARANTEE_LINE = "30‑day money‑back guarantee*";
 /** Without its asterisk: where the asterisk is a link to the policy. */
 export const GUARANTEE_SHORT = "30‑day money‑back";
-export const GUARANTEE_FOOTNOTE =
-  "*Refunds go back the way you paid: to your card, or to your child’s education‑fund account. A few education programs don’t allow refunds; if yours is one, we’ll tell you before you pay.";
+/** A card purchase a scholarship program reimbursed is refunded to the
+ * program (funding-purchase/refund-terms.ts says which programs and why). */
+export const REIMBURSED_REFUND_RULE =
+  "If a scholarship program reimbursed the purchase, the refund goes to that program, not to the card.";
+export const GUARANTEE_FOOTNOTE = `*Refunds go back the way you paid: to your card, or to the education‑fund account. ${REIMBURSED_REFUND_RULE} A few education programs don’t allow refunds; if yours is one, we’ll tell you before you pay.`;
 
 /** Whole dollars read "$599"; an amount with cents keeps them ("$49.50"). */
 export function formatPrice(minor: number) {

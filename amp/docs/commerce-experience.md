@@ -70,6 +70,23 @@ Consent withdrawal must not hide billing management or make renewal cancellation
 
 For Stripe annual licenses, a failed renewal creates no new term. Full successful refunds revoke the corresponding invoice's access; pending refunds do not. Partial refunds preserve access and require financial reconciliation under the implemented policy. Refund initiation is an authorized support operation, not a public API. Display refund status using confirmed provider evidence, not an agent's promise or a pending request.
 
+## Card purchases a program reimburses
+
+Some programs have the family pay first and reimburse a paid receipt: Utah's Carson Smith Opportunity Scholarship through Children First Education Fund (CFEF), Utah Fits All and Wyoming's ESA through Odyssey, and Florida through Step Up. These families buy through card checkout. They are not funded offers: do not add these programs to `fundedPrograms` or the funded-invoice route, whose screens say the program pays.
+
+The paid receipt is what the family submits ([payment records](payment-records.md)). It prints the student name the parent saved once for that payment, the invoice number, the card transaction ID, the item, the term and the amount, and it is the same document on every download. A parent who needs a different student name asks support.
+
+### Refunds after reimbursement
+
+A refund of a reimbursed purchase belongs to the program, not to the parent. CFEF's provider attestation: "any refunds will be returned directly to the Children First Education Fund." Stripe can refund only to the card, and AMP cannot see a family's claim, so support asks first:
+
+1. Before any refund of a card purchase, ask whether it was submitted to a program for reimbursement, or reimbursed.
+2. **Reimbursed:** pay the refund to the program directly, by its refund instructions, citing the student name and invoice number. Do not refund the card.
+3. **Submitted, not yet paid:** ask the program how to proceed before refunding.
+4. **Never submitted:** refund the card as usual.
+
+Record which case applied with the refund. Parents read the rule in the guarantee's footnote (`REIMBURSED_REFUND_RULE`, `src/web/features/billing/guarantee.ts`) and on the [refund policy](https://corpora.inc/legal/refund/).
+
 ## Native purchases
 
 An iOS or Android purchase must use the applicable store purchase route when required, with server verification, durable transaction identity, renewal/refund notifications, restoration, and account linking. Display store-managed subscriptions and the correct store management action. A browser subscription must not masquerade as a restored store purchase. Do not create a second subscription because a parent changed devices or platforms.

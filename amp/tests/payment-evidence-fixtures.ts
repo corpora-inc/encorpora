@@ -30,6 +30,7 @@ export const syntheticPaymentRecord: PaymentHistoryItem = {
   id: "2db17bfd-7171-485d-8b06-c1e01d753c21",
   createdAt: "2026-01-01T00:00:00.000Z",
   learnerReference: "learner-synthetic-reference",
+  studentName: null,
   status: "verified",
   observedAt: "2026-10-17T09:00:00.000Z",
   successfulRefundMinor: 0,

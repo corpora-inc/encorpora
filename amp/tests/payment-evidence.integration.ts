@@ -56,6 +56,7 @@ test(
         ...f.invoice,
         billing_reason: "subscription_create",
         customer_name: "Invoice Parent" as string | undefined,
+        number: "SYNTH-0001" as string | undefined,
         amount_overpaid: 0,
         amount_shipping: 0,
         starting_balance: 0,
@@ -222,36 +223,125 @@ test(
       assert.equal(history[0]!.baseline!.cardLast4, "4242");
       assert.equal(history[0]!.baseline!.billingName, "Élodie Parent");
       assert.equal(history[0]!.baseline!.invoiceCustomerName, "Invoice Parent");
-      for (const [authorization, payload, status] of [
-        ["Bearer parent", { programId: "fixture-program" }, 400],
-        ["Bearer other", { learnerName: "Jo Example" }, 404],
-        ["", { learnerName: "Jo Example" }, 401],
-        ["Bearer parent", { learnerName: "测试" }, 400],
-        [
-          "Bearer parent",
-          { learnerName: "Jo Example", programId: "unknown" },
-          400,
-        ],
-        [
-          "Bearer parent",
-          { learnerName: "Jo Example", programId: "fixture-program" },
-          200,
-        ],
-      ] as const) {
-        const response = await app.inject({
+      assert.equal(history[0]!.baseline!.invoiceNumber, "SYNTH-0001");
+      assert.equal(history[0]!.studentName, null);
+      const post = (authorization: string, payload: object) =>
+        app.inject({
           method: "POST",
           url: receiptPost,
           headers: { authorization },
           payload,
         });
-        assert.equal(response.statusCode, status, response.body.slice(0, 100));
-        assert.equal(response.headers["cache-control"], "no-store");
-      }
+      // A program that requires the student's name refuses until one is saved.
+      const unnamed = await post("Bearer parent", {
+        programId: "fixture-program",
+      });
+      assert.equal(unnamed.statusCode, 400);
+      assert.equal(unnamed.json().error, "receipt_student_name_required");
+      // A name sent with a download (older clients) is not printed or stored.
+      const ignored = await post("Bearer parent", {
+        learnerName: "Jo Example",
+      });
+      assert.equal(ignored.statusCode, 200);
       assert.equal(
         JSON.stringify((await paymentHistory(pool, "parent"))[0]).includes(
           "Jo Example",
         ),
         false,
+      );
+      const nameUrl = `/api/v1/payments/${history[0]!.id}/student-name`;
+      const saveName = (authorization: string, payload: unknown) =>
+        app.inject({
+          method: "PUT",
+          url: nameUrl,
+          headers: { authorization },
+          payload: payload as object,
+        });
+      for (const [authorization, payload, status] of [
+        ["", { studentName: "Ada Example" }, 401],
+        ["Bearer other", { studentName: "Ada Example" }, 404],
+        ["Bearer parent", { studentName: "测试" }, 400],
+        ["Bearer parent", { studentName: "  " }, 400],
+        ["Bearer parent", { studentName: "Ada Example", extra: 1 }, 400],
+      ] as const) {
+        const response = await saveName(authorization, payload);
+        assert.equal(response.statusCode, status, response.body.slice(0, 100));
+        assert.equal(response.headers["cache-control"], "no-store");
+      }
+      assert.equal(
+        (await paymentHistory(pool, "parent"))[0]!.studentName,
+        null,
+      );
+      const saved = await saveName("Bearer parent", {
+        studentName: " E\u0301lodie Example ",
+      });
+      assert.equal(saved.statusCode, 200, saved.body);
+      assert.deepEqual(saved.json(), { studentName: "Élodie Example" });
+      // A retry of the same name succeeds; any other name is refused.
+      assert.equal(
+        (await saveName("Bearer parent", { studentName: "Élodie Example" }))
+          .statusCode,
+        200,
+      );
+      const renamed = await saveName("Bearer parent", {
+        studentName: "Other Example",
+      });
+      assert.equal(renamed.statusCode, 409);
+      assert.equal(renamed.json().error, "student_name_fixed");
+      assert.equal(
+        (await paymentHistory(pool, "parent"))[0]!.studentName,
+        "Élodie Example",
+      );
+      // The table refuses a change from any other path, too.
+      await assert.rejects(
+        pool.query(
+          "UPDATE amp_payment_records SET student_name='Other Example' WHERE id=$1",
+          [history[0]!.id],
+        ),
+        /student name is fixed/,
+      );
+      await assert.rejects(
+        pool.query(
+          "UPDATE amp_payment_records SET student_name=NULL,student_name_recorded_at=NULL WHERE id=$1",
+          [history[0]!.id],
+        ),
+        /student name is fixed/,
+      );
+      // Every download is the same document and prints the stored name.
+      const named = await post("Bearer parent", {
+        programId: "fixture-program",
+      });
+      assert.equal(named.statusCode, 200, named.body.slice(0, 100));
+      const again = await app.inject({
+        url: receiptUrl,
+        headers: { authorization: "Bearer parent" },
+      });
+      await send("invoice.paid", invoice.id); // a replay between downloads
+      await billing.runBatch();
+      const later = await app.inject({
+        url: receiptUrl,
+        headers: { authorization: "Bearer parent" },
+      });
+      assert.ok(named.rawPayload.equals(again.rawPayload));
+      assert.ok(named.rawPayload.equals(later.rawPayload));
+      // Support corrects a name in a transaction that says so.
+      const support = await pool.connect();
+      try {
+        await support.query("BEGIN");
+        await support.query(
+          "SET LOCAL amp.payment_student_name_correction = 'support'",
+        );
+        await support.query(
+          "UPDATE amp_payment_records SET student_name='Elodie Example',student_name_recorded_at=clock_timestamp() WHERE id=$1",
+          [history[0]!.id],
+        );
+        await support.query("COMMIT");
+      } finally {
+        support.release();
+      }
+      assert.equal(
+        (await paymentHistory(pool, "parent"))[0]!.studentName,
+        "Elodie Example",
       );
 
       await app.inject({
@@ -406,6 +496,7 @@ test(
       }
       // A second, genuine annual invoice arrives after consent withdrawal. Financial facts commit; access cannot activate.
       invoice.customer_name = undefined;
+      invoice.number = undefined;
       cardLast4 = undefined;
       billingName = undefined;
       paymentMethod = undefined; // A legacy record has no stored method evidence.
@@ -445,6 +536,18 @@ test(
       )!;
       const legacyBaseline = JSON.stringify(legacy.baseline);
       assert.equal(legacy.baseline!.paymentMethod, undefined);
+      assert.equal(legacy.baseline!.invoiceNumber, undefined);
+      assert.equal(
+        (
+          await app.inject({
+            method: "PUT",
+            url: `/api/v1/payments/${legacy.id}/student-name`,
+            headers: { authorization: "Bearer parent" },
+            payload: { studentName: "Jo Example" },
+          })
+        ).statusCode,
+        200,
+      );
       const incomplete = await app.inject({
         method: "POST",
         url: `/api/v1/payments/${legacy.id}/receipt.pdf`,
@@ -460,6 +563,7 @@ test(
       cardLast4 = "1234";
       billingName = "Later Changed Name";
       invoice.customer_name = "Newer Invoice Name";
+      invoice.number = "SYNTH-0002"; // not added to a baseline stored without one
       await send("invoice.paid", invoice.id);
       await billing.runBatch();
       const replayedLegacy = (await paymentHistory(pool, "parent")).find(

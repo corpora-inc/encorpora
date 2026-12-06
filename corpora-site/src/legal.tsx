@@ -211,7 +211,10 @@ export function Legal({
             the learner’s profile or enter campaign reports. Unconverted
             requests are removed under the request-retention rules; linked
             invoices follow financial-record retention. The parent submits the
-            invoice through the program’s payment service.
+            invoice through the program’s payment service. A student name a
+            parent saves for a card receipt, for a program that reimburses the
+            purchase, is stored with that payment the same way and printed on
+            its receipt.
           </p>
           <h2>Education-fund purchase measurement</h2>
           <p>
@@ -542,8 +545,10 @@ export function Legal({
           <p>
             Contact <Contact config={config} /> with the parent account email
             and order or receipt reference. Do not include card numbers or a
-            child’s learning records. We will confirm the request and process an
-            eligible refund to the original payment method. Bank and
+            child’s learning records. Tell us if you submitted the purchase to
+            a scholarship program for reimbursement. We will confirm the
+            request and process an eligible refund to the original payment
+            method, or to the program as described below. Bank and
             payment-provider processing times vary.
           </p>
           <h2>Access and renewal</h2>
@@ -557,10 +562,12 @@ export function Legal({
           <h2>Personal payments and reimbursement</h2>
           <p>
             Our 30-day full-refund policy applies when you pay personally,
-            including when you later request or receive reimbursement. Tell us
-            and your program about the refund, correct any pending claim, and
-            follow the program’s instructions to return reimbursed funds. Do not
-            retain reimbursement for a refunded purchase.
+            including when you later request or receive reimbursement. If a
+            scholarship program reimbursed the purchase, the refund goes to that
+            program, not to your card; we pay it to the program directly. If
+            your claim is still pending, tell us and your program before we
+            refund, and correct the claim. Do not retain reimbursement for a
+            refunded purchase.
           </p>
           <h2>Arkansas EFA DirectPay purchases</h2>
           <p>
