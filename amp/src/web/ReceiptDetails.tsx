@@ -1,33 +1,86 @@
 import { Select } from "./PremiumControls";
+import { Button } from "./ui/Button";
 import { TextField } from "./ui/TextField";
 import { receiptFields } from "../billing/evidence/reimbursement.js";
 import { useReimbursementPrograms } from "./ReimbursementGuide.js";
+
+/** The student's name for one payment: asked once, then shown as fixed. */
+export function ReceiptStudentName({
+  saved,
+  draft,
+  error,
+  busy,
+  onDraft,
+  onSave,
+}: {
+  saved: string | null;
+  draft: string;
+  error: string;
+  busy: boolean;
+  onDraft: (name: string) => void;
+  onSave: () => void;
+}) {
+  if (saved)
+    return (
+      <div className="receipt-student">
+        <span className="receipt-student-label">Student name</span>
+        <strong className="receipt-student-name">{saved}</strong>
+        <p>To correct it, email support@corpora.inc.</p>
+      </div>
+    );
+  return (
+    <form
+      className="receipt-student receipt-student-form"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave();
+      }}
+    >
+      <TextField
+        label="Student name"
+        hint="Printed on the receipt. Fixed once saved."
+        value={draft}
+        maxLength={120}
+        autoComplete="off"
+        error={error || undefined}
+        onChange={(event) => onDraft(event.target.value)}
+      />
+      <Button
+        type="submit"
+        variant="secondary"
+        disabled={busy || !draft.trim()}
+        aria-busy={busy || undefined}
+      >
+        Save
+      </Button>
+    </form>
+  );
+}
+
+/** A reimbursement program's receipt checklist, where programs are configured. */
 export function ReceiptDetails({
   token,
-  learnerName,
   programId,
-  onName,
   onProgram,
+  className,
 }: {
   token: string;
-  learnerName: string;
   programId: string;
-  onName: (name: string) => void;
   onProgram: (id: string) => void;
+  className?: string;
 }) {
   const programs = useReimbursementPrograms(token);
   const program = programs?.find((p) => p.id === programId);
+  if (!programs?.length) return null;
   return (
-    <section
-      className="receipt-details"
-      aria-labelledby="receipt-details-title"
-    >
-      <h2 id="receipt-details-title">Receipt details</h2>
-      {!!programs?.length && (
+    <details className={className}>
+      <summary>Reimbursement program</summary>
+      <section className="receipt-details" aria-label="Reimbursement program">
         <label>
-          Reimbursement program (optional)
+          Program
           <Select
-            aria-label="Reimbursement program (optional)"
+            aria-label="Program"
             value={programId}
             onValueChange={(e) => onProgram(e)}
           >
@@ -39,36 +92,19 @@ export function ReceiptDetails({
             ))}
           </Select>
         </label>
-      )}
-      <TextField
-        label={`Learner name ${
-          program?.requiredFields.includes("learnerName")
-            ? "(required by program)"
-            : "(optional)"
-        }`}
-        value={learnerName}
-        maxLength={120}
-        autoComplete="off"
-        onChange={(e) => onName(e.target.value)}
-        aria-describedby="receipt-name-help"
-      />
-      <p id="receipt-name-help">
-        Added only to this download; not saved to the account. This PDF supports
-        basic Latin letters and some accents. Contact purchase support if the
-        font cannot print your name.
-      </p>
-      {program && (
-        <details>
-          <summary>Receipt requirements</summary>
-          <p>{program.programName}</p>
-          <ul>
-            {program.requiredFields.map((field) => (
-              <li key={field}>{receiptFields[field]}</li>
-            ))}
-          </ul>
-          <p>Your program may require additional documents.</p>
-        </details>
-      )}
-    </section>
+        {program && (
+          <details>
+            <summary>Receipt requirements</summary>
+            <p>{program.programName}</p>
+            <ul>
+              {program.requiredFields.map((field) => (
+                <li key={field}>{receiptFields[field]}</li>
+              ))}
+            </ul>
+            <p>Your program may require additional documents.</p>
+          </details>
+        )}
+      </section>
+    </details>
   );
 }

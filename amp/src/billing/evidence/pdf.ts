@@ -6,7 +6,6 @@ import {
   type PDFPage,
 } from "pdf-lib";
 import type { PaymentHistoryItem } from "./contracts.js";
-import { receiptRequestSchema } from "./reimbursement.js";
 import { BillingError } from "../stripe/config.js";
 export const paymentMoney = (minor: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -22,12 +21,11 @@ function date(value: string | number) {
     " UTC"
   );
 }
+/** Every input is a stored fact, so a record downloads the same each time. */
 export async function paymentPdf(
   record: PaymentHistoryItem,
   adjustmentId?: string,
-  learnerName?: string,
 ): Promise<Uint8Array> {
-  learnerName = receiptRequestSchema.parse({ learnerName }).learnerName;
   const b = record.baseline;
   if (!b || record.status !== "verified")
     throw new BillingError("payment_record_requires_review");
@@ -40,13 +38,18 @@ export async function paymentPdf(
       (selected === 0 && !record.observations[0]?.refunds.length))
   )
     throw new BillingError("adjustment_not_found", 404);
+  // When the recorded facts last changed. The record's own verification time
+  // moves on every webhook replay; printing it would change the receipt.
+  const factsAsOf =
+    record.observations.at(-1)?.observedAt ??
+    new Date(b.paidAt * 1000).toISOString();
   const document = await PDFDocument.create();
   document.setTitle(
     adjustmentId ? "Payment refund adjustment" : "Paid receipt",
   );
   document.setAuthor(b.profile.seller.legalName);
   document.setCreationDate(new Date(b.paidAt * 1000));
-  document.setModificationDate(new Date(record.observedAt));
+  document.setModificationDate(new Date(factsAsOf));
   const regular = await document.embedFont(StandardFonts.Helvetica),
     bold = await document.embedFont(StandardFonts.HelveticaBold);
   const ink = rgb(0.07, 0.22, 0.2),
@@ -136,6 +139,9 @@ export async function paymentPdf(
     false,
     12,
   );
+  // Stripe's invoice number when it was captured; older records carry only
+  // the invoice id, which then is the number.
+  field("Invoice number", b.invoiceNumber ?? b.invoiceId);
   field(
     "Seller",
     [
@@ -167,10 +173,10 @@ export async function paymentPdf(
         : "Name recorded; this PDF font cannot display it. Contact purchase support for name evidence.",
     );
   }
+  if (record.studentName) identityField("Student name", record.studentName);
   identityField("Paying customer (finalized invoice)", b.invoiceCustomerName);
   if (b.billingName)
     identityField("Payment method billing name", b.billingName);
-  if (learnerName) field("Learner name (entered by parent)", learnerName);
   field(
     "Payment method",
     b.paymentMethod
@@ -179,8 +185,12 @@ export async function paymentPdf(
       : "Not recorded; contact purchase support for payment-method evidence.",
   );
   field(
+    b.paymentMethod === "card" ? "Card transaction ID" : "Transaction ID",
+    b.chargeId,
+  );
+  field(
     "References",
-    `Payment record: ${record.id}\nInvoice: ${b.invoiceId}\nLearner reference: ${record.learnerReference ?? "Not assigned at purchase"}`,
+    `Payment record: ${record.id}${b.invoiceNumber ? `\nInvoice ID: ${b.invoiceId}` : ""}\nLearner reference: ${record.learnerReference ?? "Not assigned at purchase"}`,
   );
   field(
     "Paid / purchased term",
@@ -237,7 +247,7 @@ export async function paymentPdf(
       15,
       true,
     );
-    field("Last verified", date(record.observedAt));
+    field("Recorded facts as of", date(factsAsOf));
     const refunds = record.observations.at(-1)?.refunds ?? [];
     for (const refund of refunds)
       field(

@@ -8,8 +8,8 @@ import { qk } from "../../lib/keys";
 import { jsonOrNull, reportError } from "../../lib/report-error";
 import { useSession } from "../../lib/session";
 import { requestFetch } from "../../lib/request-transport";
-import { ReceiptDetails } from "../../ReceiptDetails";
-import { receiptRequestSchema } from "../../../billing/evidence/reimbursement.js";
+import { ReceiptDetails, ReceiptStudentName } from "../../ReceiptDetails";
+import { studentNameSchema } from "../../../billing/evidence/reimbursement.js";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { PageSection } from "../../ui/PageSection";
@@ -17,6 +17,8 @@ import styles from "./BillingPage.module.css";
 
 const payment = z.object({
   id: z.string(),
+  learnerReference: z.string().nullable().optional(),
+  studentName: z.string().nullable().optional(),
   status: z.enum(["verified", "review"]),
   productTitle: z.string().nullable(),
   paidAt: z.number().nullable(),
@@ -43,8 +45,7 @@ export const receiptsOptions = (session: AuthSession, cursor: string | null) =>
   });
 /** A receipt download the server refuses for a reason the parent can fix. */
 const RECEIPT_REFUSALS: Record<string, string> = {
-  receipt_learner_name_required:
-    "Enter the learner name required by your program.",
+  receipt_student_name_required: "Save the student name your program requires.",
   reimbursement_program_unavailable:
     "This reimbursement program is unavailable. Select another program or Personal records.",
   receipt_payment_method_unavailable:
@@ -64,19 +65,40 @@ export function Receipts({
   const all = [...previous, ...(records.data?.records ?? [])];
   const record = all.find((p) => p.id === selected);
   const [name, setName] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [saving, setSaving] = useState(false);
+  // Names saved on this screen, by payment, until the list is read again.
+  const [savedNames, setSavedNames] = useState<Record<string, string>>({});
+  const studentName = record
+    ? (savedNames[record.id] ?? record.studentName ?? null)
+    : null;
   const [program, setProgram] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [downloaded, setDownloaded] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => {
-    setName("");
+    // A renewal for the same learner starts from the name saved before.
+    setName(
+      (record &&
+        all.find(
+          (p) =>
+            p.id !== record.id &&
+            p.studentName &&
+            record.learnerReference &&
+            p.learnerReference === record.learnerReference,
+        )?.studentName) ??
+        "",
+    );
+    setNameError("");
+    setSaving(false);
     setProgram("");
     setError("");
     setDownloaded(false);
     setBusy(false);
     return () => pending.current?.abort();
-  }, [selected]);
+    // Once per receipt opened (and once more when a linked one arrives).
+  }, [selected, !!record]);
   // A receipt link can point beyond the first page; fetch forward until it is found.
   useEffect(() => {
     if (
@@ -89,20 +111,57 @@ export function Receipts({
       setCursor(records.data.nextCursor);
     }
   }, [selected, record, records.data, records.isFetching]);
-  async function download(adjustment?: string) {
-    if (!record || busy) return;
+  async function saveName() {
+    if (!record || saving || studentName) return;
     // The PDF's font prints basic Latin letters and some accents: a name it
     // can't print is said before anything is sent.
-    if (
-      !adjustment &&
-      !receiptRequestSchema.safeParse({ learnerName: name.trim() }).success
-    ) {
-      setError(
-        "This PDF supports basic Latin letters and some accents. Contact purchase support if the font cannot print your name.",
+    const parsed = studentNameSchema.safeParse(name);
+    if (!parsed.success) {
+      setNameError(
+        name.trim()
+          ? "The receipt prints basic Latin letters and some accents. Email support@corpora.inc if it can’t print this name."
+          : "Enter the student name.",
       );
-      setDownloaded(false);
       return;
     }
+    setSaving(true);
+    setNameError("");
+    setError("");
+    try {
+      const saved = await request(
+        `/payments/${encodeURIComponent(record.id)}/student-name`,
+        z.object({ studentName: z.string() }),
+        {
+          token: session.token,
+          method: "PUT",
+          body: { studentName: parsed.data },
+        },
+      );
+      setSavedNames((names) => ({
+        ...names,
+        [record.id]: saved.studentName,
+      }));
+      void records.refetch();
+    } catch (cause) {
+      const fixed =
+        cause instanceof AppError && cause.code === "student_name_fixed";
+      const message = reportError(cause, {
+        doing: "save a student name",
+        fallback: "The name didn’t save. Check your connection and try again.",
+        details: { payment: record.id },
+      });
+      setNameError(
+        fixed
+          ? "This payment already has a student name. Email support@corpora.inc to correct it."
+          : message,
+      );
+      if (fixed) void records.refetch();
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function download(adjustment?: string) {
+    if (!record || busy) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -117,12 +176,10 @@ export function Receipts({
             authorization: `Bearer ${session.token}`,
             "content-type": "application/json",
           },
+          // The receipt prints only what is stored for the payment.
           body: adjustment
             ? undefined
-            : JSON.stringify({
-                learnerName: name.trim(),
-                ...(program ? { programId: program } : {}),
-              }),
+            : JSON.stringify(program ? { programId: program } : {}),
           signal: controller.signal,
         },
       );
@@ -215,6 +272,18 @@ export function Receipts({
           </div>
           {record.status === "verified" ? (
             <>
+              <ReceiptStudentName
+                saved={studentName}
+                draft={name}
+                error={nameError}
+                busy={saving}
+                onDraft={(value) => {
+                  setName(value);
+                  setNameError("");
+                  setError("");
+                }}
+                onSave={() => void saveName()}
+              />
               <Button
                 variant="primary"
                 disabled={busy}
@@ -223,22 +292,15 @@ export function Receipts({
               >
                 Download receipt
               </Button>
-              <details className={styles.reimbursement}>
-                <summary>Add details for reimbursement</summary>
-                <ReceiptDetails
-                  token={session.token}
-                  learnerName={name}
-                  programId={program}
-                  onName={(value) => {
-                    setName(value);
-                    setError("");
-                  }}
-                  onProgram={(value) => {
-                    setProgram(value);
-                    setError("");
-                  }}
-                />
-              </details>
+              <ReceiptDetails
+                className={styles.reimbursement}
+                token={session.token}
+                programId={program}
+                onProgram={(value) => {
+                  setProgram(value);
+                  setError("");
+                }}
+              />
               {!!record.adjustments.length && (
                 <div className={styles.refunds}>
                   <h3>Refunds</h3>

@@ -1199,7 +1199,7 @@ export class FamilyRepository {
       ) {
         datasets.push([
           "payment-record",
-          "SELECT jsonb_build_object('id',id,'learnerReference',learner_id,'baseline',baseline,'status',status,'observedAt',observed_at) AS value FROM amp_payment_records WHERE account_id=$1 ORDER BY observed_at,id",
+          "SELECT jsonb_build_object('id',id,'learnerReference',learner_id,'studentName',student_name,'studentNameRecordedAt',student_name_recorded_at,'baseline',baseline,'status',status,'observedAt',observed_at) AS value FROM amp_payment_records WHERE account_id=$1 ORDER BY observed_at,id",
         ]);
         datasets.push([
           "payment-reconciliation-hold",

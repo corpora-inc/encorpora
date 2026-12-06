@@ -129,6 +129,11 @@ export async function recordFinancialEvidence(
           ? { invoiceCustomerName: observation.invoiceCustomerName }
           : {}
         : {}),
+      ...(!stored.baseline || stored.baseline.invoiceNumber !== undefined
+        ? observation.invoiceNumber
+          ? { invoiceNumber: observation.invoiceNumber }
+          : {}
+        : {}),
       invoiceReason: observation.invoiceReason,
       invoiceId: payment.invoiceId,
       chargeId: payment.chargeId,
@@ -201,6 +206,7 @@ export async function recordFinancialEvidence(
     delete observation.cardLast4;
     delete observation.billingName;
     delete observation.invoiceCustomerName;
+    delete observation.invoiceNumber;
     financial = { kind: "verified", observation };
   }
   const digest = evidenceDigest(financial);
@@ -226,7 +232,7 @@ export async function paymentHistory(
 ): Promise<PaymentHistoryItem[]> {
   // One statement gives baseline, status, and observation history one MVCC snapshot.
   const records = await pool.query(
-    `SELECT r.id,r.created_at,r.learner_id,r.baseline,
+    `SELECT r.id,r.created_at,r.learner_id,r.student_name,r.baseline,
     CASE WHEN EXISTS(SELECT 1 FROM amp_payment_holds h WHERE h.namespace=r.namespace AND h.invoice_id=r.invoice_id) THEN 'review' ELSE r.status END AS status,r.observed_at,
     COALESCE((SELECT jsonb_agg(jsonb_build_object('id',o.id,'observation',o.observation,'observedAt',o.observed_at) ORDER BY o.sequence) FROM amp_payment_observations o WHERE o.record_id=r.id),'[]'::jsonb) AS history
     FROM amp_payment_records r WHERE r.account_id=$1 AND ($2::uuid IS NULL OR r.id=$2) AND ($3::timestamptz IS NULL OR (r.created_at,r.id)<($3::timestamptz,$4::uuid)) ORDER BY r.created_at DESC,r.id DESC LIMIT 101`,
@@ -266,6 +272,7 @@ export async function paymentHistory(
       id: row.id,
       createdAt: row.created_at.toISOString(),
       learnerReference: row.learner_id,
+      studentName: row.student_name ?? null,
       status: row.status,
       baseline,
       observedAt: row.observed_at.toISOString(),
@@ -275,6 +282,35 @@ export async function paymentHistory(
       observations,
     };
   });
+}
+
+/**
+ * Saves the student's name for one payment, once. A retry with the same name
+ * succeeds; any other name is refused, here and by the table's trigger
+ * (migration 0169). Support corrects a name (docs/payment-records.md).
+ * Returns null when the account owns no such payment.
+ */
+export async function recordStudentName(
+  pool: Pool,
+  accountId: string,
+  recordId: string,
+  studentName: string,
+): Promise<{ studentName: string } | null> {
+  const saved = await pool.query(
+    "UPDATE amp_payment_records SET student_name=$3,student_name_recorded_at=clock_timestamp() WHERE id=$1 AND account_id=$2 AND student_name IS NULL RETURNING student_name",
+    [recordId, accountId, studentName],
+  );
+  if (saved.rowCount) return { studentName: saved.rows[0].student_name };
+  const existing = (
+    await pool.query(
+      "SELECT student_name FROM amp_payment_records WHERE id=$1 AND account_id=$2",
+      [recordId, accountId],
+    )
+  ).rows[0];
+  if (!existing) return null;
+  if (existing.student_name !== studentName)
+    throw new BillingError("student_name_fixed", 409);
+  return { studentName };
 }
 
 /** A credit note invalidates current financial completeness even if invoice refresh fails. */

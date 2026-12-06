@@ -8,6 +8,7 @@ import {
   reimbursementProgramsSchema,
   receiptRequestSchema,
   receiptFields,
+  studentNameSchema,
 } from "../src/billing/evidence/reimbursement.js";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { paymentPdf } from "../src/billing/evidence/pdf.js";
@@ -38,22 +39,21 @@ test("program configuration permits only supported receipt fields and safe instr
     false,
   );
 });
-test("receipt name is explicit, bounded and supported by the PDF font", () => {
-  for (const learnerName of [
+test("a student name is explicit, bounded and supported by the PDF font", () => {
+  for (const name of [
     "Jo Example",
     "Élodie Muñoz",
     "Šimon Žák",
     "Œuvre",
     "E\u0301lodie",
-    "",
-    undefined,
   ])
-    assert.ok(receiptRequestSchema.safeParse({ learnerName }).success);
-  for (const learnerName of ["测试", "name\nforged field", "a".repeat(121)])
-    assert.equal(
-      receiptRequestSchema.safeParse({ learnerName }).success,
-      false,
-    );
+    assert.ok(studentNameSchema.safeParse(name).success, name);
+  for (const name of ["测试", "name\nforged field", "a".repeat(121), "", "   "])
+    assert.equal(studentNameSchema.safeParse(name).success, false, name);
+  // Older clients still send a per-download name; it is accepted and ignored.
+  assert.ok(
+    receiptRequestSchema.safeParse({ learnerName: "Jo Example" }).success,
+  );
 });
 test("accepted printable repertoire agrees with the PDF font and composes accents", async () => {
   const font = await (
@@ -65,71 +65,90 @@ test("accepted printable repertoire agrees with the PDF font and composes accent
     ...Array.from({ length: 256 }, (_, i) => i + 0x2000),
   ]) {
     const character = String.fromCodePoint(point);
-    const parsed = receiptRequestSchema.safeParse({ learnerName: character });
-    if (parsed.success && parsed.data.learnerName)
-      assert.doesNotThrow(() => font.encodeText(parsed.data.learnerName!));
+    const parsed = studentNameSchema.safeParse(`A${character}`);
+    if (parsed.success) assert.doesNotThrow(() => font.encodeText(parsed.data));
   }
-  assert.equal(
-    receiptRequestSchema.parse({ learnerName: "E\u0301lodie" }).learnerName,
-    "Élodie",
-  );
-  for (const learnerName of ["Šimon Žák", "Œuvre", "E\u0301lodie"])
-    await paymentPdf(syntheticPaymentRecord, undefined, learnerName);
+  assert.equal(studentNameSchema.parse("E\u0301lodie"), "Élodie");
+  for (const studentName of ["Šimon Žák", "Œuvre", "Élodie"])
+    await paymentPdf({ ...syntheticPaymentRecord, studentName });
 });
-test("receipts deterministically include the parent name and every supported required field without changing facts", async () => {
+function pdfText(bytes: Uint8Array, layout = true): Promise<string> {
+  return (async () => {
+    const directory = await mkdtemp(join(tmpdir(), "amp-reimbursement-"));
+    try {
+      const path = join(directory, "receipt.pdf");
+      await writeFile(path, bytes);
+      return execFileSync(
+        "pdftotext",
+        [...(layout ? ["-layout"] : []), path, "-"],
+        { encoding: "utf8" },
+      );
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  })();
+}
+test("a paid receipt prints the stored student name, invoice number and card transaction ID, the same on every download", async () => {
   const record = structuredClone(syntheticPaymentRecord);
   record.baseline!.invoiceCustomerName = "Invoice Parent";
   record.baseline!.billingName = "Paying Parent";
   record.baseline!.cardLast4 = "4242";
+  record.baseline!.invoiceNumber = "SYNTH-0001";
+  record.studentName = "Élodie Muñoz";
   const before = JSON.stringify(record);
-  const first = await paymentPdf(record, undefined, "Élodie Muñoz");
-  assert.deepEqual(first, await paymentPdf(record, undefined, "Élodie Muñoz"));
+  const first = await paymentPdf(record);
   assert.equal(JSON.stringify(record), before);
-  const directory = await mkdtemp(join(tmpdir(), "amp-reimbursement-"));
-  try {
-    const path = join(directory, "receipt.pdf");
-    await writeFile(path, first);
-    const text = execFileSync("pdftotext", ["-layout", path, "-"], {
-      encoding: "utf8",
-    });
-    for (const expected of [
-      "Paid receipt",
-      "Invoice Parent",
-      "Payment method billing name",
-      "Paying Parent",
-      "card ending in 4242",
-      "Synthetic Éducation Company",
-      "100 Example Street",
-      "Jan 1, 2026",
-      "Jan 1, 2027",
-      "Quantity: 1",
-      "Subtotal before tax: $111.11",
-      "Discounts: $0.00",
-      "Additional fees: $0.00",
-      "Tax: $8.89",
-      "Total paid (USD): $120.00",
-      "card",
-      "Élodie Muñoz",
-      "entered by parent",
-    ])
-      assert.ok(text.includes(expected), expected);
-    await writeFile(path, await paymentPdf(record));
-    assert.equal(
-      execFileSync("pdftotext", [path, "-"], { encoding: "utf8" }).includes(
-        "Élodie",
-      ),
-      false,
-    );
-    delete record.baseline!.paymentMethod;
-    await writeFile(path, await paymentPdf(record));
-    assert.ok(
-      execFileSync("pdftotext", [path, "-"], { encoding: "utf8" }).includes(
-        "Not recorded",
-      ),
-    );
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
+  // A later webhook replay moves the record's verification time and
+  // nothing else: the receipt does not change.
+  assert.deepEqual(
+    first,
+    await paymentPdf({ ...record, observedAt: "2026-12-06T09:00:00.000Z" }),
+  );
+  const text = await pdfText(first);
+  for (const expected of [
+    "Paid receipt",
+    "Student name",
+    "Élodie Muñoz",
+    "Invoice number",
+    "SYNTH-0001",
+    "Card transaction ID",
+    "ch_synthetic",
+    "in_synthetic",
+    "Invoice Parent",
+    "Payment method billing name",
+    "Paying Parent",
+    "card ending in 4242",
+    "Synthetic Éducation Company",
+    "100 Example Street",
+    "Jan 1, 2026",
+    "Jan 1, 2027",
+    "Quantity: 1",
+    "Subtotal before tax: $111.11",
+    "Discounts: $0.00",
+    "Additional fees: $0.00",
+    "Tax: $8.89",
+    "Total paid (USD): $120.00",
+  ])
+    assert.ok(text.includes(expected), expected);
+  for (const absent of ["entered by parent", "Learner name"])
+    assert.equal(text.includes(absent), false, absent);
+  // The adjustment for a refund names the same student.
+  assert.ok(
+    (
+      await pdfText(await paymentPdf(record, record.observations[1]!.id))
+    ).includes("Élodie Muñoz"),
+  );
+});
+test("a receipt without a stored name or invoice number labels what it has", async () => {
+  const record = structuredClone(syntheticPaymentRecord);
+  const text = await pdfText(await paymentPdf(record));
+  assert.equal(text.includes("Student name"), false);
+  assert.match(text, /Invoice number\s+in_synthetic/);
+  assert.match(text, /Card transaction ID\s+ch_synthetic/);
+  delete record.baseline!.paymentMethod;
+  const legacy = await pdfText(await paymentPdf(record));
+  assert.ok(legacy.includes("Not recorded"));
+  assert.match(legacy, /Transaction ID\s+ch_synthetic/);
 });
 
 test("unsupported billing-name glyphs remain intact in evidence and do not corrupt receipts", async () => {

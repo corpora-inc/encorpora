@@ -33,9 +33,32 @@ Financial evidence commits independently of successful access projection using a
 
 Web Parent Account → Access → Purchases & records → Payment records lists owned records, with cursor pagination for older purchases. The parent can download a paid purchase PDF and individual refund-observation adjustments. The current paid record identifies its last verified observation time; it is not a promise of real-time bank settlement. Pending, failed, and canceled refunds are distinguished from successful refunds. Test documents prominently state that no money moved.
 
-Identity authentication and account ownership apply to each list and download query. Consent withdrawal does not remove the parent’s financial records. Learning-data deletion removes the learner profile name and keeps the financial binding and opaque learner reference in these payment records. Separately, a student name required on a funded invoice linked to a verified order remains with that invoice under financial retention. Family data export includes the retained payment facts, observations, and reconciliation references. Downloads are private, `no-store` attachments without public bearer links. The API reads retained facts without requiring current Stripe credentials.
+Identity authentication and account ownership apply to each list and download query. Consent withdrawal does not remove the parent’s financial records. Learning-data deletion removes the learner profile name and keeps the financial binding and opaque learner reference in these payment records. Separately, a student name required on a funded invoice linked to a verified order remains with that invoice under financial retention, and a student name a parent saved for a card payment remains with that payment record. Family data export includes the retained payment facts, saved student names, observations, and reconciliation references. Downloads are private, `no-store` attachments without public bearer links. The API reads retained facts without requiring current Stripe credentials.
 
-Native family controls direct parents to the configured web app; native purchase and document-download endpoints are not exposed. The documents do not include a parent’s tax identifier, tax return, card details, or agency eligibility evidence. They may not satisfy a program that requires a legal student name, a different invoice format, or additional proof of delivery. No application or reimbursement is submitted by downloading a record.
+Native family controls direct parents to the configured web app; native purchase and document-download endpoints are not exposed. The documents do not include a parent’s tax identifier, tax return, card details, or agency eligibility evidence. They may not satisfy a program that requires a different invoice format or additional proof of delivery. No application or reimbursement is submitted by downloading a record.
+
+## Receipts for reimbursement
+
+Programs that reimburse a card purchase ([commerce](commerce-experience.md#card-purchases-a-program-reimburses)) want the student's name, an invoice number and proof of payment on one unaltered document. The paid receipt prints:
+
+- **Student name**: billing data the parent saves once for that payment, on the receipt screen (`PUT /api/v1/payments/:id/student-name`). It is stored on the payment record (`student_name`, migration 0169), checked against the PDF font before it is saved, and fixed after: the same name again succeeds, another is refused (`student_name_fixed`), and the table's trigger refuses any other change. Each payment has its own name; a renewal's screen starts from the name saved for the same learner. A program whose `requiredFields` include `learnerName` (the key predates the label) refuses a download until a name is saved.
+- **Invoice number**: Stripe's invoice number, captured from the finalized invoice into the baseline of payments recorded from now on. A baseline stored before it has none and never gains one on replay; its receipt labels the Stripe invoice ID as the invoice number.
+- **Card transaction ID**: the Stripe charge ID (`Transaction ID` for other methods).
+
+Every input is a stored fact, so each download of a record is byte-identical: the document's "as of" time is when its facts last changed (the latest observation), not the record's verification time, which moves on every webhook replay. Times print in UTC; the payer's time zone is not part of the record, and printing in the reader's zone would change the document between downloads.
+
+**Correcting a student name.** Support verifies the request with the account owner, then, in one transaction:
+
+```sql
+BEGIN;
+SET LOCAL amp.payment_student_name_correction = 'support';
+UPDATE amp_payment_records
+   SET student_name = '<corrected name>', student_name_recorded_at = clock_timestamp()
+ WHERE id = '<payment record id>' AND account_id = '<account id>';
+COMMIT;
+```
+
+The corrected name must pass the same font check (`studentNameSchema`). Tell the parent that receipts downloaded before the correction carry the old name.
 
 ## Verification
 
