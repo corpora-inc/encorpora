@@ -55,6 +55,16 @@
     "reason": "Migration runner executes checksum-reviewed SQL files and parsed concurrent index statements; those files are independently scanned by this guard."
   },
   {
+    "path": "scripts/perf-animations.ts",
+    "hash": "cb7474566b550fdc527c8a09c9d92239cd118074cbe7a14dbc97bf21815ba9cf",
+    "reason": "Performance harness: the string is the Chrome trace category 'v8.execute', not SQL; the script reads no grant ledger."
+  },
+  {
+    "path": "scripts/perf-films.ts",
+    "hash": "cb7474566b550fdc527c8a09c9d92239cd118074cbe7a14dbc97bf21815ba9cf",
+    "reason": "Performance harness: the string is the Chrome trace category 'v8.execute', not SQL; the script reads no grant ledger."
+  },
+  {
     "path": "scripts/repair-template-versions.ts",
     "hash": "ec9e3cdc684e2edb871f23b2c9de6759e2fbf6c0080cb4e34889675c65c84e2a",
     "reason": "Repair tool selects instance/offline-instance content from a fixed table list to repair immutable template versions; no grant access read."
