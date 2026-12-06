@@ -1619,6 +1619,28 @@
     ],
     "skill": "categorical-data"
   },
+  "causal-claim-choice": {
+    "id": "causal-claim-choice--sc",
+    "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+    "title": "Association is not causation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+    "duration": 552.42,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+        "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+        "duration": 552.42
+      }
+    ],
+    "skill": "causal-claims"
+  },
   "check-equation-candidate": {
     "id": "grouped-both-sides-solve--sg",
     "version": "1092015819b91c412ebb772db42bcc58a130124e6c38d76449d414ce8390312a",
@@ -3306,6 +3328,28 @@
     ],
     "skill": "units-and-precision"
   },
+  "conditional-frequency-choice": {
+    "id": "conditional-frequency-choice--sc",
+    "version": "507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c",
+    "title": "Is bus riding equally common in both grades?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/audio.m4a",
+    "duration": 449.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/audio.m4a",
+        "version": "507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c",
+        "duration": 449.45
+      }
+    ],
+    "skill": "categorical-association"
+  },
   "cone-sphere-volume": {
     "id": "cone-sphere-volume--sc",
     "version": "98fd1675093595422d4c7f0d0a127e05b5f11690e3e3d570faf168b95cc8bbe2",
@@ -3440,6 +3484,29 @@
     ],
     "skill": "tens-and-ones"
   },
+  "conversion-chain-story": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
   "conversion-proportion-blanks": {
     "id": "ratio-missing--sr",
     "version": "76c03e452a811e7533b48df03f0362183b404d450938f2df84d451f310738788",
@@ -3461,6 +3528,29 @@
       }
     ],
     "skill": "ratios"
+  },
+  "conversion-table-slots": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
   },
   "coordinate-context-points": {
     "id": "first-quadrant-locate--sf",
@@ -3686,6 +3776,28 @@
       }
     ],
     "skill": "measure-equal-units"
+  },
+  "correlation-causation-choice": {
+    "id": "causal-claim-choice--sc",
+    "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+    "title": "Association is not causation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+    "duration": 552.42,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+        "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+        "duration": 552.42
+      }
+    ],
+    "skill": "causal-claims"
   },
   "correlation-choice": {
     "id": "residual-value--sr",
@@ -4089,6 +4201,29 @@
     ],
     "skill": "volume-cubes"
   },
+  "customary-equivalent-select": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
   "customary-mixed-units": {
     "id": "metric-length-reverse--sm",
     "version": "69b653ffa9aa1f9393850d5722870f69ecb6e170eb8a39455029db5578183f91",
@@ -4111,6 +4246,52 @@
       }
     ],
     "skill": "measurement-conversions"
+  },
+  "customary-unit-choice": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
+  "customary-unit-rename": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
   },
   "customary-unit-reverse": {
     "id": "metric-length-reverse--sm",
@@ -5409,6 +5590,29 @@
       }
     ],
     "skill": "elapsed-time"
+  },
+  "elapsed-time-intervals": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
   },
   "elimination-equivalent": {
     "id": "elimination-equivalent--se",
@@ -11441,6 +11645,29 @@
     ],
     "skill": "units-and-precision"
   },
+  "measurement-line-fraction-story": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
   "measurement-report-meaning": {
     "id": "justified-report-from-measurements--sj",
     "version": "b9a95a44397a3740040d598bc871a5df6fd9d03c9a94ba13e6c0707a4cfc7ee4",
@@ -11462,6 +11689,29 @@
       }
     ],
     "skill": "units-and-precision"
+  },
+  "measuring-tool-choice": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
   },
   "median-data": {
     "id": "interquartile-range-data--si",
@@ -11552,6 +11802,29 @@
       }
     ],
     "skill": "measurement-conversions"
+  },
+  "metric-length-rename": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
   },
   "metric-length-reverse": {
     "id": "metric-length-reverse--sm",
@@ -12593,6 +12866,28 @@
     ],
     "skill": "financial-literacy-middle"
   },
+  "nonlinear-data-model": {
+    "id": "regression-coefficient-meaning--sr",
+    "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+    "title": "What do slope and intercept tell us?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+    "duration": 735.050045351474,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+        "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+        "duration": 735.050045351474
+      }
+    ],
+    "skill": "regression-interpretation"
+  },
   "nonlinear-formula-isolate": {
     "id": "formula-isolate--sf",
     "version": "b03261d27235899e12aa20b8fd3d83775e8a0eef00c9cc5a84771fdc717eb9e2",
@@ -12910,6 +13205,29 @@
     ],
     "skill": "write-numerals"
   },
+  "object-for-measure": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
   "odd-sine-parameters": {
     "id": "sinusoid-compare-rule",
     "version": "5133ddacda4644759eca7a7a5cd8fea9c771bb5559c8cd44161e0a6877c3443b",
@@ -13201,6 +13519,28 @@
       }
     ],
     "skill": "large-place-value"
+  },
+  "outlier-center-shift": {
+    "id": "outlier-center-shift--so",
+    "version": "bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24",
+    "title": "Which summary describes a usual value?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/audio.m4a",
+    "duration": 683.2700453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/audio.m4a",
+        "version": "bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24",
+        "duration": 683.2700453514739
+      }
+    ],
+    "skill": "statistical-summary-comparison"
   },
   "pack-equals-product-picture": {
     "id": "unit-cube-volume--su",
@@ -16154,6 +16494,29 @@
     ],
     "skill": "mass-volume"
   },
+  "reasonable-measure-choice": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
   "reciprocal-division-choice": {
     "id": "divide-fractions--sd",
     "version": "5de2062cddbda20cbeb7e9493d20096f63ae717210b6b443e2b27d44e1116b0a",
@@ -16357,6 +16720,72 @@
     ],
     "skill": "operation-properties"
   },
+  "regression-coefficient-meaning": {
+    "id": "regression-coefficient-meaning--sr",
+    "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+    "title": "What do slope and intercept tell us?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+    "duration": 735.050045351474,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+        "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+        "duration": 735.050045351474
+      }
+    ],
+    "skill": "regression-interpretation"
+  },
+  "regression-line-predict": {
+    "id": "regression-coefficient-meaning--sr",
+    "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+    "title": "What do slope and intercept tell us?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+    "duration": 735.050045351474,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+        "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+        "duration": 735.050045351474
+      }
+    ],
+    "skill": "regression-interpretation"
+  },
+  "regression-prediction-select": {
+    "id": "regression-coefficient-meaning--sr",
+    "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+    "title": "What do slope and intercept tell us?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+    "duration": 735.050045351474,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+        "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+        "duration": 735.050045351474
+      }
+    ],
+    "skill": "regression-interpretation"
+  },
   "related-division-sentence": {
     "id": "divide-facts--sd",
     "version": "52debeb051d8ec82d3222686338bd168cb9e27aa99523c8dcc2605d7cbf38ec1",
@@ -16495,6 +16924,51 @@
     ],
     "skill": "function-notation"
   },
+  "relative-frequency-percent": {
+    "id": "conditional-frequency-choice--sc",
+    "version": "507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c",
+    "title": "Is bus riding equally common in both grades?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/audio.m4a",
+    "duration": 449.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/audio.m4a",
+        "version": "507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c",
+        "duration": 449.45
+      }
+    ],
+    "skill": "categorical-association"
+  },
+  "rename-time-units": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
   "repeating-decimal-to-fraction": {
     "id": "repeating-decimal-to-fraction--sr",
     "version": "94c7f19809cb72717a34e016a012871fdd9ab0f2978a8520e26d499563ca8c18",
@@ -16561,6 +17035,28 @@
       }
     ],
     "skill": "sampling"
+  },
+  "residual-function-fit": {
+    "id": "regression-coefficient-meaning--sr",
+    "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+    "title": "What do slope and intercept tell us?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+    "duration": 735.050045351474,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regression-coefficient-meaning--sr/93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d/audio.m4a",
+        "version": "93a6f7fafa715cdcf5629b558b9c2cb6698814ea33e5fd430d883c045f633f0d",
+        "duration": 735.050045351474
+      }
+    ],
+    "skill": "regression-interpretation"
   },
   "residual-value": {
     "id": "residual-value--sr",
@@ -18495,6 +18991,28 @@
     ],
     "skill": "arithmetic-patterns"
   },
+  "skewed-box-compare": {
+    "id": "outlier-center-shift--so",
+    "version": "bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24",
+    "title": "Which summary describes a usual value?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/audio.m4a",
+    "duration": 683.2700453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/audio.m4a",
+        "version": "bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24",
+        "duration": 683.2700453514739
+      }
+    ],
+    "skill": "statistical-summary-comparison"
+  },
   "skip-count-missing": {
     "id": "skip-count-missing--sk",
     "version": "7647cb7f05d6a6fe8d26faaf694ab8eec77cd374c6a933e331ba6d088907836b",
@@ -19504,6 +20022,28 @@
     ],
     "skill": "multidigit-products"
   },
+  "standard-deviation-compare": {
+    "id": "outlier-center-shift--so",
+    "version": "bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24",
+    "title": "Which summary describes a usual value?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/audio.m4a",
+    "duration": 683.2700453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/outlier-center-shift--so/bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24/audio.m4a",
+        "version": "bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24",
+        "duration": 683.2700453514739
+      }
+    ],
+    "skill": "statistical-summary-comparison"
+  },
   "standard-to-expanded-choice": {
     "id": "decimal-digit-value--sd",
     "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
@@ -20066,6 +20606,50 @@
       }
     ],
     "skill": "expression-structure"
+  },
+  "study-design-choice": {
+    "id": "causal-claim-choice--sc",
+    "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+    "title": "Association is not causation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+    "duration": 552.42,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+        "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+        "duration": 552.42
+      }
+    ],
+    "skill": "causal-claims"
+  },
+  "study-design-classify": {
+    "id": "causal-claim-choice--sc",
+    "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+    "title": "Association is not causation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+    "duration": 552.42,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/causal-claim-choice--sc/867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4/audio.m4a",
+        "version": "867f34ceb998b283e3b9bdb8f6c6d162561f7810f4f0d7c4c963f13a6be6a9a4",
+        "duration": 552.42
+      }
+    ],
+    "skill": "causal-claims"
   },
   "substitute-into-equation": {
     "id": "linear-system-x--se",
@@ -21728,6 +22312,28 @@
     ],
     "skill": "two-way-tables"
   },
+  "two-way-share": {
+    "id": "conditional-frequency-choice--sc",
+    "version": "507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c",
+    "title": "Is bus riding equally common in both grades?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/audio.m4a",
+    "duration": 449.45,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-frequency-choice--sc/507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c/audio.m4a",
+        "version": "507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c",
+        "duration": 449.45
+      }
+    ],
+    "skill": "categorical-association"
+  },
   "typical-value-choice": {
     "id": "dot-plot-mad--sd",
     "version": "8dfe037d1f46c3d2d0c65c904222eadaa6abbe793f58956e455949034c30f51f",
@@ -22019,6 +22625,52 @@
       }
     ],
     "skill": "unit-rates"
+  },
+  "unit-relative-size": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
+  },
+  "unit-rename-larger": {
+    "id": "unit-rename-larger--su",
+    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+    "title": "Converting to a smaller unit",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+    "duration": 325.73,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
+        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
+        "duration": 325.73
+      }
+    ],
+    "skill": "unit-conversion"
   },
   "unit-size-and-count": {
     "id": "measure-with-units--sm",
