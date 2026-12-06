@@ -2723,6 +2723,28 @@
     ],
     "skill": "multiplicative-comparison"
   },
+  "compass-straightedge-reasoning": {
+    "id": "compass-straightedge-reasoning--sc",
+    "version": "5adf2e6fc5006eb90065322d0a49a2418c28d2ae9dde162e08ff13d8a87e69cb",
+    "title": "Why a compass and straightedge construction must work",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compass-straightedge-reasoning--sc/5adf2e6fc5006eb90065322d0a49a2418c28d2ae9dde162e08ff13d8a87e69cb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compass-straightedge-reasoning--sc/5adf2e6fc5006eb90065322d0a49a2418c28d2ae9dde162e08ff13d8a87e69cb/audio.m4a",
+    "duration": 593.8500226757369,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compass-straightedge-reasoning--sc/5adf2e6fc5006eb90065322d0a49a2418c28d2ae9dde162e08ff13d8a87e69cb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compass-straightedge-reasoning--sc/5adf2e6fc5006eb90065322d0a49a2418c28d2ae9dde162e08ff13d8a87e69cb/audio.m4a",
+        "version": "5adf2e6fc5006eb90065322d0a49a2418c28d2ae9dde162e08ff13d8a87e69cb",
+        "duration": 593.8500226757369
+      }
+    ],
+    "skill": "geometric-constructions"
+  },
   "compatible-number-estimate": {
     "id": "seats-needed--ss",
     "version": "d945976430becacd73084de2a1d7d9c01a699193089f0e130bc8c889bc7edc0d",
@@ -3370,6 +3392,50 @@
         "duration": 150.76
       }
     ]
+  },
+  "congruence-by-rigid-motion": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
+  "congruence-definition-reasoning": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
   },
   "congruent-figure-pair": {
     "id": "solid-bottom-face-shape--ss",
@@ -4200,6 +4266,28 @@
       }
     ],
     "skill": "volume-cubes"
+  },
+  "cube-root-equation": {
+    "id": "two-radical-steps--st",
+    "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+    "title": "Solving radical equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+    "duration": 641.9500453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+        "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+        "duration": 641.9500453514739
+      }
+    ],
+    "skill": "radical-equations"
   },
   "customary-equivalent-select": {
     "id": "unit-rename-larger--su",
@@ -11018,6 +11106,28 @@
     ],
     "skill": "multiplicative-comparison"
   },
+  "mcas-congruence-statement-select": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
   "mcas-cube-prism-statements": {
     "id": "unit-fraction-cube-packing--su",
     "version": "5424d99f4ac0f42956c5170254dcc9917188d136c4318769e80f689aa2ac7532",
@@ -16139,6 +16249,72 @@
     ],
     "skill": "whole-division"
   },
+  "radical-equation-check": {
+    "id": "two-radical-steps--st",
+    "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+    "title": "Solving radical equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+    "duration": 641.9500453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+        "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+        "duration": 641.9500453514739
+      }
+    ],
+    "skill": "radical-equations"
+  },
+  "radical-equation-isolated": {
+    "id": "radical-equation-shifted--sr",
+    "version": "17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e",
+    "title": "Equations with one square root",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/audio.m4a",
+    "duration": 439.47,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/audio.m4a",
+        "version": "17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e",
+        "duration": 439.47
+      }
+    ],
+    "skill": "square-root-equations"
+  },
+  "radical-equation-shifted": {
+    "id": "radical-equation-shifted--sr",
+    "version": "17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e",
+    "title": "Equations with one square root",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/audio.m4a",
+    "duration": 439.47,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/audio.m4a",
+        "version": "17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e",
+        "duration": 439.47
+      }
+    ],
+    "skill": "square-root-equations"
+  },
   "radical-function-value": {
     "id": "function-evaluation--sf",
     "version": "e1aaac6b3b6c89202d3e26dfad68a4c41586970d04913d17ecc748d2e253b559",
@@ -17322,6 +17498,94 @@
     ],
     "skill": "pythagorean-theorem"
   },
+  "rigid-motion-criterion-flaw": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
+  "rigid-motion-criterion-proof": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
+  "rigid-motion-criterion-reason": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
+  "rigid-motion-from-six-parts-coordinates": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
   "rigid-motion-image-check": {
     "id": "rigid-motion-property-claims--sr",
     "version": "8bd9bc36d3ff0783895881cf8b7451c65d3c4cdf5811580ca9059c53305fbf09",
@@ -18011,6 +18275,28 @@
       }
     ],
     "skill": "quadratic-equations"
+  },
+  "sat-entry-radical-equation": {
+    "id": "two-radical-steps--st",
+    "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+    "title": "Solving radical equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+    "duration": 641.9500453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+        "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+        "duration": 641.9500453514739
+      }
+    ],
+    "skill": "radical-equations"
   },
   "sat-entry-rate-numeric": {
     "id": "linear-model-equation--sm",
@@ -19013,6 +19299,28 @@
     ],
     "skill": "arithmetic-patterns"
   },
+  "six-parts-imply-rigid-motion-proof": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
   "skewed-box-compare": {
     "id": "outlier-center-shift--so",
     "version": "bcc74045a163b4674409de1dc360485be524c6bded8f53708a2936a809823c24",
@@ -19596,6 +19904,28 @@
       }
     ],
     "skill": "integer-division"
+  },
+  "square-root-extraneous": {
+    "id": "radical-equation-shifted--sr",
+    "version": "17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e",
+    "title": "Equations with one square root",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/audio.m4a",
+    "duration": 439.47,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/radical-equation-shifted--sr/17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e/audio.m4a",
+        "version": "17aa9e74aa1352b36da9f0423bbd70d35adad7d984f9ad78206d9c46884d659e",
+        "duration": 439.47
+      }
+    ],
+    "skill": "square-root-equations"
   },
   "square-root-solutions-slots": {
     "id": "quadratic-factored-solutions--sq",
@@ -21954,6 +22284,28 @@
     ],
     "skill": "triangle-construction"
   },
+  "triangle-congruence-criteria": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
   "triangle-construct-plot": {
     "id": "triangle-conditions--st",
     "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
@@ -22178,6 +22530,28 @@
     ],
     "skill": "angle-measure"
   },
+  "two-column-congruence-proof": {
+    "id": "triangle-congruence-criteria--st",
+    "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+    "title": "Triangle congruence",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+    "duration": 593.620022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-congruence-criteria--st/de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f/audio.m4a",
+        "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
+        "duration": 593.620022675737
+      }
+    ],
+    "skill": "congruence-criteria"
+  },
   "two-digit-symbol": {
     "id": "compare-two-digit--sc",
     "version": "74676487135676819df4a82c6570c5a14c518685096489baea047361c7872b8d",
@@ -22200,6 +22574,50 @@
       }
     ],
     "skill": "compare-two-digit"
+  },
+  "two-radical-equation": {
+    "id": "two-radical-steps--st",
+    "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+    "title": "Solving radical equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+    "duration": 641.9500453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+        "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+        "duration": 641.9500453514739
+      }
+    ],
+    "skill": "radical-equations"
+  },
+  "two-radical-steps": {
+    "id": "two-radical-steps--st",
+    "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+    "title": "Solving radical equations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+    "duration": 641.9500453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/two-radical-steps--st/3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef/audio.m4a",
+        "version": "3a67af3633bd8a5c25771147d497f28a8784d432d0b269107fc95d23af754cef",
+        "duration": 641.9500453514739
+      }
+    ],
+    "skill": "radical-equations"
   },
   "two-step-change": {
     "id": "two-step-change--st",

@@ -1,0 +1,3638 @@
+{
+  "id": "radical-equation-shifted--sr",
+  "title": "Equations with one square root",
+  "skill": "square-root-equations",
+  "teaches": [
+    "radical-equation-isolated"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.3,
+          6.8,
+          8.2
+        ],
+        "points": {
+          "A0": [
+            3,
+            1.6
+          ],
+          "A1": [
+            4,
+            3.2
+          ],
+          "A2": [
+            2,
+            4.8
+          ],
+          "A3": [
+            4,
+            6.4
+          ],
+          "G": [
+            5,
+            0
+          ],
+          "GT": [
+            5,
+            7.2
+          ],
+          "R0": [
+            5,
+            6.4
+          ],
+          "R1": [
+            3,
+            4.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "xrange": [
+              0,
+              6
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "gline",
+            "seg": [
+              "G",
+              "GT"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "glabel",
+            "label": "\\text{want } 5",
+            "at": "GT",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "tv1",
+            "vector": [
+              "A0",
+              "A1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "tv2",
+            "vector": [
+              "A1",
+              "A2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "tv3",
+            "vector": [
+              "A2",
+              "A3"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "ta0",
+            "dot": "A0",
+            "ink": "blue",
+            "r": 12,
+            "start": false
+          },
+          {
+            "id": "ta1",
+            "dot": "A1",
+            "ink": "blue",
+            "r": 12,
+            "start": false
+          },
+          {
+            "id": "ta2",
+            "dot": "A2",
+            "ink": "blue",
+            "r": 12,
+            "start": false
+          },
+          {
+            "id": "ta3",
+            "dot": "A3",
+            "ink": "blue",
+            "r": 12,
+            "start": false
+          },
+          {
+            "id": "tl0",
+            "label": "x=3",
+            "at": "A0",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tl1",
+            "label": "4",
+            "at": "A1",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tl2",
+            "label": "2",
+            "at": "A2",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "tl3",
+            "label": "4",
+            "at": "A3",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "to1",
+            "label": "+1",
+            "at": "tv1",
+            "dir": "se",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "to2",
+            "label": "\\sqrt{\\ }",
+            "at": "tv2",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "to3",
+            "label": "+2",
+            "at": "tv3",
+            "dir": "nw",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "rv",
+            "vector": [
+              "R0",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "r0",
+            "dot": "R0",
+            "ink": "accent",
+            "r": 13,
+            "start": false
+          },
+          {
+            "id": "r1",
+            "dot": "R1",
+            "ink": "accent",
+            "r": 13,
+            "start": false
+          },
+          {
+            "id": "rl0",
+            "label": "5",
+            "at": "R0",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "rl1",
+            "label": "3",
+            "at": "R1",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "rop",
+            "label": "-2",
+            "at": "rv",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is an equation. The unknown, *x*, hides under a square root.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sqrt{x+1}+2=5"
+            },
+            {
+              "do": "text",
+              "text": "Solve for $x$.",
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our job: find the *x* that makes the left side equal five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "glabel",
+                "gline"
+              ],
+              "at": "find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the left side as a machine working on *x*. It adds one.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "adds"
+            },
+            {
+              "do": "write",
+              "tex": "x+1",
+              "note": "\\text{add 1}",
+              "fresh": true,
+              "at": "adds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it takes the square root.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{x+1}",
+              "note": "\\text{square root}",
+              "at": "takes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it adds two. We want what comes out to be five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{x+1}+2",
+              "note": "\\text{add 2}",
+              "at": "adds"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "glabel",
+                "gline"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now watch the machine run once. Try *x* equals three, and add one: four.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ta0",
+                "tl0"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "clear",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "3+1=4",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tv1",
+                "to1",
+                "ta1",
+                "tl1"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square root of four is two.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{4}=2",
+              "at": "root"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tv2",
+                "to2",
+                "ta2",
+                "tl2"
+              ],
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add two: four. We wanted five, so three is not the answer.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2+2=4\\neq5",
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tv3",
+                "to3",
+                "ta3",
+                "tl3"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "glabel",
+                "gline"
+              ],
+              "at": "wanted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two words to start with. The radicand is whatever sits under the root sign.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "radicand"
+            },
+            {
+              "do": "term",
+              "word": "radicand",
+              "meaning": "what sits under the root sign. For a real root it must be zero or more.",
+              "at": "radicand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In this equation, the radicand is *x* plus one. For *x* equals three, it was four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Here the radicand is $x+1$.",
+              "at": "radicand"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ta1",
+                "tl1"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The root sign means the principal square root: zero or positive.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "principal square root",
+              "meaning": "what the root sign gives: the one that is zero or positive.",
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the square root of nine is three, and only three, never negative three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "$\\sqrt{9}=3$, never $-3$",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Guessing is slow. Better: undo the machine, starting from five.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ta0",
+                "ta1",
+                "ta2",
+                "ta3",
+                "tv1",
+                "tv2",
+                "tv3",
+                "tl0",
+                "tl1",
+                "tl2",
+                "tl3",
+                "to1",
+                "to2",
+                "to3"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{x+1}+2=5",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "r0",
+                "rl0"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its last step added two, so subtract two from both sides.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rv",
+                "rop"
+              ],
+              "at": "subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{x+1}=3",
+              "note": "\\text{subtract 2 from both sides}",
+              "at": "subtract"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "rl1"
+              ],
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the root stands alone. We say it is isolated.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Isolated: the root is alone.",
+              "at": "isolated"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which number has principal square root three?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "rl1"
+              ],
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -2.3,
+          10.8,
+          8.3
+        ],
+        "points": {
+          "TL": [
+            -4,
+            5
+          ],
+          "TR": [
+            10,
+            5
+          ],
+          "Z0": [
+            0,
+            5
+          ],
+          "ZL": [
+            7.6,
+            5
+          ],
+          "P3": [
+            3,
+            5
+          ],
+          "PM": [
+            -3,
+            5
+          ],
+          "N9": [
+            9,
+            0
+          ],
+          "M3": [
+            3,
+            5
+          ],
+          "MM": [
+            -3,
+            5
+          ],
+          "CT": [
+            3,
+            7.4
+          ],
+          "CB": [
+            3,
+            -1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "xrange": [
+              -4,
+              10
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "topline",
+            "seg": [
+              "TL",
+              "TR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": false
+          },
+          {
+            "id": "zone",
+            "seg": [
+              "Z0",
+              "TR"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": false
+          },
+          {
+            "id": "zlabel",
+            "label": "\\text{root values}",
+            "at": "ZL",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "capt",
+            "label": "\\text{before squaring}",
+            "at": "CT",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "capb",
+            "label": "\\text{after squaring}",
+            "at": "CB",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "trail3",
+            "seg": [
+              "P3",
+              "M3"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "trailm",
+            "seg": [
+              "PM",
+              "MM"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "src3",
+            "dot": "P3",
+            "ink": "accent",
+            "r": 11,
+            "start": false
+          },
+          {
+            "id": "srcm",
+            "dot": "PM",
+            "ink": "warm",
+            "r": 11,
+            "start": false
+          },
+          {
+            "id": "m3",
+            "dot": "M3",
+            "ink": "accent",
+            "r": 15,
+            "start": false
+          },
+          {
+            "id": "mm",
+            "dot": "MM",
+            "ink": "warm",
+            "r": 15,
+            "start": false
+          },
+          {
+            "id": "lab3",
+            "label": "3",
+            "at": "P3",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "labm",
+            "label": "-3",
+            "at": "PM",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "lab9",
+            "label": "9",
+            "at": "N9",
+            "dir": "ne",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "t3l",
+            "label": "3\\times3",
+            "at": "trail3",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "tml",
+            "label": "(-3)\\times(-3)",
+            "at": "trailm",
+            "dir": "sw",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Nine does: three times three. To remove a root, we square both sides.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Squaring both sides"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{x+1}=3",
+              "fresh": true,
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Picture two number lines. Above, the values before squaring.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "topline",
+              "at": "Picture"
+            },
+            {
+              "do": "show",
+              "target": "capt",
+              "at": "Above"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Below, the values after squaring.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "capb",
+              "at": "Below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A principal root is zero or more, so its value can only be on this stretch.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "zone",
+                "zlabel"
+              ],
+              "at": "value"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three is one of them.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "src3",
+                "lab3"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Squaring three means three times three. Follow it down to the line below.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "m3",
+                "trail3"
+              ],
+              "at": "Squaring"
+            },
+            {
+              "do": "show",
+              "target": "t3l",
+              "at": "times"
+            },
+            {
+              "do": "move",
+              "points": {
+                "M3": [
+                  9,
+                  0
+                ]
+              },
+              "at": "Follow",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It lands on nine. On the left, squaring removes the root.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "lab9",
+              "at": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m3",
+                "lab9"
+              ],
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* plus one equals nine, and *x* equals eight.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x+1=9",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "x=8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That looks finished, but for now *x* equals eight is only a candidate: a possible answer, not yet checked.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Candidate: not yet checked.",
+              "at": "candidate"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m3",
+                "lab9"
+              ],
+              "at": "checked"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring in a second equation: same left side, but the target is negative one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sqrt{x+1}+2=-1"
+            },
+            {
+              "do": "text",
+              "text": "Solve for $x$.",
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract two from both sides. The root would have to equal negative three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{x+1}=-3",
+              "note": "\\text{subtract 2 from both sides}",
+              "fresh": true,
+              "at": "Subtract"
+            },
+            {
+              "do": "show",
+              "target": [
+                "srcm",
+                "labm"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a principal root is never negative, and negative three is outside the stretch.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "A principal root is never negative.",
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "srcm",
+                "labm"
+              ],
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "zone",
+                "zlabel"
+              ],
+              "at": "stretch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So no *x* can solve it. But watch what squaring does.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "m3",
+                "lab9"
+              ],
+              "at": "squaring"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Square negative three: negative three times negative three is also nine.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mm",
+                "trailm"
+              ],
+              "at": "Square"
+            },
+            {
+              "do": "show",
+              "target": "tml",
+              "at": "times"
+            },
+            {
+              "do": "move",
+              "points": {
+                "MM": [
+                  9,
+                  0
+                ]
+              },
+              "at": "times",
+              "dur": 1.8
+            },
+            {
+              "do": "clear",
+              "at": "also"
+            },
+            {
+              "do": "write",
+              "tex": "x+1=9",
+              "fresh": true,
+              "at": "also"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both three and negative three square to nine.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lab9",
+                "m3",
+                "mm"
+              ],
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both equations now say *x* plus one equals nine, so both give *x* equals eight.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Same candidate: $x=8$.",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Squaring made two different values look identical. It forgot the sign.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Squaring erases the sign.",
+              "at": "forgot"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t3l",
+                "tml"
+              ],
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So does *x* equals eight solve both equations? Decide, then check each original.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lab9",
+              "at": "eight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -2.2,
+          10.6,
+          8.6
+        ],
+        "points": {
+          "C0": [
+            8,
+            1.6
+          ],
+          "C1": [
+            9,
+            3.2
+          ],
+          "C2": [
+            3,
+            4.8
+          ],
+          "C3": [
+            5,
+            6.4
+          ],
+          "G5": [
+            5,
+            0
+          ],
+          "G5T": [
+            5,
+            7.4
+          ],
+          "GM": [
+            -1,
+            0
+          ],
+          "GMT": [
+            -1,
+            7.4
+          ],
+          "TM": [
+            -1,
+            6.4
+          ],
+          "OZ0": [
+            2,
+            0
+          ],
+          "OZ1": [
+            10,
+            0
+          ],
+          "OZL": [
+            6,
+            -1.5
+          ],
+          "L3": [
+            3.1,
+            5.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "xrange": [
+              -4,
+              10
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "g5",
+            "seg": [
+              "G5",
+              "G5T"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "g5l",
+            "label": "\\text{want } 5",
+            "at": "G5T",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "gm",
+            "seg": [
+              "GM",
+              "GMT"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": false
+          },
+          {
+            "id": "gml",
+            "label": "\\text{want } -1",
+            "at": "GMT",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "C3",
+              "TM"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": false
+          },
+          {
+            "id": "gapl",
+            "label": "\\neq",
+            "at": "gap",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "outz",
+            "seg": [
+              "OZ0",
+              "OZ1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": false
+          },
+          {
+            "id": "outl",
+            "label": "\\text{machine output: 2 or more}",
+            "at": "OZL",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fv1",
+            "vector": [
+              "C0",
+              "C1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "fv2",
+            "vector": [
+              "C1",
+              "C2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "fv3",
+            "vector": [
+              "C2",
+              "C3"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "c0",
+            "dot": "C0",
+            "ink": "accent",
+            "r": 12,
+            "start": false
+          },
+          {
+            "id": "c1",
+            "dot": "C1",
+            "ink": "accent",
+            "r": 12,
+            "start": false
+          },
+          {
+            "id": "c2",
+            "dot": "C2",
+            "ink": "accent",
+            "r": 12,
+            "start": false
+          },
+          {
+            "id": "c3",
+            "dot": "C3",
+            "ink": "accent",
+            "r": 14,
+            "start": false
+          },
+          {
+            "id": "cl0",
+            "label": "8",
+            "at": "C0",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "cl1",
+            "label": "9",
+            "at": "C1",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "cl2",
+            "label": "3",
+            "at": "C2",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "cl3",
+            "label": "5",
+            "at": "C3",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "co1",
+            "label": "+1",
+            "at": "fv1",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "co2",
+            "label": "\\sqrt{\\ }",
+            "at": "fv2",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "co3",
+            "label": "+2",
+            "at": "L3",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": false
+          },
+          {
+            "id": "tick",
+            "label": "\\checkmark",
+            "at": "C3",
+            "dir": "e",
+            "far": 3,
+            "size": "xl",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "First equation. Start the machine at eight. Add one: nine.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=8:\\quad\\sqrt{x+1}+2=5"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{8+1}+2",
+              "fresh": true,
+              "at": "Start"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c0",
+                "cl0"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fv1",
+                "co1",
+                "c1",
+                "cl1"
+              ],
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The principal square root of nine is three, the positive one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\sqrt{9}+2=3+2=5",
+              "at": "principal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fv2",
+                "co2",
+                "c2",
+                "cl2"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add two: five. It lands exactly on the target.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "fv3",
+                "co3",
+                "c3",
+                "cl3"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": "tick",
+              "at": "lands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* equals eight solves the first equation.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x=8",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the second equation, which wants negative one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "tick"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=8:\\quad\\sqrt{x+1}+2=-1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gm",
+                "gml"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same machine with the same *x* still ends at five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{8+1}+2=5",
+              "fresh": true,
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c3",
+                "cl3"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The target sits far away, at negative one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "gap",
+                "gapl"
+              ],
+              "at": "far"
+            },
+            {
+              "do": "write",
+              "tex": "5\\neq-1",
+              "at": "far"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In fact, a square root is at least zero, so this machine's output is at least two. Negative one is out of reach.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "outz",
+                "outl"
+              ],
+              "at": "output"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gm",
+                "gml",
+                "outz"
+              ],
+              "at": "reach"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* equals eight is a candidate that fails. We call it extraneous.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=8",
+              "note": "\\text{candidate}",
+              "id": "cand",
+              "fresh": true,
+              "at": "equals"
+            },
+            {
+              "do": "term",
+              "word": "extraneous",
+              "meaning": "a candidate that works after squaring but fails the original equation.",
+              "at": "extraneous"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It works after squaring, but fails the original equation.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "strike",
+              "target": "cand",
+              "at": "fails"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This second equation has no real solution.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "No real solution.",
+              "at": "no"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Squaring can add false answers, so check every candidate in the original equation. Four steps: alone, square, solve, check.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "text",
+              "text": "Squaring can add false answers.",
+              "at": "false"
+            },
+            {
+              "do": "text",
+              "text": "Check every candidate.",
+              "at": "candidate"
+            },
+            {
+              "do": "text",
+              "text": "Alone. Square. Solve. Check.",
+              "at": "alone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.4,
+          11.6,
+          3.6
+        ],
+        "points": {
+          "N0": [
+            0,
+            0
+          ],
+          "N1": [
+            5,
+            0
+          ],
+          "N2": [
+            10,
+            0
+          ],
+          "K0": [
+            0,
+            2.6
+          ],
+          "K1": [
+            5,
+            2.6
+          ],
+          "K2": [
+            10,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "d0",
+            "dot": "N0",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "N1",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "N2",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "c0",
+            "label": "x",
+            "at": "K0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "label": "\\text{radicand}",
+            "at": "K1",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "\\text{root}",
+            "at": "K2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "f1",
+            "vector": [
+              "N0",
+              "N1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "f2",
+            "vector": [
+              "N1",
+              "N2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "N1",
+              "N0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "N2",
+              "N1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "fo1",
+            "label": "\\times2,\\ +6",
+            "at": "f1",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fo2",
+            "label": "\\sqrt{\\ }",
+            "at": "f2",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "bo1",
+            "label": "-6,\\ \\div2",
+            "at": "b1",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "bo2",
+            "label": "3^2=9",
+            "at": "b2",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v0",
+            "label": "\\tfrac32",
+            "at": "N0",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v1",
+            "label": "9",
+            "at": "N1",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v2",
+            "label": "3",
+            "at": "N2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Four quick cases now. Case one: the square root of the radicand two *x* plus six, equals three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sqrt{2x+6}=3"
+            },
+            {
+              "do": "text",
+              "text": "Solve for $x$.",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "v2",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run backward. Squaring three gives nine, so the radicand must equal nine.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2",
+                "bo2",
+                "v1"
+              ],
+              "at": "Squaring"
+            },
+            {
+              "do": "write",
+              "tex": "2x+6=9",
+              "note": "\\text{square both sides}",
+              "fresh": true,
+              "at": "Squaring"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract six, then divide by two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "bo1"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "2x=3",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\frac32",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A fraction is an exact answer: *x* equals three halves.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "v0",
+              "at": "halves"
+            },
+            {
+              "do": "highlight",
+              "target": "v0",
+              "at": "exact"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check by running forward: two times three halves plus six is nine.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "b1",
+                "b2",
+                "bo1",
+                "bo2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1",
+                "fo1",
+                "f2",
+                "fo2"
+              ],
+              "at": "forward"
+            },
+            {
+              "do": "clear",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "2\\left(\\tfrac32\\right)+6=9",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The root of nine is three. It works.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{9}=3",
+              "at": "root"
+            },
+            {
+              "do": "answer",
+              "tex": "x=\\frac32",
+              "at": "works"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.4,
+          11.6,
+          3.6
+        ],
+        "points": {
+          "N0": [
+            0,
+            0
+          ],
+          "N1": [
+            5,
+            0
+          ],
+          "N2": [
+            10,
+            0
+          ],
+          "K0": [
+            0,
+            2.6
+          ],
+          "K1": [
+            5,
+            2.6
+          ],
+          "K2": [
+            10,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "d0",
+            "dot": "N0",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "N1",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "N2",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "c0",
+            "label": "x",
+            "at": "K0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "label": "\\text{radicand}",
+            "at": "K1",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "\\text{root}",
+            "at": "K2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "f1",
+            "vector": [
+              "N0",
+              "N1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "f2",
+            "vector": [
+              "N1",
+              "N2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "N1",
+              "N0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "N2",
+              "N1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "fo1",
+            "label": "\\times(-2),\\ -12",
+            "at": "f1",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fo2",
+            "label": "\\sqrt{\\ }",
+            "at": "f2",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "bo1",
+            "label": "+12,\\ \\div(-2)",
+            "at": "b1",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "bo2",
+            "label": "6^2=36",
+            "at": "b2",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v0",
+            "label": "-24",
+            "at": "N0",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "v1",
+            "label": "36",
+            "at": "N1",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v2",
+            "label": "6",
+            "at": "N2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Case two: the square root of the radicand negative two *x* minus twelve, equals six.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sqrt{-2x-12}=6"
+            },
+            {
+              "do": "text",
+              "text": "Solve for $x$.",
+              "at": "root"
+            },
+            {
+              "do": "show",
+              "target": "v2",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Square six: thirty-six. So the radicand equals thirty-six.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2",
+                "bo2",
+                "v1"
+              ],
+              "at": "Square"
+            },
+            {
+              "do": "write",
+              "tex": "-2x-12=36",
+              "note": "\\text{square both sides}",
+              "fresh": true,
+              "at": "Square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add twelve: negative two *x* equals forty-eight.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "bo1"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "-2x=48",
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by negative two: *x* equals negative twenty-four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=-24",
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": "v0",
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A negative *x* is fine. What must not be negative is the radicand.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "v0",
+              "at": "fine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "c1"
+              ],
+              "at": "radicand"
+            },
+            {
+              "do": "text",
+              "text": "The radicand, $36$, is not negative.",
+              "at": "radicand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check forward: negative two times negative twenty-four is forty-eight, minus twelve is thirty-six.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "b1",
+                "b2",
+                "bo1",
+                "bo2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1",
+                "fo1",
+                "f2",
+                "fo2"
+              ],
+              "at": "forward"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-2(-24)-12=36",
+              "fresh": true,
+              "at": "forward"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The root is six. It works.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{36}=6",
+              "at": "root"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-24",
+              "at": "works"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.4,
+          13.6,
+          3.6
+        ],
+        "points": {
+          "N0": [
+            0,
+            0
+          ],
+          "N1": [
+            4,
+            0
+          ],
+          "N2": [
+            8,
+            0
+          ],
+          "N3": [
+            12,
+            0
+          ],
+          "K0": [
+            0,
+            2.6
+          ],
+          "K1": [
+            4,
+            2.6
+          ],
+          "K2": [
+            8,
+            2.6
+          ],
+          "K3": [
+            12,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "d0",
+            "dot": "N0",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "N1",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "N2",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "N3",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "c0",
+            "label": "x",
+            "at": "K0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "label": "\\text{radicand}",
+            "at": "K1",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "\\text{root}",
+            "at": "K2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c3",
+            "label": "\\text{left side}",
+            "at": "K3",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "f1",
+            "vector": [
+              "N0",
+              "N1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "f2",
+            "vector": [
+              "N1",
+              "N2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "f3",
+            "vector": [
+              "N2",
+              "N3"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "N1",
+              "N0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "N2",
+              "N1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b3",
+            "vector": [
+              "N3",
+              "N2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "fo1",
+            "label": "-1",
+            "at": "f1",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fo2",
+            "label": "\\sqrt{\\ }",
+            "at": "f2",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fo3",
+            "label": "-5",
+            "at": "f3",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "bo1",
+            "label": "+1",
+            "at": "b1",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "bo2",
+            "label": "3^2=9",
+            "at": "b2",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "bo3",
+            "label": "+5",
+            "at": "b3",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v0",
+            "label": "10",
+            "at": "N0",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v1",
+            "label": "9",
+            "at": "N1",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v2",
+            "label": "3",
+            "at": "N2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v3",
+            "label": "-2",
+            "at": "N3",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Case three: the square root of the radicand *x* minus one, then minus five, equals negative two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sqrt{x-1}-5=-2"
+            },
+            {
+              "do": "text",
+              "text": "Solve for $x$.",
+              "at": "root"
+            },
+            {
+              "do": "show",
+              "target": "v3",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right side is negative. Is that a problem?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "v3",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not yet. Judge the sign only after the root is alone.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Judge the sign once the root is alone.",
+              "at": "Judge"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c2",
+                "d2"
+              ],
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add five to both sides: the root equals three. Positive, so fine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b3",
+                "bo3",
+                "v2"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{x-1}=3",
+              "note": "\\text{add 5 to both sides}",
+              "fresh": true,
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Square: *x* minus one equals nine.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b2",
+                "bo2",
+                "v1"
+              ],
+              "at": "Square"
+            },
+            {
+              "do": "write",
+              "tex": "x-1=9",
+              "at": "Square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add one: *x* equals ten.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "bo1",
+                "v0"
+              ],
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "x=10",
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check forward: ten minus one is nine, the root is three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "b1",
+                "b2",
+                "b3",
+                "bo1",
+                "bo2",
+                "bo3"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1",
+                "fo1",
+                "f2",
+                "fo2",
+                "f3",
+                "fo3"
+              ],
+              "at": "forward"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{10-1}-5=\\sqrt{9}-5",
+              "fresh": true,
+              "at": "forward"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three minus five is negative two. The negative target was reachable after all.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{9}-5=3-5=-2",
+              "at": "Three"
+            },
+            {
+              "do": "answer",
+              "tex": "x=10",
+              "at": "reachable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.4,
+          13.6,
+          3.6
+        ],
+        "points": {
+          "N0": [
+            -0.6,
+            0
+          ],
+          "N1": [
+            4,
+            0
+          ],
+          "N2": [
+            8,
+            0
+          ],
+          "N3": [
+            12,
+            0
+          ],
+          "K0": [
+            -0.6,
+            2.6
+          ],
+          "K1": [
+            4,
+            2.6
+          ],
+          "K2": [
+            8,
+            2.6
+          ],
+          "K3": [
+            12,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "d0",
+            "dot": "N0",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "N1",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "N2",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "N3",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "c0",
+            "label": "x",
+            "at": "K0",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "label": "\\text{radicand}",
+            "at": "K1",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "\\text{root}",
+            "at": "K2",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c3",
+            "label": "\\text{left side}",
+            "at": "K3",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "f1",
+            "vector": [
+              "N0",
+              "N1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "f2",
+            "vector": [
+              "N1",
+              "N2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "f3",
+            "vector": [
+              "N2",
+              "N3"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "N1",
+              "N0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "N2",
+              "N1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "b3",
+            "vector": [
+              "N3",
+              "N2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": false
+          },
+          {
+            "id": "fo1",
+            "label": "\\times(-1),\\ +5",
+            "at": "f1",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fo2",
+            "label": "\\sqrt{\\ }",
+            "at": "f2",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "fo3",
+            "label": "+5",
+            "at": "f3",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "bo1",
+            "label": "-5,\\,\\div(-1)",
+            "at": "b1",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "bo2",
+            "label": "0^2=0",
+            "at": "b2",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "bo3",
+            "label": "-5",
+            "at": "b3",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v0",
+            "label": "5",
+            "at": "N0",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v1",
+            "label": "0",
+            "at": "N1",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v2",
+            "label": "0",
+            "at": "N2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "v3",
+            "label": "5",
+            "at": "N3",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Case four: the square root of the radicand negative *x* plus five, then plus five, equals five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sqrt{-x+5}+5=5"
+            },
+            {
+              "do": "text",
+              "text": "Solve for $x$.",
+              "at": "root"
+            },
+            {
+              "do": "show",
+              "target": "v3",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract five from both sides. The root equals zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b3",
+                "bo3",
+                "v2"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{-x+5}=0",
+              "note": "\\text{subtract 5 from both sides}",
+              "fresh": true,
+              "at": "Subtract"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero is allowed: a root is zero or more, and zero is its own square root.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "v2",
+                "d2"
+              ],
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Squaring zero gives zero, so negative *x* plus five equals zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2",
+                "bo2",
+                "v1"
+              ],
+              "at": "Squaring"
+            },
+            {
+              "do": "write",
+              "tex": "-x+5=0",
+              "note": "\\text{square both sides}",
+              "fresh": true,
+              "at": "Squaring"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract five, divide by negative one: *x* equals five.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "bo1",
+                "v0"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "x=5",
+              "at": "Subtract"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check forward: negative five plus five is zero. The root of zero is zero.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "b1",
+                "b2",
+                "b3",
+                "bo1",
+                "bo2",
+                "bo3"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1",
+                "fo1",
+                "f2",
+                "fo2",
+                "f3",
+                "fo3"
+              ],
+              "at": "forward"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{-5+5}+5=\\sqrt{0}+5",
+              "fresh": true,
+              "at": "forward"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero plus five is five. It works.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{0}+5=0+5=5",
+              "at": "Zero"
+            },
+            {
+              "do": "answer",
+              "tex": "x=5",
+              "at": "works"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -2.3,
+          10.8,
+          8.3
+        ],
+        "points": {
+          "TL": [
+            -4,
+            5
+          ],
+          "TR": [
+            10,
+            5
+          ],
+          "P3": [
+            3,
+            5
+          ],
+          "PM": [
+            -3,
+            5
+          ],
+          "N9": [
+            9,
+            0
+          ],
+          "M3": [
+            3,
+            5
+          ],
+          "MM": [
+            -3,
+            5
+          ],
+          "CT": [
+            3,
+            7.4
+          ],
+          "CB": [
+            3,
+            -1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "xrange": [
+              -4,
+              10
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "topline",
+            "seg": [
+              "TL",
+              "TR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "capt",
+            "label": "\\text{before squaring}",
+            "at": "CT",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "capb",
+            "label": "\\text{after squaring}",
+            "at": "CB",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "trail3",
+            "seg": [
+              "P3",
+              "M3"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "trailm",
+            "seg": [
+              "PM",
+              "MM"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": false
+          },
+          {
+            "id": "src3",
+            "dot": "P3",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "srcm",
+            "dot": "PM",
+            "ink": "warm",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "m3",
+            "dot": "M3",
+            "ink": "accent",
+            "r": 15,
+            "start": false
+          },
+          {
+            "id": "mm",
+            "dot": "MM",
+            "ink": "warm",
+            "r": 15,
+            "start": false
+          },
+          {
+            "id": "lab3",
+            "label": "3",
+            "at": "P3",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "labm",
+            "label": "-3",
+            "at": "PM",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lab9",
+            "label": "9",
+            "at": "N9",
+            "dir": "ne",
+            "size": "l",
+            "ink": "ink",
+            "start": false
+          },
+          {
+            "id": "t3l",
+            "label": "3\\times3",
+            "at": "trail3",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "tml",
+            "label": "(-3)\\times(-3)",
+            "at": "trailm",
+            "dir": "sw",
+            "size": "m",
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The key moment again. Three goes down to nine.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Squaring loses the sign"
+            },
+            {
+              "do": "write",
+              "tex": "3^2=9",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m3",
+                "trail3",
+                "t3l"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "M3": [
+                  9,
+                  0
+                ]
+              },
+              "at": "goes",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lab9",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So does negative three. Both land on nine.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(-3)^2=9",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mm",
+                "trailm",
+                "tml"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "move",
+              "points": {
+                "MM": [
+                  9,
+                  0
+                ]
+              },
+              "at": "negative",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From nine alone, you cannot tell which one you started with.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "m3",
+                "mm",
+                "lab9"
+              ],
+              "at": "alone"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the check in the original equation is what separates true from false.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$x=8$ in $\\sqrt{x+1}+2=-1$ gives $5\\neq-1$.",
+              "at": "check"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Get the root alone, square, and solve.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1. Get the root alone.",
+              "at": "alone"
+            },
+            {
+              "do": "text",
+              "text": "2. Square both sides.",
+              "at": "square"
+            },
+            {
+              "do": "text",
+              "text": "3. Solve for $x$.",
+              "at": "solve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then check every candidate in the original equation, because squaring loses the sign. A candidate that fails is extraneous: throw it out.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "4. Check in the original equation.",
+              "at": "check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m3",
+                "mm",
+                "lab9"
+              ],
+              "at": "sign"
+            },
+            {
+              "do": "text",
+              "text": "Fails? Extraneous: throw it out.",
+              "tone": "muted",
+              "at": "extraneous"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
