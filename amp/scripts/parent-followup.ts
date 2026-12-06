@@ -2,6 +2,7 @@ import { createDatabasePool } from "../src/server/database.js";
 import { followupConfiguration } from "../src/parent-followup/mail.js";
 import { deliverDue, resendTransport } from "../src/parent-followup/worker.js";
 import { planFollowups } from "../src/parent-followup/planner.js";
+import { readBack, resendLookup } from "../src/parent-followup/readback.js";
 const config = followupConfiguration(process.env);
 if (!config || !process.env.AMP_DATABASE_URL)
   throw new Error("Parent follow-up delivery is not configured");
@@ -18,8 +19,28 @@ try {
   // with its reason (worker.ts `stopReason`).
   const planned = await planFollowups(pool);
   const run = await deliverDue(pool, config, resendTransport(config));
+  // Then read back bounces and complaints (readback.ts): after sending, so a
+  // slow or failing lookup never holds a send back.
+  let readback = null;
+  try {
+    readback = await readBack(pool, resendLookup(config));
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "parent-followup-readback-failed",
+        severity: "ERROR",
+        error: error instanceof Error ? error.name : "unknown",
+      }),
+    );
+    process.exitCode = 1;
+  }
   console.log(
-    JSON.stringify({ event: "parent-followup-delivery", planned, ...run }),
+    JSON.stringify({
+      event: "parent-followup-delivery",
+      planned,
+      ...run,
+      readback,
+    }),
   );
   // A setup fault (401, 403) was logged as an error by the run; fail the job.
   if (run.halted) process.exitCode = 1;

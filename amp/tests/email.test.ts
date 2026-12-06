@@ -60,12 +60,23 @@ const TRANSPORTS = [
 
 test("every provider call is a known transport", () => {
   const callers = files.filter((path) =>
-    /\.emails\.send\(|api\.resend\.com\/emails/.test(read(path)),
+    /\.emails\.send\(|api\.resend\.com\/emails(?!\/)/.test(read(path)),
   );
   assert.deepEqual(
     callers.sort(),
     TRANSPORTS,
     "A new send path must pass both parts and be exercised in this file",
+  );
+  // Reading a sent message back (`GET /emails/{id}`) is not a send: one
+  // reader, the follow-up job's bounce and complaint read-back.
+  const readers = files.filter((path) =>
+    /api\.resend\.com\/emails\//.test(read(path)),
+  );
+  assert.deepEqual(readers, ["src/parent-followup/readback.ts"]);
+  assert.match(
+    read("src/parent-followup/readback.ts"),
+    /method: "GET"/,
+    "read-back only reads",
   );
 });
 
