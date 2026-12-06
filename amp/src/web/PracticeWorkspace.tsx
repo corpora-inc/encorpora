@@ -110,6 +110,7 @@ import { StudentHand } from "./features/live/RaiseHandSlot";
 import {
   prepareFeedbackSound,
   playCorrectFeedback,
+  warmFeedbackSound,
 } from "./features/practice/feedback-preferences";
 import { Loading } from "./ui/Loading";
 import { prefetchMoneyArt } from "./scene/money-art";
@@ -118,9 +119,13 @@ import { AnswerInput } from "./ui/AnswerInput";
 import { Form } from "./ui/Form";
 import { FocusDialog } from "./FocusDialog";
 type ReportSheet = typeof import("./ReportProblemSheet");
+/** The report sheet's module, once in hand: each later problem's workspace
+ * starts with it, so no verdict waits on a render that brings it. */
+let reportSheetHere: ReportSheet | null = null;
 /** The report sheet uses the UI kit's stylesheets, so it loads in the
  * browser on demand (this module also loads under Node). */
-const loadReportSheet = () => import("./ReportProblemSheet");
+const loadReportSheet = () =>
+  import("./ReportProblemSheet").then((sheet) => (reportSheetHere = sheet));
 type LetterSheetModule = typeof import("./LetterSheet");
 /** The answer sheet for figure-letter choices opens only where the figure
  * and its options do not fit the page together, so it loads as such a
@@ -549,7 +554,9 @@ export function PracticeWorkspace(props: Props) {
   const [reportOpen, setReportOpen] = useState(false);
   const [reported, setReported] = useState(false);
   const [reportToast, setReportToast] = useState("");
-  const [reportSheet, setReportSheet] = useState<ReportSheet | null>(null);
+  const [reportSheet, setReportSheet] = useState<ReportSheet | null>(
+    () => reportSheetHere,
+  );
   // Fetched as the result appears, so the flag opens its sheet at once.
   async function loadSheet() {
     try {
@@ -564,6 +571,24 @@ export function PracticeWorkspace(props: Props) {
   useEffect(() => {
     if (outcome && props.reportProblem && !reportSheet) void loadSheet();
   }, [outcome?.id]);
+  // What the first answer needs is fetched and opened while the learner
+  // reads, never as its verdict and celebration start: the report sheet's
+  // code (its download, parse and render ran in the first celebration's
+  // frames) and the sound's context (feedback-preferences.ts).
+  const offersReport = !!props.reportProblem;
+  useEffect(() => {
+    if (review) return;
+    const warm = () => {
+      warmFeedbackSound();
+      if (offersReport && !reportSheetHere) void loadSheet();
+    };
+    if (typeof requestIdleCallback === "function") {
+      const idle = requestIdleCallback(warm, { timeout: 5000 });
+      return () => cancelIdleCallback(idle);
+    }
+    const later = setTimeout(warm, 1000);
+    return () => clearTimeout(later);
+  }, [review, offersReport]);
   const [answerError, setAnswerError] = useState("");
   // Typing clears a message about the previous answer.
   useEffect(() => {

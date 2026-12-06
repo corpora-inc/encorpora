@@ -24,21 +24,17 @@
 :global(:root:not([data-look="bold"])) .stage {
   display: none;
 }
-.burst,
-.flash,
-.flyer,
-.confetti,
-.badge,
-.combo,
-.stamp,
-.chipSparks {
-  visibility: hidden;
-}
-:is(.burst, .flash, .flyer, .confetti, .badge, .combo, .stamp, .chipSparks):is(
+/* At rest a group is out of the page entirely, not only hidden: a hidden
+   piece is still styled, and every role is a color of the world's hue, so
+   each frame of a world's turn (ui/tokens.css) restyled every piece here
+   (about 150 of the screen's 240 elements on a slow laptop's turn). Out of
+   the page, the turn and every commit skip them; a moment brings its group
+   back as it starts, which is when its keyframes begin either way. */
+:is(.burst, .flash, .flyer, .confetti, .badge, .combo, .stamp, .chipSparks):not(
   [data-run],
   [data-still]
 ) {
-  visibility: visible;
+  display: none;
 }
 
 /* ── The points chip (gold, always) ──────────────────────────────────── */

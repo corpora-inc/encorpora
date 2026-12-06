@@ -20,6 +20,13 @@ const noCrypto: Plugin = {
 
 export default defineConfig({
   root: new URL(".", import.meta.url).pathname,
+  // The kit's browser tests each start a dev server with a plugin of their
+  // own, and Vite re-optimizes dependencies whenever the plugins differ. Two
+  // test workers sharing one cache rewrite it under each other's pages, which
+  // then fail to load (504 Outdated Optimize Dep). Each worker keeps its own.
+  cacheDir: process.env.VITEST_POOL_ID
+    ? new URL(`../node_modules/.vite/film-live-${process.env.VITEST_POOL_ID}`, import.meta.url).pathname
+    : undefined,
   plugins: [noCrypto, react()],
   build: {
     rollupOptions: {
