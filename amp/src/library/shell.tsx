@@ -34,9 +34,6 @@ export type LibraryAssets = {
   gate: string;
   /** The library's script, deferred. */
   script: string;
-  /** The app's entry and stylesheets, for "See it on the map". */
-  appEntry: string;
-  appCss: readonly string[];
   /** The film player's module and stylesheet (web/library-film.ts), loaded
    * when a visitor reaches for a film. */
   filmPlayer: string;
@@ -193,8 +190,7 @@ export function LibraryDocument({
   children: ReactNode;
 }) {
   const canonical = absoluteUrl(page.path);
-  // The app's head writer adopts tags marked this way when "See it on the
-  // map" boots it over the page (features/pathways/pathways-metadata.ts).
+  // The page's own tags (the map's head writer once adopted them).
   const own = { "data-pathways-static": "" };
   return (
     <html lang="en">
@@ -202,7 +198,8 @@ export function LibraryDocument({
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* Before any stylesheet, so it never waits on one: it decides the
-            ask, the hand-off's words and a boot before first paint. */}
+            ask, the hand-off's words and the header's way in before first
+            paint. */}
         <script src={assets.gate} />
         <title>{page.title}</title>
         <meta name="description" content={page.description} />
@@ -247,10 +244,6 @@ export function LibraryDocument({
             />
           ))}
         <script defer src={assets.script} />
-        <meta name={DATA.appEntryMeta} content={assets.appEntry} />
-        {assets.appCss.map((css) => (
-          <meta key={css} name={DATA.appCssMeta} content={css} />
-        ))}
         {film && (
           <>
             <meta name={DATA.filmPlayerMeta} content={assets.filmPlayer} />
@@ -302,7 +295,13 @@ export function LibraryDocument({
             </a>
             <nav aria-label="AMP">
               <a href={MAP_PATH}>Skill map</a>
-              <a href="/sign-in">Sign in</a>
+              {/* One shows, chosen by the gate before first paint. */}
+              <a href="/sign-in" {...{ [DATA.signInLink]: "" }}>
+                Sign in
+              </a>
+              <a href="/" {...{ [DATA.memberLink]: "" }}>
+                Open AMP
+              </a>
             </nav>
           </div>
         </header>

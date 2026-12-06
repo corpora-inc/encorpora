@@ -8,7 +8,11 @@ import {
   stampPrevious,
   withoutSearch,
 } from "../return-to";
-import { filmFrom, filmReturn } from "../../features/films/FilmScreen";
+import {
+  closeFilm,
+  filmFrom,
+  filmReturn,
+} from "../../features/films/FilmScreen";
 
 const answer =
   "/school/o1/classes/c1/map/s1/work/w1?skill=missing-addend";
@@ -49,16 +53,41 @@ test("no open redirects: other sites, schemes and tricks are refused", () => {
     expect(returnTarget(value)).toBeUndefined();
 });
 
-test("a film returns where it was opened, never to a film, else its skill's address", () => {
+test("a film returns where it was opened, never to a film, else the map with its skill open", () => {
   expect(filmFrom(`${answer}&lesson=t1`)).toBe(`${answer}&lesson=t1`);
   expect(filmFrom("/lessons/t1/watch?from=/pathways")).toBeUndefined();
   expect(filmFrom("//evil.example")).toBeUndefined();
-  expect(filmReturn("https://evil.example", "multiply-tens")).toBe(
-    "/pathways/multiply-tens",
-  );
+  // The skill is the map's sheet, never an address (its address is its
+  // lesson page, no screen of the app's).
+  expect(filmReturn("https://evil.example", "multiply-tens")).toEqual({
+    href: "/pathways",
+    state: { sheet: "skill:multiply-tens" },
+  });
   // Never a lesson in the map's query.
-  expect(filmReturn(undefined)).toBe("/pathways");
-  expect(filmReturn("/practice?skill=a", "s1")).toBe("/practice?skill=a");
+  expect(filmReturn(undefined)).toEqual({ href: "/pathways" });
+  expect(filmReturn("/practice?skill=a", "s1")).toEqual({
+    href: "/practice?skill=a",
+  });
+});
+
+test("a film with nowhere to go Back opens the map with its skill's sheet", () => {
+  const calls: unknown[] = [];
+  const router = {
+    history: {
+      location: { href: "/lessons/t/watch", state: {} as object },
+      back: () => calls.push("back"),
+    },
+    navigate: (options: object) => void calls.push(options),
+  };
+  closeFilm(router, filmReturn(undefined, "s"));
+  expect(calls).toEqual([
+    { href: "/pathways", replace: true, state: { sheet: "skill:s" } },
+  ]);
+  // Opened from the map: Back, to its entry (the skill's sheet is in it).
+  calls.length = 0;
+  router.history.location.state = { ampPrevious: "/pathways" };
+  closeFilm(router, filmReturn("/pathways", "s"));
+  expect(calls).toEqual(["back"]);
 });
 
 test("the same screen: path and search, the list's own view aside", () => {

@@ -12,6 +12,7 @@ import { neighborLabel, skillNeighbors } from "../web/features/pathways/neighbor
 import {
   clockTime,
   filmPath,
+  MAP_PATH,
   hasPage,
   skillPath,
   type LibraryFilm,
@@ -371,13 +372,13 @@ export function SkillPageView({ page }: { page: SkillPage }) {
       <AskSlot heading="Practice this with AMP." />
       <Neighbors page={page} />
       <p className="library-map">
-        <button
-          type="button"
+        <a
           className="library-button library-button--quiet"
-          {...{ [DATA.mapBoot]: "" }}
+          href={MAP_PATH}
+          {...{ [DATA.mapLink]: page.skill.id }}
         >
           See it on the map
-        </button>
+        </a>
       </p>
     </>
   );

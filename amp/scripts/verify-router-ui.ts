@@ -133,10 +133,15 @@ try {
     countingTitle,
   );
   assert.match(await map.title(), new RegExp(countingTitle));
-  // A skill is at its own address, a layer over the map (#2416); closing it
-  // leaves the map, at the map's address, whose title drops the skill's.
-  assert.equal(new URL(map.url()).pathname, "/pathways/count-to-20");
+  // A skill is the map's sheet, at the map's address (nav/map-sheet.ts; the
+  // development server has no lesson page, so the skill's address lands
+  // there); closing it leaves the map, whose title drops the skill's.
+  assert.equal(new URL(map.url()).pathname, "/pathways");
   assert.equal(new URL(map.url()).searchParams.get("open"), null);
+  assert.equal(
+    await map.evaluate(() => (history.state as { sheet?: string }).sheet),
+    "skill:count-to-20",
+  );
   await waitForLayers(map, ["skill:count-to-20"]);
   await map.getByRole("button", { name: "Close", exact: true }).click();
   await waitForLayers(map, []);

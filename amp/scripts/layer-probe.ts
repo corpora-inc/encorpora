@@ -59,12 +59,7 @@ export const waitForSkills = (page: Page, ids: string[], timeout = 15_000) =>
  * or school's screen is keyed by its path, any other by `<account>:<path>`. */
 export const storedLayers = (page: Page) =>
   page.evaluate(() => {
-    // A skill's address on your own map is the map's screen
-    // (nav/layer-store.ts `layerScope`).
-    const path = (location.pathname.replace(/\/+$/, "") || "/").replace(
-      /^\/pathways\/[^/]+$/,
-      "/pathways",
-    );
+    const path = location.pathname.replace(/\/+$/, "") || "/";
     let stacks: Record<string, { kind: string; id: string }[]> = {};
     try {
       stacks =
@@ -91,12 +86,7 @@ export const waitForMapView = (
 ) =>
   page.waitForFunction(
     ([key, value]) => {
-      // A skill's address on your own map is the map's screen
-      // (nav/layer-store.ts `layerScope`).
-      const path = (location.pathname.replace(/\/+$/, "") || "/").replace(
-        /^\/pathways\/[^/]+$/,
-        "/pathways",
-      );
+      const path = location.pathname.replace(/\/+$/, "") || "/";
       let views: Record<string, Record<string, unknown>> = {};
       try {
         views =

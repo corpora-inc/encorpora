@@ -29,8 +29,6 @@ const assets: LibraryAssets = {
   mathFonts: [],
   gate: "/assets/library-gate-00000000.js",
   script: "/assets/library-00000000.js",
-  appEntry: "/assets/index-00000000.js",
-  appCss: [],
   filmPlayer: "/assets/library-film-00000000.js",
   filmCss: "/assets/library-film-00000000.css",
 };

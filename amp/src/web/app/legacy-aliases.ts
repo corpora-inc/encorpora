@@ -15,6 +15,7 @@ import { MAX_LAYERS, OPEN_KEY, work } from "../nav/entities";
 import { layerScope, pushed, seedLayers, type Layer } from "../nav/layer-store";
 import { withoutLayerKeys } from "../nav/legacy-layers";
 import { legacyLayers } from "../nav/links";
+import { mapArrivalPending, onOwnMap, skillOnMap } from "../nav/map-sheet";
 import {
   LEARNING_PATHS,
   olderLearningHref,
@@ -113,9 +114,9 @@ const withLayers = (
  * for a parent whose map is their child's. Each lands on the map whose
  * learner the address names (a parent's goes to their child's address,
  * olderLearningHref): the skill under any layers the address held, then a
- * lesson it names over them. Your own map names its newest skill in its
- * address (`/pathways/<skill>`) and keeps that skill, with what is over it,
- * in its store; a child's map keeps the whole stack in its store.
+ * lesson it names over them. Your own map opens its newest skill as the
+ * entry's sheet (nav/map-sheet.ts) and keeps that skill, with what is over
+ * it, in its store; a child's map keeps the whole stack in its store.
  */
 async function pathwaysTarget(
   search: Record<string, unknown>,
@@ -141,12 +142,16 @@ async function pathwaysTarget(
     await (
       await import("../features/pathways/legacy-addresses")
     ).carryMapView(href, search);
-  const [landed, rest = ""] = href.split("?");
+  const [landed] = href.split("?");
   const top = stack.map((layer) => layer.kind).lastIndexOf("skill");
-  if (landed === "/pathways" && top >= 0) {
-    href = `/pathways/${encodeURIComponent(stack[top]!.id)}${rest ? `?${rest}` : ""}`;
+  if (onOwnMap(landed!) && top >= 0) {
     // The store keeps the skill at the foot of what is over it.
-    stack = stack.slice(top);
+    const skill = stack[top]!.id;
+    return {
+      href,
+      state: skillOnMap(skill).state,
+      layers: stack.slice(top).slice(0, MAX_LAYERS),
+    };
   }
   return { href, layers: stack.slice(0, MAX_LAYERS) };
 }
@@ -727,6 +732,18 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
   },
   {
     from: "/pathways",
+    about: "a lesson page's See it on the map: the skill it handed this tab",
+    // The lesson page hands the skill over in this tab's storage, never in
+    // an address (nav/map-arrival.ts): one hop in place, the same address,
+    // opens it as the map's sheet before the map's first frame.
+    when: () => mapArrivalPending(),
+    to: async ({ pathname, searchStr }) => {
+      const state = (await import("../nav/map-arrival")).arrivalState(pathname);
+      return state ? { href: `${pathname}${searchStr}`, state } : undefined;
+    },
+  },
+  {
+    from: "/pathways",
     about: "a skill, lesson, shared stack or the map's view in the query",
     when: ({ search }) => MAP_KEYS.some((key) => search[key] !== undefined),
     to: ({ search }) => pathwaysTarget(search),
@@ -740,18 +757,14 @@ export const LEGACY_ALIASES: readonly LegacyAlias[] = [
   {
     from: "/pathways/$skill",
     about:
-      "a skill's address with layers or a view in its query, or a parent's whose map is their child's",
-    // Your own map at this address with nothing in its query is the
-    // screen itself: no hop.
-    to: async ({ search, params, pathname, searchStr }) => {
-      const target = await pathwaysTarget(search, params.skill);
-      return typeof target === "object" &&
-        "href" in target &&
-        target.href === `${pathname.replace(/\/+$/, "")}${searchStr}` &&
-        (target.layers?.length ?? 0) <= 1
-        ? undefined
-        : target;
-    },
+      "a skill's address where the app is the document: the map with the skill open",
+    // The skill's own address is its lesson page, a library document the
+    // server answers with (docker/nginx.conf); the app never draws it, and
+    // nothing in the app moves to it but a plain link. The app meets it only
+    // where no library is served (the development server, the native app)
+    // and in a tab's history from before: there it is the map with that
+    // skill's sheet, its query's layers and view kept.
+    to: ({ search, params }) => pathwaysTarget(search, params.skill),
   },
 
   // A film opened as help for a problem, from before that had its path

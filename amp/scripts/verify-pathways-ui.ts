@@ -73,14 +73,12 @@ const other = skills.find((s) => s.id === "nonlinear-intersection-count")!;
 const FAMILY_ID = "5b9f0f70-3d8e-45e4-a5f1-bbb98ee213d5";
 /** The map's address: a signed-in parent's child has their own
  * (`/family/<family>/kids/<learner>/pathways`, features/spaces/identity.ts);
- * yourself and a guest have `/pathways`, and `/pathways/<skill>` with a
- * skill open over it. */
+ * yourself and a guest have `/pathways`, with or without a skill open over
+ * it (the skill's own address is its lesson page). */
 const assertMap = (pathname: string) =>
   assert.match(
     pathname,
-    new RegExp(
-      `^/(?:pathways(?:/[^/]+)?|family/${FAMILY_ID}/kids/[^/]+/pathways)$`,
-    ),
+    new RegExp(`^/(?:pathways|family/${FAMILY_ID}/kids/[^/]+/pathways)$`),
   );
 function me(account: string, learnerCount = 2, self = false) {
   // Learning for themselves: their own map at /pathways, where they practice
@@ -876,6 +874,11 @@ const lessonRow = (page: Page) =>
 /** The search field, read even while a layer hides the page from the
  * accessibility tree. */
 const searchField = (page: Page) => page.locator(".pathways-search input");
+/** The sheet the map's history entry has open (nav/map-sheet.ts). */
+const sheetOf = (page: Page) =>
+  page.evaluate(
+    () => (history.state as { sheet?: string } | null)?.sheet ?? null,
+  );
 /** A signed-in parent's /pathways is their child's own address: wait for
  * that before typing, so keys land in the map that stays. */
 async function onCanonicalMap(page: Page, signedIn: boolean) {
@@ -1186,9 +1189,11 @@ async function verifySearchTyping() {
 }
 
 /**
- * Your own map names an open skill in its address, `/pathways/<skill>`:
- * opening one pushes it, Back closes it to the map, Forward and a reload
- * open it again, and its link is that address with no query. Closing a
+ * Your own map opens a skill as its entry's sheet, at the map's address
+ * (`/pathways`; nav/map-sheet.ts): opening one pushes the same address,
+ * Back closes it to the map, Forward and a reload open it again, and its
+ * link is the skill's own page, its lesson (`/pathways/<skill>`), with no
+ * query. Closing a
  * skill chosen from the search returns the page to where it was when the
  * search opened (the grades view centres the skill while it is open).
  */
@@ -1213,8 +1218,17 @@ async function verifySkillAddress() {
     await link.click();
     await waitForSkills(page, [id]);
     const opened = new URL(page.url());
-    assert.equal(opened.pathname, `/pathways/${id}`);
+    assert.equal(opened.pathname, "/pathways");
     assert.equal(opened.search, "");
+    assert.equal(await sheetOf(page), `skill:${id}`);
+    // Its own page, the lesson, is a plain link in the sheet: a document,
+    // never the app's.
+    assert.equal(
+      await skillLayer(page)
+        .locator(`a[data-skill-page="${id}"]`)
+        .getAttribute("href"),
+      `/pathways/${id}`,
+    );
     // A lesson opened over the skill is no history step: Back closes the
     // skill to the map, and the lesson goes with it.
     await lessonRow(page).click();
@@ -1344,7 +1358,8 @@ async function verifyMapFailure() {
     const id = (await link.getAttribute("data-plan-skill"))!;
     await link.click();
     await waitForSkills(page, [id]);
-    assert.equal(new URL(page.url()).pathname, `/pathways/${id}`);
+    assert.equal(new URL(page.url()).pathname, "/pathways");
+    assert.equal(await sheetOf(page), `skill:${id}`);
     await noOverflow(page);
     await page.screenshot({ path: `${output}/map-unavailable-390.png` });
   } finally {
@@ -1496,11 +1511,12 @@ try {
       );
       // The catalog's words are shared with the public map; indexing is not
       // (pathways-metadata.ts): a family's map is never canonical and is
-      // marked noindex, the public map points at the skill's own page.
+      // marked noindex; the public map is the map, whichever skill is open
+      // (the skill's own page is its lesson, at its own address).
       if (/^\/pathways(?:\/|$)/.test(new URL(page.url()).pathname))
         assert.equal(
           await page.locator('link[rel="canonical"]').getAttribute("href"),
-          `https://amp.corpora.inc/pathways/${target.id}`,
+          "https://amp.corpora.inc/pathways",
         );
       else {
         assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
@@ -1735,14 +1751,12 @@ try {
     .locator('a[data-entity="skill"]')
     .filter({ hasText: skillTitle("nonlinear-intersection-reading") });
   await related.click();
-  // On your own map a connection is the skill's own address, in the same
-  // entry; Escape closes the sheet to the map (opened by its link, there
-  // is no map entry behind it to go Back to).
+  // On your own map a connection is the map's sheet, in the same entry;
+  // Escape closes the sheet to the map (opened by its link, there is no
+  // map entry behind it to go Back to).
   await waitForSkills(linked, ["nonlinear-intersection-reading"]);
-  assert.equal(
-    new URL(linked.url()).pathname,
-    "/pathways/nonlinear-intersection-reading",
-  );
+  assert.equal(new URL(linked.url()).pathname, "/pathways");
+  assert.equal(await sheetOf(linked), "skill:nonlinear-intersection-reading");
   await linked.keyboard.press("Escape");
   await waitForSkills(linked, []);
   assert.equal(new URL(linked.url()).pathname, "/pathways");
@@ -1814,7 +1828,7 @@ try {
   await guest.getByRole("heading", { name: target.title }).waitFor();
   assert.equal(
     await guest.locator('link[rel="canonical"]').getAttribute("href"),
-    `https://amp.corpora.inc/pathways/${target.id}`,
+    "https://amp.corpora.inc/pathways",
   );
   assert.equal(
     await guest.locator('meta[name="description"]').getAttribute("content"),
@@ -1825,8 +1839,8 @@ try {
     .locator('a[data-entity="skill"]')
     .filter({ hasText: skillTitle("nonlinear-intersection-reading") });
   const parentUrl = new URL((await parentLink.getAttribute("href"))!, origin);
-  // A connection is the skill's own address, shareable; no layer rides in
-  // its query (an ad's label on this address stays on it).
+  // A connection's link is the skill's own page, shareable; no layer rides
+  // in its query.
   assert.equal(parentUrl.pathname, "/pathways/nonlinear-intersection-reading");
   assert.equal(parentUrl.searchParams.get("open"), null);
   // The map's search and grade stay in its view, out of the address.
@@ -1837,9 +1851,10 @@ try {
       .getAttribute("href"),
     "/sign-up",
   );
-  // Opened by its link (the alias put the skill in its address), ✕ closes
-  // it to the map.
-  assert.equal(new URL(guest.url()).pathname, `/pathways/${target.id}`);
+  // Opened by its link (the alias opened the skill as the map's sheet), ✕
+  // closes it to the map.
+  assert.equal(new URL(guest.url()).pathname, "/pathways");
+  assert.equal(await sheetOf(guest), `skill:${target.id}`);
   await guest.getByRole("button", { name: "Close", exact: true }).click();
   await waitForSkills(guest, []);
   assert.equal(new URL(guest.url()).pathname, "/pathways");
@@ -2359,12 +2374,13 @@ try {
       await parity
         .getByRole("heading", { name: skillTitle("event-sets"), exact: true })
         .waitFor();
-      // Its connection back is the other skill's address.
+      // Its connection back opens the other skill in the same sheet.
       await skillLayer(parity)
         .getByRole("link", { name: /^Odd and even/ })
         .click();
       await waitForSkills(parity, ["odd-and-even"]);
-      assert.equal(new URL(parity.url()).pathname, "/pathways/odd-and-even");
+      assert.equal(new URL(parity.url()).pathname, "/pathways");
+      assert.equal(await sheetOf(parity), "skill:odd-and-even");
       await parity
         .getByRole("heading", {
           name: skillTitle("odd-and-even"),

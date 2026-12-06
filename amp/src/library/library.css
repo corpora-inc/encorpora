@@ -147,6 +147,15 @@ body.library {
   font-weight: 600;
   text-decoration: none;
 }
+/* The way in: "Sign in", or "Open AMP" where the gate found a sign-in on
+   this device (before first paint, so nothing changes after it). */
+.library-header nav a[data-member-link],
+html[data-ask="member"] .library-header nav a[data-sign-in-link] {
+  display: none;
+}
+html[data-ask="member"] .library-header nav a[data-member-link] {
+  display: inline-flex;
+}
 .library-header nav a:hover,
 .library-footer nav a:hover {
   background: var(--button-secondary);
@@ -809,9 +818,10 @@ html[data-ask="member"] [data-ask-slot],
 html[data-ask-quiet] [data-ask-slot][data-ask-gone] {
   display: none;
 }
-/* "Not now" needs the script; without it the card is a plain link. */
+/* "Not now" needs the script; without it the card is a plain link. The map
+   is the app, which needs it too. */
 html:not([data-ask]) [data-ask-dismiss],
-html:not([data-ask]) [data-map-boot] {
+html:not([data-ask]) [data-map-link] {
   display: none;
 }
 /* "Not now": the card folds away where it stands. A reader's own tap moves
@@ -856,12 +866,6 @@ html:not([data-ask]) [data-map-boot] {
 }
 .library-map {
   margin-top: var(--space-6) !important;
-}
-
-/* ---- Booting the app over the page ("See it on the map") ----------------- */
-
-html[data-boot="app"] body.library > :not(#root) {
-  display: none;
 }
 
 @media (min-width: 768px) {

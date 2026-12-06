@@ -127,6 +127,10 @@ function skillLinks(ids: string[]) {
   return links.length ? `<ul>${links.join("")}</ul>` : "<p>None listed.</p>";
 }
 
+/** The map's words for a reader without JavaScript (and a crawler). With
+ * it, the map paints in their place, so they never paint: the boot wave
+ * holds the screen until the map does, as on every screen of the app, and
+ * no list flashes before it. */
 const staticStyles = `<style>
   .pathways-static{max-width:780px;margin:0 auto;padding:clamp(20px,5vw,56px);font:16px/1.6 system-ui,sans-serif;color:#183e3a}
   .pathways-static h1{font-size:clamp(28px,5vw,42px);line-height:1.15}
@@ -135,6 +139,7 @@ const staticStyles = `<style>
   .pathways-static li{margin:8px 0}
   .pathways-static small,.pathways-static .grade{color:#45615b}
   @media(prefers-color-scheme:dark){.pathways-static{color:#e9f0e8}.pathways-static a{color:#7ddbe2}.pathways-static small,.pathways-static .grade{color:#abc8bf}}
+  @media(scripting:enabled){.pathways-static{display:none}}
 </style>`;
 
 function page(

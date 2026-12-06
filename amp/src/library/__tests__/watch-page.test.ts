@@ -45,8 +45,6 @@ const assets: LibraryAssets = {
   mathFonts: ["/assets/KaTeX_Main-Regular-aaaaaaaa.woff2"],
   gate: "/assets/library-gate-aaaaaaaa.js",
   script: "/assets/library-bbbbbbbb.js",
-  appEntry: "/assets/index-cccccccc.js",
-  appCss: ["/assets/index-dddddddd.css"],
   filmPlayer: "/assets/library-film-ffffffff.js",
   filmCss: "/assets/library-film-gggggggg.css",
 };
