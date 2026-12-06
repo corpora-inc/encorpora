@@ -1,5 +1,15 @@
 import type { Timing, WordTime } from "./schema";
 
+/** A spelled-out pair of capitals ("A B") reads as one name ("AB"). */
+const fix = (s: string) => s.replace(/\b([A-Z]) ([A-Z])\b/g, "$1$2");
+
+/** The transcript as paragraphs, one per shot, in the captions' words. */
+export function transcriptParagraphs(timing: Timing): string[] {
+  return timing.shots
+    .map((shot) => fix(shot.flatMap((beat) => beat.words).map((w) => w.text).join(" ")))
+    .filter((paragraph) => paragraph.trim().length > 0);
+}
+
 /** Captions and transcript share the display words from the film timing. */
 export function captionText(timing: Timing) {
   const words = timing.shots.flat().flatMap((b) => b.words);
@@ -15,7 +25,6 @@ export function captionText(timing: Timing) {
     const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(Math.floor(s)).padStart(2, "0")}${sep}${String(Math.round((s % 1) * 1000)).padStart(3, "0")}`;
   };
-  const fix = (s: string) => s.replace(/\b([A-Z]) ([A-Z])\b/g, "$1$2");
   const wrap = (s: string) => {
     if (s.length <= 42) return s;
     const mid = s.length / 2;

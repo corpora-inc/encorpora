@@ -121,6 +121,24 @@ const budget = {
    * (FigurePanelChoice). Their sheet (LetterSheet, scene/fit-sheet.ts)
    * loads on its own as such a problem appears. */
   practiceJs: 535.1 * KB,
+  /** The open library (src/library, scripts/build-library.tsx): its pages
+   * load no app. Its script: the ask, the hand-off to `/try-it` and its
+   * events, and a film's box until play (2026-12-05: 5.6 KB). */
+  libraryJs: 8 * KB,
+  /** The library's pre-paint gate, a blocking script in each page's head:
+   * a refresh inside the map, and the ask's state (2026-12-05: 0.50 KB). */
+  libraryGate: 0.5 * KB,
+  /** The library's one stylesheet: tokens, figures, printed problems and
+   * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math. */
+  libraryCss: 12 * KB,
+  /** The film player a library page loads when a visitor presses play
+   * (web/library-film.ts: the app's live player, film/player.ts, with React,
+   * KaTeX and the figures it draws), never before: 2026-12-05, 330.3 KB
+   * (with the sliced build of #2708).
+   * It replaces a video file: one 90 s film was a 2.6 MB MP4. */
+  libraryFilmJs: 331 * KB,
+  /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB. */
+  libraryFilmCss: 6 * KB,
 };
 
 const dist = process.argv[2]
@@ -194,6 +212,32 @@ check(
   practice.reduce((sum, file) => sum + gz(file), 0),
   budget.practiceJs,
 );
+// The open library: what one of its pages links (a skill page; every page
+// type links the same three).
+const libraryPage = read("pathways/fraction-addition/index.html").toString();
+const linked = (pattern: RegExp) => {
+  const path = pattern.exec(libraryPage)?.[1];
+  if (!path) throw new Error(`check-bundle-budget: no library file ${pattern}`);
+  return path;
+};
+check("library JS", gz(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)), budget.libraryJs);
+check("library gate", gz(linked(/<script src="\/(assets\/library-gate-[\w-]+\.js)"/)), budget.libraryGate);
+check("library CSS", gz(linked(/<link rel="stylesheet" href="\/(assets\/library-[\w-]{8}\.css)"/)), budget.libraryCss);
+// The film player: named by a page with a film, loaded on play.
+const watchPage = read("films/count-objects/index.html").toString();
+const named = (name: string) => {
+  const path = new RegExp(`<meta name="${name}" content="/(assets/library-film-[\\w-]+\\.(?:js|css))"`).exec(watchPage)?.[1];
+  if (!path) throw new Error(`check-bundle-budget: no ${name} on a watch page`);
+  return path;
+};
+check("library film player JS", gz(named("amp-film-player")), budget.libraryFilmJs);
+check("library film player CSS", gz(named("amp-film-css")), budget.libraryFilmCss);
+// A page never loads the player itself: only its name is in the document.
+if (/<(?:script|link)[^>]+library-film-/.test(watchPage) || /<(?:script|link)[^>]+library-film-/.test(libraryPage))
+  failures.push("a library page loads the film player before play");
+// A library page loads no app code until "See it on the map".
+if (entry.some((file) => libraryPage.includes(`src="/${file}"`)))
+  failures.push("a library page loads the app's entry");
 // Coins and bills are files the browser caches (src/web/scene/money-art.ts),
 // never pictures inside the code every deploy re-sends.
 for (const file of assets.filter((name) => name.endsWith(".js")))

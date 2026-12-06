@@ -1,0 +1,125 @@
+/**
+ * dist/ served on 127.0.0.1 the way docker/nginx.conf serves it, for browser
+ * checks and a local look at the build: `/` is home.html, a path with an
+ * extension is its file, `^~ /pathways/`, `^~ /versus/` and `^~ /films/`
+ * are the file or its index (never the app), the legacy `/pathways?skill=` reads
+ * artifacts/pathways-nginx-map.conf, and any other address the app knows
+ * is index.html. Everything else is the 404 page.
+ *
+ * `/api/*` goes to `api`, or answers 204.
+ */
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
+import http from "node:http";
+import { extname, join, normalize, resolve } from "node:path";
+import { knownDocumentPath } from "../../src/web/app/document-routes";
+
+const types: Record<string, string> = {
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".html": "text/html; charset=utf-8",
+  ".webp": "image/webp",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".json": "application/json",
+  ".pdf": "application/pdf",
+  ".webmanifest": "application/manifest+json",
+  ".ico": "image/x-icon",
+  ".xml": "application/xml",
+  ".txt": "text/plain",
+};
+
+export type ApiHandler = (
+  request: http.IncomingMessage,
+  response: http.ServerResponse,
+  body: string,
+) => void;
+
+/** The legacy `/pathways?skill=` map, as nginx reads it. */
+function legacyMap(amp: string): Map<string, string> {
+  const file = join(amp, "artifacts", "pathways-nginx-map.conf");
+  const map = new Map<string, string>();
+  if (!existsSync(file)) return map;
+  for (const [, key, value] of readFileSync(file, "utf8").matchAll(
+    /^\s+("[^"]*"|\S+)\s+(\S+);$/gm,
+  ))
+    map.set(key!.replace(/^"|"$/g, ""), value!);
+  return map;
+}
+
+export function distServer({
+  dist,
+  port,
+  api,
+}: {
+  dist: string;
+  port: number;
+  api?: ApiHandler;
+}) {
+  const root = resolve(dist);
+  const pathways = legacyMap(resolve(root, ".."));
+  const isFile = (path: string) => {
+    const full = join(root, normalize(path));
+    return full.startsWith(root) && existsSync(full) && statSync(full).isFile()
+      ? full
+      : null;
+  };
+  const pages = ["/schools", "/schools/trust", "/schools/study"];
+  const served = (path: string, search: URLSearchParams): string | null => {
+    if (path === "/") return isFile("/home.html");
+    if (path === "/pathways" || path === "/pathways/") {
+      const document =
+        pathways.get(search.get("skill") ?? "") ??
+        pathways.get("default") ??
+        "/pathways/index.html";
+      return isFile(document);
+    }
+    if (["/pathways/", "/versus/", "/films/"].some((at) => path.startsWith(at)))
+      return isFile(path) ?? isFile(`${path}/index.html`);
+    if (
+      [...pages, "/schools/scope-and-sequence", "/research", "/research/pilot", "/versus"].includes(
+        path.replace(/\/$/, ""),
+      )
+    )
+      return isFile(`${path.replace(/\/$/, "")}/index.html`);
+    if (path.startsWith("/research/")) return isFile(path);
+    if (extname(path)) return isFile(path);
+    return knownDocumentPath(path) ? isFile("/index.html") : null;
+  };
+  const server = http.createServer((request, response) => {
+    const url = new URL(request.url ?? "/", `http://127.0.0.1:${port}`);
+    const path = decodeURIComponent(url.pathname);
+    if (path.startsWith("/api/")) {
+      let body = "";
+      request.on("data", (chunk) => (body += chunk));
+      request.on("end", () => {
+        if (api) api(request, response, body);
+        else response.writeHead(204).end();
+      });
+      return;
+    }
+    const file = served(path, url.searchParams);
+    if (!file) {
+      response.writeHead(404, {
+        "Content-Type": types[".html"],
+        "Cache-Control": "no-store",
+      });
+      createReadStream(join(root, "404.html")).pipe(response);
+      return;
+    }
+    response.writeHead(200, {
+      "Content-Type": types[extname(file)] ?? "application/octet-stream",
+      "Cache-Control": "no-cache",
+    });
+    createReadStream(file).pipe(response);
+  });
+  return {
+    origin: `http://127.0.0.1:${port}`,
+    listen: () =>
+      new Promise<void>((done, fail) => {
+        server.once("error", fail);
+        server.listen(port, "127.0.0.1", () => done());
+      }),
+    close: () => new Promise<void>((done) => server.close(() => done())),
+  };
+}

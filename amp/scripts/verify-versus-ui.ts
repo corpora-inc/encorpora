@@ -43,6 +43,7 @@ import { relatedComparisons, versusGroups } from "../src/versus/catalog";
 import { readVersus } from "../src/versus/files";
 import { versusHubHead, versusPageHead } from "../src/versus/head";
 import type { VersusPage } from "../src/versus/types";
+import { PAGES_SITEMAP } from "../src/library/sitemap";
 import { knownDocumentPath } from "../src/web/app/document-routes";
 import { settle, shellRecord, shiftRecorder } from "./app-shell-probe";
 
@@ -345,7 +346,8 @@ try {
       missing.html.includes("Page not found") &&
         !missing.html.includes('type="module"'),
     );
-    const sitemap = await readFile(join(dist, "sitemap.xml"), "utf8");
+    // The index (sitemap.xml) names the pages sitemap, which lists them.
+    const sitemap = await readFile(join(dist, PAGES_SITEMAP), "utf8");
     for (const path of [
       "/versus",
       ...catalog.map((entry) => `/versus/${entry.slug}`),

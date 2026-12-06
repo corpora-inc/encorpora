@@ -1,4 +1,7 @@
 import { forgetEveryLink } from "../features/links/forget";
+// `amp.student` (a sign-in) and `amp.tab` (whose this tab is): their
+// owner is device-keys.ts, which the open library reads too.
+import { STUDENT_KEY as studentKey, TAB_KEY as tabKey } from "./device-keys";
 /** A school student's sign-in, and whose this tab is.
  *
  * One tab is one person. Session storage is a tab's own; local storage is
@@ -21,12 +24,6 @@ import { forgetEveryLink } from "../features/links/forget";
  *
  * A synchronous check on purpose: analytics and engagement consult it before
  * they start. This module imports nothing that could start them. */
-const studentKey = "amp.student";
-/** Which student sign-in is this tab's: `{ student }` (a personal one, made
- * or found here), `{ student: null }` (none: an adult's tab, or signed out
- * here), or `{ student: null, load }` (none was remembered when this page
- * loaded; the next load looks again). */
-const tabKey = "amp.tab";
 /** When a shared device was last used, so a reload doesn't restart the clock. */
 const activeKey = "amp.student.active";
 /** A parent handed this device to their child ("Let Maya practice here"), so
