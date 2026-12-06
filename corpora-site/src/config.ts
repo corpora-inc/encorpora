@@ -138,17 +138,34 @@ export const configSchema = z
       });
   });
 export type SiteConfig = z.infer<typeof configSchema>;
+/** The build's date (UTC), the day guidance reviews are judged against:
+ * read once, so the warnings and every page of one build agree. */
+let day: string | undefined;
+export const buildDay = () => (day ??= new Date().toISOString().slice(0, 10));
+/** A route whose `reviewedUntil` has passed. It still publishes: its pages
+ * say when the guidance was last reviewed instead of claiming it is valid. */
+export const reviewExpired = (
+  route: Pick<SiteConfig["funding"][number], "reviewedUntil">,
+  today = buildDay(),
+) => route.reviewedUntil < today;
 export async function loadConfig(
   path = process.env.CORPORA_SITE_CONFIG,
 ): Promise<SiteConfig> {
   const config = configSchema.parse(
     path ? JSON.parse(await readFile(path, "utf8")) : {},
   );
-  const today = new Date().toISOString().slice(0, 10);
-  if (config.funding.some((r) => r.reviewedUntil < today))
-    throw new Error("Funding guidance review has expired");
+  const today = buildDay();
   if (config.funding.some((r) => r.page && r.page.reviewedOn > today))
     throw new Error("Funding guidance review is in the future");
+  // An expired review never stops the site publishing; each one is loud.
+  for (const route of config.funding.filter((r) => reviewExpired(r, today))) {
+    const entry = `${route.state} ${route.program}, reviewed until ${route.reviewedUntil}`;
+    console.warn(`Funding guidance review expired: ${entry}`);
+    if (process.env.GITHUB_ACTIONS)
+      console.log(
+        `::warning title=Funding guidance review expired::${entry.replaceAll("%", "%25")}`,
+      );
+  }
   return config;
 }
 export function formatPrice(plan: SiteConfig["plans"][number]) {
