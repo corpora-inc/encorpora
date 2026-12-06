@@ -100,11 +100,15 @@ test.each([
   ],
   [
     "https://amp.corpora.inc/versus/aleks/?gbraid=Google-Click",
-    "/versus/aleks",
+    "/versus/aleks/",
     "/versus/aleks/",
   ],
   ["https://amp.corpora.inc/versus?gclid=Google-Click", "/versus", "/versus"],
-  ["https://amp.corpora.inc/versus/?gclid=Google-Click", "/versus", "/versus/"],
+  [
+    "https://amp.corpora.inc/versus/?gclid=Google-Click",
+    "/versus/",
+    "/versus/",
+  ],
 ])(
   "a comparison page records the ad click before the app routes: %s",
   (url, sourcePath, address) => {
@@ -142,10 +146,12 @@ test("a comparison page honors Global Privacy Control", () => {
   expect(replace).toHaveBeenCalledWith({ kept: true }, "", "/versus/aleks");
 });
 
-test("a comparison page removes an OpenAI reference without recording it", () => {
+test("a comparison page removes an OpenAI reference from the address", () => {
+  // The server keeps it only from home or sign-up (acquisition-sources.test.ts).
   at("https://amp.corpora.inc/versus/aleks?oppref=Opaque&gclid=Google-Click");
   captureOpenAIEntry();
   expect(JSON.parse(send.mock.calls[0][1].body).clicks).toEqual([
+    { provider: "openai", identifiers: { oppref: "Opaque" } },
     { provider: "google", identifiers: { gclid: "Google-Click" } },
   ]);
   expect(replace).toHaveBeenCalledWith({ kept: true }, "", "/versus/aleks");

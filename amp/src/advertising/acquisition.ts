@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { clickEvidenceSchema } from "./click-identifiers.js";
-import { adClickSourceUrl } from "./ad-click-sources.js";
+import { adClickSourceUrl, keepsClickFrom } from "./ad-click-sources.js";
 import { APP_ORIGIN, SITE_ORIGIN } from "./landing-paths.js";
 import {
   AD_CLICK_SOURCE_URL,
@@ -117,6 +117,11 @@ export async function registerAcquisitionRoutes(
             : adClickSourceUrl(origin, parsed.data.sourcePath);
         if (!sourceUrl)
           return reply.code(400).send({ error: "invalid_acquisition_request" });
+        const clicks = parsed.data.clicks.filter((click) =>
+          keepsClickFrom(click.provider, sourceUrl),
+        );
+        // Nothing this page may keep: no record and no cookie change.
+        if (!clicks.length) return reply.code(204).send();
         if (inFlight >= 2)
           return reply.code(503).send({ error: "acquisition_busy" });
         inFlight++;
@@ -132,7 +137,7 @@ export async function registerAcquisitionRoutes(
           let token = acquisitionToken(request.headers);
           const predecessorToken = token;
           let expiresAt = "";
-          for (const click of parsed.data.clicks) {
+          for (const click of clicks) {
             const retained = await retainAdClick(
               client,
               click,

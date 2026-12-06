@@ -7,15 +7,24 @@ import {
 import { fundedAttribution } from "./funded-entry";
 import { nativeRuntime } from "../native-runtime";
 import { keepaliveFetch } from "./keepalive";
-import { APP_ORIGIN, appLandingPath } from "../../advertising/landing-paths";
+import { selfTitledPath } from "../../analytics/page-titles";
 
 export let entryCapture: Promise<unknown> = Promise.resolve();
 export function captureOpenAIEntry(): void {
   try {
-    // Public landing pages only (home, sign-up, the comparisons), read
-    // before the router or any redirect can drop the query string.
-    const sourcePath = appLandingPath(location.pathname);
-    if (nativeRuntime || location.origin !== APP_ORIGIN || !sourcePath) return;
+    // Public landing pages only (home, sign-up, the comparisons, with or
+    // without a trailing slash), read before the router or any redirect can
+    // drop the query string. The server checks the page and canonicalizes
+    // it (advertising/ad-click-sources.ts); this stays small for the pitch.
+    if (
+      nativeRuntime ||
+      location.origin !== "https://amp.corpora.inc" ||
+      !(
+        ["/", "/sign-up"].includes(location.pathname) ||
+        selfTitledPath.test(location.pathname.replace(/\/$/, ""))
+      )
+    )
+      return;
     const url = new URL(location.href);
     const keys = ["oppref", "gclid", "gbraid", "wbraid", "fbclid"];
     const original = new URLSearchParams(url.search);
@@ -46,10 +55,9 @@ export function captureOpenAIEntry(): void {
     }
     if (navigator.webdriver) return;
     const clicks: ClickEvidence[] = [];
-    // OpenAI ads lead to home or sign-up (the privacy notice says so); a
-    // comparison page records Google and Meta clicks only.
+    // The server keeps an OpenAI reference only from home or sign-up.
     const parsed =
-      values.length === 1 && (sourcePath === "/" || sourcePath === "/sign-up")
+      values.length === 1
         ? openaiClickIdentifiersSchema.safeParse({ oppref: values[0] })
         : null;
     if (parsed?.success)
@@ -80,7 +88,7 @@ export function captureOpenAIEntry(): void {
       signal: AbortSignal.timeout(1500),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        sourcePath,
+        sourcePath: location.pathname,
         clicks,
         labels: fundedAttribution(Object.fromEntries(original)),
       }),

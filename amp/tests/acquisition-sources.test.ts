@@ -4,6 +4,7 @@ import Fastify from "fastify";
 import type { Pool } from "pg";
 import { registerAcquisitionRoutes } from "../src/advertising/acquisition.js";
 import { adClickSourceSchema } from "../src/advertising/click-evidence.js";
+import { adClickSourceUrl } from "../src/advertising/ad-click-sources.js";
 import versusCatalog from "../src/versus/catalog.json";
 
 const site = "https://corpora.inc";
@@ -38,7 +39,9 @@ test("the app's comparison pages record a click, with or without labels", async 
   assert.ok(versusCatalog.length > 0);
   for (const sourcePath of [
     "/versus",
+    "/versus/",
     ...versusCatalog.map((entry) => `/versus/${entry.slug}`),
+    "/versus/aleks/",
   ])
     assert.deepEqual(
       await capture(app, { sourcePath, clicks }),
@@ -75,7 +78,6 @@ test("made-up pages and pages from the other origin are refused", async () => {
   for (const [origin, sourcePath] of [
     [app, "/versus/not-a-real-comparison"],
     [app, "/versus/aleks/extra"],
-    [app, "/versus/"],
     [app, "/esa/utah-fits-all/"],
     [app, "/try"],
     [app, "/family"],
@@ -102,6 +104,18 @@ test("made-up pages and pages from the other origin are refused", async () => {
   );
 });
 
+test("an app path with a trailing slash is stored without it", () => {
+  assert.equal(
+    adClickSourceUrl(app, "/versus/aleks/"),
+    "https://amp.corpora.inc/versus/aleks",
+  );
+  assert.equal(
+    adClickSourceUrl(app, "/versus/"),
+    "https://amp.corpora.inc/versus",
+  );
+  assert.equal(adClickSourceUrl(app, "/sign-up/"), undefined);
+});
+
 test("the repository stores only real landing pages", () => {
   for (const url of [
     "https://amp.corpora.inc/versus",
@@ -116,6 +130,7 @@ test("the repository stores only real landing pages", () => {
     assert.ok(adClickSourceSchema.safeParse(url).success, url);
   for (const url of [
     "https://amp.corpora.inc/versus/not-a-real-comparison",
+    "https://amp.corpora.inc/versus/aleks/",
     "https://corpora.inc/versus/aleks",
     "https://amp.corpora.inc/esa/",
     "https://corpora.inc/esa/wyoming-esa",
@@ -124,4 +139,31 @@ test("the repository stores only real landing pages", () => {
     "https://evil.invalid/esa/",
   ])
     assert.ok(!adClickSourceSchema.safeParse(url).success, url);
+});
+
+test("an OpenAI reference is kept only from home or sign-up", async () => {
+  const openai = { provider: "openai", identifiers: { oppref: "Opaque" } };
+  for (const sourcePath of ["/", "/sign-up"])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks: [openai] }),
+      accepted,
+      sourcePath,
+    );
+  // A comparison page keeps the Google click and drops the OpenAI one; with
+  // nothing else to keep, it records nothing.
+  assert.deepEqual(
+    await capture(app, { sourcePath: "/versus/aleks", clicks: [openai] }),
+    { status: 204, connected: 0 },
+  );
+  assert.deepEqual(
+    await capture(app, {
+      sourcePath: "/versus/aleks",
+      clicks: [openai, ...clicks],
+    }),
+    accepted,
+  );
+  assert.deepEqual(
+    await capture(site, { sourcePath: "/esa/", clicks: [openai] }),
+    { status: 204, connected: 0 },
+  );
 });

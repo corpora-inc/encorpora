@@ -19,16 +19,31 @@ const appPages = new Set([
 ]);
 
 /** The canonical URL of `path` on `origin`, or undefined when that origin
- * serves no such landing page. */
+ * serves no such landing page. An app path may end in a slash, as the static
+ * server serves it; the URL never does. */
 export function adClickSourceUrl(
   origin: string,
   path: string,
 ): string | undefined {
   const page =
     origin === APP_ORIGIN
-      ? appLandingPath(path) === path && appPages.has(path)
-      : origin === SITE_ORIGIN && siteLandingPath(path) === path;
-  return page ? `${origin}${path}` : undefined;
+      ? appLandingPath(path)
+      : origin === SITE_ORIGIN
+        ? siteLandingPath(path)
+        : undefined;
+  return page && (origin === SITE_ORIGIN || appPages.has(page))
+    ? `${origin}${page}`
+    : undefined;
+}
+
+/** OpenAI ads lead to AMP's home or sign-up page (the privacy notice says
+ * so); its reference is kept from those two pages only. */
+export function keepsClickFrom(provider: string, sourceUrl: string): boolean {
+  return (
+    provider !== "openai" ||
+    sourceUrl === `${APP_ORIGIN}/` ||
+    sourceUrl === `${APP_ORIGIN}/sign-up`
+  );
 }
 
 /** A stored source URL names a real landing page exactly. */

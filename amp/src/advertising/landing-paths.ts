@@ -1,8 +1,10 @@
 /** Where an ad click may land and be recorded, by the shape of the page's
- * path. Light on purpose: the app's first script and the public site's build
- * read it. The server also checks each comparison against the real catalog
- * (`ad-click-sources.ts`); the site emits its capture script only on the guide
- * pages its configuration publishes. Learning routes never match. */
+ * path: the server's check and the public site's guide slug rule. The app's
+ * first script tests the same comparison shape (`selfTitledPath`) inline, to
+ * keep the pitch small. The server also checks each comparison against the
+ * real catalog (`ad-click-sources.ts`); the site emits its capture script
+ * only on the guide pages its configuration publishes. Learning routes never
+ * match. */
 import { selfTitledPath } from "../analytics/page-titles.js";
 
 export const APP_ORIGIN = "https://amp.corpora.inc";
