@@ -27,8 +27,13 @@
  *   else to sign-up, which learns why; no visit request before the click;
  * - events: first-party, catalog ids and fixed words only; none under GPC;
  * - JavaScript off: the whole page reads, Check opens, the links work;
- * - "See it on the map" boots the app at the same address, and a refresh
- *   there boots it at once;
+ * - one address, one page: the lesson on every load, reload and Back (in a
+ *   tab whose history entry the app made too), "See it on the map" the map
+ *   at `/pathways` with the skill's sheet (kept on a reload), and no frame
+ *   of either painted when the other is the destination; every frame of a
+ *   lesson load is the settled page (its stylesheets, colors, column and
+ *   header from the first frame, no shift);
+ * - a signed-in browser's header says "Open AMP", a reader's "Sign in";
  * - the legacy `/pathways?skill=` address serves the skill's page;
  * - "On this page" lands each part at the top, where it stays, and find in
  *   page reaches the end of a long page;
@@ -75,6 +80,8 @@ import {
 import { secureChromium } from "../browser-security.mjs";
 import { visitStarts, VISIT_ANSWERS } from "../src/learning/visit-start";
 import { LIBRARY_STORAGE_KEY } from "../src/library/contract";
+import { skills as curriculum } from "../src/curriculum/catalog";
+import { templates } from "../src/math/engine";
 import { distServer } from "./lib/dist-server";
 import { lessonSheetHarness } from "./lib/lesson-sheet-harness";
 import { FIGURES, coveringPages, figureContrast, figureKinds } from "./lib/figure-contrast";
@@ -132,6 +139,13 @@ const server = distServer({
     if (path === "/api/v1/auth-config")
       return json(200, { mode: "accounts", passwords: true, providers: [] });
     if (path === "/api/auth/get-session") return json(200, null);
+    // The map's curriculum, as the server sends it (server/app.ts).
+    if (path === "/api/v1/catalog/map")
+      return json(200, {
+        trial: { free: 100, placement: 20 },
+        skills: curriculum,
+        templates: templates.map(({ id, skillId, title }) => ({ id, skillId, title })),
+      });
     response.writeHead(204).end();
   },
 });
@@ -244,6 +258,98 @@ const tryWords = (page: Page) =>
         .filter((label) => getComputedStyle(label).display !== "none")
         .map((label) => label.textContent),
     );
+/** The header's links a reader can see. */
+const headerWay = (page: Page) =>
+  page
+    .locator(".library-header nav a")
+    .evaluateAll((links) =>
+      links
+        .filter((link) => link.getClientRects().length > 0)
+        .map((link) => link.textContent?.trim())
+        .join(),
+    );
+
+/**
+ * Every frame a document paints, from its start (an init script): each
+ * animation frame records what is on screen and how it is styled, so a
+ * check can say that no frame between navigation and settle differs in
+ * kind from the settled page.
+ */
+type Frame = {
+  body: boolean;
+  library: boolean;
+  /** The map document's words for a reader without JavaScript, painted. */
+  prerender: boolean;
+  app: boolean;
+  sheets: string;
+  bg: string;
+  color: string;
+  main: string;
+  way: string;
+};
+function recordFrames() {
+  const w = window as unknown as { __frames: Frame[] };
+  w.__frames = [];
+  const sample = () => {
+    const body = document.body;
+    const style = body ? getComputedStyle(body) : null;
+    const main = document.querySelector("main")?.getBoundingClientRect();
+    w.__frames.push({
+      body: !!body,
+      library: !!document.querySelector("body.library, .library-page"),
+      prerender: !!document
+        .querySelector(".pathways-static")
+        ?.getClientRects().length,
+      app:
+        !!document.getElementById("root")?.firstElementChild ||
+        document.documentElement.hasAttribute("data-amp-runtime"),
+      sheets: [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .filter((link) => !(link as HTMLLinkElement).disabled)
+        .map((link) => link.getAttribute("href"))
+        .join(" "),
+      bg: style?.backgroundColor ?? "",
+      color: style?.color ?? "",
+      main: main ? `${Math.round(main.x)},${Math.round(main.width)}` : "",
+      way: [...document.querySelectorAll(".library-header nav a")]
+        .filter((link) => link.getClientRects().length > 0)
+        .map((link) => link.textContent?.trim())
+        .join(),
+    });
+    if (w.__frames.length < 900) requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+}
+const framesOf = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __frames: Frame[] }).__frames);
+/** What differs between a lesson document's painted frames and its
+ * settled one: no frame without the lesson, none with the app, and the
+ * same stylesheets, colors, column and header from the first frame. */
+function lessonFlashes(frames: Frame[]): string[] {
+  const painted = frames.filter((frame) => frame.body);
+  const settled = painted.at(-1);
+  if (!settled) return ["no frame painted"];
+  const wrong: string[] = [];
+  painted.forEach((frame, i) => {
+    if (!frame.library) wrong.push(`${i}: no lesson`);
+    if (frame.app) wrong.push(`${i}: the app`);
+    for (const key of ["sheets", "bg", "color"] as const)
+      if (frame[key] !== settled[key])
+        wrong.push(`${i}: ${key} ${frame[key]} ≠ ${settled[key]}`);
+    if (frame.main && frame.main !== settled.main)
+      wrong.push(`${i}: column ${frame.main} ≠ ${settled.main}`);
+    if (frame.way && frame.way !== settled.way)
+      wrong.push(`${i}: header ${frame.way} ≠ ${settled.way}`);
+  });
+  return wrong;
+}
+/** A map document's frames that show any of a lesson document, or its own
+ * words for a reader without JavaScript before the map. */
+const lessonInMap = (frames: Frame[]) =>
+  frames.flatMap((frame, i) => [
+    ...(frame.library ? [`${i}: lesson`] : []),
+    ...(frame.prerender ? [`${i}: the map's words without JavaScript`] : []),
+  ]);
+
 /** The Try it free links a reader can see. */
 const shownTries = (page: Page) =>
   page
@@ -802,6 +908,7 @@ try {
     const page = await context.newPage();
     await load(page, path);
     check("reader: card", (await html(page, "data-ask")) === "card");
+    check("reader: the header says Sign in", (await headerWay(page)) === "Skill map,Sign in", await headerWay(page));
     check("reader: no visit request before a click", !sent.some((r) => r.path === "/api/v1/visit"));
     check("reader: Try it free", (await tryWords(page)).join() === "Try it free", await tryWords(page));
     await page.reload({ waitUntil: "load" });
@@ -885,6 +992,7 @@ try {
     check("signed in: no ask", (await html(page, "data-ask")) === "member");
     check("signed in: no card", !(await visible(page, "[data-ask-slot]")));
     check("signed in: Practice in AMP", (await tryWords(page)).join() === "Practice in AMP", await tryWords(page));
+    check("signed in: the header says Open AMP, not Sign in", (await headerWay(page)) === "Skill map,Open AMP", await headerWay(page));
     if (shots) {
       await page.locator(".library-handoff").scrollIntoViewIfNeeded();
       await page.screenshot({ path: join(shots, "signed-in-handoff.png") });
@@ -949,30 +1057,86 @@ try {
     await page.locator(".library-problem details[data-check='1'] summary").click();
     check("no JS: Check opens", await page.locator(".library-problem details[data-check='1']").evaluate((d) => (d as HTMLDetailsElement).open));
     check("no JS: the card, as a plain link", await visible(page, "[data-ask-slot] a[href='/try-it']"));
-    check("no JS: no Not now, no map button", !(await visible(page, "[data-ask-dismiss]")) && !(await visible(page, "[data-map-boot]")));
+    check("no JS: no Not now, no map link", !(await visible(page, "[data-ask-dismiss]")) && !(await visible(page, "[data-map-link]")));
     check("no JS: Try it free", (await tryWords(page)).join() === "Try it free");
+    check("no JS: the header says Sign in", (await headerWay(page)) === "Skill map,Sign in", await headerWay(page));
     await capture(page, "no-javascript-390");
+    // The map's document reads as its list of skills.
+    await load(page, "/pathways");
+    check("no JS: the map's words", await visible(page, ".pathways-static h1"));
     await done(context);
   }
 
-  // ---- The map, over the page ------------------------------------------------
+  // ---- One address, one page --------------------------------------------------
+  // `/pathways/<skill>` is the lesson on every load, reload and Back, signed
+  // in or not, whatever this tab's history holds; "See it on the map" is the
+  // map (`/pathways`) with the skill's sheet over it, and a reload there
+  // keeps both. No frame of one is ever painted when the other is the
+  // destination.
   {
-    const context = await open(browser);
+    const context = await open(browser, {
+      viewport: { width: 1280, height: 800 },
+      storage: { local: { "amp.signed-in": "1" } },
+    });
+    await context.addInitScript(recordFrames);
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(String(error)));
+    const settle = () => page.waitForTimeout(1200);
+    const sheet = () =>
+      page.evaluate(() => (history.state as { sheet?: string } | null)?.sheet ?? null);
+    const onMap = async (label: string) => {
+      await page.locator(`[data-skill-layer="${skill}"]`).waitFor({ timeout: 20_000 });
+      await settle();
+      check(`${label}: the map's address`, page.url() === `${origin}/pathways`, page.url());
+      check(`${label}: the skill's sheet`, (await sheet()) === `skill:${skill}`, await sheet());
+      const lesson = lessonInMap(await framesOf(page));
+      check(`${label}: no frame of the lesson, nor of the map's words before it`, !lesson.length, lesson.slice(0, 8));
+    };
+    const onLesson = async (label: string) => {
+      await page.locator(".library-page").waitFor();
+      await settle();
+      check(`${label}: the lesson's address`, page.url() === `${origin}${path}`, page.url());
+      const flashes = lessonFlashes(await framesOf(page));
+      check(`${label}: every frame is the settled lesson`, !flashes.length, flashes.slice(0, 8));
+      const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+      check(`${label}: no layout shift`, cls === 0, cls);
+    };
+
     await load(page, path);
-    await page.getByRole("button", { name: "See it on the map" }).click();
-    await page.waitForFunction(() => document.documentElement.hasAttribute("data-amp-runtime"), null, { timeout: 20_000 });
-    await page.waitForTimeout(1500);
-    check("map: same address", page.url() === `${origin}${path}`, page.url());
-    check("map: the library steps aside", !(await page.locator(".library-page").isVisible()));
-    check("map: the app drew", (await page.locator("#root *").count()) > 5);
+    await onLesson("lesson");
+    check("lesson: Open AMP from the first frame", (await framesOf(page)).filter((f) => f.way).every((f) => f.way === "Skill map,Open AMP"));
+    const map = page.locator("a[data-map-link]");
+    check("lesson: See it on the map is a link to the map", (await map.getAttribute("href")) === "/pathways");
+    await map.click();
+    await onMap("See it on the map");
+    if (shots) await page.screenshot({ path: join(shots, "map-from-lesson-1280.png") });
     await page.reload({ waitUntil: "load" });
-    check("map: a refresh there boots the app", (await html(page, "data-boot")) === "app");
-    await page.waitForFunction(() => document.documentElement.hasAttribute("data-amp-runtime"), null, { timeout: 20_000 });
-    check("map: no script errors", !errors.length, errors);
-    if (shots) await page.screenshot({ path: join(shots, "map-booted-390.png") });
+    await onMap("map, reloaded");
+    // Back is the lesson, and a reload of it in a tab whose entry the app's
+    // router made (its key and a skill's sheet) is still the lesson.
+    await page.goBack({ waitUntil: "load" });
+    await page.locator(".library-page").waitFor();
+    check("Back: the lesson", page.url() === `${origin}${path}`, page.url());
+    await page.evaluate(() =>
+      history.replaceState(
+        { __TSR_key: "k", __TSR_index: 3, key: "k", sheet: "skill:fraction-addition" },
+        "",
+      ),
+    );
+    await page.reload({ waitUntil: "load" });
+    await onLesson("lesson, reloaded in an app's entry");
+    await page.goForward({ waitUntil: "load" });
+    await onMap("Forward: the map");
+    // A watch page is its page too, whatever the entry holds.
+    await page.goto(`${origin}/films/${films[0]}`, { waitUntil: "load" });
+    await page.evaluate(() => history.replaceState({ __TSR_key: "k", key: "k" }, ""));
+    await page.reload({ waitUntil: "load" });
+    await page.locator(".library-page").waitFor();
+    await settle();
+    const film = (await framesOf(page)).filter((f) => f.body);
+    check("watch page, reloaded in an app's entry: never the app", film.length > 0 && film.every((f) => f.library && !f.app));
+    check("one address, one page: no script errors", !errors.length, errors);
     await done(context);
   }
 

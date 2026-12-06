@@ -86,8 +86,17 @@ const budget = {
    * and the scroll rule read a pay overlay's address before any screen
    * (features/pay/overlay-path.ts, a leaf: the rest of features/pay/address
    * stays with pay), and the app screen keeps practice under the sheet. The
-   * sheet and the pay screens load with the overlay. */
-  entryJs: 300.0 * KB,
+   * sheet and the pay screens load with the overlay.
+   * 2026-12-06: 307,168 B on main (a68265435), 307,614 B (+446 B) with one
+   * address, one page: `/pathways/<skill>` is only the lesson document, and
+   * a skill open over your own map is a sheet in the map's history entry.
+   * Opening and closing it is what every screen's layer links run
+   * (nav/links.tsx `useLayers`), so the sheet's history steps
+   * (nav/sheet-state.ts, out of the family screens' chunk) and the map's
+   * sheet names (nav/map-sheet.ts) come first; the reader of a lesson
+   * page's hand-off to the map loads only when one waits
+   * (nav/map-arrival.ts). */
+  entryJs: 300.5 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
@@ -238,7 +247,7 @@ check("library film player CSS", gz(named("amp-film-css")), budget.libraryFilmCs
 // A page never loads the player itself: only its name is in the document.
 if (/<(?:script|link)[^>]+library-film-/.test(watchPage) || /<(?:script|link)[^>]+library-film-/.test(libraryPage))
   failures.push("a library page loads the film player before play");
-// A library page loads no app code until "See it on the map".
+// A library page loads no app code, ever: its address is its page.
 if (entry.some((file) => libraryPage.includes(`src="/${file}"`)))
   failures.push("a library page loads the app's entry");
 // Coins and bills are files the browser caches (src/web/scene/money-art.ts),

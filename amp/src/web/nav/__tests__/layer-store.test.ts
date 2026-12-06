@@ -2,7 +2,6 @@ import { afterEach, expect, test } from "vitest";
 import {
   layerActions,
   layerScope,
-  pathwaysSkill,
   pushed,
   seedLayers,
   swapped,
@@ -10,6 +9,9 @@ import {
   type Layer,
 } from "../layer-store";
 import { legacyLayers, settleLegacyLayers, shareableHref } from "../links";
+import { arrivalState } from "../map-arrival";
+import { onOwnMap, sheetSkill, skillOnMap } from "../map-sheet";
+import { MAP_ARRIVAL_KEY } from "../../../library/contract";
 
 afterEach(() => useLayerStore.setState({ stacks: {}, motion: null }));
 
@@ -28,17 +30,17 @@ test("a family's or a school's screen names its own account and learner; others 
   expect(layerScope("/pathways", undefined)).toBe("guest:/pathways");
 });
 
-test("your own map names an open skill in its path, and that address is the map's screen", () => {
-  expect(pathwaysSkill("/pathways/count-to-20")).toBe("count-to-20");
-  expect(pathwaysSkill("/pathways/count-to-20/")).toBe("count-to-20");
-  expect(pathwaysSkill("/pathways")).toBeUndefined();
-  expect(pathwaysSkill("/pathways/a/b")).toBeUndefined();
-  expect(pathwaysSkill(`${map}/s1`)).toBeUndefined();
-  // A malformed address is no skill, never an error.
-  expect(pathwaysSkill("/pathways/%E0%A4%A")).toBeUndefined();
-  // Its view and its layers are the map's, whichever skill is open.
-  expect(layerScope("/pathways/count-to-20", "a")).toBe("a:/pathways");
-  expect(layerScope("/pathways/arrays", undefined)).toBe("guest:/pathways");
+test("your own map's skill is its entry's sheet, never its address", () => {
+  expect(sheetSkill(skillOnMap("count-to-20").state)).toBe("count-to-20");
+  expect(skillOnMap("count-to-20").href).toBe("/pathways");
+  expect(sheetSkill({ sheet: "devices" })).toBeUndefined();
+  expect(sheetSkill({ sheet: "skill:" })).toBeUndefined();
+  expect(sheetSkill(null)).toBeUndefined();
+  expect(onOwnMap("/pathways/")).toBe(true);
+  // A skill's address is its lesson page, a screen of no app's.
+  expect(onOwnMap("/pathways/count-to-20")).toBe(false);
+  expect(onOwnMap(map)).toBe(false);
+  expect(layerScope("/pathways/", "a")).toBe("a:/pathways");
 });
 
 test("opening goes deeper; an open layer lower down brings the stack back to it", () => {
@@ -123,6 +125,54 @@ test("a link from before the store seeds it once and leaves the address", () => 
       "a",
     ),
   ).toBeNull();
+});
+
+test("an older link's stack on your own map: its newest skill is the sheet, the rest the store's", () => {
+  const search = { open: "skill:a,skill:b,lesson:t" };
+  const settled = settleLegacyLayers(
+    {
+      pathname: "/pathways",
+      search,
+      searchStr: `?${new URLSearchParams(search)}`,
+      hash: "",
+    },
+    "a",
+  )!;
+  expect(settled.href).toBe("/pathways");
+  expect(settled.sheet).toBe("skill:b");
+  expect(settled.stack.map((layer) => layer.id)).toEqual(["b", "t"]);
+});
+
+test("a lesson page's hand-off opens its skill on the map, once, and only there", () => {
+  const held = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => held.get(key) ?? null,
+    removeItem: (key: string) => void held.delete(key),
+  };
+  const now = 1_000_000;
+  const hand = (skill: string, ago = 0) =>
+    held.set(MAP_ARRIVAL_KEY, JSON.stringify({ skill, at: now - ago }));
+
+  hand("fraction-addition");
+  expect(arrivalState("/pathways", storage, now)).toEqual({
+    sheet: "skill:fraction-addition",
+  });
+  expect(held.size).toBe(0);
+  // Read once: the next load of the map is the map.
+  expect(arrivalState("/pathways", storage, now)).toBeUndefined();
+
+  // Anywhere else, an old one or a malformed one: nothing opens, and the
+  // hand-off is gone.
+  for (const [where, ago, skill] of [
+    ["/pathways/fraction-addition", 0, "fraction-addition"],
+    ["/me", 0, "fraction-addition"],
+    ["/pathways", 10 * 60_000, "fraction-addition"],
+    ["/pathways", 0, "<script>"],
+  ] as const) {
+    hand(skill, ago);
+    expect(arrivalState(where, storage, now)).toBeUndefined();
+    expect(held.size).toBe(0);
+  }
 });
 
 test("a layer's link shares the screen with its stack", () => {

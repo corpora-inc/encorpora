@@ -16,8 +16,6 @@ const assets: LibraryAssets = {
   mathFonts: ["/assets/KaTeX_Main-Regular-00000000.woff2"],
   gate: "/assets/library-gate-00000000.js",
   script: "/assets/library-00000000.js",
-  appEntry: "/assets/index-00000000.js",
-  appCss: ["/assets/index-00000000.css"],
   filmPlayer: "/assets/library-film-00000000.js",
   filmCss: "/assets/library-film-00000000.css",
 };
@@ -65,10 +63,17 @@ describe.each(fixtures)("the skill page for %s", (id) => {
       scripts.find((s) => s.getAttribute("src") === assets.script)?.hasAttribute("defer"),
     ).toBe(true);
     expect(doc.querySelector('script[type="module"]')).toBeNull();
-    expect(html).not.toContain(`src="${assets.appEntry}"`);
+    // No app, and nothing to boot one with: the address is this page.
+    expect(head.querySelector('meta[name^="amp-app"]')).toBeNull();
     expect(
-      head.querySelector('meta[name="amp-app-entry"]')?.getAttribute("content"),
-    ).toBe(assets.appEntry);
+      doc.querySelector("a[data-map-link]")?.getAttribute("href"),
+    ).toBe("/pathways");
+    // The header's way in: one of the two shows, by the gate.
+    expect(
+      [...doc.querySelectorAll(".library-header nav a")].map((a) =>
+        a.getAttribute("href"),
+      ),
+    ).toEqual(["/pathways", "/sign-in", "/"]);
     // No inline script but structured data.
     for (const script of scripts.filter((s) => !s.hasAttribute("src")))
       expect(script.getAttribute("type")).toBe("application/ld+json");

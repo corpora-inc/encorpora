@@ -3,8 +3,8 @@
  * whole document that reads without JavaScript, the two small scripts and
  * the stylesheet they share, and the sitemaps. Runs after `vite build` and
  * build-public-pathways (its share cards), before build-home-document (which
- * rewrites dist/index.html). The pages load no app: "See it on the map"
- * imports the app's entry, named in each document. A page with a film
+ * rewrites dist/index.html). The pages load no app, ever: "See it on the map"
+ * is a link to the map's own address, `/pathways`. A page with a film
  * names the film player's module (web/library-film.ts), built here on its
  * own and loaded only when a visitor reaches for the film.
  *
@@ -179,19 +179,6 @@ async function mathStylesheet(assetNames: readonly string[]) {
   };
 }
 
-/** The app's entry and stylesheets, from the document Vite built. */
-function appFiles(index: string) {
-  const entry = /<script type="module"[^>]*\ssrc="(\/assets\/[^"]+\.js)"/.exec(
-    index,
-  )?.[1];
-  const css = [
-    ...index.matchAll(/<link rel="stylesheet"[^>]*\shref="(\/assets\/[^"]+\.css)"/g),
-  ].map((match) => match[1]!);
-  if (!entry || !css.length)
-    throw new Error("dist/index.html names no app entry or stylesheet");
-  return { entry, css };
-}
-
 /** The coin faces' files, for the data URLs a figure draws them with (the
  * app serves files too: web/scene/coin-art.files.ts). Vite's copy where its
  * bytes match, else the library's own. */
@@ -221,8 +208,6 @@ function linkImages(html: string, files: ReadonlyMap<string, string>, path: stri
 
 const assetNames = await readdir(assetsDir);
 const coins = await coinFiles(assetNames);
-const index = await readFile(new URL("index.html", dist), "utf8");
-const app = appFiles(index);
 const math = await mathStylesheet(assetNames);
 const tokens = await readFile(new URL("src/web/ui/tokens.css", amp), "utf8");
 const ownCss = await readFile(new URL("src/library/library.css", amp), "utf8");
@@ -257,8 +242,6 @@ const assets: LibraryAssets = {
   mathFonts: math.fonts,
   gate: await emit("library-gate", "js", await libraryScript("src/web/library-gate.ts")),
   script: await emit("library", "js", await libraryScript("src/web/library-entry.ts")),
-  appEntry: app.entry,
-  appCss: app.css,
   filmPlayer: `/assets/${filmPlayer.js.name}`,
   filmCss: `/assets/${filmPlayer.css.name}`,
 };

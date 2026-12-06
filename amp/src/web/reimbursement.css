@@ -70,12 +70,12 @@
 }
 
 /* The student's name for one payment (ReceiptDetails.tsx): a field and its
-   Save until it is saved, then the name, fixed. One readable column on
-   tablet and desktop; the full width on a phone. */
+   Save until it is saved, then the name, fixed. At most a form's width
+   (it lives in Billing's sheet, which is narrower, so it fills the sheet). */
 .receipt-student {
   display: grid;
   gap: 4px;
-  max-width: 32rem;
+  max-width: var(--width-form);
   margin-block: 4px 20px;
   overflow-wrap: anywhere;
 }

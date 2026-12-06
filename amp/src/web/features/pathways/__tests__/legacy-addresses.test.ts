@@ -11,6 +11,8 @@ afterEach(() => {
   useMapViewStore.setState({ views: {} });
 });
 
+/** The history state the last hop opened with. */
+let sheet: object | undefined;
 /** Where an older address hops (its row's one redirect). */
 async function hop(href: string) {
   const url = new URL(href, "https://amp.invalid");
@@ -22,21 +24,22 @@ async function hop(href: string) {
     });
   } catch (thrown) {
     expect(isRedirect(thrown)).toBe(true);
+    sheet = (thrown as { options: { state?: object } }).options.state;
     return (thrown as { options: { href?: string } }).options.href;
   }
   return null;
 }
 
-test("an older map address names its skill in the path, puts the rest in their stores, and keeps no query", async () => {
+test("an older map address opens its skill as the map's sheet, puts the rest in their stores, and keeps no query", async () => {
   const adult = { accountId: "adult", token: "t" };
   queryClient.setQueryData(sessionOptions.queryKey, adult);
   expect(
     await hop(
       "/pathways?skill=count-to-20&lesson=count-objects&topic=frac&filter=3&area=geometry",
     ),
-  ).toBe("/pathways/count-to-20");
-  // The skill's address is the map's screen: its store keeps the skill
-  // with the lesson over it.
+  ).toBe("/pathways");
+  expect(sheet).toEqual({ sheet: "skill:count-to-20" });
+  // The map's store keeps the skill with the lesson over it.
   expect(useLayerStore.getState().stacks["adult:/pathways"]).toEqual([
     { kind: "skill", id: "count-to-20" },
     { kind: "lesson", id: "count-objects" },

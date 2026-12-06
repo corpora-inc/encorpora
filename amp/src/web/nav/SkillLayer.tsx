@@ -24,7 +24,8 @@ import { childAddress } from "../features/spaces/identity";
 import { Meter } from "../ui/Meter";
 import { LayerWait } from "./LayerWait";
 import { Sheet } from "../ui/Sheet";
-import { EntityLink } from "./links";
+import { EntityLink, skillPagePath } from "./links";
+import { nativeRuntime } from "../native-runtime";
 import { work } from "./entities";
 import { useStaffSession } from "../features/school/classes/api";
 import {
@@ -185,6 +186,23 @@ export function SkillLayer({
                 ))}
               </ul>
             </section>
+          )}
+          {connections && !nativeRuntime && (
+            // The skill's own page, its lesson in the open library: a
+            // document of its own (nav/map-sheet.ts), so a plain link. The
+            // native app serves no library.
+            <ul className={styles.rows}>
+              <li>
+                <a
+                  className={styles.row}
+                  href={skillPagePath(skill)}
+                  data-skill-page={skill}
+                >
+                  <span>Lesson page</span>
+                  <span className={styles.rowAction}>Read</span>
+                </a>
+              </li>
+            </ul>
           )}
           {connections && (
             <Connections skills={catalog.data.skills} skill={skill} />

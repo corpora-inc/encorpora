@@ -14,16 +14,15 @@
  * 4. A page's films: the placeholder, then the app's live player on a
  *    press (library/film-host.ts), and each film's play and end.
  * 5. "Check" panels opened.
- * 6. "See it on the map": the app boots over the page, at the same address.
+ * 6. "See it on the map": a link to the map, which opens the skill's sheet.
  */
 import { dismissAsk } from "../library/ask-rule";
 import { filmBoxes } from "../library/film-host";
 import { flushNow, record, recordLanding } from "../library/collect";
 import {
   ASK_ATTR,
-  BOOT_ATTR,
   DATA,
-  LIBRARY_CLASS,
+  MAP_ARRIVAL_KEY,
   VISIT_ATTR,
   type LibraryKind,
   type VisitLabel,
@@ -38,63 +37,21 @@ const kind = (main?.getAttribute(DATA.kind) ?? "skill") as LibraryKind;
 const skill = main?.getAttribute(DATA.skill) ?? undefined;
 const band = main?.getAttribute(DATA.band) ?? undefined;
 
-/** The app, over this page: its stylesheets first, so its first paint is
- * styled, then its entry, which routes this same address. The library's
- * content steps aside; on a failure it comes back, and the error is logged. */
-let booting: Promise<void> | undefined;
-function bootApp(): Promise<void> {
-  return (booting ??= (async () => {
-    html.setAttribute(BOOT_ATTR, "app");
-    try {
-      const entry = document
-        .querySelector<HTMLMetaElement>(`meta[name="${DATA.appEntryMeta}"]`)
-        ?.content;
-      if (!entry) throw new Error("This page names no app entry");
-      const sheets = [
-        ...document.querySelectorAll<HTMLMetaElement>(
-          `meta[name="${DATA.appCssMeta}"]`,
-        ),
-      ].map((meta) => meta.content);
-      await Promise.all(
-        sheets.map(
-          (href) =>
-            new Promise<void>((resolve, reject) => {
-              const link = document.createElement("link");
-              link.rel = "stylesheet";
-              link.href = href;
-              link.onload = () => resolve();
-              link.onerror = () => reject(new Error(`${href} didn't load`));
-              document.head.append(link);
-            }),
-        ),
-      );
-      // The library's own sheets would restyle the app's elements; its
-      // content steps aside (its sheet hid it already on a refresh).
-      for (const link of document.querySelectorAll<HTMLLinkElement>(
-        "link[data-library-css]",
-      ))
-        link.disabled = true;
-      for (const child of document.body.children)
-        (child as HTMLElement).hidden = true;
-      document.body.classList.remove(LIBRARY_CLASS);
-      const root = document.createElement("div");
-      root.id = "root";
-      document.body.prepend(root);
-      await import(/* @vite-ignore */ entry);
-    } catch (error) {
-      console.error("AMP library: the map didn’t open", error);
-      html.removeAttribute(BOOT_ATTR);
-      document.getElementById("root")?.remove();
-      for (const child of document.body.children)
-        (child as HTMLElement).hidden = false;
-      document.body.classList.add(LIBRARY_CLASS);
-      for (const link of document.querySelectorAll<HTMLLinkElement>(
-        "link[data-library-css]",
-      ))
-        link.disabled = false;
-      booting = undefined;
-    }
-  })());
+/** "See it on the map": the link goes to the map, `/pathways`, and this
+ * tab hands it the skill whose sheet to open there (MAP_ARRIVAL_KEY, read
+ * once by web/nav/map-arrival.ts). A new tab gets the map alone. */
+function handMapSkill(link: HTMLAnchorElement) {
+  const skill = link.getAttribute(DATA.mapLink);
+  if (!skill) return;
+  try {
+    sessionStorage.setItem(
+      MAP_ARRIVAL_KEY,
+      JSON.stringify({ skill, at: Date.now() }),
+    );
+  } catch (error) {
+    // The map still opens, without the skill's sheet.
+    console.warn("AMP library: the skill wasn’t handed to the map", error);
+  }
 }
 
 /** Try it free: `/try-it` where answers are taken before an account, else
@@ -127,10 +84,6 @@ function foldAsk(slot: HTMLElement) {
 }
 
 function start() {
-  if (html.getAttribute(BOOT_ATTR) === "app") {
-    void bootApp();
-    return;
-  }
   // What Try it free says, from the visit this browser holds. Its links sit
   // below the first screen, so the words settle before they are seen.
   try {
@@ -153,15 +106,16 @@ function start() {
 
   document.addEventListener("click", (event) => {
     const target = event.target as Element | null;
+    const press = event as MouseEvent;
+    const plain =
+      !press.metaKey && !press.ctrlKey && !press.shiftKey && press.button === 0;
+    const map = target?.closest<HTMLAnchorElement>(`a[${DATA.mapLink}]`);
+    if (map) {
+      if (plain) handMapSkill(map);
+      return;
+    }
     const link = target?.closest<HTMLAnchorElement>(`a[${DATA.tryLink}]`);
-    if (
-      link &&
-      html.getAttribute(ASK_ATTR) !== "member" &&
-      !(event as MouseEvent).metaKey &&
-      !(event as MouseEvent).ctrlKey &&
-      !(event as MouseEvent).shiftKey &&
-      (event as MouseEvent).button === 0
-    ) {
+    if (link && html.getAttribute(ASK_ATTR) !== "member" && plain) {
       event.preventDefault();
       handOff(link.getAttribute(DATA.tryLink) === "ask" ? "ask" : "page");
       return;
@@ -174,7 +128,6 @@ function start() {
       foldAsk(slot);
       return;
     }
-    if (target?.closest(`[${DATA.mapBoot}]`)) void bootApp();
   });
 
   // A "Check" opened, once a panel.

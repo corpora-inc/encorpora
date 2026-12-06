@@ -47,27 +47,9 @@ const carried = (from: Layer | undefined, layer: Layer): Layer =>
     ? { ...layer, for: from.for }
     : layer;
 
-/**
- * The skill your own Pathways names in its address (`/pathways/<skill>`):
- * the map's screen with that skill open over it, a real address that Back
- * closes and a link shares. Undefined at any other address.
- */
-export function pathwaysSkill(pathname: string): string | undefined {
-  const named = /^\/pathways\/([^/]+)\/?$/.exec(pathname)?.[1];
-  if (!named) return undefined;
-  try {
-    return decodeURIComponent(named);
-  } catch (error) {
-    console.warn("A skill's address didn't read; opening the map", error);
-    return undefined;
-  }
-}
-
-/** The screen a stack belongs to. A skill's address on your own Pathways
- * is the map's screen (`/pathways`): its view and layers are the map's. */
+/** The screen a stack belongs to. */
 export function layerScope(pathname: string, accountId: string | undefined) {
-  const trimmed = pathname.replace(/\/+$/, "") || "/";
-  const path = /^\/pathways\/[^/]+$/.test(trimmed) ? "/pathways" : trimmed;
+  const path = pathname.replace(/\/+$/, "") || "/";
   return /^\/(family|school)\//.test(path)
     ? path
     : `${accountId ?? "guest"}:${path}`;

@@ -12,14 +12,11 @@ export function applyPathwaysMetadata(
   skill?: Pick<MapSkill, "id" | "title" | "description">,
   unknownSkill = false,
 ) {
-  const publicMap = /^\/pathways(?:\/[^/]+)?\/?$/.test(pathname);
+  const publicMap = /^\/pathways\/?$/.test(pathname);
+  // The map is the map, whichever skill is open over it: a skill's own page
+  // is its lesson, at its own address (nav/map-sheet.ts).
   const canonical =
-    publicMap && !unknownSkill
-      ? new URL(
-          skill ? `/pathways/${encodeURIComponent(skill.id)}` : "/pathways",
-          publicOrigin,
-        ).href
-      : null;
+    publicMap && !unknownSkill ? new URL("/pathways", publicOrigin).href : null;
   const currentCanonical = doc.querySelector<HTMLLinkElement>(
     'link[rel="canonical"]',
   )?.href;

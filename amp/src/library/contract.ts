@@ -21,9 +21,6 @@ export const ASK_ATTR = "data-ask";
 /** What "Try it free" says, from the visit this browser holds: `fresh`,
  * `resume` or `result` (web/library-entry.ts). Absent: `fresh`. */
 export const VISIT_ATTR = "data-visit";
-/** `app`: the app boots over the document (set by the gate when this
- * history entry is the app's: a refresh inside the map). */
-export const BOOT_ATTR = "data-boot";
 
 export type AskState = "card" | "member" | "off";
 export type VisitLabel = "fresh" | "resume" | "result";
@@ -67,15 +64,23 @@ export const DATA = {
    * with a film; loaded only when a visitor reaches for one. */
   filmPlayerMeta: "amp-film-player",
   filmCssMeta: "amp-film-css",
-  /** "See it on the map": boots the app over the page. */
-  mapBoot: "data-map-boot",
-  /** The app's entry and stylesheets, for booting it (meta names). */
-  appEntryMeta: "amp-app-entry",
-  appCssMeta: "amp-app-css",
+  /** The header's way in: "Sign in", or for a signed-in browser
+   * (`html[data-ask="member"]`, the gate's) "Open AMP". */
+  signInLink: "data-sign-in-link",
+  memberLink: "data-member-link",
+  /** "See it on the map": a link to the map (`/pathways`); its value is
+   * the skill whose sheet the map opens on arrival (MAP_ARRIVAL_KEY). */
+  mapLink: "data-map-link",
 } as const;
 
 /** The library's own memory in this browser (`localStorage`). Never sent. */
 export const LIBRARY_STORAGE_KEY = "amp.library";
+/** "See it on the map", handed to the map in this tab (`sessionStorage`):
+ * `{ "skill": <id>, "at": <ms> }`, written on the press and read once by
+ * the app as the map loads (web/nav/map-arrival.ts), which opens that
+ * skill's sheet over the map. Never in the address: a library page's
+ * address is its page, and the map's is the map. */
+export const MAP_ARRIVAL_KEY = "amp.map-arrival";
 /** Days "Not now" quiets the ask card. */
 export const ASK_QUIET_DAYS = 14;
 
