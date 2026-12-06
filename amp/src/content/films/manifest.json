@@ -1,4 +1,92 @@
 {
+  "aa-criterion-argument-check": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
+  "aa-criterion-proof-build": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
+  "aa-criterion-step-reason": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
+  "aa-similarity": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
   "aa-similarity-argument": {
     "id": "triangle-angle-sum--st",
     "version": "2404e079aeef693dc9514b1520f8f00504036894758400feb9879b5f594b0b25",
@@ -1127,6 +1215,28 @@
         "duration": 354.82
       }
     ]
+  },
+  "bearing-trig-problem": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
   },
   "benchmark-fraction-estimate": {
     "id": "add-fractions--sa",
@@ -3036,6 +3146,50 @@
     ],
     "skill": "complex-fractions"
   },
+  "complex-multiplication": {
+    "id": "complex-multiplication--sc",
+    "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+    "title": "Calculating with complex numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+    "duration": 841.17,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+        "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+        "duration": 841.17
+      }
+    ],
+    "skill": "complex-numbers"
+  },
+  "complex-parts": {
+    "id": "complex-multiplication--sc",
+    "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+    "title": "Calculating with complex numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+    "duration": 841.17,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+        "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+        "duration": 841.17
+      }
+    ],
+    "skill": "complex-numbers"
+  },
   "complex-plane-forms": {
     "id": "complex-plane-forms",
     "version": "47416f20796d16b8c773193ecf30fbb1b14fdb45ef8356f674ad0f6f79146289",
@@ -3079,6 +3233,28 @@
       }
     ],
     "skill": "complex-plane"
+  },
+  "complex-quadratic-solve": {
+    "id": "complex-multiplication--sc",
+    "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+    "title": "Calculating with complex numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+    "duration": 841.17,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+        "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+        "duration": 841.17
+      }
+    ],
+    "skill": "complex-numbers"
   },
   "compose-flat-shape": {
     "id": "composite-shape-name--sc",
@@ -3887,6 +4063,28 @@
     ],
     "skill": "residuals-correlation"
   },
+  "corresponding-angle-transfer": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
   "count-flat-or-solid": {
     "id": "name-flat-shape--sn",
     "version": "69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa",
@@ -4243,6 +4441,28 @@
       }
     ],
     "skill": "solid-cross-sections"
+  },
+  "crossing-segment-similarity": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
   },
   "cube-layer-count": {
     "id": "unit-cube-volume--su",
@@ -5701,6 +5921,28 @@
       }
     ],
     "skill": "unit-conversion"
+  },
+  "elevation-depression-steps": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
   },
   "elimination-equivalent": {
     "id": "elimination-equivalent--se",
@@ -8447,6 +8689,50 @@
     ],
     "skill": "gcf-lcm"
   },
+  "geo-altitude-ratio": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
+  },
+  "geo-elevation-depression": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
+  },
   "geo-isosceles-exterior-angle": {
     "id": "triangle-angle-sum--st",
     "version": "2404e079aeef693dc9514b1520f8f00504036894758400feb9879b5f594b0b25",
@@ -8468,6 +8754,28 @@
       }
     ],
     "skill": "triangle-angle-theorems"
+  },
+  "geo-isosceles-trig": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
   },
   "geo-parallelogram-sufficient": {
     "id": "fl-trapezoid-consequences",
@@ -8556,6 +8864,28 @@
       }
     ],
     "skill": "curved-solid-volume"
+  },
+  "geo-trig-leg-degrees": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
   },
   "geometric-rule-forms": {
     "id": "geometric-rule-forms--sg",
@@ -9961,6 +10291,28 @@
       }
     ],
     "skill": "formula-rearrangement"
+  },
+  "isosceles-perimeter-steps": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
   },
   "join-within-10": {
     "id": "join-within-10",
@@ -13043,6 +13395,28 @@
     ],
     "skill": "arithmetic-sequences"
   },
+  "nonmonic-complex-quadratic": {
+    "id": "complex-multiplication--sc",
+    "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+    "title": "Calculating with complex numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+    "duration": 841.17,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+        "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+        "duration": 841.17
+      }
+    ],
+    "skill": "complex-numbers"
+  },
   "nonmonic-quadratic-factorization": {
     "id": "monic-quadratic-factorization--sm",
     "version": "4b66b1082908ba7b62024b426de6dc60c31ab507e149ce92d935cd74f11a3be2",
@@ -15181,6 +15555,28 @@
       }
     ],
     "skill": "integer-powers"
+  },
+  "powers-of-i-sum": {
+    "id": "complex-multiplication--sc",
+    "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+    "title": "Calculating with complex numbers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+    "duration": 841.17,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-multiplication--sc/d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a/audio.m4a",
+        "version": "d1124cf0f58182c2149974a332f3c6efc6baed3884a9c895e796a0792a51755a",
+        "duration": 841.17
+      }
+    ],
+    "skill": "complex-numbers"
   },
   "precise-geometric-definitions": {
     "id": "precise-geometric-definitions--sp",
@@ -19188,6 +19584,72 @@
     ],
     "skill": "rational-stories"
   },
+  "similar-triangle-side": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
+  "similarity-by-transformation": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
+  "similarity-proof-aa": {
+    "id": "aa-criterion-proof-build--sa",
+    "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+    "title": "Proving triangles similar",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+    "duration": 689.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aa-criterion-proof-build--sa/5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12/audio.m4a",
+        "version": "5edade8ab792ac3cddb10acf825d8a0e3e56bba180cae8f930996a6425aece12",
+        "duration": 689.01
+      }
+    ],
+    "skill": "similarity-proofs"
+  },
   "simple-interest-blanks": {
     "id": "successive-percent-change--ss",
     "version": "65c22124e3b1013a30d55ad0f0687e1dbc3386fe413e23749f23702df90d585e",
@@ -22415,6 +22877,72 @@
       }
     ],
     "skill": "triangle-construction"
+  },
+  "trig-context-triangle": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
+  },
+  "trig-leg-steps": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
+  },
+  "trig-ratio": {
+    "id": "trig-ratio--st",
+    "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+    "title": "Sine, cosine, and tangent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+    "duration": 878.780022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-ratio--st/f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3/audio.m4a",
+        "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
+        "duration": 878.780022675737
+      }
+    ],
+    "skill": "right-triangle-trigonometry"
   },
   "trinomial-product": {
     "id": "polynomial-multiplication--sp",
