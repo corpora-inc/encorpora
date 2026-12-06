@@ -106,17 +106,16 @@ test(
         "INSERT INTO amp_parent_followup_outbox(id,user_id,stage) VALUES($1,'first','welcome')",
         [randomUUID()],
       );
+      // Nothing stops it as it is queued (automatic mail is live); a row
+      // without a template version is the retired generic sequence, and the
+      // worker never sends it.
       assert.equal(
         (
           await pool.query(
             "SELECT stopped_reason FROM amp_parent_followup_outbox",
           )
         ).rows[0].stopped_reason,
-        "founder-managed",
-      );
-      // Even clearing the stopped flag cannot make the generic worker send.
-      await pool.query(
-        "UPDATE amp_parent_followup_outbox SET stopped_at=NULL,stopped_reason=NULL",
+        null,
       );
       await deliverParentFollowup(
         pool,
@@ -127,6 +126,14 @@ test(
           apiKey: "test",
         },
         async () => assert.fail("Generic duplicate sent"),
+      );
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT stopped_reason FROM amp_parent_followup_outbox",
+          )
+        ).rows[0].stopped_reason,
+        "retired",
       );
 
       const message = await draft(first);
