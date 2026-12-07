@@ -145,6 +145,23 @@ export function createBrowserIdentity(e: IdentityEnvironment) {
       }
       return false;
     },
+    /** A browser one of our checks drives, which says so before any page
+     * runs (scripts/lib/driven-browser.ts). Some must leave
+     * `navigator.webdriver` false to load a page as a visitor's browser
+     * does, so this is the marker the first-party collectors read. Only
+     * code given the browser's storage can set it: no link or page does. */
+    automated() {
+      try {
+        return e.storage.getItem(TRAFFIC_KEY) === "automated";
+      } catch {
+        return false;
+      }
+    },
+    /** What the first-party collectors send as `traffic`. */
+    traffic(webdriver: boolean): "internal" | "automated" | "external" {
+      if (this.internal()) return "internal";
+      return webdriver || this.automated() ? "automated" : "external";
+    },
   };
 }
 export function browserIdentity() {

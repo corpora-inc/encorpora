@@ -36,9 +36,9 @@ export function TryFreeButton({
       onClick={() => {
         track("try_click");
         choosePitchAction("try");
-        void visitAvailable().then((available) => {
-          if (available) return go(TRY_PLACE);
-          track("visit_unavailable", { reason: "unavailable" });
+        void visitAvailable().then((answer) => {
+          if (answer.available) return go(TRY_PLACE);
+          track("visit_unavailable", { reason: answer.reason });
           // Try needs no program: its place is sign-up, whatever the arrival.
           go(pitchTarget("try", {}));
         });

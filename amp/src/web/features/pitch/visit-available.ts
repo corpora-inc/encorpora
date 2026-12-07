@@ -2,19 +2,37 @@
  * is on, before it takes the visitor to sign-up as it always did. */
 const WAIT_MS = 2500;
 
-let asked: Promise<boolean> | undefined;
+/** Why answering before an account isn't open to this visitor: the server
+ * said it is off ("off"), it didn't answer in time ("timeout"), or the
+ * request failed or came back unreadable ("network"). */
+export type VisitUnavailableReason = "off" | "timeout" | "network";
+export type VisitAnswer =
+  { available: true } | { available: false; reason: VisitUnavailableReason };
+
+/** The server's own answer, kept for the life of the page. */
+let answered: VisitAnswer | undefined;
+/** A question still out: a press while it is out waits for it. */
+let asking: Promise<VisitAnswer> | undefined;
 
 /**
  * Whether this server takes a visit's answers before an account
- * (`GET /api/v1/visit`): asked once a page, as the pitch paints, so the
- * button already knows when it is pressed. Any failure, or no answer in
- * time, is "no": Try it free opens sign-up, with nothing to show.
+ * (`GET /api/v1/visit`), asked as the pitch paints so the button usually
+ * knows before it is pressed. Only the server's answer is kept: a non-OK
+ * status or `available` not true is "off" for this page. A question that
+ * timed out or failed on the network is asked again at the next call (the
+ * press), still bounded by WAIT_MS, so a slow moment at page load doesn't
+ * decide a press made much later.
  */
-export function visitAvailable(): Promise<boolean> {
-  return (asked ??= ask());
+export function visitAvailable(): Promise<VisitAnswer> {
+  if (answered) return Promise.resolve(answered);
+  if (asking) return asking;
+  const question = ask().finally(() => {
+    if (asking === question) asking = undefined;
+  });
+  return (asking = question);
 }
 
-async function ask() {
+async function ask(): Promise<VisitAnswer> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), WAIT_MS);
   try {
@@ -24,19 +42,27 @@ async function ask() {
     });
     if (!response.ok) {
       console.warn(`Answering before an account is off (${response.status})`);
-      return false;
+      return (answered = { available: false, reason: "off" });
     }
     const body = (await response.json()) as { available?: unknown };
-    return body.available === true;
+    return (answered =
+      body.available === true
+        ? { available: true }
+        : { available: false, reason: "off" });
   } catch (error) {
-    console.warn("Answering before an account couldn't be checked", error);
-    return false;
+    const reason = controller.signal.aborted ? "timeout" : "network";
+    console.warn(
+      `Answering before an account couldn't be checked (${reason}); asking again on the next press`,
+      error,
+    );
+    return { available: false, reason };
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** For tests: ask again. */
+/** For tests: forget the answer and any question still out. */
 export function forgetVisitAvailable() {
-  asked = undefined;
+  answered = undefined;
+  asking = undefined;
 }

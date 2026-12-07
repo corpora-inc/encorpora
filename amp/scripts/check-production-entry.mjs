@@ -6,7 +6,9 @@
 // crash-looped on its route map and nothing noticed), so this loads the pages
 // people land on. Read-only: page loads only, no account, no form. A driven
 // browser reports itself (navigator.webdriver), so AMP counts it as automated
-// and never loads the Google tag for it.
+// and never loads the Google tag for it; each page also carries our own
+// marker (scripts/lib/driven-browser.ts, inlined: CI runs this file alone),
+// so its events stay automated even where an engine stops reporting.
 //
 //   node amp/scripts/check-production-entry.mjs [https://amp.corpora.inc]
 //
@@ -82,6 +84,11 @@ for (const [engineName, engine] of [
         const problems = [];
         try {
           await context.addInitScript(() => {
+            try {
+              localStorage.setItem("amp.analytics.traffic", "automated");
+            } catch {
+              // A document without storage sends no events.
+            }
             globalThis.__violations = [];
             document.addEventListener("securitypolicyviolation", (event) =>
               globalThis.__violations.push(

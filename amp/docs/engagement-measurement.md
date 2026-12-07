@@ -69,6 +69,15 @@ The pitch adds three fixed events, each sent at most once per tab session throug
 ## Separate tests from customer activity
 
 Automated browsers declaring `navigator.webdriver` are marked `automated`.
+So is a browser whose storage holds
+`localStorage['amp.analytics.traffic'] = 'automated'`: our own checks set it
+before any page runs (`scripts/lib/driven-browser.ts`), including the ones that
+set `navigator.webdriver` false to load a page as a visitor's browser does. No
+link or page sets it. A check that serves production's address through
+Playwright's `route()` must also take `sealedFromProduction()` from the same
+file: `route()` does not see a keepalive request sent as a page unloads, and
+until 2026-12-07 those requests reached production as "external" phone
+visitors pressing Try it free (`verify-hostile-entry-ui.ts`).
 For a staff browser, set `localStorage['amp.analytics.traffic'] = 'internal'` on
 either the marketing or AMP origin before testing. The next analytics request
 shares the marker with the other origin. The marker persists on that browser. It is not a
@@ -199,6 +208,50 @@ kind of file:
 ```sh
 psql "$AMP_DATABASE_URL" -f amp/scripts/invoice-funnel.sql
 ```
+
+## Monetization scorecard
+
+One read-only `SELECT` prints, by week first seen and by source, how far real
+browsers got from the pitch or a library page to payment:
+
+```sh
+psql "$AMP_DATABASE_URL" -f amp/scripts/monetization-scorecard.sql
+prodq.sh "$(grep -v '^--' amp/scripts/monetization-scorecard.sql)"
+```
+
+Sources are each ad campaign (`ad:` and `utm_campaign`), `library` (any
+`library_*` event, without a campaign), then the referrer category (`direct`,
+`search`, `social`, `email`, `other`, `internal`). Steps: visitors, tried
+(`try_click`), answered (`visit_answer`, or a `first_answer` milestone of an
+account the browser signed in to), result (`visit_result_view` or
+`first_result_view`), account, its persona (`adult`: parent, tutor, teacher
+or school; `myself`; `no_persona`), returned on a later day, asked
+(`ask_view`, `pay_open`, `plans_view`, `pitch_buy_seen`), started_pay (an
+invoice submitted, a purchase attempt or checkout started, an education-funds
+invoice or request, a card checkout), and paid (a verified `purchase`, or an
+education-funds invoice paid).
+
+Only `external` browsers count, less those linked to a staff account and less
+scripted sessions. A scripted session has no campaign, no account, and a whole
+recorded visit that ends in a Try it free press within three seconds of its
+own clock. Our checks' leaked sessions took under one second; no browser
+without a campaign took between two and ten (2026-11-09 to 2026-12-07). The
+rule needs no marker, so it also cleans weeks recorded before checks marked
+themselves. The `scripted` column shows what it removed. A `visit_unavailable`
+alone is not a signature: a real visitor whose question timed out records one
+too.
+
+Browsers that never loaded the pitch or a library page are outside the cohort,
+for example a parent who goes straight from corpora.inc to an invoice page;
+`invoice-funnel.sql` counts those.
+
+`visit_unavailable` says why Try it free went to sign-up: `off` (the server
+said visits are off), `timeout` (no answer within 2.5 seconds), `network` (the
+request failed or came back unreadable). A visit already under way records
+`unavailable` or `busy`. Before 2026-12-07 every Try it free refusal recorded
+`unavailable`, and a question that timed out as the page loaded counted as off
+for the rest of the page. Now only the server's answer is kept, and a failed
+question is asked again when the button is pressed.
 
 ## Google Analytics traffic reports
 
