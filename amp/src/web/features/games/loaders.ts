@@ -7,12 +7,15 @@ import {
   rewardsStateOptions,
 } from "./api";
 import { shelfGame } from "./model";
+import { isStudioSlot } from "../avatar/model";
 
 /** The arcade's screens: the router names only this module, so their
  * chunks are listed here and never in the app's entry
  * (scripts/check-bundle-budget.ts). They load beside the reads, once this
  * module is here. */
 export const arcadeScreens = () => import("./ArcadeRoute");
+/** The avatar studio's screen (features/avatar), loaded the same way. */
+export const studioScreens = () => import("../avatar/StudioScreen");
 
 /**
  * What the arcade and a game in play paint first, fetched with the route.
@@ -65,3 +68,14 @@ export const arcadeRouteLoader = ({
         params: { learnerId: params.learnerId, gameId: params.gameId },
       })
     : arcadeLoader({ params });
+
+/** The avatar studio (`/learners/<learner>/studio/<slot>`): rewards on, the
+ * visit's clock and the catalog's prices, all before the first paint. */
+export async function studioLoader({
+  params,
+}: {
+  params: { learnerId: string; slot?: string };
+}) {
+  if (params.slot !== undefined && !isStudioSlot(params.slot)) throw notFound();
+  await arcadeLoader({ params });
+}

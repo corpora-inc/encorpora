@@ -25,6 +25,10 @@ export const rewardsMessages: Readonly<Record<string, string>> = {
   "game-running": "A game is already running. Return to it, or end it first.",
   "market-locked": "The market opens after a little more practice.",
   "market-closed": "The market is closed right now.",
+  "already-owned": "That one is already yours. Choose it to wear it.",
+  "not-owned": "That one isn’t yours yet. Its tile shows how to get it.",
+  "item-not-found": "That item has left the market. Choose another.",
+  "slot-not-found": "That item has left the market. Choose another.",
 };
 
 const rewardsPath = (learnerId: string) =>
@@ -64,6 +68,9 @@ const rewardsStateSchema = z.discriminatedUnion("enabled", [
       minutesToday: z.number().int(),
       capMinutes: z.number().int(),
     }),
+    /** The items this learner bought, and what each slot wears. */
+    inventory: z.array(z.string()).default([]),
+    equipped: z.record(z.string(), z.string()).default({}),
   }),
 ]);
 export type RewardsState = z.infer<typeof rewardsStateSchema>;
@@ -73,6 +80,18 @@ const catalogSchema = z.object({
   games: z.array(
     z.object({ id: z.string(), pointsPerMinute: z.number().int().min(0) }),
   ),
+  /** Each item's price under this learner's policy. How an item looks is
+   * the shared catalog's (src/rewards/catalog.ts), read by id. */
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        slot: z.string(),
+        price: z.number().int().min(0),
+        starter: z.boolean(),
+      }),
+    )
+    .default([]),
 });
 export type RewardsCatalog = z.infer<typeof catalogSchema>;
 
@@ -175,6 +194,47 @@ export function endGame(session: AuthSession, learnerId: string) {
       token: session.token,
       method: "POST",
       body: {},
+      messages: rewardsMessages,
+    },
+  );
+}
+
+/** Buys an item. The server checks the visit, the price and the balance;
+ * a retry with the same request id is the same purchase. */
+export function buyItem(
+  session: AuthSession,
+  learnerId: string,
+  input: { requestId: string; itemId: string },
+) {
+  return request(
+    `${rewardsPath(learnerId)}/purchases`,
+    z.object({
+      itemId: z.string(),
+      price: z.number().int(),
+      balance: z.number().int(),
+    }),
+    {
+      token: session.token,
+      method: "POST",
+      body: input,
+      messages: rewardsMessages,
+    },
+  );
+}
+
+/** Puts an item on in its slot, or (null) takes the slot's item off. */
+export function equipItem(
+  session: AuthSession,
+  learnerId: string,
+  input: { slot: string; itemId: string | null },
+) {
+  return request(
+    `${rewardsPath(learnerId)}/equipped`,
+    z.object({ equipped: z.record(z.string(), z.string()) }),
+    {
+      token: session.token,
+      method: "POST",
+      body: input,
       messages: rewardsMessages,
     },
   );

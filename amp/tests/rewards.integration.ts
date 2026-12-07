@@ -621,7 +621,7 @@ test(
       "a purchase checks price and balance and pays once",
       async () => {
         const path = `${rewards(maya.learnerId)}/purchases`;
-        const aura = catalogItem("aura-glow")!;
+        const aura = catalogItem("aura-prism")!;
         const tooDear = await post(path, mayaToken, {
           requestId: randomUUID(),
           itemId: aura.id,
@@ -640,7 +640,7 @@ test(
           (
             await post(path, mayaToken, {
               requestId: randomUUID(),
-              itemId: "top-starter",
+              itemId: "top-tee-sky",
             })
           ).json().error,
           "already-owned",
@@ -663,7 +663,7 @@ test(
         });
         assert.deepEqual(retried.json(), bought.json());
         assert.equal(
-          (await post(path, mayaToken, { requestId, itemId: "shoes-sneakers" }))
+          (await post(path, mayaToken, { requestId, itemId: "shoes-high-tops" }))
             .statusCode,
           409,
           "one request id, one purchase",
@@ -695,14 +695,14 @@ test(
           (
             await post(equip, mayaToken, {
               slot: "hair",
-              itemId: "hair-starter",
+              itemId: "hair-coils-black",
             })
           ).statusCode,
           200,
         );
         assert.equal(
           (
-            await post(equip, mayaToken, { slot: "aura", itemId: "aura-glow" })
+            await post(equip, mayaToken, { slot: "aura", itemId: "aura-prism" })
           ).json().error,
           "not-owned",
         );
@@ -710,7 +710,7 @@ test(
           (
             await post(equip, mayaToken, {
               slot: "top",
-              itemId: "hair-starter",
+              itemId: "hair-coils-black",
             })
           ).statusCode,
           404,
@@ -718,7 +718,7 @@ test(
         const state = (await get(rewards(maya.learnerId), mayaToken)).json();
         assert.deepEqual(state.inventory, ["top-stripes"]);
         assert.deepEqual(state.equipped, {
-          hair: "hair-starter",
+          hair: "hair-coils-black",
           top: "top-stripes",
         });
       },
@@ -732,11 +732,11 @@ test(
       const [a, b] = await Promise.all([
         post(path, mayaToken, {
           requestId: randomUUID(),
-          itemId: "headwear-cap",
+          itemId: "headwear-star-cap",
         }),
         post(path, maya.parent, {
           requestId: randomUUID(),
-          itemId: "shoes-sneakers",
+          itemId: "shoes-high-tops",
         }),
       ]);
       const codes = [a.statusCode, b.statusCode].sort();
@@ -1261,7 +1261,7 @@ test(
             ["visit/end", {}],
             [
               "purchases",
-              { requestId: randomUUID(), itemId: "shoes-sneakers" },
+              { requestId: randomUUID(), itemId: "shoes-high-tops" },
             ],
             ["equipped", { slot: "top", itemId: "top-stripes" }],
             [

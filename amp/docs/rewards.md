@@ -82,7 +82,7 @@ Not earning: skips, paper results entered from a workbook, and help with no answ
 
 ## Items
 
-`src/rewards/catalog.ts` defines the contract: `id`, `slot`, `rarity`, `basePrice`. It holds placeholder items; the avatar work replaces them. Its games are the arcade's shelf (`src/games/shelf.ts`, below). Price is `round(basePrice × rarity multiplier × all)`, at least 1 unless the base price is 0.
+`src/rewards/catalog.ts` is the contract the server and the client share: `id`, `slot` (twelve, skin to aura), `rarity`, `basePrice`, a display `name`, and a style-free art description (`shape`, colours, `trim`, `glow`). Items that differ only in colour share a `group`. Every skin tone, every hair style in every natural colour, a headscarf, glasses, the basic clothes and a place are free starters; about thirty items are priced. `validateCatalog` checks the list when the module loads, so an invalid catalog never starts. Which item is worn where, and the defaults for an empty slot, are `src/rewards/outfit.ts`. How items look and the studio are [the avatar doc](avatar.md). Games are the arcade's shelf (`src/games/shelf.ts`, below). Price is `round(basePrice × rarity multiplier × all)`, at least 1 unless the base price is 0.
 
 ## Games
 

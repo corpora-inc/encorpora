@@ -32,10 +32,12 @@ import {
 import { Countdown, useNow } from "./clock-view";
 import {
   arcadeGames,
+  carriedPractice,
   gamePath,
   PRACTICE_FROM,
   practiceReturn,
 } from "./model";
+import { studioPath } from "../avatar/model";
 import styles from "./Games.module.css";
 
 const points = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "point" : "points"}`;
@@ -67,10 +69,11 @@ export function ArcadeScreen() {
   const catalog = useQuery(rewardsCatalogOptions(session, learnerId)).data;
   const now = useNow(true);
   // Where practice was, before the arcade: closing the visit returns there.
-  const practice = practiceReturn(
-    previousEntry(router.history.location.state),
-    learnerId,
-  );
+  // Where practice was, before the market: carried from the studio, or the
+  // entry the arcade was opened from.
+  const practice =
+    carriedPractice(router.history.location.state) ??
+    practiceReturn(previousEntry(router.history.location.state), learnerId);
   const reading: Clock | undefined = clock.data;
   const readAt = clock.dataUpdatedAt;
   const visit = reading?.visit ?? null;
@@ -123,7 +126,19 @@ export function ArcadeScreen() {
 
   return (
     <Page width="standard" className={styles.arcade}>
-      <PageHeader title="Arcade" subtitle={points(state.balance)} />
+      <PageHeader
+        title="Arcade"
+        subtitle={points(state.balance)}
+        actions={
+          <Link
+            to={studioPath(learnerId) as never}
+            state={{ [PRACTICE_FROM]: practice } as never}
+            className={buttonClass("secondary")}
+          >
+            Studio
+          </Link>
+        }
+      />
       <section className={styles.status} aria-label="Market">
         {visitOpen ? (
           <div className={styles.statusRow}>
@@ -210,13 +225,13 @@ export function ArcadeScreen() {
       )}
       <Dialog
         open={closedVisit !== null}
-        onOpenChange={() => closeTo(router, practice)}
+        onOpenChange={() => closeTo(router, practice, practice)}
         title="Time’s up"
       >
         <div className={styles.timeUp}>
           <p>This market visit is over. Practice is right where you left it.</p>
           <div className={styles.timeUpActions}>
-            <Button variant="primary" onClick={() => closeTo(router, practice)}>
+            <Button variant="primary" onClick={() => closeTo(router, practice, practice)}>
               Return to practice
             </Button>
           </div>
@@ -228,7 +243,7 @@ export function ArcadeScreen() {
 }
 
 /** Before a visit: open it, or what opens it. Each with a step that works. */
-function Gate({
+export function Gate({
   state,
   practice,
   opening,

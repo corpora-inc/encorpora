@@ -992,6 +992,21 @@ const arcade = createRoute({
     "ArcadeRoute",
   ),
 });
+/** The avatar studio (features/avatar, docs/avatar.md): try on, buy and
+ * wear items during a market visit, one slot per address. Its loader and
+ * screen come with the arcade's module, so the entry carries this route
+ * and nothing more. */
+const studio = createRoute({
+  getParentRoute: () => root,
+  path: "/learners/$learnerId/studio/{-$slot}",
+  staticData: { space: "learner" },
+  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+  loader: async ({ params }) => (await gamesLoaders()).studioLoader({ params }),
+  component: lazyRouteComponent(
+    () => gamesLoaders().then((games) => games.studioScreens()),
+    "StudioScreen",
+  ),
+});
 /** The account (`/account`, the IA v2 spec, §4): one page for every adult,
  * and the overlays its rows open over it (app/account-overlays.tsx):
  * billing, privacy, sign-in & security, deleting the account, Pay. They
@@ -2010,6 +2025,7 @@ export const router = createRouter({
     workbookDay,
     workbookResults,
     arcade,
+    studio,
     accountHub.addChildren([...accountOverlays(accountHub)]),
     invoiceArkansas,
     invoiceArizona,

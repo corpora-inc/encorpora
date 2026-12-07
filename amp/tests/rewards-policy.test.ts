@@ -83,7 +83,7 @@ test("policies are validated; an unvalidated object is refused", () => {
 });
 
 test("prices come from the catalog and the policy", () => {
-  const cap = catalogItem("headwear-cap")!;
+  const cap = catalogItem("headwear-star-cap")!;
   assert.equal(itemPrice(cap, DEFAULT_REWARD_POLICY), cap.basePrice);
   const source = structuredClone(DEFAULT_REWARD_POLICY);
   const dearer = createRewardPolicy({
