@@ -1,7 +1,8 @@
 /**
  * Every automatic follow-up mail (src/parent-followup/mail.ts), rendered from
  * its real composer with synthetic data: each template for each persona and,
- * where the words differ, each audience. Part of scripts/email-previews.ts,
+ * where the words differ, each audience. The free-start-finished note's
+ * price comes from synthetic offers, never the configured price. Part of scripts/email-previews.ts,
  * so tests/email.test.ts checks every one; `render-emails.ts <dir> followup-`
  * writes just these for the founder's read.
  */
@@ -12,7 +13,11 @@ import {
   type MailConfig,
   type MailContent,
 } from "../src/parent-followup/mail.js";
-import type { FirstSession } from "../src/parent-followup/summary.js";
+import type {
+  FirstSession,
+  LearnerProgress,
+} from "../src/parent-followup/summary.js";
+import type { PlanOffers } from "../src/parent-followup/offers.js";
 
 const origin = "https://amp.corpora.inc";
 const config: MailConfig = {
@@ -31,6 +36,72 @@ export const sampleSession: FirstSession = {
     { area: "Operations", level: "Grade 3" },
     { area: "Fractions", level: "Grade 3" },
     { area: "Geometry", level: "Grade 4" },
+  ],
+};
+
+/** A learner halfway through the free start, and at its end. Synthetic. */
+export const sampleProgress: LearnerProgress = {
+  answers: 52,
+  correct: 41,
+  minutes: 47.3,
+  days: 4,
+  skills: 9,
+  practiced: [
+    "Comparing fractions",
+    "Recognizing equivalent fractions",
+    "Fractions on a number line",
+  ],
+  levels: [
+    { area: "Operations", level: "Grade 4", from: "Grade 3" },
+    { area: "Fractions", level: "Grade 4", from: null },
+    { area: "Geometry", level: "Grade 3", from: null },
+  ],
+};
+const finished: LearnerProgress = {
+  ...sampleProgress,
+  answers: 100,
+  correct: 81,
+  minutes: 96.8,
+  days: 9,
+  skills: 17,
+  levels: [
+    { area: "Operations", level: "Grade 4", from: "Grade 3" },
+    { area: "Fractions", level: "Grade 5", from: "Grade 4" },
+    { area: "Geometry", level: "Grade 4", from: "Grade 3" },
+  ],
+};
+/** Synthetic plans on sale, priced like the code's own example
+ * (web features/plans/price-words.ts): never the configured price. */
+const sampleOffers: PlanOffers = {
+  card: [
+    {
+      id: "y".repeat(64),
+      mode: "test",
+      currency: "USD",
+      amountMinor: 59_900,
+      formattedAmount: "$599.00",
+      interval: "year",
+      learnerCount: 1,
+    },
+    {
+      id: "m".repeat(64),
+      mode: "test",
+      currency: "USD",
+      amountMinor: 5_900,
+      formattedAmount: "$59.00",
+      interval: "month",
+      learnerCount: 1,
+    },
+  ],
+  funding: [
+    {
+      programId: "az-esa",
+      totalMinor: 59_900,
+      termMonths: 12,
+      refundPolicy: "full-to-account",
+      refundSummary:
+        "Refunds within 30 days go back to the Arizona ESA account.",
+    },
   ],
 };
 
@@ -163,5 +234,98 @@ export function followupPreviews(): {
       }),
     },
   ];
-  return [...welcome, ...nudge, ...firstResult];
+  // The progress note and the free-start-finished note: a parent whose
+  // child's numbers may go (the notice names the provider), the same parent
+  // when they may not, an adult learning for themself, with a funds program
+  // and without. Account and learner names are synthetic.
+  const note = {
+    persona: "parent" as MailPersona,
+    firstName: "Jordan",
+    own: false,
+    learnerName: "Maya",
+    prospect: true,
+    fundsProgram: null as string | null,
+  };
+  const withheld = { ...note, learnerName: null, progress: null };
+  const myself = {
+    ...note,
+    persona: "myself" as MailPersona,
+    own: true,
+    learnerName: null,
+  };
+  const progress = [
+    {
+      id: "followup-progress-parent-named",
+      title:
+        "Progress · parent, child learner · name and numbers (notice names the provider) · no program",
+      content: { ...note, progress: sampleProgress, freeLeft: 48 },
+    },
+    {
+      id: "followup-progress-parent-named-program",
+      title:
+        "Progress · parent, child learner · name and numbers · Arizona ESA program",
+      content: {
+        ...note,
+        fundsProgram: "az-esa",
+        progress: sampleProgress,
+        freeLeft: 48,
+      },
+    },
+    {
+      id: "followup-progress-parent-no-numbers",
+      title:
+        "Progress · parent, child learner · no name or numbers (notice does not name the provider)",
+      content: { ...withheld, freeLeft: null },
+    },
+    {
+      id: "followup-progress-myself",
+      title: "Progress · myself, own learner · no program",
+      content: { ...myself, progress: sampleProgress, freeLeft: 48 },
+    },
+    {
+      id: "followup-progress-parent-paying",
+      title: "Progress · parent, paying or family account (no sales lines)",
+      content: {
+        ...note,
+        prospect: false,
+        progress: sampleProgress,
+        freeLeft: null,
+      },
+    },
+  ].map(({ id, title, content }) => ({
+    id,
+    title,
+    email: mail({ stage: "progress", ...content }),
+  }));
+  const trialEnd = [
+    {
+      id: "followup-trial-end-parent-named",
+      title:
+        "Free start finished · parent, child learner · name and numbers · card plans (synthetic price)",
+      content: { ...note, progress: finished },
+    },
+    {
+      id: "followup-trial-end-parent-named-program",
+      title:
+        "Free start finished · parent, child learner · name and numbers · Arizona ESA program (synthetic price)",
+      content: { ...note, fundsProgram: "az-esa", progress: finished },
+    },
+    {
+      id: "followup-trial-end-parent-no-numbers",
+      title:
+        "Free start finished · parent, child learner · no name or numbers · card plans (synthetic price)",
+      content: withheld,
+    },
+    {
+      id: "followup-trial-end-myself",
+      title:
+        "Free start finished · myself, own learner · card plans (synthetic price)",
+      content: { ...myself, progress: finished },
+    },
+  ].map(({ id, title, content }) => ({
+    id,
+    title,
+    email: mail({ stage: "trial_end", ...content, offers: sampleOffers }),
+  }));
+  return [...welcome, ...nudge, ...firstResult, ...progress, ...trialEnd];
 }

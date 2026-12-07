@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { SignedInMe } from "../../../account/contracts";
-import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
 import { fundedPrograms } from "../../lib/funded-programs";
 import { chosenProgram, isProgramChoice } from "../../lib/program-choice";
-import { formatPrice } from "../billing/guarantee";
 import { pricesOptions } from "../billing/prices";
 import { inPlanOrder } from "./order";
+import { annualOf } from "./price-words";
 import {
   fundingOffersOptions,
   fundingPrograms,
@@ -64,9 +63,7 @@ export function useProgramOnSale(me: SignedInMe | null | undefined) {
           id,
           name: names.name,
           offers: selling.offers,
-          annual:
-            selling.offers.find((offer) => (offer.termMonths ?? 12) === 12) ??
-            selling.offers[0]!,
+          annual: annualOf(selling.offers)!,
         }
       : null;
   return { program, pending: offers.isPending, id };
@@ -84,39 +81,5 @@ export function usePlanPrices() {
   };
 }
 
-const per = (offer: AnnualOffer) =>
-  `${formatPrice(offer.amountMinor)}\u00a0a\u00a0${offer.interval}`;
-
 export { inPlanOrder };
-
-/** "$599 a year or $59 a month", in plan order (`inPlanOrder`), for every
- * reader. Null without a plan. */
-export function priceLine(offers: readonly AnnualOffer[]): string | null {
-  const shown = inPlanOrder(offers);
-  if (!shown.length) return null;
-  return shown.length > 1
-    ? `${per(shown[0]!)} or ${per(shown[1]!)}`
-    : per(shown[0]!);
-}
-
-/** A program's annual price, paid from its account by invoice: "$599 a year,
- * paid from your Arizona ESA by invoice". Never says the program approves. */
-export function programPriceLine(program: ProgramOnSale): string {
-  const unit = program.annual.termMonths === 1 ? "month" : "year";
-  return `${formatPrice(program.annual.totalMinor)}\u00a0a\u00a0${unit}, paid from your ${program.name} by invoice`;
-}
-
-/** The program's refund terms, as the invoice form states them at the
- * point of sale (features/funding/InvoiceForm.tsx): a program that allows
- * none says so; else its own summary, or that its rules apply. */
-export function programRefundTerms(program: ProgramOnSale): string {
-  const offer = program.annual;
-  if (offer.refundPolicy === "none")
-    return `${program.name} doesn’t allow refunds or cancellations, so the money‑back guarantee can’t apply to this purchase.`;
-  const refunds =
-    offer.refundPolicy === "full-to-account" ||
-    offer.refundPolicy === "purchase-to-account";
-  return refunds && offer.refundSummary
-    ? offer.refundSummary
-    : `Paid through ${program.name}, so its refund rules apply.`;
-}
+export { priceLine, programPriceLine, programRefundTerms } from "./price-words";

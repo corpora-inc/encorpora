@@ -70,6 +70,8 @@ test(
         welcome: 1,
         nudge: 0,
         firstResult: 0,
+        progress: 0,
+        trialEnd: 0,
       });
       // Nothing stops the row as it is queued: the 0072 trigger is gone.
       assert.deepEqual(await outbox(pool, "parent"), [
