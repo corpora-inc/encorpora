@@ -129,6 +129,10 @@ test(
       )
     )[0].d as string;
     const week = monday(today);
+    // The worked-example event below is dated six hours back, so in a
+    // Monday's first six hours (New York) it belongs to last week and this
+    // week counts none. Read from the row written, in the first subtest.
+    let examplesThisWeek = 1;
     const otherSkill = skillOf("count-objects");
 
     await t.test(
@@ -223,6 +227,11 @@ test(
         );
         assert.ok(ages.hint! >= 4.9 && ages.hint! < 7, String(ages.hint));
         assert.ok(ages.example! >= 6 * 3600 - 1 && ages.example! < 6 * 3600 + 5);
+        examplesThisWeek =
+          monday(events.find((row) => row.kind === "example")!.day as string) ===
+          week
+            ? 1
+            : 0;
         // Time on each help surface, under the same cap as all active time.
         const active = await rows(
           "SELECT surface,skill_id,active_ms::int AS ms FROM amp_active_days WHERE learner_id=$1 ORDER BY surface",
@@ -258,7 +267,7 @@ test(
           lessons: 1,
           hints: 1,
           videos: 1,
-          examples: 1,
+          examples: examplesThisWeek,
           prints: 0,
           lesson_ms: 0,
           hint_ms: 10_000,
@@ -412,7 +421,7 @@ test(
       assert.equal(thisWeek.hints.count, 1);
       assert.equal(thisWeek.hints.minutes, 0.2);
       assert.equal(thisWeek.videos.count, 1);
-      assert.equal(thisWeek.examples.count, 1);
+      assert.equal(thisWeek.examples.count, examplesThisWeek);
       assert.equal(thisWeek.answers, 3);
       assert.equal(thisWeek.assisted, 2);
       assert.deepEqual(thisWeek.answersWith, {
