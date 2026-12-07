@@ -161,7 +161,7 @@
   },
   {
     "path": "src/advertising/google-account-conversions.ts",
-    "hash": "ff6fe453fca0363a069cf309abe4cdb72a203528557c77ec4a8814ed8ecf3571",
+    "hash": "21f7a4e44f932f48e43036bbd578ab25a7f2198e218fcdbd65f20c25aa9a3d01",
     "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
   },
   {
@@ -191,7 +191,7 @@
   },
   {
     "path": "src/advertising/milestone-measurement.ts",
-    "hash": "a3167a267c5468570af8e6d054c217aa7a37ae9bdd13a0374249bbc75a6eb285",
+    "hash": "c24f550ce1096233780330010a5411637795a080db21ad0a228a58efb1dd2c30",
     "reason": "Google milestone conversions: the dry-run and candidate statements are composed from fixed per-milestone sources (activation milestones, funding requests); they never read the grant ledger or authorize learning."
   },
   {
