@@ -17,6 +17,10 @@
  *   a parent on its own origin, and a game holds no one's data.
  * - Nothing here needs analytics, the CDN or a form. A game cannot reach any
  *   other site.
+ * - `sandbox allow-scripts`: a game page opened directly, outside AMP's
+ *   frame, still runs on an opaque origin, never on AMP's, so it can't read
+ *   AMP's cookies or storage or call its API as the visitor. In the frame it
+ *   changes nothing: the frame is already sandboxed that way.
  *
  * `Access-Control-Allow-Origin: *`: a module script, and the manifest a game
  * reads beside its document, are fetched with CORS, and an opaque origin is
@@ -40,6 +44,7 @@ export function gamesContentSecurityPolicy(origin: string): string {
     "base-uri 'none'",
     "form-action 'none'",
     "object-src 'none'",
+    "sandbox allow-scripts",
   ].join("; ");
 }
 

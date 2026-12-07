@@ -29,6 +29,8 @@ const argument = (key: string) => {
 };
 const shots = argument("shots") ?? "artifacts/games";
 await mkdir(shots, { recursive: true });
+// The fixture's API reads it: rewards offered to every class and family.
+process.env.AMP_REWARDS = "all";
 const fixture = await startShellFixture({
   webPort: Number(argument("port") ?? 4986),
   production: process.argv.includes("--production"),
@@ -106,13 +108,14 @@ async function noOverflow(page: Page, label: string) {
     width <= page.viewportSize()!.width + 1,
     `${label}: page is ${width}px wide`,
   );
-  const outside = await page.evaluate(() =>
-    [...document.querySelectorAll("main *, dialog[open] *, [role=dialog] *")]
-      .map((node) => node.getBoundingClientRect())
-      .filter(
-        (box) =>
-          box.width > 0 && (box.left < -0.5 || box.right > innerWidth + 0.5),
-      ).length,
+  const outside = await page.evaluate(
+    () =>
+      [...document.querySelectorAll("main *, dialog[open] *, [role=dialog] *")]
+        .map((node) => node.getBoundingClientRect())
+        .filter(
+          (box) =>
+            box.width > 0 && (box.left < -0.5 || box.right > innerWidth + 0.5),
+        ).length,
   );
   assert.equal(outside, 0, `${label}: something reaches past the screen`);
 }
@@ -122,7 +125,11 @@ async function targets(page: Page, scope: string, label: string) {
     (scope) =>
       [...document.querySelectorAll(`${scope} button, ${scope} a[href]`)]
         .map((node) => ({
-          text: (node.getAttribute("aria-label") || node.textContent || "").trim(),
+          text: (
+            node.getAttribute("aria-label") ||
+            node.textContent ||
+            ""
+          ).trim(),
           box: node.getBoundingClientRect(),
         }))
         .filter(
@@ -138,6 +145,19 @@ const settle = (page: Page, ms = 450) => page.waitForTimeout(ms);
 /** One run: practice → arcade → a game → time's up → practice. */
 async function run(page: Page, name: string) {
   await reset();
+  // Every /games/ document (the player, then the game) arrives with the CSP
+  // sandbox, so it runs on an opaque origin even if opened directly.
+  const gameDocuments: { url: string; csp: string }[] = [];
+  page.on("response", (response) => {
+    if (
+      response.request().resourceType() === "document" &&
+      new URL(response.url()).pathname.startsWith("/games/")
+    )
+      gameDocuments.push({
+        url: response.url(),
+        csp: response.headers()["content-security-policy"] ?? "",
+      });
+  });
   await page.goto(`${fixture.origin}${practice}`);
   const question = page.locator(".problem-stage .question");
   await question.waitFor();
@@ -164,7 +184,10 @@ async function run(page: Page, name: string) {
   let seen = (await shifts(page)).length;
   await noOverflow(page, `${name} arcade before a visit`);
   await targets(page, "main", `${name} arcade before a visit`);
-  await page.screenshot({ path: `${shots}/arcade-closed-${name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `${shots}/arcade-closed-${name}.png`,
+    fullPage: true,
+  });
 
   // A visit: the market line becomes the visit's clock in the same box.
   const status = page.locator("section[aria-label=Market]");
@@ -175,16 +198,22 @@ async function run(page: Page, name: string) {
   const after = await status.boundingBox();
   assert.ok(before && after, `${name}: the market line is laid out`);
   assert.ok(
-    Math.abs(before.height - after.height) < 0.5 && Math.abs(before.y - after.y) < 0.5,
+    Math.abs(before.height - after.height) < 0.5 &&
+      Math.abs(before.y - after.y) < 0.5,
     `${name}: starting a visit moved the market line ${JSON.stringify(before)} -> ${JSON.stringify(after)}`,
   );
   seen = await steady(page, `${name} a visit starts`, seen);
   await noOverflow(page, `${name} arcade in a visit`);
   await targets(page, "main", `${name} arcade in a visit`);
-  await page.screenshot({ path: `${shots}/arcade-visit-${name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `${shots}/arcade-visit-${name}.png`,
+    fullPage: true,
+  });
 
   // One minute of Colossus.
-  const tile = page.locator("li", { has: page.getByRole("heading", { name: "Colossus" }) });
+  const tile = page.locator("li", {
+    has: page.getByRole("heading", { name: "Colossus" }),
+  });
   await tile.getByRole("button", { name: "Play" }).click();
   const sheet = page.getByRole("dialog", { name: "Colossus" });
   await sheet.waitFor();
@@ -204,15 +233,43 @@ async function run(page: Page, name: string) {
   await timer.waitFor();
   const frame = page.locator("iframe[title=Colossus]");
   assert.equal(await frame.getAttribute("sandbox"), "allow-scripts");
-  const pack = page.frameLocator("iframe[title=Colossus]").frameLocator("iframe");
+  const pack = page
+    .frameLocator("iframe[title=Colossus]")
+    .frameLocator("iframe");
   await pack.locator("canvas").first().waitFor({ timeout: 30000 });
+  assert.deepEqual(
+    gameDocuments.map(({ url }) => new URL(url).pathname.split("/").at(-1)),
+    ["index.html", "pack.html"],
+    `${name}: the player and the game were loaded`,
+  );
+  for (const { url, csp } of gameDocuments)
+    assert.ok(
+      csp.split("; ").includes("sandbox allow-scripts"),
+      `${name}: ${url} has the CSP sandbox (${csp})`,
+    );
+  // The game plays under it: its canvas keeps drawing, and takes a tap.
+  const game = page.frames().find((f) => f.url().endsWith("/pack.html"))!;
+  const drawn = () =>
+    game.evaluate(() => document.querySelector("canvas")!.toDataURL());
+  const first = await drawn();
+  await pack.locator("canvas").first().click();
   await settle(page, 1500);
+  assert.notEqual(await drawn(), first, `${name}: the game is drawing`);
   const time = (await timer.textContent())?.trim() ?? "";
-  assert.match(time, /^(1:00|0:5\d)$/, `${name}: a minute on the clock (${time})`);
+  assert.match(
+    time,
+    /^(1:00|0:5\d)$/,
+    `${name}: a minute on the clock (${time})`,
+  );
   const bar = await page.locator("iframe[title=Colossus]").boundingBox();
   await noOverflow(page, `${name} game`);
-  const close = await page.getByRole("button", { name: "Close the game" }).boundingBox();
-  assert.ok(close && close.width >= 44 && close.height >= 44, `${name}: 44 px close`);
+  const close = await page
+    .getByRole("button", { name: "Close the game" })
+    .boundingBox();
+  assert.ok(
+    close && close.width >= 44 && close.height >= 44,
+    `${name}: 44 px close`,
+  );
   await page.screenshot({ path: `${shots}/game-${name}.png` });
 
   // The server ends the minute early; a refresh restores the same game at
@@ -224,16 +281,28 @@ async function run(page: Page, name: string) {
   await page.reload();
   await timer.waitFor();
   const left = (await timer.textContent())?.trim() ?? "";
-  assert.match(left, /^0:0[0-5]$/, `${name}: the refresh reads the server's time (${left})`);
+  assert.match(
+    left,
+    /^0:0[0-5]$/,
+    `${name}: the refresh reads the server's time (${left})`,
+  );
   const restored = await page.locator("iframe[title=Colossus]").boundingBox();
-  assert.ok(bar && restored && Math.abs(bar.y - restored.y) < 0.5, `${name}: the frame keeps its place`);
+  assert.ok(
+    bar && restored && Math.abs(bar.y - restored.y) < 0.5,
+    `${name}: the frame keeps its place`,
+  );
   const note = page.getByRole("dialog", { name: "Time’s up" });
   await note.waitFor({ timeout: 15000 });
   await settle(page);
   // The frame stays where it is under the note: nothing moves.
   const under = await page.locator("iframe[title=Colossus]").boundingBox();
-  assert.ok(restored && under && Math.abs(restored.y - under.y) < 0.5 && Math.abs(restored.height - under.height) < 0.5,
-    `${name}: time's up moved the game`);
+  assert.ok(
+    restored &&
+      under &&
+      Math.abs(restored.y - under.y) < 0.5 &&
+      Math.abs(restored.height - under.height) < 0.5,
+    `${name}: time's up moved the game`,
+  );
   await noOverflow(page, `${name} time's up`);
   await targets(page, "[role=dialog]", `${name} time's up`);
   // The visit still has time: the arcade is offered as well.
