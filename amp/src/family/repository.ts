@@ -892,22 +892,32 @@ export class FamilyRepository {
           )
         ).rows[0]?.relation
       )
-        for (const [type, table, order] of [
-          ["reward-ledger", "amp_reward_ledger", "x.created_at,x.id"],
-          ["reward-item", "amp_reward_inventory", "x.acquired_at,x.item_id"],
-          ["reward-equipped", "amp_reward_equipped", "x.slot"],
-          ["market-visit", "amp_market_visits", "x.started_at,x.id"],
-          ["game-session", "amp_game_sessions", "x.started_at,x.id"],
+        datasets.push(
+          [
+            "reward-ledger",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_ledger x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.created_at,x.id",
+          ],
+          [
+            "reward-item",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_inventory x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.acquired_at,x.item_id",
+          ],
+          [
+            "reward-equipped",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_equipped x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.slot",
+          ],
+          [
+            "market-visit",
+            "SELECT to_jsonb(x) AS value FROM amp_market_visits x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.started_at,x.id",
+          ],
+          [
+            "game-session",
+            "SELECT to_jsonb(x) AS value FROM amp_game_sessions x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.started_at,x.id",
+          ],
           [
             "reward-policy",
-            "amp_reward_policy_assignments",
-            "x.assigned_at,x.id",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_policy_assignments x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.assigned_at,x.id",
           ],
-        ] as const)
-          datasets.push([
-            type,
-            `SELECT to_jsonb(x) AS value FROM ${table} x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,${order}`,
-          ]);
+        );
       // When a parent or a teacher checked in on a child (migration 0145).
       if (
         (
