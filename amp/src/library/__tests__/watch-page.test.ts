@@ -273,11 +273,16 @@ describe("a watch page", () => {
       );
       expect(crumbs.at(-1)!.querySelector('[aria-current="page"]')).not.toBeNull();
 
-      // The hand-off and the ask, from the shared shell.
+      // The pitch and its hand-off, shared with the lesson pages.
+      expect(doc.querySelector(`[${DATA.pitch}] h2`)?.textContent).toBe(
+        "What AMP adds to this film",
+      );
+      expect(doc.querySelector(`a[${DATA.tryLink}="pitch"]`)?.getAttribute("href")).toBe(
+        "/try-it",
+      );
       expect(doc.querySelector(`a[${DATA.tryLink}="page"]`)?.getAttribute("href")).toBe(
         "/try-it",
       );
-      expect(doc.querySelector(`[${DATA.askSlot}]`)).not.toBeNull();
 
       // No app, no third-party player, no query strings, no prices.
       expect(html).not.toMatch(/<script type="module"[^>]*src="\/assets\/index-/);
@@ -285,7 +290,11 @@ describe("a watch page", () => {
       expect(html).not.toMatch(/youtube|youtu\.be|vimeo/i);
       for (const a of doc.querySelectorAll("a[href]"))
         expect(a.getAttribute("href")).not.toContain("?");
-      expect(html).not.toMatch(/\$\d/);
+      // A price only in the pitch's terms.
+      const terms = doc.querySelector(".library-pitch-terms")!;
+      expect(terms.textContent).toMatch(/\$\d/);
+      terms.remove();
+      expect(doc.documentElement.outerHTML).not.toMatch(/\$\d/);
     });
 
     test(`${page.path} is a LearningResource, part of its skill's lesson`, () => {

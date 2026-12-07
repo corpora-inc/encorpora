@@ -3,15 +3,15 @@ import { createRequire } from "node:module";
 import { beforeAll, describe, expect, it } from "vitest";
 import { libraryScript } from "../../../scripts/lib/library-script";
 import { pageAt, type SkillPage } from "../catalog";
-import { LIBRARY_STORAGE_KEY, MAP_ARRIVAL_KEY } from "../contract";
+import { MAP_ARRIVAL_KEY } from "../contract";
 import type { LibraryAssets } from "../shell";
 import { renderSkillPage } from "../skill-page";
 
 /*
  * The library's scripts as the build ships them, with zod and React stood in
  * for (scripts/lib/library-stubs/): run on a skill page, along every path
- * they take (the gate, the page's start, the events sent, Try it free, "Not
- * now", a Check opened), no stand-in is ever used. A schema a shared module
+ * they take (the gate, the page's start, the events sent, the pitch's links,
+ * a Check opened), no stand-in is ever used. A schema a shared module
  * starts to use as it loads, or on one of these paths, fails here, not
  * silently on the pages.
  */
@@ -88,8 +88,10 @@ describe("the library's scripts with zod and React stood in for", () => {
       virtualConsole,
     });
     const requests: string[] = [];
-    window.fetch = async (url: string) => {
+    const bodies: string[] = [];
+    window.fetch = async (url: string, init?: { body?: string }) => {
       requests.push(String(url));
+      if (init?.body) bodies.push(init.body);
       return new Response(JSON.stringify({ available: true }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
@@ -102,7 +104,7 @@ describe("the library's scripts with zod and React stood in for", () => {
     // The gate, in the head, then the page's script once it has parsed.
     window.eval(gate);
     expect(window.document.documentElement.getAttribute("data-ask")).toBe(
-      "card",
+      "reader",
     );
     window.eval(script);
     const document = window.document;
@@ -114,13 +116,19 @@ describe("the library's scripts with zod and React stood in for", () => {
     )!;
     check.open = true;
     check.dispatchEvent(new window.Event("toggle"));
-    // "Not now".
-    document
-      .querySelector<HTMLElement>("[data-ask-dismiss]")!
-      .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-    expect(window.localStorage.getItem(LIBRARY_STORAGE_KEY)).toContain(
-      "quietUntil",
-    );
+    // The pitch's terms: education funds, a plain link out, recorded.
+    const funds = document.querySelector<HTMLAnchorElement>(
+      "a[data-pitch-link='funds']",
+    )!;
+    expect(funds.getAttribute("href")).toBe("https://corpora.inc/esa/");
+    const fundsPress = new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+    });
+    // jsdom would follow it; the page's own handler runs first.
+    funds.addEventListener("click", (event) => event.preventDefault());
+    funds.dispatchEvent(fundsPress);
     // "See it on the map": a plain link to the map, which this tab hands
     // the skill; nothing of the app comes to this page.
     const map = document.querySelector<HTMLAnchorElement>("a[data-map-link]")!;
@@ -139,9 +147,10 @@ describe("the library's scripts with zod and React stood in for", () => {
     expect(document.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(
       2,
     );
-    // Try it free: the visit asked for, sign-up told why, the events sent.
+    // The pitch's action: the visit asked for, sign-up told why, the events
+    // sent.
     document
-      .querySelector<HTMLElement>("a[data-try='page']")!
+      .querySelector<HTMLElement>("a[data-try='pitch']")!
       .dispatchEvent(
         new window.MouseEvent("click", {
           bubbles: true,
@@ -155,6 +164,17 @@ describe("the library's scripts with zod and React stood in for", () => {
     expect(window.sessionStorage.getItem("amp.sign-up-entry")).toContain(
       "pitch-try",
     );
+    const sent = bodies.flatMap(
+      (body) =>
+        (JSON.parse(body) as { events?: { event: string; props: unknown }[] })
+          .events ?? [],
+    );
+    const pitched = { kind: "skill", skill: "fraction-addition" };
+    expect(sent.filter((e) => e.event === "library_pitch_click")).toEqual([
+      expect.objectContaining({ props: { ...pitched, target: "funds" } }),
+      expect.objectContaining({ props: { ...pitched, target: "try" } }),
+    ]);
+    expect(sent.some((e) => e.event.startsWith("library_ask"))).toBe(false);
 
     expect(said.filter((line) => STAND_IN.test(line))).toEqual([]);
     expect(errors).toEqual([]);

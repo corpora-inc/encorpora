@@ -10,17 +10,21 @@
  *   with its film's poster, fonts and math;
  * - every control at least 44 px tall;
  * - no accessibility violations (WCAG 2.1 AA);
- * - the ask card is never on the first screen of a phone;
+ * - the pitch ("What AMP adds", library/pitch.tsx) is in the flow, never
+ *   on the first screen of a phone, nothing in it overflows or is cut, and
+ *   its path, action and terms are whole;
  * - the header is one row, and one Try it free shows at a time;
  * - "On this page" links each part, at 44 px: one link a row on phones, a
  *   wrapping row on one baseline wider, the rows an even step apart, at
  *   320, 390, 768 and 1280.
  *
  * Then, on one page, what each visitor gets:
- * - a reader: the card on the first page of the day, kept on a reload, on
- *   no other page that day; "Not now" folds it and quiets it, with no shift;
- * - a signed-in browser: no card, "Practice in AMP", a plain link;
- * - a student's device: no card and no events;
+ * - a reader: the pitch on every page, every visit, with nothing to
+ *   dismiss; seen once a page view as it scrolls into view, and each of its
+ *   links recorded;
+ * - a signed-in browser: no pitch, "Practice in AMP" in its place, a plain
+ *   link;
+ * - a student's device: no pitch, no price, no ask and no events;
  * - a browser holding a visit: "Pick up where you left off", or "See your
  *   result";
  * - Try it free: to `/try-it` where answers are taken before an account,
@@ -79,7 +83,6 @@ import {
 } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import { visitStarts, VISIT_ANSWERS } from "../src/learning/visit-start";
-import { LIBRARY_STORAGE_KEY } from "../src/library/contract";
 import { skills as curriculum } from "../src/curriculum/catalog";
 import { templates } from "../src/math/engine";
 import { distServer } from "./lib/dist-server";
@@ -250,12 +253,13 @@ const html = (page: Page, name: string) =>
   page.evaluate((name) => document.documentElement.getAttribute(name), name);
 const visible = (page: Page, selector: string) =>
   page.locator(selector).first().isVisible();
+/** The words of the hand-offs a visitor can see. */
 const tryWords = (page: Page) =>
   page
-    .locator("a[data-try='page'] [data-try-label]")
+    .locator("a[data-try] [data-try-label]")
     .evaluateAll((labels) =>
       labels
-        .filter((label) => getComputedStyle(label).display !== "none")
+        .filter((label) => label.getClientRects().length > 0)
         .map((label) => label.textContent),
     );
 /** The header's links a reader can see. */
@@ -421,12 +425,66 @@ async function layout(page: Page, tag: string) {
       })
       .slice(0, 5)
       .map((e) => `${e.tagName}.${String(e.className).slice(0, 30)} "${e.textContent?.slice(0, 20)}"`);
-    const slot = document.querySelector("[data-ask-slot]")?.getBoundingClientRect();
+    // The pitch: in the flow, and nothing in it past its edges or cut.
+    const pitch = document.querySelector<HTMLElement>("[data-library-pitch]");
+    const box = pitch?.getBoundingClientRect();
+    const spills = pitch
+      ? [...pitch.querySelectorAll<HTMLElement>("*")]
+          .filter((element) => {
+            const at = element.getBoundingClientRect();
+            return (
+              at.width > 0 &&
+              (at.right > box!.right + 0.5 ||
+                at.left < box!.left - 0.5 ||
+                // Cut: a box that clips, with more in it than it shows.
+                (getComputedStyle(element).overflowX !== "visible" &&
+                  element.scrollWidth > element.clientWidth + 1))
+            );
+          })
+          .slice(0, 5)
+          .map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}`)
+      : [];
+    // A label breaks inside a word where a word is wider than its line
+    // (measured on a canvas: nothing is added to the page, so nothing moves).
+    const pen = document.createElement("canvas").getContext("2d")!;
+    const broken = pitch
+      ? [
+          ...pitch.querySelectorAll<HTMLElement>(
+            ".library-button [data-try-label], .library-pitch-points strong, .library-pitch-path-label, .library-pitch-path-skill",
+          ),
+        ]
+          .filter((element) => element.getClientRects().length > 0)
+          .filter((element) => {
+            const style = getComputedStyle(element);
+            const line =
+              style.display === "inline" ? element.parentElement! : element;
+            const lineStyle = getComputedStyle(line);
+            const room =
+              line.getBoundingClientRect().width -
+              parseFloat(lineStyle.paddingLeft) -
+              parseFloat(lineStyle.paddingRight) -
+              parseFloat(lineStyle.borderLeftWidth) -
+              parseFloat(lineStyle.borderRightWidth);
+            pen.font = style.font;
+            pen.letterSpacing = style.letterSpacing;
+            const text =
+              style.textTransform === "uppercase"
+                ? (element.textContent ?? "").toUpperCase()
+                : (element.textContent ?? "");
+            return text
+              .split(/\s+/)
+              .some((word) => pen.measureText(word).width > room + 0.5);
+          })
+          .map((e) => e.textContent)
+      : [];
     return {
       page: document.documentElement.scrollWidth - innerWidth,
       wide,
       small,
-      askTop: slot ? slot.top + scrollY : null,
+      pitchTop: box ? box.top + scrollY : null,
+      pitchShown: !!pitch && pitch.getClientRects().length > 0,
+      spills,
+      broken,
       viewport: innerHeight,
     };
   });
@@ -612,10 +670,13 @@ try {
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(String(error)));
         await load(page, address);
-        check(`${tag} the card shows to a new reader`, (await html(page, "data-ask")) === "card");
+        check(`${tag} the pitch shows to a reader`, (await html(page, "data-ask")) === "reader");
         const found = await layout(page, tag);
+        check(`${tag} the pitch is in the page`, found.pitchShown);
+        check(`${tag} nothing in the pitch spills or is cut`, !found.spills.length, found.spills);
+        check(`${tag} no label in the pitch breaks inside a word`, !found.broken.length, found.broken);
         if (width < 600)
-          check(`${tag} the card is below the first screen`, (found.askTop ?? 0) > found.viewport, found.askTop);
+          check(`${tag} the pitch is below the first screen`, (found.pitchTop ?? 0) > found.viewport, found.pitchTop);
         const motion = await shifted(page);
         check(`${tag} no layout shift`, motion.cls === 0, motion);
         if (width === 390 || width === 1280) await accessible(page, tag);
@@ -901,51 +962,66 @@ try {
   const skill = skills[0]!;
   const path = `/pathways/${skill}`;
 
-  // ---- A reader's ask --------------------------------------------------------
+  // ---- A reader's pitch -----------------------------------------------------
   {
     sent = [];
     const context = await open(browser);
     const page = await context.newPage();
     await load(page, path);
-    check("reader: card", (await html(page, "data-ask")) === "card");
+    check("reader: the pitch", (await html(page, "data-ask")) === "reader");
     check("reader: the header says Sign in", (await headerWay(page)) === "Skill map,Sign in", await headerWay(page));
     check("reader: no visit request before a click", !sent.some((r) => r.path === "/api/v1/visit"));
-    check("reader: Try it free", (await tryWords(page)).join() === "Try it free", await tryWords(page));
+    check("reader: Start with a free assessment", (await tryWords(page)).join() === "Start with a free assessment", await tryWords(page));
+    check("reader: no Practice in AMP", !(await visible(page, ".library-member-practice")));
     await page.reload({ waitUntil: "load" });
-    check("reader: a reload keeps the card", (await html(page, "data-ask")) === "card");
+    check("reader: a reload keeps the pitch", await visible(page, "[data-library-pitch]"));
     await load(page, "/pathways/exponent-laws");
-    check("reader: no card on a second page that day", (await html(page, "data-ask")) === "off");
-    check("reader: the slot takes no room", !(await visible(page, "[data-ask-slot]")));
-    const off = await shifted(page);
-    check("reader: no shift with the card off", off.cls === 0, off);
-    await load(page, path);
-    const card = page.locator("[data-ask-slot]");
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    if (shots) await card.screenshot({ path: join(shots, "ask-shown.png") });
-    const before = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
-    await page.getByRole("button", { name: "Not now" }).click();
-    await page.waitForTimeout(600);
-    check("reader: Not now folds the card", !(await card.isVisible()));
-    const memory = JSON.parse(
-      (await page.evaluate((key) => localStorage.getItem(key), LIBRARY_STORAGE_KEY))!,
-    );
-    check("reader: Not now is kept for 14 days", memory.quietUntil - memory.shownDay === 14, memory);
-    const after = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
-    check("reader: folding counts as no shift (it follows a click)", after === before, { before, after });
-    await page.reload({ waitUntil: "load" });
-    check("reader: quiet after Not now", (await html(page, "data-ask")) === "off");
-    check("reader (quiet): the line under the problems is the one Try it free", (await visible(page, ".library-handoff a[data-try='page']")) && (await shownTries(page)) === 1);
-    const quietMotion = await shifted(page);
-    check("reader (quiet): no layout shift", quietMotion.cls === 0, quietMotion);
-    if (shots) {
-      await page.locator(".library-handoff").scrollIntoViewIfNeeded();
-      await page.screenshot({ path: join(shots, "ask-quieted.png") });
-    }
+    check("reader: the pitch on every page", await visible(page, "[data-library-pitch]"));
+    check("reader: nothing to dismiss", (await page.getByRole("button", { name: "Not now" }).count()) === 0);
+    const second = await shifted(page);
+    check("reader: no shift on a second page", second.cls === 0, second);
     await page.waitForTimeout(2500);
+    const seen = () => events().filter((e) => e.event === "library_pitch_view");
+    check("reader: the pitch seen once a page view, as it scrolls in", seen().length === 1 && JSON.stringify(seen()[0]!.props) === JSON.stringify({ kind: "skill", skill: "exponent-laws" }), seen());
+    await load(page, path);
+    await page.waitForTimeout(2500);
+    check("reader: not seen before it is on screen", seen().length === 1, seen());
+    const pitch = page.locator("[data-library-pitch]");
+    await pitch.locator("h2").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await pitch.locator("h2").scrollIntoViewIfNeeded();
+    if (shots) await pitch.screenshot({ path: join(shots, "pitch-reader.png") });
+    // Education funds and the guarantee: links out, each press recorded.
+    await page.evaluate(() =>
+      document
+        .querySelectorAll("a[data-pitch-link]")
+        .forEach((a) => a.addEventListener("click", (e) => e.preventDefault())),
+    );
+    await page.locator("a[data-pitch-link='funds']").click();
+    await page.locator("a[data-pitch-link='refund']").click();
+    await page.waitForTimeout(2500);
+    check("reader: the pitch seen once on its own page view, however often it scrolls by", seen().length === 2, seen());
+    const presses = events()
+      .filter((e) => e.event === "library_pitch_click")
+      .map((e) => JSON.stringify(e.props));
+    check(
+      "reader: education funds and the guarantee recorded",
+      presses.join() ===
+        [
+          { kind: "skill", skill, target: "funds" },
+          { kind: "skill", skill, target: "refund" },
+        ]
+          .map((p) => JSON.stringify(p))
+          .join(),
+      presses,
+    );
+    check("reader: the funds link is Corpora's page", (await page.locator("a[data-pitch-link='funds']").getAttribute("href")) === "https://corpora.inc/esa/");
     const names = events().map((e) => e.event);
-    for (const name of ["landing_view", "library_view", "library_ask_view", "library_ask_dismiss"])
+    for (const name of ["landing_view", "library_view", "library_pitch_view", "library_pitch_click"])
       check(`reader: ${name} recorded`, names.includes(name), names);
+    check("reader: no ask card events", !names.some((n) => n.startsWith("library_ask")), names);
     await done(context);
   }
 
@@ -957,9 +1033,9 @@ try {
     const page = await context.newPage();
     await load(page, path);
     await page.locator(".library-problem details[data-check='1'] summary").click();
-    // The card shows to a new reader, and its link is the one Try it free.
-    check(`try (${available ? "on" : "off"}): the line's link is hidden while the card shows`, !(await visible(page, ".library-handoff a[data-try='page']")));
-    await page.locator("a[data-try='ask']").click();
+    // The pitch's action is the one Try it free.
+    check(`try (${available ? "on" : "off"}): one hand-off, the pitch's`, (await shownTries(page)) === 1 && (await visible(page, "a[data-try='pitch']")));
+    await page.locator("a[data-try='pitch']").click();
     await page.waitForURL(available ? `${origin}/try-it` : `${origin}/sign-up`);
     const intent = await page.evaluate(() => sessionStorage.getItem("amp.sign-up-entry"));
     check(`try (${available ? "on" : "off"}): sign-up learns why`, intent === '{"entry":"pitch-try","free":true}', intent);
@@ -967,6 +1043,8 @@ try {
     const recorded = events();
     const tried = recorded.find((e) => e.event === "try_click");
     check(`try (${available ? "on" : "off"}): try_click from the library`, JSON.stringify(tried?.props) === JSON.stringify({ place: "library", skill }), tried);
+    const pressed = recorded.find((e) => e.event === "library_pitch_click");
+    check(`try (${available ? "on" : "off"}): the pitch's press recorded`, JSON.stringify(pressed?.props) === JSON.stringify({ kind: "skill", skill, target: "try" }), pressed);
     check(`try: library_check recorded`, recorded.some((e) => e.event === "library_check" && JSON.stringify(e.props) === JSON.stringify({ skill, index: 1 })), recorded);
     if (!available)
       check("try (off): visit_unavailable recorded", recorded.some((e) => e.event === "visit_unavailable"), recorded);
@@ -990,12 +1068,15 @@ try {
     const page = await context.newPage();
     await load(page, path);
     check("signed in: no ask", (await html(page, "data-ask")) === "member");
-    check("signed in: no card", !(await visible(page, "[data-ask-slot]")));
+    check("signed in: no pitch", !(await visible(page, "[data-library-pitch]")));
     check("signed in: Practice in AMP", (await tryWords(page)).join() === "Practice in AMP", await tryWords(page));
+    check("signed in: no price", !/\$\d/.test(await page.locator("body").innerText()));
+    const member = await shifted(page);
+    check("signed in: no layout shift", member.cls === 0, member);
     check("signed in: the header says Open AMP, not Sign in", (await headerWay(page)) === "Skill map,Open AMP", await headerWay(page));
     if (shots) {
-      await page.locator(".library-handoff").scrollIntoViewIfNeeded();
-      await page.screenshot({ path: join(shots, "signed-in-handoff.png") });
+      await page.locator(".library-member-practice").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(shots, "signed-in-practice.png") });
     }
     await page.locator("a[data-try='page']").click();
     await page.waitForURL(`${origin}/try-it`);
@@ -1010,6 +1091,10 @@ try {
     const page = await context.newPage();
     await load(page, path);
     check("student: no ask", (await html(page, "data-ask")) === "off");
+    check("student: no pitch and no hand-off", !(await visible(page, "[data-library-pitch]")) && (await shownTries(page)) === 0);
+    check("student: no price", !/\$\d/.test(await page.locator("body").innerText()));
+    const student = await shifted(page);
+    check("student: no layout shift", student.cls === 0, student);
     await page.locator(".library-problem details[data-check='1'] summary").click();
     await page.waitForTimeout(2500);
     check("student: no events", !sent.some((r) => r.path === "/api/v1/events"), sent.map((r) => r.path));
@@ -1056,9 +1141,9 @@ try {
     check("no JS: three problems", (await page.locator(".library-problem").count()) === 3);
     await page.locator(".library-problem details[data-check='1'] summary").click();
     check("no JS: Check opens", await page.locator(".library-problem details[data-check='1']").evaluate((d) => (d as HTMLDetailsElement).open));
-    check("no JS: the card, as a plain link", await visible(page, "[data-ask-slot] a[href='/try-it']"));
-    check("no JS: no Not now, no map link", !(await visible(page, "[data-ask-dismiss]")) && !(await visible(page, "[data-map-link]")));
-    check("no JS: Try it free", (await tryWords(page)).join() === "Try it free");
+    check("no JS: the pitch, its action a plain link", await visible(page, "[data-library-pitch] a[href='/try-it']"));
+    check("no JS: no Practice in AMP, no map link", !(await visible(page, ".library-member-practice")) && !(await visible(page, "[data-map-link]")));
+    check("no JS: Start with a free assessment", (await tryWords(page)).join() === "Start with a free assessment", await tryWords(page));
     check("no JS: the header says Sign in", (await headerWay(page)) === "Skill map,Sign in", await headerWay(page));
     await capture(page, "no-javascript-390");
     // The map's document reads as its list of skills.

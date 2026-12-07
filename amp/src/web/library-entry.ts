@@ -5,8 +5,8 @@
  * its budget is 8 KB gzip
  * (scripts/check-bundle-budget.ts). The page reads in full without it.
  *
- * 1. The ask card: seen, followed, or "Not now" (library/ask-rule.ts), and
- *    what Try it free says (`data-visit`).
+ * 1. The pitch (library/pitch.tsx): seen, and each of its links pressed;
+ *    and what the hand-off says (`data-visit`).
  * 2. The hand-off to `/try-it`, as the pitch's Try it free does it
  *    (features/pitch/TryFree.tsx): to `/try-it` where this server takes
  *    answers before an account, else to sign-up, which learns why.
@@ -16,7 +16,6 @@
  * 5. "Check" panels opened.
  * 6. "See it on the map": a link to the map, which opens the skill's sheet.
  */
-import { dismissAsk } from "../library/ask-rule";
 import { filmBoxes } from "../library/film-host";
 import { flushNow, record, recordLanding } from "../library/collect";
 import {
@@ -54,10 +53,16 @@ function handMapSkill(link: HTMLAnchorElement) {
   }
 }
 
+/** The pitch's page: a lesson or a film, and its skill. */
+const pitched = {
+  kind: kind === "film" ? ("film" as const) : ("skill" as const),
+  ...(skill ? { skill } : {}),
+};
+
 /** Try it free: `/try-it` where answers are taken before an account, else
- * sign-up for the same reason the pitch's sends a visitor there. */
-function handOff(place: "ask" | "page") {
-  if (place === "ask") record("library_ask_click", { kind });
+ * sign-up for the same reason the home page's sends a visitor there. */
+function handOff() {
+  record("library_pitch_click", { ...pitched, target: "try" });
   record("try_click", { place: "library", ...(skill ? { skill } : {}) });
   keepSignUpIntent({ entry: "pitch-try" });
   void visitAvailable().then((available) => {
@@ -65,22 +70,6 @@ function handOff(place: "ask" | "page") {
     flushNow();
     location.assign(available ? "/try-it" : "/sign-up");
   });
-}
-
-function foldAsk(slot: HTMLElement) {
-  slot.style.height = `${slot.offsetHeight}px`;
-  slot.setAttribute("data-ask-folding", "");
-  requestAnimationFrame(() => {
-    slot.style.height = "0px";
-    slot.style.marginTop = "0px";
-  });
-  const done = () => {
-    slot.hidden = true;
-    slot.removeAttribute("style");
-  };
-  slot.addEventListener("transitionend", done, { once: true });
-  // Reduced motion has no transition to end.
-  setTimeout(done, 400);
 }
 
 function start() {
@@ -114,20 +103,21 @@ function start() {
       if (plain) handMapSkill(map);
       return;
     }
-    const link = target?.closest<HTMLAnchorElement>(`a[${DATA.tryLink}]`);
+    // The pitch's action is a reader's; a signed-in browser's "Practice in
+    // AMP" is a plain link.
+    const link = target?.closest<HTMLAnchorElement>(`a[${DATA.tryLink}="pitch"]`);
     if (link && html.getAttribute(ASK_ATTR) !== "member" && plain) {
       event.preventDefault();
-      handOff(link.getAttribute(DATA.tryLink) === "ask" ? "ask" : "page");
+      handOff();
       return;
     }
-    const dismiss = target?.closest(`[${DATA.askDismiss}]`);
-    const slot = dismiss?.closest<HTMLElement>(`[${DATA.askSlot}]`);
-    if (slot) {
-      dismissAsk();
-      record("library_ask_dismiss", { kind });
-      foldAsk(slot);
-      return;
-    }
+    // The terms' links leave the page as links do; the press is recorded
+    // first (a new tab's too), and sent as the page is left.
+    const term = target
+      ?.closest<HTMLAnchorElement>(`a[${DATA.pitchLink}]`)
+      ?.getAttribute(DATA.pitchLink);
+    if (term === "funds" || term === "refund")
+      record("library_pitch_click", { ...pitched, target: term });
   });
 
   // A "Check" opened, once a panel.
@@ -149,22 +139,24 @@ function start() {
   const place = kind === "film" ? "film" : "skill";
   filmBoxes((film, step) => record("library_video", { film, place, step }));
 
-  // The ask card seen: once, when half of it is on screen.
-  const slot = document.querySelector<HTMLElement>(`[${DATA.askSlot}]`);
+  // The pitch seen: once a page view, when its heading is on screen
+  // (the section itself is taller than a phone's screen). A reader's only:
+  // the gate hides it from anyone else.
+  const heading = document.querySelector(`[${DATA.pitch}] h2`);
   if (
-    slot &&
-    html.getAttribute(ASK_ATTR) === "card" &&
+    heading &&
+    html.getAttribute(ASK_ATTR) === "reader" &&
     "IntersectionObserver" in window
   ) {
     const seen = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         seen.disconnect();
-        record("library_ask_view", { kind });
+        record("library_pitch_view", pitched);
       },
-      { threshold: 0.5 },
+      { threshold: 0.9 },
     );
-    seen.observe(slot);
+    seen.observe(heading);
   }
   // No request to `/api/v1/visit` until Try it free is chosen: a class
   // reading these pages from one address must not spend the visit allowance
