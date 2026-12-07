@@ -40,6 +40,13 @@ test("a visit's events carry only where it started and counts", () => {
       { event: "visit_carried", at: 9, props: { answered: 8, as: "parent" } },
     ]).success,
   );
+  // Why Try it free went to sign-up; "unavailable" stays readable for the
+  // events recorded before the reason was split.
+  for (const reason of ["off", "timeout", "network", "unavailable", "busy"])
+    assert.ok(
+      batch([{ event: "visit_unavailable", at: 1, props: { reason } }]).success,
+      reason,
+    );
   for (const bad of [
     { event: "visit_start", at: 1, props: { start: "grade-3" } },
     { event: "visit_start", at: 1 },

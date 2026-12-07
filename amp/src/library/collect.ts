@@ -67,11 +67,7 @@ function flush(leaving = false) {
     const body = JSON.stringify({
       visitorId: identity.visitor(),
       context: context(),
-      traffic: identity.internal()
-        ? "internal"
-        : navigator.webdriver
-          ? "automated"
-          : "external",
+      traffic: identity.traffic(navigator.webdriver === true),
       events,
     });
     void fetch(ENDPOINT, {

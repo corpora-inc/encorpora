@@ -231,8 +231,7 @@ let listening = false;
 let entryContext: EntryContext | undefined;
 export const trafficKey = TRAFFIC_KEY;
 export function analyticsTraffic(): TrafficKind {
-  if (currentIdentity().internal()) return "internal";
-  return navigator.webdriver ? "automated" : "external";
+  return currentIdentity().traffic(navigator.webdriver === true);
 }
 export function initializeAnalyticsContext(): void {
   if (!analyticsAllowed()) return;

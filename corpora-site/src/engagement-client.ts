@@ -70,11 +70,7 @@ if (
         JSON.stringify({
           visitorId,
           context,
-          traffic: identity.internal()
-            ? "internal"
-            : navigator.webdriver
-              ? "automated"
-              : "external",
+          traffic: identity.traffic(navigator.webdriver === true),
           events,
         });
       let body = encode();
