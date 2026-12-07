@@ -103,7 +103,8 @@ if (!development && process.env.AMP_HOSTED_PILOT_READY !== "true")
 const accountsConfig =
   authMode === "accounts" ? accountsConfiguration(process.env) : undefined;
 const cleverConfig = cleverConfiguration(process.env, accountsConfig);
-/** Rewards' adult controls are nowhere until listed (rewards/availability.ts). */
+/** Rewards are offered nowhere until listed (rewards/availability.ts): the
+ * adults' controls, earning and spending all read this one value. */
 const rewards = rewardsAvailability(process.env);
 /** LMS Connect is off until enabled; it needs Clever and API v3.1. */
 const lmsConnect = lmsConnectEnabled(process.env);
@@ -116,6 +117,7 @@ if (accountsConfig) {
 }
 const repository = new PostgresRepository(required("AMP_DATABASE_URL"), {
   pool: serverPoolOptions,
+  ...(rewards ? { rewards } : {}),
   development,
   freeProblems: freeProblemsSetting(process.env.AMP_FREE_PROBLEMS),
 });
@@ -368,6 +370,7 @@ await registerOfflineRoutes(app, {
   pool: repository.pool,
   authenticate,
   signer: await offlineSigningConfiguration(process.env),
+  ...(rewards ? { rewards } : {}),
 });
 await registerAnalyticsRoutes(app, {
   pool: repository.pool,

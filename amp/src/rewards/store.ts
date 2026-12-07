@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { ApiError } from "../server/repository.js";
 import { studentInClassSql } from "../schools/principal.js";
+import {
+  rewardsAvailableFor,
+  type RewardsAvailability,
+} from "./availability.js";
 import { catalog, catalogItem, games, slots } from "./catalog.js";
 import {
   DEFAULT_REWARD_POLICY,
@@ -32,6 +36,9 @@ export type RewardContext = {
 export type RewardAnswer = {
   /** The attempt's id, for in-app answers; offline answers have none here. */
   attemptId?: string;
+  /** When the server recorded the answer (the outcome's `createdAt`), for
+   * the pace floor. Absent: the database's clock now. */
+  answeredAt?: string;
   problemId: string;
   skillId?: string;
   correct: boolean;
@@ -110,21 +117,31 @@ export async function assignRewardPolicy(
  */
 export class RewardStore {
   private loaded?: Promise<RewardContext | null>;
+  /** Known off for this learner: later answers skip the step whole. */
+  private off = false;
   constructor(
     private readonly db: Database,
     readonly learnerId: string,
+    /** Where rewards are offered at all (`AMP_REWARDS`): unset, nowhere, and
+     * no method reads the database to say so. */
+    private readonly availability: RewardsAvailability | undefined,
   ) {}
 
-  /** Null when rewards are off for this learner: no class of theirs turned
-   * them on, one turned them off or left them off, or they have no class. */
+  /** Null when rewards are off for this learner (`learnerRewardSettings`):
+   * no class open to rewards turned them on, one turned them off or left
+   * them off, or they have no class. Read once per store. */
   context(): Promise<RewardContext | null> {
-    this.loaded ??= this.load();
+    if (!this.availability) return Promise.resolve(null);
+    this.loaded ??= this.load(this.availability);
     return this.loaded;
   }
-  private async load(): Promise<RewardContext | null> {
+  private async load(
+    availability: RewardsAvailability,
+  ): Promise<RewardContext | null> {
     const rows = (
       await this.db.query(
-        `SELECT c.id AS class_id,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.daily_play_minutes,
+        `SELECT c.id AS class_id,c.org_id,o.path::text[] AS path,
+           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.daily_play_minutes,
            COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
@@ -136,20 +153,32 @@ export class RewardStore {
       )
     ).rows as (Partial<SettingsRow> & {
       class_id: string;
+      org_id: string;
+      path: string[];
       left_off: boolean;
     })[];
-    // An adult left this learner off in one of their classes: off.
-    if (rows.some((row) => row.left_off)) return null;
-    const configured = rows.filter((row) => row.enabled != null);
     const settings = learnerRewardSettings(
-      configured.map((row) => settingsFromRow(row as SettingsRow)),
+      rows.map((row) => ({
+        settings:
+          row.enabled == null ? null : settingsFromRow(row as SettingsRow),
+        available: rewardsAvailableFor(availability, {
+          classId: row.class_id,
+          orgId: row.org_id,
+          path: row.path,
+        }),
+        leftOff: row.left_off,
+      })),
     );
-    if (!settings) return null;
+    if (!settings) {
+      this.off = true;
+      return null;
+    }
     const policy = await learnerPolicy(
       this.db,
       this.learnerId,
       rows.map((row) => row.class_id),
     );
+    if (!policyActive(policy)) this.off = true;
     return { settings, policy };
   }
 
@@ -180,11 +209,13 @@ export class RewardStore {
 
   /**
    * Credits an answer under the learner's policy, in the caller's
-   * transaction. Off: nothing is read beyond the controls and nothing is
-   * written. A failure here is logged and undone to a savepoint, so a
-   * reward fault never costs a child their answer.
+   * transaction. Rewards offered nowhere (`AMP_REWARDS` unset): no database
+   * work at all. Off for this learner: their controls are read once per
+   * store and nothing is written. A failure here is logged and undone to a
+   * savepoint, so a reward fault never costs a child their answer.
    */
   async creditAnswer(answer: RewardAnswer): Promise<RewardCredit | null> {
+    if (!this.availability || this.off) return null;
     await this.db.query("SAVEPOINT amp_reward_credit");
     try {
       const credit = await this.credit(answer);
@@ -214,7 +245,10 @@ export class RewardStore {
     if (answer.correct) {
       const rate =
         answer.source === "app" && answer.attemptId
-          ? await this.integrityRate(policy, answer.attemptId, answer.problemId)
+          ? await this.integrityRate(policy, {
+              ...answer,
+              attemptId: answer.attemptId,
+            })
           : 1;
       const pay = (points: number) => Math.floor(points * rate);
       earned += await this.pay(
@@ -298,18 +332,19 @@ export class RewardStore {
   /** The product of the floors that trip for this answer (1: none). */
   private async integrityRate(
     policy: RewardPolicy,
-    attemptId: string,
-    problemId: string,
+    answer: RewardAnswer & { attemptId: string },
   ): Promise<number> {
+    const { attemptId, problemId } = answer;
     const { pace, accuracy } = policy.integrity;
     let rate = 1;
     if (pace.seconds > 0 && pace.multiplier < 1) {
+      // From serving (or the last answer, if later) to this answer.
       const seconds = (
         await this.db.query(
-          `SELECT EXTRACT(EPOCH FROM clock_timestamp()-GREATEST(
+          `SELECT EXTRACT(EPOCH FROM COALESCE($4::timestamptz,clock_timestamp())-GREATEST(
              (SELECT created_at FROM amp_instances WHERE id=$2 AND learner_id=$1),
              (SELECT max(created_at) FROM amp_attempts WHERE learner_id=$1 AND id<>$3)))::float8 AS seconds`,
-          [this.learnerId, problemId, attemptId],
+          [this.learnerId, problemId, attemptId, answer.answeredAt ?? null],
         )
       ).rows[0].seconds as number | null;
       if (seconds !== null && seconds < pace.seconds) rate *= pace.multiplier;

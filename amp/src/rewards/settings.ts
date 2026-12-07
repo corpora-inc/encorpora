@@ -68,9 +68,7 @@ export function settingsFromRow(row: SettingsRow): RewardSettings {
 }
 
 /** What a learner's classes decide together, or null when rewards are off
- * for them. Rewards are on when at least one of their classes turned them
- * on and none turned them off (or left this learner off); every class's
- * market rule must hold, and the smallest play cap wins. */
+ * for them. */
 export type LearnerRewardSettings = {
   schedules: Pick<
     RewardSettings,
@@ -78,15 +76,39 @@ export type LearnerRewardSettings = {
   >[];
   dailyPlayMinutes: number | null;
 };
+/** One of a learner's classes as their rewards read it: its stored controls
+ * (null when its adults never set them), whether rewards are open to it
+ * (`AMP_REWARDS`, availability.ts), and whether its adults left this learner
+ * off. */
+export type ClassRewardVote = {
+  settings: RewardSettings | null;
+  available: boolean;
+  leftOff: boolean;
+};
+/**
+ * Rewards are on for a learner when at least one class open to rewards
+ * turned them on, and none of their classes turned them off or left them
+ * off. A class whose adults never set the switch neither turns rewards on
+ * nor blocks them. A class rewards aren't open to counts as off: it cannot
+ * turn them on, and its market rule and cap don't apply; an "off" its adults
+ * chose still holds. So whoever turned rewards on for a learner can always
+ * see the switch and turn it off. Every counted class's market rule must
+ * hold, and the smallest play cap wins.
+ */
 export function learnerRewardSettings(
-  classes: readonly RewardSettings[],
+  classes: readonly ClassRewardVote[],
 ): LearnerRewardSettings | null {
-  if (!classes.length || classes.some((c) => !c.enabled)) return null;
-  const caps = classes
+  if (classes.some((c) => c.leftOff || c.settings?.enabled === false))
+    return null;
+  const on = classes
+    .filter((c) => c.available && c.settings?.enabled)
+    .map((c) => c.settings!);
+  if (!on.length) return null;
+  const caps = on
     .map((c) => c.dailyPlayMinutes)
     .filter((cap): cap is number => cap !== null);
   return {
-    schedules: classes.map(({ marketOpens, marketDays, practiceAnswers }) => ({
+    schedules: on.map(({ marketOpens, marketDays, practiceAnswers }) => ({
       marketOpens,
       marketDays,
       practiceAnswers,

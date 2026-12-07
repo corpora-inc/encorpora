@@ -631,6 +631,7 @@ export async function recordAttempt(
   // the learner: nothing is written and the response is unchanged.
   const credit = await tx.rewards?.().creditAnswer({
     attemptId: outcome.id,
+    answeredAt: outcome.createdAt,
     problemId: outcome.problemId,
     skillId: outcome.skillId,
     correct: outcome.correct,

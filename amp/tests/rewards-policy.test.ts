@@ -111,23 +111,38 @@ const on = (change: Partial<RewardSettings> = {}): RewardSettings => ({
   enabled: true,
   ...change,
 });
+/** A class as the learner's rewards read it: open to rewards (`AMP_REWARDS`)
+ * unless said otherwise, with its stored controls or none. */
+const open = (settings: RewardSettings | null, available = true) => ({
+  settings,
+  available,
+  leftOff: false,
+});
 test("a learner's classes decide together", () => {
   assert.equal(learnerRewardSettings([]), null);
-  assert.equal(learnerRewardSettings([DEFAULT_REWARD_SETTINGS]), null);
+  assert.equal(learnerRewardSettings([open(DEFAULT_REWARD_SETTINGS)]), null);
+  // A class whose adults never chose neither turns rewards on nor blocks them.
+  assert.equal(learnerRewardSettings([open(null)]), null);
+  assert.ok(learnerRewardSettings([open(on()), open(null)]));
   // One class off turns it off, whatever another says.
   assert.equal(
-    learnerRewardSettings([on(), { ...on(), enabled: false }]),
+    learnerRewardSettings([open(on()), open({ ...on(), enabled: false })]),
+    null,
+  );
+  // Left off in any class: off.
+  assert.equal(
+    learnerRewardSettings([open(on()), { ...open(on()), leftOff: true }]),
     null,
   );
   const both = learnerRewardSettings([
-    on({ dailyPlayMinutes: 15 }),
-    on({ marketOpens: "days", marketDays: [5], dailyPlayMinutes: 5 }),
+    open(on({ dailyPlayMinutes: 15 })),
+    open(on({ marketOpens: "days", marketDays: [5], dailyPlayMinutes: 5 })),
   ])!;
   assert.equal(both.dailyPlayMinutes, 5);
   assert.equal(marketScheduleOpen(both, { weekday: 5, answers: 0 }), true);
   assert.equal(marketScheduleOpen(both, { weekday: 4, answers: 0 }), false);
   const afterPractice = learnerRewardSettings([
-    on({ marketOpens: "after-practice", practiceAnswers: 10 }),
+    open(on({ marketOpens: "after-practice", practiceAnswers: 10 })),
   ])!;
   assert.equal(
     marketScheduleOpen(afterPractice, { weekday: 1, answers: 9 }),
@@ -136,6 +151,37 @@ test("a learner's classes decide together", () => {
   assert.equal(
     marketScheduleOpen(afterPractice, { weekday: 1, answers: 10 }),
     true,
+  );
+});
+
+test("a class rewards aren't open to (AMP_REWARDS) cannot turn them on", () => {
+  // Its switch counts as off: alone, the learner has rewards off.
+  assert.equal(learnerRewardSettings([open(on(), false)]), null);
+  // Beside a class that is open and on, it neither grants nor sets rules:
+  // only the open class's market rule and cap count.
+  const mixed = learnerRewardSettings([
+    open(on({ dailyPlayMinutes: 15 })),
+    open(
+      on({ marketOpens: "days", marketDays: [5], dailyPlayMinutes: 1 }),
+      false,
+    ),
+  ])!;
+  assert.equal(mixed.dailyPlayMinutes, 15);
+  assert.equal(marketScheduleOpen(mixed, { weekday: 4, answers: 0 }), true);
+  // An adult's "off" stays off when availability is withdrawn.
+  assert.equal(
+    learnerRewardSettings([
+      open(on()),
+      open({ ...on(), enabled: false }, false),
+    ]),
+    null,
+  );
+  assert.equal(
+    learnerRewardSettings([
+      open(on()),
+      { ...open(on(), false), leftOff: true },
+    ]),
+    null,
   );
 });
 

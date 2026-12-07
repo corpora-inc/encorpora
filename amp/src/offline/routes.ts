@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import type { Authenticator } from "../server/auth.js";
 import { ApiError } from "../server/repository.js";
+import type { RewardsAvailability } from "../rewards/availability.js";
 import { OfflineRepository } from "./repository.js";
 import type { PackSigner } from "./signing.js";
 import { issueSchema, reconcileSchema } from "./contracts.js";
@@ -14,6 +15,8 @@ export async function registerOfflineRoutes(
     authenticate: Authenticator;
     signer: PackSigner | null;
     practicePolicy?: PracticePolicy;
+    /** Where rewards are offered (`AMP_REWARDS`); absent, nowhere. */
+    rewards?: RewardsAvailability;
   },
 ) {
   const repository = options.signer
@@ -21,6 +24,7 @@ export async function registerOfflineRoutes(
         options.pool,
         options.signer,
         options.practicePolicy,
+        options.rewards,
       )
     : null;
   const learnerParams = z.strictObject({ learnerId: z.string().uuid() });

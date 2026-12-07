@@ -2,7 +2,7 @@
 
 Practice earns points. Points buy avatar items and game minutes in a market. The market opens only after enough practice, and one clock times the whole visit. The server owns every number. A client never sets a balance or a price.
 
-Code: `src/rewards/`. Migration: `0173-rewards.sql`. Tests: `tests/rewards-policy.test.ts` and `tests/rewards.integration.ts`.
+Code: `src/rewards/`. Migration: `0173-rewards.sql`. Tests: `tests/rewards-policy.test.ts`, `tests/rewards-store.test.ts` and `tests/rewards.integration.ts`.
 
 ## The flag and the controls
 
@@ -16,9 +16,9 @@ A class's controls (`amp_reward_class_settings`):
 | `marketOpens` | `always`, `after-practice` (after `practiceAnswers` answers in the learner's day) or `days` (`marketDays`, 0 is Sunday, in the learner's zone) |
 | `dailyPlayMinutes` | the day's game-minute cap, or null for the policy's cap |
 
-A learner in several classes is on only when at least one class turned rewards on and none turned them off. Every class's market rule must hold, and the smallest play cap applies.
+A learner in several classes is on only when at least one class open to rewards (below) turned them on, and none of their classes turned them off or left them off (`learnerRewardSettings`, `src/rewards/settings.ts`). A class whose adults never set the switch (no settings row) neither turns rewards on nor blocks them. A class rewards aren't open to counts as off: it cannot turn them on, and its market rule and cap don't apply, but an "off" its adults chose still holds. So whoever turned rewards on for a learner can always see the switch and turn it off. Every counted class's market rule must hold, and the smallest play cap applies.
 
-**Where the controls exist at all.** While the market and avatars are being built, `AMP_REWARDS` decides which classes' adults see rewards (`src/rewards/availability.ts`). Unset or `off`: none, and every screen is as before. `all`: every class and family. Otherwise a comma-separated list of class or org ids (a school, a district or a family's org opens every class under it). An invalid value stops the server. Where rewards aren't open, `GET …/rewards` answers `{ "available": false }` and the other class routes answer 404.
+**Where rewards are offered at all.** While the market and avatars are being built, `AMP_REWARDS` decides which classes have rewards (`src/rewards/availability.ts`). It is the kill switch: the adults' controls, earning (in the app and offline), visits, purchases and games all read the one value. Unset or `off`: none, and every screen is as before. `all`: every class and family. Otherwise a comma-separated list of class or org ids (a school, a district or a family's org opens every class under it). An invalid value stops the server. Where rewards aren't open, the class's `GET …/rewards` answers `{ "available": false }` and the other class routes answer 404, and the class's switch counts as off for its students (above). Withdrawing a class takes nothing away: its students' points, items and records stay, and can be earned and spent again when it returns.
 
 **One child left off.** An adult can leave one student off rewards in their class. The list is the `rewardsLeftOff` key of the class's row in `amp_scope_settings`, beside the classroom settings, like the standings' `leftOff`. Left off in any of their classes, a learner has rewards off: nothing is earned and the market stays shut. Their points and items stay theirs.
 
@@ -35,7 +35,7 @@ A learner in several classes is on only when at least one class turned rewards o
 | Correct after the lesson or film (added) | 0 | 0 |
 | Day's session (20 answers in the learner's day) | 0 | 0 |
 | Active days (3 days in the learner's week) | 0 | 0 |
-| Pace floor: answered within 2 s of serving or the last answer | × 0 | × 0 |
+| Pace floor: answered within 2 s of serving or the last answer (to the server's record of the answer) | × 0 | × 0 |
 | Accuracy floor: under 20% of the last 10 right | × 0 | × 0 |
 | Market | on | off |
 | Entry: points earned since the last visit began | 20 | n/a |
@@ -66,6 +66,12 @@ The balance is the sum of the ledger. Points leave only by spending.
 
 The answer path (`recordAttempt`) credits in the attempt's transaction. Offline answers are credited when they sync (`OfflineRepository.reconcile`). Each credit sits behind a savepoint. If the reward step fails, it is logged and undone, and the answer still stands. Sources are the problem id (`offline:<id>` for offline problems), the learner's day, or their week. A retried answer cannot pay twice.
 
+What an answer costs (`RewardStore.creditAnswer`):
+
+- `AMP_REWARDS` unset or `off`: nothing. No query, no savepoint.
+- Set, rewards off for the learner: one query reads their classes' controls, inside one savepoint, and nothing is written. One store serves a request (the transaction's, and one per offline sync), so later answers in the same request skip the step whole.
+- On: the savepoint, the controls and policy once, the floors, the ledger rows and the balance.
+
 Not earning: skips, paper results entered from a workbook, and help with no answer. Offline answers carry no server timing, so the floors do not apply to them.
 
 ## Spending and gates
@@ -84,9 +90,9 @@ The arcade (`/learners/<id>/arcade`) lists the games a visit buys time for. A ga
 
 **The shelf.** Three Dynawalla games: Math Ninja (swipe the fruit that finishes the sum), Colossus (tap the floors that make the keystone's number) and The True Draw (keep true sums, throw false ones). Each is short, runs on touch or a mouse, plays without reading, pauses on request and has no runtime dependencies (24 to 40 KB gzipped). The three.js games are too heavy for low-end Chromebooks. Idle games keep saved state and run long. Games that ignore pause cannot stop cleanly at time's up.
 
-**Staging.** `npm run games:build` (needs `dynawalla/games/<game>/node_modules`) builds each pack and copies it into `public/games/<hash>/<packId>/`, with its manifest. It bundles the player into `public/games/player/<hash>/` and writes `src/games/staged.json`. The output is committed because the Docker build sees only `amp/`. Paths carry content hashes, so `/games/` is served immutable. `tests/games-staged.test.ts` checks every staged byte against the manifest. `games:build -- --check` rebuilds and compares.
+**Staging.** `npm run games:build` (needs `dynawalla/games/<game>/node_modules`) builds each pack with the game's own Vite and copies it into `public/games/<hash>/<packId>/`, with its manifest. It bundles the player into `public/games/player/<hash>/` and writes `src/games/staged.json`. The output is committed because the Docker build sees only `amp/`. Paths carry content hashes, so `/games/` is served immutable. `staged.json` also records the SHA-256 of every source file each build read (`sources`: the player, the contract, the Dynawalla code they bundle, each game's files and build configuration). `tests/games-staged.test.ts` checks every staged byte against the manifest and every recorded source against the repository, and fails, naming the files, when a source changed after staging: run `npm run games:build` and commit. `games:build -- --check` rebuilds and compares.
 
-**Frames.** The page frames the player with `sandbox="allow-scripts"`. The player runs on an opaque origin, with no cookies, no storage and no reach into AMP. It mounts the pack one frame deeper, using Dynawalla's own pack host (`mountPack`) and item service. Games keep a best score in memory only. `/games/` has its own CSP (`src/games/headers.ts`, mirrored in `docker/games-security-headers.conf`): scripts from the site only, no forms, no base. It sends `Access-Control-Allow-Origin: *`, because opaque frames load modules with CORS.
+**Frames.** The page frames the player with `sandbox="allow-scripts"`. The player runs on an opaque origin, with no cookies, no storage and no reach into AMP. It mounts the pack one frame deeper, using Dynawalla's own pack host (`mountPack`) and item service. Games keep a best score in memory only. `/games/` has its own CSP (`src/games/headers.ts`, mirrored in `docker/games-security-headers.conf`): scripts from the site only, no forms, no base. It ends with `sandbox allow-scripts`, so a game page opened directly, outside AMP's frame, still runs on an opaque origin, never on AMP's. It sends `Access-Control-Allow-Origin: *`, because opaque frames load modules with CORS.
 
 **Contract** (`src/games/contract.ts`, `amp-games/1`). AMP → player: `start`, `pause`, `resume`, `time-up`, `exit`. Player → AMP: `ready`, `started`, `ended`, `failed`. AMP accepts only its own frame's window on origin `"null"`. The player accepts only its parent on AMP's origin. Nothing carries the learner, the balance or the time.
 
@@ -94,7 +100,7 @@ The arcade (`/learners/<id>/arcade`) lists the games a visit buys time for. A ga
 
 ## Endpoints
 
-Learner routes go to the learner's own session or the adult whose learner it is, with consent (`parent` in `server/app.ts`). Each runs in the learner's locked transaction. No route takes an amount.
+Learner routes go to the learner's own session or the adult whose learner it is, with consent (`parent` in `server/app.ts`). A family's second parent reads them as the account holder does (the three `GET`s are in `SECOND_PARENT_READS`, beside progress), and is refused (403) every `POST`: spending, like answering, is the child's own. Each runs in the learner's locked transaction. No route takes an amount.
 
 | Method and path (`/api/v1/learners/:learnerId/rewards…`) | Does |
 | --- | --- |
@@ -110,7 +116,7 @@ Learner routes go to the learner's own session or the adult whose learner it is,
 
 Refusals are `409` with a code the client can act on: `rewards-off`, `market-off`, `market-closed`, `market-locked`, `visit-needed`, `not-enough-points`, `already-owned`, `not-owned`, `game-running`, `visit-too-short`, `daily-cap` and `request-reused`. With rewards on, an answer's response carries `reward: {earned, balance, earnedSinceVisit, entryThreshold}`.
 
-Class routes go through the school route table (`defineSchoolRoute`, `can`). A teacher reaches only their own classes, a parent only their family's class, and a student never.
+Class routes go through the school route table (`defineSchoolRoute`, `can`). A teacher reaches only their own classes, a parent only their family's class (a second parent too, as its co-teacher: the same controls and report), and a student never.
 
 | Method and path (`/api/v1/school/classes/:class/rewards…`) | Action | Does |
 | --- | --- | --- |
