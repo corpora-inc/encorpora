@@ -716,6 +716,50 @@
     ],
     "skill": "measurement-conversions"
   },
+  "arc-length-coefficient": {
+    "id": "arc-sector-derivation--sa",
+    "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+    "title": "Arc length and sector area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+    "duration": 620.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+        "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+        "duration": 620.5299546485261
+      }
+    ],
+    "skill": "arc-sector-measure"
+  },
+  "arc-sector-derivation": {
+    "id": "arc-sector-derivation--sa",
+    "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+    "title": "Arc length and sector area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+    "duration": 620.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+        "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+        "duration": 620.5299546485261
+      }
+    ],
+    "skill": "arc-sector-measure"
+  },
   "area-model-product": {
     "id": "area-model-product--sa",
     "version": "63d849e131abce1bbee3b8944bfc88493b5d7b2faf0a856874a4ca7d45523641",
@@ -1952,6 +1996,28 @@
     ],
     "skill": "multidigit-quotients"
   },
+  "circle-angles": {
+    "id": "circle-angles--sc",
+    "version": "5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76",
+    "title": "Theorems about circles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/audio.m4a",
+    "duration": 613.989977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/audio.m4a",
+        "version": "5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76",
+        "duration": 613.989977324263
+      }
+    ],
+    "skill": "circle-theorems"
+  },
   "circle-area-coefficient": {
     "id": "circle-estimate-blanks--sc",
     "version": "b12b30cbebff1a2a35f5800bd0d7ee8c6db13ed582a08b38e6bf9b43c65ce975",
@@ -2039,6 +2105,50 @@
       }
     ],
     "skill": "percentages"
+  },
+  "circle-radii-triangle": {
+    "id": "circle-angles--sc",
+    "version": "5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76",
+    "title": "Theorems about circles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/audio.m4a",
+    "duration": 613.989977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/audio.m4a",
+        "version": "5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76",
+        "duration": 613.989977324263
+      }
+    ],
+    "skill": "circle-theorems"
+  },
+  "circle-segment-lengths": {
+    "id": "circle-angles--sc",
+    "version": "5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76",
+    "title": "Theorems about circles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/audio.m4a",
+    "duration": 613.989977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-angles--sc/5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76/audio.m4a",
+        "version": "5fd12bab975ec1cc5bf809def538f6e61f4a7d6a424585025ef2ed37ed65cf76",
+        "duration": 613.989977324263
+      }
+    ],
+    "skill": "circle-theorems"
   },
   "classify-quadrilateral": {
     "id": "classify-quadrilateral--sq",
@@ -4508,6 +4618,28 @@
       }
     ],
     "skill": "radical-equations"
+  },
+  "cubic-quotient-factored": {
+    "id": "rational-expression-operation--sr",
+    "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+    "title": "Fraction rules for rational expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+    "duration": 563.94,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+        "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+        "duration": 563.94
+      }
+    ],
+    "skill": "rational-expressions"
   },
   "cubic-quotient-remainder": {
     "id": "polynomial-quotient--sp",
@@ -8731,6 +8863,28 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "geo-arc-length-rounded": {
+    "id": "arc-sector-derivation--sa",
+    "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+    "title": "Arc length and sector area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+    "duration": 620.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+        "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+        "duration": 620.5299546485261
+      }
+    ],
+    "skill": "arc-sector-measure"
   },
   "geo-elevation-depression": {
     "id": "trig-ratio--st",
@@ -15379,6 +15533,28 @@
     ],
     "skill": "factor-quadratics"
   },
+  "polynomial-inequality-solve": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
+  },
   "polynomial-multiplication": {
     "id": "polynomial-multiplication--sp",
     "version": "aff5e76c7a39f1e8e8e78816ddbfe7e72e29b3a57d27dad514bcdd7f5af96f58",
@@ -17038,6 +17214,72 @@
     ],
     "skill": "rational-equations"
   },
+  "rational-expression-operation": {
+    "id": "rational-expression-operation--sr",
+    "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+    "title": "Fraction rules for rational expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+    "duration": 563.94,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+        "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+        "duration": 563.94
+      }
+    ],
+    "skill": "rational-expressions"
+  },
+  "rational-expression-simplify": {
+    "id": "rational-expression-operation--sr",
+    "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+    "title": "Fraction rules for rational expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+    "duration": 563.94,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+        "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+        "duration": 563.94
+      }
+    ],
+    "skill": "rational-expressions"
+  },
+  "rational-inequality-solve": {
+    "id": "rational-expression-operation--sr",
+    "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+    "title": "Fraction rules for rational expressions",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+    "duration": 563.94,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-operation--sr/308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2/audio.m4a",
+        "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
+        "duration": 563.94
+      }
+    ],
+    "skill": "rational-expressions"
+  },
   "rational-two-denominators": {
     "id": "rational-two-denominators",
     "version": "9d371601611395f0177adc9d20d2b7a8a305755d0000d7debc3336a940dad95c",
@@ -17690,6 +17932,28 @@
     ],
     "skill": "unit-conversion"
   },
+  "repeated-zero-rule": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
+  },
   "repeating-decimal-to-fraction": {
     "id": "repeating-decimal-to-fraction--sr",
     "version": "94c7f19809cb72717a34e016a012871fdd9ab0f2978a8520e26d499563ca8c18",
@@ -17954,6 +18218,28 @@
       }
     ],
     "skill": "polynomial-arithmetic"
+  },
+  "rg-polynomial-zeros-forms": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
   },
   "rg-quadrilateral-choice": {
     "id": "fl-trapezoid-consequences",
@@ -18799,6 +19085,28 @@
     ],
     "skill": "linear-inequalities"
   },
+  "sat-entry-polynomial-zeros": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
+  },
   "sat-entry-quadratic-solution": {
     "id": "quadratic-factored-solutions--sq",
     "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
@@ -19331,6 +19639,28 @@
       }
     ],
     "skill": "multistep-whole-stories"
+  },
+  "sector-area-coefficient": {
+    "id": "arc-sector-derivation--sa",
+    "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+    "title": "Arc length and sector area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+    "duration": 620.5299546485261,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/arc-sector-derivation--sa/2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94/audio.m4a",
+        "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
+        "duration": 620.5299546485261
+      }
+    ],
+    "skill": "arc-sector-measure"
   },
   "series-recursion": {
     "id": "arithmetic-distant-term--sq",
@@ -24375,6 +24705,28 @@
     ],
     "skill": "rectangle-area"
   },
+  "zero-multiplicity": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
+  },
   "zero-one-groups": {
     "id": "zero-one-groups--sz",
     "version": "7ec8aba1ac76b3cc3916648c45f9dc74e0898c405e3862a72144d085836994de",
@@ -24396,5 +24748,49 @@
         "duration": 114.14995464852608
       }
     ]
+  },
+  "zeros-from-factors": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
+  },
+  "zeros-of-factored-product": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
   }
 }
