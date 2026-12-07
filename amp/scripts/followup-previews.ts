@@ -295,7 +295,12 @@ export function followupPreviews(): {
   ].map(({ id, title, content }) => ({
     id,
     title,
-    email: mail({ stage: "progress", ...content }),
+    // The offers are read when the account has a program (worker.ts).
+    email: mail({
+      stage: "progress",
+      ...content,
+      offers: content.fundsProgram ? sampleOffers : null,
+    }),
   }));
   const trialEnd = [
     {

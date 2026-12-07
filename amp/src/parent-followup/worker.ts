@@ -16,10 +16,12 @@ import {
   OffersUnavailable,
   serverOffers,
   type OffersReader,
+  type PlanOffers,
 } from "./offers.js";
 import {
   clearFirstName,
   followupMail,
+  saleOf,
   type FollowupMail,
   type MailConfig,
   type MailContent,
@@ -224,7 +226,9 @@ async function compose(
   db: PoolClient,
   config: MailConfig,
   row: Row,
-  offers: OffersReader,
+  /** The plans on sale, read before the transaction (`deliverParentFollowup`),
+   * or why they could not be; null when they were not read. */
+  read: PlanOffers | OffersUnavailable | null,
 ): Promise<FollowupMail> {
   const stage = row.stage as AutomaticStage;
   const persona = (row.persona ?? null) as MailPersona;
@@ -240,6 +244,19 @@ async function compose(
     // A child's numbers and name go in a mail only when the consent notice
     // in force names the mail provider (`providerDisclosed`).
     const numbers = own || (await providerDisclosed(db));
+    const fundsProgram = prospect
+      ? await accountProgram(db, row.user_id)
+      : null;
+    // The offers decide the price and the way to pay: always for the end of
+    // the free start, for the progress note when a funds program may be on
+    // sale. Never read here: under the address's lock no network call waits.
+    const needed = stage === "trial_end" || fundsProgram !== null;
+    if (needed && !read) throw new OffersUnavailable("not-read");
+    if (needed && read instanceof OffersUnavailable) throw read;
+    const offers = needed ? (read as PlanOffers) : null;
+    // Never the end of the free start without a price.
+    if (stage === "trial_end" && !saleOf(offers, fundsProgram).price)
+      throw new OffersUnavailable("nothing-on-sale");
     const note = {
       persona,
       firstName,
@@ -250,19 +267,20 @@ async function compose(
           : null,
       progress: numbers ? await learnerProgress(db, row.learner) : null,
       prospect,
-      fundsProgram: prospect ? await accountProgram(db, row.user_id) : null,
+      fundsProgram,
     };
     content =
       stage === "progress"
         ? {
             stage,
             ...note,
+            offers,
             freeLeft:
               prospect && numbers
                 ? Math.max(0, FREE_ONLINE_PROBLEMS - row.learner_free_used)
                 : null,
           }
-        : { stage, ...note, offers: await offers() };
+        : { stage, ...note, offers: offers! };
   } else if (stage === "welcome") {
     content = {
       stage,
@@ -350,6 +368,33 @@ export interface DeliveryOptions {
   offers?: OffersReader;
 }
 
+/** The stages whose words read the plans on sale. */
+const OFFER_STAGES: readonly AutomaticStage[] = ["progress", "trial_end"];
+
+/** The plans on sale when a row that may need them is due, read outside any
+ * transaction; the reason when they could not be read; null when no such row
+ * is due or no such stage is on. */
+async function offersIfDue(
+  pool: Pool,
+  stages: readonly AutomaticStage[],
+  offers: OffersReader,
+): Promise<PlanOffers | OffersUnavailable | null> {
+  const on = OFFER_STAGES.filter((stage) => stages.includes(stage));
+  if (!on.length) return null;
+  const due = await pool.query(
+    `SELECT 1 FROM amp_parent_followup_outbox WHERE stage=ANY($1::text[]) AND payload IS NULL
+       AND accepted_at IS NULL AND stopped_at IS NULL AND available_at<=now() LIMIT 1`,
+    [on],
+  );
+  if (!due.rowCount) return null;
+  try {
+    return await offers();
+  } catch (error) {
+    if (error instanceof OffersUnavailable) return error;
+    throw error;
+  }
+}
+
 /** A bounded scheduler job. Immutable payload and provider idempotency cover
  * lost responses. */
 export async function deliverParentFollowup(
@@ -362,6 +407,10 @@ export async function deliverParentFollowup(
     offers = serverOffers(config.origin),
   }: DeliveryOptions = {},
 ): Promise<Delivery | false> {
+  // The plans on sale are read here, before the transaction, never under a
+  // row's lock or the address's: only when a progress or free-start-finished
+  // row is due (the live stages' runs read nothing), once per reader.
+  const read = await offersIfDue(pool, stages, offers);
   const db = await pool.connect();
   let job;
   try {
@@ -424,10 +473,11 @@ export async function deliverParentFollowup(
     }
     let mail: FollowupMail;
     try {
-      mail = row.payload ?? (await compose(db, config, row, offers));
+      mail = row.payload ?? (await compose(db, config, row, read));
     } catch (error) {
-      // The plans on sale could not be read: the row waits and asks again,
-      // within its own deadline. The run's line counts it under `deferred`.
+      // The plans on sale could not be read, or nothing is on sale: the row
+      // waits and asks again, and stops `window-ended` at its own deadline.
+      // The run's line counts it under `deferred`.
       if (!(error instanceof OffersUnavailable)) throw error;
       console.error(
         JSON.stringify({
@@ -441,7 +491,12 @@ export async function deliverParentFollowup(
         [row.id],
       );
       await db.query("COMMIT");
-      return { deferred: "offers-unavailable" };
+      return {
+        deferred:
+          error.reason === "nothing-on-sale"
+            ? "nothing-on-sale"
+            : "offers-unavailable",
+      };
     }
     const lease = randomUUID();
     await db.query(

@@ -169,6 +169,18 @@ test("the progress and free-start-finished notes are off unless the job names th
     () => followupStages({ AMP_PARENT_FOLLOWUP_STAGES: "welcome,trial-end" }),
     /unknown stage: trial-end/,
   );
+  // The variable adds stages; it never silently drops a live one.
+  assert.throws(
+    () => followupStages({ AMP_PARENT_FOLLOWUP_STAGES: "progress,trial_end" }),
+    /leaves out: welcome, nudge, first_result/,
+  );
+  assert.throws(
+    () =>
+      followupStages({
+        AMP_PARENT_FOLLOWUP_STAGES: "welcome,first_result,progress",
+      }),
+    /leaves out: nudge/,
+  );
   // An approved, ready row of a stage that is off stops, whatever else holds:
   // the worker's own default and the job's default configuration alike.
   for (const stage of ["progress", "trial_end"] as const) {
@@ -184,11 +196,6 @@ test("the progress and free-start-finished notes are off unless the job names th
     );
     assert.equal(stopReason(ready(stage), ACQUISITION_MAIL_LIVE, ALL), null);
   }
-  // Switching a live stage off stops its rows too.
-  assert.equal(
-    stopReason(ready("nudge"), ACQUISITION_MAIL_LIVE, ["welcome"]),
-    "stage-off",
-  );
 });
 
 test("the progress and free-start-finished notes keep the first result's audience", () => {

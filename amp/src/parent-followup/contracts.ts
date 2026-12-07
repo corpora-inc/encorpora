@@ -68,7 +68,10 @@ export const DEFAULT_STAGES: readonly AutomaticStage[] = [
 
 /** The stages the follow-up job plans and sends: `AMP_PARENT_FOLLOWUP_STAGES`,
  * a comma-separated list of stage names, or `DEFAULT_STAGES` when it is unset
- * or empty. An unknown name fails the job rather than being ignored. */
+ * or empty. The variable adds stages; it never takes a live one away: a list
+ * that leaves out any of `DEFAULT_STAGES`, or names an unknown stage, fails
+ * the job rather than silently stopping mail. (The job's own switch is
+ * `AMP_PARENT_FOLLOWUP`, mail.ts `followupConfiguration`.) */
 export function followupStages(
   env: NodeJS.ProcessEnv,
 ): readonly AutomaticStage[] {
@@ -82,6 +85,11 @@ export function followupStages(
       throw new Error(
         `AMP_PARENT_FOLLOWUP_STAGES names an unknown stage: ${name}`,
       );
+  const missing = DEFAULT_STAGES.filter((stage) => !named.includes(stage));
+  if (missing.length)
+    throw new Error(
+      `AMP_PARENT_FOLLOWUP_STAGES must keep the live stages; it leaves out: ${missing.join(", ")}`,
+    );
   return automaticStages.filter((stage) => named.includes(stage));
 }
 

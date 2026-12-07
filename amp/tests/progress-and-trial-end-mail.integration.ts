@@ -15,7 +15,7 @@ import {
 } from "../src/parent-followup/contracts.js";
 import { FREE_ONLINE_PROBLEMS } from "../src/learning/free-allowance.js";
 import {
-  PROGRESS_ANSWERS,
+  PROGRESS_STEPS,
   planFollowups,
 } from "../src/parent-followup/planner.js";
 import {
@@ -92,11 +92,39 @@ async function welcomed(pool: Pool) {
   await drain(pool);
   await backdateSends(pool, "5 hours");
 }
-const useAllFree = (pool: Pool, learnerId: string) =>
+/** The free meter at `used`, as the app's answers and skips leave it
+ * (the `answer` fixture writes attempts only). */
+const meter = (pool: Pool, learnerId: string, used: number) =>
   pool.query("UPDATE amp_learners SET free_online_used=$2 WHERE id=$1", [
     learnerId,
-    FREE_ONLINE_PROBLEMS,
+    used,
   ]);
+const useAllFree = (pool: Pool, learnerId: string) =>
+  meter(pool, learnerId, FREE_ONLINE_PROBLEMS);
+/** Workbook answers recorded now: they count as answers, never on the
+ * free meter. */
+async function paper(pool: Pool, learnerId: string, n: number) {
+  for (let i = 0; i < n; i++) {
+    const sheet = randomUUID();
+    await pool.query(
+      "INSERT INTO amp_instances(id,learner_id,content) VALUES ($1,$2,'{}')",
+      [sheet, learnerId],
+    );
+    await pool.query(
+      `INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome)
+       VALUES ($3,$1,$2,$3,jsonb_build_object('evidenceSource','paper','skillId','equivalent-fractions',
+         'correct',true,'createdAt',now()))`,
+      [learnerId, sheet, randomUUID()],
+    );
+  }
+}
+/** A skip in the app now: a step on the free meter. */
+const skip = (pool: Pool, learnerId: string) =>
+  pool.query(
+    `INSERT INTO amp_instances(id,learner_id,content)
+     VALUES ($1,$2,jsonb_build_object('skipped',true,'skippedAt',now()))`,
+    [randomUUID(), learnerId],
+  );
 const nameLearner = (pool: Pool, learnerId: string, name: string) =>
   pool.query("UPDATE amp_learners SET name=$2 WHERE id=$1", [learnerId, name]);
 const discloseProvider = (pool: Pool) =>
@@ -121,11 +149,14 @@ test(
       const done = await learner(pool, "done", { adult: true });
       await welcomed(pool);
       // Half the free problems answered now; every free problem used now.
-      await answer(pool, half, PROGRESS_ANSWERS);
+      await answer(pool, half, PROGRESS_STEPS);
+      await meter(pool, half, PROGRESS_STEPS);
       await answer(pool, done, 3, "2 days");
       await answer(pool, done, 1);
       await useAllFree(pool, done);
 
+      // The live stages' runs never read the plans on sale.
+      const never = async () => assert.fail("offers read for a live stage");
       // The planner's default and the job's default configuration (no
       // AMP_PARENT_FOLLOWUP_STAGES) queue neither note.
       for (const planned of [
@@ -144,11 +175,11 @@ test(
       // The worker's default sends neither: each stops as `stage-off` before
       // anything is composed or recorded (and before any offer is read: this
       // drain has no offers reader to read with).
-      const sent = await drain(pool);
+      const sent = await drain(pool, { offers: never });
       for (const mail of sent)
         assert.doesNotMatch(
           mail.subject,
-          /answered 50|free problems/,
+          /halfway|free problems/,
           mail.subject,
         );
       assert.deepEqual(await rows(pool, ["progress", "trial_end"]), [
@@ -170,7 +201,7 @@ test(
 );
 
 test(
-  "the progress note: at the 50th answer, once, recent moments only, numbers and a name only where they may go",
+  "the progress note: at half the free meter, once, recent moments only, numbers and a name only where they may go",
   options,
   () =>
     withSchema(async (pool) => {
@@ -198,6 +229,9 @@ test(
       await signup(pool, "teach");
       await persona(pool, "teach", "teacher");
       const taught = await learner(pool, "teach");
+      await signup(pool, "workbook");
+      await persona(pool, "workbook", "myself");
+      const printed = await learner(pool, "workbook", { adult: true });
       await pool.query(
         `INSERT INTO amp_account_classifications(user_id,category,note) VALUES
            ('staff','internal','test'),('aunt','friends_family','test')`,
@@ -205,14 +239,12 @@ test(
       await welcomed(pool);
 
       // 49 answers, long enough ago that the first result is past: not yet.
-      await answer(pool, own, PROGRESS_ANSWERS - 1, "25 hours");
+      await answer(pool, own, PROGRESS_STEPS - 1, "25 hours");
+      await meter(pool, own, PROGRESS_STEPS - 1);
       assert.equal((await planFollowups(pool, { stages: ALL })).progress, 0);
       // The 50th: the note.
       await answer(pool, own, 1);
-      await pool.query(
-        "UPDATE amp_learners SET free_online_used=$2 WHERE id=$1",
-        [own, PROGRESS_ANSWERS],
-      );
+      await meter(pool, own, PROGRESS_STEPS);
       await pool.query(
         `INSERT INTO amp_level_days(learner_id,day,frontier,policy_version) VALUES
          ($1,current_date-2,'{"overall":{"level":3},"strands":{"fractions":{"level":3.2}}}','test'),
@@ -225,21 +257,32 @@ test(
         [own],
       );
       // A moment from before the switch: never queued.
-      await answer(pool, late, PROGRESS_ANSWERS, "25 hours");
+      await answer(pool, late, PROGRESS_STEPS, "25 hours");
+      await meter(pool, late, PROGRESS_STEPS);
       for (const id of [hidden, aunt, staff, taught]) {
-        await answer(pool, id, PROGRESS_ANSWERS - 1, "25 hours");
+        await answer(pool, id, PROGRESS_STEPS - 1, "25 hours");
         await answer(pool, id, 1);
+        await meter(pool, id, PROGRESS_STEPS);
       }
+      // 49 in the app and 5 from a printed workbook: 54 answers, 49 on the
+      // free meter, so not halfway yet.
+      await answer(pool, printed, PROGRESS_STEPS - 1, "25 hours");
+      await meter(pool, printed, PROGRESS_STEPS - 1);
+      await paper(pool, printed, 5);
       assert.equal((await planFollowups(pool, { stages: ALL })).progress, 5);
+      assert.equal(
+        (await rows(pool, ["progress"])).some((r) => r.user_id === "workbook"),
+        false,
+      );
 
       const sent = new Map(
         (await drain(pool, { stages: ALL, offers })).map((m) => [m.to, m]),
       );
       const adult = sent.get("adult@example.com")!;
-      assert.equal(adult.subject, "You’ve answered 50 problems");
+      assert.equal(adult.subject, "You’re halfway through the free problems");
       for (const line of [
         "Hi Reader,",
-        "You’re halfway through the free start.",
+        "You have used 50 of the 100 free problems.",
         "- 50 answers, 38 right",
         "- 45 minutes over 2 days",
         "- 1 skill practiced",
@@ -260,19 +303,19 @@ test(
       // A child's note while no consent notice names the provider: no
       // numbers, no name.
       const bare = sent.get("withheld@example.com")!;
-      assert.equal(bare.subject, "Halfway through the free start");
+      assert.equal(bare.subject, "Halfway through the free problems");
       assert.doesNotMatch(
         `${bare.subject}\n${bare.text}`,
         /Maya|\d+ answers?|\d+ minutes?|Grade \d|\d+ right|\d+ free problems? left/,
       );
       assert.match(
         bare.text,
-        /The learner is halfway through the free start\./,
+        /The learner is halfway through the free problems\./,
       );
 
       // Family: the note, no sales line. Internal and a teacher: nothing.
       const family = sent.get("aunt@example.com")!;
-      assert.equal(family.subject, "You’ve answered 50 problems");
+      assert.equal(family.subject, "Your progress in AMP");
       assert.doesNotMatch(
         family.text,
         /free problems? left|With a plan|plans/i,
@@ -291,13 +334,26 @@ test(
       // With the provider named in the notice, the child's name and numbers
       // go, and the account's program is the way to pay.
       await discloseProvider(pool);
-      await answer(pool, shown, PROGRESS_ANSWERS - 1, "25 hours");
+      await answer(pool, shown, PROGRESS_STEPS - 1, "25 hours");
       await answer(pool, shown, 1);
-      assert.equal((await planFollowups(pool, { stages: ALL })).progress, 1);
-      const [named] = await drain(pool, { stages: ALL, offers });
-      assert.equal(named!.subject, "Maya has answered 50 problems");
+      await meter(pool, shown, PROGRESS_STEPS);
+      // A skip in the app is a step on the meter too: the printed workbook's
+      // learner reaches half with it.
+      await skip(pool, printed);
+      await meter(pool, printed, PROGRESS_STEPS);
+      assert.equal((await planFollowups(pool, { stages: ALL })).progress, 2);
+      const notes = new Map(
+        (await drain(pool, { stages: ALL, offers })).map((m) => [m.to, m]),
+      );
+      assert.match(
+        notes.get("workbook@example.com")!.text,
+        /- 54 answers, 42 right/,
+        "every answer is work done; the meter alone sets the moment",
+      );
+      const named = notes.get("named@example.com");
+      assert.equal(named!.subject, "Maya is halfway through the free problems");
       for (const line of [
-        "Maya is halfway through the free start.",
+        "Maya has used 50 of the 100 free problems.",
         "THE WORK SO FAR\nWhat Maya has done",
         "- 50 answers, 38 right",
         "Every answer tells AMP where Maya really is",
@@ -318,6 +374,7 @@ test(
           ["aunt", "progress", "sent"],
           ["named", "progress", "sent"],
           ["withheld", "progress", "sent"],
+          ["workbook", "progress", "sent"],
         ],
       );
       const record = (await ledger(pool))[0];
@@ -336,8 +393,16 @@ test(
   () =>
     withSchema(async (pool) => {
       await approveAll(pool);
-      const accounts: [string, "parent" | "myself", "az-esa" | undefined][] = [
+      const accounts: [
+        string,
+        "parent" | "myself",
+        "az-esa" | "ar-efa" | undefined,
+      ][] = [
         ["card", "myself", undefined],
+        // A program with nothing on sale: the card plans, in full.
+        ["arfunds", "myself", "ar-efa"],
+        // Nothing on sale at all.
+        ["bare", "myself", undefined],
         ["esa", "parent", "az-esa"],
         ["paid", "myself", undefined],
         ["fam", "myself", undefined],
@@ -380,7 +445,7 @@ test(
       const planned = await planFollowups(pool, { stages: ALL });
       // Not the paying account (planned only for prospects' access), not the
       // one whose moment is days old.
-      assert.equal(planned.trialEnd, 4);
+      assert.equal(planned.trialEnd, 6);
       assert.equal(planned.progress, 0, "21 answers: never half");
 
       // The offers can't be read: the row waits and asks again.
@@ -398,13 +463,46 @@ test(
       ).rows[0];
       assert.deepEqual(waiting, { stopped_at: null, later: true });
       assert.deepEqual(await ledger(pool), []);
+      // Nothing on sale (card billing off, no program offer): never the
+      // note without a price. It waits, then stops at its deadline.
+      const empty: OffersReader = async () => ({ card: [], funding: [] });
       await pool.query(
-        "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE stage='trial_end'",
+        "UPDATE amp_parent_followup_outbox SET available_at=CASE WHEN user_id='bare' THEN now() ELSE now()+interval '1 hour' END WHERE stage='trial_end'",
+      );
+      assert.deepEqual(await drain(pool, { stages: ALL, offers: empty }), []);
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT stopped_at,available_at>now() AS later FROM amp_parent_followup_outbox WHERE user_id='bare' AND stage='trial_end'",
+          )
+        ).rows[0],
+        { stopped_at: null, later: true },
+      );
+      await pool.query(
+        "UPDATE amp_parent_followup_outbox SET available_at=now(),send_by=now()-interval '1 second' WHERE user_id='bare' AND stage='trial_end'",
+      );
+      assert.deepEqual(await drain(pool, { stages: ALL, offers: empty }), []);
+      await pool.query(
+        "UPDATE amp_parent_followup_outbox SET available_at=now() WHERE stage='trial_end' AND stopped_at IS NULL",
       );
 
+      // The offers are read with no lock held: a row locked by the worker
+      // (and so its transaction and the address's lock) would refuse this.
+      let probes = 0;
+      const probe: OffersReader = async () => {
+        probes++;
+        await pool.query(
+          "SELECT 1 FROM amp_parent_followup_outbox WHERE stage='trial_end' FOR UPDATE NOWAIT",
+        );
+        return offers();
+      };
       const sent = new Map(
-        (await drain(pool, { stages: ALL, offers })).map((m) => [m.to, m]),
+        (await drain(pool, { stages: ALL, offers: probe })).map((m) => [
+          m.to,
+          m,
+        ]),
       );
+      assert.ok(probes > 0);
       const card = sent.get("card@example.com")!;
       assert.equal(card.subject, "You’ve finished the 100 free problems");
       for (const line of [
@@ -438,7 +536,18 @@ test(
         esa.text,
         /\d+ answers?|\d+ minutes?|Grade \d|scholarship|guarantee/,
       );
-      assert.equal(sent.size, 3);
+      // A program with no offer on sale: the card variant in full, one check
+      // for the button, the price, the terms and the scholarship line.
+      const ar = sent.get("arfunds@example.com")!;
+      for (const line of [
+        "Choose a plan:\nhttps://amp.example.com/account/plans",
+        "$123\u00a0a\u00a0year or $12\u00a0a\u00a0month.",
+        "Plans come with a 30‑day money‑back guarantee.",
+        "If cost is ever in the way, say so. I’m happy to give out scholarships.",
+      ])
+        assert.ok(ar.text.includes(line), `${line}\n${ar.text}`);
+      assert.doesNotMatch(ar.text, /Arkansas|purchase\//);
+      assert.equal(sent.size, 4);
       assert.ok(sent.has("slow@example.com"));
 
       assert.deepEqual(
@@ -448,7 +557,14 @@ test(
             r.stopped_reason ?? (r.sent ? "sent" : "queued"),
           ]),
         ),
-        { card: "sent", esa: "sent", fam: "not-a-prospect", slow: "sent" },
+        {
+          arfunds: "sent",
+          bare: "window-ended",
+          card: "sent",
+          esa: "sent",
+          fam: "not-a-prospect",
+          slow: "sent",
+        },
       );
       const record = (await ledger(pool)).find((r) => r.user_id === "card");
       assert.deepEqual(record, {

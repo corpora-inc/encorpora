@@ -26,7 +26,9 @@ import {
   followupMail,
   PROGRAM_PATH,
   PROGRAM_SHORT,
+  saleOf,
 } from "../src/parent-followup/mail.js";
+import type { PlanOffers } from "../src/parent-followup/offers.js";
 import { fundedPrograms } from "../src/web/lib/funded-programs.js";
 import { emailPreviews } from "../scripts/email-previews.js";
 import { followupPreviews } from "../scripts/followup-previews.js";
@@ -577,15 +579,15 @@ test("automatic mail keeps its copy rules", () => {
   const subject = (id: string) => byId.get(id)!.subject;
   assert.equal(
     subject("followup-progress-parent-named"),
-    "Maya has answered 50 problems",
+    "Maya is halfway through the free problems",
   );
   assert.equal(
     subject("followup-progress-myself"),
-    "You’ve answered 50 problems",
+    "You’re halfway through the free problems",
   );
   assert.equal(
     subject("followup-progress-parent-no-numbers"),
-    "Halfway through the free start",
+    "Halfway through the free problems",
   );
   const progress = text("followup-progress-parent-named");
   const inOrder = (body: string, lines: string[]) => {
@@ -598,7 +600,7 @@ test("automatic mail keeps its copy rules", () => {
   };
   inOrder(progress, [
     "Hi Jordan,",
-    "Maya is halfway through the free start.",
+    "Maya has used 50 of the 100 free problems.",
     "Continue learning:\nhttps://amp.corpora.inc/",
     "- 52 answers, 41 right",
     "- 47 minutes over 4 days",
@@ -624,6 +626,10 @@ test("automatic mail keeps its copy rules", () => {
   assert.doesNotMatch(
     text("followup-progress-parent-no-numbers"),
     /Maya|\d+ answers?|\d+ minutes?|Grade \d|\d+ right|free problems? left/,
+  );
+  assert.equal(
+    subject("followup-progress-parent-paying"),
+    "Maya’s progress in AMP",
   );
   assert.doesNotMatch(
     text("followup-progress-parent-paying"),
@@ -669,5 +675,88 @@ test("automatic mail keeps its copy rules", () => {
   assert.doesNotMatch(
     text("followup-trial-end-parent-no-numbers"),
     /Maya|\d+ answers?|\d+ minutes?|Grade \d|\d+ right/,
+  );
+});
+
+/** One on-sale check decides how the progress and free-start-finished notes
+ * say to pay (web features/plans/offers.ts `useProgramOnSale`): a program
+ * with nothing on sale is the card variant in full. */
+test("a funds program shows only while it is on sale", () => {
+  const offers: PlanOffers = {
+    card: [
+      {
+        id: "y".repeat(64),
+        mode: "test",
+        currency: "USD",
+        amountMinor: 12_300,
+        formattedAmount: "$123.00",
+        interval: "year",
+        learnerCount: 1,
+      },
+    ],
+    funding: [{ programId: "az-esa", totalMinor: 45_600, termMonths: 12 }],
+  };
+  assert.equal(saleOf(offers, "az-esa").program?.name, "Arizona ESA");
+  assert.deepEqual(saleOf(offers, "nh-efa"), {
+    program: null,
+    price: [
+      "$123\u00a0a\u00a0year.",
+      "Plans come with a 30‑day money‑back guarantee.",
+    ],
+  });
+  assert.deepEqual(saleOf({ card: [], funding: [] }, null), {
+    program: null,
+    price: null,
+  });
+  const config = {
+    origin: "https://amp.example",
+    sender: "AMP <hello@example.com>",
+    postalAddress: "100 Example Street, Springfield, ST 00000",
+    apiKey: "re_synthetic",
+  };
+  const note = {
+    persona: "parent" as const,
+    firstName: null,
+    own: false,
+    learnerName: null,
+    progress: null,
+    prospect: true,
+    fundsProgram: "nh-efa",
+  };
+  const render = (content: Parameters<typeof followupMail>[1]["content"]) =>
+    followupMail(config, { email: "reader@example.com", token: "t", content })
+      .text;
+  // Not on sale: the card plans, the guarantee and the scholarship line.
+  const end = render({ stage: "trial_end", ...note, offers });
+  assert.match(end, /Choose a plan:\nhttps:\/\/amp\.example\/account\/plans\n/);
+  assert.match(end, /money‑back guarantee/);
+  assert.match(end, /happy to give out scholarships/);
+  assert.doesNotMatch(end, /New Hampshire|purchase\//);
+  const progress = render({
+    stage: "progress",
+    ...note,
+    offers,
+    freeLeft: null,
+  });
+  assert.match(
+    progress,
+    /See the plans:\nhttps:\/\/amp\.example\/account\/plans\n/,
+  );
+  assert.doesNotMatch(progress, /New Hampshire|purchase\//);
+  // On sale: the program's way to pay, its price and terms, no scholarship.
+  const az = { ...note, fundsProgram: "az-esa" };
+  const funded = render({ stage: "trial_end", ...az, offers });
+  assert.match(
+    funded,
+    /Pay with Arizona ESA:\nhttps:\/\/amp\.example\/purchase\/arizona-esa\n/,
+  );
+  assert.match(
+    funded,
+    /\$456\u00a0a\u00a0year, paid from your Arizona ESA by invoice\./,
+  );
+  assert.doesNotMatch(funded, /scholarship|guarantee/);
+  assert.match(
+    render({ stage: "progress", ...az, offers, freeLeft: null }),
+    /Have Arizona ESA funds\? They can pay for AMP\./,
   );
 });

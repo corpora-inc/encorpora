@@ -47,9 +47,21 @@ const DELIVERABLE = (account: string) =>
  * minutes also counts. */
 export const FIRST_RESULT_MIN_ANSWERS = 5;
 
-/** Answers for the progress note: half the free problems
+/** The progress note's moment on the free meter: half the free problems
  * (`FREE_ONLINE_PROBLEMS`, learning/free-allowance.ts). */
-export const PROGRESS_ANSWERS = FREE_ONLINE_PROBLEMS / 2;
+export const PROGRESS_STEPS = FREE_ONLINE_PROBLEMS / 2;
+
+/** The steps on learner `l`'s free meter (SQL, one `at` column): answers in
+ * the app and skips, never a workbook's results, which spend nothing. The
+ * same steps `free_online_used` counts and the checkpoints read
+ * (server/repository.ts `checkpoint`). A plain constant, so the source
+ * guards read the whole query. */
+const METER_STEPS = `(
+  SELECT a.created_at AS at FROM amp_attempts a
+   WHERE a.learner_id=l.id AND a.outcome->>'evidenceSource' IS DISTINCT FROM 'paper'
+  UNION ALL
+  SELECT (i.content->>'skippedAt')::timestamptz FROM amp_instances i
+   WHERE i.learner_id=l.id AND (i.content->>'skipped')::boolean AND i.content->>'skippedAt' IS NOT NULL)`;
 
 const none = { rowCount: 0 };
 
@@ -149,9 +161,9 @@ export async function planFollowups(
           FIRST_RESULT_MIN_ANSWERS,
         ],
       );
-  // Progress: the moment a real learner of the account reaches half the
-  // free problems in answers. Once per account, about the first learner to
-  // get there.
+  // Progress: the moment a real learner of the account's free meter reaches
+  // half the free problems (its `PROGRESS_STEPS`th step, with the meter there
+  // too). Once per account, about the first learner to get there.
   const progress = !on("progress")
     ? none
     : await pool.query(
@@ -161,13 +173,12 @@ export async function planFollowups(
        SELECT DISTINCT ON (p.user_id) p.user_id,p.email,l.id AS learner_id,s.at
        FROM amp_parent_followups p
        JOIN amp_acquisition_contacts c USING(user_id)
-       JOIN amp_learners l ON l.account_id='amp|'||p.user_id AND ${REAL_LEARNER}
+       JOIN amp_learners l ON l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used>=$2
        CROSS JOIN LATERAL (
-         SELECT (array_agg(t.created_at ORDER BY t.created_at))[$2] AS at
-         FROM (SELECT created_at FROM amp_attempts a WHERE a.learner_id=l.id ORDER BY created_at LIMIT $2) t
+         SELECT (array_agg(t.at ORDER BY t.at))[$2] AS at
+         FROM (SELECT m.at FROM ${METER_STEPS} m ORDER BY m.at LIMIT $2) t
        ) s
        WHERE p.unsubscribed_at IS NULL
-         AND EXISTS(SELECT 1 FROM amp_attempts r WHERE r.learner_id=l.id AND r.created_at>now()-interval '24 hours')
          AND s.at IS NOT NULL AND s.at<=now() AND s.at>now()-interval '24 hours'
          AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage='progress')
          AND ${DELIVERABLE("p.user_id")}
@@ -175,7 +186,7 @@ export async function planFollowups(
      ) x
      CROSS JOIN LATERAL ${lastMail("x.user_id", "x.email")} mail
      ON CONFLICT (user_id,stage) DO NOTHING`,
-        [TEMPLATE_VERSIONS.progress, PROGRESS_ANSWERS],
+        [TEMPLATE_VERSIONS.progress, PROGRESS_STEPS],
       );
   // Free start finished: a real learner of the account has used every free
   // problem (the free meter, `free_online_used`, counts answers in the app
@@ -193,12 +204,7 @@ export async function planFollowups(
        JOIN amp_acquisition_contacts c USING(user_id)
        JOIN amp_learners l ON l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used>=$2
        CROSS JOIN LATERAL (
-         SELECT greatest(
-           (SELECT max(a.created_at) FROM amp_attempts a
-             WHERE a.learner_id=l.id AND a.outcome->>'evidenceSource' IS DISTINCT FROM 'paper'),
-           (SELECT max((i.content->>'skippedAt')::timestamptz) FROM amp_instances i
-             WHERE i.learner_id=l.id AND (i.content->>'skipped')::boolean AND i.content->>'skippedAt' IS NOT NULL)
-         ) AS at
+         SELECT max(m.at) AS at FROM ${METER_STEPS} m
        ) s
        WHERE p.unsubscribed_at IS NULL
          AND s.at IS NOT NULL AND s.at<=now() AND s.at>now()-interval '24 hours'

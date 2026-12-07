@@ -112,8 +112,12 @@ export type MailContent =
     }
   | ({
       stage: "progress";
-      /** Free problems left; null with no sales line or no numbers. */
+      /** Free problems left on the free meter; null with no sales line or
+       * no numbers. */
       freeLeft: number | null;
+      /** The plans on sale, read when the account has a funds program (its
+       * link shows only while that program is on sale); else null. */
+      offers: PlanOffers | null;
     } & LearnerNote)
   | ({ stage: "trial_end"; offers: PlanOffers } & LearnerNote);
 
@@ -705,16 +709,37 @@ function planAdds(who: ReturnType<typeof learnerWords>): EmailBlock {
   };
 }
 
-/** The account's funds program, when known (`PROGRAM_PATH`), as the welcome
- * names it. */
-function fundsOf(origin: string, program: string | null) {
-  return program && PROGRAM_SHORT[program] && PROGRAM_PATH[program]
-    ? {
-        id: program,
-        name: PROGRAM_SHORT[program],
-        url: page(origin, PROGRAM_PATH[program]),
-      }
-    : null;
+/**
+ * How the account pays, from one on-sale check, as the asks decide it (web
+ * features/plans/offers.ts `useProgramOnSale`): its funds program when that
+ * program has an offer on sale now, with the invoice price and the program's
+ * refund terms; otherwise the card plans in full, with their price and the
+ * guarantee. `price` is null when nothing at all is on sale.
+ */
+export function saleOf(offers: PlanOffers | null, programId: string | null) {
+  const name = programId ? PROGRAM_SHORT[programId] : undefined;
+  const path = programId ? PROGRAM_PATH[programId] : undefined;
+  const annual =
+    offers && name && path
+      ? annualOf(offers.funding.filter((o) => o.programId === programId))
+      : undefined;
+  if (name && path && annual) {
+    const terms = { name, annual };
+    return {
+      program: { name, path },
+      price: [`${programPriceLine(terms)}.`, programRefundTerms(terms)],
+    };
+  }
+  const line = offers ? priceLine(offers.card) : null;
+  return {
+    program: null,
+    price: line
+      ? [
+          `${line[0]!.toUpperCase()}${line.slice(1)}.`,
+          `Plans come with a ${GUARANTEE_SHORT} guarantee.`,
+        ]
+      : null,
+  };
 }
 
 /** "Choose your plan" over the account (web app/legacy-aliases.ts
@@ -732,20 +757,25 @@ function progressNote(
 ): Composed {
   const who = learnerWords(content);
   const p = content.progress;
-  const half = FREE_ONLINE_PROBLEMS / 2;
-  const funds = content.prospect ? fundsOf(origin, content.fundsProgram) : null;
-  const subject = who.own
-    ? `You’ve answered ${half} problems`
+  const all = FREE_ONLINE_PROBLEMS;
+  const half = all / 2;
+  const sale = content.prospect
+    ? saleOf(content.offers, content.fundsProgram).program
+    : null;
+  // The moment is the free meter's (answers in the app and skips): half of
+  // the free problems used.
+  const subject = !content.prospect
+    ? p
+      ? `${who.own ? "Your" : who.their.replace(/^the/, "The")} progress in AMP`
+      : "A progress note from AMP"
     : p
-      ? `${who.Name} has answered ${half} problems`
-      : content.prospect
-        ? "Halfway through the free start"
-        : "A progress note from AMP";
+      ? `${who.is} halfway through the free problems`
+      : "Halfway through the free problems";
   const opening = p
     ? content.prospect
-      ? `${who.is} halfway through the free start. Here is the work so far, and what comes next.`
+      ? `${who.has} used ${half} of the ${all} free problems. Here is the work so far, and what comes next.`
       : `Here is ${who.own ? "your" : who.their} work so far, and what comes next.`
-    : `${content.prospect ? `${who.is} halfway through the free start. ` : ""}The answers, the level in each part of math and what comes next are in AMP.`;
+    : `${content.prospect ? `${who.is} halfway through the free problems. ` : ""}The answers, the level in each part of math and what comes next are in AMP.`;
   return {
     subject,
     preheader: opening,
@@ -778,10 +808,13 @@ function progressNote(
             { section: { kicker: "With a plan", title: "Unlimited practice" } },
             "A plan keeps all of it going, with no limit:",
             planAdds(who),
-            funds
+            sale
               ? {
-                  link: { label: `Pay with ${funds.name}`, url: funds.url },
-                  lead: `Have ${funds.name} funds? They can pay for AMP.`,
+                  link: {
+                    label: `Pay with ${sale.name}`,
+                    url: page(origin, sale.path),
+                  },
+                  lead: `Have ${sale.name} funds? They can pay for AMP.`,
                 }
               : {
                   link: {
@@ -799,29 +832,6 @@ function progressNote(
   };
 }
 
-/** The price and its terms, as the asks write them: the program's invoice
- * price and refund terms when the account's program is on sale, else the
- * card plans and the guarantee. Nothing when nothing is on sale. */
-function priceWords(
-  offers: PlanOffers,
-  program: { id: string; name: string } | null,
-) {
-  const annual = program
-    ? annualOf(offers.funding.filter((offer) => offer.programId === program.id))
-    : undefined;
-  if (program && annual) {
-    const terms = { name: program.name, annual };
-    return [`${programPriceLine(terms)}.`, programRefundTerms(terms)];
-  }
-  const line = priceLine(offers.card);
-  return line
-    ? [
-        `${line[0]!.toUpperCase()}${line.slice(1)}.`,
-        `Plans come with a ${GUARANTEE_SHORT} guarantee.`,
-      ]
-    : [];
-}
-
 function trialEnd(
   origin: string,
   content: Extract<MailContent, { stage: "trial_end" }>,
@@ -829,7 +839,10 @@ function trialEnd(
   const who = learnerWords(content);
   const p = content.progress;
   const all = FREE_ONLINE_PROBLEMS;
-  const funds = fundsOf(origin, content.fundsProgram);
+  // One check decides the button, the price, the terms and the scholarship
+  // line. The worker never sends this note with nothing on sale.
+  const sale = saleOf(content.offers, content.fundsProgram);
+  const funds = sale.program;
   const subject = who.own
     ? `You’ve finished the ${all} free problems`
     : p
@@ -846,7 +859,7 @@ function trialEnd(
       title: subject,
       body: [greeting(content.firstName), opening],
       button: funds
-        ? { label: `Pay with ${funds.name}`, url: funds.url }
+        ? { label: `Pay with ${funds.name}`, url: page(origin, funds.path) }
         : { label: "Choose a plan", url: page(origin, PLANS_PATH) },
     },
     body: [
@@ -864,7 +877,7 @@ function trialEnd(
       { section: { kicker: "With a plan", title: "Unlimited practice" } },
       "A plan keeps all of it going, with no limit:",
       planAdds(who),
-      ...priceWords(content.offers, funds),
+      ...(sale.price ?? []),
       { section: { kicker: "A note from Skylar" } },
       `Reply to this email with any question about plans, or about ${who.own ? "your" : who.their} math. I read every reply.`,
       ...(funds ? [] : [SCHOLARSHIP]),
