@@ -229,6 +229,10 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
   padding: var(--film-region-margin);
   column-gap: calc(2 * var(--film-region-margin));
 }
+/* Under place names every place is as wide as the widest, as in the chart. A chart too wide for the board even at the smallest type (five places on a phone) is snug: each place only as wide as its own name, the names set a little tighter (and, in a wide face, a step smaller: stage.ts layout). */
+.film-stack.headers { --film-stack-place: minmax(min-content, 1fr); }
+.film-stack.snug { --film-stack-place: min-content; }
+.film-stack.snug .film-stack-cell.head { letter-spacing: 0.04em; padding-inline: 0; }
 .film-stack .katex { font-size: 1em; }
 .film-stack-cell { position: relative; text-align: center; min-width: 0.62em; padding: 0.08em 0.12em; z-index: 1; }
 .film-stack-cell.point { min-width: 0.24em; }
@@ -251,7 +255,7 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-stack.headers .film-stack-cell { justify-self: center; }
 .film-stack-cell.head {
   align-self: end; padding: 0 0.1em 0.3em; white-space: nowrap;
-  font-size: 0.34em; line-height: 1; font-weight: 600;
+  font-size: var(--film-stack-head, 0.34em); line-height: 1; font-weight: 600;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted-text);
 }
 .film-stack-pointline { justify-self: center; width: 0; border-left: 0.03em dashed var(--color-muted-text); opacity: 0.7; z-index: 0; }
