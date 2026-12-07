@@ -5,7 +5,12 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TEMPLATE_VERSIONS } from "../src/parent-followup/contracts.js";
+import {
+  DEFAULT_STAGES,
+  TEMPLATE_VERSIONS,
+  followupStages,
+  type AutomaticStage,
+} from "../src/parent-followup/contracts.js";
 import { clearFirstName } from "../src/parent-followup/mail.js";
 import {
   ACQUISITION_MAIL_LIVE,
@@ -13,7 +18,7 @@ import {
 } from "../src/parent-followup/worker.js";
 
 /** A verified prospect's row, as the worker reads it, at each stage. */
-const ready = (stage: "welcome" | "nudge" | "first_result") => ({
+const ready = (stage: AutomaticStage) => ({
   id: "row",
   user_id: "parent",
   stage,
@@ -39,7 +44,8 @@ const ready = (stage: "welcome" | "nudge" | "first_result") => ({
   first_result_queued: false,
   answers: 0,
   has_class: false,
-  learner: stage === "first_result" ? "learner" : null,
+  learner: stage === "welcome" || stage === "nudge" ? null : "learner",
+  learner_free_used: 50,
   attempts: 0,
   first_dispatch_at: null,
 });
@@ -104,6 +110,8 @@ test("the v2 templates are the ones the approval names", () => {
     welcome: "welcome-v2",
     nudge: "nudge-v2",
     first_result: "first-result-v2",
+    progress: "progress-v1",
+    trial_end: "trial-end-v1",
   });
   for (const stage of ["nudge", "first_result"] as const)
     assert.equal(
@@ -131,4 +139,133 @@ test("a mail greets by first name only when the name has a clear one", () => {
     [null, null],
   ] as const)
     assert.equal(clearFirstName(name), first, String(name));
+});
+
+const ALL: readonly AutomaticStage[] = [
+  "welcome",
+  "nudge",
+  "first_result",
+  "progress",
+  "trial_end",
+];
+
+test("the progress and free-start-finished notes are off unless the job names them", () => {
+  // The default: the three that went live, from an unset or empty variable.
+  assert.deepEqual(DEFAULT_STAGES, ["welcome", "nudge", "first_result"]);
+  assert.deepEqual(followupStages({}), DEFAULT_STAGES);
+  assert.deepEqual(
+    followupStages({ AMP_PARENT_FOLLOWUP_STAGES: " " }),
+    DEFAULT_STAGES,
+  );
+  // Named, in the order the planner runs them.
+  assert.deepEqual(
+    followupStages({
+      AMP_PARENT_FOLLOWUP_STAGES:
+        "trial_end, welcome,nudge,first_result,progress",
+    }),
+    ALL,
+  );
+  assert.throws(
+    () => followupStages({ AMP_PARENT_FOLLOWUP_STAGES: "welcome,trial-end" }),
+    /unknown stage: trial-end/,
+  );
+  // The variable adds stages; it never silently drops a live one.
+  assert.throws(
+    () => followupStages({ AMP_PARENT_FOLLOWUP_STAGES: "progress,trial_end" }),
+    /leaves out: welcome, nudge, first_result/,
+  );
+  assert.throws(
+    () =>
+      followupStages({
+        AMP_PARENT_FOLLOWUP_STAGES: "welcome,first_result,progress",
+      }),
+    /leaves out: nudge/,
+  );
+  // An approved, ready row of a stage that is off stops, whatever else holds:
+  // the worker's own default and the job's default configuration alike.
+  for (const stage of ["progress", "trial_end"] as const) {
+    assert.equal(
+      stopReason(ready(stage), ACQUISITION_MAIL_LIVE),
+      "stage-off",
+      stage,
+    );
+    assert.equal(
+      stopReason(ready(stage), ACQUISITION_MAIL_LIVE, followupStages({})),
+      "stage-off",
+      stage,
+    );
+    assert.equal(stopReason(ready(stage), ACQUISITION_MAIL_LIVE, ALL), null);
+  }
+});
+
+test("the progress and free-start-finished notes keep the first result's audience", () => {
+  for (const stage of ["progress", "trial_end"] as const) {
+    const stops: [Record<string, unknown>, string][] = [
+      [{ category: "internal" }, "not-a-prospect"],
+      [{ student: true }, "student"],
+      [{ possibly_child: true }, "possibly-a-child"],
+      [
+        {
+          email: "pupil@district.k12.example.us",
+          current_email: "pupil@district.k12.example.us",
+        },
+        "school-address",
+      ],
+      [{ persona: "teacher" }, "not-for-persona"],
+      [{ persona: "tutor" }, "not-for-persona"],
+      [{ persona: "school" }, "not-for-persona"],
+      [{ learner: null }, "learner-deleted"],
+      [{ unsubscribed_at: new Date() }, "unsubscribed"],
+      [{ undeliverable: "bounced" }, "bounced"],
+      [{ undeliverable: "complained" }, "complained"],
+      [{ intent_taken: true }, "already-sent"],
+      [{ template_approved_at: null }, "template-not-approved"],
+      [{ send_by: new Date(Date.now() - 1000) }, "window-ended"],
+    ];
+    for (const [change, reason] of stops)
+      assert.equal(
+        stopReason({ ...ready(stage), ...change }, ACQUISITION_MAIL_LIVE, ALL),
+        reason,
+        `${stage} ${JSON.stringify(change)}`,
+      );
+    // "myself" and an account that never answered still get it.
+    for (const persona of ["myself", null])
+      assert.equal(
+        stopReason({ ...ready(stage), persona }, ACQUISITION_MAIL_LIVE, ALL),
+        null,
+      );
+  }
+  // A paying, family or staff account gets the progress note without its
+  // sales lines (worker.ts `compose`), and no note that the free start ended.
+  for (const change of [
+    { purchased: true },
+    { category: "friends_family" },
+    { category: "school_staff" },
+  ]) {
+    assert.equal(
+      stopReason(
+        { ...ready("progress"), ...change },
+        ACQUISITION_MAIL_LIVE,
+        ALL,
+      ),
+      null,
+    );
+    assert.equal(
+      stopReason(
+        { ...ready("trial_end"), ...change },
+        ACQUISITION_MAIL_LIVE,
+        ALL,
+      ),
+      change.purchased ? "purchased" : "not-a-prospect",
+    );
+  }
+  // Half the free problems is old news once all are used.
+  assert.equal(
+    stopReason(
+      { ...ready("progress"), learner_free_used: 100 },
+      ACQUISITION_MAIL_LIVE,
+      ALL,
+    ),
+    "free-start-finished",
+  );
 });

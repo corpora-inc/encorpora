@@ -43,9 +43,55 @@ export const signupIntentSchema = z.strictObject({
 });
 export type SignupIntent = z.infer<typeof signupIntentSchema>;
 /** `reminder` is the retired next-day stage: rows queued before automatic
- * mail stop unsent. The planner queues the other three. */
-export type FollowupStage = "welcome" | "reminder" | "nudge" | "first_result";
+ * mail stop unsent. The planner queues the others, each only while it is
+ * switched on (`followupStages`). */
+export type FollowupStage =
+  "welcome" | "reminder" | "nudge" | "first_result" | "progress" | "trial_end";
 export type AutomaticStage = Exclude<FollowupStage, "reminder">;
+export const automaticStages = [
+  "welcome",
+  "nudge",
+  "first_result",
+  "progress",
+  "trial_end",
+] as const satisfies readonly AutomaticStage[];
+
+/** The stages on when nothing names them: the three that went live with the
+ * founder's go (docs/parent-signup.md, "Going live"). The progress note and
+ * the free-start-finished note stay off until the job's
+ * `AMP_PARENT_FOLLOWUP_STAGES` names them. */
+export const DEFAULT_STAGES: readonly AutomaticStage[] = [
+  "welcome",
+  "nudge",
+  "first_result",
+];
+
+/** The stages the follow-up job plans and sends: `AMP_PARENT_FOLLOWUP_STAGES`,
+ * a comma-separated list of stage names, or `DEFAULT_STAGES` when it is unset
+ * or empty. The variable adds stages; it never takes a live one away: a list
+ * that leaves out any of `DEFAULT_STAGES`, or names an unknown stage, fails
+ * the job rather than silently stopping mail. (The job's own switch is
+ * `AMP_PARENT_FOLLOWUP`, mail.ts `followupConfiguration`.) */
+export function followupStages(
+  env: NodeJS.ProcessEnv,
+): readonly AutomaticStage[] {
+  const named = (env.AMP_PARENT_FOLLOWUP_STAGES ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+  if (!named.length) return DEFAULT_STAGES;
+  for (const name of named)
+    if (!(automaticStages as readonly string[]).includes(name))
+      throw new Error(
+        `AMP_PARENT_FOLLOWUP_STAGES names an unknown stage: ${name}`,
+      );
+  const missing = DEFAULT_STAGES.filter((stage) => !named.includes(stage));
+  if (missing.length)
+    throw new Error(
+      `AMP_PARENT_FOLLOWUP_STAGES must keep the live stages; it leaves out: ${missing.join(", ")}`,
+    );
+  return automaticStages.filter((stage) => named.includes(stage));
+}
 
 /** The template each automatic stage renders. A row sends only when its
  * version has the founder's approval (`amp_mail_template_approvals`), so a
@@ -56,6 +102,8 @@ export const TEMPLATE_VERSIONS = {
   welcome: "welcome-v2",
   nudge: "nudge-v2",
   first_result: "first-result-v2",
+  progress: "progress-v1",
+  trial_end: "trial-end-v1",
 } as const satisfies Record<AutomaticStage, string>;
 export const templateVersions = Object.values(TEMPLATE_VERSIONS);
 
@@ -65,6 +113,8 @@ export const ACQUISITION_INTENTS = {
   welcome: { purpose: "welcome", intentKey: "welcome" },
   nudge: { purpose: "followup", intentKey: "nudge" },
   first_result: { purpose: "followup", intentKey: "first-result" },
+  progress: { purpose: "followup", intentKey: "progress" },
+  trial_end: { purpose: "followup", intentKey: "trial-end" },
 } as const satisfies Record<
   AutomaticStage,
   { purpose: "welcome" | "followup"; intentKey: string }

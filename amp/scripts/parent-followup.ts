@@ -1,9 +1,14 @@
 import { createDatabasePool } from "../src/server/database.js";
 import { followupConfiguration } from "../src/parent-followup/mail.js";
+import { followupStages } from "../src/parent-followup/contracts.js";
 import { deliverDue, resendTransport } from "../src/parent-followup/worker.js";
 import { planFollowups } from "../src/parent-followup/planner.js";
 import { readBack, resendLookup } from "../src/parent-followup/readback.js";
 const config = followupConfiguration(process.env);
+// The stages switched on: the three that went live unless
+// AMP_PARENT_FOLLOWUP_STAGES names others (docs/parent-signup.md, "Which
+// stages run").
+const stages = followupStages(process.env);
 if (!config || !process.env.AMP_DATABASE_URL)
   throw new Error("Parent follow-up delivery is not configured");
 const pool = createDatabasePool({
@@ -17,8 +22,10 @@ try {
   );
   // Queue what is due, then deliver. A row that may not go stops unsent
   // with its reason (worker.ts `stopReason`).
-  const planned = await planFollowups(pool);
-  const run = await deliverDue(pool, config, resendTransport(config));
+  const planned = await planFollowups(pool, { stages });
+  const run = await deliverDue(pool, config, resendTransport(config), {
+    stages,
+  });
   // Then read back bounces and complaints (readback.ts): after sending, so a
   // slow or failing lookup never holds a send back.
   let readback = null;
@@ -37,6 +44,7 @@ try {
   console.log(
     JSON.stringify({
       event: "parent-followup-delivery",
+      stages,
       planned,
       ...run,
       readback,

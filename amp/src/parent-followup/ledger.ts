@@ -3,9 +3,10 @@ import type { AutomaticStage } from "./contracts.js";
 /*
  * One message at a time (docs/parent-signup.md, "One message at a time").
  * A person gets at most one message from us in any `MAIL_GAP_HOURS`, whatever
- * sent it: the automatic welcome, nudge and first-result note, a hand
- * welcome, the weekly, a hand reply. A message that comes due inside the
- * window waits; it is never sent early and never doubled.
+ * sent it: the automatic welcome, nudge, first-result note, progress note
+ * and free-start-finished note, a hand welcome, the weekly, a hand reply. A
+ * message that comes due inside the window waits; it is never sent early and
+ * never doubled.
  *
  * The ledger is `amp_acquisition_messages`: every automatic send is a row
  * there from its lease (`sending`, then `sent` or `cancelled`), and every hand
@@ -22,10 +23,13 @@ export const MAIL_GAP = `interval '${MAIL_GAP_HOURS} hours'`;
 export const MAIL_RECHECK_MINUTES = 10;
 
 /** When two automatic messages for one person are due at once, the first in
- * this order goes and the others wait. */
+ * this order goes and the others wait. A finished free start goes before
+ * the progress note, which it then stops (worker.ts `stopReason`). */
 export const STAGE_ORDER: readonly AutomaticStage[] = [
   "welcome",
   "first_result",
+  "trial_end",
+  "progress",
   "nudge",
 ];
 /** The stages that go before `stage` when both are due. */
