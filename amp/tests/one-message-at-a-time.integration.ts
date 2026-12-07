@@ -114,6 +114,8 @@ test(
         welcome: 0,
         nudge: 0,
         firstResult: 1,
+        progress: 0,
+        trialEnd: 0,
       });
       const hand = await sentAt(pool, "parent", "welcome");
       // Queued for when the window has passed, never stopped.
@@ -155,6 +157,8 @@ test(
         welcome: 1,
         nudge: 0,
         firstResult: 1,
+        progress: 0,
+        trialEnd: 0,
       });
       // The note's moment came first, so the run claims it first.
       await pool.query(
@@ -447,6 +451,8 @@ test(
         welcome: 3,
         nudge: 0,
         firstResult: 1,
+        progress: 0,
+        trialEnd: 0,
       });
       const to: string[] = [];
       const slow: Transport = async (mail) => {

@@ -2976,6 +2976,18 @@ type StackView = {
   times: { t0: number; dur: number; trade: number; write: number }[]; zerosT?: number; placesT?: number;
 };
 /**
+ * A stack's ink on screen: its grid without the padding at its sides, which
+ * holds only the shade of a lit outer column. The type is fitted to this, so a
+ * stack that already fitted its board keeps its size.
+ */
+function stackInk(grid: HTMLElement) {
+  const r = grid.getBoundingClientRect();
+  const cs = getComputedStyle(grid);
+  const k = grid.offsetWidth > 0 ? r.width / grid.offsetWidth : 1;
+  const left = r.left + (parseFloat(cs.paddingLeft) || 0) * k, right = Math.max(left, r.right - (parseFloat(cs.paddingRight) || 0) * k);
+  return { left, right, top: r.top, bottom: r.bottom, width: right - left, height: r.height };
+}
+/**
  * A stack drawn as a grid: a row for carries and borrows, the numbers, a rule,
  * and the answer row. With `headers`, a row of place names on top, columns of
  * one width, and the point line through every row: the place-value chart.
@@ -2988,8 +3000,8 @@ function renderStack(plan: StackPlan, host: HTMLElement, headers = false): { el:
   const h = headers ? 1 : 0;
   const n = plan.rows.length, ansRow = n + 2 + h;
   const pointCol = 2 + plan.int;
-  // under headers every place gets the same width, so the digits sit evenly, as in the chart
-  const place = headers ? "minmax(min-content, 1fr)" : "auto";
+  // under headers every place gets the same width, so the digits sit evenly, as in the chart (a snug stack gives each place its own name's width: film.css)
+  const place = headers ? "var(--film-stack-place)" : "auto";
   g.style.gridTemplateColumns = `auto repeat(${plan.int}, ${place})${plan.frac ? ` auto repeat(${plan.frac}, ${place})` : ""}`;
   const cell = (cls: string, row: number, col: number, html: string) => {
     const c = div(`film-stack-cell ${cls}`, g);
@@ -3444,6 +3456,20 @@ class Board {
         ext = this.measure(ci);
         fit();
       }
+      // still too wide: a stack under place names gives each place only its own name's width (snug), and the type tries again from the top
+      const charts = c.querySelectorAll<HTMLElement>(".film-stack.headers");
+      if (ext.r - ext.l > room && charts.length) {
+        charts.forEach((s) => s.classList.add("snug"));
+        size = 84;
+        c.style.setProperty("--film-math", `${size}px`);
+        ext = this.measure(ci);
+        fit();
+        // a wide face (DejaVu on Linux) needs more: the names step down, to no less than 0.28 of the type
+        for (let head = 0.32; ext.r - ext.l > room && head > 0.27; head -= 0.02) {
+          charts.forEach((s) => s.style.setProperty("--film-stack-head", `${head.toFixed(2)}em`));
+          ext = this.measure(ci);
+        }
+      }
       // A card taller than the window shrinks its type. The padding stays in pixels, so the camera does not have to scale that padding down to a sliver.
       // Under a header the window starts below its band.
       const head = this.colHead[ci];
@@ -3580,7 +3606,9 @@ class Board {
       }
       for (const it of its) {
         if (it.kind === "write") continue;
-        const w = it.el.getBoundingClientRect().width;
+        // a stack's grid never wraps: past the card's width it spills out of its line, both ways, so its ink is what has to fit
+        const grid = it.stack ? it.el.querySelector<HTMLElement>(".film-stack") : null;
+        const w = Math.max(it.el.getBoundingClientRect().width, grid ? stackInk(grid).width : 0);
         l = Math.min(l, -w / 2); r = Math.max(r, w / 2);
       }
       return { l, r };
@@ -3979,19 +4007,24 @@ class Board {
     for (const it of this.items) {
       if (it.el.style.visibility === "hidden") continue;
       if (parseFloat(it.el.style.opacity || "1") < 0.02) continue;
-      let top = Infinity, bot = -Infinity, left = Infinity, right = -Infinity;
-      const take = (b: DOMRect) => {
-        if (b.width < 0.5 && b.height < 0.5) return;
-        top = Math.min(top, b.top); bot = Math.max(bot, b.bottom); left = Math.min(left, b.left); right = Math.max(right, b.right);
-      };
-      // A worked line stretches to the column, wider than the band. Judge the words, not that stretch.
-      const ink = [...it.el.querySelectorAll<HTMLElement>(".film-math, .film-note, .film-prose, .film-stack, .film-display, .film-choices")];
-      const boxes = it.kind === "write" && ink.length ? ink : [it.el, ...ink];
-      for (const el of boxes) take(el.getBoundingClientRect());
-      if (!Number.isFinite(top)) continue;
-      const inside = top >= board.top - 2 && bot <= board.bottom + 2 && left >= board.left - 2 && right <= board.right + 2;
+      const box = this.inkBox(it);
+      if (!box) continue;
+      const inside = box.top >= board.top - 2 && box.bottom <= board.bottom + 2 && box.left >= board.left - 2 && box.right <= board.right + 2;
       if (!inside) { it.el.style.opacity = "0"; it.el.style.visibility = "hidden"; }
     }
+  }
+  /** Where a line's ink is on screen, as `concealCut` judges it. */
+  inkBox(it: BoardItem) {
+    let top = Infinity, bottom = -Infinity, left = Infinity, right = -Infinity;
+    const take = (b: { left: number; right: number; top: number; bottom: number; width: number; height: number }) => {
+      if (b.width < 0.5 && b.height < 0.5) return;
+      top = Math.min(top, b.top); bottom = Math.max(bottom, b.bottom); left = Math.min(left, b.left); right = Math.max(right, b.right);
+    };
+    // A worked line stretches to the column, wider than the band. Judge the words, not that stretch.
+    const ink = [...it.el.querySelectorAll<HTMLElement>(".film-math, .film-note, .film-prose, .film-stack, .film-display, .film-choices")];
+    const boxes = it.kind === "write" && ink.length ? ink : [it.el, ...ink];
+    for (const el of boxes) take(el.classList.contains("film-stack") ? stackInk(el) : el.getBoundingClientRect());
+    return Number.isFinite(top) ? { top, bottom, left, right } : null;
   }
   draw(t: number, fade: number) {
     let c = this.camAt(t);

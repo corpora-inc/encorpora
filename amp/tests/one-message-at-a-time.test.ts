@@ -65,11 +65,27 @@ test("an earlier stage due at the same moment goes first", () => {
   assert.equal(wait(ago(5), { earlierDue: true })!.reason, "recent-message");
 });
 
-test("welcome before first result before nudge", () => {
-  assert.deepEqual(STAGE_ORDER, ["welcome", "first_result", "nudge"]);
+test("welcome before first result before the free start's end before progress before nudge", () => {
+  assert.deepEqual(STAGE_ORDER, [
+    "welcome",
+    "first_result",
+    "trial_end",
+    "progress",
+    "nudge",
+  ]);
   assert.deepEqual(stagesBefore("welcome"), []);
   assert.deepEqual(stagesBefore("first_result"), ["welcome"]);
-  assert.deepEqual(stagesBefore("nudge"), ["welcome", "first_result"]);
+  assert.deepEqual(stagesBefore("progress"), [
+    "welcome",
+    "first_result",
+    "trial_end",
+  ]);
+  assert.deepEqual(stagesBefore("nudge"), [
+    "welcome",
+    "first_result",
+    "trial_end",
+    "progress",
+  ]);
   assert.deepEqual(
     stagesBefore("reminder"),
     [],

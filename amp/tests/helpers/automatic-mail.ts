@@ -13,9 +13,13 @@ import {
   createSignupIntent,
   markSignupVerified,
 } from "../../src/parent-followup/repository.js";
-import { signupNotice } from "../../src/parent-followup/contracts.js";
+import {
+  signupNotice,
+  templateVersions,
+} from "../../src/parent-followup/contracts.js";
 import {
   deliverParentFollowup,
+  type DeliveryOptions,
   type Transport,
 } from "../../src/parent-followup/worker.js";
 import type { FollowupMail } from "../../src/parent-followup/mail.js";
@@ -109,8 +113,10 @@ export async function answer(
     );
   }
 }
+/** Every current template approved, as after the founder's read. A stage
+ * still sends only while it is switched on. */
 export const approveAll = async (pool: Pool) => {
-  for (const templateVersion of ["welcome-v2", "nudge-v2", "first-result-v2"])
+  for (const templateVersion of templateVersions)
     await runPipelineCommand(pool, {
       action: "approve-template",
       templateVersion,
@@ -125,7 +131,7 @@ export const outbox = async (pool: Pool, id: string) =>
     )
   ).rows;
 /** Delivers everything due as the job does, collecting what went. */
-export async function drain(pool: Pool, options: { live?: boolean } = {}) {
+export async function drain(pool: Pool, options: DeliveryOptions = {}) {
   const sent: FollowupMail[] = [];
   const send: Transport = async (mail) => {
     sent.push(mail);
