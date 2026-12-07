@@ -42,7 +42,7 @@ export const PITCH_POINTS: readonly { title: string; text: string }[] = [
   },
   {
     title: "The perfect next lesson",
-    text: "AMP chooses what to practice next. This lesson comes up when it is the right one.",
+    text: "AMP chooses what to practice next. Each lesson comes up when it is the right one.",
   },
   {
     title: "Infinite, personalized workbooks",
