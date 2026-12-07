@@ -19,6 +19,7 @@ import {
 import { accountProgram } from "./program.js";
 import { firstSession } from "./summary.js";
 import { FIRST_RESULT_MIN_ANSWERS } from "./planner.js";
+import { lastMail, mailLockKey, mailWait, stagesBefore } from "./ledger.js";
 export type Transport = (
   mail: FollowupMail,
   id: string,
@@ -38,9 +39,14 @@ export class ProviderSetupError extends Error {
   }
 }
 /** What became of one row: sent with the provider's id, stopped with its
- * reason, or unclear (retried later with the same key). */
+ * reason, unclear (retried later with the same key), or deferred with its
+ * reason: another message reached the person inside the window
+ * (ledger.ts), so the row stays queued until it has passed. */
 export type Delivery =
-  { sent: string } | { stopped: string } | { unclear: string };
+  | { sent: string }
+  | { stopped: string }
+  | { unclear: string }
+  | { deferred: string };
 
 /**
  * Whether automatic mail may reach an acquisition contact. On since the
@@ -308,6 +314,39 @@ export async function deliverParentFollowup(
       await db.query("COMMIT");
       return { stopped: reason };
     }
+    // One message at a time (ledger.ts): under the address's lock, which the
+    // pipeline's hand reservations take too, read the ledger. A row that
+    // must wait stays queued, never stopped: it is not claimed again before
+    // the window has passed, and then its own gates decide again.
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+      mailLockKey(row.email),
+    ]);
+    const ledger = (
+      await db.query(
+        `SELECT mail.last_at,mail.in_flight,now() AS now,
+           EXISTS(SELECT 1 FROM amp_parent_followup_outbox s JOIN amp_parent_followups sp ON sp.user_id=s.user_id
+             WHERE s.id<>o.id AND (s.user_id=o.user_id OR lower(sp.email)=lower(p.email)) AND s.stage=ANY($2::text[])
+               AND s.accepted_at IS NULL AND s.stopped_at IS NULL AND s.available_at<=now()) AS earlier_due
+         FROM amp_parent_followup_outbox o JOIN amp_parent_followups p ON p.user_id=o.user_id
+         CROSS JOIN LATERAL ${lastMail("o.user_id", "p.email", { exceptOutbox: "o.id" })} mail
+         WHERE o.id=$1`,
+        [row.id, stagesBefore(row.stage)],
+      )
+    ).rows[0];
+    const wait = mailWait({
+      lastAt: ledger.last_at,
+      inFlight: ledger.in_flight,
+      earlierDue: ledger.earlier_due,
+      now: ledger.now,
+    });
+    if (wait) {
+      await db.query(
+        "UPDATE amp_parent_followup_outbox SET available_at=$2,lease_until=NULL WHERE id=$1",
+        [row.id, wait.until],
+      );
+      await db.query("COMMIT");
+      return { deferred: wait.reason };
+    }
     const mail: FollowupMail = row.payload ?? (await compose(db, config, row));
     const lease = randomUUID();
     await db.query(
@@ -397,6 +436,7 @@ export async function deliverDue(
     sent: 0,
     unclear: 0,
     stopped: {} as Record<string, number>,
+    deferred: {} as Record<string, number>,
     halted: null as number | null,
   };
   while (run.processed < limit) {
@@ -422,6 +462,9 @@ export async function deliverDue(
     run.processed++;
     if ("sent" in delivery) run.sent++;
     else if ("unclear" in delivery) run.unclear++;
+    else if ("deferred" in delivery)
+      run.deferred[delivery.deferred] =
+        (run.deferred[delivery.deferred] ?? 0) + 1;
     else
       run.stopped[delivery.stopped] = (run.stopped[delivery.stopped] ?? 0) + 1;
   }

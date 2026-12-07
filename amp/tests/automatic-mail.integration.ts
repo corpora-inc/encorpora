@@ -7,134 +7,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { Pool } from "pg";
-import { migrate } from "../scripts/migrate.js";
 import { runPipelineCommand } from "../src/acquisition/pipeline.js";
-import {
-  completeSignup,
-  createSignupIntent,
-  markSignupVerified,
-  unsubscribe,
-} from "../src/parent-followup/repository.js";
-import { signupNotice } from "../src/parent-followup/contracts.js";
+import { unsubscribe } from "../src/parent-followup/repository.js";
 import { planFollowups } from "../src/parent-followup/planner.js";
 import {
   deliverDue,
   deliverParentFollowup,
   resendTransport,
-  type Transport,
 } from "../src/parent-followup/worker.js";
 import type { FollowupMail } from "../src/parent-followup/mail.js";
-
-const config = {
-  origin: "https://amp.example.com",
-  sender: "AMP <hello@example.com>",
-  postalAddress: "Example Company, 123 Main St, Example, NY 10001",
-  apiKey: "test",
-};
-const options = { skip: !process.env.AMP_TEST_DATABASE_URL };
-
-async function withSchema(run: (pool: Pool) => Promise<void>) {
-  const url = process.env.AMP_TEST_DATABASE_URL!;
-  const schema = `automail_${randomUUID().replaceAll("-", "")}`;
-  const admin = new Pool({ connectionString: url, max: 1 });
-  const scoped = new URL(url);
-  scoped.searchParams.set("options", `-c search_path=${schema}`);
-  const pool = new Pool({ connectionString: scoped.href, max: 5 });
-  try {
-    await admin.query(`CREATE SCHEMA ${schema}`);
-    await migrate(scoped.href);
-    await run(pool);
-  } finally {
-    await pool.end();
-    await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
-    await admin.end();
-  }
-}
-
-/** A new account through the pitch, verified now. */
-async function signup(
-  pool: Pool,
-  id: string,
-  { program, email }: { program?: "az-esa" | "ar-efa"; email?: string } = {},
-) {
-  const token = await createSignupIntent(pool, {
-    ...(program ? { program } : {}),
-    newsletter: true,
-    notice: signupNotice,
-  });
-  await pool.query(
-    `INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt") VALUES ($1,'Reader',$2,true,clock_timestamp())`,
-    [id, email ?? `${id}@example.com`],
-  );
-  await completeSignup(pool, `amp.parent-signup=${token}`, id);
-  await markSignupVerified(pool, id);
-}
-const persona = (pool: Pool, id: string, as: string, done = true) =>
-  Promise.all([
-    pool.query(
-      "INSERT INTO amp_activation_milestones(account_id,step,persona) VALUES ($1,'persona_chosen',$2) ON CONFLICT DO NOTHING",
-      [`amp|${id}`, as],
-    ),
-    pool.query(
-      `INSERT INTO amp_first_runs(account_id,persona,done_at,updated_at) VALUES ($1,$2,CASE WHEN $3 THEN now() END,now())
-       ON CONFLICT(account_id) DO UPDATE SET persona=excluded.persona,done_at=excluded.done_at`,
-      [`amp|${id}`, as, done],
-    ),
-  ]);
-async function learner(
-  pool: Pool,
-  account: string,
-  { adult = false, workbooksUsed = 0 } = {},
-) {
-  const id = randomUUID();
-  await pool.query(
-    "INSERT INTO amp_learners(id,account_id,name,adult,free_workbooks_used) VALUES ($1,$2,'Learner',$3,$4)",
-    [id, `amp|${account}`, adult, workbooksUsed],
-  );
-  return id;
-}
-/** `n` answers, the last `ago` before now, a minute apart. */
-async function answer(pool: Pool, learnerId: string, n: number, ago = "0") {
-  for (let i = 0; i < n; i++) {
-    const problem = randomUUID();
-    await pool.query(
-      "INSERT INTO amp_instances(id,learner_id,content) VALUES ($1,$2,'{}')",
-      [problem, learnerId],
-    );
-    await pool.query(
-      `INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome,created_at)
-       VALUES ($1,$2,$3,$1,jsonb_build_object('correct',$4::boolean,'skillId','equivalent-fractions',
-         'createdAt',now()-$5::interval-make_interval(mins=>$6)),now()-$5::interval-make_interval(mins=>$6))`,
-      [randomUUID(), learnerId, problem, i % 4 !== 3, ago, n - 1 - i],
-    );
-  }
-}
-const approveAll = async (pool: Pool) => {
-  for (const templateVersion of ["welcome-v2", "nudge-v2", "first-result-v2"])
-    await runPipelineCommand(pool, {
-      action: "approve-template",
-      templateVersion,
-      reference: "founder read the rendered previews, test",
-    });
-};
-const outbox = async (pool: Pool, id: string) =>
-  (
-    await pool.query(
-      "SELECT stage,stopped_reason,accepted_at IS NOT NULL AS sent,template_version FROM amp_parent_followup_outbox WHERE user_id=$1 ORDER BY stage",
-      [id],
-    )
-  ).rows;
-/** Delivers everything due as the job does, collecting what went. */
-async function drain(pool: Pool, options: { live?: boolean } = {}) {
-  const sent: FollowupMail[] = [];
-  const send: Transport = async (mail) => {
-    sent.push(mail);
-    return { accepted: `re_${randomUUID()}` };
-  };
-  while (await deliverParentFollowup(pool, config, send, options));
-  return sent;
-}
+import {
+  answer,
+  approveAll,
+  backdateSends,
+  config,
+  drain,
+  learner,
+  options,
+  outbox,
+  persona,
+  signup,
+  withSchema,
+} from "./helpers/automatic-mail.js";
 
 test(
   "live: a queued row waits for the worker's gates, the job's default sends it, and the switch still holds",
@@ -474,6 +368,9 @@ test(
       await pool.query(
         "UPDATE amp_parent_followup_outbox SET accepted_at=now()-interval '24 hours'",
       );
+      await pool.query(
+        "UPDATE amp_acquisition_messages SET sent_at=now()-interval '24 hours' WHERE channel='app'",
+      );
       const learnerOf = async (id: string) =>
         (
           await pool.query("SELECT id FROM amp_learners WHERE account_id=$1", [
@@ -546,6 +443,8 @@ test(
       const brief = await learner(pool, "short", { workbooksUsed: 5 });
       await planFollowups(pool);
       await drain(pool);
+      // The welcomes went hours ago: one message at a time.
+      await backdateSends(pool, "5 hours");
 
       // 7 answers: not yet. The 8th: the note.
       await answer(pool, own, 7);
@@ -776,6 +675,7 @@ test(
             sent: 0,
             unclear: 1,
             stopped: {},
+            deferred: {},
             halted: status,
           });
           assert.equal(logged.length, 1);
@@ -806,6 +706,7 @@ test(
           sent: 0,
           unclear: 0,
           stopped: { "provider-400": 1, "provider-409": 1, "provider-422": 1 },
+          deferred: {},
           halted: null,
         });
         assert.deepEqual(await messages(), { cancelled: 3 });

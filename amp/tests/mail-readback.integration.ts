@@ -257,6 +257,9 @@ test(
       await pool.query(
         "UPDATE amp_parent_followup_outbox SET accepted_at=now()-interval '24 hours'",
       );
+      await pool.query(
+        "UPDATE amp_acquisition_messages SET sent_at=now()-interval '24 hours'",
+      );
       const planned = await planFollowups(pool);
       assert.equal(planned.nudge, 1);
       assert.deepEqual(await drain(pool), ["delayed@example.com"]);

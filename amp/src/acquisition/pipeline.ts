@@ -7,6 +7,11 @@ import {
   classifyAccount,
 } from "./classification.js";
 import { templateVersions } from "../parent-followup/contracts.js";
+import {
+  MAIL_GAP_HOURS,
+  lastMail,
+  mailLockKey,
+} from "../parent-followup/ledger.js";
 import { STUDY_MAIL_TEMPLATE } from "../research/school-application.js";
 
 const text = z.string().trim().min(1).max(500);
@@ -128,6 +133,33 @@ export const pipelineCommandSchema = z.discriminatedUnion("action", [
       claimId: z.uuid(),
     })
     .strict(),
+  // A hand send, reserved in the ledger before it leaves (docs/parent-signup.md,
+  // "One message at a time"): `reserve-send` records it as `sending` under the
+  // address's lock, or refuses with "Held:" when the person had a message
+  // inside the window; `confirm-sent` records the receipt; `release-send`
+  // gives back a reservation the mail provider refused, so it never sent.
+  z
+    .object({
+      action: z.literal("reserve-send"),
+      ...common,
+      purpose,
+      intentKey: text,
+      sender: email,
+      recipient: email,
+      subject: z.string().min(1).max(500),
+      body: z.string().min(1).max(30_000),
+      reference: text,
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("release-send"),
+      ...common,
+      id: z.uuid(),
+      claimId: z.uuid(),
+      reason: text,
+    })
+    .strict(),
   z
     .object({
       action: z.literal("cancel"),
@@ -213,6 +245,31 @@ async function approveTemplate(
   };
 }
 
+/** One message at a time (parent-followup/ledger.ts), read under the
+ * address's lock: refuses with "Held:" when the person had a message inside
+ * the window or has one still unresolved. */
+async function holdForRecentMail(
+  db: PoolClient,
+  user: string,
+  address: string,
+  except: string | null,
+) {
+  const mail = (
+    await db.query(
+      `SELECT mail.last_at,mail.in_flight FROM amp_acquisition_contacts c
+       CROSS JOIN LATERAL ${lastMail("c.user_id", "$2::text", except ? { exceptMessage: "$3::uuid" } : {})} mail
+       WHERE c.user_id=$1`,
+      except ? [user, address, except] : [user, address],
+    )
+  ).rows[0];
+  if (mail.in_flight)
+    throw new Error("Held: another message to this person is unresolved");
+  if (mail.last_at)
+    throw new Error(
+      `Held: a message reached this person within ${MAIL_GAP_HOURS} hours`,
+    );
+}
+
 /** Operator-only commands. This module never calls a mail provider or sends mail. */
 export async function runPipelineCommand(pool: Pool, input: unknown) {
   const c = pipelineCommandSchema.parse(input);
@@ -224,8 +281,9 @@ export async function runPipelineCommand(pool: Pool, input: unknown) {
     await db.query("SET LOCAL lock_timeout='5s'");
     await db.query("SET LOCAL statement_timeout='15s'");
     // Serialize contacts sharing a case-insensitive recipient, as well as each account.
+    // The same lock the follow-up worker takes before it sends (ledger.ts).
     await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
-      `outreach:${c.email}`,
+      mailLockKey(c.email),
     ]);
     const contact = (
       await db.query(
@@ -259,13 +317,26 @@ export async function runPipelineCommand(pool: Pool, input: unknown) {
         if (!same.rowCount)
           throw new Error("Event key already represents a different command");
       }
+      // A reservation replays only while it still holds: once confirmed or
+      // released its claim must never be used to send again.
+      const held =
+        c.action === "reserve-send"
+          ? (
+              await db.query(
+                "SELECT status FROM amp_acquisition_messages WHERE id=$1 AND claim_id=$2",
+                [oldEvent.details.result.id, oldEvent.details.result.claimId],
+              )
+            ).rows[0]?.status
+          : null;
       await db.query("COMMIT");
       return {
         replay: true,
         result:
           c.action === "claim"
             ? { id: c.id, status: "reconcile_before_any_send" }
-            : oldEvent.details.result,
+            : c.action === "reserve-send" && held !== "sending"
+              ? { id: oldEvent.details.result.id, status: held ?? "released" }
+              : oldEvent.details.result,
       };
     }
     let result: unknown;
@@ -356,6 +427,47 @@ export async function runPipelineCommand(pool: Pool, input: unknown) {
         );
         result = { id, status: "sent" };
       }
+    } else if (c.action === "reserve-send") {
+      kind = "claimed";
+      if (c.recipient !== c.email)
+        throw new Error("Reservation does not match contact");
+      if (lead.suppressed_at || lead.unsubscribed_at)
+        throw new Error("Contact is unsubscribed or suppressed");
+      await holdForRecentMail(db, uid, c.email, null);
+      const draftId = `hand:${c.eventKey}`;
+      const claimId = randomUUID();
+      // A released reservation of the same intent is taken again; any other
+      // record of the intent stands.
+      const row = (
+        await db.query(
+          `INSERT INTO amp_acquisition_messages(id,user_id,purpose,intent_key,sender,recipient,subject,body,draft_id,content_hash,
+             status,approved_at,approval_reference,claimed_at,claim_id)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'sending',now(),$11,now(),$12)
+           ON CONFLICT(user_id,intent_key) DO UPDATE SET purpose=excluded.purpose,sender=excluded.sender,recipient=excluded.recipient,
+             subject=excluded.subject,body=excluded.body,draft_id=excluded.draft_id,content_hash=excluded.content_hash,status='sending',
+             approved_at=now(),approval_reference=excluded.approval_reference,claimed_at=now(),claim_id=excluded.claim_id,
+             sent_at=NULL,provider_message_id=NULL,provider_thread_id=NULL
+           WHERE amp_acquisition_messages.status='cancelled' AND amp_acquisition_messages.outbox_id IS NULL
+           RETURNING id`,
+          [
+            randomUUID(),
+            uid,
+            c.purpose,
+            c.intentKey,
+            c.sender,
+            c.recipient,
+            c.subject,
+            c.body,
+            draftId,
+            draftHash({ ...c, draftId }),
+            c.reference,
+            claimId,
+          ],
+        )
+      ).rows[0];
+      if (!row)
+        throw new Error("Intent already has correspondence; nothing reserved");
+      result = { id: row.id, claimId, status: "sending" };
     } else if (c.action === "save-draft") {
       kind = "draft";
       if (c.recipient !== c.email)
@@ -467,6 +579,8 @@ export async function runPipelineCommand(pool: Pool, input: unknown) {
           throw new Error(
             "Contact already has access; review the conversation",
           );
+        // Last: every other refusal says more about the contact.
+        await holdForRecentMail(db, uid, c.email, m.id);
         const claimId = randomUUID();
         await db.query(
           "UPDATE amp_acquisition_messages SET status='sending',claimed_at=now(),claim_id=$2 WHERE id=$1",
@@ -505,6 +619,21 @@ export async function runPipelineCommand(pool: Pool, input: unknown) {
           [m.id, c.sentAt, c.messageId, c.threadId],
         );
         result = { id: m.id, status: "sent" };
+      } else if (c.action === "release-send") {
+        kind = "cancelled";
+        // Only a reservation whose send the provider refused: a send that may
+        // have left is reconciled from the mailbox instead.
+        if (
+          m.status !== "sending" ||
+          m.claim_id !== c.claimId ||
+          m.outbox_id !== null
+        )
+          throw new Error("Only a held hand reservation can be released");
+        await db.query(
+          "UPDATE amp_acquisition_messages SET status='cancelled' WHERE id=$1",
+          [m.id],
+        );
+        result = { id: m.id, status: "cancelled" };
       } else if (c.action === "reconcile-unsent") {
         kind = "cancelled";
         if (
