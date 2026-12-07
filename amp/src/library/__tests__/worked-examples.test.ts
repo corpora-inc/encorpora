@@ -72,15 +72,22 @@ describe("worked examples on all skill pages", () => {
       const window = new JSDOM(
         html.slice(html.lastIndexOf("<section", start), end),
       ).window;
+      // Each in the lesson sheet's example frame (library/lesson-sheet.tsx).
       for (const example of window.document.querySelectorAll(
-        ".library-example",
+        ".lesson-example[data-template]",
       )) {
         examples++;
         const at = `${page.skill.id}: ${example.querySelector("h3")?.textContent}`;
         const read = [
-          ["question", example.querySelector(":scope > p:not([class])")],
-          ["sentence", example.querySelector(":scope > .library-sentence")],
-          ["answer", example.querySelector(":scope > .library-answer")],
+          [
+            "question",
+            example.querySelector(":scope > .lesson-example-prompt"),
+          ],
+          [
+            "sentence",
+            example.querySelector(":scope > .lesson-example-sentence"),
+          ],
+          ["answer", example.querySelector(":scope > .lesson-example-answer")],
         ] as const;
         for (const [part, element] of read) {
           if (!element) continue;
@@ -105,7 +112,8 @@ describe("worked examples on all skill pages", () => {
             faults.push(
               `${at}: a blank in a fraction not stacked or not read as "blank": ${math.getAttribute("data-plain")}`,
             );
-        if (example.querySelector("ul, ol:not(.library-steps)"))
+        // One list: its steps.
+        if (example.querySelectorAll("ul, ol").length > 1)
           faults.push(`${at}: a list of options`);
         if (
           [...example.querySelectorAll("p")].some((p) =>

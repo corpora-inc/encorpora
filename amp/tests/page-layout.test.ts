@@ -36,7 +36,11 @@ const COMPONENTS: Allowed = {
   "peg-board.css": { widths: ["40rem"], why: "a practice input" },
   "lesson-reading.css": {
     widths: ["42rem"],
-    why: "a lesson's reading measure, inside its sheet or page",
+    why: "a lesson's action, on the reading measure under its sheet",
+  },
+  "lesson-sheet.css": {
+    widths: ["42rem", "460px"],
+    why: "a lesson's reading measure and its example's figure, inside its sheet or page",
   },
   "features/school/classes/HelpUsed.module.css": {
     widths: ["40rem"],
@@ -168,7 +172,7 @@ const PHASE_2: Allowed = {
     why: "legacy global shell rules",
   },
   "theme.css": {
-    widths: ["420px", "460px", "640px", "720px", "800px", "832px"],
+    widths: ["420px", "640px", "720px", "800px", "832px"],
     why: "legacy global shell rules",
   },
   "features/continue/Continue.module.css": {
