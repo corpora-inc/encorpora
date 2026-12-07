@@ -36,9 +36,11 @@ COMPLETENESS_TEST = 'tests/problem-type-complete.test.ts'
 MIGRATION_NAMES_TEST = 'tests/migration-names.test.ts'
 # Repo-wide source guards: fast tests that scan every file of a kind (grant
 # readers across src, scripts and migrations; widths, hover and danger colour
-# across the web stylesheets). A changed file anywhere they scan can break
+# across the web stylesheets; email previews, auth stubs, the funnel event
+# CHECK, the family index). A changed file anywhere they scan can break
 # them, so quick plans run them; a changed-tests-only plan once let #2720 and
-# #2741 merge and fail them on main. Each maps to the paths it reads.
+# #2741 merge and fail them on main. Each maps to the paths it reads (a
+# guard reading one folder may be selected by its subfolders too).
 SOURCE_GUARDS = {
     'tests/adult-grant-readers.test.ts': re.compile(
         r'amp/(?:src|scripts|migrations)/.+\.(?:[cm]?[jt]sx?|sql)'
@@ -46,6 +48,10 @@ SOURCE_GUARDS = {
     'tests/page-layout.test.ts': re.compile(r'amp/src/web/.+\.(?:css|tsx?)'),
     'tests/button-hover.test.ts': re.compile(r'amp/src/web/.+\.css'),
     'tests/danger-surface-token.test.ts': re.compile(r'amp/src/web/.+\.css'),
+    'tests/email.test.ts': re.compile(r'amp/(?:src|scripts)/.+\.(?:tsx?|mts|mjs)'),
+    'tests/auth-stubs.test.ts': re.compile(r'amp/scripts/[^/]+\.ts|amp/src/web/auth\.ts'),
+    'tests/funnel-events.test.ts': re.compile(r'amp/migrations/.+\.sql|amp/src/analytics/.+'),
+    'tests/family-index.test.ts': re.compile(r'amp/src/families/.+'),
 }
 PROTECTED_DATABASE = {
     'amp/src/access-grants/': ('access-grants',),
@@ -416,8 +422,9 @@ def plan(paths, root=ROOT, full=False, quick=False):
             if any(p.startswith(prefix) for p in paths):
                 changed['database'].extend(f'tests/{name}.integration.ts' for name in names)
         for name in ('core', 'database'):
-            if any(p not in catalog[name] for p in changed[name]):
-                raise ValueError('A required quick-check test is missing')
+            missing = sorted({p for p in changed[name] if p not in catalog[name]})
+            if missing:
+                raise ValueError('A required quick-check test is missing: ' + ', '.join(missing))
             result[name] = changed[name]
         if result['affected']:
             reasons.append('Fast PR/queue checks; broad regression runs on main')

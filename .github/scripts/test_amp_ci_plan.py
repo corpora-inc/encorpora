@@ -644,7 +644,7 @@ def test_a_quick_plan_runs_the_page_layout_guard_for_web_components(path):
     assert PAGE_LAYOUT in plan([path], quick=True)['core']
 
 
-def test_guards_follow_only_the_files_they_read():
+def test_guards_skip_files_they_never_read():
     # The grant-reader scan reads code and SQL, not Python oracles or docs.
     assert GRANT_READERS not in plan(['amp/scripts/point_plot_math_oracle.py'], quick=True)['core']
     assert 'tests/button-hover.test.ts' not in plan(['amp/src/web/app/Page.tsx'], quick=True)['core']
@@ -672,4 +672,30 @@ def test_quick_plan_fails_closed_if_a_source_guard_is_removed(tmp_path):
     (tmp_path / 'amp/tests/problem-type-complete.test.ts').write_text('')
     (tmp_path / 'amp/tests/example.integration.ts').write_text('')
     with pytest.raises(ValueError, match='required quick-check test is missing'):
+        plan(['amp/src/advertising/permission.ts'], root=tmp_path, quick=True)
+
+
+@pytest.mark.parametrize('path,guard', [
+    # Every email composer needs a preview: the scan covers src and scripts.
+    ('amp/src/foo/welcome-mail.ts', 'tests/email.test.ts'),
+    ('amp/scripts/followup-previews.ts', 'tests/email.test.ts'),
+    # Fixture auth stubs must export what src/web/auth.ts exports.
+    ('amp/src/web/auth.ts', 'tests/auth-stubs.test.ts'),
+    ('amp/scripts/fixture-server.ts', 'tests/auth-stubs.test.ts'),
+    # The newest migration's event CHECK must match the event vocabulary.
+    ('amp/migrations/0999-new.sql', 'tests/funnel-events.test.ts'),
+    ('amp/src/analytics/events.ts', 'tests/funnel-events.test.ts'),
+    # The committed family index lists exactly the descriptor files.
+    ('amp/src/families/new-family.ts', 'tests/family-index.test.ts'),
+])
+def test_a_quick_plan_runs_each_directory_scanning_guard_for_what_it_scans(path, guard):
+    assert guard in plan([path], quick=True)['core']
+
+
+def test_a_missing_guard_is_named(tmp_path):
+    (tmp_path / 'amp/tests').mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/problem-type-complete.test.ts').write_text('')
+    (tmp_path / 'amp/tests/example.integration.ts').write_text('')
+    with pytest.raises(ValueError, match='tests/adult-grant-readers.test.ts'):
         plan(['amp/src/advertising/permission.ts'], root=tmp_path, quick=True)
