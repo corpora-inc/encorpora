@@ -1482,6 +1482,28 @@
     ],
     "skill": "distribution-plots"
   },
+  "bracket-steps": {
+    "id": "long-division-quotient--sl",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
+      }
+    ],
+    "skill": "integer-division"
+  },
   "budget-category-balance": {
     "id": "decimal-multiplication--sd",
     "version": "6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb",
@@ -2334,6 +2356,28 @@
       }
     ],
     "skill": "decimal-place-value"
+  },
+  "compare-distributions-choice": {
+    "id": "means-in-mads--sm",
+    "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+    "duration": 687.880022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+        "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+        "duration": 687.880022675737
+      }
+    ],
+    "skill": "compare-distributions"
   },
   "compare-fractions": {
     "id": "compare-unlike-fractions",
@@ -5562,6 +5606,28 @@
     ],
     "skill": "whole-division"
   },
+  "division-remainder-story": {
+    "id": "long-division-quotient--sl",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
+      }
+    ],
+    "skill": "integer-division"
+  },
   "dollar-rate-scale": {
     "id": "ratio-table-missing--sr",
     "version": "7669a9d1f8dba8d6d2dba7e2b6219b8af2de44dbb582ee35334a48ecbefa9ae2",
@@ -5717,6 +5783,28 @@
       }
     ],
     "skill": "mean-median"
+  },
+  "double-box-compare": {
+    "id": "means-in-mads--sm",
+    "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+    "duration": 687.880022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+        "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+        "duration": 687.880022675737
+      }
+    ],
+    "skill": "compare-distributions"
   },
   "double-number-line-missing": {
     "id": "ratio-table-missing--sr",
@@ -11095,6 +11183,28 @@
     ],
     "skill": "linear-models"
   },
+  "long-division-quotient": {
+    "id": "long-division-quotient--sl",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
+      }
+    ],
+    "skill": "integer-division"
+  },
   "make-a-dollar": {
     "id": "compare-money-sets--sc",
     "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
@@ -11905,6 +12015,28 @@
     ],
     "skill": "mean-median"
   },
+  "means-in-mads": {
+    "id": "means-in-mads--sm",
+    "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+    "duration": 687.880022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+        "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+        "duration": 687.880022675737
+      }
+    ],
+    "skill": "compare-distributions"
+  },
   "measurable-attribute-choice": {
     "id": "compare-lengths--sm",
     "version": "93d2af5ef800ca4acf6279f4ce8ea654d93ac4322b382372619985f66d5a83e2",
@@ -12107,6 +12239,28 @@
       }
     ],
     "skill": "signed-data-summaries"
+  },
+  "median-mode-compare-blanks": {
+    "id": "means-in-mads--sm",
+    "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+    "title": "Measure the Gap Between Two Groups with Their Spread",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+    "duration": 687.880022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca/audio.m4a",
+        "version": "542f87c8db42a48302d1c3dac739b4763fdb14076ec623fcfbd4678f975ea0ca",
+        "duration": 687.880022675737
+      }
+    ],
+    "skill": "compare-distributions"
   },
   "mental-ten-hundred": {
     "id": "mental-ten-hundred--sm",
@@ -20383,6 +20537,28 @@
       }
     ],
     "skill": "rectangle-area"
+  },
+  "spot-the-error": {
+    "id": "long-division-quotient--sl",
+    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+    "title": "Long division: share, then exchange",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+    "duration": 515.78,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
+        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
+        "duration": 515.78
+      }
+    ],
+    "skill": "integer-division"
   },
   "square-root-extraneous": {
     "id": "radical-equation-shifted--sr",
