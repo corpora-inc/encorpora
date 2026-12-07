@@ -2976,6 +2976,18 @@ type StackView = {
   times: { t0: number; dur: number; trade: number; write: number }[]; zerosT?: number; placesT?: number;
 };
 /**
+ * A stack's ink on screen: its grid without the padding at its sides, which
+ * holds only the shade of a lit outer column. The type is fitted to this, so a
+ * stack that already fitted its board keeps its size.
+ */
+function stackInk(grid: HTMLElement) {
+  const r = grid.getBoundingClientRect();
+  const cs = getComputedStyle(grid);
+  const k = grid.offsetWidth > 0 ? r.width / grid.offsetWidth : 1;
+  const left = r.left + (parseFloat(cs.paddingLeft) || 0) * k, right = Math.max(left, r.right - (parseFloat(cs.paddingRight) || 0) * k);
+  return { left, right, top: r.top, bottom: r.bottom, width: right - left, height: r.height };
+}
+/**
  * A stack drawn as a grid: a row for carries and borrows, the numbers, a rule,
  * and the answer row. With `headers`, a row of place names on top, columns of
  * one width, and the point line through every row: the place-value chart.
@@ -2988,8 +3000,8 @@ function renderStack(plan: StackPlan, host: HTMLElement, headers = false): { el:
   const h = headers ? 1 : 0;
   const n = plan.rows.length, ansRow = n + 2 + h;
   const pointCol = 2 + plan.int;
-  // under headers every place gets the same width, so the digits sit evenly, as in the chart
-  const place = headers ? "minmax(min-content, 1fr)" : "auto";
+  // under headers every place gets the same width, so the digits sit evenly, as in the chart (a snug stack gives each place its own name's width: film.css)
+  const place = headers ? "var(--film-stack-place)" : "auto";
   g.style.gridTemplateColumns = `auto repeat(${plan.int}, ${place})${plan.frac ? ` auto repeat(${plan.frac}, ${place})` : ""}`;
   const cell = (cls: string, row: number, col: number, html: string) => {
     const c = div(`film-stack-cell ${cls}`, g);
@@ -3444,6 +3456,15 @@ class Board {
         ext = this.measure(ci);
         fit();
       }
+      // still too wide: a stack under place names gives each place only its own name's width (snug), and the type tries again from the top
+      const charts = c.querySelectorAll(".film-stack.headers");
+      if (ext.r - ext.l > room && charts.length) {
+        charts.forEach((s) => s.classList.add("snug"));
+        size = 84;
+        c.style.setProperty("--film-math", `${size}px`);
+        ext = this.measure(ci);
+        fit();
+      }
       // A card taller than the window shrinks its type. The padding stays in pixels, so the camera does not have to scale that padding down to a sliver.
       // Under a header the window starts below its band.
       const head = this.colHead[ci];
@@ -3580,7 +3601,9 @@ class Board {
       }
       for (const it of its) {
         if (it.kind === "write") continue;
-        const w = it.el.getBoundingClientRect().width;
+        // a stack's grid never wraps: past the card's width it spills out of its line, both ways, so its ink is what has to fit
+        const grid = it.stack ? it.el.querySelector<HTMLElement>(".film-stack") : null;
+        const w = Math.max(it.el.getBoundingClientRect().width, grid ? stackInk(grid).width : 0);
         l = Math.min(l, -w / 2); r = Math.max(r, w / 2);
       }
       return { l, r };
@@ -3979,19 +4002,52 @@ class Board {
     for (const it of this.items) {
       if (it.el.style.visibility === "hidden") continue;
       if (parseFloat(it.el.style.opacity || "1") < 0.02) continue;
-      let top = Infinity, bot = -Infinity, left = Infinity, right = -Infinity;
-      const take = (b: DOMRect) => {
-        if (b.width < 0.5 && b.height < 0.5) return;
-        top = Math.min(top, b.top); bot = Math.max(bot, b.bottom); left = Math.min(left, b.left); right = Math.max(right, b.right);
-      };
-      // A worked line stretches to the column, wider than the band. Judge the words, not that stretch.
-      const ink = [...it.el.querySelectorAll<HTMLElement>(".film-math, .film-note, .film-prose, .film-stack, .film-display, .film-choices")];
-      const boxes = it.kind === "write" && ink.length ? ink : [it.el, ...ink];
-      for (const el of boxes) take(el.getBoundingClientRect());
-      if (!Number.isFinite(top)) continue;
-      const inside = top >= board.top - 2 && bot <= board.bottom + 2 && left >= board.left - 2 && right <= board.right + 2;
+      const box = this.inkBox(it);
+      if (!box) continue;
+      const inside = box.top >= board.top - 2 && box.bottom <= board.bottom + 2 && box.left >= board.left - 2 && box.right <= board.right + 2;
       if (!inside) { it.el.style.opacity = "0"; it.el.style.visibility = "hidden"; }
     }
+  }
+  /** Where a line's ink is on screen, as `concealCut` judges it. */
+  inkBox(it: BoardItem) {
+    let top = Infinity, bottom = -Infinity, left = Infinity, right = -Infinity;
+    const take = (b: { left: number; right: number; top: number; bottom: number; width: number; height: number }) => {
+      if (b.width < 0.5 && b.height < 0.5) return;
+      top = Math.min(top, b.top); bottom = Math.max(bottom, b.bottom); left = Math.min(left, b.left); right = Math.max(right, b.right);
+    };
+    // A worked line stretches to the column, wider than the band. Judge the words, not that stretch.
+    const ink = [...it.el.querySelectorAll<HTMLElement>(".film-math, .film-note, .film-prose, .film-stack, .film-display, .film-choices")];
+    const boxes = it.kind === "write" && ink.length ? ink : [it.el, ...ink];
+    for (const el of boxes) take(el.classList.contains("film-stack") ? stackInk(el) : el.getBoundingClientRect());
+    return Number.isFinite(top) ? { top, bottom, left, right } : null;
+  }
+  /**
+   * Lines `concealCut` hides for as long as they are the newest: from when a
+   * line is written, for up to `look` seconds (until the recap), it never shows
+   * whole on the board, so the voice would work what nobody sees. One moment
+   * in view is enough; lines pushed out later by newer ones are not counted.
+   */
+  hiddenWhole(end: number, look = 6): { it: BoardItem; t: number; side: "side" | "top" | "bottom" }[] {
+    if (this.L.name !== "tall") return [];
+    const recap = Math.min(Infinity, ...this.recapItems.map((r) => r.t0));
+    const out: { it: BoardItem; t: number; side: "side" | "top" | "bottom" }[] = [];
+    for (const it of this.items) {
+      const from = it.t0 + it.dur + 0.05, to = Math.min(from + look, recap, end);
+      let first: { t: number; side: "side" | "top" | "bottom" } | undefined;
+      let seen = false;
+      for (let t = from; t < to && !seen; t += 0.25) {
+        this.draw(t, 1);
+        if (this.colOpacity(it.col, t) < 0.5) continue;
+        if (it.el.style.visibility !== "hidden") seen = true;
+        else if (!first) {
+          // drawn hidden, it still has its place: what crosses the board's edge
+          const b = this.win.getBoundingClientRect(), r = this.inkBox(it);
+          first = { t, side: !r || r.left < b.left - 2 || r.right > b.right + 2 ? "side" : r.top < b.top - 2 ? "top" : "bottom" };
+        }
+      }
+      if (!seen && first) out.push({ it, ...first });
+    }
+    return out;
   }
   draw(t: number, fade: number) {
     let c = this.camAt(t);
@@ -4198,6 +4254,16 @@ export class Film {
       this.checkFigures();
       this.checkScreen();
       this.checkRecap();
+      this.checkHidden();
+    }
+  }
+  /** On a phone a line that crosses the board's edge is hidden whole. One hidden while it is the newest is never seen: say so. */
+  checkHidden() {
+    const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    for (const { it, t, side } of this.board.hiddenWhole(this.duration)) {
+      const what = it.stack ? `the stack "${it.id ?? ""}"` : `the ${it.kind} "${(it.el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40)}"`;
+      const fix = side === "side" ? "Use fewer places or a shorter line, or split the work." : "Leave it on screen longer before the next line, or make it shorter.";
+      this.issues.push(`Shot ${it.shot + 1}, at ${clock(t)}: ${what} is hidden on the phone: it reaches past the ${side} of the board, so it never shows. ${fix}`);
     }
   }
   /**
