@@ -246,9 +246,11 @@ test(
       await answer(pool, own, 1);
       await meter(pool, own, PROGRESS_STEPS);
       await pool.query(
+        // As the server stores them (repository.ts `saveLevelDay`): level,
+        // width and answers per strand. Geometry has none: no area row.
         `INSERT INTO amp_level_days(learner_id,day,frontier,policy_version) VALUES
-         ($1,current_date-2,'{"overall":{"level":3},"strands":{"fractions":{"level":3.2}}}','test'),
-         ($1,current_date,'{"overall":{"level":4},"strands":{"fractions":{"level":4.1},"geometry":{"level":4}}}','test')`,
+         ($1,current_date-2,'{"overall":{"level":3,"sd":0.5,"answered":10},"strands":{"fractions":{"level":3.2,"sd":0.5,"answered":10}}}','test'),
+         ($1,current_date,'{"overall":{"level":4,"sd":0.4,"answered":50},"strands":{"fractions":{"level":4.1,"sd":0.4,"answered":50},"geometry":{"level":4,"sd":1,"answered":0}}}','test')`,
         [own],
       );
       await pool.query(
@@ -288,7 +290,7 @@ test(
         "- 1 skill practiced",
         "Practiced most: Recognizing equivalent fractions.",
         "Your level in each part of math:",
-        "- Fractions: Grade 4, up from Grade 3 on the first day",
+        "- Number & operations: Grade 4, up from Grade 3 on the first day",
         "From 50 answers. It sharpens with every one.",
         "You have 50 free problems left. A plan keeps practice going after them.",
         "Continuous assessment: every answer updates your level in each part of math.",
@@ -299,6 +301,11 @@ test(
       ])
         assert.ok(adult.text.includes(line), `${line}\n${adult.text}`);
       assert.doesNotMatch(adult.text, /Geometry/, "only the areas answered");
+      // The same level drawn: one bar, read as its words.
+      assert.match(
+        adult.html,
+        /role="img" aria-label="Number &amp; operations: Grade 4, up from Grade 3 on the first day"/,
+      );
 
       // A child's note while no consent notice names the provider: no
       // numbers, no name.
