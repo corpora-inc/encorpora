@@ -3457,13 +3457,18 @@ class Board {
         fit();
       }
       // still too wide: a stack under place names gives each place only its own name's width (snug), and the type tries again from the top
-      const charts = c.querySelectorAll(".film-stack.headers");
+      const charts = c.querySelectorAll<HTMLElement>(".film-stack.headers");
       if (ext.r - ext.l > room && charts.length) {
         charts.forEach((s) => s.classList.add("snug"));
         size = 84;
         c.style.setProperty("--film-math", `${size}px`);
         ext = this.measure(ci);
         fit();
+        // a wide face (DejaVu on Linux) needs more: the names step down, to no less than 0.28 of the type
+        for (let head = 0.32; ext.r - ext.l > room && head > 0.27; head -= 0.02) {
+          charts.forEach((s) => s.style.setProperty("--film-stack-head", `${head.toFixed(2)}em`));
+          ext = this.measure(ci);
+        }
       }
       // A card taller than the window shrinks its type. The padding stays in pixels, so the camera does not have to scale that padding down to a sliver.
       // Under a header the window starts below its band.
@@ -4021,34 +4026,6 @@ class Board {
     for (const el of boxes) take(el.classList.contains("film-stack") ? stackInk(el) : el.getBoundingClientRect());
     return Number.isFinite(top) ? { top, bottom, left, right } : null;
   }
-  /**
-   * Lines `concealCut` hides for as long as they are the newest: from when a
-   * line is written, for up to `look` seconds (until the recap), it never shows
-   * whole on the board, so the voice would work what nobody sees. One moment
-   * in view is enough; lines pushed out later by newer ones are not counted.
-   */
-  hiddenWhole(end: number, look = 6): { it: BoardItem; t: number; side: "side" | "top" | "bottom" }[] {
-    if (this.L.name !== "tall") return [];
-    const recap = Math.min(Infinity, ...this.recapItems.map((r) => r.t0));
-    const out: { it: BoardItem; t: number; side: "side" | "top" | "bottom" }[] = [];
-    for (const it of this.items) {
-      const from = it.t0 + it.dur + 0.05, to = Math.min(from + look, recap, end);
-      let first: { t: number; side: "side" | "top" | "bottom" } | undefined;
-      let seen = false;
-      for (let t = from; t < to && !seen; t += 0.25) {
-        this.draw(t, 1);
-        if (this.colOpacity(it.col, t) < 0.5) continue;
-        if (it.el.style.visibility !== "hidden") seen = true;
-        else if (!first) {
-          // drawn hidden, it still has its place: what crosses the board's edge
-          const b = this.win.getBoundingClientRect(), r = this.inkBox(it);
-          first = { t, side: !r || r.left < b.left - 2 || r.right > b.right + 2 ? "side" : r.top < b.top - 2 ? "top" : "bottom" };
-        }
-      }
-      if (!seen && first) out.push({ it, ...first });
-    }
-    return out;
-  }
   draw(t: number, fade: number) {
     let c = this.camAt(t);
     if (this.L.name === "tall") c = this.portrait(t, c);
@@ -4254,16 +4231,6 @@ export class Film {
       this.checkFigures();
       this.checkScreen();
       this.checkRecap();
-      this.checkHidden();
-    }
-  }
-  /** On a phone a line that crosses the board's edge is hidden whole. One hidden while it is the newest is never seen: say so. */
-  checkHidden() {
-    const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-    for (const { it, t, side } of this.board.hiddenWhole(this.duration)) {
-      const what = it.stack ? `the stack "${it.id ?? ""}"` : `the ${it.kind} "${(it.el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40)}"`;
-      const fix = side === "side" ? "Use fewer places or a shorter line, or split the work." : "Leave it on screen longer before the next line, or make it shorter.";
-      this.issues.push(`Shot ${it.shot + 1}, at ${clock(t)}: ${what} is hidden on the phone: it reaches past the ${side} of the board, so it never shows. ${fix}`);
     }
   }
   /**

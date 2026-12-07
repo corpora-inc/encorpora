@@ -176,7 +176,7 @@ test("on a phone, each headed stack shows whole on the board, at a type that sti
   }
 }, 180_000);
 
-test("in the 16:9 film a stack that fits keeps its full type and its column gaps", async () => {
+test("in the 16:9 film a stack keeps its full type and its column gaps unless it would not fit", async () => {
   const c = CASES["stack-fit-decimals-wide"]!;
   const { page, issues } = await open("stack-fit-decimals-wide", { width: WIDE.w, height: WIDE.h });
   try {
@@ -188,16 +188,24 @@ test("in the 16:9 film a stack that fits keeps its full type and its column gaps
         const g = s.getBoundingClientRect(), k = g.width / s.offsetWidth, cs = getComputedStyle(s);
         const r = { left: g.left + parseFloat(cs.paddingLeft) * k, right: g.right - parseFloat(cs.paddingRight) * k };
         const b = document.querySelector("#film .film-board")!.getBoundingClientRect();
-        const type = parseFloat(s.closest<HTMLElement>(".film-col")!.style.getPropertyValue("--film-math"));
-        return { type, gap: parseFloat(getComputedStyle(s).columnGap), snug: s.classList.contains("snug"), inside: r.left >= b.left - 1 && r.right <= b.right + 1 };
+        const col = s.closest<HTMLElement>(".film-col")!;
+        const type = parseFloat(col.style.getPropertyValue("--film-math"));
+        const gap = parseFloat(getComputedStyle(s).columnGap);
+        // the ink's width in stage pixels at full type, where the board's room is counted
+        col.style.setProperty("--film-math", "84px");
+        const pad = parseFloat(getComputedStyle(s).paddingLeft) + parseFloat(getComputedStyle(s).paddingRight);
+        const full = s.offsetWidth - pad;
+        col.style.setProperty("--film-math", `${type}px`);
+        return { type, gap, full, snug: s.classList.contains("snug"), inside: r.left >= b.left - 1 && r.right <= b.right + 1 };
       }, { t: m.t, n: m.id === "sa" ? 0 : 1 });
       const at = `stack ${m.id} at ${m.t.toFixed(1)} s`;
       expect(got.snug, `${at}: snug`).toBe(false);
       // the gap between columns is a line's height and 8 px, as it always was
       expect(got.gap, `${at}: gap`).toBeCloseTo(2 * (0.64 * got.type + 4), 2);
       expect(got.inside, `${at}: whole on the board`).toBe(true);
-      // both fit the board at full size, as they always did
-      expect(got.type, `${at}: type`).toBe(84);
+      // full size, unless at full size it would not fit the board (a wide face, as on Linux)
+      if (got.type !== 84) expect(got.full, `${at}: at ${got.type} px, though ${got.full.toFixed(0)} px wide at 84 px`).toBeGreaterThan(WIDE.full.w - 24);
+      expect(got.type, `${at}: type`).toBeGreaterThanOrEqual(76);
     }
   } finally {
     await page.close();
