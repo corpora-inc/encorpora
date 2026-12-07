@@ -1,0 +1,49 @@
+import { notFound } from "@tanstack/react-router";
+import { queryClient, sessionOptions } from "../../lib/query";
+import { ifNotFound } from "../../lib/report-error";
+import {
+  clockOptions,
+  rewardsCatalogOptions,
+  rewardsStateOptions,
+} from "./api";
+import { shelfGame } from "./model";
+
+/**
+ * What the arcade and a game in play paint first, fetched with the route.
+ * With rewards off for this learner (the class's flag, or a policy without a
+ * market), there is no arcade: the address is not found, as it is for
+ * anyone else's learner.
+ */
+async function rewardsOn(learnerId: string) {
+  const session = await queryClient.ensureQueryData(sessionOptions);
+  if (!session) throw notFound();
+  const state = await queryClient
+    .fetchQuery(rewardsStateOptions(session, learnerId))
+    .catch(ifNotFound(null));
+  if (!state?.enabled || state.market.reason === "market-off") throw notFound();
+  return session;
+}
+
+export async function arcadeLoader({
+  params,
+}: {
+  params: { learnerId: string };
+}) {
+  const session = await rewardsOn(params.learnerId);
+  await Promise.all([
+    queryClient.fetchQuery(clockOptions(session, params.learnerId)),
+    queryClient.ensureQueryData(
+      rewardsCatalogOptions(session, params.learnerId),
+    ),
+  ]);
+}
+
+export async function gameLoader({
+  params,
+}: {
+  params: { learnerId: string; gameId: string };
+}) {
+  if (!shelfGame(params.gameId)) throw notFound();
+  const session = await rewardsOn(params.learnerId);
+  await queryClient.fetchQuery(clockOptions(session, params.learnerId));
+}

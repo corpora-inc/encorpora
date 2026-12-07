@@ -216,7 +216,7 @@ test(
           ],
           [
             `${rewards(maya.learnerId)}/games`,
-            { requestId: randomUUID(), gameId: "placeholder-game", minutes: 1 },
+            { requestId: randomUUID(), gameId: "math-ninja", minutes: 1 },
           ],
         ] as const) {
           const refused = await post(path, maya.parent, body);
@@ -719,7 +719,7 @@ test(
         const buy = (minutes: number, requestId = randomUUID()) =>
           post(games, mayaToken, {
             requestId,
-            gameId: "placeholder-game",
+            gameId: "math-ninja",
             minutes,
           });
         assert.equal((await buy(11)).json().error, "visit-too-short");

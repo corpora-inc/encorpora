@@ -130,6 +130,16 @@ const messages: Record<string, string> = {
   free_workbooks_unavailable: "This learner has no workbook available yet.",
   "Too Many Requests":
     "Too many requests from this network. Wait a few minutes, then try again.",
+  // A learner's rewards (docs/rewards.md, "Endpoints"): what happened, and
+  // what to do next. Never a verdict on the learner.
+  "not-enough-points": "There aren’t enough points for that. Choose fewer minutes.",
+  "visit-too-short":
+    "There isn’t that much time left in this visit. Choose fewer minutes.",
+  "daily-cap": "That’s more than today’s play time. Choose fewer minutes.",
+  "visit-needed": "This market visit has ended. Practice opens the next one.",
+  "game-running": "A game is already running. Return to it, or end it first.",
+  "market-locked": "The market opens after a little more practice.",
+  "market-closed": "The market is closed right now.",
 };
 /** What a request was for, so a failure without its own message still says
  * what failed, as one plain sentence: "Couldn’t load <what it reads>." or

@@ -4,6 +4,8 @@
  * these four fields. An item with a base price of 0 is a starter: everyone
  * owns it without buying it.
  */
+import { shelfIds } from "../games/shelf.js";
+
 export const slots = [
   "body",
   "face",
@@ -64,5 +66,5 @@ export function catalogItem(id: string): RewardItem | undefined {
   return byId.get(id);
 }
 
-/** Games a visit can buy time for. The games shelf replaces these ids. */
-export const games: readonly string[] = Object.freeze(["placeholder-game"]);
+/** Games a visit can buy time for: the arcade's shelf (src/games/shelf.ts). */
+export const games: readonly string[] = shelfIds;

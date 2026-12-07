@@ -973,6 +973,34 @@ const workbookResults = createRoute({
     "WorkbookResultsScreen",
   ),
 });
+/** The arcade (features/games, docs/rewards.md "Games"): the games a market
+ * visit buys time for, and a game in play. Behind the rewards flag: with
+ * rewards off for the learner, the loader finds no arcade (not found), and
+ * nothing links here. The screens and the games are their own chunks, so
+ * practice carries none of it. */
+const gamesLoaders = () => import("../features/games/loaders");
+const arcade = createRoute({
+  getParentRoute: () => root,
+  path: "/learners/$learnerId/arcade",
+  staticData: { space: "learner" },
+  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+  loader: async ({ params }) => (await gamesLoaders()).arcadeLoader({ params }),
+  component: lazyRouteComponent(
+    () => import("../features/games/ArcadeScreen"),
+    "ArcadeScreen",
+  ),
+});
+const arcadeGame = createRoute({
+  getParentRoute: () => root,
+  path: "/learners/$learnerId/arcade/$gameId",
+  staticData: { space: "learner" },
+  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+  loader: async ({ params }) => (await gamesLoaders()).gameLoader({ params }),
+  component: lazyRouteComponent(
+    () => import("../features/games/GameScreen"),
+    "GameScreen",
+  ),
+});
 /** The account (`/account`, the IA v2 spec, §4): one page for every adult,
  * and the overlays its rows open over it (app/account-overlays.tsx):
  * billing, privacy, sign-in & security, deleting the account, Pay. They
@@ -1988,6 +2016,8 @@ export const router = createRouter({
     workbookHistory,
     workbookDay,
     workbookResults,
+    arcade,
+    arcadeGame,
     accountHub.addChildren([...accountOverlays(accountHub)]),
     invoiceArkansas,
     invoiceArizona,

@@ -76,6 +76,8 @@ export const documentRoutePatterns: readonly string[] = [
   "^/join/[^/]+/?$",
   "^/join/[^/]+/[^/]+/?$",
   "^/join/continue/?$",
+  "^/learners/[^/]+/arcade/?$",
+  "^/learners/[^/]+/arcade/[^/]+/?$",
   "^/learners/[^/]+/workbooks/?$",
   "^/learners/[^/]+/workbooks/[^/]+/?$",
   "^/learners/[^/]+/workbooks/[^/]+/results/?$",

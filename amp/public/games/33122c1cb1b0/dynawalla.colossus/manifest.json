@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "dynawalla.colossus",
+  "version": "0.1.0",
+  "name": "COLOSSUS",
+  "description": "You are the giant. A keystone carries a sum; the tower carries numbers. Punch out the floors whose product matches the keystone and the tower comes down on top of you. Strike wrong and the tower gets taller.",
+  "sdk": "1.0.0",
+  "host": {
+    "min": "0.1.0",
+    "max": "1.0.0"
+  },
+  "entry": "pack.html",
+  "capabilities": [
+    "items",
+    "items.reveal",
+    "haptics"
+  ],
+  "covers": {
+    "skills": [
+      "dw.add.column.add-no-regroup",
+      "dw.add.column.subtract-no-regroup",
+      "dw.add.regroup.add-multidigit",
+      "dw.add.regroup.subtract-multidigit",
+      "dw.add.regroup.add-short-addend",
+      "dw.add.regroup.subtract-short-subtrahend",
+      "dw.add.regroup.subtract-across-zero"
+    ]
+  },
+  "minAge": 5,
+  "locales": [
+    "en"
+  ],
+  "assets": {
+    "files": 3,
+    "bytes": 71680
+  },
+  "download": {
+    "bytes": 67396,
+    "sha256": "27771c0f459638d1adc0fba36fed4018a7a7167f058aff396f2a3d091ec1c691"
+  }
+}
