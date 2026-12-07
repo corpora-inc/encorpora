@@ -3,6 +3,9 @@ import katex from "katex";
 import { segments } from "../content/math-segments";
 import { trailingDisplayMath } from "../content/prompt-structure";
 import { DisplayMath } from "../content/DisplayMath";
+import { linkProse } from "../glossary/scan";
+import type { TermId } from "../glossary/types";
+import { LibraryTerm, useTermLinks } from "./term-links";
 
 /*
  * A worked example's text as a page reads it: the app's own split of prose
@@ -64,15 +67,49 @@ function tex(source: string): string | null {
   return html;
 }
 
-/** Static, accessible mathematics in a worked example's text. */
-export function ReadingMath({ text }: { text: string }) {
+/** Static, accessible mathematics in a worked example's text. Inside a
+ * glossary block (term-links.tsx), its prose links the block's first use of
+ * each term, as the app's MathText does; formulas are never linked. */
+export function ReadingMath({
+  text,
+  sourceText = text,
+}: {
+  text: string;
+  /** The whole text, as its block holds it (a displayed formula's lead is
+   * part of it). */
+  sourceText?: string;
+}) {
+  const links = useTermLinks(sourceText);
+  const linked = new Set<TermId>();
+  const prose = (run: string) =>
+    links
+      ? linkProse(run, links.scope.glossary.lexicon).map((piece, j) => {
+          const id = piece.id;
+          if (
+            !id ||
+            linked.has(id) ||
+            !links.scope.glossary.cards.has(id) ||
+            links.block.first.get(id) !== links.index
+          )
+            return piece.text;
+          linked.add(id);
+          return (
+            <LibraryTerm
+              key={j}
+              scope={links.scope}
+              id={id}
+              text={piece.text}
+            />
+          );
+        })
+      : run;
   const display = trailingDisplayMath(text);
   if (display)
     return (
       <>
         {display.lead && (
           <>
-            <ReadingMath text={display.lead} />{" "}
+            <ReadingMath text={display.lead} sourceText={sourceText} />{" "}
           </>
         )}
         <DisplayMath tex={display.tex} source={display.source} />
@@ -87,7 +124,11 @@ export function ReadingMath({ text }: { text: string }) {
           ? tex(stackBlanks(segment.text.replace(/\\tfrac\b/g, "\\frac")))
           : null;
         return html === null ? (
-          <Fragment key={i}>{segment.plain ?? segment.text}</Fragment>
+          <Fragment key={i}>
+            {segment.math
+              ? (segment.plain ?? segment.text)
+              : prose(segment.plain ?? segment.text)}
+          </Fragment>
         ) : (
           <span
             key={i}

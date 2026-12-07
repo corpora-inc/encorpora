@@ -134,6 +134,87 @@ describe.each(fixtures)("the skill page for %s", (id) => {
     expect(visible).toEqual(["Pathways", page.skill.title]);
   });
 
+  it("sets each lesson as the app's lesson sheet", () => {
+    const sheets = doc.querySelectorAll(".library-lesson > .problem-lesson");
+    expect(sheets.length).toBe(
+      page.lessons.length || (doc.getElementById("lesson") ? 1 : 0),
+    );
+    page.lessons.forEach((lesson, i) => {
+      const sheet = sheets[i]!;
+      const labels = [...sheet.querySelectorAll(":scope > section > h3")].map(
+        (h) => h.textContent,
+      );
+      expect(labels.slice(0, 3)).toEqual([
+        "Goals",
+        "A worked example",
+        "Method",
+      ]);
+      const example = sheet.querySelector(":scope > .lesson-example")!;
+      expect(
+        example.querySelectorAll(":scope > ol:not([type]) > li"),
+      ).toHaveLength(lesson.workedExample.steps.length);
+      const answer = example.querySelector(":scope > .lesson-example-answer")!;
+      expect(answer.firstChild?.textContent).toBe("Answer: ");
+      expect(answer.querySelector("strong")).not.toBeNull();
+      // "Watch for": the callout, its label, every caution.
+      const watch = sheet.querySelector(":scope > .lesson-watch")!;
+      expect(watch.querySelector(":scope > strong")?.textContent).toBe(
+        "Watch for",
+      );
+      expect(
+        lesson.pitfalls.length === 1
+          ? watch.tagName
+          : watch.querySelectorAll("li").length,
+      ).toBe(lesson.pitfalls.length === 1 ? "P" : lesson.pitfalls.length);
+      // The principle and its topics in the tinted panel.
+      const formal = sheet.querySelector(":scope > .lesson-formal");
+      if (formal) {
+        expect(formal.querySelector(":scope > h3")?.textContent).toBe(
+          "Principle and definitions",
+        );
+        expect(
+          formal.querySelectorAll(".lesson-principle > .lesson-topic > h4")
+            .length,
+        ).toBeGreaterThan(0);
+      }
+      // Nothing of the app's other lesson layout, and no partner note.
+      expect(
+        sheet.querySelector(".reference-lesson, .lesson-partner"),
+      ).toBeNull();
+    });
+  });
+
+  it("links glossary words to definitions in the document", () => {
+    const words = [...doc.querySelectorAll("main .glossary-term")];
+    expect(words.length).toBeGreaterThan(0);
+    const ids = [...doc.querySelectorAll("[id]")].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const word of words) {
+      expect(word.tagName).toBe("BUTTON");
+      expect(word.getAttribute("type")).toBe("button");
+      expect(word.getAttribute("aria-label")).toMatch(
+        /, what does this mean\?$/,
+      );
+      const definition = doc.getElementById(
+        word.getAttribute("popovertarget")!,
+      )!;
+      expect(definition, word.textContent ?? "").not.toBeNull();
+      expect(definition.getAttribute("popover")).toBe("auto");
+      expect(definition.getAttribute("role")).toBe("dialog");
+      expect(
+        doc.getElementById(definition.getAttribute("aria-labelledby")!)
+          ?.textContent,
+      ).toBeTruthy();
+      expect(
+        definition.querySelector(".term-card-plain")?.textContent,
+      ).toBeTruthy();
+      const close = definition.querySelector("button.term-card-close")!;
+      expect(close.getAttribute("popovertarget")).toBe(definition.id);
+      expect(close.getAttribute("popovertargetaction")).toBe("hide");
+      expect(close.getAttribute("aria-label")).toBe("Close");
+    }
+  });
+
   it("keeps its headings in order", () => {
     let level = 1;
     for (const heading of doc.querySelectorAll("main h1, main h2, main h3, main h4")) {

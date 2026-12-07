@@ -286,40 +286,38 @@ html[data-ask="member"] .library-header nav a[data-member-link] {
   line-height: 1.25;
   text-wrap: balance;
 }
-.library-main h3 {
+/* A lesson sheet (web/lesson-sheet.css) sets its own type and rhythm, as
+   it does in the app: these page rules stop at its edge. */
+.library-main h3:where(:not(.problem-lesson *)) {
   margin: var(--space-5) 0 var(--space-2);
   font-size: var(--text-heading-3);
   line-height: 1.35;
 }
-.library-main h4 {
+.library-main h4:where(:not(.problem-lesson *)) {
   margin: var(--space-4) 0 var(--space-1);
   font-size: var(--text-heading-4);
   line-height: 1.4;
 }
-.library-main p,
-.library-main ul,
-.library-main ol {
+.library-main :is(p, ul, ol):where(:not(.problem-lesson *)) {
   margin: 0 0 var(--space-3);
 }
-.library-main ul,
-.library-main ol {
+.library-main :is(ul, ol):where(:not(.problem-lesson *)) {
   padding-inline-start: var(--space-5);
 }
-.library-main li + li {
+.library-main li + li:where(:not(.problem-lesson *)) {
   margin-top: var(--space-1);
 }
 
-/* A lesson: the app's reference lesson (content/ReferenceLesson.tsx). */
+/* A lesson: its title over its sheet (library/lesson-sheet.tsx), set as
+   the app sets a lesson (web/lesson-sheet.css). */
 .library-lesson + .library-lesson {
   margin-top: var(--space-7);
   padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);
 }
-.library-lesson .summary {
-  font-size: calc(var(--text-body) + 1px);
+.library-lesson > h2 {
+  margin-bottom: var(--space-5);
 }
-.library .worked-example,
-.library-example,
 .library-problem {
   margin: var(--space-4) 0;
   padding: var(--space-4);
@@ -328,11 +326,6 @@ html[data-ask="member"] .library-header nav a[data-member-link] {
   background: var(--color-surface-sunken);
   color: var(--color-on-surface-sunken);
 }
-.library .worked-example > h3,
-.library-example > h3 {
-  margin-top: 0;
-}
-.library .worked-answer,
 .library-answer {
   margin: var(--space-3) 0 0 !important;
   padding-top: var(--space-3);
@@ -357,6 +350,61 @@ html[data-ask="member"] .library-header nav a[data-member-link] {
 }
 :where(.library) svg text:not([fill]):not([style*="fill"]) {
   fill: var(--color-on-surface);
+}
+
+/* ---- Glossary words' definitions (library/glossary.tsx) ---------------- */
+
+/* A definition is a popover: a sheet from the bottom edge on a phone, a
+   card in the middle of a wider screen, as the app places a term's card
+   (web/ui/glossary.css). Its contents are the app's (glossary-term.css).
+   Without popovers (older browsers), the definitions read after their
+   block. */
+.library-term {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+@supports selector(:popover-open) {
+  /* Only hidden popovers inside: no box, so no gap in the sheet. */
+  .library-terms {
+    display: contents;
+  }
+  .library-term {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-width: none;
+    max-height: min(85dvh, 640px);
+    margin: 0;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    box-shadow: var(--shadow-overlay);
+  }
+  .library-term:not(:popover-open) {
+    display: none;
+  }
+  .library-term::backdrop {
+    background: var(--color-scrim);
+  }
+  @media (min-width: 768px) {
+    .library-term {
+      inset: 0;
+      width: min(400px, calc(100vw - 2 * var(--space-4)));
+      height: fit-content;
+      max-height: calc(100dvh - 2 * var(--space-4));
+      margin: auto;
+      border-width: 1px;
+      border-radius: var(--radius-panel);
+    }
+  }
 }
 
 /* ---- The film ------------------------------------------------------------ */
@@ -869,9 +917,7 @@ html:not([data-ask]) [data-map-link] {
 }
 
 @media (min-width: 768px) {
-  .library-problem,
-  .library-example,
-  .library .worked-example {
+  .library-problem {
     padding: var(--space-5);
   }
 }
