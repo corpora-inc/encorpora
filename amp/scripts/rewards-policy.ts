@@ -24,7 +24,15 @@ try {
     scope === "learner" ? { learnerId: id } : { classId: id },
     version,
   );
-  console.log(JSON.stringify({ scope, id, version, ...assigned }));
+  console.log(
+    JSON.stringify({
+      scope,
+      target: id,
+      version,
+      assignment: assigned.id,
+      assignedAt: assigned.assignedAt,
+    }),
+  );
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
