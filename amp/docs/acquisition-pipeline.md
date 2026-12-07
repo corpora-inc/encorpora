@@ -83,7 +83,8 @@ node src/acquisition/cli.mjs apply-batch < /private/commands.json
 process, each in its own transaction. A failed command is reported by its
 position and the rest still run; the exit status is 1 if any failed. Because
 every command is idempotent, send the same batch again after fixing the cause.
-Use it for a mailing: one `import-sent` per recipient.
+A mailing reserves each message before it leaves (below); `import-sent` is the
+repair path for sends that went out unrecorded.
 
 Commands are validated by `pipelineCommandSchema` in
 `src/acquisition/pipeline.ts`. Each mutation requires `email` and a stable
@@ -127,6 +128,32 @@ audit history. Never fabricate mail evidence or an approval reference.
    remains in flight, `reconcile-unsent` takes that reference and the unchanged
    contentHash. It returns the message to draft and requires fresh approval.
    Absence from a partial search or a timeout is insufficient evidence.
+
+### A mailing: reserve, send, confirm
+
+A hand mailing (a welcome batch, the weekly) is not a reviewed outreach draft,
+so it does not `claim`. Each message is recorded before it leaves, so the
+automatic follow-up job sees it at once (docs/parent-signup.md, "One message at
+a time"):
+
+1. `reserve-send` with purpose, intentKey, sender, recipient, subject, the
+   plain-text body and the approval `reference` (the founder's go for the
+   batch). Under the address's lock it records the message as `sending` and
+   returns its `id` and `claimId`, or refuses with an error that starts
+   `Held:` when the person had a message from us inside the window or has one
+   unresolved. It also refuses an unsubscribed or suppressed contact, and an
+   intent that already has a record other than a released reservation. A
+   replay of the same command returns the claim only while the reservation
+   still holds.
+2. Send the message once.
+3. `confirm-sent` with the id, claimId and the receipt, as for a claim.
+4. If the provider refused the send outright, `release-send` with the id,
+   claimId and a reason gives the reservation back (`cancelled`); the same
+   intent can be reserved again later. A send whose outcome is unknown is
+   never released: reconcile it from the mailbox (`reconcile-sent` or
+   `reconcile-unsent`). Until then it holds the person.
+
+`claim` holds the same rule, after its other checks.
 
 `record-event` with `hold` or `release` requires a reason and can set
 nextContactAt. A release removes only a manual hold; it cannot reverse opt-outs
