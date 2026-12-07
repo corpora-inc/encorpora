@@ -598,3 +598,104 @@ def test_a_migration_change_checks_migration_numbers_in_quick_mode(path):
     # holds both must run the test that reads the whole directory.
     assert 'tests/migration-names.test.ts' in plan([path], quick=True)['core']
     assert 'tests/migration-names.test.ts' not in plan(['amp/src/server/app.ts'], quick=True)['core']
+
+
+GRANT_READERS = 'tests/adult-grant-readers.test.ts'
+PAGE_LAYOUT = 'tests/page-layout.test.ts'
+
+
+@pytest.mark.parametrize('paths,guard', [
+    # #2741: the PR and queue ran 5 core files; main's full core failed the
+    # grant-reader inventory on a composed query in a changed source file.
+    (['amp/docs/signup-conversions.md', 'amp/src/advertising/google-account-conversions.ts',
+      'amp/src/advertising/milestone-job.ts', 'amp/src/advertising/milestone-measurement.ts',
+      'amp/tests/google-milestones.integration.ts', 'amp/tests/google-milestones.test.ts'], GRANT_READERS),
+    # #2720: a new stylesheet passed the PR and queue, then failed the page
+    # width guard on main.
+    (['amp/src/web/reimbursement.css', 'amp/src/web/ReceiptDetails.tsx',
+      'amp/src/billing/evidence/routes.ts', 'amp/migrations/0171-payment-student-name.sql'], PAGE_LAYOUT),
+])
+def test_quick_plans_of_the_prs_that_broke_main_run_the_guard_that_caught_them(paths, guard):
+    quick = plan(paths, quick=True)
+    assert guard in quick['core'], quick['core']
+    assert guard in plan(paths)['core']
+
+
+@pytest.mark.parametrize('path', [
+    'amp/src/advertising/google-account-conversions.ts', 'amp/src/server/app.ts',
+    'amp/src/web/features/account/Receipts.tsx', 'amp/src/math/engine.ts',
+    'amp/migrations/0999-new.sql', 'amp/scripts/signup-measurement.ts',
+    'amp/tests/fixtures/grant-readers.json', 'amp/tests/helpers/grant-reader-audit.ts',
+])
+def test_a_quick_plan_runs_the_grant_reader_inventory_for_anything_it_scans(path):
+    assert GRANT_READERS in plan([path], quick=True)['core']
+
+
+@pytest.mark.parametrize('path', ['amp/src/web/reimbursement.css', 'amp/src/web/features/practice/practice.css'])
+def test_a_quick_plan_runs_the_stylesheet_guards_for_any_web_stylesheet(path):
+    core = plan([path], quick=True)['core']
+    for guard in (PAGE_LAYOUT, 'tests/button-hover.test.ts', 'tests/danger-surface-token.test.ts'):
+        assert guard in core, guard
+
+
+@pytest.mark.parametrize('path', ['amp/src/web/app/Page.tsx', 'amp/src/web/ReceiptDetails.tsx'])
+def test_a_quick_plan_runs_the_page_layout_guard_for_web_components(path):
+    # page-layout also reads every web .ts/.tsx (in-page Back, Page frames).
+    assert PAGE_LAYOUT in plan([path], quick=True)['core']
+
+
+def test_guards_skip_files_they_never_read():
+    # The grant-reader scan reads code and SQL, not Python oracles or docs.
+    assert GRANT_READERS not in plan(['amp/scripts/point_plot_math_oracle.py'], quick=True)['core']
+    assert 'tests/button-hover.test.ts' not in plan(['amp/src/web/app/Page.tsx'], quick=True)['core']
+
+
+@pytest.mark.parametrize('path', [
+    'amp/docs/deployment.md', 'amp/tests/frontier.test.ts',
+    'amp/tests/trial-exhaustion.integration.ts', 'corpan/corpan-app/src/App.tsx',
+])
+def test_source_guards_stay_out_of_quick_plans_that_change_no_scanned_source(path):
+    core = plan([path], quick=True)['core']
+    assert GRANT_READERS not in core and PAGE_LAYOUT not in core
+
+
+def test_source_guards_keep_the_quick_plan_small():
+    quick = plan(['amp/src/web/reimbursement.css', 'amp/src/server/app.ts',
+                  'amp/migrations/0999-new.sql'], quick=True)
+    assert len(quick['core']) <= 15, quick['core']
+    assert len(quick['core']) < len(catalog(ROOT)['core']) // 10
+
+
+def test_quick_plan_fails_closed_if_a_source_guard_is_removed(tmp_path):
+    (tmp_path / 'amp/tests').mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/problem-type-complete.test.ts').write_text('')
+    (tmp_path / 'amp/tests/example.integration.ts').write_text('')
+    with pytest.raises(ValueError, match='required quick-check test is missing'):
+        plan(['amp/src/advertising/permission.ts'], root=tmp_path, quick=True)
+
+
+@pytest.mark.parametrize('path,guard', [
+    # Every email composer needs a preview: the scan covers src and scripts.
+    ('amp/src/foo/welcome-mail.ts', 'tests/email.test.ts'),
+    ('amp/scripts/followup-previews.ts', 'tests/email.test.ts'),
+    # Fixture auth stubs must export what src/web/auth.ts exports.
+    ('amp/src/web/auth.ts', 'tests/auth-stubs.test.ts'),
+    ('amp/scripts/fixture-server.ts', 'tests/auth-stubs.test.ts'),
+    # The newest migration's event CHECK must match the event vocabulary.
+    ('amp/migrations/0999-new.sql', 'tests/funnel-events.test.ts'),
+    ('amp/src/analytics/events.ts', 'tests/funnel-events.test.ts'),
+    # The committed family index lists exactly the descriptor files.
+    ('amp/src/families/new-family.ts', 'tests/family-index.test.ts'),
+])
+def test_a_quick_plan_runs_each_directory_scanning_guard_for_what_it_scans(path, guard):
+    assert guard in plan([path], quick=True)['core']
+
+
+def test_a_missing_guard_is_named(tmp_path):
+    (tmp_path / 'amp/tests').mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/problem-type-complete.test.ts').write_text('')
+    (tmp_path / 'amp/tests/example.integration.ts').write_text('')
+    with pytest.raises(ValueError, match='tests/adult-grant-readers.test.ts'):
+        plan(['amp/src/advertising/permission.ts'], root=tmp_path, quick=True)
