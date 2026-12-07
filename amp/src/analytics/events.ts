@@ -314,10 +314,15 @@ export const funnelPropsSchemas = {
   visit_sign_in_click: none,
   /** A visit picked up again in a later page. */
   visit_resume: none,
-  /** A visit couldn't start or go on: none on this server, or too many
-   * from one address. The visitor is offered sign-up instead. */
+  /** A visit couldn't start or go on, and the visitor is offered sign-up
+   * instead. Try it free's question before a visit
+   * (features/pitch/visit-available.ts): the server said visits are off
+   * ("off"), didn't answer in time ("timeout"), or the request failed
+   * ("network"). A visit already under way: none on this server
+   * ("unavailable", also every Try it free refusal recorded before
+   * 2026-12-07), or too many from one address ("busy"). */
   visit_unavailable: z.strictObject({
-    reason: z.enum(["unavailable", "busy"]),
+    reason: z.enum(["unavailable", "busy", "off", "timeout", "network"]),
   }),
   /** A visit's answers became a new learner's. */
   visit_carried: z.strictObject({

@@ -147,3 +147,27 @@ test("stored campaign context expires after ninety days without use", () => {
     undefined,
   );
 });
+
+test("a driven browser that says so is automated, whatever navigator.webdriver says", () => {
+  const f = fixture();
+  const identity = createBrowserIdentity(f.env);
+  assert.equal(identity.traffic(false), "external");
+  assert.equal(identity.traffic(true), "automated");
+  // scripts/lib/driven-browser.ts sets this before any page runs.
+  f.local.set("amp.analytics.traffic", "automated");
+  assert.equal(identity.automated(), true);
+  assert.equal(identity.traffic(false), "automated");
+  // Any other value, and storage a browser refuses, are a visitor's.
+  for (const value of ["Automated", "true", "1", ""]) {
+    f.local.set("amp.analytics.traffic", value);
+    assert.equal(identity.traffic(false), "external", value);
+  }
+  const refused = fixture();
+  refused.env.storage.getItem = () => {
+    throw new Error("storage refused");
+  };
+  assert.equal(createBrowserIdentity(refused.env).traffic(false), "external");
+  // Staff stay staff.
+  f.local.set("amp.analytics.traffic", "internal");
+  assert.equal(identity.traffic(true), "internal");
+});

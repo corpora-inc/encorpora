@@ -62,6 +62,20 @@ test("buffers events and sends one valid acknowledged batch", async () => {
   ]);
 });
 
+test("a browser our checks drive is sent as automated even with navigator.webdriver false", async () => {
+  track("try_click");
+  flush();
+  // jsdom's navigator is not driven: a visitor's.
+  expect((await sentBatches())[0].traffic).toBe("external");
+  resetAnalyticsForTests();
+  beacon.mockClear();
+  // As scripts/lib/driven-browser.ts sets it before any page runs.
+  localStorage.setItem("amp.analytics.traffic", "automated");
+  track("try_click");
+  flush();
+  expect((await sentBatches())[0].traffic).toBe("automated");
+});
+
 test("does not send a stored trial credential with diagnostics", async () => {
   localStorage.setItem("amp.trial", "a".repeat(43));
   track("map_view");
