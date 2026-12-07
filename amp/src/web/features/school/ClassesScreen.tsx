@@ -58,7 +58,7 @@ import { YearCalendar } from "./CalendarScreen";
 import { formatJoinCode, JoinClass } from "./join/JoinClass";
 import { ReplaceCode } from "./join/ReplaceCode";
 import { ClassExperienceSection } from "./classroom/ExperienceScreens";
-import { ClassRewardsSection } from "../rewards/RewardsSections";
+import { useRewardsSections } from "../rewards/sections-slot";
 import {
   FormNote,
   GradePicker,
@@ -589,6 +589,7 @@ export function ClassScreen() {
   // students it covers don't.
   const seatsNeeded =
     access.view.kind !== "start" && access.view.kind !== "waiting";
+  const rewards = useRewardsSections();
   if (!klass)
     return (
       <OrgFrame orgId={orgId} nav="classes" title="Class">
@@ -712,7 +713,13 @@ export function ClassScreen() {
           />
         )}
         <ClassExperienceSection classId={classId} family={family} />
-        <ClassRewardsSection orgId={orgId} classId={classId} family={family} />
+        {rewards && (
+          <rewards.ClassRewardsSection
+            orgId={orgId}
+            classId={classId}
+            family={family}
+          />
+        )}
         {schoolSettings && (
           <ul className={styles.settingsLinks}>
             {schoolSettings && (

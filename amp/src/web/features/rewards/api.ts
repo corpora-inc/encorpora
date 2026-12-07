@@ -20,8 +20,7 @@ import { request } from "../../lib/api";
 import { logAhead } from "../../lib/ahead";
 import { qk } from "../../lib/keys";
 import { queryClient } from "../../lib/query-client";
-import { useViewStore, viewScope } from "../school/view-store";
-import { periodOf, rewardRange } from "./period";
+import { loadRewardsSections } from "./sections-slot";
 
 /*
  * A class's rewards (docs/rewards.md), for its teacher and, a family being a
@@ -158,26 +157,14 @@ export function useRewardLeaveOff(session: Session, classId: string) {
   });
 }
 
-/** A report screen's reads, before it paints: the controls (whether rewards
- * are open here, and who is in the class) and the period this screen was
- * left on. A failure is logged and is the screen's to show. */
-export async function loadRewardsReport(
-  session: AuthSession,
-  classId: string,
-  pathname: string,
-) {
-  const period = periodOf(
-    useViewStore.getState().views[viewScope(session.accountId, pathname)]
-      ?.period,
-  );
-  const ahead = (options: { queryKey: readonly unknown[] }) =>
-    queryClient
-      .ensureQueryData(options as never)
-      .catch((error: unknown) =>
-        logAhead("The rewards report didn’t load ahead", error),
-      );
-  const rewards = (await ahead(rewardClassOptions(session, classId))) as
-    RewardClass | undefined;
-  if (rewards?.available)
-    await ahead(rewardReportOptions(session, classId, rewardRange(period)));
+/** A Settings screen's rewards, before it paints: the class's controls and,
+ * only where rewards are open to it, Settings → Rewards' code
+ * (sections-slot.ts). A failure is logged; the page paints without them. */
+export async function loadRewardClass(session: AuthSession, classId: string) {
+  const rewards = (await queryClient
+    .ensureQueryData(rewardClassOptions(session, classId))
+    .catch((error: unknown) =>
+      logAhead("This class’s rewards didn’t load ahead", error),
+    )) as RewardClass | undefined;
+  if (rewards?.available) await loadRewardsSections();
 }

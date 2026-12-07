@@ -8,6 +8,12 @@ import {
 } from "./api";
 import { shelfGame } from "./model";
 
+/** The arcade's screens: the router names only this module, so their
+ * chunks are listed here and never in the app's entry
+ * (scripts/check-bundle-budget.ts). They load beside the reads, once this
+ * module is here. */
+export const arcadeScreens = () => import("./ArcadeRoute");
+
 /**
  * What the arcade and a game in play paint first, fetched with the route.
  * With rewards off for this learner (the class's flag, or a policy without a
@@ -47,3 +53,15 @@ export async function gameLoader({
   const session = await rewardsOn(params.learnerId);
   await queryClient.fetchQuery(clockOptions(session, params.learnerId));
 }
+
+/** The arcade's one route: the arcade, or a game in play. */
+export const arcadeRouteLoader = ({
+  params,
+}: {
+  params: { learnerId: string; gameId?: string };
+}) =>
+  params.gameId
+    ? gameLoader({
+        params: { learnerId: params.learnerId, gameId: params.gameId },
+      })
+    : arcadeLoader({ params });

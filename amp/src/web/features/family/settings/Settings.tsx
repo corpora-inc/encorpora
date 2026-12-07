@@ -5,7 +5,7 @@ import { ChildrenSection } from "./Children";
 import { DevicesSection } from "./Devices";
 import { PeopleSection } from "./People";
 import { SchoolYearPart } from "./SchoolYear";
-import { FamilyRewardsSection } from "../../rewards/RewardsSections";
+import { useRewardsSections } from "../../rewards/sections-slot";
 
 /**
  * A family's Settings (`/family/<family>/settings`, the IA v2 spec, §3): the
@@ -21,6 +21,7 @@ import { FamilyRewardsSection } from "../../rewards/RewardsSections";
 export function FamilySettingsScreen() {
   const place = useFamilyPlace();
   const { data } = place;
+  const rewards = useRewardsSections();
   return (
     <FamilyFrame place={place} title="Settings">
       {data && (
@@ -39,7 +40,7 @@ export function FamilySettingsScreen() {
           />
           <PeopleSection place={place} />
           <SchoolYearPart place={place} />
-          <FamilyRewardsSection place={place} />
+          {rewards && <rewards.FamilyRewardsSection place={place} />}
           <DevicesSection place={place} />
           <AccountSections plan={null} part="rest" />
         </div>

@@ -50,6 +50,7 @@ async function ownFamily(session: AuthSession) {
 export function familyRoutes(root: AnyRoute) {
   const screens = () => import("../features/family/screens");
   const payHosts = () => import("../features/pay/hosts");
+  const rewardsReport = () => import("../features/rewards/report-route");
   const screen = (name: string) =>
     lazyRouteComponent(screens as never, name as never);
   const landing = createRoute({
@@ -248,7 +249,7 @@ export function familyRoutes(root: AnyRoute) {
         { presenceOptions },
         { experienceOptions },
         { secondParentOptions },
-        { rewardClassOptions },
+        { loadRewardClass },
       ] = await Promise.all([
         import("../features/school/api"),
         import("../features/school/classes/api"),
@@ -271,8 +272,9 @@ export function familyRoutes(root: AnyRoute) {
           : null,
         preload(presenceOptions(session, { org: own.org, class: own.id })),
         preload(experienceOptions(session, { kind: "class", id: own.id })),
-        // Rewards, where they are open to the family (only that, elsewhere).
-        preload(rewardClassOptions(session, own.id)),
+        // Rewards, and their section's code, only where they are open to
+        // the family.
+        loadRewardClass(session, own.id),
         data?.capabilities.manageSecondParent
           ? preload(secondParentOptions(session))
           : null,
@@ -363,25 +365,14 @@ export function familyRoutes(root: AnyRoute) {
       createRoute({
         getParentRoute: () => family,
         path: "rewards",
-        loader: async ({ context, params, location }) => {
-          const { session } = context as unknown as { session: AuthSession };
-          const id = (params as { family: string }).family;
-          const [data, me] = await Promise.all([
-            queryClient
-              .ensureQueryData(familyOptions(session, id))
-              .catch(orNull("The family")),
-            queryClient
-              .ensureQueryData(meOptions(session))
-              .catch(orNull("Your account")),
-          ]);
-          const own = ownClassOf(me?.signedIn ? me : null, id, data);
-          if (!own) return;
-          await (
-            await import("../features/rewards/api")
-          ).loadRewardsReport(session, own.id, location.pathname);
-        },
+        loader: async ({ context, params, location }) =>
+          (await rewardsReport()).loadFamilyRewardsReport(
+            (context as unknown as { session: AuthSession }).session,
+            (params as { family: string }).family,
+            location.pathname,
+          ),
         component: lazyRouteComponent(
-          () => import("../features/rewards/RewardsScreens"),
+          () => rewardsReport().then((report) => report.rewardsScreens()),
           "FamilyRewardsScreen",
         ),
       }),

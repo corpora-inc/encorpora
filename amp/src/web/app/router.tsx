@@ -974,31 +974,22 @@ const workbookResults = createRoute({
   ),
 });
 /** The arcade (features/games, docs/rewards.md "Games"): the games a market
- * visit buys time for, and a game in play. Behind the rewards flag: with
- * rewards off for the learner, the loader finds no arcade (not found), and
- * nothing links here. The screens and the games are their own chunks, so
- * practice carries none of it. */
+ * visit buys time for (`/learners/<learner>/arcade`), and a game in play
+ * (`…/arcade/<game>`). One route for both, so the app's entry carries one.
+ * Behind the rewards flag: with rewards off for the learner, the loader
+ * finds no arcade (not found), and nothing links here. The screens and the
+ * games are their own chunks, so practice carries none of it. */
 const gamesLoaders = () => import("../features/games/loaders");
 const arcade = createRoute({
   getParentRoute: () => root,
-  path: "/learners/$learnerId/arcade",
+  path: "/learners/$learnerId/arcade/{-$gameId}",
   staticData: { space: "learner" },
   beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
-  loader: async ({ params }) => (await gamesLoaders()).arcadeLoader({ params }),
+  loader: async ({ params }) =>
+    (await gamesLoaders()).arcadeRouteLoader({ params }),
   component: lazyRouteComponent(
-    () => import("../features/games/ArcadeScreen"),
-    "ArcadeScreen",
-  ),
-});
-const arcadeGame = createRoute({
-  getParentRoute: () => root,
-  path: "/learners/$learnerId/arcade/$gameId",
-  staticData: { space: "learner" },
-  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
-  loader: async ({ params }) => (await gamesLoaders()).gameLoader({ params }),
-  component: lazyRouteComponent(
-    () => import("../features/games/GameScreen"),
-    "GameScreen",
+    () => gamesLoaders().then((games) => games.arcadeScreens()),
+    "ArcadeRoute",
   ),
 });
 /** The account (`/account`, the IA v2 spec, §4): one page for every adult,
@@ -1273,7 +1264,7 @@ const schoolClassSettings = createRoute({
       school,
       { experienceOptions },
       { gradebookOptions },
-      { rewardClassOptions },
+      { loadRewardClass },
     ] = await Promise.all([
       import("../features/school/api"),
       import("../features/school/classroom/api"),
@@ -1285,8 +1276,9 @@ const schoolClassSettings = createRoute({
     const small = org?.kind === "family" || org?.solo === true;
     await Promise.all([
       preload(experienceOptions(session, { kind: "class", id: params.class })),
-      // Rewards, where they are open to the class (only that, elsewhere).
-      preload(rewardClassOptions(session, params.class)),
+      // Rewards, and their section's code, only where they are open to the
+      // class.
+      loadRewardClass(session, params.class),
       small && preload(school.calendarOptions(session, params.org)),
       org?.kind === "family" &&
         preload(gradebookOptions(session, params, undefined)),
@@ -1481,19 +1473,20 @@ const schoolClassExperience = createRoute({
   path: "experience",
   component: lazyRouteComponent(classroomScreens, "ClassExperienceScreen"),
 });
+const rewardsReport = () => import("../features/rewards/report-route");
 /** The class's rewards report: who spent how much of their time in the
  * market and games, beside practice. Its reads arrive with it. */
 const schoolClassRewards = createRoute({
   getParentRoute: () => schoolClass,
   path: "rewards",
   loader: async ({ context, params, location }) =>
-    (await import("../features/rewards/api")).loadRewardsReport(
+    (await rewardsReport()).loadRewardsReport(
       (context as { session: AuthSession }).session,
       params.class,
       location.pathname,
     ),
   component: lazyRouteComponent(
-    () => import("../features/rewards/RewardsScreens"),
+    () => rewardsReport().then((report) => report.rewardsScreens()),
     "ClassRewardsScreen",
   ),
 });
@@ -2017,7 +2010,6 @@ export const router = createRouter({
     workbookDay,
     workbookResults,
     arcade,
-    arcadeGame,
     accountHub.addChildren([...accountOverlays(accountHub)]),
     invoiceArkansas,
     invoiceArizona,
