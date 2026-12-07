@@ -5,11 +5,13 @@ import { ChildrenSection } from "./Children";
 import { DevicesSection } from "./Devices";
 import { PeopleSection } from "./People";
 import { SchoolYearPart } from "./SchoolYear";
+import { FamilyRewardsSection } from "../../rewards/RewardsSections";
 
 /**
  * A family's Settings (`/family/<family>/settings`, the IA v2 spec, §3): the
  * family's one settings hub, one page. Children (where per-child pay is),
- * then Plan, People, School year, Devices, and Privacy and Account last,
+ * then Plan, People, School year, Rewards (only where they are open to the
+ * family), Devices, and Privacy and Account last,
  * one row each. Every row opens an overlay over this page, a sheet in
  * history state or a routed overlay under its address, and nothing here
  * navigates away, except a child's Progress and the tutoring group, which
@@ -37,6 +39,7 @@ export function FamilySettingsScreen() {
           />
           <PeopleSection place={place} />
           <SchoolYearPart place={place} />
+          <FamilyRewardsSection place={place} />
           <DevicesSection place={place} />
           <AccountSections plan={null} part="rest" />
         </div>

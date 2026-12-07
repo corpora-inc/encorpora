@@ -1,0 +1,133 @@
+/* A class's rewards: its controls in the Student experience's rows
+   (classroom/Experience.module.css), and its report. Tokens only. */
+.section {
+  max-width: var(--page-standard);
+}
+.controls {
+  display: grid;
+  min-width: 0;
+}
+/* The switch is the section's first line: its rows' hairline starts under
+   it, so the line above it is the heading's, not a rule. */
+.switchRow {
+  border-top: 0;
+  padding-top: 0;
+}
+/* A control and what depends on it, stacked; each dependent folds open
+   under it (ui/Reveal), never beside it. */
+.control {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+.sub {
+  padding-top: var(--space-3);
+}
+/* A value this reader can see but not change: the stepper's height, so a
+   second parent's page has the same rhythm. */
+.fixed {
+  display: flex;
+  align-items: center;
+  min-height: var(--field-height);
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+}
+.leaveOff {
+  grid-template-columns: minmax(0, 1fr);
+}
+.none {
+  margin: 0;
+  color: var(--color-subtle-text);
+  font-size: var(--text-table);
+}
+
+.screen {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.report {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.periods {
+  max-width: 360px;
+}
+.reportBody {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+.reportBody[aria-busy="true"] {
+  opacity: 0.6;
+}
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+/* The share: a bar in a fixed column, its percent at the end, so a row's
+   number lines up with every other row's. */
+.share {
+  display: grid;
+  grid-template-columns: minmax(48px, 1fr) 4ch;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+.shareTrack {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-meter) 18%, transparent);
+}
+.sharePercent {
+  font-size: var(--text-table);
+  font-variant-numeric: var(--numeric);
+  font-weight: 650;
+  line-height: 1;
+  text-align: end;
+}
+/* A phone's row: the name and share on one line, then two quiet lines. */
+.card {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-3);
+}
+.cardHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 40%);
+  align-items: center;
+  gap: var(--space-3);
+}
+.cardLine {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  font-variant-numeric: var(--numeric);
+  line-height: 1.4;
+}
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+.skeletonStats {
+  height: 72px;
+  border-radius: var(--radius-control);
+}
+.skeletonRow {
+  height: 52px;
+  border-radius: var(--radius-control);
+}
+@media (max-width: 639px) {
+  .skeletonRow {
+    height: 84px;
+  }
+}

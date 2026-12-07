@@ -248,11 +248,13 @@ export function familyRoutes(root: AnyRoute) {
         { presenceOptions },
         { experienceOptions },
         { secondParentOptions },
+        { rewardClassOptions },
       ] = await Promise.all([
         import("../features/school/api"),
         import("../features/school/classes/api"),
         import("../features/school/classroom/api"),
         import("../features/second-parent/api"),
+        import("../features/rewards/api"),
       ]);
       const org = await queryClient
         .ensureQueryData(orgOptions(session, own.org))
@@ -269,6 +271,8 @@ export function familyRoutes(root: AnyRoute) {
           : null,
         preload(presenceOptions(session, { org: own.org, class: own.id })),
         preload(experienceOptions(session, { kind: "class", id: own.id })),
+        // Rewards, where they are open to the family (only that, elsewhere).
+        preload(rewardClassOptions(session, own.id)),
         data?.capabilities.manageSecondParent
           ? preload(secondParentOptions(session))
           : null,
@@ -354,6 +358,33 @@ export function familyRoutes(root: AnyRoute) {
       leaf("workbooks", "FamilyWorkbooksScreen"),
       leaf("workbooks/$date", "FamilyMarkingScreen"),
       leaf("reports/grades", "FamilyGradesScreen"),
+      // The family's rewards report, from Settings → Rewards: its own
+      // class's, with its reads before it paints.
+      createRoute({
+        getParentRoute: () => family,
+        path: "rewards",
+        loader: async ({ context, params, location }) => {
+          const { session } = context as unknown as { session: AuthSession };
+          const id = (params as { family: string }).family;
+          const [data, me] = await Promise.all([
+            queryClient
+              .ensureQueryData(familyOptions(session, id))
+              .catch(orNull("The family")),
+            queryClient
+              .ensureQueryData(meOptions(session))
+              .catch(orNull("Your account")),
+          ]);
+          const own = ownClassOf(me?.signedIn ? me : null, id, data);
+          if (!own) return;
+          await (
+            await import("../features/rewards/api")
+          ).loadRewardsReport(session, own.id, location.pathname);
+        },
+        component: lazyRouteComponent(
+          () => import("../features/rewards/RewardsScreens"),
+          "FamilyRewardsScreen",
+        ),
+      }),
       // Settings, and the overlays its rows open over it (billing, privacy,
       // sign-in, deleting the account, Pay): Settings stays mounted behind.
       settings.addChildren([...accountOverlays(settings)]),

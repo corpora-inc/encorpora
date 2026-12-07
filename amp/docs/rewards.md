@@ -18,6 +18,12 @@ A class's controls (`amp_reward_class_settings`):
 
 A learner in several classes is on only when at least one class turned rewards on and none turned them off. Every class's market rule must hold, and the smallest play cap applies.
 
+**Where the controls exist at all.** While the market and avatars are being built, `AMP_REWARDS` decides which classes' adults see rewards (`src/rewards/availability.ts`). Unset or `off`: none, and every screen is as before. `all`: every class and family. Otherwise a comma-separated list of class or org ids (a school, a district or a family's org opens every class under it). An invalid value stops the server. Where rewards aren't open, `GET …/rewards` answers `{ "available": false }` and the other class routes answer 404.
+
+**One child left off.** An adult can leave one student off rewards in their class. The list is the `rewardsLeftOff` key of the class's row in `amp_scope_settings`, beside the classroom settings, like the standings' `leftOff`. Left off in any of their classes, a learner has rewards off: nothing is earned and the market stays shut. Their points and items stay theirs.
+
+**The adult's screens.** A teacher's class Settings and a family's Settings have a Rewards section (`src/web/features/rewards/`): one switch, then when the market opens, the day's game time and who is left off. Each choice saves at once. The report is at `/school/<org>/classes/<class>/rewards` and `/family/<family>/rewards`: per student, minutes practicing, in the market and in games, points earned and spent, and the market's share of the time. `npm run test:rewards-adult-ui` checks both in a browser.
+
 ## The policy
 
 `src/rewards/policy.ts` holds every number in one validated, frozen, versioned object. It follows the pattern of `learning/frontier-policy.ts`. A changed number is a new version. Each ledger row records the version that paid it.
@@ -94,9 +100,10 @@ Class routes go through the school route table (`defineSchoolRoute`, `can`). A t
 
 | Method and path (`/api/v1/school/classes/:class/rewards…`) | Action | Does |
 | --- | --- | --- |
-| `GET` | `settings.read` | the class's controls |
+| `GET` | `settings.read` | `available`; where open, the class's controls, `canEdit` and its students with `leftOff` |
 | `POST` | `settings.write` | change what the body names |
-| `GET /students?from&to` | `grades.read` | per student: points earned and spent, balance, market and game minutes, practice minutes and the market's share of the time |
+| `POST /students/:student` | `settings.write` | `{leftOff}`: leave one student off rewards, or bring them back |
+| `GET /students?from&to` | `grades.read` | per student, by name: points earned and spent, balance, market and game minutes, practice minutes and the market's share of the time |
 
 ## Privacy
 

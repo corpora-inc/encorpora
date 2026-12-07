@@ -14,6 +14,7 @@ import {
 import {
   learnerRewardSettings,
   marketScheduleOpen,
+  REWARDS_LEFT_OFF_KEY,
   settingsFromRow,
   type LearnerRewardSettings,
   type SettingsRow,
@@ -115,7 +116,7 @@ export class RewardStore {
   ) {}
 
   /** Null when rewards are off for this learner: no class of theirs turned
-   * them on, one turned them off, or they have no class. */
+   * them on, one turned them off or left them off, or they have no class. */
   context(): Promise<RewardContext | null> {
     this.loaded ??= this.load();
     return this.loaded;
@@ -123,15 +124,22 @@ export class RewardStore {
   private async load(): Promise<RewardContext | null> {
     const rows = (
       await this.db.query(
-        `SELECT c.id AS class_id,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.daily_play_minutes
+        `SELECT c.id AS class_id,s.enabled,s.market_opens,s.market_days,s.practice_answers,s.daily_play_minutes,
+           COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
          JOIN amp_orgs o ON o.id=c.org_id
          LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id
+         LEFT JOIN amp_scope_settings ss ON ss.scope_kind='class' AND ss.scope_id=c.id
          WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}`,
-        [this.learnerId],
+        [this.learnerId, REWARDS_LEFT_OFF_KEY],
       )
-    ).rows as (Partial<SettingsRow> & { class_id: string })[];
+    ).rows as (Partial<SettingsRow> & {
+      class_id: string;
+      left_off: boolean;
+    })[];
+    // An adult left this learner off in one of their classes: off.
+    if (rows.some((row) => row.left_off)) return null;
     const configured = rows.filter((row) => row.enabled != null);
     const settings = learnerRewardSettings(
       configured.map((row) => settingsFromRow(row as SettingsRow)),

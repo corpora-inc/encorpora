@@ -71,6 +71,7 @@ import { registerResearchPilotRoutes } from "../research/pilot-routes.js";
 import { registerVisitRoutes } from "./visit/routes.js";
 import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
+import { rewardsAvailability } from "../rewards/availability.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
 function trustedProxies(value: string | undefined) {
@@ -102,6 +103,8 @@ if (!development && process.env.AMP_HOSTED_PILOT_READY !== "true")
 const accountsConfig =
   authMode === "accounts" ? accountsConfiguration(process.env) : undefined;
 const cleverConfig = cleverConfiguration(process.env, accountsConfig);
+/** Rewards' adult controls are nowhere until listed (rewards/availability.ts). */
+const rewards = rewardsAvailability(process.env);
 /** LMS Connect is off until enabled; it needs Clever and API v3.1. */
 const lmsConnect = lmsConnectEnabled(process.env);
 if (lmsConnect && !cleverConfig)
@@ -241,6 +244,7 @@ await registerSchoolRoutes(app, {
     ...(cleverConfig && lmsConnect
       ? { lms: { environment: cleverConfig.environment } }
       : {}),
+    ...(rewards ? { rewards } : {}),
     secret: linkSecret,
     origin: accounts?.config.baseURL ?? "",
     origins: schoolPageOrigins,

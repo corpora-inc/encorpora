@@ -43,6 +43,13 @@ export function applyRewardSettings(
   return next;
 }
 
+/** The class-scope key, in `amp_scope_settings` beside the classroom
+ * settings, listing the roster people an adult left off rewards. Like the
+ * standings' `leftOff` (schools/classroom-settings.ts): `resolveSettings`
+ * reads only its own keys, and every writer there keeps the others. Left off
+ * in any of their classes, a learner has rewards off. */
+export const REWARDS_LEFT_OFF_KEY = "rewardsLeftOff";
+
 export type SettingsRow = {
   enabled: boolean;
   market_opens: RewardSettings["marketOpens"];
@@ -62,8 +69,8 @@ export function settingsFromRow(row: SettingsRow): RewardSettings {
 
 /** What a learner's classes decide together, or null when rewards are off
  * for them. Rewards are on when at least one of their classes turned them
- * on and none turned them off; every class's market rule must hold, and the
- * smallest play cap wins. */
+ * on and none turned them off (or left this learner off); every class's
+ * market rule must hold, and the smallest play cap wins. */
 export type LearnerRewardSettings = {
   schedules: Pick<
     RewardSettings,

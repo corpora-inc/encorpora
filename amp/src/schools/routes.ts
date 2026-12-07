@@ -51,6 +51,7 @@ import {
 } from "./classroom-routes.js";
 import type { Repository } from "../server/repository.js";
 import { defineRewardClassRoutes } from "../rewards/class-routes.js";
+import type { RewardsAvailability } from "../rewards/availability.js";
 import type { WorkbookRenderer } from "../workbook/pdf.js";
 import {
   canList,
@@ -122,6 +123,9 @@ export type SchoolServices = {
   /** Clever LMS Connect, once enabled for the app
    * (`AMP_CLEVER_LMS_CONNECT=enabled`). Absent: no LMS screens or routes. */
   lms?: { environment: "sandbox" | "production" };
+  /** Where a class's adults may see and turn on rewards (`AMP_REWARDS`,
+   * rewards/availability.ts). Absent: nowhere. */
+  rewards?: RewardsAvailability;
 };
 export type SchoolRoute = {
   method: "GET" | "POST";

@@ -8,7 +8,10 @@ import { registerFamilyRoutes } from "../src/family/routes.js";
 import { generateProblem } from "../src/math/engine.js";
 import { catalogItem } from "../src/rewards/catalog.js";
 import { assignRewardPolicy } from "../src/rewards/store.js";
-import { registerSchoolRoutes } from "../src/schools/routes.js";
+import {
+  registerSchoolRoutes,
+  type SchoolServices,
+} from "../src/schools/routes.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
@@ -37,7 +40,13 @@ test(
     });
     const app = buildApp({ repository: learning, authenticate });
     await registerFamilyRoutes(app, { pool: db, authenticate });
-    await registerSchoolRoutes(app, { pool: db, authenticate });
+    // Open everywhere (AMP_REWARDS=all), unless a test narrows it.
+    const services: SchoolServices = {
+      secret: randomUUID(),
+      origin: "",
+      rewards: "all",
+    };
+    await registerSchoolRoutes(app, { pool: db, authenticate, services });
     await app.ready();
     t.after(async () => {
       await app.close();
@@ -217,7 +226,76 @@ test(
         assert.equal(await rewardRows(maya.learnerId), "0");
         const classSettings = await get(settings(maya.classId), maya.parent);
         assert.equal(classSettings.statusCode, 200, classSettings.body);
+        assert.equal(classSettings.json().available, true);
         assert.equal(classSettings.json().settings.enabled, false);
+        assert.equal(classSettings.json().canEdit, true);
+        assert.deepEqual(
+          classSettings
+            .json()
+            .students.map((s: { name: string; leftOff: boolean }) => [
+              s.name,
+              s.leftOff,
+            ]),
+          [["Maya", false]],
+        );
+      },
+    );
+
+    await t.test(
+      "not open to a class (AMP_REWARDS): its adults see nothing and change nothing",
+      async () => {
+        const report = `${settings(maya.classId)}/students?from=2026-01-01&to=2026-12-31`;
+        const person = (await get(settings(maya.classId), maya.parent)).json()
+          .students[0].id as string;
+        try {
+          for (const rewards of [undefined, new Set([kai.classId])]) {
+            services.rewards = rewards;
+            const closed = await get(settings(maya.classId), maya.parent);
+            assert.equal(closed.statusCode, 200, closed.body);
+            assert.deepEqual(closed.json(), { available: false });
+            for (const response of [
+              await post(settings(maya.classId), maya.parent, {
+                enabled: true,
+              }),
+              await post(
+                `${settings(maya.classId)}/students/${person}`,
+                maya.parent,
+                {
+                  leftOff: true,
+                },
+              ),
+              await get(report, maya.parent),
+            ])
+              assert.equal(response.statusCode, 404, response.body);
+          }
+          assert.equal(
+            (
+              await db.query(
+                "SELECT count(*)::int AS n FROM amp_reward_class_settings WHERE class_id=$1",
+                [maya.classId],
+              )
+            ).rows[0].n,
+            0,
+            "nothing was written",
+          );
+          // Listed by its family's org: open to the family's class.
+          const org = (
+            await db.query("SELECT org_id FROM amp_classes WHERE id=$1", [
+              maya.classId,
+            ])
+          ).rows[0].org_id as string;
+          services.rewards = new Set([org]);
+          assert.equal(
+            (await get(settings(maya.classId), maya.parent)).json().available,
+            true,
+          );
+          assert.equal(
+            (await get(settings(kai.classId), kai.parent)).json().available,
+            false,
+          );
+        } finally {
+          services.rewards = "all";
+        }
       },
     );
 
@@ -701,6 +779,67 @@ test(
     );
 
     await t.test(
+      "one child left off: no points and no market for them, and back again",
+      async () => {
+        const person = (await get(settings(maya.classId), maya.parent)).json()
+          .students[0].id as string;
+        const leave = (leftOff: boolean, account = maya.parent) =>
+          post(`${settings(maya.classId)}/students/${person}`, account, {
+            leftOff,
+          });
+        // Only the class's own adult, and only a student of the class.
+        assert.equal((await leave(true, kai.parent)).statusCode, 404);
+        assert.equal(
+          (
+            await post(
+              `${settings(maya.classId)}/students/${randomUUID()}`,
+              maya.parent,
+              { leftOff: true },
+            )
+          ).statusCode,
+          404,
+        );
+        assert.equal((await leave(true, mayaToken)).statusCode, 401);
+        const balance = (await get(rewards(maya.learnerId), maya.parent)).json()
+          .balance as number;
+        const off = await leave(true);
+        assert.equal(off.statusCode, 200, off.body);
+        assert.deepEqual(off.json(), { id: person, leftOff: true });
+        assert.equal(
+          (await get(settings(maya.classId), maya.parent)).json().students[0]
+            .leftOff,
+          true,
+        );
+        // The class's switch is still on; this one child has rewards off.
+        assert.deepEqual(
+          (await get(rewards(maya.learnerId), mayaToken)).json(),
+          { enabled: false },
+        );
+        const count = (await ledger(maya.learnerId)).length;
+        const quiet = await answer(maya.parent, maya.learnerId);
+        assert.equal(quiet.body.correct, true);
+        assert.equal("reward" in quiet.body, false);
+        assert.equal((await ledger(maya.learnerId)).length, count);
+        // Beside the class's other settings, which stay as they were.
+        const values = async () =>
+          (
+            await db.query(
+              `SELECT "values" FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1`,
+              [maya.classId],
+            )
+          ).rows[0].values as Record<string, unknown>;
+        const { rewardsLeftOff, ...others } = await values();
+        assert.deepEqual(rewardsLeftOff, [person]);
+        // Back: earning resumes, and their points were theirs all along.
+        assert.equal((await leave(false)).statusCode, 200);
+        const back = await answer(maya.parent, maya.learnerId);
+        assert.equal(back.body.reward.earned, 1);
+        assert.equal(back.body.reward.balance, balance + 1);
+        assert.deepEqual(await values(), others);
+      },
+    );
+
+    await t.test(
       "the teacher's report: points, market and game time, practice",
       async () => {
         const today = new Date().toISOString().slice(0, 10);
@@ -710,6 +849,8 @@ test(
         );
         assert.equal(report.statusCode, 200, report.body);
         const [row] = report.json().students;
+        assert.equal(row.name, "Maya");
+        assert.equal(row.leftOff, false);
         const entries = await ledger(maya.learnerId);
         assert.equal(
           row.earned,

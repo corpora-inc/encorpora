@@ -75,6 +75,7 @@
     "test:student-signals-ui": "tsx scripts/verify-student-signals-ui.ts",
     "test:session-report-ui": "tsx scripts/verify-session-report-ui.ts",
     "test:allow-colorful-ui": "tsx scripts/verify-allow-colorful-ui.ts",
+    "test:rewards-adult-ui": "tsx scripts/verify-rewards-adult-ui.ts",
     "build": "npm run build:lesson-index && npm run lint:controls && npm run lint:navigation && npm run check:document-routes && npm run tsc && vite build && npm run build:public-pathways",
     "versus:check": "tsx scripts/versus-check.ts",
     "versus:catalog": "tsx scripts/versus-catalog.ts",

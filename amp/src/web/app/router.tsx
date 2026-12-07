@@ -1241,17 +1241,24 @@ const schoolClassSettings = createRoute({
   // what its children see.
   loader: async ({ context, params }) => {
     const session = (context as { session: AuthSession }).session;
-    const [school, { experienceOptions }, { gradebookOptions }] =
-      await Promise.all([
-        import("../features/school/api"),
-        import("../features/school/classroom/api"),
-        import("../features/school/classes/teacher-api"),
-      ]);
+    const [
+      school,
+      { experienceOptions },
+      { gradebookOptions },
+      { rewardClassOptions },
+    ] = await Promise.all([
+      import("../features/school/api"),
+      import("../features/school/classroom/api"),
+      import("../features/school/classes/teacher-api"),
+      import("../features/rewards/api"),
+    ]);
     const org = (await preload(school.orgOptions(session, params.org))) as
       { kind?: string; solo?: boolean } | undefined;
     const small = org?.kind === "family" || org?.solo === true;
     await Promise.all([
       preload(experienceOptions(session, { kind: "class", id: params.class })),
+      // Rewards, where they are open to the class (only that, elsewhere).
+      preload(rewardClassOptions(session, params.class)),
       small && preload(school.calendarOptions(session, params.org)),
       org?.kind === "family" &&
         preload(gradebookOptions(session, params, undefined)),
@@ -1445,6 +1452,22 @@ const schoolClassExperience = createRoute({
   getParentRoute: () => schoolClass,
   path: "experience",
   component: lazyRouteComponent(classroomScreens, "ClassExperienceScreen"),
+});
+/** The class's rewards report: who spent how much of their time in the
+ * market and games, beside practice. Its reads arrive with it. */
+const schoolClassRewards = createRoute({
+  getParentRoute: () => schoolClass,
+  path: "rewards",
+  loader: async ({ context, params, location }) =>
+    (await import("../features/rewards/api")).loadRewardsReport(
+      (context as { session: AuthSession }).session,
+      params.class,
+      location.pathname,
+    ),
+  component: lazyRouteComponent(
+    () => import("../features/rewards/RewardsScreens"),
+    "ClassRewardsScreen",
+  ),
 });
 const schoolClassWorkbooks = createRoute({
   getParentRoute: () => schoolClass,
@@ -1908,6 +1931,7 @@ export const router = createRouter({
       schoolClassCards,
       schoolClassStudentCard,
       schoolClassExperience,
+      schoolClassRewards,
       schoolClassWorkbooks,
       schoolClassMarks,
       schoolClassMissing,

@@ -58,6 +58,7 @@ import { YearCalendar } from "./CalendarScreen";
 import { formatJoinCode, JoinClass } from "./join/JoinClass";
 import { ReplaceCode } from "./join/ReplaceCode";
 import { ClassExperienceSection } from "./classroom/ExperienceScreens";
+import { ClassRewardsSection } from "../rewards/RewardsSections";
 import {
   FormNote,
   GradePicker,
@@ -711,6 +712,7 @@ export function ClassScreen() {
           />
         )}
         <ClassExperienceSection classId={classId} family={family} />
+        <ClassRewardsSection orgId={orgId} classId={classId} family={family} />
         {schoolSettings && (
           <ul className={styles.settingsLinks}>
             {schoolSettings && (
