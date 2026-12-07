@@ -627,6 +627,17 @@ export async function recordAttempt(
   };
   const before = await tx.masteredSkills();
   await tx.saveAttempt(outcome);
+  // Points for the answer, in this transaction (docs/rewards.md). Off for
+  // the learner: nothing is written and the response is unchanged.
+  const credit = await tx.rewards?.().creditAnswer({
+    attemptId: outcome.id,
+    problemId: outcome.problemId,
+    skillId: outcome.skillId,
+    correct: outcome.correct,
+    help: outcome.help,
+    source: "app",
+  });
+  const reward = credit ? { reward: credit } : {};
   // A mastery moment: this answer made a previously missed skill
   // review-ready. Shown once, with the answer; never stored.
   const mastered =
@@ -635,6 +646,7 @@ export async function recordAttempt(
   return mastered
     ? {
         ...withGlossary(outcome),
+        ...reward,
         mastered: {
           skillId: outcome.skillId,
           title:
@@ -642,7 +654,7 @@ export async function recordAttempt(
             outcome.skillId,
         },
       }
-    : withGlossary(outcome);
+    : { ...withGlossary(outcome), ...reward };
 }
 
 /** The help an answer had, in a fixed order: what the server recorded (a

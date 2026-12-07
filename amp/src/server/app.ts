@@ -10,6 +10,7 @@ import {
 } from "../learning/practice-policy.js";
 import fp from "fastify-plugin";
 import { registerBookRoutes } from "../books/routes.js";
+import { registerRewardRoutes } from "../rewards/routes.js";
 import {
   printableSkills,
   registerWorkbookRoutes,
@@ -865,6 +866,7 @@ function routes(app: FastifyInstance, options: AppOptions) {
     renderer: options.workbookRenderer,
     publicUrl: options.publicUrl,
   });
+  registerRewardRoutes(app, { repository: options.repository, parent });
 }
 
 export { answerHelp, hintSupport, withGlossary } from "./practice-serve";

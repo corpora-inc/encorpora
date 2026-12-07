@@ -37,6 +37,7 @@ import {
   type ReconcileInput,
 } from "./contracts.js";
 import type { PackSigner } from "./signing.js";
+import { RewardStore } from "../rewards/store.js";
 
 export function supportedOfflineTemplates(
   input: IssueInput,
@@ -441,6 +442,14 @@ export class OfflineRepository {
                 ],
               )
             ).rows[0];
+            // Points for an offline answer when it syncs (docs/rewards.md),
+            // in this transaction; off for the learner, nothing is written.
+            await new RewardStore(c, learner).creditAnswer({
+              problemId: attempt.problemId,
+              skillId: problem.public.skillId,
+              correct: saved.correct,
+              source: "offline",
+            });
             result = {
               requestId: attempt.requestId,
               problemId: attempt.problemId,

@@ -50,6 +50,7 @@ import {
   registerStudentStandings,
 } from "./classroom-routes.js";
 import type { Repository } from "../server/repository.js";
+import { defineRewardClassRoutes } from "../rewards/class-routes.js";
 import type { WorkbookRenderer } from "../workbook/pdf.js";
 import {
   canList,
@@ -618,6 +619,7 @@ defineLmsRoutes(defineSchoolRoute);
 defineOrgRoutes(defineSchoolRoute);
 defineStandingRoutes(defineSchoolRoute);
 defineClassroomRoutes(defineSchoolRoute);
+defineRewardClassRoutes(defineSchoolRoute);
 defineShareRoutes(defineSchoolRoute);
 defineDemoRoutes(defineSchoolRoute);
 defineLiveRoutes(defineSchoolRoute);

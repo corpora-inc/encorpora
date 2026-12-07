@@ -149,6 +149,7 @@ import { checkpointProgress, type PlacedAttempt } from "./checkpoint";
 import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
+import { RewardStore } from "../rewards/store.js";
 import type { WorkbookRecord } from "../workbook/contracts";
 import {
   UNCHOSEN_ADULT_START,
@@ -314,6 +315,9 @@ export interface LearnerTransaction {
   recentWorkbooks(): Promise<WorkbookRecord[]>;
   /** A visit's answers become this new learner's first (server/visit). */
   adoptVisit?(visit: AdoptedVisit): Promise<"adopted" | "already" | "refused">;
+  /** This learner's points, market visits and game time (docs/rewards.md),
+   * in this transaction. Absent where a learner has no stored record. */
+  rewards?(): RewardStore;
 }
 /** A visit's answers, checked, for the learner made from it. */
 export type AdoptedVisit = {
@@ -814,6 +818,10 @@ export class PgTransaction implements LearnerTransaction {
   }
   classLooks(): Promise<ClassLook[]> {
     return learnerClassLooks(this.db, this.learnerId);
+  }
+  private rewardStore?: RewardStore;
+  rewards(): RewardStore {
+    return (this.rewardStore ??= new RewardStore(this.db, this.learnerId));
   }
   async practiceChange(requestId: string) {
     const { rows } = await this.db.query(

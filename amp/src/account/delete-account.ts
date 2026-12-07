@@ -221,6 +221,15 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_research_pilot_interest: "account",
   // Study enrolment (migration 0156) goes with the learner, by cascade.
   amp_research_participants: "learner",
+  // Rewards (migration 0173): a learner's points, items, visits and game
+  // time go with the learner; a class's controls go with its place.
+  amp_reward_ledger: "learner",
+  amp_reward_inventory: "learner",
+  amp_reward_equipped: "learner",
+  amp_market_visits: "learner",
+  amp_game_sessions: "learner",
+  amp_reward_policy_assignments: "learner",
+  amp_reward_class_settings: "place",
   amp_school_events: "place",
   amp_school_licenses: "place",
   amp_scope_settings: "place",
