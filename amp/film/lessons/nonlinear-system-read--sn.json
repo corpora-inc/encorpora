@@ -1,0 +1,3669 @@
+{
+  "id": "nonlinear-system-read--sn",
+  "title": "Where a line meets a parabola",
+  "skill": "nonlinear-intersection-reading",
+  "teaches": [],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -6.4,
+          4.8,
+          6.4
+        ],
+        "stretch": true,
+        "points": {
+          "gridAt": [
+            -4,
+            6
+          ],
+          "gridAt2": [
+            -4,
+            5
+          ],
+          "XL": [
+            -3.9,
+            0
+          ],
+          "XLtip": [
+            -4.45,
+            0
+          ],
+          "XR": [
+            3.9,
+            0
+          ],
+          "XRtip": [
+            4.45,
+            0
+          ],
+          "YB": [
+            0,
+            -5.5
+          ],
+          "YBtip": [
+            0,
+            -6.15
+          ],
+          "YT": [
+            0,
+            5.5
+          ],
+          "YTtip": [
+            0,
+            6.15
+          ],
+          "PaL": [
+            -2.9,
+            4.41
+          ],
+          "PaLtip": [
+            -3,
+            5
+          ],
+          "PaR": [
+            2.9,
+            4.41
+          ],
+          "PaRtip": [
+            3,
+            5
+          ],
+          "LnL": [
+            -3.35,
+            -5.35
+          ],
+          "LnLtip": [
+            -3.6,
+            -5.6
+          ],
+          "LnR": [
+            3.65,
+            1.65
+          ],
+          "LnRtip": [
+            3.9,
+            1.9
+          ],
+          "parName": [
+            -2.55,
+            2.5025
+          ],
+          "lnName": [
+            -3.4,
+            -4.1
+          ],
+          "A": {
+            "on": "par",
+            "x": 0
+          },
+          "B": {
+            "on": "ln",
+            "x": 0
+          },
+          "GT": {
+            "on": "gtop",
+            "x": 0
+          },
+          "GB": {
+            "on": "gbot",
+            "x": 0
+          },
+          "panelX": [
+            3.35,
+            -2.5
+          ],
+          "panelA": [
+            3.35,
+            -3.75
+          ],
+          "panelB": [
+            3.35,
+            -4.95
+          ],
+          "pA0name": [
+            1.15,
+            -4
+          ],
+          "pB0name": [
+            1.15,
+            -2
+          ],
+          "M1": [
+            -1,
+            -3
+          ],
+          "M1x": [
+            -1,
+            0
+          ],
+          "M1y": [
+            0,
+            -3
+          ],
+          "M2": [
+            2,
+            0
+          ],
+          "smallAt": [
+            -3.1,
+            -1.9
+          ],
+          "largeAt": [
+            3.1,
+            -1.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              8,
+              6
+            ],
+            "at": "gridAt",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              8,
+              5
+            ],
+            "at": "gridAt2",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4.2,
+              4.2
+            ],
+            "yrange": [
+              -5.8,
+              5.8
+            ],
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "XL",
+              "XLtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "XR",
+              "XRtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "vector": [
+              "YB",
+              "YBtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "vector": [
+              "YT",
+              "YTtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XRtip",
+            "dir": "n",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YTtip",
+            "dir": "e",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "gtop",
+            "plot": "5",
+            "from": -4,
+            "to": 4
+          },
+          {
+            "id": "gbot",
+            "plot": "-5.85",
+            "from": -4,
+            "to": 4
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "GB",
+              "GT"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "par",
+            "plot": "x^2-4",
+            "from": -3,
+            "to": 3,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "parHeadL",
+            "vector": [
+              "PaL",
+              "PaLtip"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "parHeadR",
+            "vector": [
+              "PaR",
+              "PaRtip"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "ln",
+            "plot": "x-2",
+            "from": -3.6,
+            "to": 3.9,
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "lnHeadL",
+            "vector": [
+              "LnL",
+              "LnLtip"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "lnHeadR",
+            "vector": [
+              "LnR",
+              "LnRtip"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "parLabel",
+            "label": "y=x^2-4",
+            "at": "parName",
+            "dir": "w",
+            "far": 0.5,
+            "ink": "accent"
+          },
+          {
+            "id": "lnLabel",
+            "label": "y=x-2",
+            "at": "lnName",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "g1x",
+            "seg": [
+              "M1",
+              "M1x"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "g1y",
+            "seg": [
+              "M1",
+              "M1y"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent",
+            "r": 18
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "warm",
+            "r": 18
+          },
+          {
+            "id": "meet1",
+            "dot": "M1",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "meet2",
+            "dot": "M2",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "pA0",
+            "label": "(0,-4)",
+            "at": "pA0name",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "pB0",
+            "label": "(0,-2)",
+            "at": "pB0name",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "readX",
+            "label": "x=@x",
+            "at": "panelX",
+            "of": "A",
+            "dir": "c",
+            "ink": "ink",
+            "size": "m"
+          },
+          {
+            "id": "readA",
+            "label": "\\text{curve: }{@y}",
+            "at": "panelA",
+            "of": "A",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "readB",
+            "label": "\\text{line: }{@y}",
+            "at": "panelB",
+            "of": "B",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "pair1",
+            "label": "(-1,-3)",
+            "at": "M1",
+            "dir": "w",
+            "far": 0.8,
+            "size": "l"
+          },
+          {
+            "id": "pair2",
+            "label": "(2,0)",
+            "at": "M2",
+            "dir": "nw",
+            "far": 0.8,
+            "size": "l"
+          },
+          {
+            "id": "smaller",
+            "label": "\\leftarrow\\text{smaller }x",
+            "at": "smallAt",
+            "dir": "c",
+            "ink": "ink"
+          },
+          {
+            "id": "larger",
+            "label": "\\text{larger }x\\rightarrow",
+            "at": "largeAt",
+            "dir": "c",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are two rules. Each one takes an input, *x*, and hands back an output, *y*. Is there an input where both rules hand back the same output?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "text": "Where do two rules agree?"
+            },
+            {
+              "do": "write",
+              "tex": "y=x^2-4",
+              "at": "rules"
+            },
+            {
+              "do": "write",
+              "tex": "y=x-2",
+              "fresh": true,
+              "at": "hands"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xname",
+                "axL",
+                "axR"
+              ],
+              "at": "input",
+              "until": "output"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "yname",
+                "axB",
+                "axT"
+              ],
+              "at": "output",
+              "until": "Is"
+            },
+            {
+              "do": "text",
+              "text": "Same input. Same output?",
+              "at": "Is"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try zero. The first rule gives zero squared minus four, which is negative four. The second gives zero minus two, which is negative two. They disagree.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "0^2-4=-4",
+              "fresh": true,
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "0-2=-2",
+              "fresh": true,
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "disagree"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On a graph, an input and its output make one point, the ordered pair *x*, *y*: across first, then up or down.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "ordered"
+            },
+            {
+              "do": "text",
+              "text": "Point $(x,y)$: across, then up or down.",
+              "at": "ordered"
+            },
+            {
+              "do": "show",
+              "target": "pA0",
+              "at": "ordered"
+            },
+            {
+              "do": "show",
+              "target": "pB0",
+              "at": "ordered"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do that for every input, and the first rule's points form this U shaped curve, called a parabola. Its equation is quadratic: the highest power of *x* is two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "pA0",
+                "pB0"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "par",
+              "at": "points",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "parHeadL",
+                "parHeadR",
+                "parLabel"
+              ],
+              "at": "parabola"
+            },
+            {
+              "do": "clear",
+              "at": "parabola"
+            },
+            {
+              "do": "text",
+              "text": "Parabola: the graph of a quadratic.",
+              "at": "parabola"
+            },
+            {
+              "do": "highlight",
+              "target": "parLabel",
+              "at": "quadratic"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second rule's points form a straight line. A graph shows every pair that makes its equation true.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "ln",
+              "at": "points",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "lnHeadL",
+                "lnHeadR",
+                "lnLabel"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "text",
+              "text": "Graph: all pairs that make it true.",
+              "at": "graph"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two equations that must be true together are called a system. We are hunting for a pair that makes both of them true.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One input, two outputs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "par",
+                "ln"
+              ],
+              "at": "equations",
+              "until": "We"
+            },
+            {
+              "do": "term",
+              "word": "System",
+              "meaning": "Equations that must be true together.",
+              "at": "system"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "parLabel",
+                "lnLabel"
+              ],
+              "at": "both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So give both rules the same input, say one, and watch. The dashed guide marks that input. One dot rides the curve, one rides the line, and the gold segment is the gap between their outputs.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "A",
+              "x": 1,
+              "at": "one",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 1,
+              "at": "one",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "GT",
+              "x": 1,
+              "at": "one",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "GB",
+              "x": 1,
+              "at": "one",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "guide",
+                "readX"
+              ],
+              "at": "guide"
+            },
+            {
+              "do": "show",
+              "target": "readA",
+              "at": "curve"
+            },
+            {
+              "do": "show",
+              "target": "readB",
+              "at": "line"
+            },
+            {
+              "do": "draw",
+              "target": "gap",
+              "at": "gold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide the input to the left, and watch the gap.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "A",
+              "x": -1,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": -1,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "GT",
+              "x": -1,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "GB",
+              "x": -1,
+              "at": "slide",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At negative one, the gap is gone. The curve says negative three. The line says negative three. One input, one shared output.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "meet1",
+              "at": "gone"
+            },
+            {
+              "do": "clear",
+              "at": "curve"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{curve: }(-1)^2-4=-3",
+              "fresh": true,
+              "at": "curve"
+            },
+            {
+              "do": "highlight",
+              "target": "readA",
+              "at": "curve",
+              "until": "line"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{line: }{-1}-2=-3",
+              "fresh": true,
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": "readB",
+              "at": "line",
+              "until": "One",
+              "untilNth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the pair negative one, negative three makes both equations true. It is a solution of the system. A point where two graphs meet is called an intersection.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dA",
+                "dB",
+                "gap"
+              ],
+              "at": "pair"
+            },
+            {
+              "do": "show",
+              "target": "pair1",
+              "at": "pair"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "par",
+                "ln"
+              ],
+              "at": "both",
+              "until": "It"
+            },
+            {
+              "do": "highlight",
+              "target": "meet1",
+              "at": "solution",
+              "until": "point"
+            },
+            {
+              "do": "term",
+              "word": "Intersection",
+              "meaning": "Where two graphs meet. It solves both.",
+              "at": "intersection"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is that the only one? Slide back to the right. The gap opens wide, and then it starts to close.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "dB",
+                "gap"
+              ],
+              "at": "only",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "x": 2,
+              "at": "Slide",
+              "dur": 5
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 2,
+              "at": "Slide",
+              "dur": 5
+            },
+            {
+              "do": "glide",
+              "point": "GT",
+              "x": 2,
+              "at": "Slide",
+              "dur": 5
+            },
+            {
+              "do": "glide",
+              "point": "GB",
+              "x": 2,
+              "at": "Slide",
+              "dur": 5
+            },
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "wide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two, both outputs are zero. So two, zero is a second intersection. This system has two solutions.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "meet2",
+              "at": "zero"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dA",
+                "dB",
+                "gap"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "pair2",
+              "at": "So"
+            },
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "Two solutions:",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "$(-1,-3)$ and $(2,0)$",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read each point from the axes. For the left one, go straight up to find *x*, negative one. Go straight across to find *y*, negative three. The right one sits on the *x* axis, at two, so its height is zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "guide",
+                "readX",
+                "readA",
+                "readB"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "g1x",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "g1y",
+              "at": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "meet2",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Algebra can find these places without any sliding. At a meeting, the two outputs are equal. So set the two rules equal.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "g1x",
+                "g1y"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "At a meeting, the outputs are equal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "meet1",
+                "meet2"
+              ],
+              "at": "meeting",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-4=x-2",
+              "at": "set"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract *x* from both sides, and add two to both sides. Now one side is zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x^2-4-x+2=0",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-x-2=0",
+              "at": "Now"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at that left side. It is the curve's output minus the line's output: the gold gap. So this equation asks one question: where is the gap zero?",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "A",
+              "x": 0.5,
+              "at": "Look",
+              "dur": 0.05
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 0.5,
+              "at": "Look",
+              "dur": 0.05
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "curve's"
+            },
+            {
+              "do": "draw",
+              "target": "gap",
+              "at": "gap"
+            },
+            {
+              "do": "text",
+              "text": "$x^2-x-2$ = curve $-$ line = the gap",
+              "at": "curve's"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "x": 2,
+              "at": "where",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 2,
+              "at": "where",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Factor it. We need two numbers that multiply to negative two and add to negative one. They are positive one and negative two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dA",
+                "dB",
+                "gap"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-x-2=0",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "parLabel",
+                "lnLabel"
+              ],
+              "at": "multiply",
+              "until": "They"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "meet1",
+                "meet2"
+              ],
+              "at": "They"
+            },
+            {
+              "do": "text",
+              "text": "Multiply to $-2$. Add to $-1$.",
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "$1$ and $-2$",
+              "at": "They"
+            },
+            {
+              "do": "write",
+              "tex": "(x+1)(x-2)=0",
+              "fresh": true,
+              "at": "negative",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A product is zero only when one of its factors is zero. So *x* plus one is zero, or *x* minus two is zero. That means *x* is negative one, or two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "parLabel",
+                "lnLabel"
+              ],
+              "at": "product",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xname",
+                "axL",
+                "axR"
+              ],
+              "at": "So",
+              "until": "means"
+            },
+            {
+              "do": "text",
+              "text": "So $x=-1$ or $x=2$.",
+              "at": "means"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "meet1",
+                "meet2"
+              ],
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each *x* still needs its *y*. Use the line, the simpler rule. Negative one minus two is negative three. Two minus two is zero. The same two points the picture showed.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "line"
+            },
+            {
+              "do": "write",
+              "tex": "y=x-2",
+              "fresh": true,
+              "at": "line"
+            },
+            {
+              "do": "write",
+              "tex": "-1-2=-3\\;\\to\\;(-1,-3)",
+              "fresh": true,
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "2-2=0\\;\\to\\;(2,0)",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "meet1",
+                "meet2",
+                "pair1",
+                "pair2"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A solution is a whole pair. But a question may ask for just one number, like this one. Pause and decide which intersection it means, and which of its two numbers to give.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A question may ask for one coordinate"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pair1",
+                "pair2"
+              ],
+              "at": "pair",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "meet1",
+                "meet2"
+              ],
+              "at": "intersection",
+              "until": "numbers"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pair1",
+                "pair2"
+              ],
+              "at": "numbers"
+            },
+            {
+              "do": "problem",
+              "text": "What is the $x$ coordinate of the intersection with the smaller $x$ coordinate?",
+              "at": "like"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the *x* axis, numbers get smaller as you go left. So we want the left intersection, and only its first number: negative one.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "smaller",
+              "at": "smaller"
+            },
+            {
+              "do": "show",
+              "target": "larger",
+              "at": "smaller"
+            },
+            {
+              "do": "draw",
+              "target": "g1x",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "meet1",
+                "pair1"
+              ],
+              "at": "left",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "x=-1",
+              "at": "negative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.8,
+          -2.4,
+          2.2,
+          7.4
+        ],
+        "stretch": true,
+        "points": {
+          "gridAt": [
+            -5,
+            7
+          ],
+          "gridAt2": [
+            -5,
+            6
+          ],
+          "XL": [
+            -5,
+            0
+          ],
+          "XLtip": [
+            -5.55,
+            0
+          ],
+          "XR": [
+            1.3,
+            0
+          ],
+          "XRtip": [
+            1.85,
+            0
+          ],
+          "YB": [
+            0,
+            -1.4
+          ],
+          "YBtip": [
+            0,
+            -2.1
+          ],
+          "YT": [
+            0,
+            6.5
+          ],
+          "YTtip": [
+            0,
+            7.15
+          ],
+          "PaL": [
+            -4.4,
+            5.76
+          ],
+          "PaLtip": [
+            -4.5,
+            6.25
+          ],
+          "PaR": [
+            0.4,
+            5.76
+          ],
+          "PaRtip": [
+            0.5,
+            6.25
+          ],
+          "L0": [
+            -4.8,
+            1
+          ],
+          "L0tip": [
+            -5.4,
+            1
+          ],
+          "L1": [
+            1.2,
+            1
+          ],
+          "L1tip": [
+            1.8,
+            1
+          ],
+          "parName": [
+            -3.9,
+            3.61
+          ],
+          "lnName": [
+            1.1,
+            1
+          ],
+          "P": [
+            -3,
+            1
+          ],
+          "Q": [
+            -1,
+            1
+          ],
+          "Px": [
+            -3,
+            0
+          ],
+          "Qx": [
+            -1,
+            0
+          ],
+          "pQname": [
+            1.05,
+            1.65
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              7,
+              4
+            ],
+            "at": "gridAt",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              7,
+              4
+            ],
+            "at": "gridAt2",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -5.2,
+              1.5
+            ],
+            "yrange": [
+              -1.6,
+              6.7
+            ],
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "XL",
+              "XLtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "XR",
+              "XRtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "vector": [
+              "YB",
+              "YBtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "vector": [
+              "YT",
+              "YTtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XRtip",
+            "dir": "s",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YTtip",
+            "dir": "e",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "par",
+            "plot": "x^2+4x+4",
+            "from": -4.5,
+            "to": 0.5,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadL",
+            "vector": [
+              "PaL",
+              "PaLtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadR",
+            "vector": [
+              "PaR",
+              "PaRtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ln",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadL",
+            "vector": [
+              "L0",
+              "L0tip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadR",
+            "vector": [
+              "L1",
+              "L1tip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parLabel",
+            "label": "y=x^2+4x+4",
+            "at": "YB",
+            "dir": "w",
+            "far": 0.7,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lnLabel",
+            "label": "y=1",
+            "at": "lnName",
+            "dir": "n",
+            "far": 2.6,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "dropP",
+            "seg": [
+              "P",
+              "Px"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "dropQ",
+            "seg": [
+              "Q",
+              "Qx"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "mP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "mQ",
+            "dot": "Q",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "fP",
+            "dot": "Px",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "fQ",
+            "dot": "Qx",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "pP",
+            "label": "(-3,1)",
+            "at": "P",
+            "dir": "nw",
+            "far": 0.9,
+            "size": "l"
+          },
+          {
+            "id": "pQ",
+            "label": "(-1,1)",
+            "at": "pQname",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Your turn to read. This line is flat: *y* equals one means the output is one, whatever the input. What is the *x* coordinate of the intersection with the larger *x* coordinate? Decide before I show it.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=x^2+4x+4,\\;\\; y=1"
+            },
+            {
+              "do": "problem",
+              "text": "Find the larger $x$ coordinate of an intersection.",
+              "at": "read"
+            },
+            {
+              "do": "highlight",
+              "target": "ln",
+              "at": "flat",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "par",
+              "at": "intersection",
+              "until": "Decide"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "Decide"
+            },
+            {
+              "do": "highlight",
+              "target": "lnLabel",
+              "at": "output",
+              "until": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop straight down from each meeting to the *x* axis. The left one lands on negative three. The right one lands on negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mP",
+                "mQ"
+              ],
+              "at": "meeting"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dropP",
+                "dropQ"
+              ],
+              "at": "meeting"
+            },
+            {
+              "do": "show",
+              "target": "fP",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "pP",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "fQ",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "pQ",
+              "at": "one",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "x=-3\\quad\\text{or}\\quad x=-1",
+              "fresh": true,
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three is more than one, but negative three is less than negative one, because it sits farther left. So the larger *x* coordinate is negative one.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-3<-1",
+              "fresh": true,
+              "at": "less"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fP",
+                "fQ"
+              ],
+              "at": "less",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fQ",
+                "pQ",
+                "dropQ"
+              ],
+              "at": "larger"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-1",
+              "at": "negative",
+              "nth": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.8,
+          -2.4,
+          2.2,
+          7.4
+        ],
+        "stretch": true,
+        "points": {
+          "gridAt": [
+            -5,
+            7
+          ],
+          "gridAt2": [
+            -5,
+            6
+          ],
+          "XL": [
+            -5,
+            0
+          ],
+          "XLtip": [
+            -5.55,
+            0
+          ],
+          "XR": [
+            1.3,
+            0
+          ],
+          "XRtip": [
+            1.85,
+            0
+          ],
+          "YB": [
+            0,
+            -1.4
+          ],
+          "YBtip": [
+            0,
+            -2.1
+          ],
+          "YT": [
+            0,
+            6.5
+          ],
+          "YTtip": [
+            0,
+            7.15
+          ],
+          "PaL": [
+            -4.1,
+            5.41
+          ],
+          "PaLtip": [
+            -4.2,
+            5.84
+          ],
+          "PaR": [
+            0.1,
+            5.41
+          ],
+          "PaRtip": [
+            0.2,
+            5.84
+          ],
+          "L0": [
+            -4.7,
+            3.7
+          ],
+          "L0tip": [
+            -5.2,
+            4.2
+          ],
+          "L1": [
+            0.1,
+            -1.1
+          ],
+          "L1tip": [
+            0.6,
+            -1.6
+          ],
+          "lnName": [
+            -4.6,
+            3.6
+          ],
+          "parName": [
+            -1.5,
+            -1.4
+          ],
+          "P": [
+            -3,
+            2
+          ],
+          "Q": [
+            -2,
+            1
+          ],
+          "Qx": [
+            -2,
+            0
+          ],
+          "Qy": [
+            0,
+            1
+          ],
+          "pQname": [
+            -2.75,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              7,
+              4
+            ],
+            "at": "gridAt",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              7,
+              4
+            ],
+            "at": "gridAt2",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -5.2,
+              1.5
+            ],
+            "yrange": [
+              -1.6,
+              6.7
+            ],
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "XL",
+              "XLtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "XR",
+              "XRtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "vector": [
+              "YB",
+              "YBtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "vector": [
+              "YT",
+              "YTtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XRtip",
+            "dir": "n",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YTtip",
+            "dir": "e",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "par",
+            "plot": "x^2+4x+5",
+            "from": -4.2,
+            "to": 0.2,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadL",
+            "vector": [
+              "PaL",
+              "PaLtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadR",
+            "vector": [
+              "PaR",
+              "PaRtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ln",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadL",
+            "vector": [
+              "L0",
+              "L0tip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadR",
+            "vector": [
+              "L1",
+              "L1tip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parLabel",
+            "label": "y=x^2+4x+5",
+            "at": "YTtip",
+            "dir": "w",
+            "far": 1.2,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lnLabel",
+            "label": "y=-x-1",
+            "at": "parName",
+            "dir": "w",
+            "far": 0.6,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "dropQ",
+            "seg": [
+              "Q",
+              "Qx"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "acrossQ",
+            "seg": [
+              "Q",
+              "Qy"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "mP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "mQ",
+            "dot": "Q",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "fQ",
+            "dot": "Qx",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "fY",
+            "dot": "Qy",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "pP",
+            "label": "(-3,2)",
+            "at": "P",
+            "dir": "w",
+            "far": 0.9,
+            "size": "l"
+          },
+          {
+            "id": "pQ",
+            "label": "(-2,1)",
+            "at": "pQname",
+            "dir": "c",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This time the line falls as you go right. What is the *x* coordinate of the intersection with the larger *x* coordinate? Pause and decide.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=x^2+4x+5,\\ y=-x-1"
+            },
+            {
+              "do": "problem",
+              "text": "Find the larger $x$ coordinate of an intersection.",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": "ln",
+              "at": "falls",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "par",
+              "at": "intersection"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful. Here the intersection farther right is the lower one. Larger *x* is about left and right, not high and low.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mP",
+                "mQ"
+              ],
+              "at": "intersection"
+            },
+            {
+              "do": "highlight",
+              "target": "mQ",
+              "at": "right",
+              "until": "Larger"
+            },
+            {
+              "do": "text",
+              "text": "Larger $x$: farther right.",
+              "at": "Larger"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the right hand point, go straight to the *x* axis: negative two. Go straight to the *y* axis: one. The question asks for *x*, so the answer is negative two.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "dropQ",
+              "at": "x"
+            },
+            {
+              "do": "show",
+              "target": "fQ",
+              "at": "negative"
+            },
+            {
+              "do": "draw",
+              "target": "acrossQ",
+              "at": "y"
+            },
+            {
+              "do": "show",
+              "target": "fY",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "x=-2,\\quad y=1",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "pQ",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dropQ",
+                "fQ"
+              ],
+              "at": "asks"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-2",
+              "at": "answer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -5.4,
+          4.4,
+          6.2
+        ],
+        "stretch": true,
+        "points": {
+          "gridAt": [
+            -4,
+            5
+          ],
+          "gridAt2": [
+            -4,
+            4
+          ],
+          "XL": [
+            -3.8,
+            0
+          ],
+          "XLtip": [
+            -4.35,
+            0
+          ],
+          "XR": [
+            3.8,
+            0
+          ],
+          "XRtip": [
+            4.35,
+            0
+          ],
+          "YB": [
+            0,
+            -4.7
+          ],
+          "YBtip": [
+            0,
+            -5.3
+          ],
+          "YT": [
+            0,
+            5.2
+          ],
+          "YTtip": [
+            0,
+            5.85
+          ],
+          "PaL": [
+            -2.9,
+            4.41
+          ],
+          "PaLtip": [
+            -3,
+            5
+          ],
+          "PaR": [
+            2.9,
+            4.41
+          ],
+          "PaRtip": [
+            3,
+            5
+          ],
+          "lnName": [
+            3.1,
+            0
+          ],
+          "parName": [
+            1.2,
+            -2.56
+          ],
+          "P": [
+            -2,
+            0
+          ],
+          "Q": [
+            2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              8,
+              5
+            ],
+            "at": "gridAt",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              8,
+              4
+            ],
+            "at": "gridAt2",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4.1,
+              4.1
+            ],
+            "yrange": [
+              -4.9,
+              5.4
+            ],
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "XL",
+              "XLtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "XR",
+              "XRtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "vector": [
+              "YB",
+              "YBtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "vector": [
+              "YT",
+              "YTtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XRtip",
+            "dir": "s",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YTtip",
+            "dir": "e",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "ln",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "lnHeadL",
+            "vector": [
+              "XL",
+              "XLtip"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "lnHeadR",
+            "vector": [
+              "XR",
+              "XRtip"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "par",
+            "plot": "x^2-4",
+            "from": -3,
+            "to": 3,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadL",
+            "vector": [
+              "PaL",
+              "PaLtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadR",
+            "vector": [
+              "PaR",
+              "PaRtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parLabel",
+            "label": "y=x^2-4",
+            "at": "parName",
+            "dir": "se",
+            "far": 0.7,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lnLabel",
+            "label": "y=0",
+            "at": "lnName",
+            "dir": "n",
+            "far": 0.9,
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "mP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "mQ",
+            "dot": "Q",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "pP",
+            "label": "(-2,0)",
+            "at": "P",
+            "dir": "nw",
+            "far": 0.9,
+            "size": "l"
+          },
+          {
+            "id": "pQ",
+            "label": "(2,0)",
+            "at": "Q",
+            "dir": "nw",
+            "far": 0.9,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here the second equation is *y* equals zero. Every point on the *x* axis has height zero, so the graph of this line is the *x* axis itself. What is the smaller *x* coordinate of an intersection? Pause and decide.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=x^2-4,\\;\\; y=0"
+            },
+            {
+              "do": "problem",
+              "text": "Find the smaller $x$ coordinate of an intersection.",
+              "at": "equation"
+            },
+            {
+              "do": "draw",
+              "target": "ln",
+              "at": "Every",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "lnHeadL",
+                "lnHeadR",
+                "lnLabel"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "highlight",
+              "target": "par",
+              "at": "smaller"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The parabola meets that line at negative two and at two. Farther left is negative two.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mP",
+                "pP"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mQ",
+                "pQ"
+              ],
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mP",
+                "pP"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-2",
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -1.8,
+          5,
+          13.2
+        ],
+        "stretch": true,
+        "points": {
+          "gridAt": [
+            -3,
+            12
+          ],
+          "XL": [
+            -3,
+            0
+          ],
+          "XLtip": [
+            -3.35,
+            0
+          ],
+          "XR": [
+            4.3,
+            0
+          ],
+          "XRtip": [
+            4.85,
+            0
+          ],
+          "YB": [
+            0,
+            -0.8
+          ],
+          "YBtip": [
+            0,
+            -1.6
+          ],
+          "YT": [
+            0,
+            12.1
+          ],
+          "YTtip": [
+            0,
+            12.9
+          ],
+          "PaL": [
+            -1.4,
+            10.76
+          ],
+          "PaLtip": [
+            -1.5,
+            11.25
+          ],
+          "PaR": [
+            3.4,
+            10.76
+          ],
+          "PaRtip": [
+            3.5,
+            11.25
+          ],
+          "L0": [
+            -2.2,
+            1.8
+          ],
+          "L0tip": [
+            -2.7,
+            1.3
+          ],
+          "L1": [
+            3.8,
+            7.8
+          ],
+          "L1tip": [
+            4.3,
+            8.3
+          ],
+          "parName": [
+            3.4,
+            10.76
+          ],
+          "lnName": [
+            3.3,
+            7.3
+          ],
+          "P": [
+            1,
+            5
+          ],
+          "Q": [
+            2,
+            6
+          ],
+          "Px": [
+            1,
+            0
+          ],
+          "Py": [
+            0,
+            5
+          ],
+          "y4": [
+            0,
+            4
+          ],
+          "y6": [
+            0,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              8,
+              6
+            ],
+            "at": "gridAt",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 2,
+            "yevery": 2,
+            "xrange": [
+              -3.1,
+              4.5
+            ],
+            "yrange": [
+              -1,
+              12.4
+            ],
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "XL",
+              "XLtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "XR",
+              "XRtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "vector": [
+              "YB",
+              "YBtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "vector": [
+              "YT",
+              "YTtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XRtip",
+            "dir": "n",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YTtip",
+            "dir": "e",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "par",
+            "plot": "x^2-2x+6",
+            "from": -1.5,
+            "to": 3.5,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadL",
+            "vector": [
+              "PaL",
+              "PaLtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadR",
+            "vector": [
+              "PaR",
+              "PaRtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ln",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadL",
+            "vector": [
+              "L0",
+              "L0tip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadR",
+            "vector": [
+              "L1",
+              "L1tip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parLabel",
+            "label": "y=x^2-2x+6",
+            "at": "YTtip",
+            "dir": "e",
+            "far": 2,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lnLabel",
+            "label": "y=x+4",
+            "at": "lnName",
+            "dir": "se",
+            "far": 0.8,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "dropP",
+            "seg": [
+              "P",
+              "Px"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "acrossP",
+            "seg": [
+              "P",
+              "Py"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "half",
+            "seg": [
+              "y4",
+              "y6"
+            ],
+            "ink": "gold",
+            "w": 12
+          },
+          {
+            "id": "mP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "mQ",
+            "dot": "Q",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "fP",
+            "dot": "Px",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "fY",
+            "dot": "Py",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "Py",
+            "dir": "w",
+            "far": 1.1,
+            "size": "l"
+          },
+          {
+            "id": "pP",
+            "label": "(1,5)",
+            "at": "P",
+            "dir": "se",
+            "far": 1,
+            "size": "l"
+          },
+          {
+            "id": "pQ",
+            "label": "(2,6)",
+            "at": "Q",
+            "dir": "nw",
+            "far": 1,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last one. Check the scale first: on the *y* axis, each mark is worth two. What is the smaller *x* coordinate of an intersection? Pause and decide.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=x^2-2x+6,\\;\\; y=x+4"
+            },
+            {
+              "do": "problem",
+              "text": "Find the smaller $x$ coordinate of an intersection.",
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "scale",
+              "until": "mark"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "yname",
+                "axT"
+              ],
+              "at": "mark",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "par",
+                "ln"
+              ],
+              "at": "intersection"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The left intersection is straight above one on the *x* axis, so the smaller *x* coordinate is one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "mP",
+                "mQ"
+              ],
+              "at": "intersection"
+            },
+            {
+              "do": "draw",
+              "target": "dropP",
+              "at": "above"
+            },
+            {
+              "do": "show",
+              "target": "fP",
+              "at": "one"
+            },
+            {
+              "do": "answer",
+              "tex": "x=1",
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For its height, go straight across. It lands halfway between the marks four and six, which is five. So this solution is the whole pair one, five: both of its numbers. The other intersection, two, six, is a solution too.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "acrossP",
+              "at": "across"
+            },
+            {
+              "do": "draw",
+              "target": "half",
+              "at": "between"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fY",
+                "five"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "pP",
+              "at": "pair"
+            },
+            {
+              "do": "show",
+              "target": "pQ",
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check one, five in both rules. One squared, minus two times one, plus six, is five. One plus four is five. Both give five, so the point is on both graphs.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check $(1,5)$ in both rules.",
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "1^2-2(1)+6=5",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "1+4=5",
+              "fresh": true,
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mP",
+                "pP"
+              ],
+              "at": "Both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -6.4,
+          4.8,
+          6.4
+        ],
+        "stretch": true,
+        "points": {
+          "gridAt": [
+            -4,
+            6
+          ],
+          "gridAt2": [
+            -4,
+            5
+          ],
+          "XL": [
+            -3.9,
+            0
+          ],
+          "XLtip": [
+            -4.45,
+            0
+          ],
+          "XR": [
+            3.9,
+            0
+          ],
+          "XRtip": [
+            4.45,
+            0
+          ],
+          "YB": [
+            0,
+            -5.5
+          ],
+          "YBtip": [
+            0,
+            -6.15
+          ],
+          "YT": [
+            0,
+            5.5
+          ],
+          "YTtip": [
+            0,
+            6.15
+          ],
+          "PaL": [
+            -2.9,
+            4.41
+          ],
+          "PaLtip": [
+            -3,
+            5
+          ],
+          "PaR": [
+            2.9,
+            4.41
+          ],
+          "PaRtip": [
+            3,
+            5
+          ],
+          "LnL": [
+            -3.35,
+            -5.35
+          ],
+          "LnLtip": [
+            -3.6,
+            -5.6
+          ],
+          "LnR": [
+            3.65,
+            1.65
+          ],
+          "LnRtip": [
+            3.9,
+            1.9
+          ],
+          "parName": [
+            -2.55,
+            2.5025
+          ],
+          "lnName": [
+            -3.4,
+            -4.1
+          ],
+          "A": {
+            "on": "par",
+            "x": 1
+          },
+          "B": {
+            "on": "ln",
+            "x": 1
+          },
+          "GT": {
+            "on": "gtop",
+            "x": 1
+          },
+          "GB": {
+            "on": "gbot",
+            "x": 1
+          },
+          "panelX": [
+            3.35,
+            -2.5
+          ],
+          "panelA": [
+            3.35,
+            -3.75
+          ],
+          "panelB": [
+            3.35,
+            -4.95
+          ],
+          "M1": [
+            -1,
+            -3
+          ],
+          "M2": [
+            2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              8,
+              6
+            ],
+            "at": "gridAt",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              8,
+              5
+            ],
+            "at": "gridAt2",
+            "size": [
+              1,
+              2
+            ],
+            "ink": "muted",
+            "w": 0.8,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4.2,
+              4.2
+            ],
+            "yrange": [
+              -5.8,
+              5.8
+            ],
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "axL",
+            "vector": [
+              "XL",
+              "XLtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axR",
+            "vector": [
+              "XR",
+              "XRtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "vector": [
+              "YB",
+              "YBtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "vector": [
+              "YT",
+              "YTtip"
+            ],
+            "ink": "ink",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XRtip",
+            "dir": "n",
+            "far": 0.7,
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YTtip",
+            "dir": "e",
+            "far": 0.6,
+            "start": true
+          },
+          {
+            "id": "gtop",
+            "plot": "5",
+            "from": -4,
+            "to": 4
+          },
+          {
+            "id": "gbot",
+            "plot": "-5.85",
+            "from": -4,
+            "to": 4
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "GB",
+              "GT"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "par",
+            "plot": "x^2-4",
+            "from": -3,
+            "to": 3,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadL",
+            "vector": [
+              "PaL",
+              "PaLtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parHeadR",
+            "vector": [
+              "PaR",
+              "PaRtip"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ln",
+            "plot": "x-2",
+            "from": -3.6,
+            "to": 3.9,
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadL",
+            "vector": [
+              "LnL",
+              "LnLtip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lnHeadR",
+            "vector": [
+              "LnR",
+              "LnRtip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parLabel",
+            "label": "y=x^2-4",
+            "at": "parName",
+            "dir": "w",
+            "far": 0.5,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lnLabel",
+            "label": "y=x-2",
+            "at": "lnName",
+            "dir": "c",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 14,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent",
+            "r": 18,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "warm",
+            "r": 18,
+            "start": true
+          },
+          {
+            "id": "meet1",
+            "dot": "M1",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "meet2",
+            "dot": "M2",
+            "ink": "gold",
+            "r": 20
+          },
+          {
+            "id": "readX",
+            "label": "x=@x",
+            "at": "panelX",
+            "of": "A",
+            "dir": "c",
+            "ink": "ink",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "readA",
+            "label": "\\text{curve: }{@y}",
+            "at": "panelA",
+            "of": "A",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "readB",
+            "label": "\\text{line: }{@y}",
+            "at": "panelB",
+            "of": "B",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pair1",
+            "label": "(-1,-3)",
+            "at": "M1",
+            "dir": "w",
+            "far": 0.8,
+            "size": "l"
+          },
+          {
+            "id": "pair2",
+            "label": "(2,0)",
+            "at": "M2",
+            "dir": "nw",
+            "far": 0.8,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to where we began: one input, two outputs. Close the gap, and you have found a point that makes both equations true.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A shared point makes both equations true"
+            },
+            {
+              "do": "write",
+              "tex": "y=x^2-4",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=x-2",
+              "fresh": true
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "x": -1,
+              "at": "Close",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": -1,
+              "at": "Close",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "GT",
+              "x": -1,
+              "at": "Close",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "GB",
+              "x": -1,
+              "at": "Close",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": "meet1",
+              "at": "true"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both intersections are solutions. To find them, set the two rules equal and solve, or read them from the graph: *x* on the *x* axis, *y* on the *y* axis. Then give the coordinate the question asks for.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "readA",
+                "readB",
+                "dA",
+                "dB",
+                "gap",
+                "guide",
+                "readX"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "pair1",
+                "meet2",
+                "pair2"
+              ],
+              "at": "solutions"
+            },
+            {
+              "do": "clear",
+              "at": "find"
+            },
+            {
+              "do": "text",
+              "text": "Set the rules equal and solve.",
+              "at": "set"
+            },
+            {
+              "do": "text",
+              "text": "Or read each point from the two axes.",
+              "at": "read"
+            },
+            {
+              "do": "text",
+              "text": "Give what the question asks for.",
+              "at": "Then"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

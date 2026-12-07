@@ -1,0 +1,6977 @@
+{
+  "id": "circle-equation--sc",
+  "title": "Equations of circles",
+  "skill": "circle-equations",
+  "teaches": [
+    "mcas-circle-equation-select",
+    "geo-circle-general-form"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.9,
+          -6.9,
+          7.9,
+          4.9
+        ],
+        "points": {
+          "C": [
+            2,
+            -1
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 90
+          },
+          "M": {
+            "on": "cm",
+            "deg": 108
+          },
+          "K": {
+            "on": "circ",
+            "deg": 222
+          }
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 5,
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "cm",
+            "circle": "C",
+            "r": 2.6
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "C",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "clab",
+            "label": "\\text{center}",
+            "at": "C",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "rlab",
+            "label": "\\text{radius}",
+            "at": "rad",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "klab",
+            "label": "\\text{circle}",
+            "at": "K",
+            "dir": "sw",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about writing one equation for a whole circle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "header",
+              "text": "What makes a circle a circle?"
+            },
+            {
+              "do": "text",
+              "text": "Goal: one equation for a whole circle",
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This fixed point is the center.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": "clab",
+              "at": "center"
+            },
+            {
+              "do": "text",
+              "text": "Center: the fixed point",
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A segment from the center to the circle is a radius. Ours is five long.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "segment"
+            },
+            {
+              "do": "show",
+              "target": "rlab",
+              "at": "radius"
+            },
+            {
+              "do": "text",
+              "text": "Radius: center to circle",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "five",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now swing it all the way around.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": "rlab"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -270,
+              "at": "swing",
+              "dur": 4.2
+            },
+            {
+              "do": "glide",
+              "point": "M",
+              "deg": -252,
+              "at": "swing",
+              "dur": 4.2
+            },
+            {
+              "do": "draw",
+              "target": "circ",
+              "at": "swing",
+              "dur": 4.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That path is the circle: every point exactly five from the center.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "klab",
+              "at": "circle"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "path",
+              "until": "five"
+            },
+            {
+              "do": "text",
+              "text": "Circle: every point at that one distance",
+              "at": "every"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -9.15,
+          9.6,
+          6.55
+        ],
+        "points": {
+          "C": [
+            2,
+            -1
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -5,
+            6
+          ],
+          "FC": [
+            2,
+            0
+          ],
+          "XL0": [
+            -4.6,
+            0
+          ],
+          "XL": [
+            -5.3,
+            0
+          ],
+          "XR0": [
+            8.6,
+            0
+          ],
+          "XR": [
+            9.35,
+            0
+          ],
+          "YB0": [
+            0,
+            -5.6
+          ],
+          "YB": [
+            0,
+            -6.3
+          ],
+          "YT0": [
+            0,
+            5.6
+          ],
+          "YT": [
+            0,
+            6.4
+          ],
+          "Xm4": [
+            -4,
+            0
+          ],
+          "Xm2": [
+            -2,
+            0
+          ],
+          "X2": [
+            2,
+            0
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "X6": [
+            6,
+            0
+          ],
+          "X8": [
+            8,
+            0
+          ],
+          "Ym4": [
+            0,
+            -4
+          ],
+          "Ym2": [
+            0,
+            -2
+          ],
+          "Y2": [
+            0,
+            2
+          ],
+          "Y4": [
+            0,
+            4
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 53.130102
+          },
+          "R": {
+            "on": "circ",
+            "deg": -36.869898
+          },
+          "Rp": {
+            "on": "circ",
+            "deg": 143.130102
+          },
+          "Po": {
+            "on": "cout",
+            "deg": 53.130102
+          },
+          "M5": {
+            "on": "cm",
+            "deg": 69.130102
+          },
+          "FP": {
+            "foot": "P"
+          },
+          "M1": {
+            "mid": [
+              "FP",
+              "C"
+            ]
+          },
+          "Q": {
+            "along": [
+              "FC",
+              "M1"
+            ],
+            "t": 2
+          },
+          "FR": {
+            "foot": "R"
+          },
+          "M2": {
+            "mid": [
+              "R",
+              "FC"
+            ]
+          },
+          "HA2": {
+            "along": [
+              "FR",
+              "M2"
+            ],
+            "t": 2
+          },
+          "M3": {
+            "mid": [
+              "Q",
+              "HA2"
+            ]
+          },
+          "HA1": {
+            "along": [
+              "C",
+              "M3"
+            ],
+            "t": 2
+          },
+          "HB2": {
+            "along": [
+              "HA2",
+              "C"
+            ],
+            "t": 2
+          },
+          "M4": {
+            "mid": [
+              "Q",
+              "HB2"
+            ]
+          },
+          "HB1": {
+            "along": [
+              "C",
+              "M4"
+            ],
+            "t": 2
+          },
+          "FRp": {
+            "foot": "Rp"
+          },
+          "M6": {
+            "mid": [
+              "Q",
+              "FR"
+            ]
+          },
+          "VA1": {
+            "along": [
+              "FC",
+              "M6"
+            ],
+            "t": 2
+          },
+          "M7": {
+            "mid": [
+              "P",
+              "FR"
+            ]
+          },
+          "VA2": {
+            "along": [
+              "FC",
+              "M7"
+            ],
+            "t": 2
+          },
+          "M8": {
+            "mid": [
+              "Q",
+              "FRp"
+            ]
+          },
+          "VB1": {
+            "along": [
+              "FC",
+              "M8"
+            ],
+            "t": 2
+          },
+          "M9": {
+            "mid": [
+              "P",
+              "FRp"
+            ]
+          },
+          "VB2": {
+            "along": [
+              "FC",
+              "M9"
+            ],
+            "t": 2
+          },
+          "M10": {
+            "mid": [
+              "P",
+              "Rp"
+            ]
+          },
+          "SR": {
+            "along": [
+              "C",
+              "M10"
+            ],
+            "t": 2
+          },
+          "cH": {
+            "mid": [
+              "C",
+              "HA1"
+            ]
+          },
+          "cV": {
+            "mid": [
+              "Q",
+              "VA2"
+            ]
+          },
+          "cR": {
+            "mid": [
+              "C",
+              "SR"
+            ]
+          },
+          "BL1": [
+            -3,
+            -7.7
+          ],
+          "BL2": [
+            -3,
+            -6.65
+          ],
+          "BR1": [
+            7,
+            -7.7
+          ],
+          "BR2": [
+            7,
+            -6.65
+          ],
+          "HBlo": [
+            2,
+            -7.7
+          ],
+          "HBhi": [
+            2,
+            -6.65
+          ],
+          "T2": {
+            "on": "h2",
+            "deg": 106.260204
+          },
+          "FT2": {
+            "foot": "T2"
+          },
+          "FHlo": {
+            "foot": "HBlo"
+          },
+          "M11": {
+            "mid": [
+              "FT2",
+              "HBlo"
+            ]
+          },
+          "SLo": {
+            "along": [
+              "FHlo",
+              "M11"
+            ],
+            "t": 2
+          },
+          "M12": {
+            "mid": [
+              "FT2",
+              "HBhi"
+            ]
+          },
+          "SHi": {
+            "along": [
+              "FHlo",
+              "M12"
+            ],
+            "t": 2
+          },
+          "Vh": {
+            "on": "fh",
+            "x": 53.130102
+          },
+          "Vv": {
+            "on": "fv",
+            "x": 53.130102
+          },
+          "NB": [
+            2,
+            -8.7
+          ],
+          "CL": [
+            2.35,
+            -1.75
+          ],
+          "A0": {
+            "on": "circ",
+            "deg": 0
+          },
+          "A15": {
+            "on": "circ",
+            "deg": 15
+          },
+          "A30": {
+            "on": "circ",
+            "deg": 30
+          },
+          "A45": {
+            "on": "circ",
+            "deg": 45
+          },
+          "A60": {
+            "on": "circ",
+            "deg": 60
+          },
+          "A75": {
+            "on": "circ",
+            "deg": 75
+          },
+          "A90": {
+            "on": "circ",
+            "deg": 90
+          },
+          "A105": {
+            "on": "circ",
+            "deg": 105
+          },
+          "A120": {
+            "on": "circ",
+            "deg": 120
+          },
+          "A135": {
+            "on": "circ",
+            "deg": 135
+          },
+          "A150": {
+            "on": "circ",
+            "deg": 150
+          },
+          "A165": {
+            "on": "circ",
+            "deg": 165
+          },
+          "A180": {
+            "on": "circ",
+            "deg": 180
+          },
+          "A195": {
+            "on": "circ",
+            "deg": 195
+          },
+          "A210": {
+            "on": "circ",
+            "deg": 210
+          },
+          "A225": {
+            "on": "circ",
+            "deg": 225
+          },
+          "A240": {
+            "on": "circ",
+            "deg": 240
+          },
+          "A255": {
+            "on": "circ",
+            "deg": 255
+          },
+          "A270": {
+            "on": "circ",
+            "deg": 270
+          },
+          "A285": {
+            "on": "circ",
+            "deg": 285
+          },
+          "A300": {
+            "on": "circ",
+            "deg": 300
+          },
+          "A315": {
+            "on": "circ",
+            "deg": 315
+          },
+          "A330": {
+            "on": "circ",
+            "deg": 330
+          },
+          "A345": {
+            "on": "circ",
+            "deg": 345
+          }
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              14,
+              6
+            ],
+            "size": [
+              1,
+              2
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              7,
+              12
+            ],
+            "size": [
+              2,
+              1
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -5,
+              9
+            ],
+            "yrange": [
+              -6,
+              6
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxa",
+            "label": "-4",
+            "at": "Xm4",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxb",
+            "label": "-2",
+            "at": "Xm2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxc",
+            "label": "2",
+            "at": "X2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxd",
+            "label": "4",
+            "at": "X4",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxe",
+            "label": "6",
+            "at": "X6",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxf",
+            "label": "8",
+            "at": "X8",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nya",
+            "label": "-4",
+            "at": "Ym4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyb",
+            "label": "-2",
+            "at": "Ym2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyc",
+            "label": "2",
+            "at": "Y2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyd",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "sqhA",
+            "poly": [
+              "C",
+              "Q",
+              "HA1",
+              "HA2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true
+          },
+          {
+            "id": "sqvA",
+            "poly": [
+              "Q",
+              "VA1",
+              "VA2",
+              "P"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "sqhB",
+            "poly": [
+              "C",
+              "Q",
+              "HB1",
+              "HB2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true
+          },
+          {
+            "id": "sqvB",
+            "poly": [
+              "Q",
+              "VB1",
+              "VB2",
+              "P"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "sqr",
+            "poly": [
+              "C",
+              "P",
+              "SR",
+              "Rp"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "sheer": true
+          },
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 5,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cm",
+            "circle": "C",
+            "r": 2.55
+          },
+          {
+            "id": "cout",
+            "circle": "C",
+            "r": 5.95
+          },
+          {
+            "id": "h2",
+            "circle": "C",
+            "r": 5
+          },
+          {
+            "id": "fh",
+            "plot": "25*cos(x*pi/180)^2"
+          },
+          {
+            "id": "fv",
+            "plot": "25*sin(x*pi/180)^2"
+          },
+          {
+            "id": "arc1",
+            "curve": [
+              "A0",
+              "A15",
+              "A30",
+              "A45",
+              "A60",
+              "A75",
+              "A90"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "arc2",
+            "curve": [
+              "A90",
+              "A105",
+              "A120",
+              "A135",
+              "A150",
+              "A165",
+              "A180"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "arc3",
+            "curve": [
+              "A180",
+              "A195",
+              "A210",
+              "A225",
+              "A240",
+              "A255",
+              "A270"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "arc4",
+            "curve": [
+              "A270",
+              "A285",
+              "A300",
+              "A315",
+              "A330",
+              "A345",
+              "A0"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "oc1",
+            "seg": [
+              "O",
+              "FC"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "oc2",
+            "seg": [
+              "FC",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "legh",
+            "seg": [
+              "C",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "legv",
+            "seg": [
+              "Q",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "ra",
+            "angle": [
+              "C",
+              "Q",
+              "P"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "odot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "C",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "olab",
+            "label": "(0,0)",
+            "at": "O",
+            "dir": "nw",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "clab",
+            "label": "(2,-1)",
+            "at": "CL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "hk",
+            "label": "(h,k)",
+            "at": "CL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "rr",
+            "label": "r",
+            "at": "M5",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "pxy",
+            "label": "P(x,y)",
+            "at": "Po",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "p53",
+            "label": "P(5,3)",
+            "at": "Po",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "M5",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "qm",
+            "label": "?",
+            "at": "M5",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "legh",
+            "dir": "s",
+            "far": 1.9,
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "legv",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "a9",
+            "label": "3^2=9",
+            "at": "cH",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "a16",
+            "label": "4^2=16",
+            "at": "cV",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "a25",
+            "label": "5^2=25",
+            "at": "cR",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "xm2",
+            "label": "x-2",
+            "at": "legh",
+            "dir": "s",
+            "far": 1.9,
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "yp1",
+            "label": "y+1",
+            "at": "legv",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "sx",
+            "label": "(x-2)^2",
+            "at": "cH",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "sy",
+            "label": "(y+1)^2",
+            "at": "cV",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "sr",
+            "label": "25",
+            "at": "cR",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "m3",
+            "label": "-3",
+            "at": "legh",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "m4",
+            "label": "-4",
+            "at": "legv",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "m9",
+            "label": "9",
+            "at": "cH",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "m16",
+            "label": "16",
+            "at": "cV",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "pneg",
+            "label": "P(-1,-5)",
+            "at": "P",
+            "dir": "sw",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "barh",
+            "poly": [
+              "BL1",
+              "SLo",
+              "SHi",
+              "BL2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "total"
+          },
+          {
+            "id": "barv",
+            "poly": [
+              "SLo",
+              "BR1",
+              "BR2",
+              "SHi"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "total"
+          },
+          {
+            "id": "rde",
+            "label": "\\cb{\\text{across}^2}+\\cw{\\text{up}^2}=\\ca{25}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "group": "total"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To give points addresses, cross two number lines, the *x* axis and the *y* axis, at the origin.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Every point has an address $(x,y)$"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "number"
+            },
+            {
+              "do": "show",
+              "target": "olab",
+              "at": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "odot",
+              "at": "origin"
+            },
+            {
+              "do": "text",
+              "text": "Origin $(0,0)$: where the axes cross",
+              "at": "origin"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our center is two right and one down, so its address is two, negative one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "cdot"
+            },
+            {
+              "do": "draw",
+              "target": "oc1",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "oc2",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": "clab",
+              "at": "address"
+            },
+            {
+              "do": "text",
+              "text": "Center $(2,-1)$, radius $5$",
+              "at": "address"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call the moving point *P*, at *x*, *y*. As *P* travels, those two numbers change.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "oc1",
+                "oc2",
+                "olab"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "pdot",
+                "rad",
+                "pxy"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "$P(x,y)$: any point on the circle",
+              "at": "moving"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 128,
+              "at": "travels",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 128,
+              "at": "travels",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 53.130102,
+              "at": "numbers",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 53.130102,
+              "at": "numbers",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A circle's equation is a test: its two sides are equal exactly when the point is on the circle.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Equation of a circle: true for its points, false for all others",
+              "at": "test"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "sides",
+              "until": "equal"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop *P* at five, three. Can the numbers show it is exactly five from the center?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Is $P(5,3)$ exactly $5$ units from the center $(2,-1)$?"
+            },
+            {
+              "do": "hide",
+              "target": "pxy",
+              "at": "Stop"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p53",
+                "qm"
+              ],
+              "at": "Stop"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "Stop",
+              "until": "numbers"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "exactly",
+              "until": "center"
+            },
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A slant is hard to measure, so first go across, from two to five: three units.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "legh",
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{across: }5-2=3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then up, from negative one to three: four units.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "legv",
+              "at": "up"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nxe",
+                "nxf"
+              ],
+              "at": "up",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up: }3-(-1)=4",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That makes a right triangle. Its two shorter sides are legs, and its longest side is our radius.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "ra",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legh",
+                "legv"
+              ],
+              "at": "legs",
+              "until": "longest"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "longest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The Pythagorean theorem says the squares on the legs add up to the square on the longest side.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Pythagorean theorem",
+              "meaning": "In a right triangle: leg squared $+$ leg squared $=$ longest side squared",
+              "at": "theorem"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legh",
+                "legv"
+              ],
+              "at": "legs",
+              "until": "longest"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "longest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Across, three by three: area nine. Up, four by four: area sixteen.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "n3",
+                "n4",
+                "clab"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "sqhA",
+              "at": "across",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "a9",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "sqvA",
+              "at": "up",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "a16",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "3^2+4^2=9+16=25",
+              "at": "sixteen",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together twenty-five. So the square on the slanted side has area twenty-five, and that side is five long. Yes, *P* is exactly five from the center.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "sqr",
+              "at": "square",
+              "dur": 0.9
+            },
+            {
+              "do": "hide",
+              "target": "qm",
+              "at": "five",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "a25",
+                "five"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{25}=5",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Yes: the distance is }5",
+              "at": "Yes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the radius five, and let *P* slide lower. One square swells, the other shrinks.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The radius stays $5$"
+            },
+            {
+              "do": "text",
+              "text": "$\\text{across}^2$ and $\\text{up}^2$ trade area"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "a9",
+                "a16",
+                "a25",
+                "ra",
+                "p53"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "nxe",
+                "nxf"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": "total",
+              "dur": 0.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 16.260205,
+              "at": "slide",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": -73.739795,
+              "at": "slide",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 106.260205,
+              "at": "slide",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 16.260205,
+              "at": "slide",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "M5",
+              "deg": 32.260205,
+              "at": "slide",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 32.52041,
+              "at": "slide",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 16.260205,
+              "at": "slide",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 16.260205,
+              "at": "slide",
+              "dur": 3.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The radius square only turns, so the two smaller areas always total twenty-five.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sqr",
+              "at": "turns",
+              "until": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": "rde",
+              "at": "total"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{across}^2+\\text{up}^2=25",
+              "at": "total",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hide the circle. If we keep every point whose two squares total twenty-five, what shape do we get?",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqr",
+                "circ"
+              ],
+              "dur": 0.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 0,
+              "at": "keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": -90,
+              "at": "keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 90,
+              "at": "keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 0,
+              "at": "keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "M5",
+              "deg": 16,
+              "at": "keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 0,
+              "at": "keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 0,
+              "at": "keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 0,
+              "at": "keep",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Up and over the top,",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "arc1",
+              "at": "Up",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 90,
+              "at": "Up",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 0,
+              "at": "Up",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 180,
+              "at": "Up",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 90,
+              "at": "Up",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 180,
+              "at": "Up",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 90,
+              "at": "Up",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 90,
+              "at": "Up",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "down the left side,",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqhA",
+                "sqvA"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhB",
+                "sqvB"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "arc2",
+              "at": "down",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "down",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 90,
+              "at": "down",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 270,
+              "at": "down",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 180,
+              "at": "down",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 360,
+              "at": "down",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 180,
+              "at": "down",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 180,
+              "at": "down",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "along the bottom,",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqhB",
+                "sqvB"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhA",
+                "sqvA"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "arc3",
+              "at": "along",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 270,
+              "at": "along",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 180,
+              "at": "along",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 360,
+              "at": "along",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 270,
+              "at": "along",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 540,
+              "at": "along",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 270,
+              "at": "along",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 270,
+              "at": "along",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and home again.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqhA",
+                "sqvA"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhB",
+                "sqvB"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "arc4",
+              "at": "and",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 360,
+              "at": "and",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 270,
+              "at": "and",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 450,
+              "at": "and",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 360,
+              "at": "and",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 720,
+              "at": "and",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 360,
+              "at": "and",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 360,
+              "at": "and",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those points are exactly the circle.",
+          "pause": 2.79,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "arc1",
+                "arc2",
+                "arc3",
+                "arc4"
+              ],
+              "at": "circle"
+            },
+            {
+              "do": "text",
+              "text": "The points with total $25$ are the circle",
+              "at": "circle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now use *x* and *y*. The trip across is *x* minus two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Center $(2,-1)$, radius $5$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "total",
+                "sqhB",
+                "sqvB",
+                "arc1",
+                "arc2",
+                "arc3",
+                "arc4"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "circ",
+                "pxy",
+                "clab"
+              ],
+              "dur": 0.5
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 413.130102,
+              "at": "Now",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 323.130102,
+              "at": "Now",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 503.130102,
+              "at": "Now",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 413.130102,
+              "at": "Now",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "M5",
+              "deg": 429.130102,
+              "at": "Now",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "xm2",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "legh",
+              "at": "across"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{across: }x-2",
+              "at": "two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The trip up is *y* minus negative one, which is *y* plus one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "legv",
+              "at": "up"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nxe",
+                "nxf"
+              ],
+              "at": "up",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "yp1",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up: }y-(-1)=y+1",
+              "at": "which",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Square each, add, and set it equal to five squared. That is the circle's equation.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "xm2",
+                "yp1",
+                "clab"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhA",
+                "sx"
+              ],
+              "at": "Square"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqvA",
+                "sy"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqr",
+                "sr"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)^2+(y+1)^2=25",
+              "at": "equation",
+              "fresh": true,
+              "id": "eq1"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now put *P* below and left. The changes are negative three and negative four, but squared they are still nine and sixteen.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqhA",
+                "sqvA",
+                "sqr",
+                "sx",
+                "sy",
+                "sr",
+                "pxy"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "nxe",
+                "nxf"
+              ],
+              "at": "Now",
+              "dur": 0.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 593.130102,
+              "at": "Now",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 503.130102,
+              "at": "Now",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 683.130102,
+              "at": "Now",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 593.130102,
+              "at": "Now",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "M5",
+              "deg": 609.130102,
+              "at": "Now",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "pneg",
+              "at": "changes"
+            },
+            {
+              "do": "show",
+              "target": "m3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "m4",
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": "m3",
+              "at": "nine",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhA",
+                "m9"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "hide",
+              "target": "m4",
+              "at": "sixteen",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqvA",
+                "m16"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "(-3)^2+(-4)^2=25",
+              "at": "sixteen",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is center-radius form, for a center at *h*, *k* and a radius *r*.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-h)^2+(y-k)^2=r^2",
+              "label": "center-radius form",
+              "at": "This"
+            },
+            {
+              "do": "write",
+              "tex": "(x-2)^2+(y+1)^2=25",
+              "at": "This",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sqhA",
+                "sqvA",
+                "m9",
+                "m16",
+                "m3",
+                "m4",
+                "pneg",
+                "legh",
+                "legv"
+              ],
+              "at": "This"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 773.130102,
+              "at": "This",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 683.130102,
+              "at": "This",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 863.130102,
+              "at": "This",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 773.130102,
+              "at": "This",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "M5",
+              "deg": 789.130102,
+              "at": "This",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "cdot",
+                "hk"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": "rr",
+              "at": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "center",
+              "until": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The formula subtracts, so *x* minus two means *h* is two, and *y* plus one means *k* is negative one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "$x-2$ means $h=2$",
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "$y+1$ means $k=-1$",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": "hk",
+              "at": "negative",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "clab",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "formula",
+              "until": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right side is *r* squared, so the radius is five. Remember: flip the signs for the center, and take the square root of the right side for the radius.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "radius",
+              "until": "Remember"
+            },
+            {
+              "do": "text",
+              "text": "$r^2=25$, so $r=5$",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "flip",
+              "until": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "root"
+            },
+            {
+              "do": "hide",
+              "target": "rr",
+              "at": "five",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "five",
+              "at": "five"
+            },
+            {
+              "do": "watch",
+              "text": "Center: flip the signs. Radius: take the square root of the right side.",
+              "at": "Remember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.75,
+          -6.7,
+          8.8,
+          6.7
+        ],
+        "points": {
+          "C": [
+            2,
+            -1
+          ],
+          "G": [
+            -4,
+            6
+          ],
+          "P": [
+            5,
+            3
+          ],
+          "XL0": [
+            -3.6,
+            0
+          ],
+          "XL": [
+            -4.5,
+            0
+          ],
+          "XR0": [
+            7.6,
+            0
+          ],
+          "XR": [
+            8.5,
+            0
+          ],
+          "YB0": [
+            0,
+            -5.6
+          ],
+          "YB": [
+            0,
+            -6.4
+          ],
+          "YT0": [
+            0,
+            5.6
+          ],
+          "YT": [
+            0,
+            6.45
+          ],
+          "Xm2": [
+            -2,
+            0
+          ],
+          "X2": [
+            2,
+            0
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "X6": [
+            6,
+            0
+          ],
+          "Ym4": [
+            0,
+            -4
+          ],
+          "Ym2": [
+            0,
+            -2
+          ],
+          "Y2": [
+            0,
+            2
+          ],
+          "Y4": [
+            0,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              12,
+              6
+            ],
+            "size": [
+              1,
+              2
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              6,
+              12
+            ],
+            "size": [
+              2,
+              1
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              8
+            ],
+            "yrange": [
+              -6,
+              6
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxb",
+            "label": "-2",
+            "at": "Xm2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxc",
+            "label": "2",
+            "at": "X2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxd",
+            "label": "4",
+            "at": "X4",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxe",
+            "label": "6",
+            "at": "X6",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nya",
+            "label": "-4",
+            "at": "Ym4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyb",
+            "label": "-2",
+            "at": "Ym2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyc",
+            "label": "2",
+            "at": "Y2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyd",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 5,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now multiply out the squares in that equation.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2)^2+(y+1)^2=25"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* minus two, squared, gives *x* squared, minus four *x*, plus four. *y* plus one, squared, gives *y* squared, plus two *y*, plus one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x-2)^2=x^2-4x+4",
+              "at": "gives",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(y+1)^2=y^2+2y+1",
+              "at": "gives",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The four and one make five. Subtract twenty-five, so one side is zero.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Put them back, then subtract $25$:",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+y^2-4x+2y+5=25",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x^2+y^2-4x+2y-20=0",
+              "at": "zero",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is general form. The circle has not moved, but its center and radius are hidden.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "General form: multiplied out, equal to $0$",
+              "at": "general"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "moved"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move the number to the right, and group the *x* terms and the *y* terms.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+y^2-4x+2y-20=0",
+              "label": "find the center and radius"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+y^2-4x+2y=20",
+              "at": "right",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "group"
+            },
+            {
+              "do": "write",
+              "tex": "(x^2-4x)+(y^2+2y)=20",
+              "at": "group",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each group is a square with a piece missing. Picture *y* squared plus two *y* as area.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "missing",
+              "until": "picture"
+            },
+            {
+              "do": "text",
+              "text": "What does $y^2+2y$ need to become a square?",
+              "at": "picture"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.3,
+          7.2,
+          6.3
+        ],
+        "points": {
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            4,
+            0
+          ],
+          "c": [
+            4,
+            4
+          ],
+          "d": [
+            0,
+            4
+          ],
+          "e": [
+            5,
+            0
+          ],
+          "f": [
+            5,
+            4
+          ],
+          "g": [
+            6,
+            0
+          ],
+          "h": [
+            6,
+            4
+          ],
+          "t": [
+            0,
+            5
+          ],
+          "u": [
+            4,
+            5
+          ],
+          "v": [
+            5,
+            5
+          ],
+          "pivot": [
+            2.5,
+            1.5
+          ],
+          "mid2": [
+            2,
+            2
+          ],
+          "ms1": [
+            4.5,
+            2
+          ],
+          "ms2": [
+            5.5,
+            2
+          ],
+          "mc": [
+            4.5,
+            4.5
+          ],
+          "mall": [
+            2.5,
+            5.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "big",
+            "poly": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "b",
+              "e",
+              "f",
+              "c"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "e",
+              "g",
+              "h",
+              "f"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "group": "mover"
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "c",
+              "f",
+              "v",
+              "u"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "gap1",
+            "seg": [
+              "f",
+              "v"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "gap2",
+            "seg": [
+              "u",
+              "v"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "y2",
+            "label": "y^2",
+            "at": "mid2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "ys1",
+            "label": "y",
+            "at": "ms1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ys2",
+            "label": "y",
+            "at": "ms2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "mover"
+          },
+          {
+            "id": "c1",
+            "label": "1",
+            "at": "mc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "bot",
+            "dim": [
+              "a",
+              "b"
+            ],
+            "side": "s",
+            "tex": "y",
+            "start": true
+          },
+          {
+            "id": "lef",
+            "dim": [
+              "a",
+              "d"
+            ],
+            "side": "w",
+            "tex": "y",
+            "start": true
+          },
+          {
+            "id": "two",
+            "dim": [
+              "b",
+              "g"
+            ],
+            "side": "s",
+            "tex": "2"
+          },
+          {
+            "id": "one",
+            "dim": [
+              "b",
+              "e"
+            ],
+            "side": "s",
+            "tex": "1"
+          },
+          {
+            "id": "onet",
+            "dim": [
+              "d",
+              "t"
+            ],
+            "side": "w",
+            "tex": "1"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A *y* by *y* square, and a rectangle, *y* tall and two wide.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Completing the square"
+            },
+            {
+              "do": "write",
+              "tex": "y^2+2y",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "y2",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s2",
+                "two"
+              ],
+              "at": "rectangle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut it into two strips, each one wide, and turn one onto the top.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "two",
+              "at": "strips"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ys1",
+                "ys2"
+              ],
+              "at": "strips"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "wide"
+            },
+            {
+              "do": "turn",
+              "target": "mover",
+              "about": "pivot",
+              "deg": 90,
+              "at": "turn",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Almost a bigger square: only a corner, one by one, is missing.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "onet",
+              "at": "bigger"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "gap1",
+                "gap2"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "by"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add it, and the square is complete, *y* plus one on each side.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "corner",
+              "at": "Add",
+              "dur": 1
+            },
+            {
+              "do": "write",
+              "tex": "y^2+2y+1=(y+1)^2",
+              "at": "complete",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lef",
+                "onet"
+              ],
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That corner is half of two, squared. So: take the number in front of the letter, halve it, square it, and add it to both sides.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ys1"
+              ],
+              "at": "half",
+              "until": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": "corner",
+              "at": "squared",
+              "until": "number"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac{2}{2}\\right)^2=1",
+              "at": "squared",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Take the number in front of the letter: halve it, square it, add it to both sides.",
+              "at": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.75,
+          -6.7,
+          8.8,
+          6.7
+        ],
+        "points": {
+          "C": [
+            2,
+            -1
+          ],
+          "G": [
+            -4,
+            6
+          ],
+          "P": [
+            5,
+            3
+          ],
+          "XL0": [
+            -3.6,
+            0
+          ],
+          "XL": [
+            -4.5,
+            0
+          ],
+          "XR0": [
+            7.6,
+            0
+          ],
+          "XR": [
+            8.5,
+            0
+          ],
+          "YB0": [
+            0,
+            -5.6
+          ],
+          "YB": [
+            0,
+            -6.4
+          ],
+          "YT0": [
+            0,
+            5.6
+          ],
+          "YT": [
+            0,
+            6.45
+          ],
+          "Xm2": [
+            -2,
+            0
+          ],
+          "X2": [
+            2,
+            0
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "X6": [
+            6,
+            0
+          ],
+          "Ym4": [
+            0,
+            -4
+          ],
+          "Ym2": [
+            0,
+            -2
+          ],
+          "Y2": [
+            0,
+            2
+          ],
+          "Y4": [
+            0,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              12,
+              6
+            ],
+            "size": [
+              1,
+              2
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              6,
+              12
+            ],
+            "size": [
+              2,
+              1
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              8
+            ],
+            "yrange": [
+              -6,
+              6
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxb",
+            "label": "-2",
+            "at": "Xm2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxc",
+            "label": "2",
+            "at": "X2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxd",
+            "label": "4",
+            "at": "X4",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxe",
+            "label": "6",
+            "at": "X6",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nya",
+            "label": "-4",
+            "at": "Ym4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyb",
+            "label": "-2",
+            "at": "Ym2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyc",
+            "label": "2",
+            "at": "Y2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyd",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 5,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "cdot",
+            "dot": "C",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "clab",
+            "label": "(2,-1)",
+            "at": "C",
+            "dir": "s",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "rad",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other group, *x* squared minus four *x*. The number in front of *x* is negative four. Half of it is negative two, and squared that is four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Take the number in front of the letter: halve it, square it, add it to both sides."
+            },
+            {
+              "do": "write",
+              "tex": "x^2-4x",
+              "at": "other",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{-4}{2}=-2",
+              "at": "Half",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(-2)^2=4",
+              "at": "squared",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* squared minus four *x* plus four is *x* minus two, squared.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x^2-4x+4=(x-2)^2",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add four and one inside the groups, and the same on the right, to stay balanced.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2+y^2-4x+2y-20=0",
+              "label": "find the center and radius"
+            },
+            {
+              "do": "write",
+              "tex": "(x^2-4x+4)",
+              "at": "four",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "+\\,(y^2+2y+1)",
+              "at": "one",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{right: }20+4+1=25",
+              "at": "right",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "same",
+              "until": "balanced"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "balanced"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each group folds into a square.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x-2)^2+(y+1)^2=25",
+              "at": "folds",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There they are: center two, negative one, and radius five.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "cdot",
+                "clab"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "five",
+              "at": "five"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{center }(2,-1),\\ r=5",
+              "at": "radius"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.9,
+          -3.5,
+          3.9,
+          4.1
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -3,
+            3
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 25
+          },
+          "R": {
+            "on": "circ",
+            "deg": 115
+          },
+          "M": {
+            "mid": [
+              "P",
+              "R"
+            ]
+          },
+          "S": {
+            "along": [
+              "O",
+              "M"
+            ],
+            "t": 2
+          },
+          "cS": {
+            "mid": [
+              "O",
+              "S"
+            ]
+          },
+          "XL0": [
+            -2.9,
+            0
+          ],
+          "XL": [
+            -3.7,
+            0
+          ],
+          "XR0": [
+            2.9,
+            0
+          ],
+          "XR": [
+            3.7,
+            0
+          ],
+          "YB0": [
+            0,
+            -2.7
+          ],
+          "YB": [
+            0,
+            -3.35
+          ],
+          "YT0": [
+            0,
+            3.2
+          ],
+          "YT": [
+            0,
+            3.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              6,
+              6
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -3,
+              3
+            ],
+            "yrange": [
+              -3,
+              3.4
+            ],
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "sq",
+            "poly": [
+              "O",
+              "P",
+              "S",
+              "R"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "sheer": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 2.6457513,
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "odot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "root",
+            "label": "\\sqrt{7}",
+            "at": "rad",
+            "dir": "se",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "seven",
+            "label": "\\text{area }7",
+            "at": "cS",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This circle is centered at the origin, with radius root seven. Write its equation.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Write the circle's equation. Center $(0,0)$, $\\text{radius }\\sqrt{7}$"
+            },
+            {
+              "do": "highlight",
+              "target": "odot",
+              "at": "origin",
+              "until": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* minus zero is just *x*, and *y* minus zero is just *y*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x-0)^2+(y-0)^2=(\\sqrt{7})^2",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "and"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the right goes the radius squared. The square on the radius has area seven.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "square",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "seven",
+              "at": "area"
+            },
+            {
+              "do": "answer",
+              "tex": "x^2+y^2=7",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So seven is *r* squared, not the radius.",
+          "pause": 2.07,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "radius"
+            },
+            {
+              "do": "watch",
+              "text": "$7$ is $r^2$. The radius is $\\sqrt{7}$.",
+              "at": "not"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -6.6,
+          4.4,
+          6.6
+        ],
+        "points": {
+          "C": [
+            -2,
+            0
+          ],
+          "P": [
+            2,
+            -3
+          ],
+          "M5g": [
+            -0.8,
+            -0.9
+          ],
+          "Xm6": [
+            -6,
+            0
+          ],
+          "Xm4": [
+            -4,
+            0
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "Ym4": [
+            0,
+            -4
+          ],
+          "Y2": [
+            0,
+            2
+          ],
+          "Y4": [
+            0,
+            4
+          ],
+          "Q": [
+            2,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -8,
+            6
+          ],
+          "XL0": [
+            -7.4,
+            0
+          ],
+          "XL": [
+            -8.3,
+            0
+          ],
+          "XR0": [
+            3.4,
+            0
+          ],
+          "XR": [
+            4.3,
+            0
+          ],
+          "YB0": [
+            0,
+            -5.6
+          ],
+          "YB": [
+            0,
+            -6.5
+          ],
+          "YT0": [
+            0,
+            5.6
+          ],
+          "YT": [
+            0,
+            6.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              12,
+              6
+            ],
+            "size": [
+              1,
+              2
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              6,
+              12
+            ],
+            "size": [
+              2,
+              1
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -8,
+              4
+            ],
+            "yrange": [
+              -6,
+              6
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx6",
+            "label": "-6",
+            "at": "Xm6",
+            "dir": "s",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nx4",
+            "label": "-4",
+            "at": "Xm4",
+            "dir": "s",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ny4",
+            "label": "-4",
+            "at": "Ym4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyp4",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 5,
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "legh",
+            "seg": [
+              "C",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "legv",
+            "seg": [
+              "Q",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "ra",
+            "angle": [
+              "C",
+              "Q",
+              "P"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "C",
+            "ink": "ink",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "cn",
+            "label": "C",
+            "at": "C",
+            "dir": "nw",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "pn",
+            "label": "P",
+            "at": "P",
+            "dir": "se",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "cxy",
+            "label": "C(-2,0)",
+            "at": "C",
+            "dir": "nw",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "pxy",
+            "label": "P(2,-3)",
+            "at": "P",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "four",
+            "label": "4",
+            "at": "legh",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "neg3",
+            "label": "-3",
+            "at": "legv",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "M5g",
+            "dir": "sw",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "From a graph: center *C*, point *P* on the circle. Here *a* and *b* are the center's coordinates, playing the part of *h* and *k*. What is *c*, the number on the right?",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Center $C$, point $P$ on the circle. Find $c$ in $\\footnotesize(x-a)^2+(y-b)^2=c$"
+            },
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "center",
+              "until": "point"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "point",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "coordinates",
+              "until": "number"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "number"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*C* is at negative two, zero, and *P* is at two, negative three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cn",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "cxy",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": "pn",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "pxy",
+              "at": "two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is four to the right, and three down, a change of negative three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "legh",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "four",
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Across: $2-(-2)=4$",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "legv",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": [
+                "neg3",
+                "ra"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Up: $-3-0=-3$",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *c* is the radius squared: sixteen plus nine, which is twenty-five.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "c=4^2+(-3)^2",
+              "at": "sixteen",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "c=25",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the radius is five, not twenty-five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "five",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "rad",
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The center is negative two, zero. *x* minus negative two is *x* plus two, and *y* minus zero is just *y*.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "center",
+              "until": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2)^2+y^2=25",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.75,
+          -6.7,
+          9.2,
+          6.7
+        ],
+        "points": {
+          "C": [
+            2,
+            -1
+          ],
+          "G": [
+            -4,
+            6
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "B": [
+            7,
+            4
+          ],
+          "L": [
+            -3,
+            -1
+          ],
+          "R": [
+            7,
+            -1
+          ],
+          "M10": [
+            4.5,
+            -1
+          ],
+          "XL0": [
+            -3.6,
+            0
+          ],
+          "XL": [
+            -4.5,
+            0
+          ],
+          "XR0": [
+            8,
+            0
+          ],
+          "XR": [
+            8.9,
+            0
+          ],
+          "YB0": [
+            0,
+            -5.6
+          ],
+          "YB": [
+            0,
+            -6.4
+          ],
+          "YT0": [
+            0,
+            5.6
+          ],
+          "YT": [
+            0,
+            6.45
+          ],
+          "Xm2": [
+            -2,
+            0
+          ],
+          "X2": [
+            2,
+            0
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "X6": [
+            6,
+            0
+          ],
+          "Ym4": [
+            0,
+            -4
+          ],
+          "Ym2": [
+            0,
+            -2
+          ],
+          "Y2": [
+            0,
+            2
+          ],
+          "Y4": [
+            0,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              12,
+              6
+            ],
+            "size": [
+              1,
+              2
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              6,
+              12
+            ],
+            "size": [
+              2,
+              1
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -4,
+              8
+            ],
+            "yrange": [
+              -6,
+              6
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxb",
+            "label": "-2",
+            "at": "Xm2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxc",
+            "label": "2",
+            "at": "X2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxd",
+            "label": "4",
+            "at": "X4",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxe",
+            "label": "6",
+            "at": "X6",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nya",
+            "label": "-4",
+            "at": "Ym4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyb",
+            "label": "-2",
+            "at": "Ym2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyc",
+            "label": "2",
+            "at": "Y2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyd",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 5,
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dia",
+            "seg": [
+              "L",
+              "R"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "co",
+            "seg": [
+              "C",
+              "O"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "cb",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "cdot",
+            "dot": "C",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "odot",
+            "dot": "O",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "bdot",
+            "dot": "B",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "clab",
+            "label": "(2,-1)",
+            "at": "C",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ten",
+            "label": "10",
+            "at": "M10",
+            "dir": "s",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "olab",
+            "label": "\\text{inside}",
+            "at": "O",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "blab",
+            "label": "(7,4)",
+            "at": "B",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "bout",
+            "label": "\\text{outside}",
+            "at": "B",
+            "dir": "s",
+            "far": 1.4,
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our first circle. Pause, and decide which statements are true.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "True or false? $(x-2)^2+(y+1)^2=25$",
+              "choices": [
+                "The radius is 25.",
+                "The center is $(-2,1)$.",
+                "The diameter is 10.",
+                "The origin is inside.",
+                "$(7,4)$ is on the circle."
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "circle",
+              "until": "decide"
+            },
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "decide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Radius twenty-five? No: twenty-five is the radius squared, so the radius is five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2)^2+(y+1)^2=25"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "radius"
+            },
+            {
+              "do": "text",
+              "text": "Radius $25$: false. $r=\\sqrt{25}=5$",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Center negative two, one? No: flip the signs, and the center is two, negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Center $(-2,1)$: false. It is $(2,-1)$",
+              "at": "No"
+            },
+            {
+              "do": "show",
+              "target": "clab",
+              "at": "flip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A diameter goes through the center, side to side: two radii, ten. True.",
+          "pause": 2.34,
+          "do": [
+            {
+              "do": "draw",
+              "target": "dia",
+              "at": "through",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "ten",
+              "at": "ten"
+            },
+            {
+              "do": "text",
+              "text": "Diameter $10$: true",
+              "at": "True"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is the origin inside? Put zero, zero into the left side: five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2)^2+(y+1)^2=25"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dia",
+                "ten",
+                "clab"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "odot",
+              "at": "origin"
+            },
+            {
+              "do": "highlight",
+              "target": "odot",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "(0-2)^2+(0+1)^2=5",
+              "at": "five",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the distance squared, and it is less than twenty-five. Inside. True.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "co",
+              "at": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "less"
+            },
+            {
+              "do": "show",
+              "target": "olab",
+              "at": "Inside"
+            },
+            {
+              "do": "text",
+              "text": "$5<25$: the origin is inside. True.",
+              "at": "Inside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is seven, four on the circle? Put it into the left side: fifty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "bdot",
+                "blab"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "bdot",
+              "at": "circle"
+            },
+            {
+              "do": "write",
+              "tex": "(7-2)^2+(4+1)^2=50",
+              "at": "fifty",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifty is greater than twenty-five, so seven, four is outside the circle, not on it. False.",
+          "pause": 2.38,
+          "do": [
+            {
+              "do": "draw",
+              "target": "cb",
+              "at": "greater"
+            },
+            {
+              "do": "show",
+              "target": "bout",
+              "at": "outside"
+            },
+            {
+              "do": "text",
+              "text": "$50>25$: $(7,4)$ is outside. False.",
+              "at": "False"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All five together: radius twenty-five, false. Center negative two, one, false. Diameter ten, true. Origin inside, true. Seven, four on the circle, false. Two statements are true.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "text",
+              "text": "Radius $25$: false",
+              "at": "radius"
+            },
+            {
+              "do": "text",
+              "text": "Center $(-2,1)$: false",
+              "at": "Center"
+            },
+            {
+              "do": "text",
+              "text": "Diameter $10$: true",
+              "at": "Diameter"
+            },
+            {
+              "do": "text",
+              "text": "Origin inside: true",
+              "at": "Origin"
+            },
+            {
+              "do": "text",
+              "text": "$(7,4)$ on the circle: false",
+              "at": "Seven"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{True: diameter 10, origin inside}",
+              "at": "Two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To test any point, put it into the left side. Less than twenty-five, inside. Equal, on the circle. Greater, outside.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2)^2+(y+1)^2=25"
+            },
+            {
+              "do": "text",
+              "text": "Left side less than $25$: inside",
+              "at": "inside"
+            },
+            {
+              "do": "text",
+              "text": "equal to $25$: on the circle",
+              "at": "Equal"
+            },
+            {
+              "do": "text",
+              "text": "greater than $25$: outside",
+              "at": "Greater"
+            },
+            {
+              "do": "highlight",
+              "target": "odot",
+              "at": "inside",
+              "until": "Equal"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "Equal",
+              "until": "Greater"
+            },
+            {
+              "do": "highlight",
+              "target": "bdot",
+              "at": "Greater"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7,
+          -1.9,
+          2.4,
+          5.9
+        ],
+        "points": {
+          "C": [
+            -3,
+            2
+          ],
+          "QL": [
+            -3.4,
+            2
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 90
+          },
+          "M": {
+            "on": "cm",
+            "deg": 120
+          },
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -6,
+            5
+          ],
+          "XL0": [
+            -5.9,
+            0
+          ],
+          "XL": [
+            -6.8,
+            0
+          ],
+          "XR0": [
+            0.9,
+            0
+          ],
+          "XR": [
+            1.8,
+            0
+          ],
+          "YB0": [
+            0,
+            -0.9
+          ],
+          "YB": [
+            0,
+            -1.7
+          ],
+          "YT0": [
+            0,
+            4.9
+          ],
+          "YT": [
+            0,
+            5.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              7,
+              6
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -6,
+              1
+            ],
+            "yrange": [
+              -1,
+              5
+            ],
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 2,
+            "ink": "ink",
+            "w": 8
+          },
+          {
+            "id": "cm",
+            "circle": "C",
+            "r": 1.1
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "cdot",
+            "dot": "C",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "clab",
+            "label": "(-3,2)",
+            "at": "C",
+            "dir": "s",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "two",
+            "label": "2",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "q",
+            "label": "\\text{center?}\\ \\ \\text{radius?}",
+            "at": "QL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now both squared terms have a two in front. Find the center and radius.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the center and radius. $\\small 2x^2+2y^2+12x-8y+18=0$"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "q",
+              "at": "Find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We need plain squares, so first divide every term by two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "plain",
+              "until": "divide"
+            },
+            {
+              "do": "text",
+              "text": "Divide every term by $2$:",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+y^2+6x-4y+9=0",
+              "at": "divide",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move the nine over, as negative nine, and group.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x^2+6x)+(y^2-4y)=-9",
+              "at": "negative",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of six is three, and squared that is nine. Half of negative four is negative two, and squared that is four. Add nine and four to both sides.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x^2+6x)+(y^2-4y)=-9"
+            },
+            {
+              "do": "text",
+              "text": "Take the number in front of the letter: halve it, square it, add it to both sides."
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac{6}{2}\\right)^2=9",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac{-4}{2}\\right)^2=4",
+              "at": "four",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(x^2+6x+9)",
+              "at": "Add",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "+\\,(y^2-4y+4)",
+              "at": "four",
+              "nth": 3,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{right: }-9+9+4=4",
+              "at": "sides",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold up the squares.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x+3)^2+(y-2)^2=4",
+              "at": "Fold",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip the signs for the center. Take the square root of four for the radius: two.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x+3)^2+(y-2)^2=4"
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "center",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "cdot",
+                "clab"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{center }(-3,2),\\ r=2",
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swing a radius of two once around that center, and it draws the whole circle.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rad",
+                "pdot",
+                "two"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "hide",
+              "target": "clab",
+              "at": "Swing",
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "circ",
+              "at": "Swing",
+              "dur": 3.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -270,
+              "at": "Swing",
+              "dur": 3.6
+            },
+            {
+              "do": "glide",
+              "point": "M",
+              "deg": -240,
+              "at": "Swing",
+              "dur": 3.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.5,
+          -9.15,
+          9.6,
+          6.55
+        ],
+        "points": {
+          "C": [
+            2,
+            -1
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -5,
+            6
+          ],
+          "FC": [
+            2,
+            0
+          ],
+          "XL0": [
+            -4.6,
+            0
+          ],
+          "XL": [
+            -5.3,
+            0
+          ],
+          "XR0": [
+            8.6,
+            0
+          ],
+          "XR": [
+            9.35,
+            0
+          ],
+          "YB0": [
+            0,
+            -5.6
+          ],
+          "YB": [
+            0,
+            -6.3
+          ],
+          "YT0": [
+            0,
+            5.6
+          ],
+          "YT": [
+            0,
+            6.4
+          ],
+          "Xm4": [
+            -4,
+            0
+          ],
+          "Xm2": [
+            -2,
+            0
+          ],
+          "X2": [
+            2,
+            0
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "X6": [
+            6,
+            0
+          ],
+          "X8": [
+            8,
+            0
+          ],
+          "Ym4": [
+            0,
+            -4
+          ],
+          "Ym2": [
+            0,
+            -2
+          ],
+          "Y2": [
+            0,
+            2
+          ],
+          "Y4": [
+            0,
+            4
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 0
+          },
+          "R": {
+            "on": "circ",
+            "deg": -90
+          },
+          "Rp": {
+            "on": "circ",
+            "deg": 90
+          },
+          "FP": {
+            "foot": "P"
+          },
+          "M1": {
+            "mid": [
+              "FP",
+              "C"
+            ]
+          },
+          "Q": {
+            "along": [
+              "FC",
+              "M1"
+            ],
+            "t": 2
+          },
+          "FR": {
+            "foot": "R"
+          },
+          "M2": {
+            "mid": [
+              "R",
+              "FC"
+            ]
+          },
+          "HA2": {
+            "along": [
+              "FR",
+              "M2"
+            ],
+            "t": 2
+          },
+          "M3": {
+            "mid": [
+              "Q",
+              "HA2"
+            ]
+          },
+          "HA1": {
+            "along": [
+              "C",
+              "M3"
+            ],
+            "t": 2
+          },
+          "HB2": {
+            "along": [
+              "HA2",
+              "C"
+            ],
+            "t": 2
+          },
+          "M4": {
+            "mid": [
+              "Q",
+              "HB2"
+            ]
+          },
+          "HB1": {
+            "along": [
+              "C",
+              "M4"
+            ],
+            "t": 2
+          },
+          "FRp": {
+            "foot": "Rp"
+          },
+          "M6": {
+            "mid": [
+              "Q",
+              "FR"
+            ]
+          },
+          "VA1": {
+            "along": [
+              "FC",
+              "M6"
+            ],
+            "t": 2
+          },
+          "M7": {
+            "mid": [
+              "P",
+              "FR"
+            ]
+          },
+          "VA2": {
+            "along": [
+              "FC",
+              "M7"
+            ],
+            "t": 2
+          },
+          "M8": {
+            "mid": [
+              "Q",
+              "FRp"
+            ]
+          },
+          "VB1": {
+            "along": [
+              "FC",
+              "M8"
+            ],
+            "t": 2
+          },
+          "M9": {
+            "mid": [
+              "P",
+              "FRp"
+            ]
+          },
+          "VB2": {
+            "along": [
+              "FC",
+              "M9"
+            ],
+            "t": 2
+          },
+          "BL1": [
+            -3,
+            -7.7
+          ],
+          "BL2": [
+            -3,
+            -6.65
+          ],
+          "BR1": [
+            7,
+            -7.7
+          ],
+          "BR2": [
+            7,
+            -6.65
+          ],
+          "HBlo": [
+            2,
+            -7.7
+          ],
+          "HBhi": [
+            2,
+            -6.65
+          ],
+          "T2": {
+            "on": "h2",
+            "deg": 0
+          },
+          "FT2": {
+            "foot": "T2"
+          },
+          "FHlo": {
+            "foot": "HBlo"
+          },
+          "M11": {
+            "mid": [
+              "FT2",
+              "HBlo"
+            ]
+          },
+          "SLo": {
+            "along": [
+              "FHlo",
+              "M11"
+            ],
+            "t": 2
+          },
+          "M12": {
+            "mid": [
+              "FT2",
+              "HBhi"
+            ]
+          },
+          "SHi": {
+            "along": [
+              "FHlo",
+              "M12"
+            ],
+            "t": 2
+          },
+          "Vh": {
+            "on": "fh",
+            "x": 0
+          },
+          "Vv": {
+            "on": "fv",
+            "x": 0
+          },
+          "NB": [
+            2,
+            -8.7
+          ],
+          "CL": [
+            2.35,
+            -1.75
+          ],
+          "A0": {
+            "on": "circ",
+            "deg": 0
+          },
+          "A15": {
+            "on": "circ",
+            "deg": 15
+          },
+          "A30": {
+            "on": "circ",
+            "deg": 30
+          },
+          "A45": {
+            "on": "circ",
+            "deg": 45
+          },
+          "A60": {
+            "on": "circ",
+            "deg": 60
+          },
+          "A75": {
+            "on": "circ",
+            "deg": 75
+          },
+          "A90": {
+            "on": "circ",
+            "deg": 90
+          },
+          "A105": {
+            "on": "circ",
+            "deg": 105
+          },
+          "A120": {
+            "on": "circ",
+            "deg": 120
+          },
+          "A135": {
+            "on": "circ",
+            "deg": 135
+          },
+          "A150": {
+            "on": "circ",
+            "deg": 150
+          },
+          "A165": {
+            "on": "circ",
+            "deg": 165
+          },
+          "A180": {
+            "on": "circ",
+            "deg": 180
+          },
+          "A195": {
+            "on": "circ",
+            "deg": 195
+          },
+          "A210": {
+            "on": "circ",
+            "deg": 210
+          },
+          "A225": {
+            "on": "circ",
+            "deg": 225
+          },
+          "A240": {
+            "on": "circ",
+            "deg": 240
+          },
+          "A255": {
+            "on": "circ",
+            "deg": 255
+          },
+          "A270": {
+            "on": "circ",
+            "deg": 270
+          },
+          "A285": {
+            "on": "circ",
+            "deg": 285
+          },
+          "A300": {
+            "on": "circ",
+            "deg": 300
+          },
+          "A315": {
+            "on": "circ",
+            "deg": 315
+          },
+          "A330": {
+            "on": "circ",
+            "deg": 330
+          },
+          "A345": {
+            "on": "circ",
+            "deg": 345
+          }
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              14,
+              6
+            ],
+            "size": [
+              1,
+              2
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "grid2",
+            "grid": [
+              7,
+              12
+            ],
+            "size": [
+              2,
+              1
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -5,
+              9
+            ],
+            "yrange": [
+              -6,
+              6
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxa",
+            "label": "-4",
+            "at": "Xm4",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxb",
+            "label": "-2",
+            "at": "Xm2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxc",
+            "label": "2",
+            "at": "X2",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxd",
+            "label": "4",
+            "at": "X4",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxe",
+            "label": "6",
+            "at": "X6",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nxf",
+            "label": "8",
+            "at": "X8",
+            "dir": "n",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nya",
+            "label": "-4",
+            "at": "Ym4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyb",
+            "label": "-2",
+            "at": "Ym2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyc",
+            "label": "2",
+            "at": "Y2",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nyd",
+            "label": "4",
+            "at": "Y4",
+            "dir": "w",
+            "far": 0.6,
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "XR0",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "XL0",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axu",
+            "vector": [
+              "YT0",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axd",
+            "vector": [
+              "YB0",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xn",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yn",
+            "label": "y",
+            "at": "YT",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "sqhA",
+            "poly": [
+              "C",
+              "Q",
+              "HA1",
+              "HA2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "sqvA",
+            "poly": [
+              "Q",
+              "VA1",
+              "VA2",
+              "P"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "sqhB",
+            "poly": [
+              "C",
+              "Q",
+              "HB1",
+              "HB2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "sheer": true
+          },
+          {
+            "id": "sqvB",
+            "poly": [
+              "Q",
+              "VB1",
+              "VB2",
+              "P"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 5
+          },
+          {
+            "id": "h2",
+            "circle": "C",
+            "r": 5
+          },
+          {
+            "id": "fh",
+            "plot": "25*cos(x*pi/180)^2"
+          },
+          {
+            "id": "fv",
+            "plot": "25*sin(x*pi/180)^2"
+          },
+          {
+            "id": "arc1",
+            "curve": [
+              "A0",
+              "A15",
+              "A30",
+              "A45",
+              "A60",
+              "A75",
+              "A90"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "arc2",
+            "curve": [
+              "A90",
+              "A105",
+              "A120",
+              "A135",
+              "A150",
+              "A165",
+              "A180"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "arc3",
+            "curve": [
+              "A180",
+              "A195",
+              "A210",
+              "A225",
+              "A240",
+              "A255",
+              "A270"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "arc4",
+            "curve": [
+              "A270",
+              "A285",
+              "A300",
+              "A315",
+              "A330",
+              "A345",
+              "A0"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "legh",
+            "seg": [
+              "C",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "legv",
+            "seg": [
+              "Q",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "C",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 17,
+            "start": true
+          },
+          {
+            "id": "barh",
+            "poly": [
+              "BL1",
+              "SLo",
+              "SHi",
+              "BL2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "total",
+            "start": true
+          },
+          {
+            "id": "barv",
+            "poly": [
+              "SLo",
+              "BR1",
+              "BR2",
+              "SHi"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "total",
+            "start": true
+          },
+          {
+            "id": "rde",
+            "label": "\\cb{\\text{across}^2}+\\cw{\\text{up}^2}=\\ca{25}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "group": "total",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Look once more. The squares keep trading area,",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2)^2+(y+1)^2=25"
+            },
+            {
+              "do": "text",
+              "text": "Every point on the circle is $5$ from $(2,-1)$."
+            },
+            {
+              "do": "draw",
+              "target": "arc1",
+              "at": "Look",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 90,
+              "at": "Look",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 0,
+              "at": "Look",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 180,
+              "at": "Look",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 180,
+              "at": "Look",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 90,
+              "at": "Look",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 90,
+              "at": "Look",
+              "dur": 3.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "but their total stays twenty-five,",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqhA",
+                "sqvA"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhB",
+                "sqvB"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "arc2",
+              "at": "but",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "but",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 90,
+              "at": "but",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 270,
+              "at": "but",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 360,
+              "at": "but",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 180,
+              "at": "but",
+              "dur": 2.8
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 180,
+              "at": "but",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "because the point stays five from the center. That is the equation.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqhB",
+                "sqvB"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhA",
+                "sqvA"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "arc3",
+              "at": "because",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 270,
+              "at": "because",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 180,
+              "at": "because",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 360,
+              "at": "because",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 540,
+              "at": "because",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 270,
+              "at": "because",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 270,
+              "at": "because",
+              "dur": 3
+            },
+            {
+              "do": "text",
+              "text": "$(\\text{across})^2+(\\text{up})^2=\\text{radius}^2$",
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And when the center and radius are hidden, completing the square brings them back.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sqhA",
+                "sqvA"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sqhB",
+                "sqvB"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "draw",
+              "target": "arc4",
+              "at": "And",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 360,
+              "at": "And",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "deg": 270,
+              "at": "And",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Rp",
+              "deg": 450,
+              "at": "And",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 720,
+              "at": "And",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Vh",
+              "x": 360,
+              "at": "And",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Vv",
+              "x": 360,
+              "at": "And",
+              "dur": 3.4
+            },
+            {
+              "do": "text",
+              "text": "Completing the square shows the center and radius.",
+              "at": "completing"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
