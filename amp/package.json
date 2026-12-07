@@ -17,6 +17,7 @@
     "dev:api": "tsx watch src/server/main.ts",
     "start": "tsx src/server/main.ts",
     "access:grant": "tsx scripts/access-grant.ts",
+    "rewards:policy": "tsx scripts/rewards-policy.ts",
     "school:admin": "tsx scripts/school-admin.ts",
     "family:convert": "tsx scripts/convert-families.ts",
     "school:demo": "tsx scripts/school-demo.ts",

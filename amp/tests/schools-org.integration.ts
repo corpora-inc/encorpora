@@ -967,10 +967,13 @@ test(
           assert.deepEqual(Object.keys(exported).sort(), [
             "active_days.csv",
             "enrollments.csv",
+            "game_sessions.csv",
             "grades.csv",
             "help_days.csv",
             "help_events.csv",
             "level_days.csv",
+            "market_visits.csv",
+            "reward_ledger.csv",
             "roster.csv",
             "skill_days.csv",
           ]);

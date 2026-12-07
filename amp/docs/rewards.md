@@ -1,0 +1,103 @@
+# Rewards: points, the market and game time
+
+Practice earns points. Points buy avatar items and game minutes in a market. The market opens only after enough practice, and one clock times the whole visit. The server owns every number. A client never sets a balance or a price.
+
+Code: `src/rewards/`. Migration: `0173-rewards.sql`. Tests: `tests/rewards-policy.test.ts` and `tests/rewards.integration.ts`.
+
+## The flag and the controls
+
+Rewards are **off** for every class until its teacher turns them on. A family is a class (its family class), so a parent uses the same control. With rewards off, nothing changes for the learner. The answer response is the same, nothing is written, and `GET …/rewards` answers `{ "enabled": false }`.
+
+A class's controls (`amp_reward_class_settings`):
+
+| Setting | Values |
+| --- | --- |
+| `enabled` | on or off. One tap. |
+| `marketOpens` | `always`, `after-practice` (after `practiceAnswers` answers in the learner's day) or `days` (`marketDays`, 0 is Sunday, in the learner's zone) |
+| `dailyPlayMinutes` | the day's game-minute cap, or null for the policy's cap |
+
+A learner in several classes is on only when at least one class turned rewards on and none turned them off. Every class's market rule must hold, and the smallest play cap applies.
+
+## The policy
+
+`src/rewards/policy.ts` holds every number in one validated, frozen, versioned object. It follows the pattern of `learning/frontier-policy.ts`. A changed number is a new version. Each ledger row records the version that paid it.
+
+| Dial | `rewards-default-v1` | `rewards-none-v1` |
+| --- | --- | --- |
+| Correct answer, with or without a hint or lesson | 1 | 0 |
+| Correct after a miss on the same skill (added) | 0 | 0 |
+| Correct after the lesson or film (added) | 0 | 0 |
+| Day's session (20 answers in the learner's day) | 0 | 0 |
+| Active days (3 days in the learner's week) | 0 | 0 |
+| Pace floor: answered within 2 s of serving or the last answer | × 0 | × 0 |
+| Accuracy floor: under 20% of the last 10 right | × 0 | × 0 |
+| Market | on | off |
+| Entry: points earned since the last visit began | 20 | n/a |
+| Visit clock (shop, studio and games) | 10 min | n/a |
+| Price multipliers (all, by rarity) | 1 | 1 |
+| Game time | 1 point a minute | n/a |
+| Daily game cap | 20 min | n/a |
+
+Help is never penalized. Floors multiply an answer's points and round down. Under `none` the learner sees today's AMP even with the class flag on.
+
+**Assignment.** A policy is assigned to a learner or a class in `amp_reward_policy_assignments`. The table is append-only and timestamped. The learner's latest assignment wins, then the latest among their classes, then the default. Assign with `npm run rewards:policy -- learner|class <id> <version>`. The interface is one function (`assignRewardPolicy`), so an experiment platform can replace it later.
+
+## Tables
+
+| Table | Holds |
+| --- | --- |
+| `amp_reward_ledger` | append-only: learner, amount, reason, source id, policy version, time. Earned rows are positive and spent rows negative. One row per (learner, reason, source). A trigger refuses updates. Another refuses any insert that leaves a balance below zero. |
+| `amp_reward_inventory` | items bought, with the purchase's ledger row |
+| `amp_reward_equipped` | the item worn in each slot |
+| `amp_market_visits` | each visit: started, ends, ended |
+| `amp_game_sessions` | game minutes bought in a visit, the learner's day, started, ends, ended |
+| `amp_reward_class_settings` | a class's controls |
+| `amp_reward_policy_assignments` | policy by learner or class, over time |
+
+The balance is the sum of the ledger. Points leave only by spending.
+
+## Earning
+
+The answer path (`recordAttempt`) credits in the attempt's transaction. Offline answers are credited when they sync (`OfflineRepository.reconcile`). Each credit sits behind a savepoint. If the reward step fails, it is logged and undone, and the answer still stands. Sources are the problem id (`offline:<id>` for offline problems), the learner's day, or their week. A retried answer cannot pay twice.
+
+Not earning: skips, paper results entered from a workbook, and help with no answer. Offline answers carry no server timing, so the floors do not apply to them.
+
+## Spending and gates
+
+- **Visit.** The market opens when the policy has a market, every class's rule allows it now, and the learner has earned the threshold since the last visit began. The server sets `endsAt`. An expired visit closes on the next request. Purchases, equipping and games need an open visit.
+- **Purchase.** The server checks the item, a visit, ownership, price and balance. Ledger and inventory rows are written in one transaction under the learner's row lock. The request id makes a retry return the same purchase. Starter items (base price 0) belong to everyone.
+- **Game time.** Bought in whole minutes inside a visit, never more than the visit has left, within the day's cap. One game runs at a time. It is paid up front and timed by the server. Ending early refunds nothing.
+
+## Items
+
+`src/rewards/catalog.ts` defines the contract: `id`, `slot`, `rarity`, `basePrice`. It holds placeholder items and one placeholder game id. The avatar and games work replaces the lists. Price is `round(basePrice × rarity multiplier × all)`, at least 1 unless the base price is 0.
+
+## Endpoints
+
+Learner routes go to the learner's own session or the adult whose learner it is, with consent (`parent` in `server/app.ts`). Each runs in the learner's locked transaction. No route takes an amount.
+
+| Method and path (`/api/v1/learners/:learnerId/rewards…`) | Does |
+| --- | --- |
+| `GET` | `enabled`, policy summary, balance, earned since the visit, threshold, market gate (`open`, `reason`), visit, game, play minutes and cap, inventory, equipped |
+| `GET /catalog` | items with prices under this learner's policy, and games |
+| `GET /visit` | the visit and game, with `remainingSeconds` by the server's clock |
+| `POST /visit` | start a visit; returns the open one if there is one |
+| `POST /visit/end` | end the visit and any game |
+| `POST /purchases` `{requestId, itemId}` | buy |
+| `POST /equipped` `{slot, itemId \| null}` | wear or remove |
+| `POST /games` `{requestId, gameId, minutes}` | buy and start game time |
+| `POST /games/end` | end the game |
+
+Refusals are `409` with a code the client can act on: `rewards-off`, `market-off`, `market-closed`, `market-locked`, `visit-needed`, `not-enough-points`, `already-owned`, `not-owned`, `game-running`, `visit-too-short`, `daily-cap` and `request-reused`. With rewards on, an answer's response carries `reward: {earned, balance, earnedSinceVisit, entryThreshold}`.
+
+Class routes go through the school route table (`defineSchoolRoute`, `can`). A teacher reaches only their own classes, a parent only their family's class, and a student never.
+
+| Method and path (`/api/v1/school/classes/:class/rewards…`) | Action | Does |
+| --- | --- | --- |
+| `GET` | `settings.read` | the class's controls |
+| `POST` | `settings.write` | change what the body names |
+| `GET /students?from&to` | `grades.read` | per student: points earned and spent, balance, market and game minutes, practice minutes and the market's share of the time |
+
+## Privacy
+
+Reward rows are learning data. No new personal data is collected. The family export (NDJSON) adds `reward-ledger`, `reward-item`, `reward-equipped`, `market-visit`, `game-session` and `reward-policy`. The school export adds `reward_ledger.csv`, `market_visits.csv` and `game_sessions.csv`. Learning-data deletion removes all of them, including for a learner kept as a billing tombstone. A learner's deletion removes them by cascade. `ACCOUNT_TABLES` classifies each table.
