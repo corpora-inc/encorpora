@@ -70,7 +70,21 @@ Not earning: skips, paper results entered from a workbook, and help with no answ
 
 ## Items
 
-`src/rewards/catalog.ts` defines the contract: `id`, `slot`, `rarity`, `basePrice`. It holds placeholder items and one placeholder game id. The avatar and games work replaces the lists. Price is `round(basePrice × rarity multiplier × all)`, at least 1 unless the base price is 0.
+`src/rewards/catalog.ts` defines the contract: `id`, `slot`, `rarity`, `basePrice`. It holds placeholder items; the avatar work replaces them. Its games are the arcade's shelf (`src/games/shelf.ts`, below). Price is `round(basePrice × rarity multiplier × all)`, at least 1 unless the base price is 0.
+
+## Games
+
+The arcade (`/learners/<id>/arcade`) lists the games a visit buys time for. A game in play has its own address (`/learners/<id>/arcade/<game>`); a refresh restores it while its time runs. With rewards off, both addresses are not found and nothing links to them. The screens and the games are lazy chunks, so practice loads none of it.
+
+**The shelf.** Three Dynawalla games: Math Ninja (swipe the fruit that finishes the sum), Colossus (tap the floors that make the keystone's number) and The True Draw (keep true sums, throw false ones). Each is short, runs on touch or a mouse, plays without reading, pauses on request and has no runtime dependencies (24 to 40 KB gzipped). The three.js games are too heavy for low-end Chromebooks. Idle games keep saved state and run long. Games that ignore pause cannot stop cleanly at time's up.
+
+**Staging.** `npm run games:build` (needs `dynawalla/games/<game>/node_modules`) builds each pack and copies it into `public/games/<hash>/<packId>/`, with its manifest. It bundles the player into `public/games/player/<hash>/` and writes `src/games/staged.json`. The output is committed because the Docker build sees only `amp/`. Paths carry content hashes, so `/games/` is served immutable. `tests/games-staged.test.ts` checks every staged byte against the manifest. `games:build -- --check` rebuilds and compares.
+
+**Frames.** The page frames the player with `sandbox="allow-scripts"`. The player runs on an opaque origin, with no cookies, no storage and no reach into AMP. It mounts the pack one frame deeper, using Dynawalla's own pack host (`mountPack`) and item service. Games keep a best score in memory only. `/games/` has its own CSP (`src/games/headers.ts`, mirrored in `docker/games-security-headers.conf`): scripts from the site only, no forms, no base. It sends `Access-Control-Allow-Origin: *`, because opaque frames load modules with CORS.
+
+**Contract** (`src/games/contract.ts`, `amp-games/1`). AMP → player: `start`, `pause`, `resume`, `time-up`, `exit`. Player → AMP: `ready`, `started`, `ended`, `failed`. AMP accepts only its own frame's window on origin `"null"`. The player accepts only its parent on AMP's origin. Nothing carries the learner, the balance or the time.
+
+**Time.** The server sells and meters minutes. The page counts down from the server's `remainingSeconds`, from when the reply arrived. It can only run late, never early. It reads again every 15 s and on focus. At zero the game pauses under an in-app "Time's up" note. The learner returns to practice (the address the arcade was opened from), or to the arcade while the visit has a minute left. Closing a game returns to the arcade, and its minutes keep running.
 
 ## Endpoints
 

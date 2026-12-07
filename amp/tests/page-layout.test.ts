@@ -308,6 +308,8 @@ const ROUTES_PHASE_2: Record<string, string> = {
   "features/family-approval/ApproveLinkScreen.tsx#ApproveLinkScreen":
     "joining, approvals and links from outside the app",
   "features/films/FilmScreen.tsx#FilmScreen": "the immersive film (full)",
+  "features/games/GameScreen.tsx#GameScreen":
+    "a game in play, edge to edge under its own bar (full)",
   "features/funding/InvoiceForm.tsx#InvoiceForm":
     "the signed-out ClassWallet invoice form, with its own brand header",
   "features/inventory/InventoryScreen.tsx#InventoryScreen":
