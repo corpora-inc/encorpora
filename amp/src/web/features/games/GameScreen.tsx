@@ -8,7 +8,7 @@ import {
 } from "../../../games/clock";
 import { connectPlayer, type PlayerHost } from "../../../games/host";
 import { useSession } from "../../lib/session";
-import { closeTo } from "../../lib/return-to";
+import { goWithinVisit } from "../market/VisitStatus";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { clockOptions, invalidateRewards } from "./api";
@@ -103,7 +103,9 @@ export function GameScreen() {
   }, [over, queryClient, session, learnerId]);
 
   const toPractice = () => void router.navigate({ href: practice, replace: true });
-  const toArcade = () => closeTo(router, arcadePath(learnerId));
+  // Back to the arcade, carrying where practice was.
+  const toArcade = () =>
+    goWithinVisit(router as never, arcadePath(learnerId), practice);
   const marketOpen = visitLeft >= 60;
 
   return (

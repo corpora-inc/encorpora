@@ -1,8 +1,6 @@
 import staged from "../../../games/staged.json";
 import type { StartGame } from "../../../games/contract";
 import { shelf, shelfGame, type ShelfGame } from "../../../games/shelf";
-import { practicePath } from "../spaces/identity";
-import { returnTarget } from "../../lib/return-to";
 
 /** The arcade (`/learners/<learner>/arcade`) and a game in play under it
  * (`…/arcade/<game>`): each screen has its own address. */
@@ -36,29 +34,11 @@ export function startGameFor(game: ShelfGame): StartGame | null {
 export const arcadeGames = shelf.filter((game) => startGameFor(game));
 export { shelfGame };
 
-/** History state the arcade hands a game: where practice was, so time's up
- * returns there with the learner's place. Kept in the history entry, so a
- * refresh keeps it. */
-export const PRACTICE_FROM = "ampArcadePractice";
-
-/**
- * Where "Return to practice" goes: the practice screen the arcade was
- * opened from (its focus included), when that was this learner's practice;
- * otherwise their mixed practice.
- */
-export function practiceReturn(opener: unknown, learnerId: string): string {
-  const from = returnTarget(opener);
-  const own = `/practice/${encodeURIComponent(learnerId)}`;
-  return from && (from === own || from.startsWith(`${own}/`))
-    ? from
-    : practicePath(learnerId);
-}
-
-/** The practice return a history entry carries (`PRACTICE_FROM`). */
-export function carriedPractice(state: unknown): string | undefined {
-  const value =
-    state && typeof state === "object"
-      ? (state as Record<string, unknown>)[PRACTICE_FROM]
-      : undefined;
-  return typeof value === "string" ? value : undefined;
-}
+// Where practice was before the visit, carried through its screens: the
+// market's own (features/market/paths.ts), so practice's badge loads none
+// of the games.
+export {
+  carriedPractice,
+  PRACTICE_FROM,
+  practiceReturn,
+} from "../market/paths";

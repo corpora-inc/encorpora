@@ -123,6 +123,13 @@ export function usePracticeAdjustment(scope: PracticeScope) {
    * times, instead of leaving a practice screen with no problem.
    */
   async function hold(skillId: string | null) {
+    // Already held there on the server (a return from the market, a
+    // reload): nothing to save. Saving it again would only start a new
+    // revision, and the problem left open under the old one would give way
+    // to a new problem instead of being served again.
+    const settings = await readForWrite(scope);
+    if (!isCurrent()) return null;
+    if (settings.focusSkillId === skillId) return settings;
     for (let attempt = 1; ; attempt++)
       try {
         return await change({ kind: "focus", skillId });

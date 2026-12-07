@@ -84,6 +84,30 @@ Not earning: skips, paper results entered from a workbook, and help with no answ
 
 `src/rewards/catalog.ts` is the contract the server and the client share: `id`, `slot` (twelve, skin to aura), `rarity`, `basePrice`, a display `name`, and a style-free art description (`shape`, colours, `trim`, `glow`). Items that differ only in colour share a `group`. Every skin tone, every hair style in every natural colour, a headscarf, glasses, the basic clothes and a place are free starters; about thirty items are priced. `validateCatalog` checks the list when the module loads, so an invalid catalog never starts. Which item is worn where, and the defaults for an empty slot, are `src/rewards/outfit.ts`. How items look and the studio are [the avatar doc](avatar.md). Games are the arcade's shelf (`src/games/shelf.ts`, below). Price is `round(basePrice × rarity multiplier × all)`, at least 1 unless the base price is 0.
 
+## Practice
+
+With rewards on for a learner, `GET …/practice-state` adds `rewards: true`; off, the answer is what it always was, and practice loads no rewards code. The router reads practice-state before practice's first paint (`features/practice/look-first.ts`), so for a learner with rewards on it also brings the badge's code and their rewards state (`features/market/practice-ahead.ts`): the badge is in the bar from the first frame and nothing makes room for it later.
+
+**The badge** (`features/market/PracticePoints.tsx`, through the seam `features/practice/RewardsSeam.tsx`) sits at the end of practice's bar: the learner's avatar, small and flat (no WebGL on practice), in a ring that fills with the points earned since the last visit, and their balance. One box for every state and balance. Every number is the server's: a graded answer carries `reward` (what it paid, even 0) and the state is read again after it. A rise rolls the number and lifts a "+N" over the page, in transform and opacity only, and not at all under reduced motion. The answer sheet's points pill shows the same count (`+earned · balance`). Colorful's own points chip steps aside while the badge shows, so a child sees one count of points.
+
+What the badge offers is the server's gate, read as it is (`features/market/entrance.ts`, tested in `tests/rewards-entrance.test.ts`):
+
+| Server state | Badge |
+| --- | --- |
+| `enabled: false` (class off, never set, not offered, student left off, a policy without points) | nothing |
+| policy without a market (`market-off`) | the balance, no ring |
+| below the threshold, or the class's rule shuts the market now (`market-locked`, `market-closed`) | the ring and the balance; a picture, not a button |
+| `market.open`, no visit | "Open the market": starts a visit and lands on the hub |
+| a visit open (another tab, a refresh, Back) | "Back to the market": the hub, never a second start |
+
+Whether the badge shows is settled as each problem arrives: rewards turned on or off under an open problem change the bar with the next one.
+
+## A visit
+
+The hub is `/learners/<learner>/market` (`features/market/MarketScreen.tsx`): the learner's avatar large, and two doors, Studio and Arcade, each one tap. Its body (`MarketFloor`) is the seam the 3D market replaces; it must keep the two doors as links to the same addresses. The hub, the studio and the arcade share one status line (`features/market/VisitStatus.tsx`), in the same box on each: the visit's clock, shown once, and "Back to practice", which ends the visit (`POST …/visit/end`) and returns to the practice address the visit was opened from. Studio and arcade lead back to the hub ("Market"). Each screen hands the next where practice was (history state `PRACTICE_FROM`, `features/market/paths.ts`), so a refresh keeps it. When the clock runs out on any of them, "Time's up" returns there too. Practice held to a skill serves the same open problem on the way back: opening a skill practice is already held to saves nothing (`practice-settings.ts` `hold`), so the problem's revision still matches.
+
+`npm run test:practice-loop-ui` walks it in a browser.
+
 ## Games
 
 The arcade (`/learners/<id>/arcade`) lists the games a visit buys time for. A game in play has its own address (`/learners/<id>/arcade/<game>`); a refresh restores it while its time runs. With rewards off, both addresses are not found and nothing links to them. The screens and the games are lazy chunks, so practice loads none of it. Both addresses are one route (`/learners/$learnerId/arcade/{-$gameId}`), and the router names only `features/games/loaders.ts`, which loads the screens: the app's entry carries the route and no screen's code. The same holds for the reports (`features/rewards/report-route.ts`). Settings → Rewards' code loads with Settings only where the class's read says rewards are open (`features/rewards/sections-slot.ts`), and the refusals' messages travel with the arcade's requests (`features/games/api.ts`), not in every screen's first code.

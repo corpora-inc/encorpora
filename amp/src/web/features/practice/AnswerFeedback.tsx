@@ -17,6 +17,20 @@ import styles from "./AnswerFeedback.module.css";
 import { useEvidenceMoments } from "./celebration/Celebration";
 import { usePoints } from "./points";
 
+const pointsText = (n: number) =>
+  `${n.toLocaleString("en-US")} ${n === 1 ? "point" : "points"}`;
+
+/** What the answer paid in rewards, when they are on for the learner: the
+ * server's answer then carries it (docs/rewards.md, "Endpoints"). */
+function paidBy(outcome: object): { earned: number; balance: number } | null {
+  const reward = (outcome as { reward?: unknown }).reward;
+  if (!reward || typeof reward !== "object") return null;
+  const { earned, balance } = reward as Record<string, unknown>;
+  return typeof earned === "number" && typeof balance === "number"
+    ? { earned, balance }
+    : null;
+}
+
 export function AnswerFeedback({
   outcome,
   skills,
@@ -60,6 +74,7 @@ export function AnswerFeedback({
   );
   // The learner's points with this answer counted (null: not known here).
   const points = usePoints(outcome);
+  const paid = paidBy(outcome);
   // Colorful's Strong and Earned moments, as the skill's record arrives.
   useEvidenceMoments(outcome, evidence);
   const [direction, setDirection] = useState<"buildsOn" | "leadsTo" | null>(
@@ -71,12 +86,22 @@ export function AnswerFeedback({
     <div className={styles.feedback} data-answer-feedback>
       <div className={styles.skillLine}>
         <strong>{paths.skill.title}</strong>
-        {outcome.correct && !outcome.assisted && !outcome.skipped && (
-          <span className={styles.xp} data-points={points ?? undefined}>
-            {points == null
-              ? "+1 point"
-              : `+1 · ${points.toLocaleString("en-US")} ${points === 1 ? "point" : "points"}`}
-          </span>
+        {paid ? (
+          // Rewards on: the points are rewards' (the server's answer says
+          // what this one paid), the one count practice shows.
+          paid.earned > 0 && (
+            <span className={styles.xp} data-points={paid.balance}>
+              {`+${paid.earned} · ${pointsText(paid.balance)}`}
+            </span>
+          )
+        ) : (
+          outcome.correct &&
+          !outcome.assisted &&
+          !outcome.skipped && (
+            <span className={styles.xp} data-points={points ?? undefined}>
+              {points == null ? "+1 point" : `+1 · ${pointsText(points)}`}
+            </span>
+          )
         )}
       </div>
       {outcome.correct && !outcome.skipped && (

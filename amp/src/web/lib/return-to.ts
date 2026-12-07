@@ -175,6 +175,24 @@ export function closeTo(router: ClosingRouter, parent: string, from?: string) {
   else void router.navigate({ href: from ?? parent, replace: true });
 }
 
+/**
+ * A step between sibling screens that carry state (a market visit's hub,
+ * studio and arcade): Back when the entry before this one is `target`, so
+ * history doesn't grow a loop; otherwise a push with `state`.
+ */
+export function stepTo(
+  router: Pick<ClosingRouter, "history"> & {
+    navigate: (options: { to: string; state: object }) => unknown;
+  },
+  target: string,
+  state: object,
+) {
+  const previous = previousEntry(router.history.location.state);
+  if (previous !== undefined && sameScreen(previous, target))
+    router.history.back();
+  else void router.navigate({ to: target, state });
+}
+
 /** Closes what search keys opened over this screen (a sheet, a lesson). */
 export function closeSearch(router: ClosingRouter, ...keys: string[]) {
   closeTo(router, withoutSearch(router.history.location.href, ...keys));

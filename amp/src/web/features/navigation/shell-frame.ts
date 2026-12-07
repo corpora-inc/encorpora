@@ -128,14 +128,16 @@ export function shellFrame(
   // quiet button (docs/design/ia.md): the Progress tabs stay, Overview marked.
   if (/^\/learners\/[^/]+\/workbooks(?:\/|$)/.test(path))
     return { kind: "progress", active: "overview" };
-  // A learner's arcade and avatar studio keep the bar's one way to
-  // practice; a game in play fills the screen under its own bar
+  // A market visit's screens (its hub, the studio, the arcade): the way
+  // back to practice is the visit's own "Back to practice", which ends the
+  // visit (features/market/VisitStatus.tsx), so the bar holds no second
+  // one. A game in play fills the screen under its own bar
   // (features/games/GameScreen.tsx).
-  const market = /^\/learners\/[^/]+\/(arcade|studio)(\/[^/]+)?$/.exec(path);
+  const market = /^\/learners\/[^/]+\/(arcade|studio|market)(\/[^/]+)?$/.exec(
+    path,
+  );
   if (market)
-    return market[1] === "arcade" && market[2]
-      ? null
-      : { kind: "plain", practice: true };
+    return market[1] === "arcade" && market[2] ? null : { kind: "plain" };
   // Practice at a level: its hub (saved profiles), the level step, a new
   // profile and a profile's levels; each way back is the bar's.
   if (path === "/me/level") return { kind: "plain" };

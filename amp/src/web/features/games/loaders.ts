@@ -16,6 +16,8 @@ import { isStudioSlot } from "../avatar/model";
 export const arcadeScreens = () => import("./ArcadeRoute");
 /** The avatar studio's screen (features/avatar), loaded the same way. */
 export const studioScreens = () => import("../avatar/StudioScreen");
+/** A visit's hub (features/market), loaded the same way. */
+export const marketScreens = () => import("../market/MarketScreen");
 
 /**
  * What the arcade and a game in play paint first, fetched with the route.
@@ -78,4 +80,15 @@ export async function studioLoader({
 }) {
   if (params.slot !== undefined && !isStudioSlot(params.slot)) throw notFound();
   await arcadeLoader({ params });
+}
+
+/** A visit's hub (`/learners/<learner>/market`): rewards on, the state and
+ * the visit's clock, before the first paint. */
+export async function marketLoader({
+  params,
+}: {
+  params: { learnerId: string };
+}) {
+  const session = await rewardsOn(params.learnerId);
+  await queryClient.fetchQuery(clockOptions(session, params.learnerId));
 }

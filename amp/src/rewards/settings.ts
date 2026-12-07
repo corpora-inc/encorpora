@@ -130,3 +130,28 @@ export function marketScheduleOpen(
         : today.answers >= rule.practiceAnswers,
   );
 }
+
+/** Whether a visit could start now, and if not, why: the policy's market,
+ * every class's rule, then the points earned since the last visit began.
+ * The one rule the server applies (store.ts `marketGate`) and practice's
+ * badge reflects (web/features/market/entrance.ts). */
+export type MarketGate =
+  | { open: true; reason: null }
+  | {
+      open: false;
+      reason: "market-off" | "market-closed" | "market-locked";
+    };
+export function marketGateOf(input: {
+  marketEnabled: boolean;
+  entryThreshold: number;
+  settings: LearnerRewardSettings;
+  today: { weekday: number; answers: number };
+  earnedSinceVisit: number;
+}): MarketGate {
+  if (!input.marketEnabled) return { open: false, reason: "market-off" };
+  if (!marketScheduleOpen(input.settings, input.today))
+    return { open: false, reason: "market-closed" };
+  if (input.earnedSinceVisit < input.entryThreshold)
+    return { open: false, reason: "market-locked" };
+  return { open: true, reason: null };
+}

@@ -239,3 +239,17 @@ export function equipItem(
     },
   );
 }
+
+/** Ends the visit, and any game in it, now: "Back to practice". */
+export function endVisit(session: AuthSession, learnerId: string) {
+  return request(
+    `${rewardsPath(learnerId)}/visit/end`,
+    z.object({ visit: z.null(), game: z.null() }),
+    {
+      token: session.token,
+      method: "POST",
+      body: {},
+      messages: rewardsMessages,
+    },
+  );
+}

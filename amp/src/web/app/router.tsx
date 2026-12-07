@@ -1007,6 +1007,20 @@ const studio = createRoute({
     "StudioScreen",
   ),
 });
+/** A market visit's hub (features/market, docs/rewards.md "A visit"):
+ * practice's badge opens it; the studio and the arcade are one tap from it.
+ * Its loader and screen come with the arcade's module, as the studio's. */
+const market = createRoute({
+  getParentRoute: () => root,
+  path: "/learners/$learnerId/market",
+  staticData: { space: "learner" },
+  beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+  loader: async ({ params }) => (await gamesLoaders()).marketLoader({ params }),
+  component: lazyRouteComponent(
+    () => gamesLoaders().then((games) => games.marketScreens()),
+    "MarketScreen",
+  ),
+});
 /** The account (`/account`, the IA v2 spec, §4): one page for every adult,
  * and the overlays its rows open over it (app/account-overlays.tsx):
  * billing, privacy, sign-in & security, deleting the account, Pay. They
@@ -2026,6 +2040,7 @@ export const router = createRouter({
     workbookResults,
     arcade,
     studio,
+    market,
     accountHub.addChildren([...accountOverlays(accountHub)]),
     invoiceArkansas,
     invoiceArizona,

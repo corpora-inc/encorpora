@@ -1,18 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  deadlineOf,
-  playableMinutes,
-  secondsLeft,
-  type PlayLimit,
-} from "../../../games/clock";
+import { playableMinutes, type PlayLimit } from "../../../games/clock";
 import type { ShelfGame } from "../../../games/shelf";
 import { useSession } from "../../lib/session";
-import { closeTo, previousEntry } from "../../lib/return-to";
 import { Button, buttonClass } from "../../ui/Button";
-import { Dialog } from "../../ui/Dialog";
-import { Meter } from "../../ui/Meter";
 import { Page } from "../../ui/Page";
 import { PageHeader } from "../../ui/PageHeader";
 import { Sheet } from "../../ui/Sheet";
@@ -23,21 +15,13 @@ import {
   endGame,
   invalidateRewards,
   rewardsCatalogOptions,
-  rewardsStateOptions,
   startGame,
-  startVisit,
   type Clock,
   type RewardsOn,
 } from "./api";
-import { Countdown, useNow } from "./clock-view";
-import {
-  arcadeGames,
-  carriedPractice,
-  gamePath,
-  PRACTICE_FROM,
-  practiceReturn,
-} from "./model";
-import { studioPath } from "../avatar/model";
+import { Countdown } from "./clock-view";
+import { arcadeGames, gamePath, PRACTICE_FROM } from "./model";
+import { ToMarket, useVisit, VisitStatus } from "../market/VisitStatus";
 import styles from "./Games.module.css";
 
 const points = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "point" : "points"}`;
@@ -59,47 +43,18 @@ const LIMIT_WORDS: Record<PlayLimit, string> = {
  */
 export function ArcadeScreen() {
   const { learnerId } = useParams({ strict: false }) as { learnerId: string };
-  const router = useRouter();
   const session = useSession();
   const queryClient = useQueryClient();
   const errors = useErrorToast();
-  // The loader brought all three, and found rewards on.
-  const state = useQuery(rewardsStateOptions(session, learnerId)).data;
-  const clock = useQuery(clockOptions(session, learnerId));
+  // The loader brought the state, the clock and the prices, and found
+  // rewards on.
+  const view = useVisit(learnerId);
+  const { on: state, practice, visitLeft, visitOpen } = view;
   const catalog = useQuery(rewardsCatalogOptions(session, learnerId)).data;
-  const now = useNow(true);
-  // Where practice was, before the arcade: closing the visit returns there.
-  // Where practice was, before the market: carried from the studio, or the
-  // entry the arcade was opened from.
-  const practice =
-    carriedPractice(router.history.location.state) ??
-    practiceReturn(previousEntry(router.history.location.state), learnerId);
-  const reading: Clock | undefined = clock.data;
-  const readAt = clock.dataUpdatedAt;
-  const visit = reading?.visit ?? null;
-  const visitLeft = visit
-    ? secondsLeft(deadlineOf(visit.remainingSeconds, readAt), now)
-    : 0;
-  const running = reading?.game ?? null;
-  const runningLeft = running
-    ? secondsLeft(deadlineOf(running.remainingSeconds, readAt), now)
-    : 0;
-  // A visit that ran out while this screen was open: said once, kindly,
-  // until the learner goes back to practice.
-  const expired = visit && visitLeft === 0 ? visit.id : null;
-  const [closedVisit, setClosedVisit] = useState<string | null>(null);
-  useEffect(() => {
-    if (!expired) return;
-    setClosedVisit(expired);
-    void invalidateRewards(queryClient, session, learnerId);
-  }, [expired, queryClient, session, learnerId]);
+  const running = view.game;
+  const runningLeft = view.gameLeft;
 
   const refresh = () => invalidateRewards(queryClient, session, learnerId);
-  const open = useMutation({
-    mutationFn: () => startVisit(session, learnerId),
-    onSuccess: refresh,
-    onError: (error) => errors.report(error, "open the market"),
-  });
   const end = useMutation({
     mutationFn: () => endGame(session, learnerId),
     onSuccess: refresh,
@@ -107,8 +62,7 @@ export function ArcadeScreen() {
   });
   const [choosing, setChoosing] = useState<ShelfGame | null>(null);
 
-  if (!state || !state.enabled) return null;
-  const visitOpen = !!visit && visitLeft > 0;
+  if (!state) return null;
   const pointsPerMinute = (id: string) =>
     catalog?.games.find((game) => game.id === id)?.pointsPerMinute ?? null;
   const playable = (id: string) => {
@@ -130,29 +84,10 @@ export function ArcadeScreen() {
         title="Arcade"
         subtitle={points(state.balance)}
         actions={
-          <Link
-            to={studioPath(learnerId) as never}
-            state={{ [PRACTICE_FROM]: practice } as never}
-            className={buttonClass("secondary")}
-          >
-            Studio
-          </Link>
+<ToMarket view={view} />
         }
       />
-      <section className={styles.status} aria-label="Market">
-        {visitOpen ? (
-          <div className={styles.statusRow}>
-            <Countdown seconds={visitLeft} label="Market visit" />
-          </div>
-        ) : (
-          <Gate
-            state={state}
-            practice={practice}
-            opening={open.isPending}
-            onOpen={() => open.mutate()}
-          />
-        )}
-      </section>
+      <VisitStatus view={view} />
       <ul className={styles.shelf} aria-label="Games">
         {arcadeGames.map((game) => {
           const price = pointsPerMinute(game.id);
@@ -223,76 +158,8 @@ export function ArcadeScreen() {
           onClose={() => setChoosing(null)}
         />
       )}
-      <Dialog
-        open={closedVisit !== null}
-        onOpenChange={() => closeTo(router, practice, practice)}
-        title="Time’s up"
-      >
-        <div className={styles.timeUp}>
-          <p>This market visit is over. Practice is right where you left it.</p>
-          <div className={styles.timeUpActions}>
-            <Button variant="primary" onClick={() => closeTo(router, practice, practice)}>
-              Return to practice
-            </Button>
-          </div>
-        </div>
-      </Dialog>
       {errors.toast}
     </Page>
-  );
-}
-
-/** Before a visit: open it, or what opens it. Each with a step that works. */
-export function Gate({
-  state,
-  practice,
-  opening,
-  onOpen,
-}: {
-  state: RewardsOn;
-  practice: string;
-  opening: boolean;
-  onOpen: () => void;
-}) {
-  if (state.market.open)
-    return (
-      <div className={styles.statusRow}>
-        <p className={styles.statusText}>The market is open for a visit.</p>
-        <Button
-          variant="primary"
-          aria-busy={opening || undefined}
-          onClick={onOpen}
-        >
-          Start a visit
-        </Button>
-      </div>
-    );
-  if (state.market.reason === "market-locked") {
-    const left = Math.max(0, state.entryThreshold - state.earnedSinceVisit);
-    return (
-      <div className={styles.statusRow}>
-        <div className={styles.statusText}>
-          <p>{points(left)} more open the market.</p>
-          <Meter
-            value={state.earnedSinceVisit}
-            max={state.entryThreshold}
-            label="Points toward the market"
-            bare
-          />
-        </div>
-        <Link to={practice as never} className={buttonClass("primary")}>
-          Practice
-        </Link>
-      </div>
-    );
-  }
-  return (
-    <div className={styles.statusRow}>
-      <p className={styles.statusText}>The market is closed right now.</p>
-      <Link to={practice as never} className={buttonClass("primary")}>
-        Practice
-      </Link>
-    </div>
   );
 }
 

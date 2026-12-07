@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams, useRouter } from "@tanstack/react-router";
+import { useMemo, useRef, useState } from "react";
+import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deadlineOf, secondsLeft } from "../../../games/clock";
 import {
   catalog,
   catalogItem,
@@ -17,31 +16,21 @@ import {
   type Outfit,
 } from "../../../rewards/outfit";
 import { useSession } from "../../lib/session";
-import { closeTo, previousEntry } from "../../lib/return-to";
-import { Button, buttonClass } from "../../ui/Button";
-import { Dialog } from "../../ui/Dialog";
+import { Button } from "../../ui/Button";
 import { Meter } from "../../ui/Meter";
 import { Page } from "../../ui/Page";
 import { PageHeader } from "../../ui/PageHeader";
 import { useErrorToast } from "../../ui/useErrorToast";
 import {
   buyItem,
-  clockOptions,
   equipItem,
   invalidateRewards,
   rewardsCatalogOptions,
   rewardsStateOptions,
-  startVisit,
   type RewardsState,
 } from "../games/api";
-import { Gate } from "../games/ArcadeScreen";
-import { Countdown, useNow } from "../games/clock-view";
-import {
-  arcadePath,
-  carriedPractice,
-  PRACTICE_FROM,
-  practiceReturn,
-} from "../games/model";
+import { PRACTICE_FROM } from "../market/paths";
+import { ToMarket, useVisit, VisitStatus } from "../market/VisitStatus";
 import { AvatarFigure, type Cheer } from "./AvatarFigure";
 import { ItemThumb } from "./ItemThumb";
 import {
@@ -95,38 +84,14 @@ export function StudioScreen() {
   };
   const learnerId = params.learnerId;
   const slot = isStudioSlot(params.slot) ? params.slot : DEFAULT_STUDIO_SLOT;
-  const router = useRouter();
   const session = useSession();
   const queryClient = useQueryClient();
   const errors = useErrorToast();
-  // The loader brought all three, and found rewards on.
-  const state = useQuery(rewardsStateOptions(session, learnerId)).data;
-  const clock = useQuery(clockOptions(session, learnerId));
+  // The loader brought the state, the clock and the prices, and found
+  // rewards on.
+  const view = useVisit(learnerId);
+  const { on, practice, visitOpen } = view;
   const prices = useQuery(rewardsCatalogOptions(session, learnerId)).data;
-  const now = useNow(true);
-  const historyState = router.history.location.state;
-  const practice =
-    carriedPractice(historyState) ??
-    practiceReturn(previousEntry(historyState), learnerId);
-
-  const visit = clock.data?.visit ?? null;
-  const visitLeft = visit
-    ? secondsLeft(deadlineOf(visit.remainingSeconds, clock.dataUpdatedAt), now)
-    : 0;
-  const visitOpen = !!visit && visitLeft > 0;
-  const expired = visit && visitLeft === 0 ? visit.id : null;
-  const [closedVisit, setClosedVisit] = useState<string | null>(null);
-  useEffect(() => {
-    if (!expired) return;
-    setClosedVisit(expired);
-    void invalidateRewards(queryClient, session, learnerId);
-  }, [expired, queryClient, session, learnerId]);
-
-  // Back to practice: Back when practice opened the studio; after moving
-  // between slots, practice replaces the studio instead of stepping back
-  // through each slot.
-  const leave = () => closeTo(router, practice, practice);
-  const on = state?.enabled ? state : null;
   const owned = useMemo(() => new Set(on?.inventory ?? []), [on?.inventory]);
   const worn = useMemo(
     () => resolveOutfit(on?.equipped ?? {}, owned),
@@ -174,11 +139,6 @@ export function StudioScreen() {
     });
     void invalidateRewards(queryClient, session, learnerId);
   };
-  const open = useMutation({
-    mutationFn: () => startVisit(session, learnerId),
-    onSuccess: () => invalidateRewards(queryClient, session, learnerId),
-    onError: (error) => errors.report(error, "open the market"),
-  });
   const wear = useMutation({
     mutationFn: (item: RewardItem | null) =>
       equipItem(session, learnerId, { slot, itemId: item?.id ?? null }),
@@ -238,30 +198,9 @@ export function StudioScreen() {
       <PageHeader
         title="Studio"
         subtitle={points(on.balance)}
-        actions={
-          <Link
-            to={arcadePath(learnerId) as never}
-            state={{ [PRACTICE_FROM]: practice } as never}
-            className={buttonClass("secondary")}
-          >
-            Arcade
-          </Link>
-        }
+        actions={<ToMarket view={view} />}
       />
-      <section className={styles.status} aria-label="Market">
-        {visitOpen ? (
-          <div className={styles.statusRow}>
-            <Countdown seconds={visitLeft} label="Market visit" />
-          </div>
-        ) : (
-          <Gate
-            state={on}
-            practice={practice}
-            opening={open.isPending}
-            onOpen={() => open.mutate()}
-          />
-        )}
-      </section>
+      <VisitStatus view={view} />
       <div className={styles.layout}>
         <div className={styles.stageColumn}>
           <div className={styles.stage}>
@@ -345,20 +284,6 @@ export function StudioScreen() {
           </ul>
         </div>
       </div>
-      <Dialog
-        open={closedVisit !== null}
-        onOpenChange={() => leave()}
-        title="Time’s up"
-      >
-        <div className={styles.timeUp}>
-          <p>This market visit is over. Practice is right where you left it.</p>
-          <div className={styles.timeUpActions}>
-            <Button variant="primary" onClick={() => leave()}>
-              Return to practice
-            </Button>
-          </div>
-        </div>
-      </Dialog>
       {errors.toast}
     </Page>
   );

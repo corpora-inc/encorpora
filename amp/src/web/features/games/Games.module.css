@@ -6,40 +6,9 @@
   gap: var(--space-5);
 }
 
-/* The market's line: the visit clock, or what opens the market. One height
-   for every state at each width (the tallest: a line, a meter and a button
-   stacked on a phone), so nothing under it moves when a visit starts. */
-.status {
-  min-height: 8.5rem;
-  display: grid;
-  align-items: center;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface-raised);
-  color: var(--color-on-surface-raised);
-}
-.statusRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
-}
-.statusText {
-  flex: 1 1 14rem;
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-}
-.statusText p {
-  margin: 0;
-}
-@media (min-width: 600px) {
-  .status {
-    min-height: 5.5rem;
-  }
-}
+/* The market's line (the visit clock, or what opens the market) is the
+   visit's own, shared with the hub and the studio:
+   features/market/Visit.module.css. */
 
 /* A countdown in fixed-width figures in a box sized for its longest value:
    it ticks without moving anything beside it. */

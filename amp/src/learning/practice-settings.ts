@@ -123,5 +123,9 @@ export const practiceStateSchema = practiceSettingsSchema.extend({
   /** Who turned Colorful off: the class (or its school), or a grown-up. */
   lookLockedBy: z.enum(["class", "adult"]).nullable().default(null),
   points: z.number().int().nonnegative().optional(),
+  /** Rewards are on for this learner (docs/rewards.md): practice shows
+   * their points and the way to the market. Absent when they are off, so
+   * the answer is the same as it was before rewards existed. */
+  rewards: z.literal(true).optional(),
 });
 export type PracticeState = z.infer<typeof practiceStateSchema>;

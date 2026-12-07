@@ -33,6 +33,7 @@ export function AvatarFigure({
   label,
   cheer,
   turnable = false,
+  flat = false,
   className = "",
 }: {
   outfit: Outfit;
@@ -42,6 +43,9 @@ export function AvatarFigure({
   cheer?: Cheer;
   /** Drag (or arrow keys) turn the avatar round. */
   turnable?: boolean;
+  /** The flat drawing only: no WebGL and no three.js, for a small avatar
+   * on a screen that is about something else (practice's points badge). */
+  flat?: boolean;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -102,21 +106,22 @@ export function AvatarFigure({
     const motion = () => view.current?.setReducedMotion(reduced.matches);
     reduced.addEventListener("change", motion);
 
-    loadEngine()
-      .then((engine) => {
-        if (cancelled || !engine) return;
-        const created = engine.createView(element, kind, latest.current, () => {
-          view.current = null;
-          element.dataset.avatar = "flat";
-          drawFlat.current();
-        });
-        view.current = created;
-        element.dataset.avatar = "3d";
-        size();
-        created.setReducedMotion(reduced.matches);
-        created.setVisible(visible.current);
-      })
-      .catch((error) => console.error("The avatar's 3D view failed to load", error));
+    if (!flat)
+      void loadEngine()
+        .then((engine) => {
+          if (cancelled || !engine) return;
+          const created = engine.createView(element, kind, latest.current, () => {
+            view.current = null;
+            element.dataset.avatar = "flat";
+            drawFlat.current();
+          });
+          view.current = created;
+          element.dataset.avatar = "3d";
+          size();
+          created.setReducedMotion(reduced.matches);
+          created.setVisible(visible.current);
+        })
+        .catch((error) => console.error("The avatar's 3D view failed to load", error));
 
     return () => {
       cancelled = true;
@@ -127,7 +132,7 @@ export function AvatarFigure({
       view.current = null;
     };
     // One view per mounted figure; its kind never changes.
-  }, [kind]);
+  }, [kind, flat]);
 
   // A new outfit, and the happy moment that comes with one.
   const key = outfitKey(outfit);

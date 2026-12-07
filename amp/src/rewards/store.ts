@@ -17,7 +17,8 @@ import {
 } from "./policy.js";
 import {
   learnerRewardSettings,
-  marketScheduleOpen,
+  marketGateOf,
+  type MarketGate,
   REWARDS_LEFT_OFF_KEY,
   settingsFromRow,
   type LearnerRewardSettings,
@@ -180,6 +181,14 @@ export class RewardStore {
     );
     if (!policyActive(policy)) this.off = true;
     return { settings, policy };
+  }
+
+  /** Whether rewards are on for this learner: what practice reads to show
+   * the points and the market's way in (`practiceState`). Offered nowhere:
+   * false, with no query. */
+  async on(): Promise<boolean> {
+    const context = await this.context();
+    return !!context && policyActive(context.policy);
   }
 
   async balance(): Promise<number> {
@@ -463,15 +472,19 @@ export class RewardStore {
       : Math.min(cap, context.policy.games.dailyCapMinutes);
   }
   /** Whether a visit could start now, and if not, why. */
-  private async marketGate(context: RewardContext, earnedSinceVisit: number) {
+  private async marketGate(
+    context: RewardContext,
+    earnedSinceVisit: number,
+  ): Promise<MarketGate> {
     if (!context.policy.market.enabled)
-      return { open: false, reason: "market-off" as const };
-    const today = await this.today();
-    if (!marketScheduleOpen(context.settings, today))
-      return { open: false, reason: "market-closed" as const };
-    if (earnedSinceVisit < context.policy.market.entryThreshold)
-      return { open: false, reason: "market-locked" as const };
-    return { open: true, reason: null };
+      return { open: false, reason: "market-off" };
+    return marketGateOf({
+      marketEnabled: true,
+      entryThreshold: context.policy.market.entryThreshold,
+      settings: context.settings,
+      today: await this.today(),
+      earnedSinceVisit,
+    });
   }
 
   /** Everything a learner's screen shows. Off: `{ enabled: false }`. */
@@ -482,7 +495,7 @@ export class RewardStore {
     const visit = await this.openVisit();
     const game = visit ? await this.openGame() : undefined;
     const earnedSinceVisit = await this.earnedSinceVisit();
-    const gate = visit
+    const gate: MarketGate = visit
       ? { open: true, reason: null }
       : await this.marketGate(context, earnedSinceVisit);
     return {

@@ -10,7 +10,7 @@ A learner's avatar is drawn from what they wear: one item per slot, from the sha
 | Outfit | `src/rewards/outfit.ts` | an equipped set → what to draw; defaults for the body slots; try-on |
 | Look | `src/avatar/looks/<id>/` | how every shape, colour, trim and glow is drawn: the character, an item alone, the stages, the lighting, quality tiers, and a flat 2D half |
 | Engine | `src/avatar/engine.ts` | one WebGL renderer for the page, views, the frame loop, the tier probe, item thumbnails |
-| Web | `src/web/features/avatar/` | `AvatarFigure` (any size), `ItemThumb`, the studio |
+| Web | `src/web/features/avatar/` | `AvatarFigure` (any size; `flat` draws without WebGL, for practice's badge), `ItemThumb`, the studio |
 
 The catalog never names a look, and a look never names a price. Art palettes live under `src/avatar/`, outside `src/web/` and its colour-token rule: they are pictures, not interface roles.
 
@@ -36,7 +36,7 @@ Look B, Lantern Night (`looks/lantern/`), is the current look: faceted, jewel-co
 
 - The avatar on its stage, turned by drag or the arrow keys. Any item can be tried on, free, at any time; "Back to your look" undoes the try-on.
 - Wearing and buying happen during a market visit. The server decides each: the visit, the price, the balance, what is owned. An item shows one step that will work: "Wear it", "Buy for N points", or how many more points it takes, with a meter. Never a button that would be refused.
-- The visit's clock shows in the market line. When it ends, "Time's up" returns to practice, its place kept.
+- The visit's clock shows in the visit's status line, the same box as the hub's and the arcade's, beside "Back to practice". When it ends, "Time's up" returns to practice, its place kept.
 - What is worn is the rewards state's `equipped`, in the one query cache: every avatar on every screen shows the change.
 
 ## Checks

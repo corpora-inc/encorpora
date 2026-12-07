@@ -1382,6 +1382,60 @@ test(
     );
 
     await t.test(
+      "practice reads whether rewards are on, and every answer says what it paid",
+      async () => {
+        const lea = await family("Lucia Fixture", "Lea");
+        const state = async (via: Server = app) => {
+          const response = await get(
+            `/api/v1/learners/${lea.learnerId}/practice-state`,
+            lea.parent,
+            via,
+          );
+          assert.equal(response.statusCode, 200, response.body);
+          return response.json() as Record<string, unknown>;
+        };
+        // Off: practice-state is as it was before rewards.
+        assert.equal("rewards" in (await state()), false);
+        assert.equal(
+          (await post(settings(lea.classId), lea.parent, { enabled: true }))
+            .statusCode,
+          200,
+        );
+        assert.equal((await state()).rewards, true);
+        // Offered nowhere (AMP_REWARDS unset): off, whatever the class chose.
+        const { app: nowhere } = await server(undefined);
+        assert.equal("rewards" in (await state(nowhere)), false);
+        // A wrong answer pays nothing, and says so with the balance; a
+        // right one pays a point. The badge shows these numbers.
+        await seed(lea.learnerId, 5);
+        const wrong = await answer(lea.parent, lea.learnerId, {
+          correct: false,
+        });
+        assert.deepEqual(wrong.body.reward, {
+          earned: 0,
+          balance: 5,
+          earnedSinceVisit: 5,
+          entryThreshold: 20,
+        });
+        const right = await answer(lea.parent, lea.learnerId);
+        assert.equal(right.body.reward.earned, 1);
+        assert.equal(right.body.reward.balance, 6);
+        // Too fast for the pace floor: nothing, said plainly.
+        const quick = await answer(lea.parent, lea.learnerId, { after: 1 });
+        assert.equal(quick.body.correct, true);
+        assert.equal(quick.body.reward.earned, 0);
+        assert.equal(quick.body.reward.balance, 6);
+        // Left off: practice-state says off again.
+        const person = (await get(settings(lea.classId), lea.parent)).json()
+          .students[0].id as string;
+        await post(`${settings(lea.classId)}/students/${person}`, lea.parent, {
+          leftOff: true,
+        });
+        assert.equal("rewards" in (await state()), false);
+      },
+    );
+
+    await t.test(
       "rewards are in the family's export and go with deletion",
       async () => {
         const families = new FamilyRepository(db);

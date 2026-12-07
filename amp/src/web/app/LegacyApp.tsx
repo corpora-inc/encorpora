@@ -108,6 +108,7 @@ import { AnswerFeedback } from "../features/practice/AnswerFeedback";
 import { Celebration } from "../features/practice/celebration/Celebration";
 import { ProblemGrade } from "../features/practice/ProblemGrade";
 import { PracticeWorkspace, usePracticeViewport } from "../PracticeWorkspace";
+import { RewardsSeam } from "../features/practice/RewardsSeam";
 import {
   signIn,
   signOut,
@@ -2179,6 +2180,12 @@ function LegacyScreen({ owner }: { owner: string | null }) {
             }
           />
         ) : problem && !exploring && !changingBirthYear ? (
+          <>
+          {/* Rewards' points and the way to the market (only where they
+           * are on: practice/RewardsSeam.tsx), outliving each problem. */}
+          {!nativeRuntime && (
+            <RewardsSeam problemId={problem.id} outcome={outcome} />
+          )}
           <PracticeWorkspace
             // The logo, drawer and a student's sign-out are the app
             // frame's (app/AppShell): practice adds only its tools.
@@ -2342,6 +2349,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
               });
             }}
           />
+          </>
         ) : (birthYearKnown || problem) && !changingBirthYear ? (
           <Home
             key={learner.id}
