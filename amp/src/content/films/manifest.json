@@ -606,11 +606,11 @@
   },
   "angle-claim-reasoning": {
     "id": "angle-equation--sa",
-    "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+    "version": "0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f",
     "title": "Angle relationships give equations",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
-    "duration": 560.45,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/audio.m4a",
+    "duration": 561.9199773242631,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -618,21 +618,21 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
-        "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
-        "duration": 560.45
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/audio.m4a",
+        "version": "0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f",
+        "duration": 561.9199773242631
       }
     ],
     "skill": "angle-relationships"
   },
   "angle-equation": {
     "id": "angle-equation--sa",
-    "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+    "version": "0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f",
     "title": "Angle relationships give equations",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
-    "duration": 560.45,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/audio.m4a",
+    "duration": 561.9199773242631,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -640,21 +640,21 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
-        "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
-        "duration": 560.45
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/audio.m4a",
+        "version": "0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f",
+        "duration": 561.9199773242631
       }
     ],
     "skill": "angle-relationships"
   },
   "angle-pair-measure": {
     "id": "angle-equation--sa",
-    "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
+    "version": "0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f",
     "title": "Angle relationships give equations",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
-    "duration": 560.45,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/audio.m4a",
+    "duration": 561.9199773242631,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -662,10 +662,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054/audio.m4a",
-        "version": "2953858c3bf94e0c913d1255cbdd50b907bfd01373cfd701b4e20e8803a45054",
-        "duration": 560.45
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/angle-equation--sa/0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f/audio.m4a",
+        "version": "0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f",
+        "duration": 561.9199773242631
       }
     ],
     "skill": "angle-relationships"
@@ -1481,28 +1481,6 @@
       }
     ],
     "skill": "distribution-plots"
-  },
-  "bracket-steps": {
-    "id": "long-division-quotient--sl",
-    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-    "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-    "duration": 515.78,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-        "duration": 515.78
-      }
-    ],
-    "skill": "integer-division"
   },
   "budget-category-balance": {
     "id": "decimal-multiplication--sd",
@@ -2357,28 +2335,6 @@
     ],
     "skill": "decimal-place-value"
   },
-  "compare-distributions-choice": {
-    "id": "means-in-mads--sm",
-    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-    "title": "Measure the Gap Between Two Groups with Their Spread",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-    "duration": 686.939977324263,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-        "duration": 686.939977324263
-      }
-    ],
-    "skill": "compare-distributions"
-  },
   "compare-fractions": {
     "id": "compare-unlike-fractions",
     "version": "18c45034e9678b97639e63a0967f19c79fc69f857e4a158180f53bd20930929a",
@@ -2538,11 +2494,11 @@
   },
   "compare-like-denominators": {
     "id": "compare-like-numerators--sc",
-    "version": "805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78",
+    "version": "838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7",
     "title": "Comparing fractions",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/audio.m4a",
-    "duration": 276.31002267573695,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/audio.m4a",
+    "duration": 276.9199546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -2551,21 +2507,21 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/audio.m4a",
-        "version": "805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78",
-        "duration": 276.31002267573695
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/audio.m4a",
+        "version": "838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7",
+        "duration": 276.9199546485261
       }
     ],
     "skill": "compare-fractions"
   },
   "compare-like-numerators": {
     "id": "compare-like-numerators--sc",
-    "version": "805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78",
+    "version": "838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7",
     "title": "Comparing fractions",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/audio.m4a",
-    "duration": 276.31002267573695,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/audio.m4a",
+    "duration": 276.9199546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -2574,10 +2530,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78/audio.m4a",
-        "version": "805eed3482ebe811e9ac9a9b5d8f6cc140584a3635edb1a7257533bce205db78",
-        "duration": 276.31002267573695
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-like-numerators--sc/838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7/audio.m4a",
+        "version": "838765670e7540c1f5ac23dfa63001756d736b352a0a26f7ca6b4b73fe8356c7",
+        "duration": 276.9199546485261
       }
     ],
     "skill": "compare-fractions"
@@ -4400,11 +4356,11 @@
   },
   "cross-section-area": {
     "id": "cross-section-shape--sc",
-    "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+    "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
     "title": "A cross-section is the flat shape where a plane meets a solid",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
-    "duration": 499.77009070294787,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/audio.m4a",
+    "duration": 500.72009070294786,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -4412,21 +4368,21 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
-        "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
-        "duration": 499.77009070294787
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/audio.m4a",
+        "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
+        "duration": 500.72009070294786
       }
     ],
     "skill": "solid-cross-sections"
   },
   "cross-section-shape": {
     "id": "cross-section-shape--sc",
-    "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+    "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
     "title": "A cross-section is the flat shape where a plane meets a solid",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
-    "duration": 499.77009070294787,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/audio.m4a",
+    "duration": 500.72009070294786,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -4434,10 +4390,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
-        "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
-        "duration": 499.77009070294787
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/audio.m4a",
+        "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
+        "duration": 500.72009070294786
       }
     ],
     "skill": "solid-cross-sections"
@@ -4508,6 +4464,27 @@
       }
     ],
     "skill": "radical-equations"
+  },
+  "cubic-quotient-remainder": {
+    "id": "polynomial-quotient--sp",
+    "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+    "title": "Dividing polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+    "duration": 663.629977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+        "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+        "duration": 663.629977324263
+      }
+    ]
   },
   "customary-equivalent-select": {
     "id": "unit-rename-larger--su",
@@ -5585,28 +5562,6 @@
     ],
     "skill": "whole-division"
   },
-  "division-remainder-story": {
-    "id": "long-division-quotient--sl",
-    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-    "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-    "duration": 515.78,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-        "duration": 515.78
-      }
-    ],
-    "skill": "integer-division"
-  },
   "dollar-rate-scale": {
     "id": "ratio-table-missing--sr",
     "version": "7669a9d1f8dba8d6d2dba7e2b6219b8af2de44dbb582ee35334a48ecbefa9ae2",
@@ -5762,28 +5717,6 @@
       }
     ],
     "skill": "mean-median"
-  },
-  "double-box-compare": {
-    "id": "means-in-mads--sm",
-    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-    "title": "Measure the Gap Between Two Groups with Their Spread",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-    "duration": 686.939977324263,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-        "duration": 686.939977324263
-      }
-    ],
-    "skill": "compare-distributions"
   },
   "double-number-line-missing": {
     "id": "ratio-table-missing--sr",
@@ -6037,11 +5970,11 @@
   },
   "equal-area-fraction": {
     "id": "equal-area-fraction--se",
-    "version": "91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45",
+    "version": "833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b",
     "title": "Equal parts need not look alike",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/audio.m4a",
-    "duration": 226.13990929705216,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/audio.m4a",
+    "duration": 226.42993197278912,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -6050,21 +5983,21 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/audio.m4a",
-        "version": "91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45",
-        "duration": 226.13990929705216
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/audio.m4a",
+        "version": "833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b",
+        "duration": 226.42993197278912
       }
     ],
     "skill": "partition-area"
   },
   "equal-area-part-size": {
     "id": "equal-area-fraction--se",
-    "version": "91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45",
+    "version": "833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b",
     "title": "Equal parts need not look alike",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/audio.m4a",
-    "duration": 226.13990929705216,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/audio.m4a",
+    "duration": 226.42993197278912,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -6073,10 +6006,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45/audio.m4a",
-        "version": "91080cca823c834fad49053d6fdae159d9f44169d33765f627df5f378217bf45",
-        "duration": 226.13990929705216
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/equal-area-fraction--se/833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b/audio.m4a",
+        "version": "833e09e9a4b3a2913bb6416448cd444682514e574495e8d112b2e95fd0b3a12b",
+        "duration": 226.42993197278912
       }
     ],
     "skill": "partition-area"
@@ -7858,11 +7791,11 @@
   },
   "fraction-benchmark-reasonable": {
     "id": "like-fraction-sum-story--sl",
-    "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
+    "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
     "title": "Adding and subtracting like fractions",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-    "duration": 287.969977324263,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+    "duration": 288.8399546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -7871,10 +7804,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-        "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
-        "duration": 287.969977324263
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+        "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
+        "duration": 288.8399546485261
       }
     ],
     "skill": "like-fraction-addition"
@@ -7903,11 +7836,11 @@
   },
   "fraction-decompositions-select": {
     "id": "like-fraction-sum-story--sl",
-    "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
+    "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
     "title": "Adding and subtracting like fractions",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-    "duration": 287.969977324263,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+    "duration": 288.8399546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -7916,10 +7849,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-        "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
-        "duration": 287.969977324263
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+        "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
+        "duration": 288.8399546485261
       }
     ],
     "skill": "like-fraction-addition"
@@ -8733,6 +8666,28 @@
     ],
     "skill": "right-triangle-trigonometry"
   },
+  "geo-equal-legs-radical": {
+    "id": "special-right-triangle--ss",
+    "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+    "title": "Special right triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+    "duration": 531.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+        "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+        "duration": 531.55
+      }
+    ],
+    "skill": "special-right-triangles"
+  },
   "geo-isosceles-exterior-angle": {
     "id": "triangle-angle-sum--st",
     "version": "2404e079aeef693dc9514b1520f8f00504036894758400feb9879b5f594b0b25",
@@ -8823,11 +8778,11 @@
   },
   "geo-section-impossible": {
     "id": "cross-section-shape--sc",
-    "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
+    "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
     "title": "A cross-section is the flat shape where a plane meets a solid",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
-    "duration": 499.77009070294787,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/audio.m4a",
+    "duration": 500.72009070294786,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -8835,10 +8790,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02/audio.m4a",
-        "version": "c690bbfe49cb3123444d127593c016078995a3904daf7ad8bea8952108e5cd02",
-        "duration": 499.77009070294787
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cross-section-shape--sc/795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93/audio.m4a",
+        "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
+        "duration": 500.72009070294786
       }
     ],
     "skill": "solid-cross-sections"
@@ -10473,11 +10428,11 @@
   },
   "like-fraction-difference": {
     "id": "like-fraction-sum-story--sl",
-    "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
+    "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
     "title": "Adding and subtracting like fractions",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-    "duration": 287.969977324263,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+    "duration": 288.8399546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -10486,21 +10441,21 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-        "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
-        "duration": 287.969977324263
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+        "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
+        "duration": 288.8399546485261
       }
     ],
     "skill": "like-fraction-addition"
   },
   "like-fraction-missing-part": {
     "id": "like-fraction-sum-story--sl",
-    "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
+    "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
     "title": "Adding and subtracting like fractions",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-    "duration": 287.969977324263,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+    "duration": 288.8399546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -10509,21 +10464,21 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-        "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
-        "duration": 287.969977324263
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+        "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
+        "duration": 288.8399546485261
       }
     ],
     "skill": "like-fraction-addition"
   },
   "like-fraction-sum-story": {
     "id": "like-fraction-sum-story--sl",
-    "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
+    "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
     "title": "Adding and subtracting like fractions",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-    "duration": 287.969977324263,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+    "duration": 288.8399546485261,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -10532,10 +10487,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008/audio.m4a",
-        "version": "8e6b2b365bf96e7d94b7c7977aeb943d55ab71f0e0caa4e4578dad45c0ec5008",
-        "duration": 287.969977324263
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/like-fraction-sum-story--sl/44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712/audio.m4a",
+        "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
+        "duration": 288.8399546485261
       }
     ],
     "skill": "like-fraction-addition"
@@ -11139,28 +11094,6 @@
       }
     ],
     "skill": "linear-models"
-  },
-  "long-division-quotient": {
-    "id": "long-division-quotient--sl",
-    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-    "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-    "duration": 515.78,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-        "duration": 515.78
-      }
-    ],
-    "skill": "integer-division"
   },
   "make-a-dollar": {
     "id": "compare-money-sets--sc",
@@ -11972,28 +11905,6 @@
     ],
     "skill": "mean-median"
   },
-  "means-in-mads": {
-    "id": "means-in-mads--sm",
-    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-    "title": "Measure the Gap Between Two Groups with Their Spread",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-    "duration": 686.939977324263,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-        "duration": 686.939977324263
-      }
-    ],
-    "skill": "compare-distributions"
-  },
   "measurable-attribute-choice": {
     "id": "compare-lengths--sm",
     "version": "93d2af5ef800ca4acf6279f4ce8ea654d93ac4322b382372619985f66d5a83e2",
@@ -12196,28 +12107,6 @@
       }
     ],
     "skill": "signed-data-summaries"
-  },
-  "median-mode-compare-blanks": {
-    "id": "means-in-mads--sm",
-    "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-    "title": "Measure the Gap Between Two Groups with Their Spread",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-    "duration": 686.939977324263,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/means-in-mads--sm/f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836/audio.m4a",
-        "version": "f7b9b5d39600a9a70468035b662f2bb4fc2094450d147483d4d281e6d86e5836",
-        "duration": 686.939977324263
-      }
-    ],
-    "skill": "compare-distributions"
   },
   "mental-ten-hundred": {
     "id": "mental-ten-hundred--sm",
@@ -12810,11 +12699,11 @@
   },
   "multiplication-fact-grid-select": {
     "id": "multiply-facts--st",
-    "version": "49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e",
+    "version": "64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec",
     "title": "The multiplication table, 1 to 12",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/audio.m4a",
-    "duration": 280.17995464852606,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/audio.m4a",
+    "duration": 280.93997732426305,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -12823,10 +12712,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/audio.m4a",
-        "version": "49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e",
-        "duration": 280.17995464852606
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/audio.m4a",
+        "version": "64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec",
+        "duration": 280.93997732426305
       }
     ],
     "skill": "multiplication-facts"
@@ -12856,11 +12745,11 @@
   },
   "multiply-by-tens": {
     "id": "multiply-by-tens--sm",
-    "version": "5963521b66a7c860d7eb3b862a9be016024dd8d36f1faf71d44b9607d18bc33f",
+    "version": "793a91e9fd3fcff00f3f462baa2ae1e470b1b442a3cf15f3aeb837392424ce89",
     "title": "Multiplying by a multiple of 10",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/5963521b66a7c860d7eb3b862a9be016024dd8d36f1faf71d44b9607d18bc33f/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/5963521b66a7c860d7eb3b862a9be016024dd8d36f1faf71d44b9607d18bc33f/audio.m4a",
-    "duration": 262.8,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/793a91e9fd3fcff00f3f462baa2ae1e470b1b442a3cf15f3aeb837392424ce89/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/793a91e9fd3fcff00f3f462baa2ae1e470b1b442a3cf15f3aeb837392424ce89/audio.m4a",
+    "duration": 263.49002267573695,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -12869,21 +12758,21 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/5963521b66a7c860d7eb3b862a9be016024dd8d36f1faf71d44b9607d18bc33f/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/5963521b66a7c860d7eb3b862a9be016024dd8d36f1faf71d44b9607d18bc33f/audio.m4a",
-        "version": "5963521b66a7c860d7eb3b862a9be016024dd8d36f1faf71d44b9607d18bc33f",
-        "duration": 262.8
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/793a91e9fd3fcff00f3f462baa2ae1e470b1b442a3cf15f3aeb837392424ce89/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-by-tens--sm/793a91e9fd3fcff00f3f462baa2ae1e470b1b442a3cf15f3aeb837392424ce89/audio.m4a",
+        "version": "793a91e9fd3fcff00f3f462baa2ae1e470b1b442a3cf15f3aeb837392424ce89",
+        "duration": 263.49002267573695
       }
     ],
     "skill": "multiply-tens"
   },
   "multiply-facts": {
     "id": "multiply-facts--st",
-    "version": "49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e",
+    "version": "64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec",
     "title": "The multiplication table, 1 to 12",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/audio.m4a",
-    "duration": 280.17995464852606,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/audio.m4a",
+    "duration": 280.93997732426305,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -12892,10 +12781,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e/audio.m4a",
-        "version": "49363559c32fe93080161fd4bff9c2a8c6f630a08631cb8978a5e5dbacccbe1e",
-        "duration": 280.17995464852606
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multiply-facts--st/64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec/audio.m4a",
+        "version": "64ee57909b8569fb2f30297aae7195df940cf3e8d5a71cedd12eddf3ba1a45ec",
+        "duration": 280.93997732426305
       }
     ],
     "skill": "multiplication-facts"
@@ -13218,11 +13107,11 @@
   },
   "neighbor-product-change": {
     "id": "times-table-pattern--st",
-    "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
+    "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
     "title": "Arithmetic patterns",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-    "duration": 284.82002267573694,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+    "duration": 285.21,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -13231,10 +13120,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-        "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
-        "duration": 284.82002267573694
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+        "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
+        "duration": 285.21
       }
     ],
     "skill": "arithmetic-patterns"
@@ -15379,6 +15268,27 @@
       }
     ],
     "skill": "polynomial-arithmetic"
+  },
+  "polynomial-quotient": {
+    "id": "polynomial-quotient--sp",
+    "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+    "title": "Dividing polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+    "duration": 663.629977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+        "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+        "duration": 663.629977324263
+      }
+    ]
   },
   "polynomial-structure": {
     "id": "polynomial-multiplication--sp",
@@ -17540,6 +17450,69 @@
     ],
     "skill": "categorical-association"
   },
+  "remainder-steps": {
+    "id": "polynomial-quotient--sp",
+    "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+    "title": "Dividing polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+    "duration": 663.629977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+        "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+        "duration": 663.629977324263
+      }
+    ]
+  },
+  "remainder-theorem": {
+    "id": "polynomial-quotient--sp",
+    "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+    "title": "Dividing polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+    "duration": 663.629977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+        "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+        "duration": 663.629977324263
+      }
+    ]
+  },
+  "remainder-zero-graph": {
+    "id": "polynomial-quotient--sp",
+    "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+    "title": "Dividing polynomials",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+    "duration": 663.629977324263,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
+        "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
+        "duration": 663.629977324263
+      }
+    ]
+  },
   "rename-time-units": {
     "id": "unit-rename-larger--su",
     "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
@@ -17587,11 +17560,11 @@
   },
   "repeating-shape-pattern": {
     "id": "times-table-pattern--st",
-    "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
+    "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
     "title": "Arithmetic patterns",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-    "duration": 284.82002267573694,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+    "duration": 285.21,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -17600,10 +17573,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-        "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
-        "duration": 284.82002267573694
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+        "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
+        "duration": 285.21
       }
     ],
     "skill": "arithmetic-patterns"
@@ -17761,6 +17734,28 @@
       }
     ],
     "skill": "factor-quadratics"
+  },
+  "rg-isosceles-right-decimal": {
+    "id": "special-right-triangle--ss",
+    "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+    "title": "Special right triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+    "duration": 531.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+        "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+        "duration": 531.55
+      }
+    ],
+    "skill": "special-right-triangles"
   },
   "rg-parallelogram-perpendicular": {
     "id": "fl-trapezoid-consequences",
@@ -19740,11 +19735,11 @@
   },
   "situation-pair-table": {
     "id": "times-table-pattern--st",
-    "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
+    "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
     "title": "Arithmetic patterns",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-    "duration": 284.82002267573694,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+    "duration": 285.21,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -19753,10 +19748,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-        "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
-        "duration": 284.82002267573694
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+        "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
+        "duration": 285.21
       }
     ],
     "skill": "arithmetic-patterns"
@@ -20255,6 +20250,50 @@
     ],
     "skill": "pythagorean-theorem"
   },
+  "special-right-triangle": {
+    "id": "special-right-triangle--ss",
+    "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+    "title": "Special right triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+    "duration": 531.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+        "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+        "duration": 531.55
+      }
+    ],
+    "skill": "special-right-triangles"
+  },
+  "special-triangle-in-figure": {
+    "id": "special-right-triangle--ss",
+    "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+    "title": "Special right triangles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+    "duration": 531.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-right-triangle--ss/b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235/audio.m4a",
+        "version": "b914d3d9a0d67bd0be7be73125bf6582239b105f2fa1ecf4d5f9cfd37c118235",
+        "duration": 531.55
+      }
+    ],
+    "skill": "special-right-triangles"
+  },
   "spherical-geometry-compare": {
     "id": "precise-geometric-definitions--sp",
     "version": "7b6b6c04ae4c534266ddae98fa89bcb6bf5b7b7dbc3ff17ba0ea8920ef384655",
@@ -20344,28 +20383,6 @@
       }
     ],
     "skill": "rectangle-area"
-  },
-  "spot-the-error": {
-    "id": "long-division-quotient--sl",
-    "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-    "title": "Long division: share, then exchange",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-    "duration": 515.78,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/long-division-quotient--sl/8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d/audio.m4a",
-        "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
-        "duration": 515.78
-      }
-    ],
-    "skill": "integer-division"
   },
   "square-root-extraneous": {
     "id": "radical-equation-shifted--sr",
@@ -22373,11 +22390,11 @@
   },
   "times-table-pattern": {
     "id": "times-table-pattern--st",
-    "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
+    "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
     "title": "Arithmetic patterns",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-    "duration": 284.82002267573694,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+    "duration": 285.21,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -22386,10 +22403,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083/audio.m4a",
-        "version": "12a080a0f320077af9c2d353e134522d95162e2bb51f6eccbf44042f122d7083",
-        "duration": 284.82002267573694
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/times-table-pattern--st/74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836/audio.m4a",
+        "version": "74cc7115dd9e9c6b3e2e095324944043e92ba469678b0cc51e74783536deb836",
+        "duration": 285.21
       }
     ],
     "skill": "arithmetic-patterns"
