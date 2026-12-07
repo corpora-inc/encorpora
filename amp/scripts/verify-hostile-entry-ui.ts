@@ -16,6 +16,7 @@ import {
 } from "playwright";
 import { build } from "vite";
 import { eventBatchSchema } from "../src/analytics/events";
+import { markDriven, sealedFromProduction } from "./lib/driven-browser";
 
 /**
  * AMP's public entry in hostile environments: the production build, served as
@@ -62,7 +63,10 @@ const port = Number(argument("port") ?? 4596);
 // Pages load at production's address, so its content policy (with
 // upgrade-insecure-requests) and its Google tag apply as they do there. Every
 // request is answered here: the page from the local server below, the API
-// from synthetic answers. Nothing reaches production.
+// from synthetic answers. Nothing reaches production: the keepalive sends
+// `route` can't see as a page unloads die at a refusing proxy, and every
+// event says `automated` (lib/driven-browser.ts). Before both, those sends
+// reached production as "external" visitors pressing Try it free.
 const origin = "https://amp.corpora.inc";
 const local = `http://127.0.0.1:${port}`;
 const shots = argument("shots") ?? "artifacts/hostile-entry";
@@ -383,7 +387,9 @@ async function run(
     viewport: { width: 390, height: 844 },
     userAgent: agents[engine][test.app ?? "standard"],
     ...(test.gpc ? { extraHTTPHeaders: { "Sec-GPC": "1" } } : {}),
+    ...sealedFromProduction(),
   });
+  await markDriven(context);
   const state: State = {
     failing: true,
     documents: 0,

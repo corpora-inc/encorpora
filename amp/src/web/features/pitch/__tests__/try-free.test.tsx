@@ -54,11 +54,14 @@ test("Try it free opens the problems where this server takes them", async () => 
 });
 
 test("with visits unavailable, Try it free is today's sign-up, and nothing shows", async () => {
-  for (const unavailable of [
-    () => respond(json(503, { error: "visit_unavailable" })),
-    () => respond(Promise.reject(new TypeError("offline"))),
-    () => respond(json(404, { error: "Not Found" })),
-  ]) {
+  for (const [unavailable, reason] of [
+    [() => respond(json(503, { error: "visit_unavailable" })), "off"],
+    [() => respond(Promise.reject(new TypeError("offline"))), "network"],
+    [() => respond(json(404, { error: "Not Found" })), "off"],
+    [() => respond(json(200, { available: false })), "off"],
+    // Answered, but not readably: not the server's word, so not kept.
+    [() => respond(new Response(null, { status: 204 })), "network"],
+  ] as const) {
     forgetVisitAvailable();
     tracked.length = 0;
     unavailable();
@@ -68,15 +71,115 @@ test("with visits unavailable, Try it free is today's sign-up, and nothing shows
     );
     await press(go);
     expect(go).toHaveBeenCalledWith({ to: "/sign-up", search: {} });
-    expect(tracked.map(([event]) => event)).toEqual([
-      "try_click",
-      "visit_unavailable",
-    ]);
+    expect(tracked).toEqual([["try_click"], ["visit_unavailable", { reason }]]);
     // No message, no change on the page: the button and nothing else.
     expect(container.textContent).toBe("Try it free");
     unmount();
     vi.mocked(fetch).mockRestore();
   }
+});
+
+/** A server that never answers: each request waits until it is aborted. */
+const silent = () =>
+  vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(
+      (_input, init) =>
+        new Promise<never>((_resolve, reject) =>
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          ),
+        ),
+    );
+
+test("a question that timed out as the page loaded is asked again when Try it free is pressed", async () => {
+  vi.useFakeTimers();
+  try {
+    const fetched = silent();
+    const go = vi.fn();
+    render(<TryFreeButton variant="primary" go={go} />);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    // The page-load question runs out of time; nothing is pressed yet.
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(go).not.toHaveBeenCalled();
+    // Much later the server answers, and the visitor presses.
+    fetched.mockImplementation(() =>
+      Promise.resolve(json(200, { available: true, answers: 8 })),
+    );
+    await vi.advanceTimersByTimeAsync(60_000);
+    fireEvent.click(screen.getByRole("button"));
+    await vi.waitFor(() => expect(go).toHaveBeenCalledTimes(1));
+    expect(fetched).toHaveBeenCalledTimes(2);
+    expect(go).toHaveBeenCalledWith({ to: "/try-it" });
+    expect(tracked).toEqual([["try_click"]]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a question that failed on the network as the page loaded is asked again on the press", async () => {
+  const fetched = respond(Promise.reject(new TypeError("offline")));
+  const go = vi.fn();
+  render(<TryFreeButton variant="primary" go={go} />);
+  await vi.waitFor(() => expect(console.warn).toHaveBeenCalled());
+  fetched.mockImplementation(() =>
+    Promise.resolve(json(200, { available: true })),
+  );
+  await press(go);
+  expect(fetched).toHaveBeenCalledTimes(2);
+  expect(go).toHaveBeenCalledWith({ to: "/try-it" });
+});
+
+test("a press that still gets no answer in time goes to sign-up, bounded, and says why", async () => {
+  vi.useFakeTimers();
+  try {
+    const fetched = silent();
+    const go = vi.fn();
+    render(<TryFreeButton variant="primary" go={go} />);
+    await vi.advanceTimersByTimeAsync(2500);
+    fireEvent.click(screen.getByRole("button"));
+    expect(fetched).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(2499);
+    expect(go).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(go).toHaveBeenCalledWith({ to: "/sign-up", search: {} });
+    expect(tracked).toEqual([
+      ["try_click"],
+      ["visit_unavailable", { reason: "timeout" }],
+    ]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a press while the page-load question is out waits for that one", async () => {
+  let answer!: (response: Response) => void;
+  const fetched = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(
+      () => new Promise<Response>((resolve) => (answer = resolve)),
+    );
+  const go = vi.fn();
+  render(<TryFreeButton variant="primary" go={go} />);
+  fireEvent.click(screen.getByRole("button"));
+  answer(json(200, { available: true }));
+  await vi.waitFor(() => expect(go).toHaveBeenCalledTimes(1));
+  expect(fetched).toHaveBeenCalledTimes(1);
+  expect(go).toHaveBeenCalledWith({ to: "/try-it" });
+});
+
+test("the server's own answer is kept for the page: an off server is not asked again", async () => {
+  const fetched = respond(json(503, { error: "visit_unavailable" }));
+  const go = vi.fn();
+  render(<TryFreeButton variant="primary" go={go} />);
+  await press(go);
+  fireEvent.click(screen.getByRole("button"));
+  await vi.waitFor(() => expect(go).toHaveBeenCalledTimes(2));
+  expect(fetched).toHaveBeenCalledTimes(1);
+  expect(tracked.filter(([event]) => event === "visit_unavailable")).toEqual([
+    ["visit_unavailable", { reason: "off" }],
+    ["visit_unavailable", { reason: "off" }],
+  ]);
 });
 
 test("a visitor who answered some picks up where they left off, or starts over", async () => {

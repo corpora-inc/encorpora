@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { chromium as rawChromium } from "playwright";
+import { sealedFromProduction } from "./lib/driven-browser";
 const chromium = secureChromium(rawChromium);
 
 /** GA4's collection endpoints. With ad storage granted (US default, #2334)
@@ -30,7 +31,11 @@ test("real Google tag emits sanitized pages/actions and stops on learning routes
     format: "iife",
   });
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext();
+  // Only the tag itself is fetched; what `route` misses dies at a refusing
+  // proxy instead of reaching production or Google (lib/driven-browser.ts).
+  const context = await browser.newContext(
+    sealedFromProduction("www.googletagmanager.com"),
+  );
   // Exercise a normal visitor; production ignores webdriver traffic.
   await context.addInitScript(
     'Object.defineProperty(navigator, "webdriver", { get: () => false })',
@@ -271,7 +276,9 @@ test("the pitch reaches GA with its titles and video, Buy and try events, saniti
   const firstParty: { event: string; props?: Record<string, unknown> }[] = [];
   let tagLoads = 0;
   async function visitor(init?: string) {
-    const context = await browser.newContext();
+    const context = await browser.newContext(
+      sealedFromProduction("www.googletagmanager.com"),
+    );
     await context.addInitScript(
       'Object.defineProperty(navigator, "webdriver", { get: () => false })',
     );

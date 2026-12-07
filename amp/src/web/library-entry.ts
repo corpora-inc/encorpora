@@ -60,10 +60,11 @@ function handOff(place: "ask" | "page") {
   if (place === "ask") record("library_ask_click", { kind });
   record("try_click", { place: "library", ...(skill ? { skill } : {}) });
   keepSignUpIntent({ entry: "pitch-try" });
-  void visitAvailable().then((available) => {
-    if (!available) record("visit_unavailable", { reason: "unavailable" });
+  void visitAvailable().then((answer) => {
+    if (!answer.available)
+      record("visit_unavailable", { reason: answer.reason });
     flushNow();
-    location.assign(available ? "/try-it" : "/sign-up");
+    location.assign(answer.available ? "/try-it" : "/sign-up");
   });
 }
 

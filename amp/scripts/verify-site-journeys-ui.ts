@@ -11,6 +11,7 @@ import { assertTestDatabaseTarget } from "./test-database-preflight.js";
 import { buildApp } from "../src/server/app.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { registerAnalyticsRoutes } from "../src/analytics/routes.js";
+import { sealedFromProduction } from "./lib/driven-browser.js";
 
 // The site build defines its page titles (corpora-site/src/build.tsx); these
 // bundles define the pages the fixture visits.
@@ -74,7 +75,11 @@ test(
       for (const mode of ["customer", "internal", "gpc", "delayed"] as const) {
         // A person's browser: the server counts a headless one's
         // user agent as automated (analytics/automated-client.ts).
+        // A person's browser in every way the collectors read, so the
+        // keepalive sends `route` can't see as a page unloads must die at
+        // a refusing proxy rather than reach production (lib/driven-browser.ts).
         const context = await browser.newContext({
+          ...sealedFromProduction(),
           userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${browser.version().split(".")[0]}.0.0.0 Safari/537.36`,
         });
         let releaseMarketing: () => void = () => {};
@@ -308,7 +313,7 @@ test("marketing backlog splits within collector byte limits without blocking nav
     platform: "browser",
   });
   const browser = await chromium.launch();
-  const context = await browser.newContext();
+  const context = await browser.newContext(sealedFromProduction());
   const bodies: string[] = [];
   let release!: () => void;
   const hold = new Promise<void>((resolve) => {
