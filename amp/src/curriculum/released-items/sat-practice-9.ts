@@ -577,6 +577,7 @@ export const satPractice9 = defineLedger(
         "Use corresponding angles of similar right triangles to state an equal sine ratio",
       status: "covered",
       templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 2",
@@ -692,6 +693,7 @@ export const satPractice9 = defineLedger(
         "Find the side of a square inscribed in a circle from the circle's radical radius",
       status: "covered",
       templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 2",

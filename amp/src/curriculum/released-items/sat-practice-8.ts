@@ -269,6 +269,7 @@ export const satPractice8 = defineLedger(
         "Add two angle measures given in radians and convert the sum to degrees",
       status: "covered",
       templateIds: ["degree-radian-conversion"],
+      limitations: "",
     },
     {
       section: "Math module 1",

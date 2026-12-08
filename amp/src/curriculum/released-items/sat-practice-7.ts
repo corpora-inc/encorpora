@@ -357,6 +357,7 @@ export const satPractice7 = defineLedger(
         "Rewrite a sum of two sine-cosine products using complementary numeric angles",
       status: "covered",
       templateIds: ["complementary-trig"],
+      limitations: "",
     },
     {
       section: "Math module 1",

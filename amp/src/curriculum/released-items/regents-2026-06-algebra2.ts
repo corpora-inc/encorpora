@@ -245,6 +245,7 @@ export const regentsAlgebra2June2026 = defineLedger(
         "Choose a radian measure that could match a qualitative standard-position drawing within a stated one-turn interval",
       status: "covered",
       templateIds: ["degree-radian-conversion"],
+      limitations: "",
     },
     {
       section: "Part I",

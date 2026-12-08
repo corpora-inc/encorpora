@@ -599,6 +599,7 @@ export const satPractice10 = defineLedger(
         "Use complementary angles in a right triangle to equate one angle's sine with the other's cosine (radical value)",
       status: "covered",
       templateIds: ["complementary-trig"],
+      limitations: "",
     },
     {
       section: "Math module 2",

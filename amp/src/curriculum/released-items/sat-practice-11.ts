@@ -292,6 +292,7 @@ export const satPractice11 = defineLedger(
         "Express the hypotenuse of a right triangle in terms of a known leg and the sine of an angle",
       status: "covered",
       templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -725,6 +726,7 @@ export const satPractice11 = defineLedger(
         "Find the tangent of an angle using the altitude to the hypotenuse and similar sub-triangles",
       status: "covered",
       templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 2",

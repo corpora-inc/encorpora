@@ -360,6 +360,7 @@ export const satPractice4 = defineLedger(
         "Find the perimeter of an isosceles right triangle from an integer hypotenuse",
       status: "covered",
       templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -647,6 +648,7 @@ export const satPractice4 = defineLedger(
         "Given one acute angle's cosine as an unreduced ratio, find the other acute angle's cosine",
       status: "covered",
       templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 2",

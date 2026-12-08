@@ -353,6 +353,7 @@ export const satPractice6 = defineLedger(
         "Find the tangent of an acute angle in a 30-60-90 right triangle given the hypotenuse",
       status: "covered",
       templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -714,6 +715,7 @@ export const satPractice6 = defineLedger(
         "Use symbolic center coordinates and a radical coordinate offset to find a radius, then a right central angle to find a chord length",
       status: "covered",
       templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 2",

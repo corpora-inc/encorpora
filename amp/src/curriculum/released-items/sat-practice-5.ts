@@ -652,6 +652,7 @@ export const satPractice5 = defineLedger(
         "Use a 30-60-90 rectangle inscribed in a circle and its area to find the diameter",
       status: "covered",
       templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 2",
