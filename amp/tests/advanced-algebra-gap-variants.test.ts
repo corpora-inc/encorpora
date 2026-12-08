@@ -203,6 +203,74 @@ test("absolute-output difference checks both branches and combines like terms", 
   assert.ok(!p.response.options.some((o) => o.label === "$-7$"));
 });
 
+test("new versions avoid checker notation and copied numeric answers", () => {
+  for (const seed of [16, 64]) {
+    const p = generateProblem("absolute-value-transformed-equation", `precheck:${seed}`, 2);
+    assert.doesNotMatch(p.public.prompt, /(?<!\d)1x/);
+  }
+  for (const seed of [8, 525, 32, 204]) {
+    const p = generateProblem("rg-exponent-monomial-power", `precheck:${seed}`, 2);
+    assert.doesNotMatch(p.explanation.join(" "), /\+\(0\)/);
+  }
+  for (const seed of [17, 19]) {
+    const p = generateProblem("rg-exponent-monomial-power", `precheck:${seed}`, 2);
+    for (const text of [p.hint, ...p.explanation, ...Object.values(p.choiceFeedback ?? {})])
+      assert.doesNotMatch(text.replace(/\$[^$]*\$/g, ""), /-\d/);
+  }
+  let symbolic = 0, halfLife = 0;
+  for (let i = 0; i < 1200; i++) {
+    const p = generateProblem("exponential-model-value", `precheck:${i}`, 2);
+    if (p.public.response.kind !== "number") continue;
+    const symbolicMatch = /^For \$f\(t\) = (\d+) .*?what is \$f\((\d+)\)/.exec(p.public.prompt);
+    if (symbolicMatch) {
+      symbolic++;
+      const ratio = /\\frac\{(\d+)\}\{(\d+)\}/.exec(p.public.prompt);
+      const base = ratio ? Number(ratio[1]) / Number(ratio[2]) :
+        Number(/\\cdot (\d+)/.exec(p.public.prompt)![1]);
+      assert.ok(Math.abs(Number(p.answer) - Number(symbolicMatch[1]) * base ** Number(symbolicMatch[2])) < 1e-9);
+    } else if (p.public.prompt.includes("dose of a medicine")) {
+      halfLife++;
+      const values = p.public.prompt.match(/\d+/g)!.map(Number);
+      assert.equal(Number(p.answer), values[0]! / 2 ** (values[2]! / values[1]!));
+    } else continue;
+    for (const token of p.public.prompt.match(/\d+/g) ?? [])
+      assert.equal(gradeAnswer(p, token), false, `${p.public.prompt}: ${token}`);
+  }
+  assert.ok(symbolic > 40 && halfLife > 40);
+});
+
+test("current rational square and cube choices balance root counts and magnitudes", () => {
+  let checked = 0;
+  const value = (s: string) => {
+    const fraction = /\\frac\{(\d+)\}\{(\d+)\}/.exec(s);
+    return fraction ? Number(fraction[1]) / Number(fraction[2]) : Number(s);
+  };
+  for (let i = 0; i < 1200; i++) {
+    const p = generateProblem("solve-square-cube-equation", `precheck:${i}`, 3);
+    if (p.variant?.id !== "positive-rational-powers") continue;
+    assert.equal(p.public.response.kind, "choice");
+    if (p.public.response.kind !== "choice") continue;
+    const options = p.public.response.options;
+    assert.equal(options.filter((o) => o.label.includes("\\text{ or }")).length, 2);
+    assert.equal(new Set(options.map((o) => o.label)).size, 4);
+    const equation = /x\^\{([23])\}=(.*?)\$/.exec(p.public.prompt)!;
+    const power = Number(equation[1]), target = value(equation[2]!);
+    for (const option of options) {
+      const roots = option.label.slice(1, -1).split("\\text{ or }").map((part) => {
+        const text = part.slice(2), sign = text.startsWith("-") ? -1 : 1;
+        const magnitude = sign < 0 ? text.slice(1) : text;
+        const radical = /\\sqrt\[3\]\{(\d+)\}/.exec(magnitude);
+        return sign * (radical ? Math.cbrt(Number(radical[1])) : value(magnitude));
+      });
+      const valid = roots.length === (power === 2 ? 2 : 1) &&
+        roots.every((root) => Math.abs(root ** power - target) < 1e-8);
+      assert.equal(option.id === p.answer, valid, `${p.public.prompt}: ${option.label}`);
+    }
+    checked++;
+  }
+  assert.ok(checked >= 200);
+});
+
 const correctLabel = (p: Item) => {
   assert.equal(p.response.kind, "choice");
   if (p.response.kind !== "choice") throw new Error("Choice required");

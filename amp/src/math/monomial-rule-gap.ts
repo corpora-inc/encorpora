@@ -74,7 +74,8 @@ export function monomialRuleItem(
       exponentStep: string,
       coefficientError: string,
       exponentError: string;
-    const operation = (op: string, a: number, b: number) => `${a}${op}(${b})`;
+    const operation = (op: string, a: number, b: number) =>
+      b === 0 ? `${a}` : a === 0 ? `${op === "-" ? -b : b}` : `${a}${op}(${b})`;
     if (task === "monomial-product") {
       correct = {
         c: mul(left.c, right.c),
@@ -157,7 +158,7 @@ export function monomialRuleItem(
         .slice(0, count)
         .map(
           (e, i) =>
-            `$${variables[i]}: (${e})(${outer})+(${right.e[i]})=${correct.e[i]}$`,
+            `$${variables[i]}: (${e})(${outer})${right.e[i] === 0 ? "" : `+(${right.e[i]})`}=${correct.e[i]}$`,
         )
         .join("; ");
       coefficientError =

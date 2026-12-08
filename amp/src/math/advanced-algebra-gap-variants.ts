@@ -162,7 +162,7 @@ export function absoluteOutputItem(
     const selected = shuffled(r, selections)[0]!;
     const inner =
       representation === "like-terms"
-        ? `${coefficient(q(p)) || "1"}x-(${coefficient(q(other)) || "1"}x)`
+        ? `${coefficient(q(p))}x-(${coefficient(q(other))}x)`
         : `${coefficient(q(b))}x${signedTerm(q(c))}`;
     const rule = `${coefficient(q(a))}|${inner}|${signedTerm(q(d))}`;
     return {
