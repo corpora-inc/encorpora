@@ -1,6 +1,16 @@
+import { createHash } from "node:crypto";
 import { count, article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { assemble, random } from "./distribution-practice";
+import { chooseAxes, generatingVersion } from "./variation/axes";
+import {
+  enhancedInterest,
+  interestGapDraft,
+  interestGrade8Axes,
+  interestGrade8Template,
+  interestSurfaceAxes,
+  type InterestAxes,
+} from "./interest-formula-gap";
 
 /**
  * Personal finance: interest, loans, credit cards and savings plans.
@@ -27,14 +37,18 @@ const meta = (
   description,
 });
 
-export const interestCompareYearsTemplate = meta(
-  "interest-compare-years",
-  "Simple and compound interest side by side",
-  "exponential-models",
-  "9–12",
-  0.05,
-  "Compare a simple-interest account with a compound-interest account over several years: the gap after $t$ years, which account holds more, a balance table, and the interest earned in one year, in exact cents.",
-);
+export const interestCompareYearsTemplate = {
+  ...meta(
+    "interest-compare-years",
+    "Simple and compound interest side by side",
+    "exponential-models",
+    "9–12",
+    0.05,
+    "Compare a simple-interest account with a compound-interest account over several years: the balance gap or the interest gap, which account holds more, a balance table, and the interest earned in one year. Rates are whole percents or half percents, and compound interest is rounded each year or once from A = P(1 + r)^t, in exact cents.",
+  ),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const loanTotalCostTemplate = meta(
   "loan-total-cost",
   "Total cost of a loan",
@@ -85,6 +99,7 @@ export const interestTableTypeTemplate = meta(
 );
 export const financeCreditTemplates: readonly TemplateMetadata[] = [
   interestCompareYearsTemplate,
+  interestGrade8Template,
   loanTotalCostTemplate,
   loanCompareOptionsTemplate,
   creditCardBalanceTemplate,
@@ -237,6 +252,37 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
   checkSeed(seed);
   const m = interestCompareYearsTemplate;
   const r = random(m.id, seed);
+  const version = generatingVersion();
+  const axes: InterestAxes =
+    version === 1
+      ? { rate: "whole", rounding: "yearly", ask: "balance" }
+      : chooseAxes(m.id, seed, interestSurfaceAxes);
+  if (version !== 1 && enhancedInterest(axes)) {
+    const draft = interestGapDraft(r, axes);
+    const problem = finish(m, seed, r, draft);
+    return {
+      variant: draft.variant,
+      given: draft.given,
+      value: draft.value,
+      problem: {
+        ...problem,
+        public: {
+          ...problem.public,
+          id: createHash("sha256")
+            .update(JSON.stringify([m.id, 2, seed]))
+            .digest("hex"),
+        },
+        variant: {
+          id: draft.variant,
+          axes: {
+            rate: axes.rate,
+            rounding: axes.rounding,
+            ask: axes.ask,
+          },
+        },
+      },
+    };
+  }
   const variant = r(0, 3);
   for (let guard = 0; guard < 500; guard++) {
     const P = pick(r, PRINCIPALS);
@@ -1684,8 +1730,33 @@ export function interestTableTypeCase(seed: string): FinanceCase {
   throw new Error("No tie-free table instance");
 }
 
+export function interestGrade8Case(seed: string): FinanceCase {
+  checkSeed(seed);
+  const m = interestGrade8Template;
+  const r = random(m.id, seed);
+  const axes = chooseAxes(m.id, seed, interestGrade8Axes);
+  const draft = interestGapDraft(r, axes);
+  return {
+    variant: draft.variant,
+    given: draft.given,
+    value: draft.value,
+    problem: {
+      ...finish(m, seed, r, draft),
+      variant: {
+        id: draft.variant,
+        axes: {
+          rate: axes.rate,
+          rounding: axes.rounding,
+          ask: axes.ask,
+        },
+      },
+    },
+  };
+}
+
 const cases: Record<string, (seed: string) => FinanceCase> = {
   "interest-compare-years": interestCompareYearsCase,
+  "interest-compare-years-grade-8": interestGrade8Case,
   "loan-total-cost": loanTotalCostCase,
   "loan-compare-options": loanCompareOptionsCase,
   "credit-card-balance": creditCardBalanceCase,

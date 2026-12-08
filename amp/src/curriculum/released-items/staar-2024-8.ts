@@ -217,10 +217,13 @@ export const staar2024Grade8 = defineLedger(
       archetypeIds: ["finance.simple-interest"],
       demand:
         "Find the difference between the balances of two accounts after four years",
-      status: "partial",
-      templateIds: ["percent-applications", "compound-growth"],
+      status: "covered",
+      templateIds: [
+        "interest-compare-years-grade-8",
+        "interest-compare-years",
+      ],
       limitations:
-        "percent-applications finds one simple-interest rate or amount and compound-growth compounds periodically; combining the balances of a simple and a second account is not practiced.",
+        "interest-compare-years-grade-8 compares simple and compound interest at one rate, including a half percent, and can round the compound balance once from A = P(1 + r)^t. It asks for the balance gap or the interest gap.",
     },
     {
       item: { number: "17", page: "rationale PDF p.17" },

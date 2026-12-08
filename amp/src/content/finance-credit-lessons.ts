@@ -18,6 +18,7 @@ export const financeCreditMethods: Record<string, ProblemMethod> = {
       "Simple interest: find one year's interest, the rate times the principal. Multiply it by the number of years and add the principal.",
       "Compound interest: for each year, find the rate times the balance at the start of that year, rounded to the cent. Add it to get the new balance.",
       "Compare the two balances after the same number of years. Subtract the smaller from the larger to find the gap.",
+      "When the prompt gives A = P(1 + r) to the power t, multiply the starting amount by 1 plus the rate once for each year, then round once to the nearest cent.",
     ],
     watch:
       "With the same starting deposit and the same rate, both accounts earn the same interest in year 1. They separate from year 2 on. With different rates, work out both balances and compare.",
