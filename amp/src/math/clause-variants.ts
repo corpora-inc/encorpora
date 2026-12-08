@@ -460,6 +460,15 @@ export const clauseRevisions: Readonly<Record<string, number>> = {
   "transformation-image": 1,
 };
 
+/** Problem-id version when clauseRevisions must not change a stored clause.
+ * The catalog version still includes those revisions. An id absent here
+ * stores clauseMetadata's version. */
+const clauseIdVersion: Readonly<Record<string, number>> = {
+  // Saved transformation-image problems, including the translation-image
+  // clause, keep the version-2 id.
+  "transformation-image": 2,
+};
+
 /** Catalog revision only. Original generator metadata stays untouched so
  * stored versions reproduce their old bytes and random streams. */
 export function clauseMetadata(meta: TemplateMetadata): TemplateMetadata {
@@ -547,10 +556,8 @@ export function withClauseVariants(
     if (selected === "legacy" && !hardened) {
       return legacy(id, seed);
     }
-    // The wording revision is not part of the stored clause id. translation-image
-    // problems keep the version-2 stamp they were saved with.
-    const stamped =
-      id === "transformation-image" ? { ...meta, version: 2 } : meta;
+    const pinned = clauseIdVersion[id];
+    const stamped = pinned == null ? meta : { ...meta, version: pinned };
     return buildClause(
       stamped,
       seed,

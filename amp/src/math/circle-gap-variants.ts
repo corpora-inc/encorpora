@@ -26,14 +26,26 @@ export const circleCoordinateTasks = [
 ] as const;
 export type CircleCoordinateTask = (typeof circleCoordinateTasks)[number];
 
-/** A separate task axis preserves the earlier clause axis and its hash stream. */
+/** A separate task axis preserves the earlier clause axis and its hash stream.
+ * `since` is that axis and the stored problem id. `wording` counts later
+ * catalog revisions that only change learner text. Absent means none. */
 export const circleGapEntries: Record<
   string,
-  { since: number; tasks: readonly string[] }
+  { since: number; tasks: readonly string[]; wording?: number }
 > = {
-  "circle-equation": { since: 3, tasks: circleCoordinateTasks },
-  "coordinate-distance-exact": { since: 2, tasks: ["compare-to-circle"] },
-  "circle-segment-lengths": { since: 2, tasks: ["point-membership"] },
+  // 4: "1 unit", not "1 units".
+  "circle-equation": { since: 3, tasks: circleCoordinateTasks, wording: 1 },
+  // 3: a positive term prints bare.
+  "coordinate-distance-exact": {
+    since: 2,
+    tasks: ["compare-to-circle"],
+    wording: 1,
+  },
+  "circle-segment-lengths": {
+    since: 2,
+    tasks: ["point-membership"],
+    wording: 1,
+  },
   "circle-angles": { since: 3, tasks: ["arc-to-central"] },
   "mcas-circle-radius-distance": { since: 2, tasks: ["identify-segment"] },
 };
@@ -43,15 +55,9 @@ export function withCircleGapMetadata(
 ): TemplateMetadata {
   const e = circleGapEntries[meta.id];
   if (!e) return meta;
-  const prose =
-    meta.id === "circle-equation" ||
-    meta.id === "coordinate-distance-exact" ||
-    meta.id === "circle-segment-lengths"
-      ? 1
-      : 0;
   return {
     ...meta,
-    version: e.since + prose,
+    version: e.since + (e.wording ?? 0),
     reprintsFrom: meta.reprintsFrom ?? meta.version,
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }

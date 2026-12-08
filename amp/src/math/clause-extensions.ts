@@ -45,10 +45,7 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
   const extended = extension
     ? {
         ...meta,
-        version:
-          meta.version +
-          1 +
-          (meta.id === "equivalent-expressions-check" ? 1 : 0),
+        version: meta.version + 1 + (extension.wording ?? 0),
         reprintsFrom: meta.reprintsFrom ?? meta.version,
         // Every added task's format is required for admission: a client
         // without it is never sent the type (clientCanDraw).

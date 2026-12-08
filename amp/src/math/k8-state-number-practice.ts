@@ -41,13 +41,18 @@ type Draft = {
 };
 type Built = Draft & { variant: string };
 
-/** Templates whose stored version 1 must keep the previous skill or wording. */
-const reprintsFromV1: Readonly<Record<string, { previousSkillId?: string }>> = {
+/** Templates whose stored version 1 must keep the previous skill or wording.
+ * `version`, when set, is a later catalog revision for learner text.
+ * Omitted means the reprint's catalog version is 2. */
+const reprintsFromV1: Readonly<
+  Record<string, { previousSkillId?: string; version?: number }>
+> = {
   "prime-factorization-exponents": { previousSkillId: "factors-multiples" },
   "prime-factorization-value": { previousSkillId: "factors-multiples" },
   "compatible-number-estimate": {},
   "divisibility-rule-check": {},
-  "prime-composite-sort": {},
+  // 3: "1 of the numbers is" when the count is 1.
+  "prime-composite-sort": { version: 3 },
 };
 const metadata = (
   id: string,
@@ -57,19 +62,23 @@ const metadata = (
   difficultyOffset: number,
   choice: boolean,
   description: string,
-): TemplateMetadata => ({
-  id,
-  version: id === "prime-composite-sort" ? 3 : id in reprintsFromV1 ? 2 : 1,
-  ...(id in reprintsFromV1 ? { reprintsFrom: 1, ...reprintsFromV1[id] } : {}),
-  title,
-  skillId,
-  gradeBand,
-  difficultyOffset,
-  ...(choice
-    ? { requiredResponseCapability: "single-choice-v1" as const }
-    : {}),
-  description,
-});
+): TemplateMetadata => {
+  const reprint = reprintsFromV1[id];
+  const { version: wording, ...previous } = reprint ?? {};
+  return {
+    id,
+    version: wording ?? (reprint ? 2 : 1),
+    ...(reprint ? { reprintsFrom: 1 as const, ...previous } : {}),
+    title,
+    skillId,
+    gradeBand,
+    difficultyOffset,
+    ...(choice
+      ? { requiredResponseCapability: "single-choice-v1" as const }
+      : {}),
+    description,
+  };
+};
 
 export const k8StateNumberTemplates: readonly TemplateMetadata[] = [
   metadata(

@@ -26,6 +26,9 @@ export interface ClauseExtension {
   /** Version that introduced these variants. A later catalog version for
    * wording must not move this gate, or stored draws disappear. */
   since?: number;
+  /** Catalog revisions after `since` that only change learner text. Each
+   * adds one to the template version. Absent means none. */
+  wording?: number;
 }
 export const math = (s: string | number) => `$${s}$`;
 export const pick = <T>(r: Random, xs: readonly T[]): T =>

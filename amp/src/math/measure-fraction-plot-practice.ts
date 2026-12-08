@@ -191,7 +191,7 @@ export function measurementProblem(
           : `at ${whole}`;
         const length = `${lengthLabel(t, d)} ${t === d ? "inch" : "inches"} long`;
         return wordingSince(2)
-          ? `${name} ${i + 1} is ${where} ${whole === 1 ? "inch" : "inches"}, so it is ${length}.`
+          ? `The end of ${noun} ${i + 1} is ${where} ${whole === 1 ? "inch" : "inches"}, so the ${noun} is ${length}.`
           : `${name} ${i + 1} ends ${where} ${whole === 1 ? "inch" : "inches"}, so it is ${length}.`;
       }),
       counts

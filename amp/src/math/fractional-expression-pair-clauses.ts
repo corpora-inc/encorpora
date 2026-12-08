@@ -164,8 +164,9 @@ export const fractionalExpressionPairExtensions: Record<
   "equivalent-expressions-check": {
     variants: ["fractional-expression-pairs"],
     capability: "single-choice-v1",
-    // Version 3 only rewords a positive factor. The variants arrived at 2.
+    // Version 3 prints a positive factor bare. The variants arrived at 2.
     since: 2,
+    wording: 1,
     build: fractionalExpressionPairs,
   },
 };

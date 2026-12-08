@@ -31,24 +31,39 @@ import {
   type Q,
 } from "./advanced-algebra-gap-kit";
 
+/** `since` is the task-axis version and the stored problem id. `wording`
+ * counts later catalog revisions that only change learner text. Absent
+ * means the catalog stays at `since`. */
 export const advancedAlgebraGapEntries: Record<
   string,
-  { since: number; tasks: readonly string[] }
+  { since: number; tasks: readonly string[]; wording?: number }
 > = {
+  // Positive factors print bare.
   "absolute-value-transformed-equation": {
     since: 2,
     tasks: ["absolute-output-difference"],
+    wording: 1,
   },
   "exponential-model-value": {
     since: 2,
     tasks: ["exponential-symbolic-intercept"],
+    wording: 1,
   },
   "negative-integer-power": {
     since: 2,
     tasks: ["negative-power-reciprocal", "negative-power-products"],
+    wording: 1,
   },
-  "rg-exponent-monomial-power": { since: 2, tasks: monomialTasks },
-  "solve-square-cube-equation": { since: 3, tasks: clearSquareTasks },
+  "rg-exponent-monomial-power": {
+    since: 2,
+    tasks: monomialTasks,
+    wording: 1,
+  },
+  "solve-square-cube-equation": {
+    since: 3,
+    tasks: clearSquareTasks,
+    wording: 1,
+  },
 };
 
 export function withAdvancedAlgebraGapMetadata(
@@ -56,17 +71,9 @@ export function withAdvancedAlgebraGapMetadata(
 ): TemplateMetadata {
   const e = advancedAlgebraGapEntries[meta.id];
   if (!e) return meta;
-  const prose =
-    meta.id === "absolute-value-transformed-equation" ||
-    meta.id === "exponential-model-value" ||
-    meta.id === "negative-integer-power" ||
-    meta.id === "rg-exponent-monomial-power" ||
-    meta.id === "solve-square-cube-equation"
-      ? 1
-      : 0;
   return {
     ...meta,
-    version: e.since + prose,
+    version: e.since + (e.wording ?? 0),
     reprintsFrom: meta.reprintsFrom ?? meta.version,
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }

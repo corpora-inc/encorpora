@@ -318,16 +318,18 @@ export function interestGapDraft(
           ? `Account C earns compound interest: ${substituted} = ${exact.replaceAll(",", "{,}")}$, so its balance is ${money(C)}.`
           : `Account C earns compound interest: ${substituted} = ${exact.replaceAll(",", "{,}")}$, which rounds to ${money(C)}.`;
     const oneYearText = choiceMoney(oneYear, oneYear % 100 !== 0);
-    const prompt = `Two accounts each start with ${principalText(Pc)} and earn ${rate} interest a year. Account S pays simple interest on the original deposit only. ${compoundSentence} Nothing else is added or withdrawn. After ${t} years, ${question}`;
-    const asked = interestAsk ? "interest gap" : "balance gap";
+    const start = principalText(Pc);
+    const prompt = `Two accounts each start with ${start} and earn ${rate} interest a year. Account S pays simple interest on the original deposit only. ${compoundSentence} Nothing else is added or withdrawn. After ${t} years, ${question}`;
+    // `shared` is the wording stored before this revision. Later voices name
+    // the starting amount as the prompt writes it, and state no computed value.
     const hint =
       voice === "shared"
         ? interestAsk
           ? `Account S earns the same interest every year: ${rate} of the starting amount, for all ${t} years. Find Account C's interest from its balance, then subtract Account S's interest.`
           : `Account S adds the same interest every year: ${rate} of the starting amount. Find both balances after ${t} years, then subtract.`
         : interestAsk
-          ? `Account S earns the same interest every year: ${rate} of the starting amount, for all ${t} years. This ${voice === "grade-8" ? "grade 8" : "high-school"} question asks for the ${asked}. Find Account C's interest from its balance, then subtract Account S's interest.`
-          : `Account S adds the same interest every year: ${rate} of the starting amount. This ${voice === "grade-8" ? "grade 8" : "high-school"} question asks for the ${asked}. Find both balances after ${t} years, then subtract.`;
+          ? `Account S earns the same interest every year: ${rate} of ${start}, for all ${t} years. Find Account C's interest from its balance, then subtract Account S's interest.`
+          : `Account S adds the same interest every year: ${rate} of ${start}. Find both balances after ${t} years, then subtract.`;
     if (prompt.includes(money(gap)) || hint.includes(money(gap))) continue;
     const gapLine = interestAsk
       ? `The interest gap is ${money(compoundInterest)} − ${money(simpleInterest)} = ${money(gap)}.`
