@@ -217,42 +217,42 @@ export function advancedAlgebraGapProblem(
               "reciprocal-product",
             ]),
           })
-        : task.startsWith("monomial-")
+        : task === "monomial-quotient"
           ? chooseAxes(meta.id, seed, {
               variables: defineAxis("variables", ["two", "three"]),
-              ...(task === "monomial-quotient"
-                ? {
-                    "target-expression": defineAxis(
-                      "target-expression",
-                      ["mixed-powers", "denominator-only"],
-                      { weights: [4, 1] },
-                    ),
-                  }
-                : {}),
+              "target-expression": defineAxis(
+                "target-expression",
+                ["mixed-powers", "denominator-only"],
+                { weights: [4, 1] },
+              ),
             })
-          : task.startsWith("negative-power-")
-            ? {}
-            : task.startsWith("clear-square-")
-              ? chooseAxes(meta.id, seed, {
-                  "answer-format": defineAxis("answer-format", [
-                    "one-input",
-                    "all-roots",
-                  ]),
-                  "number-domain": defineAxis("number-domain", [
-                    "integer",
-                    "rational",
-                  ]),
-                })
-              : chooseAxes(meta.id, seed, {
-                  representation: defineAxis("representation", [
-                    "like-terms",
-                    "affine",
-                  ]),
-                  "number-domain": defineAxis("number-domain", [
-                    "integer",
-                    "rational",
-                  ]),
-                });
+          : task.startsWith("monomial-")
+            ? chooseAxes(meta.id, seed, {
+                variables: defineAxis("variables", ["two", "three"]),
+              })
+            : task.startsWith("negative-power-")
+              ? {}
+              : task.startsWith("clear-square-")
+                ? chooseAxes(meta.id, seed, {
+                    "answer-format": defineAxis("answer-format", [
+                      "one-input",
+                      "all-roots",
+                    ]),
+                    "number-domain": defineAxis("number-domain", [
+                      "integer",
+                      "rational",
+                    ]),
+                  })
+                : chooseAxes(meta.id, seed, {
+                    representation: defineAxis("representation", [
+                      "like-terms",
+                      "affine",
+                    ]),
+                    "number-domain": defineAxis("number-domain", [
+                      "integer",
+                      "rational",
+                    ]),
+                  });
   const r = rng(`${meta.id}:${task}`, seed);
   const item =
     task === "exponential-symbolic-intercept"

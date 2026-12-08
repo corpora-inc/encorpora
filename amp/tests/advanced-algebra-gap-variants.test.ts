@@ -227,7 +227,7 @@ test("scalar choices share the key's denominator and are not always largest", ()
       (p) =>
         p.variant!.id === task &&
         (task === "absolute-output-difference" ||
-          p.variant!.axes["answer-format"] === "one-input"),
+          p.variant!.axes!["answer-format"] === "one-input"),
     );
     const ranks = new Set<number>();
     for (const p of ps) {
@@ -395,7 +395,7 @@ test("new tasks retain the specified ranges and record only applicable axes", ()
     (p) => p.variant!.id === "absolute-output-difference",
   );
   assert.deepEqual(
-    new Set(absolute.map((p) => p.variant!.axes.representation)),
+    new Set(absolute.map((p) => p.variant!.axes!.representation)),
     new Set(["like-terms", "affine"]),
   );
   for (const task of [
@@ -405,11 +405,11 @@ test("new tasks retain the specified ranges and record only applicable axes", ()
   ]) {
     const ps = records.filter((p) => p.variant!.id === task);
     assert.equal(
-      new Set(ps.map((p) => p.variant!.axes["answer-format"])).size,
+      new Set(ps.map((p) => p.variant!.axes!["answer-format"])).size,
       2,
     );
     assert.equal(
-      new Set(ps.map((p) => p.variant!.axes["number-domain"])).size,
+      new Set(ps.map((p) => p.variant!.axes!["number-domain"])).size,
       2,
     );
     assert.ok(ps.some((p) => p.public.prompt.includes("-")));
@@ -434,14 +434,14 @@ test("new tasks retain the specified ranges and record only applicable axes", ()
     new Set(
       mono
         .filter((p) => p.variant!.id === "monomial-quotient")
-        .map((p) => p.variant!.axes["target-expression"]),
+        .map((p) => p.variant!.axes!["target-expression"]),
     ),
     new Set(["mixed-powers", "denominator-only"]),
   );
   for (const p of mono) {
     if (p.variant!.id === "monomial-denominator-power")
-      assert.equal(p.variant!.axes.variables, undefined);
-    else assert.equal(p.variant!.axes.representation, undefined);
+      assert.equal(p.variant!.axes!.variables, undefined);
+    else assert.equal(p.variant!.axes!.representation, undefined);
   }
   assert.ok(mono.some((p) => p.public.prompt.includes("^{-12}")));
   assert.ok(mono.some((p) => p.public.prompt.includes("^{30}")));
