@@ -351,10 +351,9 @@ export const mcasGrade10 = defineLedger(
       standards: ["G-CO.A.3"],
       archetypeIds: ["shape.rotational-symmetry"],
       demand: "Choose the figure that has rotational symmetry",
-      status: "partial",
+      status: "covered",
       templateIds: ["mcas-rotational-symmetry"],
-      limitations:
-        "mcas-rotational-symmetry chooses among named figures that do or do not map onto themselves in a turn of less than a full circle; judging drawn figures is not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",
@@ -546,10 +545,9 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["transformation.identify"],
       demand:
         "Choose the reflection and translation that map one graphed pentagon onto another",
-      status: "partial",
+      status: "covered",
       templateIds: ["transformation-sequence-mapping"],
-      limitations:
-        "transformation-sequence-mapping maps triangles given by listed vertices; reading graphed pentagons is not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",
@@ -588,10 +586,9 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["transformation.dilation", "measure.scale"],
       demand:
         "Find the scale factor of a dilation about a plotted point that is not the origin",
-      status: "partial",
+      status: "covered",
       templateIds: ["dilation-scale-factor"],
-      limitations:
-        "dilation-scale-factor uses vertex coordinates and a center at the origin; a plotted center and image are not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",

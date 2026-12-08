@@ -182,7 +182,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "digit-value-ratio": ["place.digit-value", "number.place-value-ratio"],
   "large-number-line-point": ["number.number-line-position"],
   "dilation-image": ["transformation.dilation"],
-  "dilation-measure": ["measure.scale"],
+  "dilation-measure": ["measure.scale", "triangle.relationships"],
   "dilation-scale-factor": ["measure.scale"],
   "distance-graph-meaning": ["function.graph-context"],
   "distributive-expression-choice": ["expression.polynomial"],

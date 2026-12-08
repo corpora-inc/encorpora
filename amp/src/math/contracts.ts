@@ -344,7 +344,10 @@ export const clientCanDraw = (
     client.responseCapabilities.includes(
       template.fallbackCapabilities.response,
     ) &&
-    client.figureCapabilities.includes(template.fallbackCapabilities.figure)) ||
+    (!template.fallbackCapabilities.figure ||
+      client.figureCapabilities.includes(
+        template.fallbackCapabilities.figure,
+      ))) ||
   ((!template.requiredResponseCapability ||
     client.responseCapabilities.includes(
       template.requiredResponseCapability,
@@ -357,11 +360,12 @@ export const clientCanDraw = (
 export interface TemplateMetadata {
   /** A family with specialized answers also emits typed number/fraction answers. */
   hasNumericVariants?: true;
-  /** An implemented same-givens fallback in generateProblemFor. Admission
-   * requires both its response format and its figure format. */
+  /** An implemented compatible fallback in generateProblemFor. Admission
+   * requires its response format and its figure format, when present. */
   fallbackCapabilities?: {
     response: ResponseCapability;
-    figure: FigureCapability;
+    /** Omit for an existing fallback whose response needs no figure. */
+    figure?: FigureCapability;
   };
   /** Editorial local step on the curriculum-grade scale, not empirical calibration. */
   difficultyOffset?: number;
