@@ -10,11 +10,11 @@ const SEEDS = 200;
 
 test("two shaded bars subtract to the keyed fraction and reject the usual slips", () => {
   assert.equal(reduced(7 * 4 - 1 * 8, 8 * 4), "5/8");
-  assert.equal(reduced(2 * 4 - 1 * 3, 3 * 4), "5/12");
+  assert.equal(reduced(3 * 6 - 1 * 4, 4 * 6), "7/12");
   for (const [n, d] of wrongDifferences(7, 8, 1, 4))
     assert.notEqual(reduced(Math.abs(n), d), "5/8");
-  for (const [n, d] of wrongDifferences(2, 3, 1, 4))
-    assert.notEqual(reduced(Math.abs(n), d), "5/12");
+  for (const [n, d] of wrongDifferences(3, 4, 1, 6))
+    assert.notEqual(reduced(Math.abs(n), d), "7/12");
 
   let models = 0;
   let topLarger = 0;
