@@ -1148,19 +1148,9 @@ const budgetEntryAxes = {
 const BUDGET_NAMES = ["Rent", "Food", "Bus pass", "Savings", "Phone"] as const;
 const MISSING_NAMES = ["Entertainment", "Clothes", "Supplies"] as const;
 
-function splitCents(total: number, count: number, r: Random): number[] {
-  const parts: number[] = [];
-  let left = total;
-  for (let i = 0; i < count - 1; i++) {
-    const min = 100;
-    const max = left - (count - i - 1) * min;
-    const part = r(min, max);
-    parts.push(part);
-    left -= part;
-  }
-  parts.push(left);
-  return parts;
-}
+/** Realistic shares: rent is the largest line, food next, the rest smaller. */
+const shareOf = (r: Random, name: string) =>
+  name === "Rent" ? r(8, 12) : name === "Food" ? r(3, 5) : r(1, 3);
 
 function missingEntry(
   meta: TemplateMetadata,
@@ -1169,32 +1159,41 @@ function missingEntry(
   const r = random(meta.id, seed);
   const count = r(3, 5);
   const income = r(1000, 4000) * 100 + [0, 25, 50, 75][r(0, 3)]!;
-  const maxMissing = income - count * 100;
-  let missing = r(10, Math.floor(maxMissing / 100) - 1) * 100;
-  missing += [0, 25, 50, 75][r(0, 3)]!;
-  if (missing < 100 || missing > maxMissing - 100)
-    missing = Math.min(maxMissing - 100, Math.max(100, missing));
+  // The missing line is 5% to 20% of the income, in whole quarters of a dollar.
+  const missing =
+    Math.floor((income * r(5, 20)) / 10000) * 100 + [0, 25, 50, 75][r(0, 3)]!;
   const names = shuffle(r, [...BUDGET_NAMES]).slice(0, count);
-  const parts = splitCents(income - missing, count, r);
-  const known = names.map(
-    (name, i) => [name, parts[i]!] as [string, number],
-  );
+  const rest = income - missing;
+  const shares = names.map((name) => shareOf(r, name));
+  const totalShare = shares.reduce((p, c) => p + c, 0);
+  const parts = shares.slice(0, -1).map((share) => {
+    const even = Math.floor((rest * share) / totalShare / 100) * 100;
+    return even + r(0, 99);
+  });
+  parts.push(rest - parts.reduce((p, c) => p + c, 0));
+  const known = names.map((name, i) => [name, parts[i]!] as [string, number]);
   const knownTotal = sumOf(known);
-  if (knownTotal + missing !== income || missing <= 0 || parts.some((n) => n < 100))
+  if (
+    knownTotal + missing !== income ||
+    missing <= 0 ||
+    parts.some((n) => n < 1000)
+  )
     throw new Error(`Need a positive missing amount`);
   const missingName = MISSING_NAMES[r(0, MISSING_NAMES.length - 1)]!;
+  const missingWord = missingName.toLowerCase();
+  const firstWord = known[0]![0].toLowerCase();
   const oneCategory = income - known[0]![1];
   const draft: Draft = {
-    prompt: `A monthly budget must equal an income of ${money(income)}. The amounts in the table are planned, and ${missingName} is missing. How many dollars are budgeted for ${missingName}?`,
+    prompt: `A monthly budget must equal an income of ${money(income)}. The table lists every planned expense except ${missingWord}, which is missing. How many dollars are budgeted for ${missingWord}?`,
     figure: moneyFigure(known),
     answer: dollars(missing),
-    hint: `Add the ${known.length} listed expenses. ${missingName} is what remains of ${money(income)} after that total.`,
+    hint: `Add the ${known.length} listed expenses. The amount for ${missingWord} is what remains of ${money(income)} after that total.`,
     explanation: [
-      `The budget must equal the income, so the listed expenses plus ${missingName} add up to ${dollars(income)}.`,
+      `The budget must equal the income, so the listed expenses plus ${missingWord} add up to ${dollars(income)}.`,
       `Add the listed expenses, lining up the decimal points: ${plus(known)} = ${dollars(knownTotal)}.`,
       `Subtract that total from the income: ${dollars(income)} − ${dollars(knownTotal)} = ${dollars(missing)}.`,
-      `The sum of the listed expenses, ${dollars(knownTotal)}, is not ${missingName}. Subtract it from the income.`,
-      `Subtracting only ${known[0]![0]} from the income gives ${dollars(oneCategory)} and leaves the other listed expenses out.`,
+      `The sum of the listed expenses, ${dollars(knownTotal)}, is not the amount for ${missingWord}. Subtract it from the income.`,
+      `Subtracting only the ${firstWord} amount from the income gives ${dollars(oneCategory)} and leaves the other listed expenses out.`,
     ],
   };
   const problem = assemble(meta, seed, r, draft);
