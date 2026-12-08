@@ -10,7 +10,7 @@ def require(ok, message):
 
 
 def plain(text):
-    return text.replace('\\text{mg/L}', 'mg/L').replace('$', '').replace(',', '').replace('−', '-')
+    return text.replace('\\text{mg/L}', 'mg/L').replace('{,}', '').replace('$', '').replace(',', '').replace('−', '-')
 
 
 def value(fn, x):

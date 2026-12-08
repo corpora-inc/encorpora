@@ -53,14 +53,16 @@ def solve(public):
                     truths.append(interval[2] == 'x' and Q(interval[1]) == 0 and Q(interval[3]) == peak_x)
                 elif 'mean for the box' in prompt:
                     if 'leaves no base width' in label:
-                        x = Q(re.search(r'A (\d+)-inch cut', label)[1])
+                        x = Q(re.search(r'An? (\d+)-inch cut', label)[1])
                         truths.append(s-2*x == 0 and volume(x) == 0)
                     elif 'tall at its greatest' in label:
                         truths.append(Q(re.search(r'is (\d+) inches', label)[1]) == peak_x)
                     elif 'With no cut' in label:
                         truths.append(Q(re.search(r'is (\d+) cubic', label)[1]) == volume(0))
-                    elif 'original sheet' in label:
-                        truths.append(Q(re.search(r'is (\d+) inches', label)[1]) == s)
+                    elif label.startswith('A base '):
+                        # Base width w comes from the cut (s - w) / 2.
+                        w = Q(re.search(r'A base (\d+) inches wide', label)[1])
+                        truths.append(volume((s - w) / 2) == 0)
                     else:
                         raise ValueError('Unknown zero statement')
                 else:
@@ -92,7 +94,7 @@ def solve(public):
                         truths.append(xs == [p,q] and all(height(x)==0 for x in xs))
                     elif 'highest and lowest' in label:
                         truths.append(False)  # Both are simple zeros with nonzero slope.
-                    elif 'reaches heights' in label:
+                    elif 'above ground level there' in label:
                         truths.append(height(p)==p and height(q)==q)
                     elif 'meters deep' in label:
                         low_x = (float(p+q) + math.sqrt(float(p*p-p*q+q*q))) / 3

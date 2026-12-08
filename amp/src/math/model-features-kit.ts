@@ -23,6 +23,13 @@ export const modelNumber = (n: number) =>
     .toLocaleString("en-US", { maximumFractionDigits: 2 })
     .replace(/^-/, "−");
 
+/** The same number inside TeX: a bare comma there reads as a list separator. */
+export const modelMath = (n: number) => modelNumber(n).replace(/,/g, "{,}");
+
+/** "a" or "an" before a whole number read aloud: an 8, an 11, an 18. */
+export const article = (n: number) =>
+  /^(8|11|18)$|^8\d/.test(String(n)) ? "an" : "a";
+
 export interface ModelPlot {
   x: [number, number];
   y: [number, number];

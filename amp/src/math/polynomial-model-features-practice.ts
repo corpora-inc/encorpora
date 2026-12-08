@@ -12,7 +12,9 @@ import type { Fn } from "./scene/spec";
 import { defineAxis } from "./variation/axes";
 import {
   modelCurve,
+  article,
   modelFigures as figures,
+  modelMath as tex,
   modelNumber as n,
   modelTable,
   type ModelPlot,
@@ -126,7 +128,7 @@ function boxStatements(model: Extract<PolynomialModel, { context: "box" }>) {
     end = s / 2,
     peak = (2 * s ** 3) / 27;
   const explanation = [
-    `$x$ is the cut size in inches; $V(x)$ is the volume in cubic inches. The highest point is $(${n(cut)}, ${n(peak)})$.`,
+    `$x$ is the cut size in inches; $V(x)$ is the volume in cubic inches. The highest point is $(${tex(cut)}, ${tex(peak)})$.`,
     `A cut of ${cut} inches gives the greatest volume, ${n(peak)} cubic inches. Volume rises for $0 < x < ${cut}$, then falls for $${cut} < x < ${end}$.`,
     `At $x = ${end}$, the base width is $${s} - 2(${end}) = 0$. This boundary case has zero volume and cannot make a usable box.`,
   ];
@@ -168,7 +170,7 @@ function boxStatements(model: Extract<PolynomialModel, { context: "box" }>) {
           "Positive volume is not the same as increasing volume.",
         ),
         no(
-          `$0 < V < ${n(peak)}$ cubic inches`,
+          `$0 < V < ${tex(peak)}$ cubic inches`,
           "This interval describes output volumes, not input cut sizes.",
         ),
       ],
@@ -179,19 +181,19 @@ function boxStatements(model: Extract<PolynomialModel, { context: "box" }>) {
     question: `What does $V(${end}) = 0$ mean for the box?`,
     options: [
       yes(
-        `A ${end}-inch cut leaves no base width, so the volume is 0 cubic inches.`,
+        `${article(end) === "an" ? "An" : "A"} ${end}-inch cut leaves no base width, so the volume is 0 cubic inches.`,
+      ),
+      no(
+        `A base ${end} inches wide gives a volume of 0 cubic inches.`,
+        `The input is the cut size, not the base width. A base ${end} inches wide comes from a cut of ${s / 4} inches, which gives a volume of ${n((s / 4) * end ** 2)} cubic inches.`,
+      ),
+      no(
+        `With no cut, the volume is ${end} cubic inches.`,
+        `Read the input first and the output second: $V(${end}) = 0$ means a cut of ${end} inches gives a volume of 0.`,
       ),
       no(
         `The box is ${end} inches tall at its greatest volume.`,
         "A zero volume is not a greatest volume.",
-      ),
-      no(
-        `With no cut, the volume is ${end} cubic inches.`,
-        "The input here is a cut size, not a volume at a zero cut.",
-      ),
-      no(
-        `The original sheet is ${end} inches wide.`,
-        `The original sheet is ${s} inches wide; a cut size is not the sheet width.`,
       ),
     ],
     hint: `The original sheet is ${s} inches wide. Subtract the cuts on both sides to find the remaining base width.`,
@@ -203,7 +205,7 @@ function trackStatements(
   model: Extract<PolynomialModel, { context: "track" }>,
 ) {
   const { p, q, feature } = model;
-  const top = trackTurns(p, q)[0];
+  const [top, low] = trackTurns(p, q);
   const explanation = [
     `$x$ measures distance from the start in meters; $h(x)$ measures height above ground in meters. Height 0 means ground level.`,
     `The zeros are $x = 0$, $x = ${p}$ and $x = ${q}$. So the track meets the ground ${p} and ${q} meters from the start.`,
@@ -223,9 +225,10 @@ function trackStatements(
           `$0 < x < ${q}$ meters from the start`,
           "The track is below ground between its two later zeros.",
         ),
+        // Compound like the answer, so the answer is not the only "or".
         no(
-          `$0 < x < ${n(top)}$ meters from the start`,
-          "Rising and above ground are different: the track can fall while its height is positive.",
+          `$0 < x < ${n(top)}$ or $${n(low)} < x \\le ${q + 1}$ meters from the start`,
+          `The track rises on these distances. Rising is not the same as above ground: the track falls before it reaches the ground at ${p} meters, and it starts to rise while still in the tunnel.`,
         ),
       ],
       hint: `Ground level means height 0. Between the start and ${q + 1} meters, look for heights greater than 0.`,
@@ -242,8 +245,8 @@ function trackStatements(
         "Zeros name ground crossings, not turning points.",
       ),
       no(
-        `The track reaches heights of ${p} meters and ${q} meters at these zeros.`,
-        "Those numbers measure horizontal distance; the height at each zero is 0.",
+        `The track is ${p} meters and ${q} meters above ground level there.`,
+        "Those numbers measure distance from the start; the height at each zero is 0.",
       ),
       no(
         `The tunnel is ${p} meters deep at its lowest point.`,
@@ -266,22 +269,22 @@ function sketch(model: PolynomialModel, r: Parameters<typeof figures>[0]) {
     const k = (4 * peak) / end ** 2;
     return figures(
       r,
-      `A box is made by cutting equal squares from a ${s}-inch square sheet and folding up the sides. Volume is 0 with no cut. It rises to ${n(peak)} cubic inches at a cut of ${cut} inches, then falls and levels out at volume 0 at a cut of ${end} inches. The endpoints are zero-volume boundary cases. Choose the graph.`,
+      `A box is made by cutting equal squares from ${article(s)} ${s}-inch square sheet and folding up the sides. Volume is 0 with no cut. It rises to ${n(peak)} cubic inches at a cut of ${cut} inches, then falls and levels out at volume 0 at a cut of ${end} inches. The endpoints are zero-volume boundary cases. Choose the graph.`,
       [
         {
-          label: `Volume rises to $(${cut}, ${n(peak)})$, then falls to 0 at ${end}.`,
+          label: `Volume rises to $(${cut}, ${tex(peak)})$, then falls to 0 at ${end}.`,
           scene: modelCurve(fn, plot),
         },
         {
-          label: `Volume rises to $(${n(s / 4)}, ${n(peak)})$, then falls to 0 at ${end}.`,
+          label: `Volume rises to $(${tex(s / 4)}, ${tex(peak)})$, then falls to 0 at ${end}.`,
           scene: modelCurve(f.poly(-k, k * end, 0), plot),
         },
         {
-          label: `Volume rises to $(${n(s / 3)}, ${n(peak)})$, then falls to 0 at ${end}.`,
+          label: `Volume rises to $(${tex(s / 3)}, ${tex(peak)})$, then falls to 0 at ${end}.`,
           scene: modelCurve(f.poly(-4, 4 * end, 0, 0), plot),
         },
         {
-          label: `Volume falls to $(${cut}, −${n(peak)})$, then rises to 0 at ${end}.`,
+          label: `Volume falls to $(${cut}, −${tex(peak)})$, then rises to 0 at ${end}.`,
           scene: modelCurve(f.poly(-4, 4 * s, -(s ** 2), 0), plot),
         },
       ],
@@ -300,7 +303,10 @@ function sketch(model: PolynomialModel, r: Parameters<typeof figures>[0]) {
     polynomialModelValue(model, q + 1),
   );
   const base = (x: number) => x * (x - p) ** 2;
-  const touchK = height / Math.max(base(p / 3), base(q + 1));
+  // The touching curve's hill (at p/3) matches the model's hill, so its
+  // first hill is visible; it then climbs out of the window instead of
+  // entering a tunnel. Scaled to its end, its hill was a flat line.
+  const touchK = polynomialModelValue(model, peakX) / base(p / 3);
   const parabolaK = (4 * height) / q ** 2;
   return figures(
     r,
@@ -361,7 +367,7 @@ export const polynomialModelFeatures = chainFamily({
       model.context === "box" ? boxStatements(model) : trackStatements(model);
     const given =
       model.context === "box"
-        ? `Squares of side $x$ inches are cut from the corners of a ${model.s}-inch square sheet, and the sides are folded up. The volume is $V(x) = x(${model.s} - 2x)^2$ cubic inches. Usable boxes require $0 < x < ${model.s / 2}$; the endpoints shown have zero volume.`
+        ? `Squares of side $x$ inches are cut from the corners of ${article(model.s)} ${model.s}-inch square sheet, and the sides are folded up. The volume is $V(x) = x(${model.s} - 2x)^2$ cubic inches. Usable boxes require $0 < x < ${model.s / 2}$; the endpoints shown have zero volume.`
         : `A ride's track has height $h(x) = \\frac{x(x - ${model.p})(x - ${model.q})}{${model.m}}$ meters above ground, $x$ meters from the start, for $0 \\le x \\le ${model.q + 1}$. Below ground, the track runs in a tunnel.`;
     const surface = choiceSurface(r, {
       ...spec,
