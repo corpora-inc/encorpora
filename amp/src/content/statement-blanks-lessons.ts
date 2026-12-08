@@ -446,7 +446,7 @@ const entries: FormatLessonEntry[] = [
       "On a number line, smaller numbers are to the left. A number is less than another when it lies farther left.",
     objectives: [
       "Decide whether a positive or negative decimal or fraction is less than or greater than another.",
-      "Pick the one number from a list that makes each inequality true.",
+      "Pick the one number from a list that makes each inequality true, including a chain with a number on both sides.",
     ],
     intuition:
       "An inequality compares two numbers. The sign $<$ means “is less than”, and $>$ means “is greater than”. A number line puts numbers in order, smaller to the left and larger to the right. Negative numbers are numbers below 0, and they sit to the left of 0. The box $\\square$ is a blank for the number you choose. So $\\square<-\\frac{1}{2}$ asks for a number to the left of $-\\frac{1}{2}$. To compare a decimal with a fraction, write both as decimals: $-\\frac{1}{2}=-0.5$, because 1 divided by 2 is 0.5. Of two negative numbers, the one farther from 0 is the smaller. For example, $-1.2<-0.5$. Once the numbers are in order, the one that fits each statement stands out.",
@@ -455,6 +455,7 @@ const entries: FormatLessonEntry[] = [
       "Write every number as a decimal. For a fraction, divide the top number by the bottom number.",
       "Put the numbers in order from least to greatest, as on a number line.",
       "For $\\square<t$, choose the number left of $t$. For $\\square>t$, choose the number right of $t$.",
+      "For $a < \\square < b$, the number must be to the right of $a$ and to the left of $b$.",
     ],
     watch:
       "A number equal to the one in the statement does not make $<$ or $>$ true.",
@@ -480,6 +481,7 @@ const entries: FormatLessonEntry[] = [
     pitfalls: [
       "Do not pick the number equal to the one in the statement.",
       "Do not compare negative numbers by their digits as if they were positive: $-1.2$ is less than $-0.5$, even though 1.2 is more than 0.5.",
+      "Do not use the absolute value in a chain. $-1.6$ is not between $1$ and $2$, even though $1.6$ is.",
     ],
     parentGuide:
       "Write each number on a card, line them up in order, and read each inequality aloud.",

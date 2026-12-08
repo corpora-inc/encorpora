@@ -383,6 +383,36 @@ test("story models: the right equation holds and the others do not", () => {
   }
 });
 
+test("one comparison of the race times is true", () => {
+  const cents = (text: string) => {
+    const [whole, frac] = text.split(".");
+    return Number(whole) * 100 + Number((frac + "00").slice(0, 2));
+  };
+  const holds = (left: string, op: string, right: string) => {
+    const a = cents(left),
+      b = cents(right);
+    return op === "<" ? a < b : op === ">" ? a > b : a === b;
+  };
+  // 48.06, 48.36, 48.6 and 47.95: only 48.06 < 48.36 is true.
+  assert.equal(holds("48.06", "<", "48.36"), true);
+  assert.equal(holds("48.6", "<", "48.36"), false);
+  assert.equal(holds("47.95", ">", "48.06"), false);
+  assert.equal(holds("48.6", "=", "48.06"), false);
+  let tables = 0;
+  for (const c of cases("staar-order-decimals")) {
+    if (c.variant !== "table-statement") continue;
+    tables++;
+    const trueOnes = choices(c).filter((option) => {
+      const match = /^(\d+\.\d+) ([<>=]) (\d+\.\d+)$/.exec(option.label);
+      assert.ok(match, option.label);
+      return holds(match![1]!, match![2]!, match![3]!);
+    });
+    assert.equal(trueOnes.length, 1);
+    assert.equal(trueOnes[0]!.id, c.problem.answer);
+  }
+  assert.ok(tables >= 40, `table draws ${tables}`);
+});
+
 test("ordering families sort correctly in the stated direction", () => {
   for (const c of ofVariant("staar-order-decimals", "list-ascending").concat(
     ofVariant("staar-order-decimals", "list-descending"),
