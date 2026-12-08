@@ -265,10 +265,60 @@ def solve_money_or_height(prompt, options):
     return single(options, flags, 'Missing or ambiguous distance statement')
 
 
+def signed_quantity(text):
+    """A decimal, a fraction, or a mixed number, as an exact Fraction."""
+    body = clean(text).replace('$', '')
+    mixed = re.fullmatch(r'(-?)(\d+)\\frac\{(\d+)\}\{(\d+)\}', body)
+    if mixed:
+        sign = -1 if mixed[1] else 1
+        return sign * (Fraction(int(mixed[2])) + Fraction(int(mixed[3]), int(mixed[4])))
+    return num(body)
+
+
+def solve_absolute_value(prompt, options):
+    match = re.fullmatch(r'What is \$\|(.+)\|\$\?', prompt)
+    require(match is not None, 'Absolute value prompt not recognised')
+    target = abs(signed_quantity(match[1]))
+    require(target > 0, 'Absolute value of 0 is not asked')
+    flags = [signed_quantity(option['label']) == target for option in options]
+    return single(options, flags, 'Missing or ambiguous absolute value')
+
+
+def solve_line_points(prompt, options, public):
+    match = re.fullmatch(r'Which point has the (greatest|least) absolute value\?', prompt)
+    require(match is not None, 'Point prompt not recognised')
+    figure = public.get('figure')
+    require(figure and figure.get('kind') == 'scene', 'A number line is required')
+    lines = [e for e in figure['scene']['elements'] if e.get('type') == 'numberLine']
+    require(len(lines) == 1, 'One number line')
+    marks = lines[0].get('marks') or []
+    require(len(marks) == 4, 'Four labeled points')
+    points = []
+    for mark in marks:
+        require(isinstance(mark.get('label'), str) and mark['label'], 'Each point is named')
+        points.append((mark['label'], Fraction(mark['at']).limit_denominator(8)))
+    require(len({name for name, _ in points}) == 4, 'Distinct point names')
+    require(len({value for _, value in points}) == 4, 'Distinct positions')
+    distances = [abs(value) for _, value in points]
+    extreme = max(distances) if match[1] == 'greatest' else min(distances)
+    require(distances.count(extreme) == 1, 'The asked-for distance must be unique')
+    name = next(label for label, value in points if abs(value) == extreme)
+    # The farthest point is not the greatest value, so order cannot answer it.
+    if match[1] == 'greatest':
+        farthest = next(value for _, value in points if abs(value) == extreme)
+        require(farthest != max(value for _, value in points), 'Greatest absolute value is also the greatest value')
+    return single(options, [clean(option['label']) == f'Point {name}' for option in options], 'Missing point')
+
+
 def solve_signed_context(public):
     options = choice_options(public)
-    require(public.get('figure') is None, 'Unexpected figure')
     prompt = clean(public['prompt'])
+    if prompt.startswith('What is $|'):
+        require(public.get('figure') is None, 'Unexpected figure')
+        return solve_absolute_value(prompt, options)
+    if prompt.startswith('Which point has the '):
+        return solve_line_points(prompt, options, public)
+    require(public.get('figure') is None, 'Unexpected figure')
     if prompt.startswith('Order '):
         return solve_order(prompt, options)
     if prompt.startswith('At noon'):

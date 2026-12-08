@@ -305,10 +305,10 @@ export const staarGrade6 = defineLedger(
       standards: ["TEKS.6.1.2.B"],
       archetypeIds: ["rational.order-absolute"],
       demand: "Evaluate the absolute value of a positive decimal",
-      status: "partial",
+      status: "covered",
       templateIds: ["signed-context-order"],
       limitations:
-        "signed-context-order uses absolute value as a size in statements; evaluating |x| directly is not practiced.",
+        "signed-context-order evaluates the absolute value of a positive or negative decimal or mixed number by choice.",
     },
     {
       item: {
