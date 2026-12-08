@@ -15,10 +15,13 @@ import {
   congruenceArcProblem,
   withCongruenceArcMetadata,
 } from "./congruence-arc-variants";
+import { exponentialPeriodRateExtensions } from "./exponential-period-rate-clauses";
+import { fractionalExpressionPairExtensions } from "./fractional-expression-pair-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
+import { structureTestExtensions } from "./structure-test-clauses";
 import { radianTestExtensions } from "./radian-test-clauses";
 import { transformationGapExtensions } from "./transformation-gap-clauses";
 import { forcingLegacySurfaces } from "./number-domain-axes";
@@ -28,9 +31,12 @@ import { forcingLegacySurfaces } from "./number-domain-axes";
 export const clauseExtensions = {
   ...patternClauseExtensions,
   ...circleClauseExtensions,
+  ...exponentialPeriodRateExtensions,
+  ...fractionalExpressionPairExtensions,
   ...geometricClauseExtensions,
   ...rightTriangleTestExtensions,
   ...specialTriangleTestExtensions,
+  ...structureTestExtensions,
   ...radianTestExtensions,
   ...transformationGapExtensions,
 };

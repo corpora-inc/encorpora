@@ -683,10 +683,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Convert a decay model with a monthly exponent into an annual percent decrease",
-      status: "partial",
-      templateIds: ["exponential-time-scale", "compound-growth"],
+      status: "covered",
+      templateIds: ["exponential-time-scale"],
       limitations:
-        "exponential-time-scale phrases t/k exponents as 'multiplied by b every k units' with simple factors; compound-growth reads percent rates from compounding formulas. Neither asks the percent decrease 100(1 − b) for a decimal decay factor over x/12.",
+        "The interval-percent task converts a model's monthly exponent to an annual decimal decay factor and selects the percent decrease.",
     },
     {
       section: "Math module 2",

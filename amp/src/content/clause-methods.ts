@@ -2,7 +2,10 @@ import type { ProblemMethod } from "./problem-lessons";
 import { advancedAlgebraGapMethods } from "./advanced-algebra-gap-methods";
 import { circleGapMethods } from "./circle-gap-methods";
 import { congruenceArcMethods } from "./congruence-arc-methods";
+import { exponentialPeriodRateMethods } from "./exponential-period-rate-methods";
+import { fractionalExpressionPairMethods } from "./fractional-expression-pair-methods";
 import { rightTriangleTestMethods } from "./right-triangle-test-methods";
+import { structureTestMethods } from "./structure-test-methods";
 
 /** The added surfaces teach their own operation, rather than inheriting
  * numeric-entry instructions from an older surface of the same type. */
@@ -294,7 +297,10 @@ export const clauseMethods: Record<string, ProblemMethod> = {
   ...advancedAlgebraGapMethods,
   ...circleGapMethods,
   ...congruenceArcMethods,
+  ...exponentialPeriodRateMethods,
+  ...fractionalExpressionPairMethods,
   ...rightTriangleTestMethods,
+  ...structureTestMethods,
   ...Object.fromEntries(
     Object.entries(rows).map(([key, [goal, intuition, ...stepsAndWatch]]) => [
       key,

@@ -399,10 +399,10 @@ export const staar2024Grade6 = defineLedger(
       archetypeIds: ["expression.polynomial"],
       demand:
         "Choose the pair of equivalent expressions after combining like terms and removing a fractional coefficient",
-      status: "partial",
+      status: "covered",
       templateIds: ["equivalent-expressions-check"],
       limitations:
-        "equivalent-expressions-check tests equivalence with integer coefficients; a pair involving a fractional coefficient is not practiced.",
+        "The fractional-expression-pairs task selects one equivalent pair after distributing signed fractional factors and collecting like terms. Each pair is checked as a polynomial identity.",
     },
     {
       item: { number: "32", page: "rationale PDF p.39" },

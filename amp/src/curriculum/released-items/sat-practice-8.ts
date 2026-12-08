@@ -228,10 +228,10 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["expression.context-meaning"],
       demand:
         "Identify which factor of a product-form area expression represents a named dimension",
-      status: "partial",
+      status: "covered",
       templateIds: ["structure-meaning"],
       limitations:
-        "structure-meaning interprets terms/coefficients of height, population and fee formulas; samples do not include factors of an area product or choices that are expressions.",
+        "The area-factor-meaning task identifies the requested dimension from a factored rectangle-area rule and a stated dimension, with expression choices and a positive domain.",
     },
     {
       section: "Math module 1",
