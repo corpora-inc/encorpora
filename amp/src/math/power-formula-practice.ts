@@ -220,12 +220,8 @@ export function drawCost(r: Random): CostDraw {
     const cents = costCents(draw);
     if (cents == null || cents < 100 || cents > 20000) continue;
     // The total must not be a number the prompt already shows.
-    if (
-      cents === draw.price ||
-      cents * draw.d === 100 * draw.n ||
-      cents === 600
-    )
-      continue;
+    const shown = [draw.price, 100 * draw.n, 100 * draw.d, 200, 300, 600];
+    if (shown.includes(cents) || cents * draw.d === 100 * draw.n) continue;
     return draw;
   }
   throw new Error("Could not draw a cost formula");
