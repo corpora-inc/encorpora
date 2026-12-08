@@ -1,12 +1,13 @@
 import type { TemplateMetadata } from "./contracts";
 import { chainFamily, decimalText, dispatch, pick } from "./chain-kit";
+import { operationPhrases, phraseTaskAxes } from "./phrase-expression-practice";
 import {
   fieldsWork,
   workModeAxisNoOrder,
   workSurface,
   type FieldStep,
 } from "./structured-work-kit";
-import { defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis } from "./variation/axes";
 
 /**
  * Show the work of a multi-part word problem: each part and each
@@ -20,14 +21,15 @@ const capability = "structured-work-v1" as const;
 export const showWorkTemplates: readonly TemplateMetadata[] = [
   {
     id: "show-work-box-cost",
-    version: 1,
-    title: "Show the work: costs, expressions and a one-time coupon",
+    version: 2,
+    reprintsFrom: 1,
+    title: "Show the work: costs, coupons and operation phrases",
     skillId: "variable-expressions",
     gradeBand: "6–8",
     difficultyOffset: 0.3,
     requiredResponseCapability: capability,
     description:
-      "Find the cost of a number of boxes, write expressions for the cost of any number of boxes with and without a one-time coupon, and work back from a budget to the number of boxes, entering each step.",
+      "Find the cost of boxes with a one-time coupon, or translate operation phrases into expressions, entering each step.",
   },
   {
     id: "show-work-percent-count",
@@ -362,8 +364,17 @@ const rental = chainFamily({
   variant: (m) => m.ask,
 });
 
+/** Version 1, and the legacy task at version 2, keep the coupon generator. */
+function generateBoxCost(seed: string) {
+  if (typeof seed !== "string" || !seed.length || seed.length > 128)
+    throw new Error("Seed must contain 1–128 characters");
+  const task = chooseAxes("show-work-box-cost", seed, phraseTaskAxes).task;
+  if (task === "legacy") return box.generate(seed).problem;
+  return operationPhrases(seed);
+}
+
 export const showWorkGenerate = dispatch(showWorkTemplates, {
-  "show-work-box-cost": (seed) => box.generate(seed).problem,
+  "show-work-box-cost": generateBoxCost,
   "show-work-percent-count": (seed) => percentCount.generate(seed).problem,
   "show-work-rental-plans": (seed) => rental.generate(seed).problem,
 });
