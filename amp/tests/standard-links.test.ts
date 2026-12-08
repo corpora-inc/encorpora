@@ -8,9 +8,7 @@ import { buildGapLedger } from "../src/curriculum/gap-ledger";
  * right for its skill and is reported as a gap. Close one by mapping a
  * template to the facet `<skill>.<standard>`, then delete its line here.
  */
-const knownGaps: readonly string[] = [
-  "similarity-theorems HSG.SRT.B.4",
-];
+const knownGaps: readonly string[] = [];
 
 test("every link to a numbered standard is a facet of its skill", () => {
   const numbered = new Set(
