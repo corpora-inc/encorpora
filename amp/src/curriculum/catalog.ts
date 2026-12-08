@@ -633,7 +633,7 @@ composite-shapes|1|geometry|Put flat and solid shapes together and name the comp
 turn-around-facts|1|operations|Use a known addition fact to know its turnaround and see that subtraction does not turn around|addition-within-20|1.OA.B.3
 explain-strategies|2|operations|Explain why addition and subtraction strategies work using place value and properties of operations|regroup-hundreds,mental-tens-hundreds|2.NBT.B.9
 area-by-counting-squares|3|geometry|Measure area by counting unit squares in standard and improvised units|arrays|3.MD.C.5,3.MD.C.6
-describe-distributions|6|data|Describe a data distribution by its center, spread and overall shape|statistical-questions,line-plots|6.SP.A.2
+describe-distributions|6|data|Describe a data distribution by its measured attribute, collection procedure, units, center, spread and overall shape|statistical-questions,line-plots|6.SP.A.2,6.SP.B.5
 rigid-motion-properties|8|geometry|Verify by measuring that slides, flips and turns keep lengths, angles and parallel lines|rigid-motions,slope,coordinate-distance|8.G.A.1
 `;
 

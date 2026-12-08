@@ -11,6 +11,16 @@ const location: ProblemMethod = {
   watch: "Count spaces, not marks. A small tick need not represent one whole unit.",
 };
 export const standardPartsMethods: Record<string, ProblemMethod> = {
+  "measurement-description": {
+    goal: "Describe what each data value measures, how it was collected, and its unit.",
+    intuition: "A dataset is a collection of recorded values. Each value describes one measured quantity for one person, object, or trial.",
+    method: [
+      "Identify what one value tells about one person, object, or trial. This measured quantity is the attribute.",
+      "Trace the procedure, including where a measurement starts and stops or what counts as a success.",
+      "Name the unit and any rounding. Check the full description against the collection procedure.",
+    ],
+    watch: "How many observations were collected differs from what each observation measures. A time of day differs from elapsed time.",
+  },
   "rearranged-total": {
     goal: "Tell whether moving objects changes how many there are.",
     intuition: "Moving objects changes their places. It does not add or take away an object.",

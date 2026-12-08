@@ -18,7 +18,39 @@ def number(text):
 
 def handles(public):
     return (public['templateId'] == 'point-on-signed-grid' and public['prompt'].startswith(('Which horizontal number line', 'Which vertical number line', 'Which graph shows $P'))
-            or public['templateId'] == 'count-objects' and public['response']['kind'] == 'choice')
+            or public['templateId'] in ('count-objects', 'statistical-question-distribution-answer') and public['response']['kind'] == 'choice')
+
+
+def measurement(public):
+    prompt = public['prompt']
+    n = int(re.search(r'each of (\d+)', prompt)[1])
+    raw = re.search(r'The recorded values are (.+?)\. Which', prompt)[1]
+    values = [F(v) for v in raw.split(', ')]
+    require(6 <= n == len(values) <= 12, 'Dataset size')
+    if 'timer starts' in prompt:
+        bounds, divisor = (1, 15), 1
+        fields = ['Waiting time', 'time from joining to receiving lunch', 'nearest minute.']
+        require('joins the lunch line' in prompt and 'receives lunch' in prompt, 'Missing timer endpoints')
+    elif 'soil surface' in prompt:
+        bounds, divisor = (5, 30), 1
+        fields = ['Plant height', 'use a ruler from soil surface to plant top', 'nearest centimeter.']
+        require('top of the plant' in prompt, 'Missing height reference')
+    elif 'scale measures' in prompt:
+        bounds, divisor = (1, 8), 10
+        fields = ['Bag mass', 'weigh each packed bag on a scale', 'nearest 0.1 kilogram.']
+        require('with everything inside' in prompt, 'Missing packed condition')
+    else:
+        require('ten shots' in prompt and 'each successful shot' in prompt, 'Unknown measurement procedure')
+        bounds, divisor = (0, 10), 1
+        fields = ['Successful shots', "tally successes in each player's ten tries", 'whole shots.']
+    require(all(bounds[0] <= v <= bounds[1] and v * divisor % 1 == 0 for v in values), 'Measurement range or precision')
+    options = public['response']['options']
+    triples = [o['label'].split('; ') for o in options]
+    require(all(len(t) == 3 for t in triples), 'Different option form')
+    matches = [o['id'] for o, t in zip(options, triples) if t == fields]
+    require(len(matches) == 1, 'No unique full measurement plan')
+    require(any(t[0] == fields[0] and t[1] != fields[1] and t[2] != fields[2] for t in triples), 'Attribute-only shortcut')
+    return matches[0]
 
 
 def count_set(public):
@@ -90,6 +122,8 @@ def solve(public):
     require(handles(public), 'Unrecognized standard-part task')
     if public['templateId'] == 'count-objects':
         return count_set(public)
+    if public['templateId'] == 'statistical-question-distribution-answer':
+        return measurement(public)
     return location(public)
 
 

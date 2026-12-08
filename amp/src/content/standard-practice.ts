@@ -373,6 +373,8 @@ unit-rates|6.RP.A.3|better-buy,unit-price-sentence-slots,unit-rate,unit-rate-pai
 units-and-precision|6.RP.A.3|fl-metric-customary-conversion,unit-chain-conversion
 statistical-questions|6.SP.A.1|mcas-statistical-question-select,statistical-question-choice
 describe-distributions|6.SP.A.2|distribution-describe-dot-plot,distribution-match-description,distribution-read-description,statistical-question-distribution-answer
+// measurement-description practices 5b: measured attribute, procedure, units and precision.
+describe-distributions|6.SP.B.5|statistical-question-distribution-answer
 mean-median|6.SP.A.3|measure-meaning-choice
 distribution-plots|6.SP.B.4|choose-the-plot
 distribution-plots|6.SP.B.5|histogram-read

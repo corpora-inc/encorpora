@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import type { ClauseBuilder } from "./clause-kit";
 import { countRearranged } from "./count-rearranged-set";
+import { describeMeasurement } from "./describe-data-measurement";
 import { random } from "./distribution-practice";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { chooseAxes, defineAxis } from "./variation/axes";
@@ -25,6 +26,12 @@ export const standardParts: Record<string, Entry> = {
     tasks: ["rational-horizontal", "rational-vertical", "rational-pair"],
     response: "figure-choice-v1",
     build: rationalLocation,
+  },
+  "statistical-question-distribution-answer": {
+    since: 2,
+    tasks: ["measurement-description"],
+    response: "single-choice-v1",
+    build: describeMeasurement,
   },
 };
 
