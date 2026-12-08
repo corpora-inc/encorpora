@@ -75,7 +75,8 @@ export function choiceMoney(cents: number, showCents: boolean): string {
   const body = showCents
     ? `${group(dollars)}.${String(rest).padStart(2, "0")}`
     : group(dollars);
-  return `${cents < 0 ? "−" : ""}${body} dollars`;
+  const unit = !showCents && abs === 100 ? "dollar" : "dollars";
+  return `${cents < 0 ? "−" : ""}${body} ${unit}`;
 }
 
 export function rateLabel(pctTimes2: number): string {
@@ -197,9 +198,7 @@ export function interestGapDraft(
     const pctTimes2 = axes.rate === "half" ? r(1, 15) : r(2, 8) * 2;
     const Pc = P * 100;
     const series =
-      axes.rounding === "yearly"
-        ? yearlyBalances(Pc, pctTimes2, t)
-        : null;
+      axes.rounding === "yearly" ? yearlyBalances(Pc, pctTimes2, t) : null;
     const C =
       axes.rounding === "formula"
         ? formulaBalanceCents(Pc, pctTimes2, t)
@@ -276,7 +275,9 @@ export function interestGapDraft(
     }
     if (wrongs.length < 3) continue;
     const chosen = wrongs.slice(0, 3);
-    const showCents = [gap, ...chosen.map(([c]) => c)].some((c) => c % 100 !== 0);
+    const showCents = [gap, ...chosen.map(([c]) => c)].some(
+      (c) => c % 100 !== 0,
+    );
     const money = (c: number) => choiceMoney(c, showCents);
     const rate = rateLabel(pctTimes2);
     const compoundSentence =
@@ -288,16 +289,21 @@ export function interestGapDraft(
       ? "how much more interest does Account C earn than Account S?"
       : "how much more does Account C hold than Account S?";
     const exact =
-      axes.rounding === "formula"
-        ? formulaExactDollars(P, pctTimes2, t)
-        : null;
+      axes.rounding === "formula" ? formulaExactDollars(P, pctTimes2, t) : null;
     const yearlyLine =
       series == null
         ? ""
         : `Account C's year-end balances are ${series
             .slice(1)
-            .map((c) => choiceMoney(c, series.some((v) => v % 100 !== 0)))
-            .join(", ")}, each found by adding ${rate} of the previous balance, rounded to the cent.`;
+            .map((c) =>
+              choiceMoney(
+                c,
+                series.some((v) => v % 100 !== 0),
+              ),
+            )
+            .join(
+              ", ",
+            )}, each found by adding ${rate} of the previous balance, rounded to the cent.`;
     const exactPlaces = exact?.includes(".") ? exact.split(".")[1]!.length : 0;
     const formulaLine =
       exact == null
@@ -309,7 +315,7 @@ export function interestGapDraft(
     const prompt = `Two accounts each start with ${principalText(Pc)} and earn ${rate} interest a year. Account S pays simple interest on the original deposit only. ${compoundSentence} Nothing else is added or withdrawn. After ${t} years, ${question}`;
     const hint = interestAsk
       ? `Account S earns the same interest every year: ${rate} of the starting amount, for all ${t} years. Find Account C's interest from its balance, then subtract Account S's interest.`
-      : `Account S adds the same interest every year: ${rate} of the starting amount. Find both balances after ${t} years, then subtract.`
+      : `Account S adds the same interest every year: ${rate} of the starting amount. Find both balances after ${t} years, then subtract.`;
     if (prompt.includes(money(gap)) || hint.includes(money(gap))) continue;
     const gapLine = interestAsk
       ? `The interest gap is ${money(compoundInterest)} − ${money(simpleInterest)} = ${money(gap)}.`

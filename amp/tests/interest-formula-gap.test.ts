@@ -13,7 +13,7 @@ import {
 } from "../src/math/interest-formula-gap";
 
 const money = (label: string) => {
-  const m = /^(−?)([\d,]+)(?:\.(\d\d))? dollars$/.exec(label);
+  const m = /^(−?)([\d,]+)(?:\.(\d\d))? dollars?$/.exec(label);
   assert.ok(m, label);
   const cents = Number(m[2]!.replace(/,/g, "")) * 100 + Number(m[3] ?? "0");
   return m[1] ? -cents : cents;
@@ -46,7 +46,8 @@ function checkGap(templateId: string, seed: string) {
   const response = problem.public.response;
   assert.equal(response.kind, "choice");
   if (response.kind !== "choice") return problem;
-  if (!/Two accounts each start with/.test(problem.public.prompt)) return problem;
+  if (!/Two accounts each start with/.test(problem.public.prompt))
+    return problem;
   const labels = response.options.map((o) => o.label);
   assert.equal(new Set(labels).size, 4, labels.join(" | "));
   const correct = response.options.find((o) => o.id === problem.answer)!;
@@ -65,12 +66,21 @@ function checkGap(templateId: string, seed: string) {
     : yearlyBalances(principal * 100, pctTimes2, years)![years]!;
   const simple = simpleCents(principal * 100, pctTimes2, years);
   assert.equal(money(correct.label), compound! - simple!);
-  assert.ok(!prompt.includes(correct.label) && !problem.hint.includes(correct.label));
+  assert.ok(
+    !prompt.includes(correct.label) && !problem.hint.includes(correct.label),
+  );
   return problem;
 }
 
 test("new interest surfaces stay exact over at least 200 seeds each", () => {
-  const seen = { half: 0, formula: 0, interest: 0, whole: 0, yearly: 0, balance: 0 };
+  const seen = {
+    half: 0,
+    formula: 0,
+    interest: 0,
+    whole: 0,
+    yearly: 0,
+    balance: 0,
+  };
   const slots = new Set<string>();
   const ranks = new Set<string>();
   for (let i = 0; i < 800; i++) {
@@ -85,7 +95,8 @@ test("new interest surfaces stay exact over at least 200 seeds each", () => {
     if (prompt.includes("A = P(1 + r)")) seen.formula++;
     else seen.yearly++;
     if (prompt.includes("more interest")) seen.interest++;
-    else if (prompt.includes("how much more does Account C hold")) seen.balance++;
+    else if (prompt.includes("how much more does Account C hold"))
+      seen.balance++;
     const values = response.options.map((o) => money(o.label));
     const correct = money(
       response.options.find((o) => o.id === problem.answer)!.label,
@@ -109,6 +120,35 @@ test("new interest surfaces stay exact over at least 200 seeds each", () => {
   assert.ok(seen.interest >= 200, `interest ${seen.interest}`);
   assert.ok(slots.size > 1, "answer slot varies");
   assert.ok(ranks.has("min") && (ranks.has("max") || ranks.has("mid")));
+});
+
+test("version 2 money gaps are not the smallest choice", () => {
+  let numeric = 0;
+  let extreme = 0;
+  for (let i = 0; i < 2500 && numeric < 40; i++) {
+    const problem = generateProblem("interest-compare-years", `rank:${i}`, 2);
+    if (problem.variant) continue;
+    const response = problem.public.response;
+    if (response.kind !== "choice") continue;
+    const values = response.options.map((option) => {
+      const parsed = /^(−?)([\d,]+)(?:\.(\d\d))? dollars?$/.exec(option.label);
+      if (!parsed) return null;
+      const cents =
+        Number(parsed[2]!.replace(/,/g, "")) * 100 + Number(parsed[3] ?? "0");
+      return parsed[1] ? -cents : cents;
+    });
+    if (values.some((value) => value === null)) continue;
+    const amounts = values as number[];
+    numeric++;
+    const at = response.options.findIndex(
+      (option) => option.id === problem.answer,
+    );
+    const correct = amounts[at]!;
+    if (correct === Math.min(...amounts) || correct === Math.max(...amounts))
+      extreme++;
+  }
+  assert.ok(numeric >= 40, `numeric ${numeric}`);
+  assert.ok(extreme / numeric <= 0.7, `${extreme}/${numeric}`);
 });
 
 test("grade 8 route uses the same gap and reaches half rates and the formula", () => {

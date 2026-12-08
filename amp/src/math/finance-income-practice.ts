@@ -6,11 +6,7 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { chooseAxes, generatingVersion } from "./variation/axes";
-import {
-  profitResaleAxes,
-  resaleDraw,
-  resalePrompt,
-} from "./profit-resale";
+import { profitResaleAxes, resaleDraw, resalePrompt } from "./profit-resale";
 import { table } from "./scene/author";
 import {
   assemble,
@@ -162,6 +158,18 @@ const profitLabel = (x: number) =>
       ? `Loss of ${wd(-x)}`
       : "No profit and no loss";
 
+/** One fixed-cost name shares the variable cost's length, so the answer is
+ * not the only long choice. Version 1 keeps the short names. */
+function lengthenFixedTitle(titles: string[], variable: string) {
+  const key = variable.length;
+  const longest = Math.max(...titles.map((title) => title.length));
+  if (!(key >= longest * 1.4 && key - longest >= 4)) return;
+  let at = 0;
+  for (let i = 1; i < titles.length; i++)
+    if (titles[i]!.length > titles[at]!.length) at = i;
+  titles[at] = `${titles[at]} for the day`;
+}
+
 export function profitCase(seed: string) {
   checkSeed(seed);
   const meta = byId("profit-cost-breakeven");
@@ -232,6 +240,43 @@ export function profitCase(seed: string) {
     const revenue = n * price;
     const profit = revenue - costOf(n);
     const ok = profitLabel(profit);
+    const profitWrongs = [
+      wrong(
+        profitLabel(-profit),
+        "The sign is reversed. Revenue above total cost is a profit; revenue below total cost is a loss.",
+      ),
+      wrong(
+        profitLabel(n * margin),
+        "This leaves out the fixed costs. They must be paid however many are sold.",
+      ),
+      wrong(
+        profitLabel(revenue - fixedTotal),
+        "This leaves out the cost of making each one. Every one made adds its variable cost.",
+      ),
+      wrong(
+        profitLabel(revenue),
+        "Revenue is the money taken in. Profit subtracts all the costs from it.",
+      ),
+      wrong(
+        profitLabel(n * margin + fixedTotal),
+        "The fixed costs are subtracted, not added.",
+      ),
+      wrong(
+        profitLabel(-fixedTotal),
+        "This counts only the fixed costs as a loss. The sales bring in money that pays part of them.",
+      ),
+      wrong(
+        profitLabel(n * unitCost),
+        "The cost of making the items is subtracted from revenue; it is not the profit.",
+      ),
+    ];
+    if (version !== 1 && profit === 0)
+      profitWrongs.unshift(
+        wrong(
+          "No sales and no costs",
+          "There were sales and costs. They came out equal, so there is no profit and no loss.",
+        ),
+      );
     draft = {
       prompt: `${setup} If ${count(n)} are made and all are sold, what is the result?`,
       answer: "",
@@ -243,36 +288,7 @@ export function profitCase(seed: string) {
         `Profit is revenue minus total cost: $${revenue} − ${costOf(n)} = ${profit}$. ${profit > 0 ? "A positive result is a profit." : profit < 0 ? "A negative result is a loss." : "Zero means the sales exactly pay the costs."}`,
         `The result is ${/^(loss|profit)/i.test(ok) ? "a " : ""}${ok[0]!.toLowerCase()}${ok.slice(1)}.`,
       ],
-      choices: options(ok, [
-        wrong(
-          profitLabel(-profit),
-          "The sign is reversed. Revenue above total cost is a profit; revenue below total cost is a loss.",
-        ),
-        wrong(
-          profitLabel(n * margin),
-          "This leaves out the fixed costs. They must be paid however many are sold.",
-        ),
-        wrong(
-          profitLabel(revenue - fixedTotal),
-          "This leaves out the cost of making each one. Every one made adds its variable cost.",
-        ),
-        wrong(
-          profitLabel(revenue),
-          "Revenue is the money taken in. Profit subtracts all the costs from it.",
-        ),
-        wrong(
-          profitLabel(n * margin + fixedTotal),
-          "The fixed costs are subtracted, not added.",
-        ),
-        wrong(
-          profitLabel(-fixedTotal),
-          "This counts only the fixed costs as a loss. The sales bring in money that pays part of them.",
-        ),
-        wrong(
-          profitLabel(n * unitCost),
-          "The cost of making the items is subtracted from revenue; it is not the profit.",
-        ),
-      ]),
+      choices: options(ok, profitWrongs),
     };
   } else if (variant === 2) {
     const n = r(4, 25);
@@ -348,23 +364,25 @@ export function profitCase(seed: string) {
     };
   } else if (variant === 4) {
     const amounts = biz.fixedTitles.map(() => r(3, 20));
-    const list = biz.fixedTitles
+    const titles = [...biz.fixedTitles];
+    if (version !== 1) lengthenFixedTitle(titles, biz.variable);
+    const list = titles
       .map((name, i) => `${name.toLowerCase()} (${wd(amounts[i]!)})`)
       .join(", ");
     const ok = biz.variable;
     draft = {
       prompt: `${biz.seller} has these costs for selling ${biz.items}: ${list}, and ${biz.make} (${wd(unitCost)} for each one made). Which cost is a variable cost, one that grows with the number made?`,
       answer: "",
-      hint: `Imagine making twice as many ${biz.items}. Would the ${wd(amounts[0]!)} for ${biz.fixedTitles[0]!.toLowerCase()} change? A cost that stays at the same amount is fixed; a cost that doubles is variable. Test each listed cost this way.`,
+      hint: `Imagine making twice as many ${biz.items}. Would the ${wd(amounts[0]!)} for ${titles[0]!.toLowerCase()} change? A cost that stays at the same amount is fixed; a cost that doubles is variable. Test each listed cost this way.`,
       explanation: [
         `A fixed cost stays the same however many are made. A variable cost grows with the number made.`,
-        `Test each cost by imagining twice as many made. The ${biz.fixed.join(", ")} costs stay the same, so they are fixed.`,
+        `Test each cost by imagining twice as many made. The ${titles.map((name) => name.toLowerCase()).join(", ")} costs stay the same, so they are fixed.`,
         `The cost of ${biz.make} is ${wd(unitCost)} for each one, so it doubles when twice as many are made.`,
         `The variable cost is ${ok.toLowerCase()}.`,
       ],
       choices: options(
         ok,
-        biz.fixedTitles.map((name) =>
+        titles.map((name) =>
           wrong(
             name,
             `This stays the same however many ${biz.items} are made, so it is a fixed cost.`,

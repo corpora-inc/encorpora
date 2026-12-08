@@ -20,7 +20,10 @@ const choice = (id: string, seed: string) => {
 
 test("the composite-count example has answer 3 and wrongs 2, 5 and 0", () => {
   const wrongs = compositeCountWrongs([21, 29, 33, 41, 49]);
-  assert.deepEqual(wrongs.slice(0, 3).sort((a, b) => a - b), [0, 2, 5]);
+  assert.deepEqual(
+    wrongs.slice(0, 3).sort((a, b) => a - b),
+    [0, 2, 5],
+  );
 });
 
 test("ones digits for 2, 5 and 10 stay exact over 200 seeds", () => {
@@ -86,7 +89,7 @@ test("composite counts stay exact over 200 seeds and do not stick to one slot", 
 });
 
 const cents = (label: string) => {
-  const m = /^([\d,]+)(?:\.(\d\d))? dollars$/.exec(label);
+  const m = /^([\d,]+)(?:\.(\d\d))? dollars?$/.exec(label);
   assert.ok(m, label);
   return Number(m[1]!.replace(/,/g, "")) * 100 + Number(m[2] ?? "0");
 };
@@ -103,9 +106,9 @@ test("resale profit is sale minus every cost over 200 seeds", () => {
     );
     if (!/What is the profit\?/.test(problem.public.prompt)) continue;
     seen++;
-    const amounts = [...problem.public.prompt.matchAll(/[\d,]+(?:\.\d\d)?/g)].map(
-      (m) => Math.round(Number(m[0].replace(/,/g, "")) * 100),
-    );
+    const amounts = [
+      ...problem.public.prompt.matchAll(/[\d,]+(?:\.\d\d)?/g),
+    ].map((m) => Math.round(Number(m[0].replace(/,/g, "")) * 100));
     const sale = amounts[amounts.length - 1]!;
     const spent = amounts.slice(0, -1).reduce((s, n) => s + n, 0);
     assert.equal(cents(correct), sale - spent);
@@ -113,10 +116,17 @@ test("resale profit is sale minus every cost over 200 seeds", () => {
     const values = labels.map(cents);
     assert.ok(values.includes(spent));
     assert.ok(values.includes(sale));
-    assert.ok(values.includes(sale + spent));
+    const answer = cents(correct);
+    assert.ok(
+      values.some((value) => value < answer),
+      labels.join(" | "),
+    );
+    assert.ok(
+      values.some((value) => value > answer),
+      labels.join(" | "),
+    );
     if (problem.public.prompt.includes(".")) quarters++;
     slots.add(slot);
-    const answer = cents(correct);
     if (answer === Math.max(...values)) ranks.add("max");
     else if (answer === Math.min(...values)) ranks.add("min");
     else ranks.add("mid");
@@ -125,6 +135,5 @@ test("resale profit is sale minus every cost over 200 seeds", () => {
   assert.equal(seen, 200);
   assert.ok(quarters > 30, `quarters ${quarters}`);
   assert.ok(slots.size > 1);
-  assert.ok(ranks.has("min") || ranks.has("mid"));
-  assert.ok(![...ranks].every((rank) => rank === "max"));
+  assert.equal([...ranks].join(), "mid");
 });

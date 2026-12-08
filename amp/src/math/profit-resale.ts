@@ -31,7 +31,8 @@ export function resaleMoney(cents: number, showCents: boolean): string {
   const body = showCents
     ? `${group(dollars)}.${String(rest).padStart(2, "0")}`
     : group(dollars);
-  return `${body} dollars`;
+  const unit = !showCents && cents === 100 ? "dollar" : "dollars";
+  return `${body} ${unit}`;
 }
 
 export type ResaleModel = {
@@ -51,10 +52,7 @@ export function resaleDraw(r: Random): ResaleModel | null {
   const offset = () => (quarters ? pick(r, [0, 25, 50, 75]) : 0);
   const buy = r(10, 80) * 100 + offset();
   const extra = r(0, 1) + 1;
-  const costs = Array.from(
-    { length: extra },
-    () => r(3, 25) * 100 + offset(),
-  );
+  const costs = Array.from({ length: extra }, () => r(3, 25) * 100 + offset());
   if (quarters && [buy, ...costs].every((c) => c % 100 === 0)) return null;
   const spent = buy + costs.reduce((s, c) => s + c, 0);
   const profit = r(4, 40) * 100 + (quarters ? offset() : 0);
@@ -63,7 +61,37 @@ export function resaleDraw(r: Random): ResaleModel | null {
   return { buy, costs, sale, profit };
 }
 
-export function resalePrompt(model: ResaleModel, r: Random): {
+/**
+ * A positive amount strictly below the profit, distinct from the purchase,
+ * the extra costs, the total spent and the selling price. Prefer subtracting
+ * one extra cost a second time. Otherwise step down by a dollar or a quarter.
+ */
+function smallerProfit(
+  model: ResaleModel,
+  spent: number,
+  grain: number,
+): { cents: number; twice: boolean } | null {
+  const banned = new Set([
+    model.profit,
+    spent,
+    model.sale,
+    model.buy,
+    ...model.costs,
+  ]);
+  for (const cost of model.costs) {
+    const twice = model.profit - cost;
+    if (twice > 0 && twice < model.profit && !banned.has(twice))
+      return { cents: twice, twice: true };
+  }
+  for (let cents = model.profit - grain; cents >= grain; cents -= grain)
+    if (!banned.has(cents)) return { cents, twice: false };
+  return null;
+}
+
+export function resalePrompt(
+  model: ResaleModel,
+  r: Random,
+): {
   prompt: string;
   hint: string;
   explanation: string[];
@@ -96,23 +124,30 @@ export function resalePrompt(model: ResaleModel, r: Random): {
     `The selling price is ${money(model.sale)}. Subtract what was spent: ${money(model.sale)} − ${money(spent)} = ${money(model.profit)}.`,
     `The profit is ${money(model.profit)}.`,
   ];
+  const grain = showCents ? 25 : 100;
+  const low = smallerProfit(model, spent, grain);
+  if (!low) throw new Error("Need three");
   const wrong: [string, string][] = [
     [
       money(spent),
       "That is the money spent. Profit is the selling price minus what was spent.",
     ],
+    [money(model.sale), "That is the selling price. Subtract what was spent."],
     [
-      money(model.sale),
-      "That is the selling price. Subtract what was spent.",
-    ],
-    [
-      money(model.sale + spent),
-      "Those amounts were added. Profit subtracts what was spent from the selling price.",
+      money(low.cents),
+      low.twice
+        ? "An extra cost was subtracted twice. Subtract the total spent once."
+        : "That is less than the profit. Subtract the total spent from the selling price once.",
     ],
   ];
-  if (new Set([money(model.profit), ...wrong.map(([label]) => label)]).size !== 4)
+  if (
+    new Set([money(model.profit), ...wrong.map(([label]) => label)]).size !== 4
+  )
     throw new Error("Need three");
-  if (prompt.includes(money(model.profit)) || hint.includes(money(model.profit)))
+  if (
+    prompt.includes(money(model.profit)) ||
+    hint.includes(money(model.profit))
+  )
     throw new Error("Need three");
   return {
     prompt,

@@ -248,6 +248,97 @@ const interestWords = [
   "Simple interest is paid only on the original deposit, the principal, so it is the same amount every year.",
   "Compound interest is paid on the whole balance, including earlier interest, so the yearly interest grows.",
 ];
+
+/** Version 1 keeps the original order: the three shown wrong amounts are all
+ * larger than the gap. Later versions put a smaller gap in front so the
+ * answer is not the smallest choice. */
+function balanceGapWrongs(
+  version: number | null,
+  g: {
+    diff: number;
+    prior: number;
+    balance: number;
+    compoundInterest: number;
+    simpleInterest: number;
+    crossed: number;
+    years: number;
+  },
+): [number, string][] {
+  const earlier = `That is the gap after ${g.years - 1} year${g.years - 1 === 1 ? "" : "s"}. Use all ${g.years} years.`;
+  const wrong: [number, string][] = [
+    [
+      g.balance,
+      "That is Account C's whole balance. The question asks for the difference between the two balances.",
+    ],
+    [
+      g.compoundInterest,
+      "That is the interest Account C earned. Subtract the interest Account S earned too.",
+    ],
+    [
+      g.simpleInterest,
+      "That is the interest Account S earned. Compare the two balances instead.",
+    ],
+    [g.prior, earlier],
+    [
+      g.crossed,
+      `Account S has had ${g.years} years of interest, not ${g.years - 1}.`,
+    ],
+  ];
+  if (version === 1 || !(g.prior >= 0 && g.prior < g.diff)) return wrong;
+  const [priorChoice] = wrong.splice(3, 1);
+  wrong.unshift(priorChoice!);
+  const shifted = Math.round(g.diff / 10);
+  if (
+    shifted > 0 &&
+    shifted < g.diff &&
+    wrong.every(([cents]) => cents !== shifted)
+  )
+    wrong.splice(1, 0, [
+      shifted,
+      "That moves the decimal point in the gap. Keep the whole gap, in dollars and cents.",
+    ]);
+  return wrong;
+}
+
+/** Version 1's year-2 wrong amounts are all larger than the extra interest. */
+function yearTwoWrongs(
+  version: number | null,
+  g: {
+    diff: number;
+    yearInterest: number;
+    compoundYear: number;
+    balance: number;
+    principal: number;
+  },
+): [number, string][] {
+  const wrong: [number, string][] = [
+    [
+      g.compoundYear,
+      "That is all of Account C's year-2 interest. Subtract what Account S earns in year 2.",
+    ],
+    [
+      g.yearInterest,
+      "That is one year of interest for either account. Compare year 2 for both.",
+    ],
+    [g.balance, "That is Account C's balance, not a difference in interest."],
+    [
+      g.yearInterest * 2,
+      "That is two years of simple interest. The question compares only year 2.",
+    ],
+    [g.balance - g.principal, "That is Account C's interest over both years."],
+  ];
+  if (version === 1 || g.diff <= 0) return wrong;
+  const shifted = Math.round(g.diff / 10);
+  const small = shifted > 0 && shifted < g.diff ? shifted : g.diff - 1;
+  if (small > 0 && small < g.diff && wrong.every(([cents]) => cents !== small))
+    wrong.unshift([
+      small,
+      small === shifted
+        ? "That moves the decimal point in the difference. The extra interest is the whole difference, in dollars and cents."
+        : "That is one cent less than the extra interest. Use the whole difference.",
+    ]);
+  return wrong;
+}
 export function interestCompareYearsCase(seed: string): FinanceCase {
   checkSeed(seed);
   const m = interestCompareYearsTemplate;
@@ -314,28 +405,17 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
             `After ${t} years, Account C holds ${usd(diff)} more than Account S.`,
           ],
           correct: usd(diff),
-          wrong: mw([
-            [
-              C[t]!,
-              "That is Account C's whole balance. The question asks for the difference between the two balances.",
-            ],
-            [
-              C[t]! - Pc,
-              "That is the interest Account C earned. Subtract the interest Account S earned too.",
-            ],
-            [
-              S(t) - Pc,
-              "That is the interest Account S earned. Compare the two balances instead.",
-            ],
-            [
+          wrong: mw(
+            balanceGapWrongs(version, {
+              diff,
               prior,
-              `That is the gap after ${t - 1} year${t - 1 === 1 ? "" : "s"}. Use all ${t} years.`,
-            ],
-            [
-              C[t]! - S(t - 1),
-              `Account S has had ${t} years of interest, not ${t - 1}.`,
-            ],
-          ]),
+              balance: C[t]!,
+              compoundInterest: C[t]! - Pc,
+              simpleInterest: S(t) - Pc,
+              crossed: C[t]! - S(t - 1),
+              years: t,
+            }),
+          ),
         }),
       };
     }
@@ -484,22 +564,15 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
           `So Account C earns ${usd(diff)} more interest than Account S during year 2.`,
         ],
         correct: usd(diff),
-        wrong: mw([
-          [
-            int2,
-            "That is all of Account C's year-2 interest. Subtract what Account S earns in year 2.",
-          ],
-          [
-            int1,
-            "That is one year of interest for either account. Compare year 2 for both.",
-          ],
-          [C[2]!, "That is Account C's balance, not a difference in interest."],
-          [
-            int1 * 2,
-            "That is two years of simple interest. The question compares only year 2.",
-          ],
-          [C[2]! - Pc, "That is Account C's interest over both years."],
-        ]),
+        wrong: mw(
+          yearTwoWrongs(version, {
+            diff,
+            yearInterest: int1,
+            compoundYear: int2,
+            balance: C[2]!,
+            principal: Pc,
+          }),
+        ),
       }),
     };
   }
