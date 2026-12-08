@@ -81,7 +81,7 @@ export const equivalentNumeratorAxes = {
 /** Templates whose stored version-1 problem this generator still reprints. */
 /** Clause variants raise the template version. Stored version 1 still reprints. */
 const CLAUSE_VERSION: Record<string, number> = {
-  "fraction-whole-as-parts": 2,
+  "fraction-whole-as-parts": 3,
   "equivalent-numerator": 3,
   "equivalent-denominator": 2,
   "whole-times-fraction": 3,
@@ -180,7 +180,7 @@ const rows = `
 unit-piece-size|Size of one equal part|unit-fractions|3|units|Name one part of a whole partitioned into 2, 3, 4, 6, or 8 equal pieces.
 fraction-unit-count|Count fractional units|unit-fractions|3|units|Count shaded equal units, including quantities greater than one.
 fraction-line-position|Read a fraction location|fractions-number-line|3|measure|Read a marked position on a zero-based rational number line through three wholes.
-fraction-whole-as-parts|Rename a whole in fractional units|equivalent-fractions|3|beyond|Find the numerator when a whole number is expressed using a specified denominator.
+fraction-whole-as-parts|Rename a whole in fractional units|equivalent-fractions|3|beyond|Find the numerator when a whole number is expressed using a specified denominator, or choose the fraction equal to a whole number.
 equivalent-numerator|Rename with smaller pieces|fraction-equivalence|4|subdivide|Find a missing numerator when both counts scale by an integer factor.
 equivalent-denominator|Rename with larger pieces|fraction-equivalence|4|regroup|Find a missing denominator when equal groups are collected.
 like-fraction-missing-part|Complete a fractional amount|like-fraction-addition|4|common-unit|Find the missing addend with a shared denominator.

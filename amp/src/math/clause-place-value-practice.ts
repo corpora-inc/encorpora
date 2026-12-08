@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import { withArticle } from "./agreement";
 import { count, count as agreeCount, isAre, nounFor } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import { asScene, groupedHundredths } from "./decimal-grid-scenes";
+import { chooseAxes, defineAxis } from "./variation/axes";
 import { numberWords } from "./staar-gap-practice";
 import { array, numberLine, scene } from "./scene/author";
 import type { Element } from "./scene/spec";
@@ -515,6 +518,9 @@ export function generatePlaceClause(c: Context): GeneratedProblem {
     );
   }
   if (family === "length-as-decimal-meters") {
+    // Version 3 of decimal-grid-read adds tasks beside this one, not to it,
+    // so the reading keeps its version-2 identity.
+    c = { ...c, meta: { ...c.meta, version: 2 } };
     const group = r(0, 9),
       cm = group < 3 ? r(1, 9) : group < 6 ? 10 * r(1, 29) : r(1, 299),
       reverse = r(0, 3) === 0;
@@ -1206,7 +1212,103 @@ function columnsWork(
  * columns above them). Each digit is one unit wide, so the methods fit a
  * phone's 288 px with digits a full digit apart. */
 const COLUMN = 8;
+
+/** A decimal with `places`, trimmed. 1000 at 2 places is 10, not 1. */
+function show(numer: number, places: number): string {
+  const text = String(numer).padStart(places + 1, "0");
+  return `${text.slice(0, -places)}.${text.slice(-places)}`
+    .replace(/0+$/, "")
+    .replace(/\.$/, "");
+}
+
+/** Dividend, divisor and quotient choices for D hundredths split into k groups. */
+export function gridGroupChoices(D: number, k: number) {
+  const g = D / k;
+  const dividend = [show(D, 2), String(D), show(D, 1), show(g, 2)];
+  const divisor = [String(k), ...(g === k ? [] : [String(g)]), show(k, 1)];
+  if (g === k) divisor.push(String(k + 1));
+  const quotient = [show(g, 2), show(g, 1), show(g, 3), show(D * k, 2)];
+  const distinct = (labels: string[]) => new Set(labels).size === labels.length;
+  if (!distinct(dividend) || !distinct(divisor) || !distinct(quotient))
+    throw new Error(`Overlapping division choices for ${D} and ${k}`);
+  return { g, dividend, divisor, quotient };
+}
+
+function gridGroups(c: Context): GeneratedProblem {
+  const { r } = c;
+  let D = 12;
+  let k = 2;
+  for (let n = 0; n < 60; n++) {
+    k = r(2, 6);
+    const g = r(3, Math.floor(200 / k));
+    D = g * k;
+    if (D < 12) continue;
+    try {
+      gridGroupChoices(D, k);
+      groupedHundredths(D, g);
+      break;
+    } catch {
+      D = 0;
+    }
+  }
+  if (D < 12) throw new Error("No grid division");
+  const { g, dividend, divisor, quotient } = gridGroupChoices(D, k);
+  const shown = show(D, 2);
+  const share = show(g, 2);
+  const t = teaching(
+    "Complete the equation the model shows.",
+    "Count every shaded square as one hundredth: that is the dividend. The number of outlined groups is the divisor, and one group is the quotient.",
+    [
+      `${D} shaded squares are ${shown}.`,
+      `They are split into ${k} equal groups, so the divisor is ${k}.`,
+      `One group has ${g} squares, which is ${share}.`,
+      `${shown} ÷ ${k} = ${share}.`,
+      `Reading the ${D} squares as the whole number ${D}, or as ${show(D, 1)}, moves the decimal point.`,
+    ],
+    {
+      kind: "scene",
+      scene: asScene(groupedHundredths(D, g), 270, D > 100 ? 220 : 180),
+    },
+  );
+  const problem = parts(c, t, [
+    {
+      id: "dividend",
+      label: "Dividend",
+      correct: dividend[0]!,
+      wrong: dividend.slice(1),
+    },
+    {
+      id: "divisor",
+      label: "Divisor",
+      correct: divisor[0]!,
+      wrong: divisor.slice(1),
+    },
+    {
+      id: "quotient",
+      label: "Quotient",
+      correct: quotient[0]!,
+      wrong: quotient.slice(1),
+    },
+  ]);
+  problem.variant = { id: "grid-groups", axes: { task: "grid-groups" } };
+  problem.public.id = createHash("sha256")
+    .update(JSON.stringify([c.meta.id, 2, c.seed]))
+    .digest("hex");
+  return problem;
+}
+
 function modelMethod(c: Context): GeneratedProblem {
+  const task = chooseAxes(c.meta.id, c.seed, {
+    task: defineAxis("task", ["written", "grid-groups"] as const, {
+      legacy: "written",
+      since: 2,
+      silentLegacy: true,
+      weights: [3, 2],
+    }),
+  }).task;
+  // The worked example seed always shows the written method.
+  if (task === "grid-groups" && c.seed !== "decimal-method-example")
+    return gridGroups(c);
   const { r } = c,
     op = c.seed === "decimal-method-example" ? 0 : r(0, 3);
   let a: string,

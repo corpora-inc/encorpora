@@ -140,7 +140,11 @@ def handles(public):
     if ident == 'measurement-line-fraction-story':
         return kind == 'figure-choice'
     if ident == 'decimal-grid-read':
-        return prompt.startswith(('A ribbon is ', 'A board is '))
+        return prompt.startswith((
+            'A ribbon is ', 'A board is ',
+            'The circle is one whole',
+            'What is the sum of the decimals shown',
+        ))
     if ident == 'compare-decimals-symbol-blanks':
         return 'same whole' in prompt or prompt.startswith('Maya drank ')
     if ident == 'decimal-multiplication':
@@ -271,6 +275,32 @@ def agreed(n, one, many):
     return f"{n} {one if int(n) == 1 else many}"
 
 
+def shaded_division(public):
+    """D hundredths in equal groups: dividend D/100, divisor = group count, quotient = one group."""
+    scene = public['figure']['scene']['elements']
+    totals = {}
+    for element in scene:
+        match = re.match(r'g(\d+)p\d+$', str(element.get('id', '')))
+        if not match or element.get('type') != 'polygon':
+            continue
+        points = element['points']
+        twice = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]))
+        cells = abs(Fraction(twice).limit_denominator(1000)) / 2
+        totals[match.group(1)] = totals.get(match.group(1), 0) + cells
+    require(totals, 'Shaded groups')
+    require(len(set(totals.values())) == 1, 'Equal groups')
+    groups = len(totals)
+    size = int(next(iter(totals.values())))
+    shaded = int(sum(totals.values()))
+    require(groups * size == shaded and groups >= 2 and size >= 3, 'Equal groups of at least 3')
+    require(12 <= shaded <= 200, 'Dividend stays within 0.12 and 2.00')
+    return multipart(public, {
+        'dividend': Fraction(shaded, 100),
+        'divisor': groups,
+        'quotient': Fraction(size, 100),
+    })
+
+
 def solve(public):
     require(handles(public), 'Not a place-value clause surface')
     ident, prompt, response = public['templateId'], plain(public['prompt']), public['response']
@@ -371,6 +401,27 @@ def solve(public):
         require(Fraction(answer).denominator == 1 and 0 <= answer <= 20000, 'Exact whole-unit answer within range')
         return answer
     if ident == 'decimal-grid-read':
+        if prompt.startswith('The circle is one whole'):
+            arcs = [e for e in public['figure']['scene']['elements'] if e.get('type') == 'arc']
+            require(len(arcs) == 10, 'Ten equal sectors')
+            shaded = sum(1 for e in arcs if e.get('fill') == 'accent-fill')
+            require(1 <= shaded <= 9, 'Some sectors are shaded')
+            return Fraction(shaded, 10)
+        if prompt.startswith('What is the sum of the decimals shown'):
+            def cells(prefix):
+                total = 0
+                for element in public['figure']['scene']['elements']:
+                    if not str(element.get('id', '')).startswith(prefix):
+                        continue
+                    if element.get('type') == 'rect':
+                        width, height = element['size']
+                        total += width * height
+                    elif element.get('type') == 'array':
+                        total += element['rows'] * element['columns']
+                return total
+            left, right = cells('a'), cells('b')
+            require(1 <= left <= 299 and 1 <= right <= 299, 'Each set is from 0.01 to 2.99')
+            return Fraction(left + right, 100)
         length = value(re.match(r'A (?:ribbon|board) is (' + NUMBER + ')', prompt)[1])
         return length * 100 if prompt.startswith('A board') else length / 100
     if ident == 'measurement-line-fraction-story':
@@ -485,6 +536,8 @@ def solve(public):
         hundredths = int(a * 100) % 10 + (1 if sign == '+' else -1) * (int(b * 100) % 10)
         regroup = int(hundredths >= 10) if sign == '+' else int(hundredths < 0)
         return structured(public, [[hundredths % 10, regroup], [a+b if sign == '+' else a-b]])
+    if ident == 'decimal-model-written-method' and prompt.startswith('Complete the equation the model shows'):
+        return shaded_division(public)
     if ident in {'decimal-area-model', 'decimal-model-written-method'}:
         expression = re.search(r'model for (.+?)\? Choose', prompt)[1]
         answer = calc(expression)

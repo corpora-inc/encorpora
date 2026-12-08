@@ -453,6 +453,8 @@ export const clauseRevisions: Readonly<Record<string, number>> = {
   // 3: the aligned-columns work is written in its columns.
   "multidigit-decimal-sum": 1,
   "complementary-trig": 1,
+  // 3: a circle in tenths, and the sum of two grid sets.
+  "decimal-grid-read": 1,
 };
 
 /** Catalog revision only. Original generator metadata stays untouched so

@@ -734,7 +734,10 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "ten-more-or-less": ["early.add-subtract-tens-hundreds"],
   "tens-contribution": ["whole.multiply-area-model"],
   "tens-ones-model": ["place.base-ten-model"],
-  "tenths-as-hundredths": ["decimal.read-model"],
+  "tenths-as-hundredths": [
+    "decimal.read-model",
+    "number.decimal-fraction-equivalent",
+  ],
   "theoretical-distribution-expectation": ["distribution.expectation"],
   "three-addend-story": ["early.three-addends"],
   "three-digit-symbol": ["place.compare-whole"],

@@ -136,9 +136,19 @@ def solve_equal_groups(public):
         require(total > 0 and trays >= 2, 'Sharing needs positive stock and nonzero trays')
         return whole_division(total, trays)
     if template == 'measure-whole-pieces':
+        shelves = re.fullmatch(tolerant(r'(\d+) shirts are put on shelves, (\d+) on each shelf\. How many shelves are filled\?'), prompt)
+        if shelves:
+            total, size = (int(value) for value in shelves.groups())
+            require(11 <= size <= 25 and total <= 100, 'Shelf groups are 11 to 25 and the total is at most 100')
+            pieces = whole_division(total, size)
+            require(2 <= pieces <= 9, 'The number of shelves is from 2 to 9')
+            return pieces
         length, size = counts(r'A ribbon is ([0-9]+) cm long\. Cut it into pieces exactly ([0-9]+) cm long\. How many pieces will you have\?', prompt)
         require(length > 0 and size > 0, 'Ribbon lengths must be positive')
-        return whole_division(length, size)
+        pieces = whole_division(length, size)
+        if size >= 11:
+            require(size <= 25 and length <= 100 and 2 <= pieces <= 9, 'Two-digit pieces stay within 100')
+        return pieces
     if template == 'small-array-total':
         require(prompt == 'How many unit squares are in the whole array?', 'Wrong array question')
         rows, columns, split = array(figure)
