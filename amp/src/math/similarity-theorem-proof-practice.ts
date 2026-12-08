@@ -176,8 +176,9 @@ function theoremCase(r: Random, config: Config): TheoremCase {
     };
   }
 
-  // Avoid midpoints: the half-base distractor must be false in the figure.
-  const t = pick(r, [0.4, 0.6]);
+  // Avoid midpoints: the half-base distractor must be false in the figure,
+  // and the segment must not look like a midsegment (3 : 7, not 2 : 3).
+  const t = pick(r, [0.3, 0.7]);
   const at = transform({
     A: [2.2, 4.5],
     B: [0, 0],

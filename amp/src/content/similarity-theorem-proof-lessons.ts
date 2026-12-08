@@ -55,7 +55,7 @@ const entry: WorkEntry = {
       "In triangle $ABC$, $D$ lies inside side $AB$ and $E$ lies inside side $AC$. Given $DE\\parallel BC$, prove $\\frac{AD}{DB}=\\frac{AE}{EC}$.",
     steps: [
       "1. $DE\\parallel BC$ — Given.",
-      "2. $\\angle ADE\\cong\\angle ABC$ and $\\angle AED\\cong\\angle ACB$ — Corresponding angles of parallel lines are equal.",
+      "2. $\\angle ADE\\cong\\angle ABC$ and $\\angle AED\\cong\\angle ACB$ — Corresponding angles of parallel lines are congruent.",
       "3. $\\triangle ADE\\sim\\triangle ABC$ — Two angle pairs match, so AA similarity applies.",
       "4. $\\frac{AB}{AD}=\\frac{AC}{AE}$ — Matching sides of similar triangles are proportional.",
       "5. $\\frac{AD+DB}{AD}=\\frac{AE+EC}{AE}$ — Each whole side is the sum of its two pieces.",
