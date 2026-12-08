@@ -31,6 +31,7 @@ import {
   type ReviewReleases,
   type ReviewRow,
 } from "./publication";
+import { refreshTranscriptFile, transcriptFilms } from "./transcripts";
 
 const args = publishArgs(process.argv.slice(2));
 const root = fileURLToPath(new URL("../..", import.meta.url));
@@ -284,8 +285,20 @@ if (args.check) {
         await rename(`${path}.tmp`, path);
       },
     );
+    // A film's public page prints a transcript only for the version it was
+    // read from, so the transcripts follow the manifest in the same commit.
+    // The films are live by now: a transcript that cannot be read is named
+    // here and caught by the library's test, and does not undo the publish.
+    const transcripts = await refreshTranscriptFile(
+      resolve(root, "amp/src/library/transcripts.json"),
+      transcriptFilms(manifest),
+    );
+    for (const { id, error } of transcripts.failed)
+      console.error(
+        `No transcript for ${id} (${error}). Run npx tsx scripts/library-transcripts.ts before committing.`,
+      );
     console.log(
-      `${plans.length} approved films published and verified. Commit the manifest and ship through the trunk PR gates.`,
+      `${plans.length} approved films published and verified; ${transcripts.read.length} transcripts refreshed${transcripts.failed.length ? `, ${transcripts.failed.length} failed` : ""}. Commit the manifest and src/library/transcripts.json and ship through the trunk PR gates.`,
     );
   } finally {
     // The workspace's cleanup convention preserves recoverability.
