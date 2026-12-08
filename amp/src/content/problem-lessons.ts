@@ -33,6 +33,7 @@ import {
   buildClause,
   clauseEntries,
   clauseFamilies,
+  clauseRevisions,
   clauseVariants,
   generateClauseVariant,
 } from "../math/clause-variants";
@@ -199,8 +200,14 @@ export function problemLesson(
             .version -
           1 -
           // Transformation tasks are a clause extension stacked on clause
-          // families: one more version above the families' own.
-          (clauseExtensions[templateId] && clauseFamilies[templateId] ? 1 : 0)
+          // families: one more version above the families' own. A wording
+          // revision sits above that stack and must not lift the example
+          // onto the task, or the motion figure is no longer the example.
+          (clauseExtensions[templateId] && clauseFamilies[templateId]
+            ? 1 +
+              (clauseRevisions[templateId] ?? 0) +
+              (clauseExtensions[templateId].wording ?? 0)
+            : 0)
         : circleGapEntries[templateId]?.since !== undefined
           ? circleGapEntries[templateId]!.since - 1
           : advancedAlgebraGapEntries[templateId]?.since !== undefined

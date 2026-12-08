@@ -24,7 +24,12 @@ export function generateBeforeClauses(
     seed,
     version ??
       ((clauseFamilies[id] || clauseExtensions[id]) && current
-        ? current.version - 1 - (clauseRevisions[id] ?? 0)
+        ? current.version -
+          1 -
+          (clauseRevisions[id] ?? 0) -
+          // A wording revision raises the catalog without moving `since`.
+          // The stored surface is still the version below the clause.
+          (clauseExtensions[id]?.wording ?? 0)
         : advancedAlgebraGapEntries[id]
           ? advancedAlgebraGapEntries[id]!.since - 1
           : circleGapEntries[id]

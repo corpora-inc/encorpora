@@ -91,7 +91,7 @@ def parse_product(label):
         require(n == 10 * a + 10 * b - a * b, "Union count")
         return ("union", a, b, n)
     place = re.fullmatch(
-        r"(\d+) full hundredths grids? and (\d+) columns? are shaded, (\d+) hundredths\.",
+        r"(\d+) (?:full hundredths grids?|grids? of hundredths) and (\d+) columns? are shaded, (\d+) hundredths\.",
         label,
     )
     if place:
@@ -99,7 +99,7 @@ def parse_product(label):
         require(n == grids * 100 + columns * 10, "Place-shift count")
         return ("place", grids, columns, n)
     place_whole = re.fullmatch(
-        r"(\d+) full hundredths grids? (?:is|are) shaded, (\d+) hundredths\.",
+        r"(\d+) (?:full hundredths grids?|grids? of hundredths) (?:is|are) shaded, (\d+) hundredths\.",
         label,
     )
     if place_whole:
@@ -225,6 +225,15 @@ def self_test():
     # uses the ids it declares. solve returns the matching id.
     product["answer"] = "option-0"
     require(review_problem(product) == "option-0", "0.6 times 0.4 is 24 hundredths")
+    # Version 2 names the grids the other way. The count is still the place shift.
+    product["public"]["response"]["options"][2]["label"] = (
+        "2 grids of hundredths and 4 columns are shaded, 240 hundredths."
+    )
+    require(review_problem(product) == "option-0", "New grid wording is the same place shift")
+    require(
+        parse_product("1 grid of hundredths is shaded, 100 hundredths.") == ("place", 1, 0, 100),
+        "One grid of hundredths",
+    )
     quotient = {
         "public": {
             "templateId": "decimal-grid-operation-choice",

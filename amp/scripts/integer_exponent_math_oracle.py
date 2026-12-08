@@ -301,7 +301,9 @@ def check_manifest(record):
     require(record['kind'] == 'integer-exponent-manifest' and record['seeds'] == 1024 and record['editions'] == 16, 'Invalid exponent export manifest')
     templates = record['templates']
     require(len(templates) == 4 and {t['id'] for t in templates} == INTEGER_EXPONENT, 'Incomplete exponent template inventory')
-    require(all(t['version'] == (2 if t['id'] == 'negative-integer-power' else 1)
+    # Version 3 only prints a positive factor bare on the choice tasks.
+    # Versions 1 and 2 are the earlier numeric and choice surfaces.
+    require(all(t['version'] == (3 if t['id'] == 'negative-integer-power' else 1)
                 and t['skillId'] == 'exponent-laws' and t['gradeBand'] == '6–8' for t in templates), 'Wrong exponent template metadata')
     negative = next(t for t in templates if t['id'] == 'negative-integer-power')
     require(negative.get('reprintsFrom') == 1 and negative.get('hasNumericVariants')
@@ -461,7 +463,7 @@ class IntegerExponentReview:
 
     def record(self, public, solved=None):
         require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'}, 'Unexpected or missing public exponent field')
-        require(public['templateVersion'] in ((1, 2) if public['templateId'] == 'negative-integer-power' else (1,))
+        require(public['templateVersion'] in ((1, 2, 3) if public['templateId'] == 'negative-integer-power' else (1,))
                 and public['skillId'] == 'exponent-laws', 'Exponent version or skill changed')
         parsed = parsed_exponent(public)
         answer = solve_integer_exponent(public)

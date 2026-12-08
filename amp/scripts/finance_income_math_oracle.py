@@ -114,6 +114,10 @@ def solve_profit(public):
         def parse(label):
             if label.startswith('No profit'):
                 return Fraction(0)
+            # Sales and costs happened and cancelled. This label denies both,
+            # so it is not the zero result.
+            if label == 'No sales and no costs':
+                return None
             m = re.fullmatch(r'(Profit|Loss) of (\d+) dollars?', label)
             require(m is not None, f'Bad result label {label}')
             return Fraction(int(m[2])) * (1 if m[1] == 'Profit' else -1)
