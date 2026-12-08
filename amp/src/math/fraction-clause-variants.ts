@@ -156,6 +156,11 @@ export const clauseSince: Record<string, TaskSpec> = {
     weights: [3, 1],
   },
   "divide-fractions": { since: 2, values: ["area"], weights: [2, 1] },
+  "fraction-whole-as-parts": {
+    since: 3,
+    values: ["which-equals"],
+    weights: [3, 1],
+  },
 };
 
 export function clauseAxis(id: string) {
@@ -2329,6 +2334,57 @@ export function buildReciprocalCheck(r: Random) {
   return reciprocalCheck(r);
 }
 
+/** Choose the one fraction, or the one equation, equal to a small whole. */
+function whichEquals(
+  meta: TemplateMetadata,
+  seed: string,
+  r: Random,
+): GeneratedProblem {
+  const w = pick(r, [2, 3, 4, 5]);
+  const d = pick(r, [1, 2, 3, 4]);
+  const equation = r(0, 1) === 1;
+  const show = (top: number, bottom: number) =>
+    equation ? `${w} = ${top}/${bottom}` : `${top}/${bottom}`;
+  const doubled = w > 2;
+  const wrongTop = doubled ? 2 * w : w + 1;
+  return choiceProblem(meta, seed, "which-equals", {
+    prompt: equation
+      ? "Which equation is true?"
+      : `Which fraction is equal to ${w}?`,
+    hint: equation
+      ? "A fraction equals the whole number when the top is that many times the bottom. Check each equation."
+      : "A fraction with 1 on the bottom counts wholes. The same number on the top and the bottom is one whole.",
+    explanation: [
+      d === 1
+        ? `${w}/1 is ${w} wholes. A denominator of 1 means each piece is one whole.`
+        : `${w * d}/${d} is ${w}, because ${d} × ${w} = ${w * d}. Each whole holds ${d} pieces.`,
+      `1/${w} turns the numbers around. It is one piece, not ${w} wholes.`,
+      `${w}/${w} is one whole, because every piece is taken.`,
+      doubled
+        ? `${2 * w}/${w} is 2, not ${w}.`
+        : `${w + 1}/${w} is one whole and a half, not ${w} wholes.`,
+    ],
+    choices: [
+      { label: show(w * d, d), correct: true, feedback: "" },
+      {
+        label: show(1, w),
+        feedback: `The numbers are reversed. 1/${w} is one piece of a whole cut into ${w} parts, not ${w} wholes.`,
+      },
+      {
+        label: show(w, w),
+        feedback: `${w}/${w} is one whole, because every part is taken. It is not ${w} wholes.`,
+      },
+      {
+        label: show(wrongTop, w),
+        feedback: doubled
+          ? `${wrongTop}/${w} is 2, because ${w} goes into ${wrongTop} two times. That is not ${w}.`
+          : `${wrongTop}/${w} is one whole and a half, not ${w} wholes.`,
+      },
+    ],
+    r,
+  });
+}
+
 type Built = { task: string; problem: GeneratedProblem };
 
 function attempt(
@@ -2402,6 +2458,8 @@ export function clauseProblem(
         return groupEquation(meta, seed, r);
       case "divide-fractions":
         return areaSide(meta, seed, r);
+      case "fraction-whole-as-parts":
+        return whichEquals(meta, seed, r);
       default:
         throw new Error(`No clause builder for ${id}`);
     }

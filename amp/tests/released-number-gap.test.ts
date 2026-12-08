@@ -242,3 +242,88 @@ test("two-digit groups fill a total of at most 100", () => {
   assert.ok(shelves > 0 && ribbons > 0, `${shelves} shelves, ${ribbons} ribbons`);
   assert.equal(showcase, true, "84 divided by 14");
 });
+
+function fractionValue(label: string): number {
+  const equation = /^(\d+) = (\d+)\/(\d+)$/.exec(label);
+  if (equation) {
+    const left = Number(equation[1]);
+    const value = Number(equation[2]) / Number(equation[3]);
+    assert.equal(value === left, left * Number(equation[3]) === Number(equation[2]));
+    return value;
+  }
+  const fraction = /^(\d+)\/(\d+)$/.exec(label);
+  assert.ok(fraction, label);
+  return Number(fraction![1]) / Number(fraction![2]);
+}
+
+test("one choice equals a small whole number", () => {
+  let equations = 0;
+  let fractions = 0;
+  let showcase = false;
+  for (const problem of draw("fraction-whole-as-parts", "which-equals", 200)) {
+    assert.equal(problem.public.response.kind, "choice");
+    if (problem.public.response.kind !== "choice") continue;
+    const options = problem.public.response.options;
+    assert.equal(options.length, 4);
+    assert.equal(new Set(options.map((o) => o.label)).size, 4);
+    const whole = /^Which fraction is equal to (\d+)\?$/.exec(
+      problem.public.prompt,
+    );
+    const equation = problem.public.prompt === "Which equation is true?";
+    assert.ok(whole || equation, problem.public.prompt);
+    const values = options.map((o) => fractionValue(o.label));
+    const target = whole ? Number(whole[1]) : values.find((v, i) => {
+      const parts = /^(\d+) = /.exec(options[i]!.label);
+      return parts && Number(parts[1]) === v;
+    });
+    assert.equal(typeof target, "number");
+    const hits = values.filter((v) => v === target);
+    assert.equal(hits.length, 1);
+    const correct = options.find((o) => o.id === problem.answer)!;
+    assert.equal(fractionValue(correct.label), target);
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+    for (const option of options) {
+      if (option.id === problem.answer) continue;
+      assert.notEqual(fractionValue(option.label), target);
+      assert.equal(gradeAnswer(problem, option.id), false);
+      assert.ok(problem.choiceFeedback?.[option.id]?.length);
+    }
+    assert.equal(problem.hint.includes(correct.label), false);
+    if (whole) {
+      fractions++;
+      assert.ok([2, 3, 4, 5].includes(Number(whole[1])));
+    } else equations++;
+    const labels = options.map((o) => o.label);
+    if (
+      labels.includes("3/1") &&
+      labels.includes("1/3") &&
+      labels.includes("3/3") &&
+      labels.includes("6/3")
+    ) {
+      showcase = true;
+      assert.equal(correct.label, "3/1");
+    }
+  }
+  assert.ok(fractions > 0 && equations > 0, `${fractions} fractions, ${equations} equations`);
+  for (let i = 0; !showcase && i < 8000; i++) {
+    const problem = generateProblem(
+      "fraction-whole-as-parts",
+      `gap3-whole-${i}`,
+    );
+    if (problem.public.response.kind !== "choice") continue;
+    const labels = problem.public.response.options.map((o) => o.label);
+    if (
+      labels.includes("3/1") &&
+      labels.includes("1/3") &&
+      labels.includes("3/3") &&
+      labels.includes("6/3")
+    ) {
+      showcase = true;
+      const correct = problem.public.response.options.find(
+        (o) => o.id === problem.answer,
+      )!;
+      assert.equal(correct.label, "3/1");
+    }
+  }
+  assert.equal(showcase, true, "3 equals 3/1");
+});

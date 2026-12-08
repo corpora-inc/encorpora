@@ -955,9 +955,10 @@ const legacyMethods: Record<string, ProblemMethod> = {
       "Each whole is cut into denominator-many equal pieces.",
       "Count the pieces in all the wholes: numerator = wholes × denominator.",
       "Keep the denominator: 3 wholes in fourths is 12/4.",
+      "A fraction equal to a whole number can have 1 on the bottom, or a top that is the whole number times the bottom.",
     ],
     watch:
-      "Multiply the wholes by the denominator: 3 wholes are 12/4, not 3/4.",
+      "Multiply the wholes by the denominator: 3 wholes are 12/4, not 3/4. 3/3 is one whole, and 1/3 is one piece.",
   },
   "equivalent-numerator": {
     intuition:
