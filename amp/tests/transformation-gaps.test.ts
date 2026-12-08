@@ -277,7 +277,12 @@ test("required shape models, directions, factors and zero coordinates are reacha
           if (p.public.response.rows.length === 6) intermediate++;
           else finalOnly++;
           if (p.answer.includes('"0"')) zero++;
-          if (/\\langle (?:0,|-?\d+,0)/.test(p.public.prompt)) zeroShift++;
+          if (
+            !/units? (?:right|left)/.test(p.public.prompt) ||
+            !/units? (?:up|down)/.test(p.public.prompt)
+          )
+            zeroShift++;
+          assert.doesNotMatch(p.public.prompt, /langle/);
         }
         if (p.public.response.kind === "figure-choice") {
           const correct = p.public.response.options.find(
@@ -311,23 +316,14 @@ test("required shape models, directions, factors and zero coordinates are reacha
       }
     }
   }
-  assert.deepEqual([...factors].sort(), [
-    "1/2",
-    "1/4",
-    "2",
-    "3",
-    "3/2",
-    "4",
-    "7",
-    "9",
-  ]);
+  assert.deepEqual([...factors].sort(), ["1/2", "1/4", "2", "3", "3/2", "4"]);
   assert.deepEqual([...orders].sort(), [3, 4, 5, 6, 8]);
   assert.deepEqual([...mirrors].sort(), ["Diagonal", "Horizontal", "Vertical"]);
   assert.ok(intermediate && finalOnly && zero && zeroShift && concave);
 });
 
 test("nonorigin dilation fixture uses center offsets and large factors stay readable", () => {
-  const draws = [2, -1, 4, 2, 1, 1, 1];
+  const draws = [4, 2, -1, 2, 1, 1, 1];
   const fixture = nonoriginDilation((lo) =>
     draws.length ? draws.shift()! : lo,
   );
@@ -392,7 +388,58 @@ test("nonorigin dilation fixture uses center offsets and large factors stay read
     }
     const [numerator, denominator = 1] = p.answer.split("/").map(Number);
     assert.equal(gradeAnswer(p, `${denominator}/${numerator}`), false);
-    if (["7", "9"].includes(p.answer)) large++;
+    // The origin is in view and the grid stays countable.
+    assert.ok(g.x[0] <= 0 && g.x[1] >= 0 && g.y[0] <= 0 && g.y[1] >= 0);
+    assert.ok(Math.max(g.x[1] - g.x[0], g.y[1] - g.y[0]) <= 30);
+    // Common wrong methods never give the key: dividing coordinates measured
+    // from the origin, or subtracting a length from its image.
+    const k = numerator! / denominator;
+    const z = points[8]!;
+    for (let v = 0; v < 4; v++) {
+      const a = points[v]!,
+        b = points[v + 4]!;
+      if (a.x) assert.notEqual(b.x / a.x, k);
+      if (a.y) assert.notEqual(b.y / a.y, k);
+      assert.notEqual(Math.abs(Math.abs(b.x - z.x) - Math.abs(a.x - z.x)), k);
+      assert.notEqual(Math.abs(Math.abs(b.y - z.y) - Math.abs(a.y - z.y)), k);
+    }
+    for (const [a, b] of [
+      [0, 1],
+      [1, 2],
+    ]) {
+      const side = Math.hypot(
+        points[a!]!.x - points[b!]!.x,
+        points[a!]!.y - points[b!]!.y,
+      );
+      const image = Math.hypot(
+        points[a! + 4]!.x - points[b! + 4]!.x,
+        points[a! + 4]!.y - points[b! + 4]!.y,
+      );
+      assert.notEqual(Math.abs(image - side), k);
+    }
+    if (p.answer === "4") large++;
   }
-  assert.ok(large > 30);
+  assert.ok(large > 10);
+});
+
+test("sequence choices balance axis and order, and the wrong order never gives the key", () => {
+  const sequence = templates.find(
+    (t) => t.id === "transformation-sequence-mapping",
+  )!;
+  const image = templates.find((t) => t.id === "transformation-image")!;
+  for (let i = 0; i < 240; i++) {
+    const p = clauseProblem(sequence, `gap:${i}`, "graphed-pentagon")!;
+    assert.equal(p.public.response.kind, "choice");
+    if (p.public.response.kind !== "choice") continue;
+    const labels = p.public.response.options.map((o) => o.label);
+    assert.equal(labels.filter((l) => l.includes("$x$-axis")).length, 2);
+    assert.equal(labels.filter((l) => l.startsWith("Translate")).length, 2);
+    assert.ok(labels.every((l) => !l.includes("langle")));
+    const c = clauseProblem(image, `gap:${i}`, "compose-all-vertices")!;
+    const axis = /over the \$([xy])\$-axis/.exec(c.public.prompt)![1]!;
+    assert.match(
+      c.public.prompt,
+      axis === "x" ? /units? (?:up|down)/ : /units? (?:right|left)/,
+    );
+  }
 });

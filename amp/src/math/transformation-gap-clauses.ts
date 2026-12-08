@@ -26,7 +26,20 @@ const named = (pts: Pt[], names: string[]) =>
     .map(([x, y], i) => `$${names[i]!.replaceAll("′", "'")}(${x},${y})$`)
     .join(", ");
 const affine = (base: number, coefficient: number) =>
-  coefficient === 0 ? String(base) : `${base}${coefficient > 0 ? "+" : "-"}u`;
+  coefficient === 0
+    ? String(base)
+    : base === 0
+      ? `${coefficient > 0 ? "" : "-"}u`
+      : `${base}${coefficient > 0 ? "+" : "-"}u`;
+/** A translation in the words released tests print: "3 units right and 2 units down". */
+const units = (n: number, positive: string, negative: string) =>
+  n
+    ? `${Math.abs(n)} ${Math.abs(n) === 1 ? "unit" : "units"} ${n > 0 ? positive : negative}`
+    : "";
+export const shiftWords = ([dx, dy]: Pt) =>
+  [units(dx, "right", "left"), units(dy, "up", "down")]
+    .filter(Boolean)
+    .join(" and ");
 
 /** Describe visible edges clockwise from the topmost, then leftmost corner. */
 function edgeDirections(points: Pt[]): string {
@@ -57,8 +70,7 @@ function edgeDirections(points: Pt[]): string {
     .join(", ");
 }
 
-function outlineScene(polygons: Pt[][], mirror?: [Pt, Pt]): Scene {
-  const bound = mirror ? 10 : 6;
+function outlineScene(polygons: Pt[][], mirror?: [Pt, Pt], bound = 6): Scene {
   const elements: Element[] = [
     // Paper-colored bounds keep all choice panels at the same scale.
     {
@@ -130,10 +142,11 @@ export function drawnSymmetry(r: Random): ClauseSurface {
             [-3, 2],
           ];
   const negatives: Pt[][] = [
+    // Tall, so it cannot be mistaken for an equilateral triangle.
     [
-      [-3, -2],
-      [3, -2],
-      [0, 2],
+      [-2, -3],
+      [2, -3],
+      [0, 4],
     ],
     [
       [-3, -1],
@@ -167,7 +180,7 @@ export function drawnSymmetry(r: Random): ClauseSurface {
       : kind === 4
         ? "A slanted four-sided outline with two longer opposite sides and two shorter opposite sides."
         : "An eight-sided outline with matching inward steps on opposite sides.",
-    "A triangle with a horizontal base and its top corner centered above the base.",
+    "A tall triangle with a short horizontal base and its top corner centered above the base.",
     "An eight-sided outline with inward steps; one outer arm extends farther than the other.",
     negatives[2]!.length === 3
       ? "A triangle with three unequal sides."
@@ -260,20 +273,38 @@ export function ungriddedReflection(r: Random): ClauseSurface {
     ],
   ];
   const original = pick(r, outlines);
-  const orientation = r(0, 2);
-  const orient = ([x, y]: Pt): Pt =>
-    orientation === 0 ? [x, y] : orientation === 1 ? [-y, x] : [x + y, y - x];
+  const orientation = r(0, 2),
+    // Mirroring the whole panel moves the original to either side of the line.
+    side = pick(r, [1, -1]);
+  const orient = ([u, y]: Pt): Pt => {
+    const x = side * u;
+    return orientation === 0
+      ? [x, y]
+      : orientation === 1
+        ? [-y, x]
+        : [x + y, y - x];
+  };
   const reflected = original.map(([x, y]): Pt => [-x, y]);
   const width =
     Math.min(...original.map((p) => p[0])) +
     Math.max(...original.map((p) => p[0]));
+  // The wrong-distance image sits two extra units from the mirror, so its
+  // gap is visibly larger than the original's at phone width.
   const images = [
     reflected,
     original.map(([x, y]): Pt => [x - width, y]),
     original.map(([x, y]): Pt => [-x, -y]),
-    reflected.map(([x, y]): Pt => [x - 1, y]),
+    reflected.map(([x, y]): Pt => [x - 2, y]),
   ];
-  const mirror: [Pt, Pt] = [orient([0, -9]), orient([0, 9])];
+  // One scale for all four panels, as tight as the widest panel allows.
+  const bound =
+    Math.max(
+      ...[original, ...images].flatMap((pts) =>
+        pts.flatMap((p) => orient(p).map(Math.abs)),
+      ),
+    ) + 1;
+  const reach = orientation === 2 ? bound - 1 : bound;
+  const mirror: [Pt, Pt] = [orient([0, -reach]), orient([0, reach])];
   const wrongFeedback = [
     "This image slides across the line without reversing the outline.",
     "This image makes a half-turn. Compare which ends of the outline are nearest the mirror.",
@@ -281,7 +312,7 @@ export function ungriddedReflection(r: Random): ClauseSurface {
   ];
   const options = images.map((pts, i) => ({
     label: `${["Vertical", "Horizontal", "Diagonal"][orientation]} line. From top, clockwise: first ${edgeDirections(original.map(orient)).replaceAll(", ", "/")}; second ${edgeDirections(pts.map(orient)).replaceAll(", ", "/")}. Gaps: ${i === 3 ? "larger on image side" : "same size"}.`,
-    scene: outlineScene([original.map(orient), pts.map(orient)], mirror),
+    scene: outlineScene([original.map(orient), pts.map(orient)], mirror, bound),
   }));
   const feedback = new Map(
     options.slice(1).map((o, i) => [o.scene, wrongFeedback[i]!]),
@@ -316,7 +347,13 @@ function coordinateFigure(
   image?: Pt[],
   center?: Pt,
 ): SemanticFigure {
-  const all = [...original, ...(image ?? []), ...(center ? [center] : [])];
+  // The origin stays in view, so both axes are the true axes, as on the tests.
+  const all: Pt[] = [
+    [0, 0],
+    ...original,
+    ...(image ?? []),
+    ...(center ? [center] : []),
+  ];
   const xs = all.map((p) => p[0]),
     ys = all.map((p) => p[1]);
   const span = Math.max(
@@ -362,6 +399,9 @@ export function composeCoordinates(r: Random): ClauseSurface {
       continue;
     const axis = pick(r, ["x", "y"] as const),
       shift: Pt = [r(-7, 7), r(-7, 7)];
+    // Translating first gives the keyed coordinates when the shift has no
+    // component across the mirror; keep the order visible in the answer.
+    if (!shift[axis === "x" ? 1 : 0]) continue;
     const intermediate = original.map((p) => reflect(p, axis));
     const final = intermediate.map((p) => add(p, shift));
     if (final.some((p) => p.some((x) => Math.abs(x) > 15))) continue;
@@ -376,7 +416,7 @@ export function composeCoordinates(r: Random): ClauseSurface {
       "C′",
     ];
     return {
-      prompt: `Triangle $ABC$ has vertices ${named(original, ["A", "B", "C"])}. Reflect it over the $${axis}$-axis, then translate by $\\langle ${shift.join(",")}\\rangle$. ${showWork ? "Enter the reflected coordinates and then the final coordinates." : "Enter the final coordinates of every labeled vertex."} Each small grid square is 1 unit on each axis.`,
+      prompt: `Triangle $ABC$ has vertices ${named(original, ["A", "B", "C"])}. Reflect it over the $${axis}$-axis, then translate it ${shiftWords(shift)}. ${showWork ? "Enter the reflected coordinates and then the final coordinates." : "Enter the final coordinates of every labeled vertex."} Each small grid square is 1 unit on each axis.`,
       response: {
         kind: "structured-work",
         label: "Enter x, then y, for each vertex",
@@ -403,7 +443,7 @@ export function composeCoordinates(r: Random): ClauseSurface {
       hint: `Start with $A(${a.join(",")})$. Reflection over the $${axis}$-axis changes the sign of its $${axis === "x" ? "y" : "x"}$-coordinate. Keep the other coordinate.`,
       explanation: [
         `First reflect: ${named(intermediate, ["A", "B", "C"])}. Only the coordinate perpendicular to the mirror changes sign.`,
-        `Then add $${shift[0]}$ to each $x$-coordinate and $${shift[1]}$ to each $y$-coordinate: ${named(final, ["A′", "B′", "C′"])}.`,
+        `Then translate ${shiftWords(shift)}: add $${shift[0]}$ to each $x$-coordinate and $${shift[1]}$ to each $y$-coordinate. ${named(final, ["A′", "B′", "C′"])}.`,
         "Check each labeled row separately. Keep $x$ before $y$, use the signed shifts, and apply the reflection before the translation.",
       ],
     };
@@ -453,21 +493,31 @@ export function pentagonSequence(r: Random): ClauseSurface {
     )
       continue;
     const text = (mirror: "x" | "y", vector: Pt, reverse = false) => {
-      const flip = `Reflect over the $${mirror}$-axis`,
-        slide = `translate by $\\langle ${vector.join(",")}\\rangle$`;
-      return reverse
-        ? `${slide[0]!.toUpperCase()}${slide.slice(1)}, then ${flip.toLowerCase()}.`
-        : `${flip}, then ${slide}.`;
+      const flip = `reflect over the $${mirror}$-axis`,
+        slide = `translate ${shiftWords(vector)}`;
+      const [first, second] = reverse ? [slide, flip] : [flip, slide];
+      return `${first[0]!.toUpperCase()}${first.slice(1)}, then ${second}.`;
     };
-    const wrongShift: Pt =
-      axis === "y"
-        ? [shift[0], shift[1] ? -shift[1] : shift[0]]
-        : [shift[0] ? -shift[0] : shift[1], shift[1]];
+    // Each axis and each order appears in exactly two options, so the key is
+    // not the option that agrees with the others. The wrong-axis sequence
+    // with its own shift still sends A to A', so one vertex cannot decide.
+    const other = axis === "x" ? "y" : "x";
+    const aOnly: Pt = [
+      image[0]![0] - reflect(original[0]!, other)[0],
+      image[0]![1] - reflect(original[0]!, other)[1],
+    ];
+    const swapped = reflect(shift, other);
+    if (
+      (!aOnly[0] && !aOnly[1]) ||
+      (aOnly[0] === shift[0] && aOnly[1] === shift[1]) ||
+      (swapped[0] === aOnly[0] && swapped[1] === aOnly[1])
+    )
+      continue;
     const correct = text(axis, shift),
       wrong = [
-        text(axis === "x" ? "y" : "x", shift),
-        text(axis, wrongShift),
+        text(other, aOnly),
         text(axis, shift, true),
+        text(other, shift, true),
       ];
     const p = choice(
       r,
@@ -476,17 +526,18 @@ export function pentagonSequence(r: Random): ClauseSurface {
       wrong,
       [
         `Reflect over the $${axis}$-axis. Vertex $A(${original[0]!.join(",")})$ becomes $(${reflect(original[0]!, axis).join(",")})$.`,
-        `Its final location is $A'(${image[0]!.join(",")})$, so the remaining shift is $\\langle ${shift.join(",")}\\rangle$.`,
+        `Its final location is $A'(${image[0]!.join(",")})$, so the remaining shift is ${shiftWords(shift)}.`,
         `Applying those same two steps to every vertex gives ${named(image, ["A′", "B′", "C′", "D′", "E′"])}.`,
-        "The order matters: a reflection reverses the translation component perpendicular to its mirror when the translation happens first.",
+        `Check more than one vertex: reflecting over the $${other}$-axis and then translating ${shiftWords(aOnly)} also sends $A$ to $A'$, but not $B$ to $B'$.`,
+        "The order matters: when the translation comes first, the reflection reverses its component across the mirror.",
       ],
-      `Begin at $A(${original[0]!.join(",")})$. Try reflecting $A$ across an axis, then count the shifts needed to reach $A'$.`,
+      `Begin at $A(${original[0]!.join(",")})$. Try reflecting $A$ across an axis, then count the shifts needed to reach $A'$. Check $B$ the same way.`,
       coordinateFigure(original, image),
     );
     const feedback = [
-      "The other axis changes the wrong coordinate sign. Check a second vertex as well as $A$.",
-      "The shift along the mirror uses the wrong sign or vector component. Read both horizontal and vertical displacements.",
-      "Translating first reverses one shift when the reflection follows. Apply the steps in their stated order.",
+      "This sequence sends $A$ to $A'$, but not the other vertices. Check a second vertex: the mirror must reverse the pentagon in the right direction.",
+      "Translating first reverses one part of the shift when the reflection follows. Apply the steps in their stated order.",
+      "Check the direction the pentagon is reversed. Then apply the steps in their stated order to a second vertex.",
     ];
     if (p.response.kind === "choice")
       p.choiceFeedback = Object.fromEntries(
@@ -499,31 +550,28 @@ export function pentagonSequence(r: Random): ClauseSurface {
   throw new Error("Could not construct separated pentagons");
 }
 
-function nonoriginDilationCandidate(r: Random): ClauseSurface {
+function nonoriginDilationCandidate(
+  r: Random,
+  [num, den]: Pt,
+): ClauseSurface | null {
+  // Both center coordinates are nonzero: dividing an image coordinate by an
+  // original coordinate (measuring from the origin) never gives the factor.
   let center: Pt;
   do {
     center = [r(-12, 12), r(-12, 12)];
-  } while (!center[0] && !center[1]);
-  const [num, den] = pick(r, [
-    [1, 4],
-    [1, 2],
-    [3, 2],
-    [2, 1],
-    [3, 1],
-    [4, 1],
-    [7, 1],
-    [9, 1],
-  ] as Pt[]);
-  const width = den * r(num === 9 ? 3 : num === 7 ? 2 : 1, Math.floor(6 / den));
+  } while (!center[0] || !center[1]);
+  // Factors 7 and 9 put the image off a readable phone grid; at most 4 keeps
+  // every grid square countable with the origin in view.
+  const width = den * r(1, Math.floor(6 / den));
   // Comparable sides keep the small original readable at the larger factors.
   const heights = Array.from(
     { length: Math.floor(6 / den) },
     (_, i) => (i + 1) * den,
   ).filter((h) => Math.max(h, width) <= 2 * Math.min(h, width));
-  const height = num >= 7 ? width : pick(r, heights),
+  const height = pick(r, heights),
     sx = pick(r, [-1, 1]),
     sy = pick(r, [-1, 1]);
-  const offset = num >= 7 ? Math.max(2, Math.ceil(width / 2)) : den;
+  const offset = den;
   const offsets: Pt[] = [
     [offset, offset],
     [offset + width, offset],
@@ -534,6 +582,14 @@ function nonoriginDilationCandidate(r: Random): ClauseSurface {
   const image = offsets.map(([x, y]): Pt =>
     add(center, [(num * x) / den, (num * y) / den]),
   );
+  // Subtracting a length from its image (instead of dividing) must not give
+  // the factor either: reject |kL - L| = k for every distance and side.
+  if (
+    [offset, offset + width, offset + height, width, height].some(
+      (length) => Math.abs(num - den) * length === num,
+    )
+  )
+    return null;
   const answer = den === 1 ? String(num) : `${num}/${den}`;
   const distance = Math.abs(offsets[0]![0]),
     imageDistance = (distance * num) / den;
@@ -546,7 +602,7 @@ function nonoriginDilationCandidate(r: Random): ClauseSurface {
     hint: `${figure.kind === "scene" ? figure.scene.note : ""} Start at $Z(${center.join(",")})$. Compare its horizontal distances to $A$ and $A'$.`,
     explanation: [
       `The center is $Z(${center.join(",")})$. Point $A$ has horizontal distance $${distance}$ from $Z$; $A'$ has horizontal distance $${imageDistance}$.`,
-      `Divide image distance by original distance: $${imageDistance}/${distance}=${answer}$. Subtract the center's coordinate before comparing coordinates.`,
+      `Divide image distance by original distance: $${imageDistance}\\div ${distance}=${answer}$. Subtract the center's coordinate before comparing coordinates.`,
       `Check a second vertex: the horizontal distances from $Z$ to $B$ and $B'$ are $${offset + width}$ and $${((offset + width) * num) / den}$. Their ratio is also $${answer}$.`,
       `The matching side lengths are $AB=${width}$ and $A'B'=${(width * num) / den}$, so their ratio confirms the scale factor $${answer}$.`,
       "Use a ratio, not a difference. Reversing original and image gives the reciprocal factor.",
@@ -555,11 +611,24 @@ function nonoriginDilationCandidate(r: Random): ClauseSurface {
 }
 
 export function nonoriginDilation(r: Random): ClauseSurface {
+  // The factor is drawn once, so the readability retries keep every factor
+  // equally likely.
+  const factor = pick(r, [
+    [1, 4],
+    [1, 2],
+    [3, 2],
+    [2, 1],
+    [3, 1],
+    [4, 1],
+  ] as Pt[]);
   for (let attempt = 0; attempt < 500; attempt++) {
-    const candidate = nonoriginDilationCandidate(r);
+    const candidate = nonoriginDilationCandidate(r, factor);
+    if (!candidate) continue;
     if (candidate.figure?.kind !== "scene")
       throw new Error("Missing dilation grid");
     const g = candidate.figure.scene.elements[0] as Graph;
+    // At most 30 units across keeps one-unit squares countable on a phone.
+    if (Math.max(g.x[1] - g.x[0], g.y[1] - g.y[0]) > 30) continue;
     // Reserve 98 of a compact 288 px stage for margins and tick labels.
     // This geometry-only bound keeps selection independent of renderer changes.
     const scale = 190 / Math.max(g.x[1] - g.x[0], g.y[1] - g.y[0]);
@@ -598,7 +667,7 @@ export function parameterCoordinateAngles(r: Random): ClauseSurface {
     r,
     `Triangles $ABC$ and $ADE$ have coordinates ${named([center, ...ends], ["A", "B", "C"])}, ${symbolic.join(" and ")}, where $u>0$. If $\\angle ABC=t^\\circ$, which expression gives $\\angle AED$?`,
     "$(90-t)^\\circ$",
-    ["$(90-t+u)^\\circ$", "$(90-t-u)^\\circ$", "$(90+u)^\\circ$"],
+    ["$(90-(t-u))^\\circ$", "$(90-(t+u))^\\circ$", "$(90+u)^\\circ$"],
     explanation,
     `Subtract $A${`(${center.join(",")})`}$ from $B${`(${ends[0]!.join(",")})`}$ to find one leg's length. Compare the perpendicular leg.`,
   );
@@ -608,9 +677,9 @@ export function parameterCoordinateAngles(r: Random): ClauseSurface {
         .filter((o) => o.id !== p.answer)
         .map((o) => [
           o.id,
-          o.label.includes("-t+u")
+          o.label.includes("(t-u)")
             ? "Adding $u$ changes a length, not an angle. Compare the two equal perpendicular legs."
-            : o.label.includes("-t-u")
+            : o.label.includes("(t+u)")
               ? "Subtracting $u$ from an angle mixes length and angle measures. The legs grow together."
               : "The requested angle is acute. The expression $90+u$ is greater than 90 because $u$ is positive.",
         ]),

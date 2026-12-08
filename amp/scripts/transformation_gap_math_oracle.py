@@ -24,9 +24,31 @@ def handles(public):
 
 
 def affine(text, u):
-    match = re.fullmatch(r'(-?\d+)([+-]u)?', text)
-    require(match, 'Coordinate must be affine in u')
-    return F(match[1]) + (u if match[2] == '+u' else -u if match[2] else 0)
+    match = re.fullmatch(r'(-?\d+)?(?:([+-]?)u)?', text)
+    require(match and text, 'Coordinate must be affine in u')
+    base = F(match[1]) if match[1] else F(0)
+    if 'u' not in text:
+        return base
+    return base + (-u if match[2] == '-' else u)
+
+
+def shift_words(text):
+    """Read a translation written as 'N units right and M units down'."""
+    dx = dy = 0
+    for n, direction in re.findall(r'(\d+) units? (right|left|up|down)', text):
+        n = int(n)
+        if direction in ('right', 'left'):
+            dx = n if direction == 'right' else -n
+        else:
+            dy = n if direction == 'up' else -n
+    require(dx or dy, 'Translation in words')
+    return dx, dy
+
+
+def angle_value(label, t, u):
+    expr = plain(label).replace('^\\circ', '')
+    require(re.fullmatch(r'[0-9tu+\-() ]+', expr), 'Recognized angle expression')
+    return eval(expr.replace('t', f'({t})').replace('u', f'({u})'), {'__builtins__': {}})
 
 
 def rotation_shifts(points):
@@ -101,9 +123,10 @@ def solve(public):
         for option in public['response']['options']:
             label = plain(option['label']).lower()
             axis = re.search(r'over the ([xy])-axis', label)[1]
-            dx, dy = map(int, re.search(r'\\langle (-?\d+),(-?\d+)\\rangle', label).groups())
+            reverse = label.startswith('translate')
+            dx, dy = shift_words(label.split(', then')[0 if reverse else 1])
             sx, sy = (-1, 1) if axis == 'y' else (1, -1)
-            tx, ty = (sx*dx, sy*dy) if label.startswith('translate') else (dx, dy)
+            tx, ty = (sx*dx, sy*dy) if reverse else (dx, dy)
             maps.append((sx, sy, tx, ty))
             if [(sx*x+tx, sy*y+ty) for x, y in original] == target:
                 correct.append(option['id'])
@@ -143,7 +166,7 @@ def solve(public):
         vertices = re.findall(r'([ABC])\((-?\d+),(-?\d+)\)', text)
         require([v[0] for v in vertices] == list('ABC'), 'Three labeled vertices')
         axis = re.search(r'over the ([xy])-axis', text)[1]
-        dx, dy = map(int, re.search(r'\\langle (-?\d+),(-?\d+)\\rangle', text).groups())
+        dx, dy = shift_words(text.split('then translate it')[1].split('.')[0])
         intermediate = [[int(x) * (-1 if axis == 'y' else 1), int(y) * (-1 if axis == 'x' else 1)] for _, x, y in vertices]
         final = [[x+dx, y+dy] for x, y in intermediate]
         graph = next(e for e in public['figure']['scene']['elements'] if e['type'] == 'graph')
@@ -167,15 +190,10 @@ def solve(public):
             require(sum(a*b for a, b in zip(*vectors)) == 0, 'Perpendicular legs')
     values = []
     for option in public['response']['options']:
-        expr = plain(option['label']).replace('^\\circ', '').strip('()')
-        # These expressions are affine. Compare both coefficients exactly.
-        match = re.fullmatch(r'90(?:-t)?([+-]u)?', expr)
-        require(match, 'Recognized angle expression')
-        constant = 45 if '-t' in expr else 90
-        coefficient = 1 if match[1] == '+u' else -1 if match[1] else 0
-        values.append((option['id'], (constant, coefficient)))
+        # The expressions are affine in u: two values of u fix each one exactly.
+        values.append((option['id'], tuple(angle_value(option['label'], 45, u) for u in (1, 3))))
     require(len(values) == 4 and len({v for _, v in values}) == 4, 'Distinct angle choices')
-    correct = [ident for ident, value in values if value == (45, 0)]
+    correct = [ident for ident, value in values if value == (45, 45)]
     require(len(correct) == 1, 'Exactly one angle identity')
     return correct[0]
 
@@ -193,6 +211,9 @@ def review_problem(problem):
 def self_test():
     require(affine('-7+u', F(4)) == -3, 'Positive parameter offset')
     require(affine('8-u', F(4)) == 4, 'Negative parameter offset')
+    require(affine('u', F(4)) == 4 and affine('-u', F(4)) == -4, 'Bare parameter coordinate')
+    require(shift_words('3 units right and 1 unit down') == (3, -1), 'Translation words')
+    require(angle_value('$(90-(t-u))^\\circ$', 45, 2) == 47, 'Nested angle expression')
     concave = [(-3,-1),(-1,-1),(-1,-2),(3,-2),(3,1),(1,1),(1,2),(-3,2)]
     require(rotation_shifts(concave) == [4], 'Concave boundary has a half-turn')
     for shape in [[(-3,0),(3,0),(0,4)], [(0,0),(4,0),(1,3)], [(0,0),(3,0),(3,1),(1,1),(1,3),(0,3)]]:
