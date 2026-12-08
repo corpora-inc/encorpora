@@ -40,7 +40,7 @@ export function initialValueRules(
     numerator === 1 && denominator === 2
       ? "\\frac{1}{2}"
       : String(numerator / denominator);
-  // Coefficients print as tests print them: 33 and 49.5, not 33.0 and 49.50.
+  // Coefficients print as tests print them: 40 and 52.5, not 40.0 and 52.50.
   return selected.map((s, i) => {
     const coefficient = String((values[i]!.top * 1000) / values[i]!.bottom / 1000);
     return {
@@ -134,7 +134,7 @@ export function areaFactorMeaning(r: Random): ClauseSurface {
   const answer = givenWidth ? length : width;
   const requested = givenWidth ? "length" : "width";
   const factors = r(0, 1) ? [length, width] : [width, length];
-  // A monomial factor prints first and bare, as in t(t+9), never (t)(t+9).
+  // A monomial factor prints first and bare, as in t(t+4), never (t)(t+4).
   const bare = factors.find((f) => /^\d*t$/.test(f));
   const other = factors.find((f) => f !== bare) ?? factors[1]!;
   const area = bare ? `${bare}(${other})` : `(${factors[0]})(${factors[1]})`;
