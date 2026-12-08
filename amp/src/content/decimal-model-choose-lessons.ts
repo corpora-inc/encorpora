@@ -56,9 +56,9 @@ export const decimalModelChooseLessons: Lesson[] = [
     ],
     formalTitle: "Tenths and hundredths",
     formal: [
-      "0.k is k tenths, which is k of 10 equal parts.",
-      "0.0k is k hundredths, which is k of 100 equal parts.",
-      "The point is k equal steps from 0 only when each step is the place the decimal names.",
+      "$0.k$ is $k$ tenths, which is $k$ of 10 equal parts.",
+      "$0.0k$ is $k$ hundredths, which is $k$ of 100 equal parts.",
+      "The point is $k$ equal steps from 0 only when each step is the place the decimal names.",
     ],
     pitfalls: [
       "Counting from 1 instead of from 0.",

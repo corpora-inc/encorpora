@@ -17,7 +17,7 @@ export const interestGrade8Methods: Record<string, ProblemMethod> = {
     terms: ["principal", "simple-interest", "compound-interest"],
     method: [
       "Simple interest is the rate times the principal times the number of years. Add it to the principal for the balance.",
-      "If the prompt gives A = P(1 + r) to the power t, multiply the principal by 1 plus the rate once for each year, then round once to the nearest cent.",
+      "If the prompt gives $A = P(1 + r)^t$, multiply the principal by 1 plus the rate once for each year, then round once to the nearest cent.",
       "If interest is rounded each year, add that year's interest before you start the next year.",
       "The balance gap and the interest gap are the same number, because both accounts started with the same principal.",
     ],
@@ -28,7 +28,7 @@ export const interestGrade8Methods: Record<string, ProblemMethod> = {
 
 export const interestGrade8Principles: Record<string, string> = {
   [id]:
-    "Let P be the principal and r the yearly rate as a decimal. Simple interest gives the balance P(1 + rt). Compound interest gives P(1 + r)^t before rounding to the nearest cent. At the same rate the two agree after one year, and later the compound account is ahead by the interest earned on earlier interest.",
+    "Let $P$ be the principal and $r$ the yearly rate as a decimal. Simple interest gives the balance $P(1 + rt)$. Compound interest gives $P(1 + r)^t$ before rounding to the nearest cent. At the same rate the two agree after one year, and later the compound account is ahead by the interest earned on earlier interest.",
 };
 
 export const interestGrade8Lessons: Lesson[] = [
@@ -44,8 +44,8 @@ export const interestGrade8Lessons: Lesson[] = [
     noLink: ["whole"],
     templateIds: [id],
     objectives: [
-      "Find simple interest with I = Prt.",
-      "Find a compound balance with A = P(1 + r)^t, rounded once to the cent.",
+      "Find simple interest with $I = Prt$.",
+      "Find a compound balance with $A = P(1 + r)^t$, rounded once to the cent.",
       "Subtract to find how much more compound interest earns or holds.",
     ],
     sections: [
@@ -60,7 +60,7 @@ export const interestGrade8Lessons: Lesson[] = [
     ],
     workedExample: {
       prompt:
-        "Two accounts each start with 800 dollars and earn 2.5% a year. Account S pays simple interest. Account C's balance after 3 years is A = P(1 + r)^3, rounded to the nearest cent. How much more interest does Account C earn?",
+        "Two accounts each start with 800 dollars and earn 2.5% a year. Account S pays simple interest. Account C's balance after 3 years is $A = P(1 + r)^3$, rounded to the nearest cent. How much more interest does Account C earn?",
       steps: [
         "2.5% is 0.025. Account S earns 800 × 0.025 = 20 dollars a year. After 3 years that is 60 dollars, and the balance is 860 dollars.",
         "Account C multiplies by 1.025 three times: 800 × 1.025 = 820, then 840.5, then 861.5125. Rounded to the nearest cent, the balance is 861.51 dollars.",
@@ -82,7 +82,7 @@ export const interestGrade8Lessons: Lesson[] = [
         stage: "formal",
         title: "The two formulas",
         paragraphs: [
-          "Simple balance: P(1 + rt). Compound balance before rounding: P(1 + r)^t. Here t counts the years and r is the yearly rate as a decimal.",
+          "Simple balance: $P(1 + rt)$. Compound balance before rounding: $P(1 + r)^t$. Here $t$ counts the years and $r$ is the yearly rate as a decimal.",
           "After one year the two balances match. Later, the compound account is ahead by the interest earned on earlier interest.",
         ],
       },
