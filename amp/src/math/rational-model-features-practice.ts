@@ -212,9 +212,7 @@ function doseStatements(model: Extract<RationalModel, { context: "dose" }>) {
   return {
     question: "What happens to the concentration as time grows without bound?",
     options: [
-      yes(
-        "It falls toward 0 $\\text{mg/L}$ but stays above 0.",
-      ),
+      yes("It falls toward 0 $\\text{mg/L}$ but stays above 0."),
       no(
         "It reaches 0 $\\text{mg/L}$ at the last time shown.",
         "A low, nearly flat tail does not mean the curve reaches zero.",
