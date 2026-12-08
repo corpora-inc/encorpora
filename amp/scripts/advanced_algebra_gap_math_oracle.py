@@ -11,6 +11,8 @@ def clean(text):
 
 
 def handles(public):
+    if public['templateId'] == 'exponential-model-value':
+        return public['prompt'].startswith('The function is $f(x)=')
     if public['templateId'] == 'rg-exponent-monomial-power':
         return public['prompt'].startswith('For nonzero real ')
     if public['templateId'] == 'negative-integer-power':
@@ -31,6 +33,11 @@ def choose(public, values, predicate):
 def solve(public):
     prompt = public['prompt']
     pieces = spans(prompt)
+    if public['templateId'] == 'exponential-model-value':
+        rule = clean(pieces[0]).split('=', 1)[1]
+        expected = F(0), value(rule.replace('^x', '^{0}'), {'x': F(0)})
+        values = [tuple(value(s) for s in clean(o['label']).strip('()').split(',')) for o in public['response']['options']]
+        return choose(public, values, lambda v: v == expected)
     if public['templateId'] == 'rg-exponent-monomial-power':
         expected = monomial(pieces[-1])
         values = [monomial(o['label']) for o in public['response']['options']]

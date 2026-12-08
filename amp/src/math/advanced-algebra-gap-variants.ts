@@ -2,13 +2,15 @@ import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { chooseAxes, defineAxis } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { clearSquareItem, clearSquareTasks } from "./clear-square-gap";
+import { exponentialInterceptItem } from "./exponential-intercept-gap";
 import { negativePowerItem } from "./negative-power-gap";
 import { monomialRuleItem, monomialTasks } from "./monomial-rule-gap";
-import { choice, finish, rng, type Item, type Rng } from "./number-geometry-clause-kit";
+import { choice, finish, rng, shuffled, type Item, type Rng } from "./number-geometry-clause-kit";
 import { abs, add, coefficient, div, eq, m, mul, neg, nz, q, signedTerm, sub, tex, type Q } from "./advanced-algebra-gap-kit";
 
 export const advancedAlgebraGapEntries: Record<string, { since: number; tasks: readonly string[] }> = {
   "absolute-value-transformed-equation": { since: 2, tasks: ["absolute-output-difference"] },
+  "exponential-model-value": { since: 2, tasks: ["exponential-symbolic-intercept"] },
   "negative-integer-power": { since: 2, tasks: ["negative-power-reciprocal", "negative-power-products"] },
   "rg-exponent-monomial-power": { since: 2, tasks: monomialTasks },
   "solve-square-cube-equation": { since: 3, tasks: clearSquareTasks },
@@ -57,13 +59,16 @@ export function absoluteOutputItem(r: Rng, representation: string, domain: strin
     ];
     const wrong = wrongs.filter((w, i) => !eq(f(w.value), target) && !wrongs.slice(0, i).some(v => eq(v.value, w.value)));
     if (wrong.length < 3) continue;
+    const matchingForm = shuffled(r, wrong.filter(w => w.value.d === u.d))[0];
+    if (!matchingForm) continue;
+    const selected = [matchingForm, ...shuffled(r, wrong.filter(w => w !== matchingForm)).slice(0, 2)];
     const inner = representation === "like-terms"
       ? `${coefficient(q(p)) || "1"}x-(${coefficient(q(other)) || "1"}x)`
       : `${coefficient(q(b))}x${signedTerm(q(c))}`;
     const rule = `${coefficient(q(a))}|${inner}|${signedTerm(q(d))}`;
     return {
       prompt: `Let $f(x)=${rule}$. Which listed value of $u$ satisfies $f(${tex(t)})-f(u)=${tex(difference)}$?`,
-      ...choice(r, m(tex(u)), wrong.map(w => ({ label: m(tex(w.value)), feedback: w.feedback }))),
+      ...choice(r, m(tex(u)), selected.map(w => ({ label: m(tex(w.value)), feedback: w.feedback }))),
       hint: `Substitute $x=${tex(t)}$ into the rule first. Evaluate inside the absolute-value bars before using the difference of outputs.`,
       explanation: [
         ...(representation === "like-terms" ? [`Combine the like terms: $${inner}=${coefficient(q(b))}x$.`] : []),
@@ -88,9 +93,10 @@ export function advancedAlgebraGapProblem(meta: TemplateMetadata, seed: string, 
     }),
   })["advanced-task"];
   if (task === "legacy") return null;
-  const axes: Record<string, string> = task.startsWith("monomial-") ? chooseAxes(meta.id, seed, {
-    variables: defineAxis("variables", ["two", "three"]),
+  const axes: Record<string, string> = task === "exponential-symbolic-intercept" ? {} : task === "monomial-denominator-power" ? chooseAxes(meta.id, seed, {
     representation: defineAxis("representation", ["power-over-factor", "reciprocal-product"]),
+  }) : task.startsWith("monomial-") ? chooseAxes(meta.id, seed, {
+    variables: defineAxis("variables", ["two", "three"]),
   }) : task.startsWith("negative-power-") ? {} : task.startsWith("clear-square-") ? chooseAxes(meta.id, seed, {
     "answer-format": defineAxis("answer-format", ["one-input", "all-roots"]),
     "number-domain": defineAxis("number-domain", ["integer", "rational"]),
@@ -99,7 +105,8 @@ export function advancedAlgebraGapProblem(meta: TemplateMetadata, seed: string, 
     "number-domain": defineAxis("number-domain", ["integer", "rational"]),
   });
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = task.startsWith("monomial-") ? monomialRuleItem(r, task, axes.variables!, axes.representation!)
+  const item = task === "exponential-symbolic-intercept" ? exponentialInterceptItem(r)
+    : task.startsWith("monomial-") ? monomialRuleItem(r, task, axes.variables!, axes.representation!)
     : task.startsWith("negative-power-") ? negativePowerItem(r, task)
     : task.startsWith("clear-square-")
     ? clearSquareItem(r, task, axes["answer-format"]!, axes["number-domain"]!)

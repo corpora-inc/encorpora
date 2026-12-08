@@ -634,10 +634,9 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["nonlinear.input-output"],
       demand:
         "Find the y-intercept of a vertically shifted exponential function with a negative coefficient",
-      status: "partial",
-      templateIds: ["function-graph-features", "exponential-model-value"],
-      limitations:
-        "function-graph-features reads intercepts of shifted exponentials but is not SAT-eligible; exponential-model-value evaluates unshifted models.",
+      status: "covered",
+      templateIds: ["exponential-model-value"],
+      limitations: "",
     },
     {
       section: "Math module 2",

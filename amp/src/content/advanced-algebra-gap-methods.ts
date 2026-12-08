@@ -45,6 +45,16 @@ export const advancedAlgebraGapMethods: Record<string, ProblemMethod> = {
   "clear-square-coefficient": clearSquare,
   "clear-square-denominator": clearSquare,
   "clear-square-function": clearSquare,
+  "exponential-symbolic-intercept": {
+    goal: "Find the vertical-axis intercept from an exponential rule.",
+    intuition: "An intercept is where a graph meets an axis. On the vertical axis the horizontal coordinate is zero, so evaluate the function at zero.",
+    method: [
+      "Substitute zero for the input. A positive nonzero base raised to the zero power equals 1.",
+      "Multiply by the signed coefficient and add the outside shift.",
+      "Write an ordered pair with zero first and the calculated output second.",
+    ],
+    watch: "The outside shift alone is not the intercept. Include the coefficient, with its sign.",
+  },
   "negative-power-products": negativePower,
   "negative-power-reciprocal": negativePower,
   "monomial-denominator-power": monomials,

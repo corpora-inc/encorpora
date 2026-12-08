@@ -217,7 +217,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "expected-value": ["distribution.expectation"],
   "exponential-log-solution": ["logarithm.solve"],
   "exponential-model-rule": ["exponential.context"],
-  "exponential-model-value": ["exponential.context"],
+  "exponential-model-value": ["exponential.context", "nonlinear.input-output"],
   "exponential-overtakes": ["bivariate.growth"],
   "exponential-time-scale": ["exponential.context", "exponential.form"],
   "factor-partner": ["number.factor-pairs"],
