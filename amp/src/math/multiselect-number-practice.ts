@@ -2,6 +2,7 @@ import { withArticle } from "./agreement";
 import type { GeneratedProblem } from "./contracts";
 import { dispatch, gcd, pick } from "./chain-kit";
 import { clauseAxis } from "./fraction-clause-variants";
+import { coarseFractionPairs } from "./num-seven-gap";
 import { numberLine } from "./scene/author";
 import type { Random } from "./variation/axes";
 import { orientationAxis } from "./variation/orientation";
@@ -348,10 +349,11 @@ export const fractionLineNamesTemplate = {
     gradeBand: "3–5",
     difficultyOffset: 0.2,
     description:
-      "Read a point on a zero-to-one number line cut into equal parts and select every fraction that names it, in the ticks' unit and in an equivalent form.",
+      "Read a point on a zero-to-one number line cut into equal parts and select every fraction that names it, in the ticks' unit and in an equivalent form. On a line cut into 3, 4, or 5 parts, choose the pair of fractions that names the point.",
   }),
-  version: 2,
+  version: 3,
   reprintsFrom: 1,
+  requiredResponseCapabilities: ["multi-select-v1", "single-choice-v1"],
 };
 
 function fractionLineNames(r: Random) {
@@ -971,7 +973,7 @@ export const multiselectNumberTemplates = [
   factGridTemplate,
   equalFactorTemplate,
 ] as const;
-export const multiselectNumberGenerate = dispatch(
+const multiselectDispatch = dispatch(
   multiselectNumberTemplates,
   Object.fromEntries(
     Object.entries(families).map(([id, f]) => [
@@ -983,3 +985,13 @@ export const multiselectNumberGenerate = dispatch(
     ]),
   ),
 );
+export const multiselectNumberGenerate = (
+  templateId: string,
+  seed: string,
+): GeneratedProblem => {
+  if (templateId === "fraction-line-names-select") {
+    const coarse = coarseFractionPairs(seed);
+    if (coarse) return coarse;
+  }
+  return multiselectDispatch(templateId, seed);
+};

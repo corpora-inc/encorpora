@@ -229,10 +229,10 @@ export const staar2024Grade4 = defineLedger(
       archetypeIds: ["fractions.number-line", "fractions.equivalent"],
       demand:
         "Choose the two fractions that name a point two thirds along a zero-to-one number line",
-      status: "partial",
-      templateIds: ["fraction-line-position", "fraction-equivalence-choice"],
+      status: "covered",
+      templateIds: ["fraction-line-names-select"],
       limitations:
-        "fraction-line-position reads one fraction at a point; naming it also as an equivalent fraction in sixths is not practiced.",
+        "fraction-line-names-select chooses the pair of fractions that name a point on a line cut into 3, 4, or 5 equal parts, including the name made by cutting each part in half.",
     },
     {
       item: { number: "18", page: "rationale PDF p.19" },

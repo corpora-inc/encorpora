@@ -227,7 +227,38 @@ def verdicts(public):
     return VERDICTS[public['templateId']](public)
 
 
+def coarse_pair(public):
+    """One choice whose two fractions both name the marked point."""
+    (line,) = [e for e in kit.elements(public) if e['type'] == 'numberLine']
+    parts = line['denominator']
+    mark = line['marks'][0]
+    require(line['min'] == 0 and line['max'] == 1 and len(line['marks']) == 1, 'One point on 0 to 1')
+    scaled = mark['at'] * parts
+    count = round(scaled)
+    require(abs(scaled - count) < 1e-9 and 0 < count < parts, 'Point is not on a mark')
+    position = Fraction(count, parts)
+    hits = []
+    seen = []
+    options = public['response']['options']
+    require(public['response']['kind'] == 'choice' and len(options) == 4, 'Four pair choices')
+    for option in options:
+        fracs = re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', option['label'])
+        require(len(fracs) == 2, 'Each choice is a pair of fractions')
+        written = [(int(a), int(b)) for a, b in fracs]
+        require(len(set(written)) == 2, 'A pair repeats one fraction')
+        values = [Fraction(a, b) for a, b in written]
+        seen.append(tuple(sorted(values)))
+        if all(value == position for value in values):
+            require(set(written) == {(count, parts), (2 * count, 2 * parts)}, 'The pair is not the line name and its double')
+            hits.append(option['id'])
+    require(len(hits) == 1, 'Exactly one pair names the point')
+    require(len(set(seen)) == len(seen), 'Two choices are the same pair')
+    return hits[0]
+
+
 def solve(public):
+    if public['templateId'] == 'fraction-line-names-select' and public['response']['kind'] == 'choice':
+        return coarse_pair(public)
     return kit.answer(public, verdicts(public))
 
 
@@ -298,6 +329,18 @@ extra mathematical claim before or after those verdicts, must not be ignored.
 
 
 def review_problem(problem):
+    public = problem['public']
+    if public['templateId'] == 'fraction-line-names-select' and public['response']['kind'] == 'choice':
+        expected = coarse_pair(public)
+        require(problem['answer'] == expected, 'Wrong pair')
+        steps = problem['explanation']
+        require(problem['hint'] and len(steps) >= 2, 'Explanation or hint missing')
+        label = next(o['label'] for o in public['response']['options'] if o['id'] == expected)
+        for frac in re.findall(r'\\frac\{\d+\}\{\d+\}', label):
+            require(any(frac in step for step in steps), 'Explanation omits a name of the point')
+        feedback = problem.get('choiceFeedback') or {}
+        require(set(feedback) == {o['id'] for o in public['response']['options']} - {expected}, 'Every distractor needs feedback')
+        return expected
     return kit.review(problem, verdicts, explanation_frame)
 
 
