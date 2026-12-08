@@ -249,10 +249,10 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["nonlinear.transform"],
       demand:
         "Choose the table of values for a factored cubic shifted down, evaluated at its zeros",
-      status: "partial",
-      templateIds: ["transform-point", "zeros-from-factors"],
+      status: "covered",
+      templateIds: ["transform-point"],
       limitations:
-        "transform-point follows one point through a shift (numeric); zeros-from-factors reads zeros. No template asks to choose a table for a shifted polynomial.",
+        "transform-point chooses the table of a factored cubic after a vertical shift, at the three zeros, including outputs that move the inputs or use the opposite shift.",
     },
     {
       section: "Math module 1",

@@ -7,6 +7,10 @@ import { random, shuffle, type Random } from "./distribution-practice";
 import { f as fn, graph, lineTable, scene as sceneOf } from "./scene/author";
 import { CARD, problemOf, type Candidate } from "./figure-choice-practice";
 import { axisRecord, chooseAxes, defineAxis } from "./variation/axes";
+import {
+  reciprocalFamilyAxis,
+  reciprocalShiftProblem,
+} from "./shift-recovery-variants";
 
 /** Families answered by choosing one of several drawn graphs
  * (figure-choice-v1) whose options are SETS OF POINTS or SHIFTED COPIES of a
@@ -40,13 +44,14 @@ export const figureChoiceFormatsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "graph-after-shift",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Choose the graph of a shifted graph",
     skillId: "function-transformations",
     gradeBand: "9–12",
     ...figures,
     description:
-      "From the graph of $f$, choose the graph of $f(x) + k$, $f(x - h)$ or both, or of $f$ moved up, down, left or right, for a line, an absolute-value graph, a parabola or a zigzag, among graphs moved the wrong way or only partly.",
+      "From the graph of $f$, choose the graph of $f(x) + k$, $f(x - h)$ or both, or of $f$ moved up, down, left or right, for a line, an absolute-value graph, a parabola or a zigzag, among graphs moved the wrong way or only partly. Also choose the nonnegative branch of a rational function after a vertical shift.",
   },
 ];
 
@@ -566,6 +571,7 @@ export const shiftAxes = {
     "both",
   ] as const),
   phrasing: defineAxis("phrasing", ["words", "notation"] as const),
+  family: reciprocalFamilyAxis,
 } as const;
 type Base =
   | { shape: "line"; m: number; b: number }
@@ -733,9 +739,13 @@ const notation = (h: number, k: number) => {
   return `f(${inner})${outer}`;
 };
 function graphAfterShift(seed: string, salt: string): GeneratedProblem {
-  const meta = figureChoiceFormatsTemplates[2]!;
+  const catalog = figureChoiceFormatsTemplates[2]!;
+  // The public id stays the version-1 hash so stored problems keep their ids.
+  const meta = { ...catalog, version: 1 as const };
   const r = random(meta.id, salt);
   const axes = chooseAxes(meta.id, seed, shiftAxes);
+  if (axes.family === "reciprocal")
+    return reciprocalShiftProblem(meta, seed, r);
   const kind = axes["shift-kind"];
   const shape = axes["base-shape"];
   const amount = () => (r(0, 1) ? 1 : -1) * r(1, kind === "both" ? 2 : 3);
@@ -956,16 +966,24 @@ export function generateFigureChoiceFormatsProblem(
         throw error;
     }
   if (!problem) throw new Error(`${templateId}: no instance for ${seed}`);
-  const axes = chooseAxes(
-    templateId,
-    seed,
-    figureChoiceFormatsAxes[templateId as keyof typeof figureChoiceFormatsAxes],
-  );
+  const spec =
+    figureChoiceFormatsAxes[templateId as keyof typeof figureChoiceFormatsAxes];
+  const axes = chooseAxes(templateId, seed, spec);
+  const recorded: Record<string, string> = {};
+  const idParts: string[] = [];
+  const family = "family" in axes ? axes.family : undefined;
+  for (const [key, axis] of Object.entries(spec)) {
+    const value = axes[key as keyof typeof axes] as string;
+    if (axis.silentLegacy && value === axis.legacy) continue;
+    if (family === "reciprocal" && key !== "family") continue;
+    recorded[key] = value;
+    idParts.push(value);
+  }
   return {
     ...problem,
     variant: {
-      id: Object.values(axes).join("-"),
-      axes: axisRecord(axes as Record<string, string>),
+      id: idParts.join("-"),
+      axes: axisRecord(recorded),
     },
   };
 }

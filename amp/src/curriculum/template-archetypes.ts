@@ -270,7 +270,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "gcf-factor-sum": ["number.gcf"],
   "geometric-design-constraint": ["measure.design-constraint"],
   "geometric-model-choice": ["measure.model-choice"],
-  "geometric-rule-forms": ["sequence.rule-forms"],
+  "geometric-rule-forms": ["sequence.geometric", "sequence.rule-forms"],
   "geometric-sequence": ["sequence.geometric"],
   "geometric-sequence-as-function": ["sequence.rule-forms"],
   "geometric-sequence-rule": ["sequence.geometric"],

@@ -107,6 +107,17 @@ def function_of(element):
         elif fn["f"] == "abs":
             a, h, k = (scene_number(fn.get(key, 0)) for key in ("a", "h", "k"))
             parts.append(lambda x, a=a, h=h, k=k: a * abs(x - h) + k)
+        elif fn["f"] == "rational":
+            num = [scene_number(v) for v in fn["num"]]
+            den = [scene_number(v) for v in fn["den"]]
+
+            def rational(x, num=num, den=den):
+                d = sum(v * x ** i for i, v in enumerate(den))
+                if d == 0:
+                    return None
+                return sum(v * x ** i for i, v in enumerate(num)) / d
+
+            parts.append(rational)
         else:
             raise ValueError(f"Unsupported curve {fn['f']}")
     segments = element.get("segments", [])
@@ -134,6 +145,11 @@ def profile(function):
 
 def read_move(prompt):
     """(h, k): h right and k up, from words or from f(x - h) + k."""
+    prompt = prompt.replace(" for $x \\ge 0$", "")
+    prompt = prompt.replace(
+        "The graph of the rational function $f$ is shown",
+        "The graph of $y = f(x)$ is shown",
+    )
     match = re.fullmatch(r"The graph of \$y = f\(x\)\$ is shown\. Which graph shows \$y = f\((x(?: [-+] \d+)?)\)(?: ([-+]) (\d+))?\$\?", prompt)
     if match:
         inner = re.fullmatch(r"x(?: ([-+]) (\d+))?", match.group(1))
@@ -177,6 +193,10 @@ def review_shift_label(option):
     vee = re.fullmatch(rf"A V-shaped graph opening (up|down) with its vertex at {POINT}\.", label)
     para = re.fullmatch(rf"A parabola opening (up|down) with its vertex at {POINT}\.", label)
     zig = re.fullmatch(r"A zigzag through the points (.+)\.", label)
+    branch = re.fullmatch(
+        rf"To the right of the y-axis, a curve (falling|rising) toward the horizontal line y = ({NUM}) and passing through {POINT}\.",
+        label,
+    )
     if line:
         pts = points_of_label(label)
         require(all(function(x) == y for x, y in pts), f"{label!r}: a point is off the line")
@@ -194,6 +214,13 @@ def review_shift_label(option):
         pts = points_of_label(label)
         require(pts == drawn_points(element), f"{label!r}: drawn points differ")
         require(all(function(x) == y for x, y in pts), f"{label!r}: a point is off the zigzag")
+    elif branch:
+        direction, level = branch.group(1), text_number(branch.group(2))
+        px, py = text_number(branch.group(3)), text_number(branch.group(4))
+        require(function(px) == py, f"{label!r}: the named point is off the curve")
+        slope = (function(F(4)) - level) * 4
+        require(function(F(2)) == level + slope / 2, f"{label!r}: not a shift of a/x")
+        require((slope > 0) == (direction == "falling"), f"{label!r}: direction")
     else:
         raise ValueError(f"Unrecognized description {label!r}")
 

@@ -341,10 +341,10 @@ export const satPractice11 = defineLedger(
       archetypeIds: ["nonlinear.transform"],
       demand:
         "Recover an exponential function's constant from the graph of its vertical translation",
-      status: "partial",
+      status: "covered",
       templateIds: ["transform-equation"],
       limitations:
-        "Parents are absolute value, cube, square root and similar, applied forward; no exponential parent and no recovering f from the graph of f(x) + c.",
+        "transform-equation recovers the constant of an exponential from the graph of a vertical shift. The choices share the power and differ in the constant.",
     },
     {
       section: "Math module 1",

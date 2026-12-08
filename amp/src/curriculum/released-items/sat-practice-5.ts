@@ -233,10 +233,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["nonlinear.transform"],
       demand:
         "Choose the graph of f(x) + k given the graph of a rational function",
-      status: "partial",
-      templateIds: ["transform-equation", "transform-point"],
+      status: "covered",
+      templateIds: ["graph-after-shift"],
       limitations:
-        "graph-after-shift chooses shifted graphs of lines, absolute-value graphs, parabolas and zigzags; the graph of a rational function shifted vertically is not drawn, because its asymptote labels crowd the axis labels.",
+        "graph-after-shift draws the nonnegative branch of a rational function and that branch moved up or down, on a grid that includes the origin.",
     },
     {
       section: "Math module 1",
