@@ -6,12 +6,7 @@ import {
   generatedProblemSchema,
   responseCapabilities,
 } from "../src/math/contracts";
-import {
-  generateProblem,
-  generateProblemFor,
-  gradeAnswer,
-  templates,
-} from "../src/math/engine";
+import { generateProblem, gradeAnswer, templates } from "../src/math/engine";
 import { clauseFamilies } from "../src/math/clause-variants";
 import { clauseExtensions, clauseProblem } from "../src/math/clause-extensions";
 import {
@@ -130,30 +125,6 @@ test("normal dispatch reaches every clause and mixed-format metadata excludes un
       const kind = p.public.response.kind;
       if (kind !== "number" && kind !== "fraction") {
         const required = forKind[kind];
-        if (meta.fallbackCapabilities) {
-          const available = responseCapabilities.filter((c) => c !== required);
-          if (
-            clientCanDraw(meta, {
-              ...capabilities,
-              responseCapabilities: available,
-            })
-          ) {
-            const fallback = generateProblemFor(
-              id,
-              p.public.seed,
-              figureCapabilities,
-              undefined,
-              available,
-            );
-            const response = fallback.public.response.kind;
-            assert.ok(
-              response === "number" ||
-                response === "fraction" ||
-                available.includes(forKind[response]),
-            );
-          }
-          continue;
-        }
         assert.equal(
           clientCanDraw(meta, {
             ...capabilities,

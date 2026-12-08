@@ -65,13 +65,18 @@ test("an earlier stage due at the same moment goes first", () => {
   assert.equal(wait(ago(5), { earlierDue: true })!.reason, "recent-message");
 });
 
-test("welcome before first result before the free start's end before progress before nudge", () => {
+test("welcome before first result before the free start's end before progress before nudge, then the reminders", () => {
+  // The reminders (#2757) follow the nudge, so no live stage waits for one
+  // (ledger.ts STAGE_ORDER).
   assert.deepEqual(STAGE_ORDER, [
     "welcome",
     "first_result",
     "trial_end",
     "progress",
     "nudge",
+    "after_trial",
+    "come_back",
+    "quiet_workbook",
   ]);
   assert.deepEqual(stagesBefore("welcome"), []);
   assert.deepEqual(stagesBefore("first_result"), ["welcome"]);

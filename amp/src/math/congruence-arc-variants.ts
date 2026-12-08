@@ -670,7 +670,13 @@ export function parallelogramPartsItem(
       ]),
       figure: {
         kind: "scene",
-        scene: scene(...elements).build({ width: 320, maxHeight: 320 }),
+        // Read aloud: the figure is drawn from primitives, so this title is
+        // its whole spoken description. Givens only.
+        scene: scene(...elements).build({
+          title: `Parallelogram ${names.join("")} with diagonals ${pn}${rn} (dashed) and ${sn}${qn} meeting at T. Angle ${pn}${sn}${qn} is marked (${sceneExpression(a, b)})° and angle ${rn}${qn}${sn} is marked (${sceneExpression(c, d)})°`,
+          width: 320,
+          maxHeight: 320,
+        }),
       },
       hint: `Start with Part 1: distinguish a whole diagonal from a diagonal half ending at $T$. For Part 2, locate the angle labeled $(${first})^\\circ$ and the opposite parallel side.`,
       explanation: [
