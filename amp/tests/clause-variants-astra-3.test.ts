@@ -9,6 +9,14 @@ import {
 import { generateProblem, gradeAnswer, templates } from "../src/math/engine";
 import { clauseExtensions, clauseProblem } from "../src/math/clause-extensions";
 import {
+  beforeCircleGapMetadata,
+  circleGapEntries,
+} from "../src/math/circle-gap-variants";
+import {
+  beforeCongruenceArcMetadata,
+  congruenceArcEntries,
+} from "../src/math/congruence-arc-variants";
+import {
   triangleProofProblem,
   triangleProofVariants,
 } from "../src/math/geometric-proof-clauses";
@@ -41,13 +49,13 @@ test("every clause surface validates, has a credited key, and replays determinis
         assert.deepEqual(p, clauseProblem(meta, seed, variant));
         assert.ok(!gradeAnswer(p, "not-an-answer"));
       }
+    const before =
+      beforeCircleGapMetadata(beforeCongruenceArcMetadata(meta)).version - 1;
     assert.equal(
-      withTemplateVersion(meta.version - 1, () =>
-        clauseProblem(meta, "old-seed"),
-      ),
+      withTemplateVersion(before, () => clauseProblem(meta, "old-seed")),
       null,
     );
-    const legacy = generateProblem(id, "old-seed", meta.version - 1);
+    const legacy = generateProblem(id, "old-seed", before);
     assert.ok(!legacy.variant?.axes?.clause);
   }
   assert.deepEqual(errors, []);
@@ -117,7 +125,16 @@ test("normal dispatch reaches every clause and mixed-format metadata excludes un
         );
       }
     }
-    assert.deepEqual([...seen].sort(), [...extension.variants].sort(), id);
+    const added = congruenceArcEntries[id];
+    assert.deepEqual(
+      [...seen].sort(),
+      [
+        ...extension.variants,
+        ...(circleGapEntries[id]?.tasks ?? []),
+        ...(added ? [added.task] : []),
+      ].sort(),
+      id,
+    );
     for (const seed of ["", "x".repeat(129)])
       assert.throws(() => generateProblem(id, seed), /Seed/);
   }

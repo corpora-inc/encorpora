@@ -6,7 +6,11 @@ import {
 } from "./circle-gap-variants";
 import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
-import { beforeCongruenceArcMetadata, congruenceArcProblem, withCongruenceArcMetadata } from "./congruence-arc-variants";
+import {
+  beforeCongruenceArcMetadata,
+  congruenceArcProblem,
+  withCongruenceArcMetadata,
+} from "./congruence-arc-variants";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";

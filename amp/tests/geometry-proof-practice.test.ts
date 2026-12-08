@@ -117,12 +117,22 @@ const regressionCases: Record<string, string[]> = {
 const ids = proofConstructionTemplates.map((t) => t.id);
 const metadata = new Map(proofConstructionTemplates.map((t) => [t.id, t]));
 const seeds = Array.from({ length: 400 }, (_, i) => `gp:${i}`);
-const originalVersion = (id: string) => ["parallelogram-property-consequences", "compass-straightedge-reasoning"].includes(id) ? 1 : undefined;
+const originalVersion = (id: string) =>
+  [
+    "parallelogram-property-consequences",
+    "compass-straightedge-reasoning",
+  ].includes(id)
+    ? 1
+    : undefined;
 
 function parts(templateId: string, seed: string) {
   // This suite compares the original model to its original single-choice surface.
   // Added task surfaces have their own independent oracle and grading sweeps.
-  const generated = generateProblem(templateId, seed, originalVersion(templateId));
+  const generated = generateProblem(
+    templateId,
+    seed,
+    originalVersion(templateId),
+  );
   const response = generated.public.response;
   assert.equal(response.kind, "choice");
   if (response.kind !== "choice") throw new Error("choice expected");
