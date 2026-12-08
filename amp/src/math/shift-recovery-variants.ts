@@ -1,6 +1,6 @@
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import type { Random } from "./distribution-practice";
-import { CARD, problemOf } from "./figure-choice-practice";
+import { CARD, problemOf, type Candidate } from "./figure-choice-practice";
 import type { Case, Choice } from "./algebra-one-kit";
 import { act, f, graph, scene as sceneOf, step } from "./scene/author";
 import {
@@ -215,9 +215,7 @@ export function reciprocalShiftProblem(
     {
       level: extra,
       why: (name: string) =>
-        extra === 0
-          ? `${name} drops the horizontal level to 0. The shift moves the level the curve already has; it does not erase it.`
-          : `${name} moves the curve ${extra - q > 0 ? "up" : "down"} ${units(Math.abs(extra - q))}. The shift is ${units(Math.abs(k))} ${k > 0 ? "up" : "down"}.`,
+        `${name} moves the curve ${extra - q > 0 ? "up" : "down"} ${units(Math.abs(extra - q))}. The shift is ${units(Math.abs(k))} ${k > 0 ? "up" : "down"}.`,
     },
   ];
   const draw = (level: number, color: "accent" | "ink") =>
