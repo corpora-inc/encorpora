@@ -207,11 +207,11 @@ export const mcasGrade10 = defineLedger(
       standards: ["G-CO.C.11"],
       archetypeIds: ["proof.parallelogram"],
       demand:
-        "Judge a statement false about a parallelogram's sides and diagonals and find x from angle expressions at the diagonals, in two parts",
-      status: "partial",
+        "Judge a segment-congruence statement false and solve equal alternate interior angle expressions at opposite parallelogram vertices, in two parts",
+      status: "covered",
       templateIds: ["parallelogram-property-consequences"],
       limitations:
-        "The family finds measures from parallelogram properties; the false-statement choice, angle expressions meeting at the diagonals and linked scoring are not practiced.",
+        "The claims-and-transversal task jointly scores the false segment claim and the rational solution of the diagonal-transversal angle equation using multi-part-choice-v1.",
     },
     {
       section: "Session 1",

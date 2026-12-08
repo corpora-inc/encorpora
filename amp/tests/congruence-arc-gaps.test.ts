@@ -3,7 +3,7 @@ import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, figureCapabilities, responseCapabilities } from "../src/math/contracts";
-import { congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
+import { congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, parallelogramPartsItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
 import { finish, rng } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { typographyIssues } from "./fixtures/math-typography";
@@ -21,6 +21,12 @@ test("200 seeds per geometry task have one independently computed answer and dis
       assert.equal(p.public.response.options.length, 4);
       assert.equal(new Set(p.public.response.options.map(o => o.label)).size, 4);
       for (const o of p.public.response.options) assert.equal(gradeAnswer(p, o.id), o.id === p.answer);
+    } else if (p.public.response.kind === "multi-part-choice") {
+      const answer = JSON.parse(p.answer);
+      assert.equal(p.public.response.blanks.length, 2);
+      for (const blank of p.public.response.blanks) for (const o of blank.options)
+        assert.equal(gradeAnswer(p, JSON.stringify({...answer, [blank.id]: o.id})), o.id === answer[blank.id]);
+      assert.equal(gradeAnswer(p, JSON.stringify({part1:answer.part1})), false);
     }
   }
   const oracle = spawnSync("python3", ["scripts/congruence_arc_math_oracle.py"], {
@@ -28,6 +34,15 @@ test("200 seeds per geometry task have one independently computed answer and dis
   });
   assert.equal(oracle.status, 0, oracle.stderr + oracle.stdout);
   assert.match(oracle.stdout, new RegExp(`${records.length} problems passed`));
+});
+
+test("linked parallelogram acceptance case uses alternate interior angles and a rational solution", () => {
+  const item = parallelogramPartsItem(rng("acceptance", "parallelogram"), { L: 12, l: 4, theta: 32, p: 2, q: 3, a: 48, c: 18 });
+  const p = finish(meta("parallelogram-property-consequences"), "parallelogram", "claims-and-transversal", item);
+  const result = spawnSync("python3", ["scripts/congruence_arc_math_oracle.py"], { input: JSON.stringify(p), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  if (item.response.kind !== "multi-part-choice") throw Error("Expected linked choices");
+  assert.deepEqual(item.response.blanks[1]!.options.map(o=>o.label).sort(), ["$x=\\frac{2}{3}$", "$x=\\frac{3}{2}$", "$x=\\frac{80}{33}$", "$x=\\frac{10}{33}$"].sort());
 });
 
 test("new tasks are reachable, vary answer positions, have lessons, and fall back for old clients", () => {

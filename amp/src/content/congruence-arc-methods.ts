@@ -1,6 +1,16 @@
 import type { ProblemMethod } from "./problem-lessons";
 
 export const congruenceArcMethods: Record<string, ProblemMethod> = {
+  "claims-and-transversal": {
+    goal: "Judge segment claims and solve the angle equation in one parallelogram.",
+    intuition: "A parallelogram has two pairs of parallel opposite sides. Opposite sides have equal lengths, and each diagonal cuts the other into equal halves.",
+    method: [
+      "Separate whole diagonals from their halves. Equal full diagonals characterize a rectangle among parallelograms.",
+      "Locate the parallel sides crossed by the marked diagonal. The angles inside the parallel lines on opposite sides of this diagonal are equal.",
+      "Set the two angle expressions equal, collect variable terms, and divide. Substitute to check both angles.",
+    ],
+    watch: "The marked angles occur at opposite vertices, not at the diagonals' intersection. Their equality comes from parallel sides.",
+  },
   "consistent-length-set": {
     goal: "Choose four side lengths that fit the given similar triangles.",
     intuition: "Similar triangles have equal matching angles and one common multiplier between matching side lengths. The vertex order tells which sides match.",

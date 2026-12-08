@@ -1,7 +1,7 @@
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { chooseAxes, defineAxis } from "./variation/axes";
-import { choice, finish, pick, rng, shuffled, type Item, type Rng } from "./number-geometry-clause-kit";
+import { choice, finish, fracTex, fraction, gcd, parts, pick, rng, shuffled, type Item, type Rng } from "./number-geometry-clause-kit";
 import { around, scene } from "./scene/author";
 import type { Element, Point } from "./scene/spec";
 
@@ -11,6 +11,7 @@ export const congruenceArcEntries: Record<string, {
   task: string;
   capability: NonNullable<TemplateMetadata["requiredResponseCapability"]>;
 }> = {
+  "parallelogram-property-consequences": { since: 2, task: "claims-and-transversal", capability: "multi-part-choice-v1" },
   "similar-triangles-side": { since: 2, task: "consistent-length-set", capability: "single-choice-v1" },
   "triangle-congruence-criteria": { since: 2, task: "decide-after-aa", capability: "single-choice-v1" },
 };
@@ -64,6 +65,67 @@ const pointLabels = (names: string[], points: Point[]): Element[] => names.map((
   type: "text", id: `name-${text}`, at: points[i]!, text, font: "math", place: around(10, 18), halo: true,
 }));
 
+export function parallelogramPartsItem(r: Rng, fixed?: { L: number; l: number; theta: number; p: number; q: number; a: number; c: number }): Item {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const L = fixed?.L ?? r(8,16), l = fixed?.l ?? r(2,6), theta = fixed?.theta ?? r(25,65);
+    const p = fixed?.p ?? r(1,12), q = fixed?.q ?? pick(r,[1,2,3,4]);
+    const a = fixed?.a ?? r(3,60), c = fixed?.c ?? r(2,a-1);
+    const b = theta*q-a*p, d = theta*q-c*p;
+    const values = [[p,q], [q,p], [180*q-b-d, q*(a+c)], [d-b,q*(a+c)]] as const;
+    if (a === c || Math.abs(b/q) > 90 || Math.abs(d/q) > 90 || new Set(values.map(([n,d])=>fraction(n,d))).size !== 4) continue;
+    // Keep an integer answer from being the only integer-form choice.
+    if (p % q === 0 && !values.slice(1).some(([n,d]) => n % d === 0)) continue;
+    const P = polar(l,theta), Q: Point = [L,0], S: Point = [0,0], R: Point = [L-P[0],-P[1]], T: Point = [L/2,0];
+    const distance = (u: Point,v: Point) => Math.hypot(u[0]-v[0],u[1]-v[1]);
+    if (Math.abs(distance(P,R)-L) < 0.5 || Math.abs(distance(P,Q)-l) < 0.5 || P[1]/L < 0.17) continue;
+    const names = shuffled(r, ["E","F","G","H"]), [pn,qn,rn,sn] = names;
+    const rotation = r(0,23)*15, rot = (v: Point): Point => {
+      const [co,si] = polar(1,rotation);
+      return [v[0]*co-v[1]*si, v[0]*si+v[1]*co];
+    };
+    const offsetText = (n: number) => n === 0 ? "" : `${n < 0 ? "-" : "+"}${fracTex(Math.abs(n),q)}`;
+    const first = `${a}x${offsetText(b)}`, second = `${c}x${offsetText(d)}`;
+    const points = [P,Q,R,S,T].map(rot);
+    const sceneExpression = (coef: number, offset: number) => `${coef}x${offset === 0 ? "" : `${offset < 0 ? "−" : "+"}${fraction(Math.abs(offset),q)}`}`;
+    const anchorS = rot([L*0.12, P[1]+1.5]), anchorQ = rot([L*0.88,-P[1]-1.5]);
+    const arcS = rot(polar(0.75,theta/2)), shiftQ = polar(0.75,180+theta/2);
+    const arcQ = rot([L+shiftQ[0],shiftQ[1]]);
+    const elements: Element[] = [
+      { type: "polyline", id: "parallelogram", points: points.slice(0,4), closed: true },
+      { type: "segment", id: "diagonal-pr", from: points[0]!, to: points[2]!, dash: "dash" },
+      { type: "segment", id: "diagonal-sq", from: points[3]!, to: points[1]! },
+      { type: "arc", id: "angle-s", center: points[3]!, r: 0.75, from: rotation, to: rotation+theta, stroke: "accent" },
+      { type: "arc", id: "angle-q", center: points[1]!, r: 0.75, from: rotation+180, to: rotation+180+theta, stroke: "accent" },
+      { type: "segment", id: "leader-s", from: anchorS, to: arcS, stroke: "muted", width: 0.75 },
+      { type: "segment", id: "leader-q", from: anchorQ, to: arcQ, stroke: "muted", width: 0.75 },
+      { type: "text", id: "angle-s-label", at: anchorS, text: `(${sceneExpression(a,b)})°`, font: "math", halo: true },
+      { type: "text", id: "angle-q-label", at: anchorQ, text: `(${sceneExpression(c,d)})°`, font: "math", halo: true },
+      ...pointLabels([...names,"T"], points),
+    ];
+    return {
+      prompt: `Nonrectangular parallelogram $${names.join("")}$ has diagonals meeting at $T$. The marked angles are $m\\angle ${pn}${sn}${qn}=(${first})^\\circ$ and $m\\angle ${rn}${qn}${sn}=(${second})^\\circ$. Answer both parts using the same diagram.`,
+      ...parts(r, [
+        { label: "Part 1: Which segment-congruence statement is false?", correct: `$\\overline{${pn}${rn}}\\cong\\overline{${sn}${qn}}$`, wrong: [
+          `$\\overline{${pn}${qn}}\\cong\\overline{${sn}${rn}}$`,
+          `$\\overline{${pn}T}\\cong\\overline{${rn}T}$`,
+          `$\\overline{${pn}${sn}}\\cong\\overline{${qn}${rn}}$`,
+        ] },
+        { label: "Part 2: What is the value of $x$?", correct: `$x=${fracTex(p,q)}$`, wrong: values.slice(1).map(([n,d]) => `$x=${fracTex(n,d)}$`) },
+      ]),
+      figure: { kind: "scene", scene: scene(...elements).build({ width: 320, maxHeight: 320 }) },
+      hint: `Start with Part 1: distinguish a whole diagonal from a diagonal half ending at $T$. For Part 2, locate the angle labeled $(${first})^\\circ$ and the opposite parallel side.`,
+      explanation: [
+        `Opposite sides of parallelogram $${names.join("")}$ have equal lengths. Its diagonals bisect each other, meaning each is cut into two equal halves at $T$.`,
+        `The full diagonals $${pn}${rn}$ and $${sn}${qn}$ are unequal: equal diagonals in a parallelogram would make it a rectangle. Thus their congruence statement is false.`,
+        `Sides $${sn}${pn}$ and $${qn}${rn}$ are parallel. Diagonal $${sn}${qn}$ crosses them, making the marked alternate interior angles equal. These angles are at $${sn}$ and $${qn}$, not at $T$.`,
+        `Set $${first}=${second}$. Subtract the variable terms and constants to obtain $${a-c}x=${fracTex(d-b,q)}$, so $x=${fracTex(p,q)}$.`,
+        `Substitution gives ${theta}° for each marked angle. Using 180° as their sum, adding the coefficients, or taking the reciprocal does not solve the equal-angle equation.`,
+      ],
+    };
+  }
+  throw new Error("Could not construct distinct parallelogram choices");
+}
+
 export function similarLengthsItem(r: Rng, fixed?: { a: number; b: number; k: number; angle: number }): Item {
   const a = fixed?.a ?? r(2, 20);
   const b = fixed?.b ?? pick(r, Array.from({ length: 19 }, (_, i) => i + 2).filter(n => n !== a && n / a >= 1/3 && n / a <= 3));
@@ -104,7 +166,8 @@ export function congruenceArcProblem(meta: TemplateMetadata, seed: string, force
   }).task;
   if (task === "legacy") return null;
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = task === "consistent-length-set" ? similarLengthsItem(r) : congruenceInformationItem(r);
+  const item = task === "claims-and-transversal" ? parallelogramPartsItem(r)
+    : task === "consistent-length-set" ? similarLengthsItem(r) : congruenceInformationItem(r);
   return { ...finish({ ...meta, version: entry.since }, seed, task, item),
     variant: { id: task, axes: { task, clause: task } } };
 }

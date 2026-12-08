@@ -4,6 +4,7 @@ import re
 import sys
 import math
 from fractions import Fraction as F
+from clause_variants_math_oracle import value
 
 
 def require(ok, message):
@@ -15,7 +16,9 @@ def handles(public):
     return ((public['templateId'] == 'triangle-congruence-criteria'
              and 'Which measurements would decide' in public['prompt'])
             or (public['templateId'] == 'similar-triangles-side'
-                and 'Which set of lengths' in public['prompt']))
+                and 'Which set of lengths' in public['prompt'])
+            or (public['templateId'] == 'parallelogram-property-consequences'
+                and 'Answer both parts' in public['prompt']))
 
 
 def unique(options, predicate):
@@ -29,6 +32,32 @@ def unique(options, predicate):
 
 def solve(public):
     p = public['prompt']
+    if public['templateId'] == 'parallelogram-property-consequences':
+        expressions = re.findall(r'm\\angle ([A-Z]{3})=\(([^)]+)\)\^\\circ', p)
+        require(len(expressions) == 2, 'Two angle expressions')
+        elements = public['figure']['scene']['elements']
+        pts = {e['text']: e['at'] for e in elements if e['type'] == 'text' and len(e['text']) == 1}
+        def angle(vertices):
+            u, v, w = [pts[n] for n in vertices]
+            a = [u[i]-v[i] for i in range(2)]; b = [w[i]-v[i] for i in range(2)]
+            return math.degrees(math.acos(sum(x*y for x,y in zip(a,b)) / math.hypot(*a) / math.hypot(*b)))
+        e1, e2 = [s for _,s in expressions]
+        diff = lambda x: value(e1, {'x':F(x)}) - value(e2, {'x':F(x)})
+        x = -diff(0)/(diff(1)-diff(0))
+        require(diff(x) == 0, 'Exact linear solution')
+        for vertices, expr in expressions:
+            require(math.isclose(angle(vertices), float(value(expr, {'x':x})), abs_tol=1e-7), 'Angle label matches drawn geometry')
+        slots = public['response']['blanks']
+        def false_segment(label):
+            m = re.fullmatch(r'\$\\overline\{([A-Z]{2})\}\\cong\\overline\{([A-Z]{2})\}\$', label)
+            require(m, 'Segment claim')
+            lengths = [math.dist(pts[u],pts[v]) for u,v in m.groups()]
+            return not math.isclose(*lengths, abs_tol=1e-7)
+        answers = {
+            slots[0]['id']: unique(slots[0]['options'], false_segment),
+            slots[1]['id']: unique(slots[1]['options'], lambda s: value(s.replace('$','').split('=')[1]) == x),
+        }
+        return json.dumps(answers, separators=(',', ':'))
     if public['templateId'] == 'similar-triangles-side':
         pairs = dict(re.findall(r'\$([A-Z]) \\leftrightarrow ([A-Z])\$', p))
         require(len(pairs) == 2, 'Two nonshared vertex matches')
