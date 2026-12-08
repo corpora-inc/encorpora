@@ -351,10 +351,8 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.special"],
       demand:
         "Find the tangent of an acute angle in a 30-60-90 right triangle given the hypotenuse",
-      status: "partial",
-      templateIds: ["trig-ratio", "special-right-triangle"],
-      limitations:
-        "trig-ratio uses rational side triples and numeric fraction entry; special-right-triangle finds sides only. No exact radical trig value (sqrt 3) and both are numeric while the item's choices are radicals.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
     },
     {
       section: "Math module 1",

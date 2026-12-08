@@ -575,10 +575,8 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.relationships"],
       demand:
         "Use corresponding angles of similar right triangles to state an equal sine ratio",
-      status: "partial",
+      status: "covered",
       templateIds: ["trig-ratio"],
-      limitations:
-        "trig-ratio computes ratios from sides of one triangle; no template uses similarity to transfer a trigonometric ratio.",
     },
     {
       section: "Math module 2",

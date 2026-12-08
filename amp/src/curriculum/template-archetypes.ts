@@ -756,7 +756,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "trig-context-triangle": ["triangle.trig-ratio"],
   "trig-equation-solutions": ["trig.equation"],
   "trig-identity-value": ["trig.identity"],
-  "trig-ratio": ["triangle.trig-ratio"],
+  "trig-ratio": ["triangle.trig-ratio", "triangle.complement", "triangle.relationships", "triangle.special"],
   "trig-symmetry-value": ["circle.unit-trig"],
   "trig-triangle-area": ["trig.triangle-area"],
   "turn-degrees": ["angle.measure"],

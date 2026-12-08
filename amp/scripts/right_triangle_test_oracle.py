@@ -1,0 +1,113 @@
+"""Public-givens review of the right-triangle and angle task extensions.
+
+Exact radical arithmetic is independent of the TypeScript authoring helpers.
+No private answer, variant, hint or explanation is used to solve an item.
+"""
+import json
+import math
+import re
+import sys
+from fractions import Fraction as F
+from radical_public_oracle import tex_value, canonical_tex
+from radical_math_oracle import root, rational, multiply, scale, require
+from function_behavior_math_oracle import evaluate
+
+
+def clean(text):
+    return text.replace('$', '').replace('−', '-').replace('{,}', '').replace(',', '')
+
+
+def exact(text):
+    text = clean(text).strip()
+    # The shared parser intentionally bounds literal roots at 10,000. Reduce
+    # larger roots within this family's 126,000 bound before using that parser.
+    text = re.sub(r'\\sqrt\{(\d+)\}', lambda m: canonical_tex(root(int(m[1]))) if int(m[1]) > 10000 else m[0], text)
+    return tex_value(text)
+
+
+def recognizes(public):
+    p = clean(public['prompt'])
+    return public['templateId'] == 'trig-ratio' and any(s in p for s in (
+        'Enter a fraction or decimal.', 'What is \\tan A?', 'scale factor from the first triangle',
+        'Which expression gives hypotenuse', 'CD is perpendicular to AB'))
+
+
+def choose(public, expected, reader=exact):
+    options = public['response']['options']
+    require(len(options) == 4, 'Expected four options')
+    values = [reader(o['label']) for o in options]
+    require(all(values[i] != values[j] for i in range(4) for j in range(i)), 'Equivalent distractors')
+    matches = [o['id'] for o, value in zip(options, values) if value == expected]
+    require(len(matches) == 1, 'Expected exactly one mathematically correct choice')
+    return matches[0]
+
+
+def solve(public):
+    require(recognizes(public), 'Unknown right-triangle extension')
+    p = clean(public['prompt'])
+    if 'Enter a fraction or decimal.' in p:
+        a, h = map(int, re.search(r'\\cos A=\\frac\{(\d+)\}\{(\d+)\}', p).groups())
+        leg = math.isqrt(h*h-a*a)
+        require(leg*leg == h*h-a*a, 'Missing leg is not rational')
+        return F(leg, h)
+    if 'What is \\tan A?' in p:
+        vertex, degrees = re.search(r'\\angle ([AB])=(\d+)\^\\circ', p).groups()
+        angle = int(degrees) if vertex == 'A' else 90-int(degrees)
+        hyp = F(re.search(r'AB=(\d+(?:\.\d+)?)', p)[1])
+        require(4 <= hyp <= 200 and angle in (30, 60), 'Special angle range')
+        # Cut an equilateral triangle of side 2; its altitude squared is 3.
+        return choose(public, root(F(3) if angle == 60 else F(1, 3)))
+    if 'scale factor from the first triangle' in p:
+        given = re.search(r'\\sin [A-Z]=(\\frac\{\d+\}\{\d+\})', p)
+        if given:
+            expected = exact(given[1])
+        else:
+            sides = re.search(r'[A-Z]{2}=(\d+) and [A-Z]{2}=(\d+)', p)
+            expected = rational(F(int(sides[1]), int(sides[2])))
+        return choose(public, expected)
+    if 'Which expression gives hypotenuse' in p:
+        leg = float(re.search(r'BC=(\d+(?:\.\d+)?)', p)[1])
+        numeric = re.search(r'\\angle A=(\d+)\^\\circ', p)
+        angle = int(numeric[1]) if numeric else 29
+        # Construct a unit direction from the angle, intersect it with y=leg.
+        expected = leg / math.sin(math.radians(angle))
+        def trig_value(text):
+            s = clean(text).replace('\\theta', str(angle)+'^\\circ')
+            s = re.sub(r'\\(sin|cos) (\d+)\^\\circ', lambda m: '('+str(getattr(math, m[1])(math.radians(int(m[2]))))+')', s)
+            return float(evaluate(s))
+        opts = public['response']['options']; values = [trig_value(o['label']) for o in opts]
+        require(all(abs(values[i]-values[j]) > 1e-7 for i in range(4) for j in range(i)), 'Coincident trig choices')
+        good = [o['id'] for o, v in zip(opts, values) if abs(v-expected) < 1e-7]
+        require(len(good) == 1, 'Wrong hypotenuse expression')
+        return good[0]
+    if 'CD is perpendicular to AB' in p:
+        p0, h = map(F, re.search(r'AD=([\d.]+) and CD=([\d.]+)', p).groups())
+        # Let A=(0,0), C=(p,h), B=(b,0). AC perpendicular BC gives b=p+h²/p.
+        b = (p0*p0+h*h)/p0
+        require(b > p0 > 0 and h*h == p0*(b-p0), 'Altitude geometry')
+        # In the whole triangle, sin B=AC/AB, cos B=BC/AB, hence tan² B=AC²/BC².
+        tangent = root((p0*p0+h*h)/((b-p0)**2+h*h))
+        return choose(public, tangent)
+    raise ValueError('Unparsed task')
+
+
+def review_problem(problem):
+    expected = solve(problem['public'])
+    actual = problem['answer']
+    require(F(actual) == expected if isinstance(expected, F) else actual == expected, 'Incorrect answer key')
+    return expected
+
+
+def self_test():
+    require(exact(r'\frac{2\sqrt{12}}{4}') == root(3), 'Equivalent radical forms')
+    require(root(F(240, 180)**2) == rational(F(4, 3)), 'Altitude fixture')
+    require(root(60**2-48**2) == rational(36), 'Missing leg fixture')
+
+
+if __name__ == '__main__':
+    self_test()
+    count = 0
+    for line in sys.stdin:
+        if line.strip():
+            review_problem(json.loads(line)); count += 1
+    print(f'{count} right-triangle task cases passed')

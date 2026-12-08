@@ -647,10 +647,8 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.complement"],
       demand:
         "Given one acute angle's cosine as an unreduced ratio, find the other acute angle's cosine",
-      status: "partial",
-      templateIds: ["trig-ratio", "complementary-trig"],
-      limitations:
-        "trig-ratio gives sides and sometimes a missing side; complementary-trig maps sin A to cos(90° − A) without a missing side. No template switches angles from a given ratio while finding the third side.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
     },
     {
       section: "Math module 2",

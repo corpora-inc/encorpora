@@ -1,4 +1,5 @@
 import type { ProblemMethod } from "./problem-lessons";
+import { rightTriangleTestMethods } from "./right-triangle-test-methods";
 
 /** The added surfaces teach their own operation, rather than inheriting
  * numeric-entry instructions from an older surface of the same type. */
@@ -244,7 +245,7 @@ for (const key of [
   "parallel-through-point",
 ])
   rows[key] = construction;
-export const clauseMethods: Record<string, ProblemMethod> = Object.fromEntries(
+export const clauseMethods: Record<string, ProblemMethod> = { ...rightTriangleTestMethods, ...Object.fromEntries(
   Object.entries(rows).map(([key, [goal, intuition, ...stepsAndWatch]]) => [
     key,
     {
@@ -254,4 +255,4 @@ export const clauseMethods: Record<string, ProblemMethod> = Object.fromEntries(
       watch: stepsAndWatch.at(-1)!,
     },
   ]),
-);
+) };
