@@ -11,6 +11,13 @@ type MethodRow = [
   watch: string,
 ];
 const rows: Record<string, MethodRow> = {
+  "parameter-coordinate-angles": [
+    "Use coordinate differences to relate angles in two triangles.",
+    "Horizontal and vertical segments meet at a right angle. Two equal legs make the opposite angles equal, even when both legs grow.",
+    "Subtract endpoint coordinates to find each horizontal or vertical leg's length.",
+    "Check that each triangle has equal perpendicular legs. Its two acute angles, the angles smaller than 90°, add to 90°.",
+    "Keep lengths and angle measures separate. A parameter added to both legs does not add degrees to an angle.",
+  ],
   "explain-with-property": [
     "Explain why a table pattern holds for every entry.",
     "Splitting equal groups or changing the order of addends explains a whole row. Checking one cell only checks one case.",

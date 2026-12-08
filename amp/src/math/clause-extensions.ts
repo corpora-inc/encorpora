@@ -3,6 +3,8 @@ import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
+import { transformationGapExtensions } from "./transformation-gap-clauses";
+import { forcingLegacySurfaces } from "./number-domain-axes";
 
 /** Extensions retain their existing type and skill, hence their selection budget.
  * Their own axis leaves the previous generator and its random stream untouched. */
@@ -10,6 +12,7 @@ export const clauseExtensions = {
   ...patternClauseExtensions,
   ...circleClauseExtensions,
   ...geometricClauseExtensions,
+  ...transformationGapExtensions,
 };
 export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
   const extension = clauseExtensions[meta.id];
@@ -54,5 +57,6 @@ export function clauseProblem(
   force?: string,
 ) {
   const extension = clauseExtensions[meta.id];
+  if (transformationGapExtensions[meta.id] && forcingLegacySurfaces()) return null;
   return extension ? extendProblem(meta, seed, extension, force) : null;
 }

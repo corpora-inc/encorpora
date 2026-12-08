@@ -690,10 +690,9 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["triangle.relationships"],
       demand:
         "Use coordinates of two right triangles sharing a vertex to relate an angle of one to an angle of the other",
-      status: "partial",
+      status: "covered",
       templateIds: ["dilation-measure"],
-      limitations:
-        "dilation-measure states that dilations keep angles; no template recognizes isosceles right triangles from coordinates with a parameter or expresses one angle in terms of another.",
+      limitations: "",
     },
     {
       section: "Math module 2",
