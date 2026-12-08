@@ -18,7 +18,9 @@ def handles(public):
             or (public['templateId'] == 'similar-triangles-side'
                 and 'Which set of lengths' in public['prompt'])
             or (public['templateId'] == 'parallelogram-property-consequences'
-                and 'Answer both parts' in public['prompt']))
+                and 'Answer both parts' in public['prompt'])
+            or (public['templateId'] == 'compass-straightedge-reasoning'
+                and 'What single outline' in public['prompt']))
 
 
 def unique(options, predicate):
@@ -32,6 +34,27 @@ def unique(options, predicate):
 
 def solve(public):
     p = public['prompt']
+    if public['templateId'] == 'compass-straightedge-reasoning':
+        elements = public['figure']['scene']['elements']
+        circle = next(e for e in elements if e['type'] == 'circleDiagram')
+        arcs = [e for e in elements if e['type'] == 'arc']
+        require(not circle.get('segments') and len(arcs) == 6, 'Six construction arcs, no completed polygon')
+        points = circle['points']
+        order = re.search(r'this order: \$([A-Z, ]+)\$', p)[1].split(', ')
+        require(len(order) == 7 and order[0] == order[-1] and len(set(order)) == 6, 'Closed six-vertex order')
+        by_name = {v['name']: (math.cos(math.radians(v['at'])), math.sin(math.radians(v['at']))) for v in points}
+        chords = []
+        for i in range(6):
+            u,v = by_name[order[i]],by_name[order[i+1]]
+            chord = math.dist(u,v); chords.append(chord)
+            require(math.isclose(chord,1), 'Each chord equals one circle radius')
+            arc = arcs[i]
+            require(math.dist(arc['center'],u) < 1e-8 and arc['r'] == 1, 'Arc uses preceding boundary point and radius opening')
+            bearing = math.degrees(math.atan2(v[1]-u[1],v[0]-u[0]))
+            require(arc['from'] < bearing < arc['to'], 'Arc crosses next boundary mark')
+        expected_sides = round(360 / math.degrees(2*math.asin(chords[0]/2)))
+        require(expected_sides == len(points) == 6, 'Six equal central steps')
+        return unique(public['response']['options'], lambda s: s == 'A regular hexagon inscribed in the circle.')
     if public['templateId'] == 'parallelogram-property-consequences':
         expressions = re.findall(r'm\\angle ([A-Z]{3})=\(([^)]+)\)\^\\circ', p)
         require(len(expressions) == 2, 'Two angle expressions')

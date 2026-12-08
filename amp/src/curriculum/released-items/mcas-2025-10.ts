@@ -532,10 +532,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["construction.compass-straightedge"],
       demand:
         "Name the figure that a described six-arc compass construction completes",
-      status: "partial",
+      status: "covered",
       templateIds: ["compass-straightedge-reasoning"],
       limitations:
-        "compass-straightedge-reasoning orders or justifies the steps of bisector constructions; identifying an inscribed hexagon from its steps is not practiced.",
+        "The identify-finished-polygon task shows the six consecutive radius-opening compass arcs without the completed outline and asks which polygon connecting neighbors creates.",
     },
     {
       section: "Session 2",

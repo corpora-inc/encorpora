@@ -3,7 +3,7 @@ import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, figureCapabilities, responseCapabilities } from "../src/math/contracts";
-import { congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, parallelogramPartsItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
+import { compassPolygonItem, congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, parallelogramPartsItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
 import { finish, rng } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { typographyIssues } from "./fixtures/math-typography";
@@ -54,7 +54,7 @@ test("new tasks are reachable, vary answer positions, have lessons, and fall bac
     const p = added[0]!;
     assert.equal(generateProblem(id, p.public.seed, entry.since - 1).variant?.id === entry.task, false);
     assert.deepEqual(generateProblemFor(id, p.public.seed, figureCapabilities, undefined, responseCapabilities), p);
-    if (id !== "triangle-congruence-criteria") {
+    if (id !== "triangle-congruence-criteria" && id !== "compass-straightedge-reasoning") {
       const fallback = generateProblemFor(id, p.public.seed, figureCapabilities, undefined, responseCapabilities.filter(c => c !== entry.capability));
       assert.notEqual(fallback.variant?.id, entry.task);
     }
@@ -62,6 +62,16 @@ test("new tasks are reachable, vary answer positions, have lessons, and fall bac
     assert.ok(lesson.method.length >= 2);
     assert.ok(lesson.watch);
   }
+});
+
+test("compass acceptance model closes six equal chords without drawing the polygon", () => {
+  const item = compassPolygonItem(rng("acceptance", "compass"), {radius:8,rotation:15,direction:1});
+  const p = finish(meta("compass-straightedge-reasoning"), "compass", "identify-finished-polygon", item);
+  const result = spawnSync("python3", ["scripts/congruence_arc_math_oracle.py"], { input: JSON.stringify(p), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(item.figure?.kind === "scene");
+  assert.equal(item.figure.scene.elements.filter(e=>e.type === "arc").length,6);
+  assert.equal(item.figure.scene.elements.some(e=>e.type === "polyline" || e.type === "segment"),false);
 });
 
 test("new task prose typesets and the production oracle dispatch recognizes it", () => {

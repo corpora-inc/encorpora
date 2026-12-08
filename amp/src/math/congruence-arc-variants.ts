@@ -2,7 +2,7 @@ import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { chooseAxes, defineAxis } from "./variation/axes";
 import { choice, finish, fracTex, fraction, gcd, parts, pick, rng, shuffled, type Item, type Rng } from "./number-geometry-clause-kit";
-import { around, scene } from "./scene/author";
+import { around, circleDiagram, scene } from "./scene/author";
 import type { Element, Point } from "./scene/spec";
 
 /** Separate task streams leave all earlier generators and clause draws intact. */
@@ -11,6 +11,7 @@ export const congruenceArcEntries: Record<string, {
   task: string;
   capability: NonNullable<TemplateMetadata["requiredResponseCapability"]>;
 }> = {
+  "compass-straightedge-reasoning": { since: 3, task: "identify-finished-polygon", capability: "single-choice-v1" },
   "parallelogram-property-consequences": { since: 2, task: "claims-and-transversal", capability: "multi-part-choice-v1" },
   "similar-triangles-side": { since: 2, task: "consistent-length-set", capability: "single-choice-v1" },
   "triangle-congruence-criteria": { since: 2, task: "decide-after-aa", capability: "single-choice-v1" },
@@ -64,6 +65,35 @@ const polar = (radius: number, degrees: number): Point => [radius * Math.cos(deg
 const pointLabels = (names: string[], points: Point[]): Element[] => names.map((text, i) => ({
   type: "text", id: `name-${text}`, at: points[i]!, text, font: "math", place: around(10, 18), halo: true,
 }));
+
+export function compassPolygonItem(r: Rng, fixed?: { radius: number; rotation: number; direction: number }): Item {
+  const radius = fixed?.radius ?? r(2,12), rotation = fixed?.rotation ?? r(0,23)*15;
+  const direction = fixed?.direction ?? pick(r,[-1,1]);
+  const names = shuffled(r,["A","B","C","D","E","F"]);
+  const degrees = names.map((_,i) => (rotation+direction*i*60+360)%360);
+  const coords = degrees.map(d => polar(1,d));
+  const arcs: Element[] = coords.map((center,i) => {
+    const target = coords[(i+1)%6]!;
+    const bearing = Math.atan2(target[1]-center[1],target[0]-center[0])*180/Math.PI;
+    return { type: "arc", id: `compass-${i}`, center, r: 1, from: bearing-20, to: bearing+20, stroke: "warm", dash: "dash", width: 1.5 };
+  });
+  return {
+    prompt: `Circle $O$ has radius ${radius} units. Set a compass opening to ${radius} units and start at $${names[0]}$. Moving ${direction > 0 ? "counterclockwise" : "clockwise"}, center the compass at each new boundary mark and draw an arc to locate the next mark on the circle. Six steps return to the start. What single outline results when a straightedge connects neighboring marks in this order: $${[...names,names[0]].join(", ")}$?`,
+    ...choice(r, "A regular hexagon inscribed in the circle.", [
+      {label: "A square inscribed in the circle.", feedback: "The construction creates six equal boundary gaps, not the four needed for a square."},
+      {label: "Six separate triangles inside the circle.", feedback: "The requested segments join neighboring boundary marks. No segments from those marks to the center are added."},
+      {label: "An irregular hexagon inscribed in the circle.", feedback: "Every compass step uses the same radius, so the resulting chords and central gaps are equal. The hexagon is regular."},
+    ]),
+    figure: { kind: "scene", scene: scene(circleDiagram({ id: "construction-circle", center: true, points: names.map((name,i) => ({name,at:degrees[i]!})) }), ...arcs).build({width:320,maxHeight:320}) },
+    hint: `Each new chord spans the unchanged ${radius}-unit compass opening. Compare that length with the two radii from $O$ to its endpoints.`,
+    explanation: [
+      `Each chord between neighbors and the two radii to its endpoints have length ${radius} units. These form an equilateral triangle, meaning all three sides are equal.`,
+      "Each such triangle has three 60° angles. The radius turns 60° at each compass step; six steps fill 360°.",
+      "Connecting neighboring marks makes six equal sides and six equal interior angles. That is a regular hexagon. It is inscribed because all its vertices lie on the circle.",
+      "The compass arcs locate points. They are not edges of the final polygon, and the construction adds no center-to-vertex edges.",
+    ],
+  };
+}
 
 export function parallelogramPartsItem(r: Rng, fixed?: { L: number; l: number; theta: number; p: number; q: number; a: number; c: number }): Item {
   for (let attempt = 0; attempt < 500; attempt++) {
@@ -166,7 +196,8 @@ export function congruenceArcProblem(meta: TemplateMetadata, seed: string, force
   }).task;
   if (task === "legacy") return null;
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = task === "claims-and-transversal" ? parallelogramPartsItem(r)
+  const item = task === "identify-finished-polygon" ? compassPolygonItem(r)
+    : task === "claims-and-transversal" ? parallelogramPartsItem(r)
     : task === "consistent-length-set" ? similarLengthsItem(r) : congruenceInformationItem(r);
   return { ...finish({ ...meta, version: entry.since }, seed, task, item),
     variant: { id: task, axes: { task, clause: task } } };

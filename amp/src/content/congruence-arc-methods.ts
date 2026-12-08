@@ -1,6 +1,16 @@
 import type { ProblemMethod } from "./problem-lessons";
 
 export const congruenceArcMethods: Record<string, ProblemMethod> = {
+  "identify-finished-polygon": {
+    goal: "Identify the polygon formed by connecting the compass marks.",
+    intuition: "A compass keeps a fixed opening, so it transfers one length. A chord is a segment joining two points on a circle.",
+    method: [
+      "Compare one chord with the two radii to its endpoints. When all three lengths equal the compass opening, the triangle has three equal sides.",
+      "Its three angles are 60° each. Count the equal steps needed to complete a full turn of 360°.",
+      "Follow only the straightedge segments requested. Equal neighboring chords and equal central gaps produce equal sides and angles.",
+    ],
+    watch: "Count the sides of the final outline. Construction arcs and imaginary radii are not additional polygon edges.",
+  },
   "claims-and-transversal": {
     goal: "Judge segment claims and solve the angle equation in one parallelogram.",
     intuition: "A parallelogram has two pairs of parallel opposite sides. Opposite sides have equal lengths, and each diagonal cuts the other into equal halves.",
