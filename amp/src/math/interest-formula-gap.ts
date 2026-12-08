@@ -1,5 +1,6 @@
 import type { TemplateMetadata } from "./contracts";
 import type { Random } from "./distribution-practice";
+import { spreadWrongs } from "./spread-wrongs";
 import { defineAxis, type AxisSet } from "./variation/axes";
 
 /**
@@ -127,6 +128,25 @@ export function formulaExactDollars(
   return digits ? `${body}.${digits}` : body;
 }
 
+/** P(1 + r)^t in dollars cut (not rounded) to six decimal places, for an
+ * "≈" step. Cutting keeps the cent it rounds to the same as the exact value's. */
+export function formulaApprox(
+  principalDollars: number,
+  pctTimes2: number,
+  years: number,
+): string {
+  let num = BigInt(principalDollars) * 1000000n;
+  let den = 1n;
+  for (let i = 0; i < years; i++) {
+    num *= BigInt(200 + pctTimes2);
+    den *= 200n;
+  }
+  const scaled = num / den;
+  const whole = scaled / 1000000n;
+  const frac = String(scaled % 1000000n).padStart(6, "0");
+  return `${group(Number(whole))}.${frac}`;
+}
+
 /** Year-end balances in cents, interest rounded each year, or null on a tie. */
 export function yearlyBalances(
   principalCents: number,
@@ -173,17 +193,6 @@ export type InterestGapDraft = {
 const pick = <T>(r: Random, items: readonly T[]) =>
   items[r(0, items.length - 1)]!;
 
-function shuffle<T>(r: Random, xs: T[]): T[] {
-  const out = [...xs];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = r(0, i);
-    const swap = out[i]!;
-    out[i] = out[j]!;
-    out[j] = swap;
-  }
-  return out;
-}
-
 /**
  * Balance or interest gap. Returns null only by throwing after the guard;
  * a rejected draw continues inside the loop.
@@ -192,6 +201,9 @@ export function interestGapDraft(
   r: Random,
   axes: InterestAxes,
 ): InterestGapDraft {
+  // How many wrong amounts sit below the gap: 0, 1 or 2, drawn once so the
+  // gap is smallest, second or third equally often.
+  const under = r(0, 2);
   for (let guard = 0; guard < 500; guard++) {
     const P = pick(r, INTEREST_PRINCIPALS);
     const t = r(2, 6);
@@ -265,16 +277,8 @@ export function interestGapDraft(
         tenth,
         "That is one year of simple interest with the rate's decimal point moved, such as reading 0.015 as 0.0015.",
       ]);
-    const seen = new Set<number>([gap]);
-    const wrongs: [number, string][] = [];
-    for (const item of shuffle(r, candidates)) {
-      const [cents] = item;
-      if (cents < 0 || seen.has(cents)) continue;
-      seen.add(cents);
-      wrongs.push(item);
-    }
-    if (wrongs.length < 3) continue;
-    const chosen = wrongs.slice(0, 3);
+    const chosen = spreadWrongs(r, gap, candidates, under);
+    if (!chosen) continue;
     const showCents = [gap, ...chosen.map(([c]) => c)].some(
       (c) => c % 100 !== 0,
     );
@@ -293,7 +297,7 @@ export function interestGapDraft(
     const yearlyLine =
       series == null
         ? ""
-        : `Account C's year-end balances are ${series
+        : `Account C earns compound interest. Its year-end balances are ${series
             .slice(1)
             .map((c) =>
               choiceMoney(
@@ -305,12 +309,13 @@ export function interestGapDraft(
               ", ",
             )}, each found by adding ${rate} of the previous balance, rounded to the cent.`;
     const exactPlaces = exact?.includes(".") ? exact.split(".")[1]!.length : 0;
+    const substituted = `$A = ${group(P).replaceAll(",", "{,}")}(1 + ${pctTimes2 / 200})^{${t}}`;
     const formulaLine =
       exact == null
-        ? `Account C multiplies ${principalText(Pc)} by 1 plus the rate, ${t} times, and rounds once to the nearest cent. The balance is ${money(C)}.`
+        ? `Account C earns compound interest: ${substituted} \\approx ${formulaApprox(P, pctTimes2, t).replaceAll(",", "{,}")}$, which rounds to ${money(C)}.`
         : exactPlaces <= 2
-          ? `Account C multiplies ${principalText(Pc)} by 1 plus the rate, ${t} times. The product is exactly ${exact} dollars, so the balance is ${money(C)}.`
-          : `Account C multiplies ${principalText(Pc)} by 1 plus the rate, ${t} times, without rounding along the way. The exact product is ${exact} dollars, which rounds to ${money(C)}.`;
+          ? `Account C earns compound interest: ${substituted} = ${exact.replaceAll(",", "{,}")}$, so its balance is ${money(C)}.`
+          : `Account C earns compound interest: ${substituted} = ${exact.replaceAll(",", "{,}")}$, which rounds to ${money(C)}.`;
     const oneYearText = choiceMoney(oneYear, oneYear % 100 !== 0);
     const prompt = `Two accounts each start with ${principalText(Pc)} and earn ${rate} interest a year. Account S pays simple interest on the original deposit only. ${compoundSentence} Nothing else is added or withdrawn. After ${t} years, ${question}`;
     const hint = interestAsk
@@ -338,7 +343,7 @@ export function interestGapDraft(
       explanation: [
         "Simple interest is the same amount every year, figured on the first deposit only.",
         "Compound interest grows the whole balance, so earlier interest earns interest too.",
-        `Account S earns ${rate} of ${principalText(Pc)} each year, which is ${oneYearText}. After ${t} years the interest is ${t} × ${oneYearText.replace(" dollars", "")} = ${choiceMoney(simpleInterest, simpleInterest % 100 !== 0)}, and the balance is ${choiceMoney(S, S % 100 !== 0)}.`,
+        `Account S earns simple interest: ${rate} of ${principalText(Pc)} each year, which is ${oneYearText}. After ${t} years the interest is ${t} × ${oneYearText.replace(" dollars", "")} = ${choiceMoney(simpleInterest, simpleInterest % 100 !== 0)}, and the balance is ${choiceMoney(S, S % 100 !== 0)}.`,
         axes.rounding === "formula" ? formulaLine : yearlyLine,
         gapLine,
         close,

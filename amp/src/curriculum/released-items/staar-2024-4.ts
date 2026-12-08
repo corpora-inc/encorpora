@@ -282,7 +282,7 @@ export const staar2024Grade4 = defineLedger(
       status: "covered",
       templateIds: ["profit-cost-breakeven"],
       limitations:
-        "profit-cost-breakeven finds the profit on a resale: the selling price minus the purchase price and one or two extra costs, in whole dollars or quarter dollars. The choices are that profit, the money spent, the selling price, and the sum of those amounts.",
+        "profit-cost-breakeven finds the profit on a resale: the selling price minus the purchase price and one or two extra costs, in whole dollars or quarter dollars. Wrong choices are the money spent, the selling price, the sum of every amount, the purchase price alone subtracted, or a cost counted twice.",
     },
     {
       item: { number: "22", page: "rationale PDF p.23" },

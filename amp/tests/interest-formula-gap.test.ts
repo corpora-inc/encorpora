@@ -167,3 +167,40 @@ test("grade 8 route uses the same gap and reaches half rates and the formula", (
   }
   assert.ok(half > 40 && formula > 40 && interest > 40);
 });
+
+test("money gaps sit smallest, second or third about equally often", () => {
+  // The year-2 ask is one variant in four of the rarer whole-percent path.
+  const surfaces: [
+    string,
+    number | undefined,
+    (p: string) => boolean,
+    number,
+  ][] = [
+    [
+      "interest-compare-years",
+      2,
+      (p) => /Two accounts each start with/.test(p),
+      150,
+    ],
+    ["interest-compare-years", 2, (p) => /During year 2/.test(p), 90],
+    ["interest-compare-years-grade-8", undefined, () => true, 150],
+  ];
+  for (const [id, version, match, want] of surfaces) {
+    const ranks = [0, 0, 0, 0];
+    let seen = 0;
+    for (let i = 0; i < 12000 && seen < want; i++) {
+      const problem = generateProblem(id, `spread:${i}`, version);
+      const response = problem.public.response;
+      if (response.kind !== "choice" || !match(problem.public.prompt)) continue;
+      seen++;
+      const values = response.options.map((o) => money(o.label));
+      const correct = money(
+        response.options.find((o) => o.id === problem.answer)!.label,
+      );
+      ranks[[...values].sort((a, b) => a - b).indexOf(correct)]!++;
+    }
+    assert.equal(seen, want, id);
+    for (const rank of [0, 1, 2])
+      assert.ok(ranks[rank]! >= want / 5, `${id} ranks ${ranks}`);
+  }
+});

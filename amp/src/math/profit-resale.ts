@@ -1,4 +1,5 @@
 import type { Random } from "./distribution-practice";
+import { spreadWrongs } from "./spread-wrongs";
 import { defineAxis, type AxisSet } from "./variation/axes";
 
 /** Resale profit on the existing profit template. Version 1 never draws it. */
@@ -61,36 +62,10 @@ export function resaleDraw(r: Random): ResaleModel | null {
   return { buy, costs, sale, profit };
 }
 
-/**
- * A positive amount strictly below the profit, distinct from the purchase,
- * the extra costs, the total spent and the selling price. Prefer subtracting
- * one extra cost a second time. Otherwise step down by a dollar or a quarter.
- */
-function smallerProfit(
-  model: ResaleModel,
-  spent: number,
-  grain: number,
-): { cents: number; twice: boolean } | null {
-  const banned = new Set([
-    model.profit,
-    spent,
-    model.sale,
-    model.buy,
-    ...model.costs,
-  ]);
-  for (const cost of model.costs) {
-    const twice = model.profit - cost;
-    if (twice > 0 && twice < model.profit && !banned.has(twice))
-      return { cents: twice, twice: true };
-  }
-  for (let cents = model.profit - grain; cents >= grain; cents -= grain)
-    if (!banned.has(cents)) return { cents, twice: false };
-  return null;
-}
-
 export function resalePrompt(
   model: ResaleModel,
   r: Random,
+  under: number,
 ): {
   prompt: string;
   hint: string;
@@ -124,22 +99,32 @@ export function resalePrompt(
     `The selling price is ${money(model.sale)}. Subtract what was spent: ${money(model.sale)} − ${money(spent)} = ${money(model.profit)}.`,
     `The profit is ${money(model.profit)}.`,
   ];
-  const grain = showCents ? 25 : 100;
-  const low = smallerProfit(model, spent, grain);
-  if (!low) throw new Error("Need three");
-  const wrong: [string, string][] = [
+  // Each wrong amount is one mistake a learner makes. The selling price, the
+  // sum of every amount and the profit with the extra costs left out are
+  // always above the profit; the money spent and a cost counted twice can sit
+  // on either side. spreadWrongs varies how many sit below.
+  const candidates: [number, string][] = [
+    [model.sale, "That is the selling price. Subtract what was spent."],
     [
-      money(spent),
+      spent,
       "That is the money spent. Profit is the selling price minus what was spent.",
     ],
-    [money(model.sale), "That is the selling price. Subtract what was spent."],
     [
-      money(low.cents),
-      low.twice
-        ? "An extra cost was subtracted twice. Subtract the total spent once."
-        : "That is less than the profit. Subtract the total spent from the selling price once.",
+      spent + model.sale,
+      "That adds every amount. Profit subtracts what was spent from the selling price.",
     ],
+    [
+      model.sale - model.buy,
+      `That subtracts only the price of the ${job.item}. Subtract the extra ${model.costs.length === 1 ? "cost" : "costs"} too.`,
+    ],
+    ...model.costs.map((c, i): [number, string] => [
+      model.profit - c,
+      `That counts the ${job.costs[i]!.replace(/^A /, "").toLowerCase()} twice. Add each cost once.`,
+    ]),
   ];
+  const picked = spreadWrongs(r, model.profit, candidates, under);
+  if (!picked) throw new Error("Need three");
+  const wrong: [string, string][] = picked.map(([c, note]) => [money(c), note]);
   if (
     new Set([money(model.profit), ...wrong.map(([label]) => label)]).size !== 4
   )

@@ -96,7 +96,7 @@ const cents = (label: string) => {
 
 test("resale profit is sale minus every cost over 200 seeds", () => {
   const slots = new Set<string>();
-  const ranks = new Set<string>();
+  const ranks: number[] = [];
   let seen = 0;
   let quarters = 0;
   for (let i = 0; i < 700 && seen < 200; i++) {
@@ -114,26 +114,37 @@ test("resale profit is sale minus every cost over 200 seeds", () => {
     assert.equal(cents(correct), sale - spent);
     assert.ok(cents(correct) > 0);
     const values = labels.map(cents);
-    assert.ok(values.includes(spent));
-    assert.ok(values.includes(sale));
     const answer = cents(correct);
-    assert.ok(
-      values.some((value) => value < answer),
-      labels.join(" | "),
-    );
-    assert.ok(
-      values.some((value) => value > answer),
-      labels.join(" | "),
-    );
+    // Every wrong amount is a named mistake: the selling price, the money
+    // spent, every amount added, only the purchase subtracted, or one extra
+    // cost counted twice.
+    const buy = amounts[0]!;
+    const costs = amounts.slice(1, -1);
+    const mistakes = new Set([
+      sale,
+      spent,
+      spent + sale,
+      sale - buy,
+      ...costs.map((c) => answer - c),
+    ]);
+    for (const value of values)
+      if (value !== answer)
+        assert.ok(mistakes.has(value), `${value} in ${labels.join(" | ")}`);
     if (problem.public.prompt.includes(".")) quarters++;
     slots.add(slot);
-    if (answer === Math.max(...values)) ranks.add("max");
-    else if (answer === Math.min(...values)) ranks.add("min");
-    else ranks.add("mid");
+    const rank = [...values].sort((a, b) => a - b).indexOf(answer);
+    ranks[rank] = (ranks[rank] ?? 0) + 1;
     assert.ok(!problem.hint.includes(correct));
   }
   assert.equal(seen, 200);
   assert.ok(quarters > 30, `quarters ${quarters}`);
   assert.ok(slots.size > 1);
-  assert.equal([...ranks].join(), "mid");
+  // The profit is the smallest, second or third choice about equally often,
+  // so its size among the choices gives nothing away.
+  for (const rank of [0, 1, 2])
+    assert.ok((ranks[rank] ?? 0) >= 45, `ranks ${JSON.stringify(ranks)}`);
+  assert.ok(
+    Math.max(...ranks.filter(Boolean)) <= 90,
+    `ranks ${JSON.stringify(ranks)}`,
+  );
 });

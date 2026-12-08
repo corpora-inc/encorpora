@@ -179,12 +179,15 @@ export function profitCase(seed: string) {
     version !== 1 &&
     chooseAxes(meta.id, seed, profitResaleAxes).kind === "resale";
   if (resale) {
-    for (let guard = 0; guard < 40; guard++) {
+    // Wrong amounts below the profit: 0, 1 or 2, so the profit is smallest,
+    // second or third equally often.
+    const under = r(0, 2);
+    for (let guard = 0; guard < 200; guard++) {
       const model = resaleDraw(r);
       if (!model) continue;
       let draft;
       try {
-        draft = resalePrompt(model, r);
+        draft = resalePrompt(model, r, under);
       } catch (error) {
         if (error instanceof Error && error.message === "Need three") continue;
         throw error;

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { count, article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { assemble, random } from "./distribution-practice";
+import { spreadWrongs } from "./spread-wrongs";
 import { chooseAxes, generatingVersion } from "./variation/axes";
 import {
   enhancedInterest,
@@ -250,10 +251,12 @@ const interestWords = [
 ];
 
 /** Version 1 keeps the original order: the three shown wrong amounts are all
- * larger than the gap. Later versions put a smaller gap in front so the
- * answer is not the smallest choice. */
+ * larger than the gap. Later versions draw three real mistakes so the gap's
+ * rank among the choices varies (spreadWrongs). */
 function balanceGapWrongs(
   version: number | null,
+  r: Random,
+  under: number,
   g: {
     diff: number;
     prior: number;
@@ -261,9 +264,10 @@ function balanceGapWrongs(
     compoundInterest: number;
     simpleInterest: number;
     crossed: number;
+    tenth: number;
     years: number;
   },
-): [number, string][] {
+): [number, string][] | null {
   const earlier = `That is the gap after ${g.years - 1} year${g.years - 1 === 1 ? "" : "s"}. Use all ${g.years} years.`;
   const wrong: [number, string][] = [
     [
@@ -284,33 +288,37 @@ function balanceGapWrongs(
       `Account S has had ${g.years} years of interest, not ${g.years - 1}.`,
     ],
   ];
-  if (version === 1 || !(g.prior >= 0 && g.prior < g.diff)) return wrong;
-  const [priorChoice] = wrong.splice(3, 1);
-  wrong.unshift(priorChoice!);
-  const shifted = Math.round(g.diff / 10);
-  if (
-    shifted > 0 &&
-    shifted < g.diff &&
-    wrong.every(([cents]) => cents !== shifted)
-  )
-    wrong.splice(1, 0, [
-      shifted,
-      "That moves the decimal point in the gap. Keep the whole gap, in dollars and cents.",
-    ]);
-  return wrong;
+  if (version === 1) return wrong;
+  return spreadWrongs(
+    r,
+    g.diff,
+    [
+      ...wrong,
+      [
+        g.tenth,
+        "That is one year of simple interest with the rate's decimal point moved, such as reading 0.05 as 0.005.",
+      ],
+    ],
+    under,
+  );
 }
 
-/** Version 1's year-2 wrong amounts are all larger than the extra interest. */
+/** Version 1's year-2 wrong amounts are all larger than the extra interest.
+ * Later versions add two real mistakes below it and draw three with
+ * spreadWrongs, so the answer's rank varies. */
 function yearTwoWrongs(
   version: number | null,
+  r: Random,
+  under: number,
   g: {
     diff: number;
     yearInterest: number;
     compoundYear: number;
     balance: number;
     principal: number;
+    pct: number;
   },
-): [number, string][] {
+): [number, string][] | null {
   const wrong: [number, string][] = [
     [
       g.compoundYear,
@@ -328,16 +336,19 @@ function yearTwoWrongs(
     [g.balance - g.principal, "That is Account C's interest over both years."],
   ];
   if (version === 1 || g.diff <= 0) return wrong;
-  const shifted = Math.round(g.diff / 10);
-  const small = shifted > 0 && shifted < g.diff ? shifted : g.diff - 1;
-  if (small > 0 && small < g.diff && wrong.every(([cents]) => cents !== small))
-    wrong.unshift([
-      small,
-      small === shifted
-        ? "That moves the decimal point in the difference. The extra interest is the whole difference, in dollars and cents."
-        : "That is one cent less than the extra interest. Use the whole difference.",
+  const below: [number, string][] = [
+    [
+      0,
+      "The rates are equal, but Account C also earns interest on year 1's interest, so it earns more in year 2.",
+    ],
+  ];
+  const moved = g.yearInterest * g.pct;
+  if (moved % 1000 !== 500)
+    below.push([
+      Math.round(moved / 1000),
+      `That is ${g.pct}% of year 1's interest with the rate's decimal point moved, such as reading 0.05 as 0.005.`,
     ]);
-  return wrong;
+  return spreadWrongs(r, g.diff, [...wrong, ...below], under);
 }
 export function interestCompareYearsCase(seed: string): FinanceCase {
   checkSeed(seed);
@@ -375,6 +386,9 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
     };
   }
   const variant = r(0, 3);
+  // Version 2+: wrong amounts below the answer, 0, 1 or 2, drawn once so the
+  // answer's rank is uniform. Version 1 draws nothing here.
+  const under = version === 1 ? 0 : r(0, 2);
   for (let guard = 0; guard < 500; guard++) {
     const P = pick(r, PRINCIPALS);
     const Pc = P * 100;
@@ -386,6 +400,17 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
       const S = (y: number) => simpleBalance(Pc, pct, y);
       const diff = C[t]! - S(t);
       const prior = C[t - 1]! - S(t - 1);
+      const gapWrongs = balanceGapWrongs(version, r, under, {
+        diff,
+        tenth: (Pc * pct) / 1000,
+        prior,
+        balance: C[t]!,
+        compoundInterest: C[t]! - Pc,
+        simpleInterest: S(t) - Pc,
+        crossed: C[t]! - S(t - 1),
+        years: t,
+      });
+      if (!gapWrongs) continue;
       return {
         variant: "gap",
         given: { P, pct, t },
@@ -405,17 +430,7 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
             `After ${t} years, Account C holds ${usd(diff)} more than Account S.`,
           ],
           correct: usd(diff),
-          wrong: mw(
-            balanceGapWrongs(version, {
-              diff,
-              prior,
-              balance: C[t]!,
-              compoundInterest: C[t]! - Pc,
-              simpleInterest: S(t) - Pc,
-              crossed: C[t]! - S(t - 1),
-              years: t,
-            }),
-          ),
+          wrong: mw(gapWrongs),
         }),
       };
     }
@@ -549,6 +564,15 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
     const int1 = C[1]! - Pc;
     const int2 = C[2]! - C[1]!;
     const diff = int2 - int1;
+    const twoWrongs = yearTwoWrongs(version, r, under, {
+      diff,
+      pct,
+      yearInterest: int1,
+      compoundYear: int2,
+      balance: C[2]!,
+      principal: Pc,
+    });
+    if (!twoWrongs) continue;
     return {
       variant: "year-two",
       given: { P, pct },
@@ -564,15 +588,7 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
           `So Account C earns ${usd(diff)} more interest than Account S during year 2.`,
         ],
         correct: usd(diff),
-        wrong: mw(
-          yearTwoWrongs(version, {
-            diff,
-            yearInterest: int1,
-            compoundYear: int2,
-            balance: C[2]!,
-            principal: Pc,
-          }),
-        ),
+        wrong: mw(twoWrongs),
       }),
     };
   }
@@ -1809,12 +1825,15 @@ export function interestGrade8Case(seed: string): FinanceCase {
   const r = random(m.id, seed);
   const axes = chooseAxes(m.id, seed, interestGrade8Axes);
   const draft = interestGapDraft(r, axes);
+  // finish() opens a 6–8 explanation with the meanings of simple and compound
+  // interest; drop the draft's own two definition lines so they are not said twice.
+  const taught = { ...draft, explanation: draft.explanation.slice(2) };
   return {
     variant: draft.variant,
     given: draft.given,
     value: draft.value,
     problem: {
-      ...finish(m, seed, r, draft),
+      ...finish(m, seed, r, taught),
       variant: {
         id: draft.variant,
         axes: {

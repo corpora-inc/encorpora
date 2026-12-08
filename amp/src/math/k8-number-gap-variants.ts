@@ -86,10 +86,7 @@ export function missingOnesDigit(r: Random): GapBuilt {
     ).slice(0, 3);
   } else {
     correct = 0;
-    const rest = shuffle(
-      r,
-      [1, 2, 3, 4, 6, 7, 8, 9],
-    );
+    const rest = shuffle(r, [1, 2, 3, 4, 6, 7, 8, 9]);
     wrong = [5, rest[0]!, rest[1]!];
   }
   const why = (digit: number) => {
@@ -208,7 +205,9 @@ export function countComposites(r: Random): GapBuilt {
               ? "That is how many of the numbers are prime. The question asks for composite numbers."
               : value === numbers.filter((n) => n % 2 === 0).length
                 ? "That is how many of the numbers are even. An even number greater than 2 is composite, and some odd numbers are composite too."
-                : "Check every number, including an odd number whose factors are not 2 or 5.",
+                : value > answer
+                  ? `That counts a prime as composite. ${numbers.filter((n) => isPrimeNumber(n)).at(-1)} has no factors other than 1 and itself.`
+                  : "Check every number, including an odd number whose factors are not 2 or 5.",
       })),
     ],
   };
