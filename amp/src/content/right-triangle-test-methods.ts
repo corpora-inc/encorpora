@@ -23,7 +23,7 @@ export const rightTriangleTestMethods: Record<string, ProblemMethod> = {
       "Choose the only radian measure inside that interval, using the stated one-turn range.",
     ],
     watch:
-      "A qualitative sketch gives the quadrant. Do not estimate an exact angle from the drawing.",
+      "A qualitative sketch gives the quadrant. Do not estimate an exact angle from the drawing. A negative measure can end on the same ray, but it is outside $0\\le\\theta<2\\pi$.",
   },
   "product-sum-rewrite": {
     goal: "Rewrite a sum of trigonometric products using complementary angles.",

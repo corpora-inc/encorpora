@@ -5,17 +5,20 @@ import {
   type ClauseExtension,
   type ClauseSurface,
 } from "./clause-kit";
-import {
-  explainedChoice,
-  formatTask,
-  ratioText,
-} from "./right-triangle-test-clauses";
+import { explainedChoice, formatTask } from "./right-triangle-test-clauses";
 import type { Random } from "./variation/axes";
 import type { Element, Point } from "./scene/spec";
 
 const denominators = [2, 3, 4, 5, 6, 8, 9, 10, 12] as const;
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-const pi = (n: number, d: number) => `${n === d ? "" : ratioText(n, d)}\\pi`;
+/** n/d of pi as tests print it: \frac{5\pi}{6}, \frac{\pi}{4}, 2\pi, -\frac{\pi}{3}. */
+const pi = (n: number, d: number): string => {
+  if (n < 0) return `-${pi(-n, d)}`;
+  if (n === 0) return "0";
+  const g = gcd(n, d),
+    top = n / g === 1 ? "\\pi" : `${n / g}\\pi`;
+  return d / g === 1 ? top : `\\frac{${top}}{${d / g}}`;
+};
 
 export function radianComposition(r: Random, task: string): ClauseSurface {
   if (task === "sum-then-convert") {
@@ -38,6 +41,8 @@ export function radianComposition(r: Random, task: string): ClauseSurface {
       b === d ||
       numerator > 2 * denominator ||
       (360 * numerator) % denominator !== 0 ||
+      // Every choice is a whole or half degree, so no format marks the key.
+      (360 * (a + c)) % (b + d) !== 0 ||
       a * d === c * b
     );
     const degrees = (180 * numerator) / denominator,
@@ -61,11 +66,11 @@ export function radianComposition(r: Random, task: string): ClauseSurface {
       `${degrees}^\\circ`,
       [
         [
-          `${ratioText(180 * (a + c), b + d)}^\\circ`,
+          `${(180 * (a + c)) / (b + d)}^\\circ`,
           "Adding denominators does not add fractions. Rewrite with a common denominator first.",
         ],
         [
-          `${ratioText(180 * a, b)}^\\circ`,
+          `${(180 * a) / b}^\\circ`,
           "This converts only the first angle. Include the second radian amount.",
         ],
         [
@@ -137,7 +142,9 @@ export function radianComposition(r: Random, task: string): ClauseSurface {
         width: 2,
       },
     ];
-    const correct = pi(theta, 180);
+    const correct = pi(theta, 180),
+      others = angles.filter((_, q) => q !== quadrant),
+      dropped = r(0, others.length - 1);
     return explainedChoice(
       r,
       {
@@ -147,7 +154,7 @@ export function radianComposition(r: Random, task: string): ClauseSurface {
         explanation: [
           `The terminal ray is in the ${location} part of the plane, quadrant ${quadrant + 1}.`,
           `Counterclockwise angles in that quadrant lie between $${quadrant === 0 ? "0" : pi(quadrant, 2)}$ and $${pi(quadrant + 1, 2)}$.`,
-          `$${correct}$ is the only listed measure in that interval. The sketch determines the quadrant; no angle measurement is needed.`,
+          `$${correct}$ is the only listed measure in that interval. $${pi(theta - 360, 180)}$ ends on the same ray, but it is negative, so it is outside $0\\le\\theta<2\\pi$. The sketch determines the quadrant; no angle measurement is needed.`,
         ],
         figure: picture(
           scene(
@@ -157,15 +164,22 @@ export function radianComposition(r: Random, task: string): ClauseSurface {
         ),
       },
       correct,
-      angles
-        .filter((_, q) => q !== quadrant)
-        .map(
-          (a) =>
-            [
-              pi(a, 180),
-              "This measure ends in a different quadrant. Follow the counterclockwise arrow from the positive $x$-axis.",
-            ] as [string, string],
-        ),
+      [
+        // The stated interval, not the ray, rules out the clockwise coterminal measure.
+        [
+          pi(theta - 360, 180),
+          "This negative measure ends on the same ray, but the angle must satisfy $0\\le\\theta<2\\pi$.",
+        ],
+        ...others
+          .filter((_, i) => i !== dropped)
+          .map(
+            (a) =>
+              [
+                pi(a, 180),
+                "This measure ends in a different quadrant. Follow the counterclockwise arrow from the positive $x$-axis.",
+              ] as [string, string],
+          ),
+      ],
     );
   }
   throw new Error(`Unknown radian task ${task}`);

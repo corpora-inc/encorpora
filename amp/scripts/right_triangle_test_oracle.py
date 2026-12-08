@@ -28,6 +28,14 @@ def exact(text):
     return tex_value(text)
 
 
+def pi_coefficient(text):
+    """Coefficient of pi in 2\\pi, \\frac{5\\pi}{6} or -\\frac{\\pi}{3}."""
+    m = re.fullmatch(r'(-?)(?:\\frac\{(\d*)\\pi\}\{(\d+)\}|(\d*)\\pi)', text.strip())
+    require(m, 'Unparsed multiple of pi: ' + text)
+    value = F(int(m[2] or 1), int(m[3])) if m[3] else F(int(m[4] or 1))
+    return -value if m[1] else value
+
+
 def recognizes(public):
     p = clean(public['prompt'])
     if public['templateId'] == 'degree-radian-conversion':
@@ -65,14 +73,16 @@ def solve(public):
             require(abs(math.cos(math.radians(arc['to']))-x/2) < 1e-10 and abs(math.sin(math.radians(arc['to']))-y/2) < 1e-10, 'Arrow and ray disagree')
             require(not any('°' in e.get('text', '') or '\\circ' in e.get('text', '') for e in elements), 'Angle label discloses answer')
             opts = public['response']['options']
-            values = [evaluate(clean(o['label']).replace('\\pi', '') or '1') for o in opts]
-            require(all(0 <= v < 2 for v in values), 'One-turn interval')
-            quadrants = [int(v*2) for v in values]
-            require(sorted(quadrants) == [0, 1, 2, 3], 'Ambiguous quadrant choices')
-            return opts[quadrants.index(quadrant)]['id']
-        terms = re.findall(r'(?:\\frac\{\d+\}\{\d+\}|\d+)?\\pi', p)
+            values = [pi_coefficient(clean(o['label'])) for o in opts]
+            # 0 <= theta < 2pi is stated; a negative coterminal measure is outside it.
+            inside = [i for i, v in enumerate(values) if 0 <= v < 2]
+            require(len(inside) == 3 and all(-2 <= v < 0 for i, v in enumerate(values) if i not in inside), 'One-turn interval')
+            quadrants = [int(values[i]*2) for i in inside]
+            require(len(set(quadrants)) == 3 and quadrant in quadrants, 'Ambiguous quadrant choices')
+            return opts[inside[quadrants.index(quadrant)]]['id']
+        terms = re.findall(r'\\frac\{\d*\\pi\}\{\d+\}|\d*\\pi', p)
         require(len(terms) == 2, 'Expected two radian terms')
-        coefficients = [evaluate(t.replace('\\pi', '') or '1') for t in terms]
+        coefficients = [pi_coefficient(t) for t in terms]
         first, second = coefficients
         require(first.denominator != second.denominator and min(first.denominator, second.denominator) > 1, 'Displayed fractions must have unlike denominators')
         total = sum(coefficients)

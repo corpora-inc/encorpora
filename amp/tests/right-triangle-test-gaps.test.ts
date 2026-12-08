@@ -173,7 +173,7 @@ test("cofunction acceptance cases rewrite both products and retain exact radical
 test("radian acceptance cases add before converting and use a qualitative quadrant", () => {
   for (const [task, draws, expected] of [
     ["sum-then-convert", [2, 4, 1, 5, 0], "$195^\\circ$"],
-    ["quadrant-angle", [1, 2], "$\\frac{5}{4}\\pi$"],
+    ["quadrant-angle", [1, 2], "$\\frac{5\\pi}{4}$"],
   ] as const) {
     let i = 0;
     const p = radianComposition((lo, hi) => {
