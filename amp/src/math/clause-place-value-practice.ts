@@ -518,6 +518,9 @@ export function generatePlaceClause(c: Context): GeneratedProblem {
     );
   }
   if (family === "length-as-decimal-meters") {
+    // Version 3 of decimal-grid-read adds tasks beside this one, not to it,
+    // so the reading keeps its version-2 identity.
+    c = { ...c, meta: { ...c.meta, version: 2 } };
     const group = r(0, 9),
       cm = group < 3 ? r(1, 9) : group < 6 ? 10 * r(1, 29) : r(1, 299),
       reverse = r(0, 3) === 0;
