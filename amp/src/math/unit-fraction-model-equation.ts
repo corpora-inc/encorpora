@@ -102,10 +102,13 @@ function oneModel(
   const shaded = r(2, parts - 1);
   const product = copies * shaded;
   need(shaded !== copies && product !== parts && product !== shaded);
-  const extras = [
+  const pool = [
     parts - shaded,
     copies * (parts - shaded),
+    copies * parts,
     shaded + copies,
+    product + shaded,
+    product + copies,
     shaded - 1,
     parts - 1,
   ].filter(
@@ -117,8 +120,19 @@ function oneModel(
       n !== parts &&
       all.indexOf(n) === i,
   );
-  need(extras.length >= 2);
-  const bank = shuffle(r, [shaded, copies, product, extras[0]!, extras[1]!].map(String));
+  // Shaded and the rectangle count are both below the product, so the
+  // product cannot be the smallest. Pick the other two cards so it is
+  // third, fourth, or largest about equally often.
+  const wantBelow = r(2, 4);
+  const pairs: [number, number][] = [];
+  for (let i = 0; i < pool.length; i++)
+    for (let j = i + 1; j < pool.length; j++) {
+      const below = [shaded, copies, pool[i]!, pool[j]!].filter((n) => n < product).length;
+      if (below === wantBelow) pairs.push([pool[i]!, pool[j]!]);
+    }
+  need(pairs.length > 0);
+  const [extraA, extraB] = pick(r, pairs);
+  const bank = shuffle(r, [shaded, copies, product, extraA, extraB].map(String));
   need(new Set(bank).size === 5);
   const cols = parts % 2 === 0 ? parts / 2 : parts;
   const rows = parts % 2 === 0 ? 2 : 1;

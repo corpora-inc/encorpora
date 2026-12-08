@@ -281,9 +281,9 @@ function anchor(r: Random): AnchorModel {
   need(good.length >= 1 && bad.length >= 2);
   const right = pick(r, good);
   const decoy = trick.length ? pick(r, trick) : pick(r, bad);
-  const rest = bad.filter((f) => f !== decoy);
-  need(rest.length >= 1);
-  const other = pick(r, rest);
+  const sameDen = bad.filter((f) => f.d === right.d && f !== decoy);
+  need(sameDen.length >= 1);
+  const other = pick(r, sameDen);
   const four = [right, equal, decoy, other];
   need(new Set(four.map((f) => `${f.n}/${f.d}`)).size === 4);
   const onSide = four.filter((f) =>
