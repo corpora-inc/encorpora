@@ -1,5 +1,4 @@
 """Read solid geometry, occlusion order and coordinates, without the private model."""
-import copy
 import re
 
 SUPPORTED = frozenset({"shape-positions"})
@@ -68,9 +67,9 @@ def solve(public):
                 front = next(i for i, e in enumerate(els) if e in groups[a]) > mask
                 return "in front of" if front else "behind"
             if ba[0] < bb[1] and bb[0] < ba[1]:
-                if ba[2] >= bb[3] - 0.0002:
+                if ba[2] > bb[2] + 0.1:
                     return "above"
-                if bb[2] >= ba[3] - 0.0002:
+                if bb[2] > ba[2] + 0.1:
                     return "below"
             return "beside"
 

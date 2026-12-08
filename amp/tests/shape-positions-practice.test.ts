@@ -3,6 +3,7 @@ import test from "node:test";
 import { spawnSync } from "node:child_process";
 import {
   shapePositions,
+  positionScene,
   positionSurface,
   type PositionModel,
 } from "../src/math/shape-positions-practice";
@@ -11,6 +12,37 @@ import { generatedProblemSchema } from "../src/math/contracts";
 import { gradeAnswer } from "../src/math/engine";
 
 const tasks = ["where-is", "which-is", "object-shape"] as const;
+test("a sphere rests on the projected support face without a floor shadow", () => {
+  for (const kind of ["cube", "cylinder"] as const) {
+    const m: PositionModel = {
+      task: "where-is",
+      layout: "stack",
+      shapes: [
+        { kind, size: 1, pose: { turn: 25 }, filled: true },
+        { kind: "sphere", size: 0.9, pose: { turn: 0 }, filled: true },
+      ],
+      asked: 1,
+      reference: 0,
+      position: "above",
+      gap: 0.5,
+    };
+    const elements = positionScene(m).elements;
+    assert.ok(!elements.some((e) => e.id === "s1-g"));
+    const face = elements.find(
+      (e) => e.id === (kind === "cube" ? "s0-f1" : "s0-t"),
+    )!;
+    const ball = elements.find((e) => e.id === "s1-o")!;
+    assert.ok(face.type === "polygon" && ball.type === "circle");
+    const topCenterY =
+      face.points.reduce((sum, p) => sum + p[1], 0) / face.points.length;
+    assert.ok(
+      Math.abs(
+        ball.center[1] - ball.r * Math.cos((25 * Math.PI) / 180) - topCenterY,
+      ) < 0.0002,
+    );
+  }
+});
+
 test("200 seeds per position task: geometry oracle, unique choices, grading and no note giveaways", () => {
   const cases = tasks.flatMap((task) =>
     Array.from({ length: 200 }, (_, i) => {

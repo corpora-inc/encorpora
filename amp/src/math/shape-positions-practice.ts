@@ -73,7 +73,7 @@ export function positionModel(r: Random, task: Task): PositionModel {
       r,
       solids.filter((s) => s !== kind && s !== other),
     );
-    const kinds = shuffle(r, [kind, flatOf(kind), other, last]);
+    const kinds = shuffle<Drawn["kind"]>(r, [kind, flatOf(kind), other, last]);
     return {
       task,
       layout: "objects",
@@ -172,7 +172,16 @@ export function positionScene(m: PositionModel) {
   const other = boundsOf(placed[1]!);
   let note: string;
   if (m.layout === "stack") {
-    placed[1] = shift(placed[1]!, (base.x1 - other.x1) / 2, base.y1);
+    const support = m.shapes[0]!;
+    const supportHeight = (support.kind === "cube" ? 1.3 : 1.5) * support.size;
+    const supportOrigin = -boundsOf(local[0]!).y0;
+    // Use the physical top face, not a bounding box enlarged by perspective
+    // depth or a sphere's floor shadow. The upper solid has no floor shadow.
+    placed[1] = shift(
+      local[1]!.filter((e) => e.id !== "s1-g"),
+      base.x1 / 2,
+      supportOrigin + supportHeight * Math.cos((25 * Math.PI) / 180),
+    );
     note = `On the floor is ${SEEN[m.shapes[0]!.kind]}. On top of it is ${SEEN[m.shapes[1]!.kind]}.`;
   } else if (m.layout === "depth") {
     // A fixed 0.45-width offset can hide more than 45% of the rear object.

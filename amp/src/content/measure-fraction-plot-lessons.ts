@@ -50,7 +50,7 @@ export const measureFractionPlotLessons = [
     methodTitle: "Read, plot, count",
     method: method.method,
     pitfalls: [
-      method.watch,
+      method.watch!,
       "One X per different length loses repeated measurements. Use one X per object.",
     ],
     formalTitle: "Every object contributes one X",

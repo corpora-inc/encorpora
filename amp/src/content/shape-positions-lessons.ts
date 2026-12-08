@@ -47,7 +47,7 @@ export const shapePositionsLessons = [
     methodTitle: "Compare shapes and positions",
     method: method.method,
     pitfalls: [
-      method.watch,
+      method.watch!,
       "A circle is flat. A soup can is solid: its whole shape is a cylinder.",
     ],
     formalTitle: "Position compares two objects",

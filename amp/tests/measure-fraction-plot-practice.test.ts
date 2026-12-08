@@ -55,18 +55,18 @@ test("200 seeds each in halves and fourths: exact independent counts, choices, m
     const layout = layoutScene(figure);
     assert.ok(layout.width <= 300);
     assert.deepEqual(layout.dropped, []);
-    const plotText = layout.items.filter(
-      (x) => x.k === "text" && x.id.startsWith("plot-"),
-    );
+    const plotText = layout.items
+      .filter((x) => x.k === "text")
+      .filter((x) => x.id.startsWith("plot-"));
     assert.equal(plotText.length, response.blanks.length + 1);
     for (let j = 1; j < plotText.length - 1; j++)
       assert.ok(
         plotText[j - 1]!.box.x1 < plotText[j]!.box.x0,
         "plot labels do not overlap",
       );
-    const rulerText = layout.items.filter(
-      (x) => x.k === "text" && x.id.startsWith("measurement-"),
-    );
+    const rulerText = layout.items
+      .filter((x) => x.k === "text")
+      .filter((x) => x.id.startsWith("measurement-"));
     const rulerBottom = Math.max(...rulerText.map((x) => x.box.y1));
     const plotTop = Math.min(...plotText.map((x) => x.box.y0)) - 8;
     assert.ok(rulerBottom < plotTop, "plot stays below every ruler");
