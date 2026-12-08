@@ -324,10 +324,10 @@ export const staar2024Grade7 = defineLedger(
       archetypeIds: ["finance.net-worth"],
       demand:
         "Find a savings account balance from a net worth and a list of assets and liabilities",
-      status: "partial",
+      status: "covered",
       templateIds: ["net-worth-statement"],
       limitations:
-        "net-worth-statement finds net worth from a table of assets and liabilities and total liabilities from total assets and net worth; finding one unknown asset, the savings balance, from the net worth and the other listed items is not asked.",
+        "net-worth-statement finds one missing asset, the savings balance, from a stated net worth and a table of the other assets and liabilities written as positive and negative amounts.",
       labeledBy: "agent:stale-shown-work-relabel",
       labeledAt: "2026-10-27",
     },

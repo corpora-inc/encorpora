@@ -115,6 +115,8 @@ def solve_fraction_practice(public):
             d, w = diagram['parts'], diagram['wholes']
             require(type(d) is int and 2 <= d <= 12 and type(w) is int and 1 <= w <= 3, 'Invalid strip units')
             require(all(type(row['selected']) is int and 0 <= row['selected'] <= d*w for row in diagram['rows']), 'Shading outside strip')
+        elif diagram['kind'] == 'scene':
+            require(name == 'unlike-fraction-difference', 'Unexpected fraction representation')
         else:
             raise ValueError('Unexpected fraction representation')
     def strip(n, d, unit):
@@ -201,6 +203,28 @@ def solve_fraction_practice(public):
         require(d == b and 0 < n < a < d and w > v, 'Expected canonical mixed numbers requiring regrouping')
         return w + Fraction(n, d) - v - Fraction(a, b)
     if name == 'unlike-fraction-difference':
+        if prompt.startswith('The two bars are the same length'):
+            require(diagram is not None and diagram['kind'] == 'scene', 'Two bars')
+            rects = [e for e in diagram['scene']['elements'] if e['type'] == 'rect']
+            require(rects and all(e.get('stroke') == 'ink' for e in rects), 'Every part has an edge')
+            rows = {}
+            for rect in rects:
+                rows.setdefault(rect['at'][1], []).append(rect)
+            require(len(rows) == 2, 'Two bars')
+            spans = set()
+            for parts in rows.values():
+                widths = {round(p['size'][0], 9) for p in parts}
+                require(len(widths) == 1, 'Equal parts in a bar')
+                left = min(p['at'][0] for p in parts)
+                spans.add((round(left, 9), round(left + sum(p['size'][0] for p in parts), 9)))
+            require(len(spans) == 1, 'Both bars start and end at the same place')
+            amounts = []
+            for parts in rows.values():
+                shaded = sum(1 for part in parts if part['fill'] != 'paper')
+                require(1 <= shaded < len(parts) <= 12, 'A proper shaded bar')
+                amounts.append(Fraction(shaded, len(parts)))
+            require(amounts[0] != amounts[1], 'The shaded amounts differ')
+            return abs(amounts[0] - amounts[1])
         a, b, c, d = match(r'Find (\d+)/(\d+) − (\d+)/(\d+)\.', prompt)
         require(b != d, 'Expected unlike denominators')
         return Fraction(a, b)-Fraction(c, d)

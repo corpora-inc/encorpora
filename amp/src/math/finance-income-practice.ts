@@ -11,10 +11,12 @@ import { table } from "./scene/author";
 import {
   assemble,
   random,
+  shuffle,
   type Draft,
   type Random,
 } from "./distribution-practice";
 import { checkSeed, options, type Wrong } from "./remaining-gap-practice";
+import { chooseAxes, defineAxis } from "./variation/axes";
 
 const choice = { requiredResponseCapability: "single-choice-v1" } as const;
 const scenes = { requiredFigureCapability: "scenes-v1" } as const;
@@ -80,7 +82,8 @@ export const financeIncomeTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "net-worth-statement",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     ...choice,
     ...scenes,
     title: "Assets, liabilities and net worth",
@@ -88,7 +91,7 @@ export const financeIncomeTemplates: readonly TemplateMetadata[] = [
     gradeBand: "6–8",
     difficultyOffset: 0.45,
     description:
-      "Classify items as assets or liabilities, find net worth as assets minus liabilities including negative net worth, find a missing total, and decide how a transaction changes net worth.",
+      "Classify items as assets or liabilities, find net worth as assets minus liabilities including negative net worth, find a missing total, find one missing asset from net worth and the other signed items, and decide how a transaction changes net worth.",
   },
   {
     id: "incentive-compare",
@@ -1338,9 +1341,99 @@ function pickN<T>(r: Random, items: readonly T[], n: number) {
     .map(([x]) => x);
 }
 
+/** Finding one unlisted asset. `legacy` is every ask stored before version 2. */
+const netWorthAsk = defineAxis("ask", ["legacy", "missing-asset"] as const, {
+  silentLegacy: true,
+  since: 2,
+  weights: [5, 2],
+});
+
+function missingAssetCase(meta: TemplateMetadata, seed: string) {
+  const r = random(meta.id, seed);
+  const signedCell = (n: number) =>
+    `${n < 0 ? "−" : ""}${commas(Math.abs(n))}`;
+  let draft: Draft | undefined;
+  for (let attempt = 0; attempt < 80 && !draft; attempt++) {
+    const withHouse = r(0, 2) > 0;
+    const rows: [string, number][] = [];
+    if (withHouse) rows.push(["House", 500 * r(80, 240)]);
+    rows.push(["Car", 100 * r(40, 180)]);
+    rows.push(["Checking account", 100 * r(5, 80)]);
+    if (withHouse) rows.push(["Mortgage", -500 * r(40, 160)]);
+    rows.push(["Car loan", -100 * r(10, 120)]);
+    if (!withHouse) rows.push(["Credit card", -100 * r(2, 40)]);
+    // Wide enough that the balance is not usually the smallest choice.
+    const savings = 100 * r(4, 600);
+    const signedSum = rows.reduce((s, [, v]) => s + v, 0);
+    const liabilities = rows.reduce((s, [, v]) => s + (v < 0 ? -v : 0), 0);
+    const net = signedSum + savings;
+    const debtsOnly = Math.abs(net - liabilities);
+    const added = signedSum + net;
+    const amounts = [savings, signedSum, debtsOnly, added];
+    const shown = new Set(rows.map(([, v]) => Math.abs(v)));
+    if (signedSum <= 0 || net <= 0) continue;
+    if (new Set(amounts).size !== 4) continue;
+    if (amounts.some((n) => n <= 0 || shown.has(n))) continue;
+    const ordered = shuffle(r, rows);
+    const figure: SemanticFigure = {
+      kind: "scene",
+      scene: table({
+        id: "net-worth-missing",
+        corner: "Item",
+        columns: ["Dollars"],
+        rows: ordered.map(([n, v]) => ({ label: n, cells: [signedCell(v)] })),
+      }).scene(),
+    };
+    const ok = wd(savings);
+    const list = ordered
+      .map(([, v], i) => {
+        const body = commas(Math.abs(v));
+        if (i === 0) return v < 0 ? `−${body}` : body;
+        return `${v < 0 ? "−" : "+"} ${body}`;
+      })
+      .join(" ");
+    draft = {
+      prompt: `Net worth is ${wd(net)}. The table lists the other assets and liabilities. An asset is a positive amount. A liability is a negative amount. What is the savings account balance?`,
+      figure,
+      answer: "",
+      hint: `Add the amounts in the table, and keep each minus sign. The savings balance is the net worth, ${wd(net)}, minus that sum.`,
+      explanation: [
+        `An asset is shown as a positive amount. A liability is shown as a negative amount. The savings account is not in the table.`,
+        `Add the shown amounts: ${list} = ${signedCell(signedSum)}.`,
+        `The savings balance is the net worth minus that sum: ${signedCell(net)} − ${signedCell(signedSum)} = ${signedCell(savings)}.`,
+        `The savings account balance is ${ok}.`,
+      ],
+      choices: options(ok, [
+        wrong(
+          wd(added),
+          "This adds the net worth to the sum of the table. The missing amount is the net worth minus that sum.",
+        ),
+        wrong(
+          wd(debtsOnly),
+          "This uses only the amounts owed, not the assets that are already listed.",
+        ),
+        wrong(
+          wd(signedSum),
+          "This is the sum of the items already listed. The savings account is the gap between that sum and the net worth.",
+        ),
+      ]),
+    };
+  }
+  if (!draft) throw new Error("No missing-asset set found");
+  return {
+    variant: 6,
+    problem: {
+      ...assemble(meta, seed, r, draft),
+      variant: { id: "missing-asset", axes: { ask: "missing-asset" } },
+    },
+  };
+}
+
 export function netWorthCase(seed: string) {
   checkSeed(seed);
   const meta = byId("net-worth-statement");
+  if (chooseAxes(meta.id, seed, { ask: netWorthAsk }).ask === "missing-asset")
+    return missingAssetCase(meta, seed);
   const r = random(meta.id, seed);
   const variant = r(0, 5);
   const value = (lo: number, hi: number) =>

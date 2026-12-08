@@ -123,6 +123,7 @@ export const financeIncomeMethods: Record<string, ProblemMethod> = {
     method: [
       "Sort each item as owned or owed. Add up the assets. Separately, add up the liabilities.",
       "Net worth = total assets − total liabilities. If liabilities are larger, the net worth is negative (below 0).",
+      "A missing asset is the net worth minus the signed sum of the other items. Assets are positive and liabilities are negative in that sum.",
       "For a purchase or payment, find how much assets change and how much liabilities change. Net worth changes by the asset change minus the liability change.",
     ],
     watch:

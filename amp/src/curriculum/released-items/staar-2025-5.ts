@@ -76,11 +76,11 @@ export const staarGrade5 = defineLedger(
       standards: ["TEKS.5.2.3.H"],
       archetypeIds: ["fractions.add-subtract-unlike"],
       demand:
-        "Subtract two fractions of one whole shown as models, one in eighths and one in fourths",
-      status: "partial",
-      templateIds: ["unlike-fraction-difference", "fraction-model"],
+        "Subtract the shaded amounts of two equal bars cut into different numbers of equal parts",
+      status: "covered",
+      templateIds: ["unlike-fraction-difference"],
       limitations:
-        "unlike-fraction-difference subtracts bare fractions; fraction-model reads one model. Reading two models and then subtracting is not practiced.",
+        "unlike-fraction-difference reads two bars of the same length, cut into different numbers of equal parts, including denominators that are not multiples, and subtracts the shaded amounts. Fraction entry accepts an equivalent fraction.",
     },
     {
       item: {

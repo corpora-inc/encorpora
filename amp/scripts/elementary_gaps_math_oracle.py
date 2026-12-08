@@ -100,8 +100,45 @@ def nearest_benchmark(value):
     return min((Fraction(0), Fraction(1, 2), Fraction(1)), key=lambda b: abs(value - b))
 
 
+def quarter_bounds(label):
+    """An interval phrase as (low, high), open."""
+    more = re.fullmatch(r'a little more than (.+) but less than (.+)', label)
+    less = re.fullmatch(r'a little less than (.+) but more than (.+)', label)
+
+    def parse(token):
+        token = token.strip()
+        if token in ('0', '1'):
+            return Fraction(token)
+        found = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\}', token)
+        require(found is not None, f'Not a quarter bound: {token!r}')
+        return Fraction(int(found[1]), int(found[2]))
+
+    if more:
+        return parse(more[1]), parse(more[2])
+    if less:
+        return parse(less[2]), parse(less[1])
+    raise ValueError(f'Not an interval: {label!r}')
+
+
+def solve_quarter_interval(public):
+    prompt = public['prompt']
+    fractions = [Fraction(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', prompt)]
+    require(len(fractions) == 2, 'Two fractions in a quarter estimate')
+    require('left' in prompt, 'The question asks what is left')
+    left = 1 - (fractions[0] + fractions[1])
+    require(0 < left < 1, 'Leftover must be part of the whole')
+    options = options_of(public, 4)
+    flags = []
+    for option in options:
+        low, high = quarter_bounds(option['label'].replace('$', ''))
+        flags.append(low < left < high)
+    return only(options, flags, 'quarter interval')
+
+
 def solve_benchmark(public):
     prompt = public['prompt']
+    if 'Use benchmark fractions' in prompt:
+        return solve_quarter_interval(public)
     fractions = [Fraction(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', prompt)]
     require(len(fractions) == 3 and fractions[2] == Fraction(1, 2), 'Two fractions and the benchmark one half expected')
     first, second = fractions[0], fractions[1]

@@ -39,6 +39,7 @@ export { family as exponentialContextEquation } from "./exponential-context-equa
 export { family as feeChain } from "./fee-chain";
 export { family as figureChoice } from "./figure-choice";
 export { family as figureChoiceFormats } from "./figure-choice-formats";
+export { family as financialTerms } from "./financial-terms";
 export { family as flatSolidCompose } from "./flat-solid-compose";
 export { family as formAndModelBlanks } from "./form-and-model-blanks";
 export { family as fractionChoice } from "./fraction-choice";
