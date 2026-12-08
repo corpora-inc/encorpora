@@ -23,6 +23,7 @@ import {
 import { numberLine } from "./scene/author";
 import { serializeSelection } from "./selection-response";
 import { clauseProblem } from "./fraction-clause-variants";
+import { modelEquation } from "./unit-fraction-model-equation";
 import { denomFits, learnerName } from "./story-kit/fractions";
 
 /** Grade-4 denominators. 16 is the light Florida extra. */
@@ -82,8 +83,12 @@ export const grade4FractionsDecimalsTemplates: readonly TemplateMetadata[] = [
     "unit-fraction-multiple-blanks",
     "Unit fraction copies",
     "fraction-times-whole",
-    "Fill both boxes to write a fraction as copies of a unit fraction and a product as copies of that unit fraction.",
-    { requiredResponseCapability: "multi-part-choice-v1" },
+    "Fill both boxes to write a fraction as copies of a unit fraction and a product as copies of that unit fraction. Also complete the product equation a shaded model shows.",
+    {
+      requiredResponseCapability: "multi-part-choice-v1",
+      version: 2,
+      reprintsFrom: 1,
+    },
   ),
   meta(
     "equivalent-fractions-number-line",
@@ -487,6 +492,8 @@ function sumStory(seed: string): GeneratedProblem {
 /** FR-5. Both unit-fraction forms, with the product sometimes written fraction first. */
 function unitMultiple(seed: string): GeneratedProblem {
   const template = byId.get("unit-fraction-multiple-blanks")!;
+  const modeled = modelEquation(template, seed);
+  if (modeled) return modeled;
   const r = random(template.id, seed);
   const denominator = [3, 4, 5, 6, 8, 10, 12][r(0, 6)]!;
   const cap = Math.min(4, denominator - 1);

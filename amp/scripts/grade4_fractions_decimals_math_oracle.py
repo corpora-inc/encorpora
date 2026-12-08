@@ -171,7 +171,40 @@ def sum_story(public):
     return rational(a + b, d)
 
 
+def model_equation(public):
+    _, blanks = response_of(public, "inline", ["shaded", "groups", "total"])
+    sentence = untex(sentence_of(public["response"]))
+    found = re.search(r"\\frac\{n\}\{(\d+)\} with n =", sentence)
+    require(found is not None, "Model equation")
+    parts = int(found[1])
+    require(parts in {4, 5, 6, 8}, "Model denominator")
+    figure = public["figure"]["scene"]["elements"]
+    groups = {}
+    for element in figure:
+        match = re.fullmatch(r"g(\d+)c(\d+)", element.get("id", ""))
+        if not match or element.get("type") != "rect":
+            continue
+        groups.setdefault(int(match[1]), []).append(element)
+    require(len(groups) >= 2, "At least two rectangles")
+    shaded_counts = []
+    for cells in groups.values():
+        require(len(cells) == parts, "Each rectangle has the denominator's parts")
+        shaded_counts.append(sum(1 for cell in cells if cell.get("fill") == "accent-fill"))
+    require(len(set(shaded_counts)) == 1, "The rectangles match")
+    shaded = shaded_counts[0]
+    copies = len(groups)
+    product = copies * shaded
+    require(0 < shaded < parts and product != parts, "A proper product")
+    return compact([
+        ("shaded", pick(blanks["shaded"], ("n", Fraction(shaded)))),
+        ("groups", pick(blanks["groups"], ("n", Fraction(copies)))),
+        ("total", pick(blanks["total"], ("n", Fraction(product)))),
+    ])
+
+
 def unit_multiple(public):
+    if any(blank["id"] == "shaded" for blank in public["response"]["blanks"]):
+        return model_equation(public)
     _, blanks = response_of(public, "inline", ["copies", "pieces"])
     sentence = untex(sentence_of(public["response"]))
     found = re.fullmatch(

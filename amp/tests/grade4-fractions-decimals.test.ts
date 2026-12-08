@@ -398,6 +398,36 @@ test("unit-fraction multiples and number-line names", () => {
     const sentence = (response.sentence ?? [])
       .map((part) => part.text ?? `{${part.blank}}`)
       .join("");
+    if (sentence.includes("with $n =$")) {
+      const denominator = Number(sentence.match(/\\frac\{n\}\{(\d+)\}/)?.[1]);
+      const cells = (
+        multiple.public.figure as {
+          kind: string;
+          scene: { elements: { id?: string; type: string; fill?: string }[] };
+        }
+      ).scene.elements.filter((e) => e.type === "rect" && /^g\d+c/.test(e.id ?? ""));
+      const byGroup = new Map<string, typeof cells>();
+      for (const cell of cells) {
+        const group = cell.id!.slice(0, cell.id!.indexOf("c"));
+        byGroup.set(group, [...(byGroup.get(group) ?? []), cell]);
+      }
+      const shaded = [...byGroup.values()].map(
+        (group) => group.filter((cell) => cell.fill === "accent-fill").length,
+      );
+      assert.ok(shaded.length >= 2 && new Set(shaded).size === 1);
+      const key = JSON.parse(multiple.answer) as Record<string, string>;
+      const label = (id: string, choice: string) =>
+        response.blanks
+          .find((blank) => blank.id === id)!
+          .options.find((o) => o.id === choice)!.label;
+      assert.equal(label("shaded", key.shaded!), String(shaded[0]));
+      assert.equal(label("groups", key.groups!), String(byGroup.size));
+      assert.equal(
+        label("total", key.total!),
+        String(shaded[0]! * byGroup.size),
+      );
+      assert.equal([...byGroup.values()][0]!.length, denominator);
+    } else {
     const found = sentence.match(
       /\$\\frac\{(\d+)\}\{(\d+)\}=\$ \{copies\} \$\\times\\frac\{1\}\{\2\}\$\n(?:\$\\frac\{(\d+)\}\{\2\}\\times (\d+)=\$|\$(\d+)\\times\\frac\{(\d+)\}\{\2\}=\$) \{pieces\} \$\\times\\frac\{1\}\{\2\}\$/,
     );
@@ -422,6 +452,7 @@ test("unit-fraction multiples and number-line names", () => {
     assert.equal(label("pieces", key.pieces!), String(groups * group));
     assert.match(sentence, /\\frac\{1\}/);
     assert.match(sentence, /\\times/);
+    }
 
     const names = problemOf("equivalent-fractions-number-line", seed);
     const line = names.public.figure;
