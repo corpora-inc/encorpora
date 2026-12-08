@@ -14,7 +14,6 @@ const knownGaps: readonly string[] = [
   "name-shapes K.G.A.1",
   "polynomial-behavior HSF.IF.B.4",
   "rational-function-behavior HSF.IF.B.4",
-  "similarity-theorems HSG.SRT.B.4",
 ];
 
 test("every link to a numbered standard is a facet of its skill", () => {

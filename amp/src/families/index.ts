@@ -110,6 +110,7 @@ export { family as shareRemainder } from "./share-remainder";
 export { family as showWorkWordProblem } from "./show-work-word-problem";
 export { family as similarSolidChain } from "./similar-solid-chain";
 export { family as similarityProof } from "./similarity-proof";
+export { family as similarityTheoremProof } from "./similarity-theorem-proof";
 export { family as slopeCriteriaProof } from "./slope-criteria-proof";
 export { family as solidProperty } from "./solid-property";
 export { family as solidSection } from "./solid-section";
