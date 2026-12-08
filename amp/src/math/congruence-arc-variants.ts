@@ -677,7 +677,7 @@ export function parallelogramPartsItem(
         `Opposite sides of parallelogram $${names.join("")}$ have equal lengths. Its diagonals bisect each other, meaning each is cut into two equal halves at $T$.`,
         `The full diagonals $${pn}${rn}$ and $${sn}${qn}$ are unequal: equal diagonals in a parallelogram would make it a rectangle. Thus their congruence statement is false.`,
         `Sides $${sn}${pn}$ and $${qn}${rn}$ are parallel. Diagonal $${sn}${qn}$ crosses them, making the marked alternate interior angles equal. These angles are at $${sn}$ and $${qn}$, not at $T$.`,
-        `Set $${first}=${second}$. Subtract the variable terms and constants to obtain $${a - c}x=${fracTex(d - b, q)}$, so $x=${fracTex(p, q)}$.`,
+        `Set $${first}=${second}$. Subtract the variable terms and constants to obtain ${a - c === 1 ? `$x=${fracTex(p, q)}$.` : `$${a - c}x=${fracTex(d - b, q)}$, so $x=${fracTex(p, q)}$.`}`,
         `Substitution gives ${theta}° for each marked angle. Using 180° as their sum, adding the coefficients, or taking the reciprocal does not solve the equal-angle equation.`,
       ],
     };
