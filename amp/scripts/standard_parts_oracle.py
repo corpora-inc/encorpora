@@ -145,6 +145,7 @@ def location(public):
             p, = e['marks']
             value = (F(str(p['at'])),)
             require(e['min'] <= value[0] <= e['max'], 'Point outside line')
+            require(F(str(e['max'] - e['min'])) / F(str(e['step'])) <= 16, 'Crowded number line')
             require((value[0] - F(str(e['min']))) / F(str(e['step'])) % 1 == 0, 'Point off tick')
             require(p['label'] == 'P', 'Point reveals value')
             require(e['orientation'] == ('vertical' if 'vertical' in prompt else 'horizontal'), 'Orientation')

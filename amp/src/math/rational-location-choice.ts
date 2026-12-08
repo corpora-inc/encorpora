@@ -17,6 +17,8 @@ const fraction = (v: number, d: number) => {
 };
 const shown = (v: number, d: number, decimal: boolean) =>
   decimal ? signed(v) : fraction(v, d);
+const distance = (v: number) =>
+  `${Math.abs(v)} ${Math.abs(v) === 1 ? "unit" : "units"}`;
 export type LocationModel = {
   denominator: number;
   target: Point;
@@ -46,6 +48,19 @@ function lineModel(r: Random): LocationModel {
   ).filter((n) => n % d !== 0);
   const n = pick(r, nums),
     v = n / d;
+  // A four-unit quarter-step window has sixteen countable intervals. Farther
+  // from zero, use the surrounding whole unit rather than 32 tiny intervals.
+  if (d === 4 && Math.abs(v) > 2) {
+    const whole = Math.floor(v),
+      t = n - 4 * whole;
+    const ticks = [...new Set([t, 4 - t, t - 1, t + 1, 0, 4])].slice(0, 4);
+    return {
+      denominator: d,
+      target: [v, 0],
+      candidates: ticks.map((k) => [whole + k / 4, 0]),
+      window: [whole, whole + 1],
+    };
+  }
   const errors = [
     -v,
     n,
@@ -55,7 +70,9 @@ function lineModel(r: Random): LocationModel {
   ];
   const values = [
     v,
-    ...new Set(errors.filter((x) => x !== v && Math.abs(x) <= 4)),
+    ...new Set(
+      errors.filter((x) => x !== v && Math.abs(x) <= (d === 4 ? 2 : 4)),
+    ),
   ].slice(0, 4);
   const bound = Math.ceil(Math.max(...values.map(Math.abs)));
   return {
@@ -164,7 +181,7 @@ export function rationalLocation(
       ...(pair
         ? [
             `Start at the origin, where the axes meet. The first coordinate is horizontal; the second is vertical.`,
-            `Move ${Math.abs(m.target[0])} units ${m.target[0] < 0 ? "left" : "right"} and ${Math.abs(m.target[1])} units ${m.target[1] < 0 ? "down" : "up"}. A zero coordinate means no move on that axis.`,
+            `Move ${distance(m.target[0])} ${m.target[0] < 0 ? "left" : "right"} and ${distance(m.target[1])} ${m.target[1] < 0 ? "down" : "up"}. A zero coordinate means no move on that axis.`,
             `$P${point}$ has $x=${fraction(m.target[0], d)}=${signed(m.target[0])}$ and $y=${fraction(m.target[1], d)}=${signed(m.target[1])}$.`,
           ]
         : [
@@ -172,7 +189,7 @@ export function rationalLocation(
             `The marked value is $${fraction(m.target[0], d)}=${signed(m.target[0])}$.`,
           ]),
     ],
-    `The ${pair ? "axes" : "line"} show ${lo} and ${lo + 1}. Count the equal spaces in that unit. Negative numbers go left or down.`,
+    `To locate ${pair ? `$P${point}$` : `$${value}$`}, first find ${lo} and ${lo + 1} on the ${pair ? "axes" : "line"}. Count the equal spaces in that unit. Negative numbers go left or down.`,
   );
   if (result.response.kind === "figure-choice") {
     result.choiceFeedback = Object.fromEntries(
