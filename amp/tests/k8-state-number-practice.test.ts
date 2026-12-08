@@ -14,12 +14,14 @@ const VARIANTS: Record<string, string[]> = {
     "pick-last-digits",
     "missing-digit-sum",
     "missing-digit-even",
+    "missing-ones-2-5-10",
   ],
   "prime-composite-sort": [
     "pick-prime-to-100",
     "pick-prime-to-144",
     "pick-composite",
     "neither",
+    "count-composite",
   ],
   "prime-factorization-exponents": [
     "direct-to-100",
@@ -125,7 +127,8 @@ test("choices are distinct, exactly one is correct, and prompts do not reveal th
       const wrong = r.options.filter((o) => o.id !== p.answer);
       assert.equal(wrong.length, count - 1);
       for (const o of wrong) assert.ok(p.choiceFeedback![o.id]!.length > 10);
-      if (variant.startsWith("missing-digit")) continue;
+      if (variant.startsWith("missing-digit") || variant === "missing-ones-2-5-10")
+        continue;
       const label = correctLabel(p);
       if (/^[\d,]+$/.test(label))
         assert.ok(
@@ -139,9 +142,15 @@ test("choices are distinct, exactly one is correct, and prompts do not reveal th
 test("number theory answers match independent checks", () => {
   for (let seed = 0; seed < 400; seed++) {
     let p = generateProblem("divisibility-rule-check", `s${seed}`);
-    let m = /divisible by (\d+)\?$/.exec(p.public.prompt)!;
-    const d = Number(m[1]);
-    if (/hidden/.test(p.public.prompt)) {
+    let m =
+      /divisible by (\d+)\?$/.exec(p.public.prompt) ??
+      /divisible by (\d+)\./.exec(p.public.prompt);
+    const d = Number(m![1]);
+    if (/ones place/.test(p.public.prompt)) {
+      const shown = /(\d+)▢/.exec(p.public.prompt)![1]!;
+      const ok = labels(p).filter((x) => Number(shown + x) % d === 0);
+      assert.deepEqual(ok, [correctLabel(p)], p.public.prompt);
+    } else if (/hidden/.test(p.public.prompt)) {
       const shown = /hidden: ([\d▢]+)\./.exec(p.public.prompt)![1]!;
       const ok = labels(p).filter(
         (x) => Number(shown.replace("▢", x)) % d === 0,
@@ -152,6 +161,15 @@ test("number theory answers match independent checks", () => {
       assert.deepEqual(ok, [correctLabel(p)]);
     }
     p = generateProblem("prime-composite-sort", `s${seed}`);
+    if (/How many of these numbers are composite/.test(p.public.prompt)) {
+      const list = /composite: ([\d, ]+)\?/
+        .exec(p.public.prompt)![1]!
+        .split(", ")
+        .map(Number);
+      const count = list.filter((n) => n > 1 && !isPrime(n)).length;
+      assert.equal(Number(correctLabel(p)), count);
+      assert.equal(new Set(labels(p)).size, 4);
+    } else {
     const ls = labels(p).map(Number);
     const c = Number(correctLabel(p));
     if (/neither/.test(p.public.prompt)) assert.equal(c, 1);
@@ -163,6 +181,7 @@ test("number theory answers match independent checks", () => {
         ls.filter((x) => x > 1 && !isPrime(x)),
         [c],
       );
+    }
     p = generateProblem("prime-factorization-exponents", `s${seed}`);
     const n = Number(
       /(?:factorization of|starts with) (\d+)/.exec(p.public.prompt)![1],

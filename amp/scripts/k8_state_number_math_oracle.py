@@ -71,6 +71,11 @@ def solve_divisibility(public):
     if m:
         k = int(m[1])
         return pick(options, [int(v) % k == 0 for v in values], 'divisible')
+    m = re.fullmatch(r'(\d+)▢ is divisible by (2|5|10)\. Which digit could be in the ones place\?', text)
+    if m:
+        pre, k = m[1], int(m[2])
+        require(all(re.fullmatch(r'\d', v) for v in values), 'Digit choices expected')
+        return pick(options, [int(pre + v) % k == 0 for v in values], 'ones digit')
     m = re.fullmatch(r'One digit is hidden: (\d*)▢(\d*)\. Which digit can replace ▢ so that the number is divisible by (\d+)\?', text)
     require(m is not None, 'Unrecognized divisibility prompt')
     pre, post, k = m[1], m[2], int(m[3])
@@ -91,6 +96,11 @@ def solve_prime_composite(public):
         truth = [v > 1 and not is_prime(v) for v in values]
     elif text == 'Which number is neither prime nor composite?':
         truth = [v < 2 for v in values]
+    elif m := re.fullmatch(r'How many of these numbers are composite: ([\d, ]+)\?', text):
+        nums = [int(x) for x in m[1].split(', ')]
+        require(len(nums) == 5 and len(set(nums)) == 5, 'Five distinct numbers required')
+        count = sum(1 for n in nums if n > 1 and not is_prime(n))
+        truth = [v == count for v in values]
     else:
         raise ValueError('Unrecognized prime prompt')
     return pick(options, truth, 'prime/composite')

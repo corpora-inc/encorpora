@@ -196,10 +196,10 @@ export const staar2024Grade5 = defineLedger(
       standards: ["TEKS.5.1.4.A"],
       archetypeIds: ["number.prime-composite"],
       demand: "Count the composite numbers in a list of five numbers",
-      status: "partial",
+      status: "covered",
       templateIds: ["prime-composite-sort"],
       limitations:
-        "prime-composite-sort picks one prime or composite among four numbers; counting composite numbers in a list is not practiced.",
+        "prime-composite-sort counts how many of five numbers from 2 to 100 are composite, including a prime square on some draws and a short run of five numbers on others.",
     },
     {
       item: { number: "14", page: "rationale PDF p.14" },

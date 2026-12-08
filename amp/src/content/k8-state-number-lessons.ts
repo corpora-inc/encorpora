@@ -3,7 +3,7 @@ import type { ProblemMethod } from "./problem-lessons";
 
 export const k8StateNumberMethods: Record<string, ProblemMethod> = {
   "divisibility-rule-check": {
-    goal: "Choose the number that is divisible by a given number, or the hidden digit that makes a number divisible.",
+    goal: "Choose the number that is divisible by a given number, or the ones digit that makes a number divisible by 2, 5 or 10.",
     intuition:
       "A digit is one of the symbols 0 to 9 we use to write numbers. A whole number is one of the numbers 0, 1, 2, 3 and so on. When you divide, the amount left over is called the remainder. A number is divisible by another when dividing leaves no remainder. 12 is divisible by 4, because 12 ÷ 4 = 3 with nothing left over. A divisibility rule is a quick check that looks at a few digits instead of dividing the whole number. Some rules use the digit sum: add up all the digits. For 4,512 the digit sum is 4 + 5 + 1 + 2 = 12. This works because 10 is 9 + 1, 100 is 99 + 1 and 1,000 is 999 + 1: groups of 9s with 1 left over. A multiple of 9 is 9 times a whole number: 0, 9, 18, 27 and so on. The box ▢ stands for a hidden digit.",
     terms: [
@@ -34,6 +34,7 @@ export const k8StateNumberMethods: Record<string, ProblemMethod> = {
       "Look for a factor pair other than 1 and the number. Try dividing by 2, 3, 5, 7 and 11 in turn, but only by primes smaller than the number. For numbers up to 144, you never need a prime bigger than 11.",
       "If one of them divides with nothing left over, the number is composite. If none does, and the number is bigger than 1, it is prime.",
       "The number 1 is neither prime nor composite.",
+      "To count the composite numbers in a list, test each number for a factor pair other than 1 and itself, then count those that have one.",
     ],
     watch:
       "An odd number is not always prime. 51, 57, 87, 91 and 119 look prime, but each has a factor pair, such as $91=7\\times13$.",

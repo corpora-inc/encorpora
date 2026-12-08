@@ -72,7 +72,7 @@ test("every finance-income template is deterministic, public, has feedback and l
 
 test("every variant of every template is reachable", () => {
   const cases = {
-    "profit-cost-breakeven": [profitCase, 7],
+    "profit-cost-breakeven": [profitCase, 8],
     "tax-kinds-defined": [taxKindCase, 8],
     "tax-bracket-owed": [bracketCase, 6],
     "payroll-property-tax": [payrollPropertyCase, 5],
@@ -125,7 +125,8 @@ test("bracket tax matches an independent bigint recomputation from the displayed
 
 test("break-even number is the first sale count with nonnegative profit", () => {
   for (let s = 0; s < SEEDS; s++) {
-    const { model } = profitCase(`fin:${s}`);
+    const { model, variant } = profitCase(`fin:${s}`);
+    if (variant === 7) continue;
     let n = 0;
     while (n * model.price - (model.fixedTotal + n * model.unitCost) < 0) n++;
     assert.equal(n, model.star);

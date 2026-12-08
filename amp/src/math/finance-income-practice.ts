@@ -1,9 +1,16 @@
+import { createHash } from "node:crypto";
 import { article } from "./agreement";
 import type {
   GeneratedProblem,
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts";
+import { chooseAxes, generatingVersion } from "./variation/axes";
+import {
+  profitResaleAxes,
+  resaleDraw,
+  resalePrompt,
+} from "./profit-resale";
 import { table } from "./scene/author";
 import {
   assemble,
@@ -19,14 +26,15 @@ const scenes = { requiredFigureCapability: "scenes-v1" } as const;
 export const financeIncomeTemplates: readonly TemplateMetadata[] = [
   {
     id: "profit-cost-breakeven",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     ...choice,
     title: "Profit, cost and break-even",
     skillId: "financial-literacy-elementary",
     gradeBand: "3–5",
     difficultyOffset: 0.3,
     description:
-      "Use revenue, fixed and variable costs with whole-dollar amounts: profit or loss for a number sold, the cost to make a number of items, the break-even number, how many more to sell, and which cost is variable.",
+      "Use revenue, fixed and variable costs with whole-dollar amounts: profit or loss for a number sold, the cost to make a number of items, the break-even number, how many more to sell, and which cost is variable. Also find the profit on a resale after the purchase and one or two extra costs, in whole dollars or quarter dollars.",
   },
   {
     id: "tax-kinds-defined",
@@ -158,6 +166,53 @@ export function profitCase(seed: string) {
   checkSeed(seed);
   const meta = byId("profit-cost-breakeven");
   const r = random(meta.id, seed);
+  const version = generatingVersion();
+  const resale =
+    version !== 1 &&
+    chooseAxes(meta.id, seed, profitResaleAxes).kind === "resale";
+  if (resale) {
+    for (let guard = 0; guard < 40; guard++) {
+      const model = resaleDraw(r);
+      if (!model) continue;
+      let draft;
+      try {
+        draft = resalePrompt(model, r);
+      } catch (error) {
+        if (error instanceof Error && error.message === "Need three") continue;
+        throw error;
+      }
+      const problem = assemble(meta, seed, r, {
+        prompt: draft.prompt,
+        answer: "",
+        hint: draft.hint,
+        explanation: draft.explanation,
+        choices: options(
+          draft.correct,
+          draft.wrong.map(([label, feedback]) => wrong(label, feedback)),
+        ),
+      });
+      return {
+        variant: 7,
+        model: {
+          price: model.sale,
+          unitCost: 0,
+          fixedTotal: model.buy + model.costs.reduce((s, c) => s + c, 0),
+          star: model.profit,
+        },
+        problem: {
+          ...problem,
+          public: {
+            ...problem.public,
+            id: createHash("sha256")
+              .update(JSON.stringify([meta.id, 2, seed]))
+              .digest("hex"),
+          },
+          variant: { id: "resale", axes: { kind: "resale" } },
+        },
+      };
+    }
+    throw new Error("No resale profit");
+  }
   const variant = r(0, 6);
   const biz = pick(r, businesses);
   const margin = r(2, 5);
