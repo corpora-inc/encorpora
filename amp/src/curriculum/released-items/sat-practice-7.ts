@@ -726,10 +726,10 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["nonlinear.system", "nonlinear.root-count"],
       demand:
         "Find the least integer constant for which a horizontal line and a parabola do not intersect",
-      status: "partial",
-      templateIds: ["nonlinear-system-count", "quadratic-parameter-root"],
+      status: "covered",
+      templateIds: ["nonlinear-system-count"],
       limitations:
-        "Templates count intersections for given constants or find the constant for exactly one root; none solves a discriminant inequality for a least integer.",
+        "least-k asks for the least positive integer constant term that puts an upward parabola strictly above a given horizontal line, including a signed decimal height.",
     },
   ],
 );

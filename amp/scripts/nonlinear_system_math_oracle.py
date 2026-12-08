@@ -163,7 +163,71 @@ def details(public):
     return point[0 if requested[1] == 'x' else 1], points, quadratic, line
 
 
+def _const(text):
+    text = text.replace('−', '-').replace(' ', '')
+    if re.fullmatch(r'-?\d+', text):
+        return Q(int(text))
+    matched = re.fullmatch(r'(-?)(\d+)\.(\d+)', text)
+    require(matched is not None, 'Bad displayed constant')
+    sign = -1 if matched[1] else 1
+    return Q(sign * int(matched[2] + matched[3]), 10 ** len(matched[3]))
+
+
+def _least_above(value):
+    """Least integer strictly greater than value."""
+    n, d = value.numerator, value.denominator
+    if n >= 0:
+        return Q(n // d + 1)
+    return Q(-math.ceil(-n / d) + 1)
+
+
+def _tangent_answer(prompt):
+    text = prompt.replace('−', '-')
+    least_constant = re.fullmatch(
+        r'The system is \$y = ([^$]+)\$ and \$y = ([^$]+) \+ k\$, where \$k\$ is a positive integer\. '
+        r'The system has no real solution\. What is the least possible value of \$k\$\?',
+        text,
+    )
+    if least_constant:
+        height = _const(least_constant[1])
+        quad = polynomial(least_constant[2])
+        a, b = quad[2], quad[1]
+        require(a > 0 and quad[0] == 0, 'Expected an upward parabola with unknown constant term')
+        return _least_above(height + b * b / (4 * a))
+    sloped = re.fullmatch(
+        r'The system is \$y = ([^$]+)\$ and \$y = ([^$]+) \+ k\$, where \$k\$ is a constant\. '
+        r'The graphs meet at exactly one point\. What is (the \$x\$-coordinate of that point|the value of \$k\$)\?',
+        text,
+    )
+    if sloped:
+        quad = polynomial(sloped[1])
+        line = polynomial(sloped[2])
+        a, b, c = quad[2], quad[1], quad[0]
+        require(a != 0 and line[2] == 0 and line[0] == 0 and line[1] != 0, 'Expected a sloped line with unknown intercept')
+        x = -(b - line[1]) / (2 * a)
+        if sloped[3].startswith('the $x$'):
+            return x
+        return c - a * x * x
+    horizontal = re.fullmatch(
+        r'The system is \$y = ([^$]+)\$ and \$y = k\$, where \$k\$ is (a constant|an integer)\. '
+        r'(The graphs meet at exactly one point|The system has no real solution)\. '
+        r'What is the (?:least possible )?value of \$k\$\?',
+        text,
+    )
+    require(horizontal is not None, 'Unrecognized tangency prompt')
+    quad = polynomial(horizontal[1])
+    a, b, c = quad[2], quad[1], quad[0]
+    require(a != 0, 'Expected a parabola')
+    height = c - b * b / (4 * a)
+    if horizontal[3].startswith('The system'):
+        require(a < 0, 'A least integer height needs a downward parabola')
+        return _least_above(height)
+    return height
+
+
 def solve_nonlinear_system(public):
+    if 'where $k$ is' in public['prompt']:
+        return _tangent_answer(public['prompt'])
     if public["prompt"].startswith("The graphs of "):
         return _plot_answer(public)
     answer, points, quadratic, line = details(public)
@@ -208,6 +272,27 @@ def review_nonlinear_system_fixtures():
         review_nonlinear_system_problem(problem)
         corrupted = copy.deepcopy(problem)
         corrupted['answer'] = str(answer + 1)
+        _reject(corrupted)
+        checked += 1
+    tangency = [
+        ('The system is $y = 3x^2 - 14x + 20$ and $y = 4x + k$, where $k$ is a constant. '
+         'The graphs meet at exactly one point. What is the $x$-coordinate of that point?', 3),
+        ('The system is $y = 3x^2 - 14x + 20$ and $y = 4x + k$, where $k$ is a constant. '
+         'The graphs meet at exactly one point. What is the value of $k$?', Q(-7)),
+        ('The system is $y = -2x^2 + 7x - 6$ and $y = k$, where $k$ is a constant. '
+         'The graphs meet at exactly one point. What is the value of $k$?', Q(1, 8)),
+        ('The system is $y = -2x^2 + 7x - 6$ and $y = k$, where $k$ is an integer. '
+         'The system has no real solution. What is the least possible value of $k$?', 1),
+        ('The system is $y = -x^2 + 4x$ and $y = k$, where $k$ is an integer. '
+         'The system has no real solution. What is the least possible value of $k$?', 5),
+        ('The system is $y = -1.5$ and $y = x^2 + 6x + k$, where $k$ is a positive integer. '
+         'The system has no real solution. What is the least possible value of $k$?', 8),
+    ]
+    for prompt, answer in tangency:
+        problem = {'public': {'templateId': 'nonlinear-system-count', 'prompt': prompt}, 'answer': str(answer)}
+        review_nonlinear_system_problem(problem)
+        corrupted = copy.deepcopy(problem)
+        corrupted['answer'] = str(Q(answer) + 1)
         _reject(corrupted)
         checked += 1
     read = {'public': {'templateId': 'nonlinear-system-read',

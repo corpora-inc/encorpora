@@ -345,10 +345,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["nonlinear.system", "nonlinear.root-count"],
       demand:
         "Use a zero discriminant for a line with unknown intercept tangent to a parabola and find the tangency x-coordinate",
-      status: "partial",
-      templateIds: ["nonlinear-system-count", "quadratic-parameter-root"],
+      status: "covered",
+      templateIds: ["nonlinear-system-count"],
       limitations:
-        "nonlinear-system-count counts intersections for fixed lines; quadratic-parameter-root finds c for one root. Neither puts the parameter in the line or asks for the tangency point.",
+        "tangent-x asks for the x-coordinate where a sloped line with an unknown intercept is tangent to a parabola. The answer is an exact number, and the item's choices are plain numbers.",
     },
     {
       section: "Math module 1",
