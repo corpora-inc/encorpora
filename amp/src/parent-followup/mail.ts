@@ -665,6 +665,8 @@ function work(
   p: LearnerProgress,
   who: ReturnType<typeof learnerWords>,
   title: string,
+  /** The line under the bars, after "That is from N answers." */
+  checks: string,
 ): EmailBlock[] {
   const minutes = Math.max(1, Math.round(p.minutes));
   const over = p.days > 1 ? `over ${count(p.days, "day")}` : undefined;
@@ -699,7 +701,7 @@ function work(
     ...(p.practiced.length ? [`Practiced most: ${series(p.practiced)}.`] : []),
     ...(p.levels.length
       ? [
-          `${who.own ? "Your" : who.their.replace(/^the/, "The")} level in each part of math:`,
+          `Where ${who.own ? "you are" : `${who.name} is`} working now:`,
           {
             levels: levelPicture(
               p,
@@ -707,7 +709,7 @@ function work(
                 `${l.title}: ${l.level}${l.from ? `, up from ${l.from} on the first day` : ""}`,
             ),
           },
-          `From ${count(p.answers, "answer")}. It sharpens with every one.`,
+          `That is from ${count(p.answers, "answer")}. ${checks}`,
         ]
       : []),
   ];
@@ -811,6 +813,9 @@ function progressNote(
             p,
             who,
             who.own ? "What you have done" : `What ${who.name} has done`,
+            who.own
+              ? "AMP checks your level with every one, so the more you do, the better each lesson fits."
+              : `AMP checks ${who.their} level with every one, so the more ${who.name} does, the better each lesson fits.`,
           )
         : []),
       {
@@ -888,6 +893,7 @@ function trialEnd(
             p,
             who,
             who.own ? "What you reached" : `What ${who.name} reached`,
+            `${content.prospect ? "With a plan, AMP" : "AMP"} keeps checking ${who.own ? "your" : who.their} level with every answer.`,
           )
         : []),
       {
