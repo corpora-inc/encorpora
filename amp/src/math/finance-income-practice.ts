@@ -5,7 +5,7 @@ import type {
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts";
-import { chooseAxes, generatingVersion } from "./variation/axes";
+import { chooseAxes, defineAxis, generatingVersion } from "./variation/axes";
 import { profitResaleAxes, resaleDraw, resalePrompt } from "./profit-resale";
 import { table } from "./scene/author";
 import {
@@ -16,7 +16,6 @@ import {
   type Random,
 } from "./distribution-practice";
 import { checkSeed, options, type Wrong } from "./remaining-gap-practice";
-import { chooseAxes, defineAxis } from "./variation/axes";
 
 const choice = { requiredResponseCapability: "single-choice-v1" } as const;
 const scenes = { requiredFigureCapability: "scenes-v1" } as const;
@@ -1350,8 +1349,7 @@ const netWorthAsk = defineAxis("ask", ["legacy", "missing-asset"] as const, {
 
 function missingAssetCase(meta: TemplateMetadata, seed: string) {
   const r = random(meta.id, seed);
-  const signedCell = (n: number) =>
-    `${n < 0 ? "−" : ""}${commas(Math.abs(n))}`;
+  const signedCell = (n: number) => `${n < 0 ? "−" : ""}${commas(Math.abs(n))}`;
   let draft: Draft | undefined;
   for (let attempt = 0; attempt < 80 && !draft; attempt++) {
     const withHouse = r(0, 2) > 0;
