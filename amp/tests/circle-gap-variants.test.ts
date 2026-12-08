@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, responseCapabilities, figureCapabilities } from "../src/math/contracts";
-import { arcCentralItem, circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, pointCircleItem, tangentPointItem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
+import { arcCentralItem, circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, drawnRadiusItem, pointCircleItem, tangentPointItem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
 import { rng, finish } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { layoutScene } from "../src/math/scene";
@@ -61,6 +61,15 @@ test("major arcs use the long sweep while minor arcs accept exact half degrees",
   assert.equal(result.status, 0, result.stderr);
   const seen = new Set(records.filter((p) => p.variant?.id === "arc-to-central").map((p) => `${p.variant!.axes!["arc-given"]}/${p.public.response.kind}`));
   assert.deepEqual([...seen].sort(), ["major/choice", "major/number", "minor/choice", "minor/number"]);
+});
+
+test("drawn radius fixture offers a radius, proper chord, diameter and interior segment", () => {
+  const item = drawnRadiusItem(rng("radius-fixture", "five"), { radius: 5, rotation: 0, interior: [0, 2], names: ["A", "B", "C", "D", "E"] });
+  assert.ok(item.response.kind === "choice");
+  assert.equal(item.response.options.find((o) => o.id === item.answer)!.label, "$\\overline{OA}$");
+  assert.deepEqual(item.response.options.map((o) => o.label).sort(), ["$\\overline{OA}$", "$\\overline{BC}$", "$\\overline{CD}$", "$\\overline{OE}$"].sort());
+  const result = spawnSync("python3", ["scripts/circle_gap_math_oracle.py"], { input: JSON.stringify(finish(meta("mcas-circle-radius-distance"), "fixture", "identify-segment", item)), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
 });
 
 test("seven original acceptance models have exact answers", () => {

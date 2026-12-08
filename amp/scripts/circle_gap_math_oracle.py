@@ -6,6 +6,7 @@ No private key, variant, hint or explanation supplies a mathematical given.
 """
 import copy
 import json
+import math
 import re
 import sys
 from fractions import Fraction as F
@@ -53,6 +54,8 @@ def root_square(text):
 
 
 def handles(public):
+    if public['templateId'] == 'mcas-circle-radius-distance' and 'Which drawn segment is a radius' in public['prompt']:
+        return True
     if public['templateId'] == 'circle-angles' and 'marked' in public['prompt'] and 'nonreflex central angle' in public['prompt']:
         return True
     if public['templateId'] == 'circle-segment-lengths' and 'Which other point' in public['prompt']:
@@ -76,6 +79,30 @@ def choose(public, values, predicate):
 
 def solve(public):
     prompt = public['prompt']
+    if 'Which drawn segment is a radius' in prompt:
+        elements = public['figure']['scene']['elements']
+        diagram = next(e for e in elements if e['type'] == 'circleDiagram')
+        require(diagram['center'], 'Center marked')
+        boundary = {p['name']: p['at'] for p in diagram['points']}
+        interior = next(e for e in elements if e.get('id') == 'interior-point')
+        label = next(e for e in elements if e.get('id') == 'interior-name')
+        segment = next(e for e in elements if e.get('id') == 'interior-segment')
+        require(label['at'] == interior['at'] == segment['to'] and segment['from'] == [0, 0], 'Interior label and segment agree')
+        require(0 < sum(n*n for n in interior['at']) < 1, 'Interior point strictly inside unit circle')
+        names = {'O', label['text'], *boundary}
+        require(len(names) == 6, 'Distinct center, interior and boundary labels')
+        drawn = {frozenset([s['from'], s['to']]) for s in diagram['segments']}
+        drawn.add(frozenset(['O', label['text']]))
+        endpoints = []
+        for o in public['response']['options']:
+            match = re.fullmatch(r'\$\\overline\{([A-Z])([A-Z])\}\$', o['label'])
+            require(match is not None, 'Segment name option')
+            endpoints.append(frozenset(match.groups()))
+        require(set(endpoints) == drawn, 'Every offered segment is drawn')
+        chords = [s for s in diagram['segments'] if s['from'] != 'O' and s['to'] != 'O']
+        angles = [(boundary[s['to']]-boundary[s['from']]) % 360 for s in chords]
+        require(sum(abs(a-180) < 1e-9 for a in angles) == 1 and len(angles) == 2, 'One diameter and one proper chord')
+        return choose(public, endpoints, lambda ps: 'O' in ps and bool(ps & boundary.keys()))
     if 'nonreflex central angle' in prompt:
         match = re.search(r'marked (minor|major) arc \$([A-Z]+)\$ measures (\d+(?:\.\d+)?)°', prompt)
         require(match is not None, 'Marked arc given')

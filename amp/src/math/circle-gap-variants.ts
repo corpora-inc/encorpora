@@ -2,7 +2,7 @@ import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { chooseAxes, defineAxis } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { choice, finish, fraction, pick, rng, shuffled, type Item, type Rng } from "./number-geometry-clause-kit";
-import { circleDiagram, graph } from "./scene/author";
+import { around, circleDiagram, graph, scene } from "./scene/author";
 import type { Point } from "./scene/spec";
 
 export const circleCoordinateTasks = [
@@ -18,6 +18,7 @@ export const circleGapEntries: Record<string, { since: number; tasks: readonly s
   "coordinate-distance-exact": { since: 2, tasks: ["compare-to-circle"] },
   "circle-segment-lengths": { since: 2, tasks: ["point-membership"] },
   "circle-angles": { since: 3, tasks: ["arc-to-central"] },
+  "mcas-circle-radius-distance": { since: 2, tasks: ["identify-segment"] },
 };
 
 export function withCircleGapMetadata(meta: TemplateMetadata): TemplateMetadata {
@@ -301,6 +302,39 @@ export function arcCentralItem(r: Rng, fixed: { theta?: number; arcGiven: "minor
   };
 }
 
+export function drawnRadiusItem(r: Rng, fixed?: { radius: number; rotation: number; interior: Point; names: [string, string, string, string, string] }): Item {
+  const radius = fixed?.radius ?? r(2, 8), rotation = fixed?.rotation ?? r(0, 359);
+  const [A, B, C, D, E] = fixed?.names ?? shuffled(r, ["A", "B", "C", "D", "E"]) as [string, string, string, string, string];
+  const inside: Point = fixed?.interior ?? [-radius * pick(r, [0.3, 0.4, 0.5]), -radius * 0.2];
+  // circleDiagram is a unit-radius component. Normalize private drawing coordinates;
+  // the learner is not given a coordinate grid or a numerical length.
+  const turn = rotation * Math.PI / 180;
+  const e: Point = [(inside[0] * Math.cos(turn) - inside[1] * Math.sin(turn)) / radius,
+    (inside[0] * Math.sin(turn) + inside[1] * Math.cos(turn)) / radius];
+  return {
+    prompt: `Point $O$ is the center of the circle. Points $${A}$, $${B}$, $${C}$ and $${D}$ lie on the circle; $${E}$ lies inside it. Which drawn segment is a radius?`,
+    ...choice(r, m(`\\overline{O${A}}`), [
+      { label: m(`\\overline{${B}${C}}`), feedback: "A radius starts at the center. This chord joins two points on the circle instead." },
+      { label: m(`\\overline{${C}${D}}`), feedback: "This diameter goes all the way across the circle. A radius goes from the center to one boundary point." },
+      { label: m(`\\overline{O${E}}`), feedback: "Starting at the center is not enough. A radius ends on the circle, not inside it." },
+    ]),
+    figure: { kind: "scene", scene: scene(
+      circleDiagram({ id: "circle", center: true,
+        points: [{ name: A, at: rotation + 90 }, { name: B, at: rotation + Math.atan2(4, 3) * 180 / Math.PI }, { name: C, at: rotation }, { name: D, at: rotation + 180 }],
+        segments: [{ from: "O", to: A }, { from: B, to: C }, { from: C, to: D }],
+      }),
+      { type: "segment", id: "interior-segment", from: [0, 0], to: e },
+      { type: "point", id: "interior-point", at: e },
+      { type: "text", id: "interior-name", at: e, text: E, font: "math", place: around(8, 16), halo: true },
+    ).build({ width: 340, maxHeight: 320 }) },
+    hint: `Start at the marked center $O$. For each drawn segment ending there, check whether its other endpoint lies on the circle or inside it at $${E}$.`,
+    explanation: ["A radius is a segment joining the center to a point on the circle.",
+      `Segment $O${A}$ starts at center $O$ and ends at $${A}$ on the circle, so it is a radius.`,
+      `Segment $${B}${C}$ is a chord: both endpoints are on the circle. Segment $${C}${D}$ is a diameter: it joins opposite boundary points through the center.`,
+      `Segment $O${E}$ ends inside the circle, so it does not extend a full radius.`],
+  };
+}
+
 export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: string): GeneratedProblem | null {
   const e = circleGapEntries[meta.id];
   if (!e || forcingLegacySurfaces() || (force && !e.tasks.includes(force))) return null;
@@ -319,6 +353,7 @@ export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: s
   }) : undefined;
   const item = task === "compare-to-circle" ? pointCircleItem(r)
     : task === "point-membership" ? tangentPointItem(r)
+    : task === "identify-segment" ? drawnRadiusItem(r)
     : arcAxes ? arcCentralItem(r, { arcGiven: arcAxes["arc-given"], format: arcAxes["answer-format"] })
     : circleCoordinateItem(r, task as CircleCoordinateTask);
   const problem = finish({ ...meta, version: e.since }, seed, task, item);

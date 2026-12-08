@@ -4,6 +4,14 @@ const model = "A circle consists of points at one fixed distance from its center
 const circle = (goal: string, method: string[], watch: string): ProblemMethod => ({ goal, intuition: model, method, watch });
 
 export const circleGapMethods: Record<string, ProblemMethod> = {
+  "identify-segment": {
+    goal: "Identify a radius among drawn segments.",
+    intuition: "A circle's boundary is the same distance from its center in every direction. A segment that reaches from the center to that boundary is a radius.",
+    method: ["Find the point explicitly marked as the center. Identify the endpoints of each offered segment.",
+      "Choose the segment with one endpoint at the center and the other on the circle.",
+      "A diameter crosses the whole circle through the center. A chord joins two boundary points. A segment ending inside the circle stops too soon."],
+    watch: "Check both endpoints. Merely touching or crossing the center does not make an entire segment a radius.",
+  },
   "arc-to-central": {
     goal: "Find an angle at a circle's center from a marked arc.",
     intuition: "An arc is part of a circle's boundary. Two radii open onto an arc. The angle between them has the same degree measure as that arc.",
