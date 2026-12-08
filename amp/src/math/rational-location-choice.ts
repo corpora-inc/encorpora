@@ -185,11 +185,11 @@ export function rationalLocation(
             `$P${point}$ has $x=${fraction(m.target[0], d)}=${signed(m.target[0])}$ and $y=${fraction(m.target[1], d)}=${signed(m.target[1])}$.`,
           ]
         : [
-            `From ${lo}, count ${Math.round((m.target[0] - lo) * d)} spaces ${vertical ? "up" : "right"}. Negative values are ${vertical ? "below" : "left of"} zero.`,
+            `From ${signed(lo)}, count ${Math.round((m.target[0] - lo) * d)} spaces ${vertical ? "up" : "right"}. Negative values are ${vertical ? "below" : "left of"} zero.`,
             `The marked value is $${fraction(m.target[0], d)}=${signed(m.target[0])}$.`,
           ]),
     ],
-    `To locate ${pair ? `$P${point}$` : `$${value}$`}, first find ${lo} and ${lo + 1} on the ${pair ? "axes" : "line"}. Count the equal spaces in that unit. Negative numbers go left or down.`,
+    `To locate ${pair ? `$P${point}$` : `$${value}$`}, first find ${signed(lo)} and ${signed(lo + 1)} on the ${pair ? "axes" : "line"}. Count the equal spaces in that unit. Negative numbers go left or down.`,
   );
   if (result.response.kind === "figure-choice") {
     result.choiceFeedback = Object.fromEntries(

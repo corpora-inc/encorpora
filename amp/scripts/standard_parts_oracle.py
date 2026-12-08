@@ -44,7 +44,7 @@ def equivalence(public):
             'The unit lengths match, and the points are at the same place.': a*d == c*b,
             'The written fractions match, and their total tick counts also match.': a == c and b == d,
             'The points have equal tick counts, and each small step has equal length.': a == c and b == d,
-            'The finer line has more ticks, and its point is farther from zero.': F(max(a,c), max(b,d)) > F(min(a,c), min(b,d)),
+            'The unit lengths differ, and the finer line\'s point is farther from zero.': a*d != c*b and F(max(a,c), max(b,d)) > F(min(a,c), min(b,d)),
         }
     else:
         bar, = elements

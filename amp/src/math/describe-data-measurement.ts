@@ -56,7 +56,7 @@ const contexts = {
       "For each packed bag, a scale measures its mass with everything inside. Each mass is recorded to the nearest 0.1 kilogram.",
     choices: [
       "Bag mass; weigh each packed bag on a scale; nearest 0.1 kilogram.",
-      "Bag mass; measure each empty bag's strap with a tape; nearest centimeter.",
+      "Bag mass; measure each empty bag's strap with a tape; nearest 0.1 centimeter.",
       "Item count; tally all objects inside each packed bag; whole items.",
       "Bag height; use a ruler from each bag's base to top; nearest centimeter.",
     ],

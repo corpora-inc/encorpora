@@ -120,7 +120,7 @@ export function fractionModelReason(
     ? [
         "The written fractions match, and their total tick counts also match.",
         "The points have equal tick counts, and each small step has equal length.",
-        "The finer line has more ticks, and its point is farther from zero.",
+        "The unit lengths differ, and the finer line's point is farther from zero.",
       ]
     : [
         "The shaded counts are the same, and the small pieces have equal sizes.",
@@ -153,7 +153,9 @@ export function fractionModelReason(
             ? `The fractions have different ${line ? "written names and tick counts" : "shaded counts and piece sizes"}. Compare the length they represent.`
             : o.label === wrong[1]
               ? `The finer model has ${k} times as many equal pieces. Each piece is ${k} times smaller, so counts alone cannot compare the lengths.`
-              : "More, smaller pieces fill the same length. The endpoint and the selected amount do not move farther from the start.",
+              : line
+                ? "Both lines use the same distance from 0 to 1. The points are at the same place, not farther from zero."
+                : "More, smaller pieces fill the same length. The endpoint and the selected amount do not move farther from the start.",
         ]),
     );
   const fineRow = reverse ? 0 : 1;
