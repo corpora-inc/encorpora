@@ -60,6 +60,19 @@ def rotation_shifts(points):
     return shifts
 
 
+def reflection_shifts(points):
+    n = len(points)
+    center = [sum(F(p[j]) for p in points) / n for j in (0, 1)]
+    vectors = [[F(p[j]) - center[j] for j in (0, 1)] for p in points]
+    u, norm = vectors[0], sum(x*x for x in vectors[0])
+    result = []
+    for k, v in enumerate(vectors):
+        a, b = (u[0]*v[0] - u[1]*v[1])/norm, (u[1]*v[0] + u[0]*v[1])/norm
+        if a*a+b*b == 1 and all([a*x+b*y, b*x-a*y] == vectors[(k-i) % n] for i, (x,y) in enumerate(vectors)):
+            result.append(k)
+    return result
+
+
 def solve(public):
     text = plain(public['prompt'])
     if public['templateId'] == 'dilation-scale-factor':
@@ -96,6 +109,7 @@ def solve(public):
                 correct.append(option['id'])
         require(len(set(maps)) == 4 and len(correct) == 1, 'Four distinct affine maps; exactly one matches all vertices')
         require(not rotation_shifts(original), 'Pentagon has no rotational symmetry')
+        require(not reflection_shifts(original), 'Pentagon has no reflection symmetry')
         return correct[0]
     if public['response']['kind'] == 'figure-choice':
         if public['templateId'] == 'mcas-rotational-symmetry':
@@ -107,6 +121,7 @@ def solve(public):
         for option in public['response']['options']:
             elements = option['scene']['elements']
             original = next(e['points'] for e in elements if e.get('id') == 'original')
+            require(not rotation_shifts(original) and not reflection_shifts(original), 'Reflection original is asymmetric')
             image = next(e['points'] for e in elements if e.get('id') == 'image')
             mirror = next(e for e in elements if e.get('id') == 'mirror')
             a, b = mirror['from'], mirror['to']
@@ -178,4 +193,13 @@ def review_problem(problem):
 def self_test():
     require(affine('-7+u', F(4)) == -3, 'Positive parameter offset')
     require(affine('8-u', F(4)) == 4, 'Negative parameter offset')
+    concave = [(-3,-1),(-1,-1),(-1,-2),(3,-2),(3,1),(1,1),(1,2),(-3,2)]
+    require(rotation_shifts(concave) == [4], 'Concave boundary has a half-turn')
+    for shape in [[(-3,0),(3,0),(0,4)], [(0,0),(4,0),(1,3)], [(0,0),(3,0),(3,1),(1,1),(1,3),(0,3)]]:
+        require(not rotation_shifts(shape), 'Negative boundary has no nontrivial rotation')
+    vertices = [(1,1),(4,1),(5,3),(3,5),(1,4)]
+    target = [(1,-5),(-2,-5),(-3,-3),(-1,-1),(1,-2)]
+    maps = [(-1,1,2,-6), (1,-1,2,-6), (-1,1,2,6), (-1,1,-2,-6)]
+    require(len(set(maps)) == 4, 'Repaired distractors are distinct maps')
+    require([[(a*x+dx,b*y+dy) for x,y in vertices] == target for a,b,dx,dy in maps] == [True,False,False,False], 'All five labeled images decide the sequence')
     return 'Transformation gap fixtures passed'

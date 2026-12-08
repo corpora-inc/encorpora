@@ -42,8 +42,8 @@ const rows: Record<string, MethodRow> = {
   "compose-all-vertices": [
     "Find each labeled vertex after a reflection and a translation.",
     "A vertex is a corner. Reflection flips a point across a mirror line. Translation adds the same horizontal and vertical shifts to every point.",
-    "Across the x-axis, change the y-coordinate's sign. Across the y-axis, change the x-coordinate's sign.",
-    "Add the signed horizontal shift to x and the signed vertical shift to y. Enter x first in each labeled row.",
+    "Across the $x$-axis, change the $y$-coordinate's sign. Across the $y$-axis, change the $x$-coordinate's sign.",
+    "Add the signed horizontal shift to $x$ and the signed vertical shift to $y$. Enter $x$ first in each labeled row.",
     "Do the reflection first. Do not exchange vertex labels or change the sign of the coordinate along the mirror.",
   ],
   "parameter-coordinate-angles": [

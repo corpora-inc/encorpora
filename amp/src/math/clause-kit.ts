@@ -202,7 +202,8 @@ export function extendProblem(
       extension.variants.map((v) => [v, "scenes-v1" as const]),
     ),
   });
-  const variant = force ?? chooseAxes(meta.id, seed, { [axisId]: axis })[axisId]!;
+  const variant =
+    force ?? chooseAxes(meta.id, seed, { [axisId]: axis })[axisId]!;
   if (variant === "legacy") return null;
   if (!extension.variants.includes(variant))
     throw new Error(`Unknown clause ${variant}`);

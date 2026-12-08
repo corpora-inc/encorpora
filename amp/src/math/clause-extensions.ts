@@ -22,10 +22,18 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         version: meta.version + 1,
         reprintsFrom: meta.reprintsFrom ?? meta.version,
         ...(transformationGapExtensions[meta.id]?.capability
-          ? { fallbackCapabilities: meta.fallbackCapabilities ?? {
-              response: meta.requiredResponseCapability ?? "single-choice-v1" as const,
-              figure: meta.requiredFigureCapability ?? "scenes-v1" as const,
-            } }
+          ? {
+              fallbackCapabilities: meta.fallbackCapabilities ?? {
+                response:
+                  meta.id === "dilation-measure"
+                    ? ("structured-work-v1" as const)
+                    : (meta.requiredResponseCapability ??
+                      ("single-choice-v1" as const)),
+                ...(meta.requiredFigureCapability
+                  ? { figure: meta.requiredFigureCapability }
+                  : {}),
+              },
+            }
           : {}),
         requiredResponseCapabilities: [
           ...new Set([
@@ -34,7 +42,9 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
               ? [meta.requiredResponseCapability]
               : []),
             ...(extension.capability ? [extension.capability] : []),
-            ...(meta.id === "transformation-image" ? ["figure-choice-v1" as const] : []),
+            ...(meta.id === "transformation-image"
+              ? ["figure-choice-v1" as const]
+              : []),
             ...([
               "times-table-pattern",
               "story-graph-match",
@@ -64,6 +74,7 @@ export function clauseProblem(
   force?: string,
 ) {
   const extension = clauseExtensions[meta.id];
-  if (transformationGapExtensions[meta.id] && forcingLegacySurfaces()) return null;
+  if (transformationGapExtensions[meta.id] && forcingLegacySurfaces())
+    return null;
   return extension ? extendProblem(meta, seed, extension, force) : null;
 }

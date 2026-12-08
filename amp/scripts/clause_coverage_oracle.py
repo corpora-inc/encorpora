@@ -12,6 +12,7 @@ import json
 import math
 import re
 from fractions import Fraction as F
+import transformation_gap_math_oracle as transformation_gap
 
 from function_behavior_math_oracle import evaluate as expression_value
 
@@ -231,12 +232,16 @@ MARKERS = {
 
 
 def recognizes(public):
+    if transformation_gap.handles(public):
+        return True
     if public['templateId'] == 'two-column-triangle-proof':
         return True
     return any(plain(marker) in plain(public['prompt']) for marker in MARKERS.get(public['templateId'], ()))
 
 
 def solve(public):
+    if transformation_gap.handles(public):
+        return transformation_gap.solve(public)
     require(recognizes(public), 'Not a clause-extension item')
     tid, prompt, response = public['templateId'], public['prompt'], public['response']
     text = plain(prompt)
@@ -866,6 +871,9 @@ def check_proof_geometry(public):
 
 
 def review_problem(problem):
+    if transformation_gap.handles(problem['public']):
+        transformation_gap.review_problem(problem)
+        return transformation_gap.solve(problem['public'])
     public = problem['public']
     require(recognizes(public), 'Not a clause-extension problem')
     if public['response']['kind'] == 'structured-work':
