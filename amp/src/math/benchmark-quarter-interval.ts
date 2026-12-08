@@ -162,19 +162,27 @@ export interface QuarterInterval {
   left: Part;
 }
 
-/** Pairs grouped by the keyed interval, so each interval is keyed about
- * equally often. Drawn uniformly, most pairs leave a little less than 1/4. */
-const byCorrect: readonly (readonly Drawn[])[] = (() => {
+/** Pairs grouped by the keyed interval. Drawn uniformly, most pairs leave a
+ * little less than 1/4, so a group's weight is its size capped at three times
+ * the smallest group: no interval dominates, and the few pairs that leave a
+ * little less than 3/4 do not repeat in a third of all draws. */
+const byCorrect: readonly { pairs: readonly Drawn[]; weight: number }[] = (() => {
   const groups = new Map<string, Drawn[]>();
   for (const pair of quarterPairs) {
     const key = intervalPhrase(pair.correct);
     groups.set(key, [...(groups.get(key) ?? []), pair]);
   }
-  return [...groups.values()];
+  const smallest = Math.min(...[...groups.values()].map((g) => g.length));
+  return [...groups.values()].map((pairs) => ({
+    pairs,
+    weight: Math.min(pairs.length, 3 * smallest),
+  }));
 })();
+const totalWeight = byCorrect.reduce((s, g) => s + g.weight, 0);
 
 export function drawQuarterInterval(r: Random): QuarterInterval {
-  const group = byCorrect[r(0, byCorrect.length - 1)]!;
+  let ticket = r(0, totalWeight - 1);
+  const group = byCorrect.find((g) => (ticket -= g.weight) < 0)!.pairs;
   const drawn = group[r(0, group.length - 1)]!;
   const exactFirst = r(0, 1) === 1;
   const wording = r(0, contexts.length - 1);
