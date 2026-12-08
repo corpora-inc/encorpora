@@ -104,16 +104,19 @@ export function congruenceInformationItem(
     );
   const side = fixed?.side ?? r(0, 2);
   const first = left[side]! + left[(side + 1) % 3]!,
-    second = right[side]! + right[(side + 1) % 3]!;
+    second = right[side]! + right[(side + 1) % 3]!,
+    // The one-triangle option names a different side, so the key is not
+    // the only option that shares its segment with another.
+    lone = left[(side + 1) % 3]! + left[(side + 2) % 3]!;
   return {
-    prompt: `Triangles $${left.join("")}$ and $${right.join("")}$ pair vertices $${left[0]} \\leftrightarrow ${right[0]}$, $${left[1]} \\leftrightarrow ${right[1]}$, and $${left[2]} \\leftrightarrow ${right[2]}$. Angles $${left[0]}$ and $${right[0]}$ each measure ${alpha}°. Angles $${left[1]}$ and $${right[1]}$ each measure ${beta}°. Which measurements would decide whether the triangles have the same shape and size?`,
+    prompt: `Triangles $${left.join("")}$ and $${right.join("")}$ pair vertices $${left[0]} \\leftrightarrow ${right[0]}$, $${left[1]} \\leftrightarrow ${right[1]}$, and $${left[2]} \\leftrightarrow ${right[2]}$. Angles $${left[0]}$ and $${right[0]}$ each measure ${alpha}°. Angles $${left[1]}$ and $${right[1]}$ each measure ${beta}°. Which measurements would decide whether triangle $${left.join("")}$ is congruent to triangle $${right.join("")}$?`,
     ...choice(r, `Measure both $${first}$ and $${second}$.`, [
       {
         label: `Measure angle $${left[2]}$.`,
         feedback: `The third angle is already fixed by ${alpha}° and ${beta}°. Angles do not compare the triangles' sizes.`,
       },
       {
-        label: `Measure only $${first}$.`,
+        label: `Measure only $${lone}$.`,
         feedback:
           "One length in one triangle gives no length comparison with the other triangle.",
       },
@@ -171,7 +174,7 @@ export function remainingSectorItem(
       [beta * twiceRadius ** 2, 1440],
       [alpha * twiceRadius ** 2, 1440],
       [beta * twiceRadius, 360],
-      [beta * twiceRadius ** 2, 720],
+      [alpha * twiceRadius, 360],
     ];
     if (
       radius === 2 ||
@@ -183,25 +186,26 @@ export function remainingSectorItem(
       continue;
     }
     const [A, B] = shuffled(r, ["P", "Q"]) as [string, string];
-    const term = (angle: number, whole: number, circumference = false) =>
-      `$\\frac{${angle}}{${whole}}\\cdot ${circumference ? `2\\pi\\cdot ${radius}` : `\\pi\\cdot (${radius})^2`}$`;
+    const term = (angle: number, circumference = false) =>
+      `$\\frac{${angle}}{360}\\cdot ${circumference ? `2\\pi\\cdot ${radius}` : `\\pi\\cdot ${radius}^2`}$`;
     const labelPoint = polar(0.62, rotation + alpha / 2);
     return {
       prompt: `Circle $O$ has ${diameter ? `diameter ${2 * radius}` : `radius ${radius}`} centimeters. Its unshaded sector has central angle ${alpha}°. Which expression gives the shaded area in square centimeters?`,
-      ...choice(r, term(beta, 360), [
+      // Two angles by two formulas: every fraction and every formula appears
+      // twice, so no option is the one the others vary from.
+      ...choice(r, term(beta), [
         {
-          label: term(alpha, 360),
+          label: term(alpha),
           feedback: `The ${alpha}° angle names the unshaded sector. Subtract it from a full turn before finding the shaded fraction.`,
         },
         {
-          label: term(beta, 360, true),
+          label: term(beta, true),
           feedback:
             "A fraction of the circumference gives a boundary length. For area, use the radius squared times $\\pi$.",
         },
         {
-          label: term(beta, 180),
-          feedback:
-            "The whole circle contains 360°, not 180°. Dividing by a semicircle doubles this area.",
+          label: term(alpha, true),
+          feedback: `This is the arc length of the unshaded ${alpha}° sector. Use the shaded angle and the circle's area instead.`,
         },
       ]),
       figure: {
@@ -234,7 +238,7 @@ export function remainingSectorItem(
             type: "arc",
             id: "unshaded-angle",
             center: [0, 0],
-            r: 0.25,
+            r: 0.36,
             from: rotation,
             to: rotation + alpha,
             stroke: "accent",
@@ -254,9 +258,9 @@ export function remainingSectorItem(
       explanation: [
         `The shaded angle is $360^\\circ-${alpha}^\\circ=${beta}^\\circ$. It occupies $\\frac{${beta}}{360}$ of the circle.`,
         diameter
-          ? `Half the ${2 * radius}-centimeter diameter gives radius ${radius} centimeters. The whole circle has area $\\pi\\cdot (${radius})^2$ square centimeters.`
-          : `The radius is ${radius} centimeters. The whole circle has area $\\pi\\cdot (${radius})^2$ square centimeters.`,
-        `Multiply that area by the shaded fraction: ${term(beta, 360)}. This is $${piMultiple(coefficients[0]![0]!, coefficients[0]![1]!)}$ square centimeters.`,
+          ? `Half the ${2 * radius}-centimeter diameter gives radius ${radius} centimeters. The whole circle has area $\\pi\\cdot ${radius}^2$ square centimeters.`
+          : `The radius is ${radius} centimeters. The whole circle has area $\\pi\\cdot ${radius}^2$ square centimeters.`,
+        `Multiply that area by the shaded fraction: ${term(beta)}. This is $${piMultiple(coefficients[0]![0]!, coefficients[0]![1]!)}$ square centimeters.`,
         "A sector is a portion of the circle between two radii and their arc. Its area has the same fraction of the circle as its central angle has of a full turn.",
       ],
     };
@@ -291,20 +295,28 @@ export function diameterArcCoefficients(
 }
 
 export function diameterArcItem(r: Rng): Item {
+  const circumference = r(0, 1) === 1;
   for (let attempt = 0; attempt < 500; attempt++) {
     const a = r(1, 9),
       b = r(1, 9);
     if (a === b || gcd(a, b) !== 1) continue;
-    const circumference = r(0, 1) === 1;
-    // Circumference givens include larger circles and exact rational coefficients.
-    const radiusQuarters = circumference ? r(8, 400) : 2 * r(4, 80);
-    const radius = radiusQuarters / 4;
     const askFirst = r(0, 1) === 0,
       part = askFirst ? a : b,
       other = askFirst ? b : a;
+    // A whole-number circumference (as tests print it, up to 200π) is a
+    // multiple of every denominator, so each choice is a whole multiple of π.
+    // Radius givens use half units through 40 and keep fractional choices.
+    const step = (2 * (a + b) * other) / gcd(a + b, other);
+    if (circumference && step > 200) continue;
+    const radiusQuarters = circumference
+      ? 2 * step * r(Math.ceil(8 / step), Math.floor(200 / step))
+      : 2 * r(4, 80);
+    const radius = radiusQuarters / 4;
     const values = diameterArcCoefficients(radiusQuarters, part, other);
     if (new Set(values.map(([n, d]) => fraction(n, d))).size !== 4) continue;
     const denominators = values.map(([n, d]) => d / gcd(n, d));
+    if (circumference && denominators.some((d) => d !== 1))
+      throw new Error("Circumference arc choices must be whole multiples");
     // All choices use the same integer/fraction form; the key shares its denominator.
     if (
       denominators.some((d) => (d === 1) !== (denominators[0] === 1)) ||
@@ -366,13 +378,33 @@ export function diameterArcItem(r: Rng): Item {
   throw new Error("Could not construct distinct arc-ratio choices");
 }
 
+const compassOutlines = {
+  hexagon: "A regular hexagon inscribed in the circle.",
+  triangle: "An equilateral triangle inscribed in the circle.",
+  square: "A square inscribed in the circle.",
+  separate: "Six separate triangles inside the circle.",
+  irregular: "An irregular hexagon inscribed in the circle.",
+};
+
 export function compassPolygonItem(
   r: Rng,
-  fixed?: { radius: number; rotation: number; direction: number },
+  fixed?: {
+    radius: number;
+    rotation: number;
+    direction: number;
+    join?: "neighbors" | "alternate";
+  },
 ): Item {
   const radius = fixed?.radius ?? r(2, 12),
     rotation = fixed?.rotation ?? r(0, 23) * 15;
   const direction = fixed?.direction ?? pick(r, [-1, 1]);
+  // Joining every second mark is the companion case: the outline then changes
+  // with the joining order, so the key is read from the prompt, not memorized.
+  const join: "neighbors" | "alternate" =
+    fixed?.join ??
+    (fixed
+      ? "neighbors"
+      : pick(r, ["neighbors", "neighbors", "alternate"] as const));
   const names = shuffled(r, ["A", "B", "C", "D", "E", "F"]);
   const degrees = names.map(
     (_, i) => (rotation + direction * i * 60 + 360) % 360,
@@ -383,37 +415,69 @@ export function compassPolygonItem(
     const bearing =
       (Math.atan2(target[1] - center[1], target[0] - center[0]) * 180) /
       Math.PI;
+    // Most of each arc runs inside the circle; a short stub crosses it, so
+    // the mark's name, placed outward, stays clear of the arc.
+    const probe = polar(1, bearing + 10);
+    const inward =
+      Math.hypot(center[0] + probe[0], center[1] + probe[1]) < 1 ? 1 : -1;
+    const ends = [bearing - inward * 3, bearing + inward * 24];
     return {
       type: "arc",
       id: `compass-${i}`,
       center,
       r: 1,
-      from: bearing - 20,
-      to: bearing + 20,
+      from: Math.min(...ends),
+      to: Math.max(...ends),
       stroke: "warm",
       dash: "dash",
       width: 1.5,
     };
   });
+  const neighbors = join === "neighbors";
+  const order = neighbors
+    ? [...names, names[0]!]
+    : [names[0]!, names[2]!, names[4]!, names[0]!];
+  const others = [
+    {
+      label: compassOutlines.square,
+      feedback: neighbors
+        ? "The construction creates six equal boundary gaps, not the four needed for a square."
+        : "Every second mark gives three vertices, not the four of a square.",
+    },
+    {
+      label: compassOutlines.separate,
+      feedback: neighbors
+        ? "The requested segments join neighboring boundary marks. No segments from those marks to the center are added."
+        : "Only the three chords between the chosen marks are drawn. They form one triangle.",
+    },
+    {
+      label: compassOutlines.irregular,
+      feedback: neighbors
+        ? "Every compass step uses the same radius, so the resulting chords and central gaps are equal. The hexagon is regular."
+        : "Only three marks are joined, so the outline has three sides, not six.",
+    },
+  ];
   return {
-    prompt: `Circle $O$ has radius ${radius} units. Set a compass opening to ${radius} units and start at $${names[0]}$. Moving ${direction > 0 ? "counterclockwise" : "clockwise"}, center the compass at each new boundary mark and draw an arc to locate the next mark on the circle. Six steps return to the start. What single outline results when a straightedge connects neighboring marks in this order: $${[...names, names[0]].join(", ")}$?`,
-    ...choice(r, "A regular hexagon inscribed in the circle.", [
-      {
-        label: "A square inscribed in the circle.",
-        feedback:
-          "The construction creates six equal boundary gaps, not the four needed for a square.",
-      },
-      {
-        label: "Six separate triangles inside the circle.",
-        feedback:
-          "The requested segments join neighboring boundary marks. No segments from those marks to the center are added.",
-      },
-      {
-        label: "An irregular hexagon inscribed in the circle.",
-        feedback:
-          "Every compass step uses the same radius, so the resulting chords and central gaps are equal. The hexagon is regular.",
-      },
-    ]),
+    prompt: `Circle $O$ has radius ${radius} units. Set a compass opening to ${radius} units and start at $${names[0]}$. Moving ${direction > 0 ? "counterclockwise" : "clockwise"}, center the compass at each new boundary mark and draw an arc to locate the next mark on the circle. Six steps return to the start. What single outline results when a straightedge connects ${neighbors ? "neighboring marks" : "every second mark"} in this order: $${order.join(", ")}$?`,
+    // Both possible outlines are always offered, with two of the three others.
+    ...choice(
+      r,
+      neighbors ? compassOutlines.hexagon : compassOutlines.triangle,
+      [
+        neighbors
+          ? {
+              label: compassOutlines.triangle,
+              feedback:
+                "A triangle joins every second mark. Joining all six neighbors gives six sides.",
+            }
+          : {
+              label: compassOutlines.hexagon,
+              feedback:
+                "A hexagon joins all six neighboring marks. Joining every second mark skips three of them.",
+            },
+        ...shuffled(r, others).slice(0, 2),
+      ],
+    ),
     figure: {
       kind: "scene",
       scene: scene(
@@ -425,13 +489,22 @@ export function compassPolygonItem(
         ...arcs,
       ).build({ width: 320, maxHeight: 320 }),
     },
-    hint: `Each new chord spans the unchanged ${radius}-unit compass opening. Compare that length with the two radii from $O$ to its endpoints.`,
-    explanation: [
-      `Each chord between neighbors and the two radii to its endpoints have length ${radius} units. These form an equilateral triangle, meaning all three sides are equal.`,
-      "Each such triangle has three 60° angles. The radius turns 60° at each compass step; six steps fill 360°.",
-      "Connecting neighboring marks makes six equal sides and six equal interior angles. That is a regular hexagon. It is inscribed because all its vertices lie on the circle.",
-      "The compass arcs locate points. They are not edges of the final polygon, and the construction adds no center-to-vertex edges.",
-    ],
+    hint: neighbors
+      ? `Each new chord spans the unchanged ${radius}-unit compass opening. Compare that length with the two radii from $O$ to its endpoints.`
+      : `Neighboring marks are one ${radius}-unit compass opening apart. Find the central angle between $${order[0]}$ and $${order[1]}$, two steps apart.`,
+    explanation: neighbors
+      ? [
+          `Each chord between neighbors and the two radii to its endpoints have length ${radius} units. These form an equilateral triangle, meaning all three sides are equal.`,
+          "Each such triangle has three 60° angles. The radius turns 60° at each compass step; six steps fill 360°.",
+          "Connecting neighboring marks makes six equal sides and six equal interior angles. That is a regular hexagon. It is inscribed because all its vertices lie on the circle.",
+          "The compass arcs locate points. They are not edges of the final polygon, and the construction adds no center-to-vertex edges.",
+        ]
+      : [
+          `Each ${radius}-unit compass step makes an equilateral triangle with two radii, so neighboring marks are 60° apart around $O$.`,
+          `Marks $${order[0]}$, $${order[1]}$ and $${order[2]}$ are each two steps from the next, so they are 120° apart. Three 120° gaps fill 360°.`,
+          "Equal central angles cut equal chords. The three chords are equal, so the outline is an equilateral triangle inscribed in the circle.",
+          "The skipped marks are not vertices, and the compass arcs are not edges.",
+        ],
   };
 }
 
@@ -453,8 +526,11 @@ export function parallelogramPartsItem(
       theta = fixed?.theta ?? r(25, 65);
     const p = fixed?.p ?? r(1, 12),
       q = fixed?.q ?? pick(r, [1, 2, 3, 4]);
-    const a = fixed?.a ?? r(3, 60),
-      c = fixed?.c ?? r(2, a - 1);
+    // Coefficients are multiples of x's denominator, so the angle labels have
+    // whole-number offsets, as tests print them.
+    const a =
+        fixed?.a ?? q * r(Math.max(2, Math.ceil(3 / q)), Math.floor(60 / q)),
+      c = fixed?.c ?? q * r(Math.ceil(2 / q), a / q - 1);
     const b = theta * q - a * p,
       d = theta * q - c * p;
     const values = [
@@ -481,7 +557,9 @@ export function parallelogramPartsItem(
     const distance = (u: Point, v: Point) =>
       Math.hypot(u[0] - v[0], u[1] - v[1]);
     if (
-      Math.abs(distance(P, R) - L) < 0.5 ||
+      // Part 1 is judged from the diagram, so the full diagonals must look
+      // plainly unequal, not nearly a rectangle's.
+      Math.min(distance(P, R), L) / Math.max(distance(P, R), L) > 0.8 ||
       Math.abs(distance(P, Q) - l) < 0.5 ||
       P[1] / L < 0.17
     )
@@ -652,18 +730,31 @@ export function similarLengthsItem(
     order = shuffled(r, [0, 1, 2, 3]);
   const tuple = (values: number[]) =>
     order.map((i) => `$${names[i]}=${values[i]}$`).join(", ");
+  // Wrong sets are not one-value edits of the key: the added amount is the
+  // average growth, and the uneven set scales the other side by another
+  // multiplier, so no outer length is shared by three of the four options.
+  const k2 = pick(
+    r,
+    [1.5, 2, 2.5, 3, 4].filter((m) => m !== k),
+  );
+  let added = Math.round((k - 1) * (a + b)) / 2;
+  const outers = (t: number) => [
+    [k * a, k * b],
+    [a + t, b + t],
+    [k * a, k2 * b],
+    [k * b, k * a],
+  ];
+  while (new Set(outers(added).map((o) => o.join())).size !== 4) added += 0.5;
   return {
     prompt: `Triangle $O${A}${B}$ is similar to triangle $O${C}${D}$, with $${A} \\leftrightarrow ${C}$ and $${B} \\leftrightarrow ${D}$. Point $${A}$ lies between $O$ and $${C}$; $${B}$ lies between $O$ and $${D}$. Which set of lengths, in units, fits both triangles?`,
     ...choice(r, tuple([a, b, k * a, k * b]), [
       {
-        label: tuple([a, b, k * a, b + (k - 1) * a]),
-        feedback:
-          "Adding the same amount to unequal side lengths does not give the same multiplier.",
+        label: tuple([a, b, a + added, b + added]),
+        feedback: `Adding ${added} to both inner lengths does not multiply them by the same number. Similar triangles need one multiplier.`,
       },
       {
-        label: tuple([a, b, k * a, b]),
-        feedback:
-          "Both corresponding sides must change by the same multiplier. Keeping one unchanged cannot match the larger triangle.",
+        label: tuple([a, b, k * a, k2 * b]),
+        feedback: `Here $O${C}$ is ${k} times $O${A}$, but $O${D}$ is ${k2} times $O${B}$. Both matching pairs must use the same multiplier.`,
       },
       {
         label: tuple([a, b, k * b, k * a]),
@@ -680,9 +771,9 @@ export function similarLengthsItem(
     hint: `Find $O${A}$ and $O${C}$ in each proposed set. Compare their multiplier with the one from $O${B}$ to $O${D}$.`,
     explanation: [
       `Matching sides are $O${A}$ with $O${C}$ and $O${B}$ with $O${D}$. Similar triangles have the same multiplier between each matching pair.`,
-      `For the consistent set, $${k * a}/${a}=${k}$ and $${k * b}/${b}=${k}$. Both outer lengths exceed their matching inner lengths.`,
+      `For the consistent set, $\\frac{${k * a}}{${a}}=${k}$ and $\\frac{${k * b}}{${b}}=${k}$. Both outer lengths exceed their matching inner lengths.`,
       `Cross multiplication checks the equality exactly: $${k * a}\\times ${b}=${k * b}\\times ${a}=${grouped(k * a * b)}$.`,
-      "Adding a fixed amount, changing just one side, or swapping the corresponding sides fails this equality.",
+      "Adding the same amount to both sides, using two different multipliers, or swapping the corresponding sides fails this equality.",
     ],
   };
 }

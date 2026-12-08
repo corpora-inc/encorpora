@@ -83,21 +83,37 @@ def solve(public):
         arcs = [e for e in elements if e['type'] == 'arc']
         require(not circle.get('segments') and len(arcs) == 6, 'Six construction arcs, no completed polygon')
         points = circle['points']
+        require(len(points) == 6, 'Six boundary marks')
         order = re.search(r'this order: \$([A-Z, ]+)\$', p)[1].split(', ')
-        require(len(order) == 7 and order[0] == order[-1] and len(set(order)) == 6, 'Closed six-vertex order')
         by_name = {v['name']: (math.cos(math.radians(v['at'])), math.sin(math.radians(v['at']))) for v in points}
-        chords = []
+        at = {v['name']: v['at'] % 360 for v in points}
+        # The stepping sequence comes from the stated start and turning direction.
+        start = re.search(r'start at \$([A-Z])\$', p)[1]
+        turn = 1 if 'Moving counterclockwise' in p else -1
+        require(turn == 1 or 'Moving clockwise' in p, 'Stated turning direction')
+        steps = sorted(at, key=lambda n: (turn * (at[n] - at[start])) % 360)
         for i in range(6):
-            u,v = by_name[order[i]],by_name[order[i+1]]
-            chord = math.dist(u,v); chords.append(chord)
-            require(math.isclose(chord,1), 'Each chord equals one circle radius')
+            u,v = by_name[steps[i]],by_name[steps[(i+1) % 6]]
+            require(math.isclose(math.dist(u,v),1), 'Each compass step equals one circle radius')
             arc = arcs[i]
             require(math.dist(arc['center'],u) < 1e-8 and arc['r'] == 1, 'Arc uses preceding boundary point and radius opening')
             bearing = math.degrees(math.atan2(v[1]-u[1],v[0]-u[0]))
             require(arc['from'] < bearing < arc['to'], 'Arc crosses next boundary mark')
-        expected_sides = round(360 / math.degrees(2*math.asin(chords[0]/2)))
-        require(expected_sides == len(points) == 6, 'Six equal central steps')
-        return unique(public['response']['options'], lambda s: s == 'A regular hexagon inscribed in the circle.')
+        require(order[0] == start and order[-1] == start and len(set(order)) == len(order) - 1, 'Closed outline from the start')
+        if 'connects neighboring marks' in p:
+            require(order == steps + [start], 'Neighbors in stepping order')
+            chord = math.dist(by_name[order[0]], by_name[order[1]])
+            sides = round(360 / math.degrees(2*math.asin(chord/2)))
+            require(sides == 6, 'Six equal central steps')
+            key = 'A regular hexagon inscribed in the circle.'
+        else:
+            require('connects every second mark' in p and order == steps[0:6:2] + [start], 'Every second mark in stepping order')
+            chords = [math.dist(by_name[order[i]], by_name[order[i+1]]) for i in range(3)]
+            require(all(math.isclose(c, math.sqrt(3)) for c in chords), 'Three equal 120-degree chords')
+            key = 'An equilateral triangle inscribed in the circle.'
+        labels = [o['label'] for o in public['response']['options']]
+        require({'A regular hexagon inscribed in the circle.', 'An equilateral triangle inscribed in the circle.'} <= set(labels), 'Both outlines offered')
+        return unique(public['response']['options'], lambda s: s == key)
     if public['templateId'] == 'parallelogram-property-consequences':
         expressions = re.findall(r'm\\angle ([A-Z]{3})=\(([^)]+)\)\^\\circ', p)
         require(len(expressions) == 2, 'Two angle expressions')

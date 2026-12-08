@@ -68,7 +68,7 @@ test("remaining-sector acceptance and wrong-method coincidences", () => {
   if (item.response.kind !== "choice") throw Error("Expected choices");
   assert.equal(
     item.response.options.find((o) => o.id === item.answer)!.label,
-    "$\\frac{250}{360}\\cdot \\pi\\cdot (7)^2$",
+    "$\\frac{250}{360}\\cdot \\pi\\cdot 7^2$",
   );
   assert.match(item.explanation.join(" "), /1\{,\}225/);
   for (const [radius, alpha] of [
@@ -501,12 +501,63 @@ test("similar length acceptance case checks all four tuples by cross multiplicat
     { input: JSON.stringify(p), encoding: "utf8" },
   );
   assert.equal(result.status, 0, result.stderr);
-  const correct = [4, 7, 10, 17.5],
-    wrong = [
-      [4, 7, 10, 13],
-      [4, 7, 10, 7],
-      [4, 7, 17.5, 10],
-    ];
-  assert.equal(correct[0]! * correct[3]!, correct[1]! * correct[2]!);
-  for (const [a, b, c, d] of wrong) assert.notEqual(a! * d!, b! * c!);
+  if (item.response.kind !== "choice") throw Error("Expected choices");
+  // Outer lengths in prompt order (inner A, inner B, outer C, outer D).
+  const sets = item.response.options.map((o) => {
+    const m = Object.fromEntries(
+      [...o.label.matchAll(/\$O([A-Z])=([\d.]+)\$/g)].map((x) => [
+        x[1],
+        Number(x[2]),
+      ]),
+    );
+    const [, A, B, C, D] = item.prompt.match(
+      /Triangle \$O([A-Z])([A-Z])\$ is similar to triangle \$O([A-Z])([A-Z])\$/,
+    )!;
+    return [m[A!]!, m[B!]!, m[C!]!, m[D!]!];
+  });
+  const key = item.response.options.findIndex((o) => o.id === item.answer);
+  assert.deepEqual(sets[key], [4, 7, 10, 17.5]);
+  for (const [i, [a, b, c, d]] of sets.entries())
+    assert.equal(a! * d! === b! * c!, i === key);
+  // No outer length appears in three of the four options.
+  for (const slot of [2, 3]) {
+    const counts = new Map<number, number>();
+    for (const s of sets) counts.set(s[slot]!, (counts.get(s[slot]!) ?? 0) + 1);
+    assert.ok(Math.max(...counts.values()) <= 2);
+  }
+});
+
+test("compass joins of every second mark are reachable and change the key", () => {
+  const keys = new Set<string>();
+  for (const p of records.filter(
+    (p) => p.variant?.id === "identify-finished-polygon",
+  )) {
+    if (p.public.response.kind !== "choice") throw Error("Expected choices");
+    keys.add(p.public.response.options.find((o) => o.id === p.answer)!.label);
+  }
+  assert.deepEqual([...keys].sort(), [
+    "A regular hexagon inscribed in the circle.",
+    "An equilateral triangle inscribed in the circle.",
+  ]);
+});
+
+test("circumference-given arcs print whole numbers, and sector choices are two angles by two formulas", () => {
+  for (const p of records.filter((p) => p.variant?.id === "diameter-ratio")) {
+    if (p.public.response.kind !== "choice") throw Error("Expected choices");
+    if (!p.public.prompt.includes("circumference")) continue;
+    assert.match(p.public.prompt, /circumference \$\d+\\pi\$ units/);
+    for (const o of p.public.response.options)
+      assert.match(o.label, /^\$\d*\\pi\$$/);
+  }
+  for (const p of records.filter(
+    (p) => p.variant?.id === "remaining-sector-expression",
+  )) {
+    if (p.public.response.kind !== "choice") throw Error("Expected choices");
+    const labels = p.public.response.options.map((o) => o.label);
+    const fractions = labels.map((l) => l.match(/\\frac\{\d+\}\{360\}/)![0]);
+    for (const f of fractions)
+      assert.equal(fractions.filter((x) => x === f).length, 2);
+    assert.equal(labels.filter((l) => l.includes("2\\pi")).length, 2);
+    for (const l of labels) assert.doesNotMatch(l, /\)\^2/);
+  }
 });

@@ -31,11 +31,11 @@ export const congruenceArcMethods: Record<string, ProblemMethod> = {
       "A compass keeps a fixed opening, so it transfers one length. A chord is a segment joining two points on a circle.",
     method: [
       "Compare one chord with the two radii to its endpoints. When all three lengths equal the compass opening, the triangle has three equal sides.",
-      "Its three angles are 60° each. Count the equal steps needed to complete a full turn of 360°.",
-      "Follow only the straightedge segments requested. Equal neighboring chords and equal central gaps produce equal sides and angles.",
+      "Its three angles are 60° each, so neighboring marks are 60° apart around the center. Six equal steps complete a full turn of 360°.",
+      "Follow only the straightedge segments requested. Joining neighbors uses all six marks; joining every second mark uses three marks 120° apart. Equal central gaps produce equal sides and angles.",
     ],
     watch:
-      "Count the sides of the final outline. Construction arcs and imaginary radii are not additional polygon edges.",
+      "Read which marks are joined, then count the sides of the final outline. Construction arcs and imaginary radii are not polygon edges.",
   },
   "claims-and-transversal": {
     goal: "Judge segment claims and solve the angle equation in one parallelogram.",
@@ -59,10 +59,10 @@ export const congruenceArcMethods: Record<string, ProblemMethod> = {
       "Alternatively, cross multiply the ratios and compare the products exactly. Check that the outer lengths are larger in a nested diagram.",
     ],
     watch:
-      "Use the same direction for both ratios. Adding the same amount to unequal sides does not preserve their ratio.",
+      "Use the same direction for both ratios. Adding the same amount to unequal sides, or using two different multipliers, does not keep one ratio.",
   },
   "decide-after-aa": {
-    goal: "Choose measurements that determine whether two triangles have equal shape and size.",
+    goal: "Choose measurements that determine whether two triangles are congruent.",
     intuition:
       "Equal matching angles fix a triangle's shape. Enlarging it keeps those angles, so lengths are needed to compare sizes.",
     method: [
