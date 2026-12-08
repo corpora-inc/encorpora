@@ -6,8 +6,17 @@ import {
   generateProblem,
   generateProblemFor,
   gradeAnswer,
+  polishProblem,
   templates,
 } from "../src/math/engine";
+import { generateSatGeometryDataProblem } from "../src/math/sat-geometry-data-practice";
+import {
+  coordinateCircleTemplates,
+  generateCoordinateCircleProblem,
+} from "../src/math/coordinate-circle-practice";
+import { extendProblem } from "../src/math/clause-kit";
+import { circleClauseExtensions } from "../src/math/circle-clauses";
+import { withTemplateVersion } from "../src/math/variation/axes";
 import {
   generatedProblemSchema,
   responseCapabilities,
@@ -82,6 +91,9 @@ test("circle text typesets and the production oracle dispatch validates every ta
       p.hint,
       ...p.explanation,
       ...Object.values(p.choiceFeedback ?? {}),
+      ...("label" in p.public.response && p.public.response.label
+        ? [p.public.response.label]
+        : []),
       ...(p.public.response.kind === "choice"
         ? p.public.response.options.map((o) => o.label)
         : []),
@@ -471,6 +483,36 @@ test("old circle versions preserve their complete 200-seed payloads", () => {
       const payloads = Array.from({ length: 200 }, (_, n) =>
         generateProblem(id, `circle-replay-${n}`, i + 1),
       );
+      if (
+        id === "circle-segment-lengths" ||
+        (id === "circle-angles" && i === 1)
+      ) {
+        // These unchanged generators use implementation-approximated sin/cos
+        // coordinates. Compare every byte on the same runtime; the captured
+        // full-payload digest additionally applies on its original platform.
+        const previous = payloads.map((p) => {
+          if (id === "circle-segment-lengths")
+            return withTemplateVersion(1, () =>
+              polishProblem(generateSatGeometryDataProblem(id, p.public.seed)),
+            );
+          const base = coordinateCircleTemplates.find((t) => t.id === id)!;
+          const original = withTemplateVersion(2, () =>
+            polishProblem(
+              extendProblem(
+                { ...base, version: 2 },
+                p.public.seed,
+                circleClauseExtensions[id]!,
+              ) ?? generateCoordinateCircleProblem(id, p.public.seed),
+            ),
+          );
+          return {
+            ...original,
+            public: { ...original.public, templateVersion: 2 },
+          };
+        });
+        assert.equal(JSON.stringify(payloads), JSON.stringify(previous));
+        if (process.platform !== "darwin" || process.arch !== "arm64") return;
+      }
       assert.equal(
         createHash("sha256").update(JSON.stringify(payloads)).digest("hex"),
         expected,

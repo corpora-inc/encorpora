@@ -460,7 +460,7 @@ export function circleCoordinateItem(
     const s = fixed?.scale ?? pick(r, [0.5, 1.5, 2, 3, 4, 5]);
     return {
       prompt: `A circle has equation $${circleEquation(c)}$. A second circle has the same center and ${s} times the radius. Its equation is $${circleEquation(c, "b")}$. What is the value of $b$?`,
-      response: { kind: "number", label: "Value of b" },
+      response: { kind: "number", label: "Constant" },
       answer: fraction(R * s * s * 16, 16),
       hint: `The right side ${circleNumber(R).replaceAll("{,}", ",")} is a squared radius. Square the radius multiplier ${s} before applying it.`,
       explanation: [
