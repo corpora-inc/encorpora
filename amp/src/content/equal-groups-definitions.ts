@@ -4,7 +4,7 @@ full-kits|Count complete kits|multistep-whole-stories|4|full-boxes|Count complet
 seats-needed|Make room for everyone|multistep-whole-stories|4|seats|Find the smallest whole number of vehicles with enough seats, including exact division.
 kit-leftovers|Find unused items|multistep-whole-stories|4|full-boxes|Count items left after making as many complete kits as possible.
 share-whole-items|Share equally among trays|division-meaning|3|share|Find items per share from a total and a given number of equal shares.
-measure-whole-pieces|Measure equal pieces|division-meaning|3|measure-groups|Count fixed-length pieces in an exactly divisible whole-centimeter length.
+measure-whole-pieces|Measure equal pieces|division-meaning|3|measure-groups|Count fixed-length pieces in an exactly divisible whole-centimeter length, including two-digit lengths whose total is at most 100.
 small-array-total|Count a unit array|arrays|2|array|Count unit squares in arrays no larger than five rows by five columns.
 pairing-leftover|Pair the counters|odd-and-even|2|pairs|Find whether zero or one counter remains after pairing a quantity through twenty.
 equal-tray-total|Count equal trays|multiplication-meaning|3|equal-groups|Find a total from equal visible groups of items.
@@ -30,7 +30,7 @@ const domains: Record<string, string> = {
     "Kit size 2–8, complete-kit count 1–6, and leftover count 0 through one less than kit size.",
   "share-whole-items": "2–8 trays with an exact share of 2–8 counters each.",
   "measure-whole-pieces":
-    "Piece length and piece count each range from 2 through 9; no remainder.",
+    "Piece length 2 through 9 with 2 through 9 pieces, or length 11 through 25 with 2 through 9 pieces and a total of at most 100. No remainder. The longer pieces are also asked as shirts on shelves.",
   "small-array-total": "1–5 rows and 1–5 columns of equal unit squares.",
   "pairing-leftover": "1–20 counters, with pairs of two.",
   "equal-tray-total": "2–8 trays and 2–8 counters per tray.",

@@ -282,10 +282,10 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["number.decimal-model-operation"],
       demand:
         "Choose the hundredths model that shows one dollar twenty divided by four",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "multidigit-decimal-quotient"],
+      status: "covered",
+      templateIds: ["decimal-grid-operation-choice"],
       limitations:
-        "decimal-grid-read names one shaded decimal and multidigit-decimal-quotient divides by entry; matching a model to a division equation is not practiced.",
+        "decimal-grid-operation-choice (figure-choice-v1) chooses the hundredths model of a dividend from 1.10 to 2.00 split into 4 or 5 outlined equal groups, among groups the size of the divisor, a dividend with the whole dropped, and a dividend rounded down to tenths or with its tenths read as hundredths.",
     },
     {
       item: { number: "21", page: "rationale PDF p.22" },
@@ -456,10 +456,10 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["number.decimal-model-operation"],
       demand:
         "Choose the hundredths model that shows seven tenths times seven tenths",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "decimal-multiplication"],
+      status: "covered",
+      templateIds: ["decimal-grid-operation-choice"],
       limitations:
-        "decimal-grid-read names one shaded decimal and decimal-multiplication multiplies by entry; matching a model to a product equation is not practiced.",
+        "decimal-grid-operation-choice (figure-choice-v1) chooses the hundredths overlap of two tenths factors from 1 to 9, among the columns and rows added together, the product read as tenths, and one factor alone.",
     },
   ],
 );
