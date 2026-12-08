@@ -14,7 +14,7 @@ def plain(text):
 
 
 def handles(public):
-    return ((public['templateId'] == 'transformation-image' and public['response']['kind'] == 'structured-work')
+    return ((public['templateId'] == 'transformation-image' and public['response']['kind'] in ('structured-work', 'figure-choice'))
             or (public['templateId'] == 'dilation-measure'
             and plain(public['prompt']).startswith('Triangles ABC and ADE have coordinates')))
 
@@ -27,6 +27,28 @@ def affine(text, u):
 
 def solve(public):
     text = plain(public['prompt'])
+    if public['response']['kind'] == 'figure-choice':
+        correct, signatures = [], []
+        for option in public['response']['options']:
+            elements = option['scene']['elements']
+            original = next(e['points'] for e in elements if e.get('id') == 'original')
+            image = next(e['points'] for e in elements if e.get('id') == 'image')
+            mirror = next(e for e in elements if e.get('id') == 'mirror')
+            a, b = mirror['from'], mirror['to']
+            direction = [b[j] - a[j] for j in (0, 1)]
+            norm = sum(v*v for v in direction)
+            expected = []
+            for p in original:
+                t = F(sum((p[j] - a[j]) * direction[j] for j in (0, 1)), norm)
+                foot = [a[j] + t * direction[j] for j in (0, 1)]
+                expected.append(tuple(2*foot[j] - p[j] for j in (0, 1)))
+            signature = tuple(sorted(map(tuple, image)))
+            signatures.append(signature)
+            if signature == tuple(sorted(expected)):
+                correct.append(option['id'])
+        require(len(set(signatures)) == 4, 'Four distinct outlines')
+        require(len(correct) == 1, 'Exactly one reflected outline')
+        return correct[0]
     if public['response']['kind'] == 'structured-work':
         vertices = re.findall(r'([ABC])\((-?\d+),(-?\d+)\)', text)
         require([v[0] for v in vertices] == list('ABC'), 'Three labeled vertices')

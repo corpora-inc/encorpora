@@ -30,7 +30,8 @@ for (const [id, extension] of Object.entries(transformationGapExtensions)) {
     const meta = templates.find(t => t.id === id)!;
     const cases = Array.from({ length: 240 }, (_, i) => clauseProblem(meta, `gap:${i}`, task)!);
     for (const p of cases) {
-      generatedProblemSchema.parse(p);
+      const parsed = generatedProblemSchema.safeParse(p);
+      assert.ok(parsed.success, parsed.success ? "" : JSON.stringify(parsed.error.issues));
       assert.ok(gradeAnswer(p, p.answer));
       const response = p.public.response;
       if (response.kind === "choice" || response.kind === "figure-choice") {

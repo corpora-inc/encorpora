@@ -1,7 +1,9 @@
-import { choice, pick, type ClauseExtension, type ClauseSurface } from "./clause-kit";
+import { choice, pick, figures, type ClauseExtension, type ClauseSurface } from "./clause-kit";
 import type { Random } from "./variation/axes";
 import { graph } from "./scene/author";
 import type { SemanticFigure } from "./contracts";
+import { shuffle } from "./distribution-practice";
+import type { Element, Scene } from "./scene/spec";
 
 type Pt = [number, number];
 const turn = ([x, y]: Pt, quarter: number): Pt =>
@@ -11,6 +13,49 @@ const named = (pts: Pt[], names: string[]) =>
   pts.map(([x, y], i) => `$${names[i]}(${x},${y})$`).join(", ");
 const affine = (base: number, coefficient: number) =>
   coefficient === 0 ? String(base) : `${base}${coefficient > 0 ? "+" : "-"}u`;
+
+function outlineScene(polygons: Pt[][], mirror?: [Pt, Pt]): Scene {
+  const elements: Element[] = [
+    // Identical transparent bounds keep all choice panels at the same scale.
+    { type: "polygon", points: [[-10, -10], [10, -10], [10, 10], [-10, 10]], opacity: 0 },
+    ...polygons.map((points, i): Element => ({ type: "polygon", id: i ? "image" : "original", points, stroke: i ? "warm" : "accent", fill: "none", width: 2 })),
+    ...(mirror ? [{ type: "segment" as const, id: "mirror", from: mirror[0], to: mirror[1], stroke: "muted" as const, dash: "dash" as const }] : []),
+  ];
+  return { v: 1, width: 280, maxHeight: 280, elements };
+}
+
+export function ungriddedReflection(r: Random): ClauseSurface {
+  const outlines: Pt[][] = [
+    [[1,-2],[4,-2],[5,0],[2,3],[1,1]],
+    [[1,-3],[5,-3],[5,-2],[2,-2],[2,2],[1,2]],
+    [[1,-3],[4,-3],[5,-1],[3,0],[4,2],[2,3],[1,1]],
+    [[1,-3],[5,-3],[5,-2],[3,-2],[3,0],[2,0],[2,2],[1,2]],
+  ];
+  const original = pick(r, outlines);
+  const orientation = r(0, 2);
+  const orient = ([x, y]: Pt): Pt => orientation === 0 ? [x, y] : orientation === 1 ? [-y, x] : [x + y, y - x];
+  const reflected = original.map(([x,y]): Pt => [-x,y]);
+  const width = Math.min(...original.map(p => p[0])) + Math.max(...original.map(p => p[0]));
+  const images = [reflected, original.map(([x,y]): Pt => [x-width,y]), original.map(([x,y]): Pt => [-x,-y]), reflected.map(([x,y]): Pt => [x-1,y])];
+  const mirror: [Pt, Pt] = [orient([0,-9]), orient([0,9])];
+  const wrongFeedback = [
+    "This image slides across the line without reversing the outline.",
+    "This image makes a half-turn. Compare which ends of the outline are nearest the mirror.",
+    "The outline reverses, but corresponding corners are not equally far from the mirror.",
+  ];
+  const descriptors = ["The second outline reverses the first, at equal perpendicular distances from the line.", "The second outline keeps the first outline's orientation on the other side of the line.", "The second outline turns both the top and bottom of the first outline to the opposite side.", "The second outline reverses the first, with a larger gap from the line."];
+  const options = images.map((pts, i) => ({ label: `${["Vertical", "Horizontal", "Diagonal"][orientation]} dashed line. ${descriptors[i]}`, scene: outlineScene([original.map(orient), pts.map(orient)], mirror) }));
+  const feedback = new Map(options.slice(1).map((o, i) => [o.scene, wrongFeedback[i]!]));
+  const p = figures(r, "Which panel shows the original outline and its image after one reflection across the dashed line?",
+    options,
+    ["A reflection flips the outline across its mirror line.", "Join any corner to its matching corner. The joining segment must cross the mirror at a right angle, with equal lengths on each side.", "Check the entire outline: a slide keeps its orientation, a half-turn changes both directions, and an extra shift spoils equal distances."],
+    `Follow a corner nearest the ${["vertical", "horizontal", "diagonal"][orientation]} dashed line. Compare its distance from the line with its matching corner's distance.`);
+  if (p.response.kind === "figure-choice") {
+    p.response.noun = "Picture"; p.response.label = "Choose the reflection";
+    p.choiceFeedback = Object.fromEntries(p.response.options.filter(o => o.id !== p.answer).map(o => [o.id, feedback.get(o.scene)!]));
+  }
+  return p;
+}
 
 const reflect = ([x, y]: Pt, axis: "x" | "y"): Pt => axis === "x" ? [x, -y] : [-x, y];
 function coordinateFigure(original: Pt[], image?: Pt[], center?: Pt): SemanticFigure {
@@ -93,7 +138,7 @@ export const transformationGapExtensions: Record<string, ClauseExtension> = {
     capability: "single-choice-v1", build: parameterCoordinateAngles,
   },
   "transformation-image": {
-    axisId: "task", variants: ["compose-all-vertices"],
-    capability: "structured-work-v1", build: composeCoordinates,
+    axisId: "task", variants: ["compose-all-vertices", "ungridded-reflection"],
+    capability: "structured-work-v1", build: (r, task) => task === "ungridded-reflection" ? ungriddedReflection(r) : composeCoordinates(r),
   },
 };

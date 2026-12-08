@@ -11,6 +11,13 @@ type MethodRow = [
   watch: string,
 ];
 const rows: Record<string, MethodRow> = {
+  "ungridded-reflection": [
+    "Choose the outline that is reflected across the dashed line.",
+    "A reflection flips a figure across a line. Matching points lie at equal distances on opposite sides, along a line perpendicular to the mirror.",
+    "Pick a distinctive corner or indentation. Find its matching position across the mirror.",
+    "Check both the reversed outline and equal perpendicular distances. Repeat for another corner.",
+    "Sliding or turning can move a figure across a line without reflecting it. A reflected shape at the wrong distance also fails.",
+  ],
   "compose-all-vertices": [
     "Find each labeled vertex after a reflection and a translation.",
     "A vertex is a corner. Reflection flips a point across a mirror line. Translation adds the same horizontal and vertical shifts to every point.",

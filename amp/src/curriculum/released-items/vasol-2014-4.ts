@@ -419,10 +419,9 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.11b"],
       archetypeIds: ["transformation.image"],
       demand: "Choose the picture that shows a single reflection across a line",
-      status: "partial",
+      status: "covered",
       templateIds: ["transformation-image"],
-      limitations:
-        "transformation-image finds the image of a point or figure on a coordinate grid; choosing the drawn reflection of a figure across a line with no grid is not practiced.",
+      limitations: "",
     },
     {
       item: { number: "35", page: "PDF p.41" },

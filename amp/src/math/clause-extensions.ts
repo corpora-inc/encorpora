@@ -21,6 +21,12 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         ...meta,
         version: meta.version + 1,
         reprintsFrom: meta.reprintsFrom ?? meta.version,
+        ...(transformationGapExtensions[meta.id]?.capability
+          ? { fallbackCapabilities: meta.fallbackCapabilities ?? {
+              response: meta.requiredResponseCapability ?? "single-choice-v1" as const,
+              figure: meta.requiredFigureCapability ?? "scenes-v1" as const,
+            } }
+          : {}),
         requiredResponseCapabilities: [
           ...new Set([
             ...(meta.requiredResponseCapabilities ?? []),
@@ -28,6 +34,7 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
               ? [meta.requiredResponseCapability]
               : []),
             ...(extension.capability ? [extension.capability] : []),
+            ...(meta.id === "transformation-image" ? ["figure-choice-v1" as const] : []),
             ...([
               "times-table-pattern",
               "story-graph-match",
