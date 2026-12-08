@@ -39,10 +39,16 @@ export function expandPair(m: PairModel) {
   };
 }
 
-function draw(r: Random) {
+/** Sign, denominator and like-term count are the visible form. A wrong pair
+ * copies them so none of those features belongs to the correct choice alone. */
+function draw(
+  r: Random,
+  match?: { denominator: number; negative: boolean; likeCount: number },
+) {
   for (;;) {
-    const denominator = pick(r, [2, 3, 4, 5, 8]);
-    const numerator = r(1, denominator - 1) * pick(r, [-1, 1]);
+    const denominator = match?.denominator ?? pick(r, [2, 3, 4, 5, 8]);
+    const sign = match ? (match.negative ? -1 : 1) : pick(r, [-1, 1]);
+    const numerator = r(1, denominator - 1) * sign;
     if (gcd(numerator, denominator) !== 1) continue;
     const m: PairModel = {
       numerator,
@@ -51,7 +57,7 @@ function draw(r: Random) {
       constant:
         denominator * r(1, Math.floor(40 / denominator)) * pick(r, [-1, 1]),
       likeTerms: Array.from(
-        { length: r(1, 4) },
+        { length: match?.likeCount ?? r(1, 4) },
         () => r(1, 8) * pick(r, [-1, 1]),
       ),
       extraConstant: r(1, 8) * pick(r, [-1, 1]),
@@ -72,16 +78,25 @@ export function fractionalExpressionPairs(r: Random): ClauseSurface {
   const correct = draw(r);
   const pair = (left: string, right: string) =>
     `${left}\\quad\\text{and}\\quad ${right}`;
+  const correctLabel = pair(correct.expression, correct.simplified);
+  const form = {
+    denominator: correct.denominator,
+    negative: correct.numerator < 0,
+    likeCount: correct.likeTerms.length,
+  };
   const wrong: [string, string][] = [];
-  // Independent pairs prevent voting across three nearly identical wrong answers.
+  // Independent pairs keep the wrong answers from differing in only one place.
+  // Each one still copies the correct pair's sign, denominator and term count.
+  // Some named errors cannot produce that sign, so try the next error.
   for (const error of shuffle(r, [
     "partial-distribution",
     "multiply-like-terms",
     "unlike-terms",
     "cancel-sum",
-  ]).slice(0, 3)) {
-    for (;;) {
-      const m = draw(r);
+  ])) {
+    if (wrong.length === 3) break;
+    for (let attempt = 0; attempt < 4000; attempt++) {
+      const m = draw(r, form);
       let a = m.coefficient,
         b = m.constant,
         feedback: string;
@@ -109,17 +124,20 @@ export function fractionalExpressionPairs(r: Random): ClauseSurface {
       if (
         a === 0 ||
         b === 0 ||
+        Math.sign(a) !== Math.sign(correct.coefficient) ||
         Math.abs(a) > 40 ||
         Math.abs(b) > 40 ||
         (a === m.coefficient && b === m.constant)
       )
         continue;
       const label = pair(m.expression, linear(a, b));
-      if (wrong.some(([s]) => s === label)) continue;
+      if (label === correctLabel || wrong.some(([s]) => s === label)) continue;
       wrong.push([label, feedback]);
       break;
     }
   }
+  if (wrong.length !== 3)
+    throw new Error("Could not build three form-matched expression pairs");
   return explainedChoice(
     r,
     {
