@@ -1,0 +1,54 @@
+import { graph, lineTable, table } from "./scene/author";
+import type { Fn, Scene } from "./scene/spec";
+
+/** Short exact decimals or explicitly rounded hundredths, with US separators. */
+export const modelNumber = (n: number) =>
+  (n === 0 ? 0 : n)
+    .toLocaleString("en-US", { maximumFractionDigits: 2 })
+    .replace(/^-/, "−");
+
+export interface ModelPlot {
+  x: [number, number];
+  y: [number, number];
+  tick: [number, number];
+  names: [string, string];
+  domain: [number, number];
+  ends?: [
+    "open" | "closed" | "arrow" | "none",
+    "open" | "closed" | "arrow" | "none",
+  ];
+}
+
+/** All options in a set share this window, tick spacing and axis names. */
+export function modelCurve(fn: Fn, plot: ModelPlot): Scene {
+  return graph({
+    x: plot.x,
+    y: plot.y,
+    grid: plot.tick,
+    tick: plot.tick,
+    axisNames: plot.names,
+  })
+    .curve(fn, { domain: plot.domain, ends: plot.ends ?? ["closed", "closed"] })
+    .scene({ width: 260, maxHeight: 260 });
+}
+
+export function modelTable(
+  rows: [number, number][],
+  names: [string, string],
+): Scene {
+  // A track with its last zero at 14 has nine samples. lineTable supports
+  // ten rows including the header; the two-way table component stops at eight.
+  if (rows.length > 8)
+    return lineTable(
+      [names, ...rows.map(([x, y]) => [modelNumber(x), modelNumber(y)])],
+      { header: "row" },
+    ).scene({ width: 300, maxHeight: 340 });
+  return table({
+    corner: names[0],
+    columns: [names[1]],
+    rows: rows.map(([x, y]) => ({
+      label: modelNumber(x),
+      cells: [modelNumber(y)],
+    })),
+  }).scene({ width: 300, maxHeight: 310 });
+}

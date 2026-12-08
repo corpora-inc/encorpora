@@ -74,6 +74,7 @@ export { family as pegBoard } from "./peg-board";
 export { family as percentChain } from "./percent-chain";
 export { family as perimeterAreaChain } from "./perimeter-area-chain";
 export { family as placeValueBlanks } from "./place-value-blanks";
+export { family as polynomialModelFeatures } from "./polynomial-model-features";
 export { family as polynomialProductSteps } from "./polynomial-product-steps";
 export { family as purchaseChain } from "./purchase-chain";
 export { family as pythagoreanProofs } from "./pythagorean-proofs";
