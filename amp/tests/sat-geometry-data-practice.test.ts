@@ -78,9 +78,11 @@ test("each family is deterministic, reaches every variant, and has one correct d
   for (const id of ids) {
     const seen = new Set<string>();
     for (const seed of seeds) {
-      const generated = generateProblem(id, seed);
-      assert.deepEqual(generateProblem(id, seed), generated);
       const direct = satGeometryDataCase(id, seed);
+      // The direct case is the published base surface; added tasks have their own revision.
+      const version = metadata.get(id)!.version;
+      const generated = generateProblem(id, seed, version);
+      assert.deepEqual(generateProblem(id, seed, version), generated);
       assert.equal(direct.problem.answer, generated.answer);
       const response = generated.public.response;
       assert.equal(response.kind, "choice");

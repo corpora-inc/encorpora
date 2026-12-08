@@ -4,6 +4,14 @@ const model = "A circle consists of points at one fixed distance from its center
 const circle = (goal: string, method: string[], watch: string): ProblemMethod => ({ goal, intuition: model, method, watch });
 
 export const circleGapMethods: Record<string, ProblemMethod> = {
+  "point-membership": {
+    goal: "Choose a point on the tangent to a circle at a given point.",
+    intuition: "A tangent touches a circle once. At that point it makes a right angle with the radius, the segment from the center.",
+    method: ["Subtract the center coordinates from the tangent point's coordinates to get the radius's horizontal and vertical changes.",
+      "A perpendicular direction swaps those changes and reverses one sign. Start this direction at the tangent point.",
+      "Test a candidate by subtracting the tangent point. Multiply matching components of this displacement and the radius, then add: zero means perpendicular."],
+    watch: "The tangent passes through the tangent point. A perpendicular line through the center is a different line.",
+  },
   "compare-to-circle": {
     goal: "Locate a point relative to a circle by comparing distances.",
     intuition: "The radius is the distance from the center to any point on the circle. Points inside are closer; points outside are farther away.",

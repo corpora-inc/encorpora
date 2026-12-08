@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, responseCapabilities, figureCapabilities } from "../src/math/contracts";
-import { circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, pointCircleItem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
+import { circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, pointCircleItem, tangentPointItem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
 import { rng, finish } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { layoutScene } from "../src/math/scene";
@@ -37,6 +37,18 @@ test("point-circle fixtures include inside, boundary and exterior comparisons", 
   }
   const seen = new Set(records.filter((p) => p.variant?.id === "compare-to-circle").map((p) => p.public.response.kind === "choice" && p.public.response.options.find((o) => o.id === p.answer)!.label.split(",")[0]));
   assert.deepEqual([...seen].sort(), ["Inside", "On", "Outside"]);
+});
+
+test("tangent membership includes exact halves and axis-aligned radii", () => {
+  for (const [C, T] of [[[2, -3], [8, 5]], [[-2, 3], [-2, 10]], [[4, -1], [-5, -1]]] as const) {
+    const item = tangentPointItem(rng("tangent-fixture", String(T)), { C: [...C], T: [...T], t: 0.5 });
+    assert.ok(item.response.kind === "choice");
+    const correct = item.response.options.find((o) => o.id === item.answer)!.label;
+    if (T[0] === 8) assert.equal(correct, "$(12,2)$");
+    const result = spawnSync("python3", ["scripts/circle_gap_math_oracle.py"], { input: JSON.stringify(finish(meta("circle-segment-lengths"), "fixture", "point-membership", item)), encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+  }
+  for (const [Q, residual] of [[[14, 13], 50], [[12, 8], 24], [[12, 3], 4]] as const) assert.equal(3*(Q[0]-8)+4*(Q[1]-5), residual);
 });
 
 test("seven original acceptance models have exact answers", () => {
@@ -99,7 +111,10 @@ test("new task values are reachable, capability gated and have matching lessons"
       assert.ok(lesson.method.length >= 2);
       assert.ok(lesson.watch);
       assert.ok(lesson.principle);
-      if (p.public.figure?.kind === "scene") for (const width of [320, 390, 612]) assert.doesNotThrow(() => layoutScene(p.public.figure!.kind === "scene" ? p.public.figure!.scene : null!, width));
+      if (p.public.figure?.kind === "scene") {
+        const scene = p.public.figure.scene;
+        for (const width of [320, 390, 612]) assert.doesNotThrow(() => layoutScene({ ...scene, width }));
+      }
     }
   }
 });

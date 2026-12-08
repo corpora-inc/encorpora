@@ -16,6 +16,7 @@ export type CircleCoordinateTask = typeof circleCoordinateTasks[number];
 export const circleGapEntries: Record<string, { since: number; tasks: readonly string[] }> = {
   "circle-equation": { since: 3, tasks: circleCoordinateTasks },
   "coordinate-distance-exact": { since: 2, tasks: ["compare-to-circle"] },
+  "circle-segment-lengths": { since: 2, tasks: ["point-membership"] },
 };
 
 export function withCircleGapMetadata(meta: TemplateMetadata): TemplateMetadata {
@@ -235,6 +236,37 @@ export function pointCircleItem(r: Rng, fixed?: { C: Point; R: Point; P: Point }
   throw new Error("Cannot construct point-circle classification");
 }
 
+export function tangentPointItem(r: Rng, fixed?: { C: Point; T: Point; t: number }): Item {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const C: Point = fixed?.C ?? [r(-20, 20), r(-20, 20)];
+    const axis = r(0, 9);
+    const T: Point = fixed?.T ?? [C[0] + (axis === 0 ? 0 : pick(r, [-1, 1]) * r(1, 12)), C[1] + (axis === 1 ? 0 : pick(r, [-1, 1]) * r(1, 12))];
+    const u = T[0] - C[0], v = T[1] - C[1];
+    if (!u && !v) continue;
+    const t = fixed?.t ?? pick(r, [-2, -1, 0.5, 1, 2]);
+    const Q: Point = [T[0] + t * v, T[1] - t * u];
+    const candidates: { point: Point; feedback: string }[] = [
+      { point: [T[0] + t * u, T[1] + t * v], feedback: "Moving along the radius does not follow its perpendicular tangent." },
+      { point: [T[0] + t * v, T[1] + t * u], feedback: "A perpendicular direction swaps the radius components and reverses one sign. Swapping alone is insufficient." },
+      { point: [C[0] + t * v, C[1] - t * u], feedback: "The perpendicular line must pass through the tangent point, not through the center." },
+      { point: [Q[0] + u, Q[1] + v], feedback: "This point lies on a parallel line displaced along the radius. A correct direction alone does not locate the tangent." },
+    ];
+    const wrong = candidates.filter(({ point: p }, i) => u * (p[0] - T[0]) + v * (p[1] - T[1]) !== 0 &&
+      !candidates.slice(0, i).some(({ point: q }) => p[0] === q[0] && p[1] === q[1]));
+    if (wrong.length < 3) continue;
+    return {
+      prompt: `A circle has center $C${pair(C)}$. A line is tangent to the circle at $T${pair(T)}$. Which other point lies on this tangent line?`,
+      ...choice(r, m(pair(Q)), wrong.map(({ point, feedback }) => ({ label: m(pair(point)), feedback }))),
+      hint: `Subtract $C${pair(C)}$ from $T${pair(T)}$ to find the radius's horizontal and vertical changes. The tangent is perpendicular to that radius.`,
+      explanation: [`The radius from $C$ to $T$ changes horizontally by $${T[0]}-(${C[0]})=${u}$ and vertically by $${T[1]}-(${C[1]})=${v}$.`,
+        `For a perpendicular displacement, the products of corresponding changes add to zero. The tangent through $T$ therefore satisfies $(${u})(x-(${T[0]}))+(${v})(y-(${T[1]}))=0$.`,
+        `For $Q${pair(Q)}$, this sum is $(${u})(${Q[0]}-(${T[0]}))+(${v})(${Q[1]}-(${T[1]}))=0$. The other points give nonzero sums.`,
+        "This condition also works when a radius is horizontal or vertical."],
+    };
+  }
+  throw new Error("Cannot construct distinct tangent points");
+}
+
 export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: string): GeneratedProblem | null {
   const e = circleGapEntries[meta.id];
   if (!e || forcingLegacySurfaces() || (force && !e.tasks.includes(force))) return null;
@@ -247,7 +279,9 @@ export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: s
   }).task;
   if (task === "legacy") return null;
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = task === "compare-to-circle" ? pointCircleItem(r) : circleCoordinateItem(r, task as CircleCoordinateTask);
+  const item = task === "compare-to-circle" ? pointCircleItem(r)
+    : task === "point-membership" ? tangentPointItem(r)
+    : circleCoordinateItem(r, task as CircleCoordinateTask);
   const problem = finish({ ...meta, version: e.since }, seed, task, item);
   return { ...problem, variant: { id: task, axes: { task, clause: task } } };
 }

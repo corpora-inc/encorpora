@@ -53,6 +53,8 @@ def root_square(text):
 
 
 def handles(public):
+    if public['templateId'] == 'circle-segment-lengths' and 'Which other point' in public['prompt']:
+        return True
     if public['templateId'] == 'coordinate-distance-exact' and 'correctly locates' in public['prompt']:
         return True
     return public['templateId'] == 'circle-equation' and any(s in public['prompt'] for s in (
@@ -72,6 +74,17 @@ def choose(public, values, predicate):
 
 def solve(public):
     prompt = public['prompt']
+    if 'Which other point' in prompt:
+        C, T = [tuple(map(F, p)) for p in re.findall(r'\((-?\d+),(-?\d+)\)', prompt)]
+        u, v = (T[i]-C[i] for i in range(2))
+        require(u or v, 'Positive radius')
+        points = []
+        for o in public['response']['options']:
+            match = re.fullmatch(r'\$\((-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\)\$', o['label'])
+            require(match is not None, 'Coordinate pair option')
+            points.append(tuple(map(F, match.groups())))
+        require(T not in points, 'Every candidate is another point')
+        return choose(public, points, lambda Q: u*(Q[0]-T[0])+v*(Q[1]-T[1]) == 0)
     if 'correctly locates' in prompt:
         pts = re.findall(r'\((-?\d+),(-?\d+)\)', prompt)
         require(len(pts) == 3, 'Three coordinate pairs, without a revealed radius')

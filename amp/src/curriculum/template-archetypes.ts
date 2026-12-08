@@ -61,7 +61,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "circle-equation": ["circle.coordinate"],
   "circle-graph-read": ["percent.of"],
   "circle-radii-triangle": ["circle.parts", "angle.relationships"],
-  "circle-segment-lengths": ["circle.parts"],
+  "circle-segment-lengths": ["circle.parts", "line.parallel-perpendicular"],
   "classify-quadrilateral": ["shape.quadrilateral-hierarchy"],
   "classify-real-number": ["number.rational-irrational"],
   "classify-triangle-angles": ["angle.classify"],
