@@ -271,6 +271,43 @@ def agreed(n, one, many):
     return f"{n} {one if int(n) == 1 else many}"
 
 
+def shaded_division(public):
+    """D hundredths in equal groups: dividend D/100, divisor = group count, quotient = one group."""
+    scene = public['figure']['scene']['elements']
+    packs = [e for e in scene if e.get('type') == 'array' and str(e.get('id', '')).startswith('pack')]
+    if packs:
+        size = packs[0]['columns']
+        require(all(e['columns'] == size for e in packs), 'Each pack row is one group')
+        groups = sum(e['rows'] for e in packs)
+        shaded = sum(e['rows'] * e['columns'] for e in packs)
+    else:
+        totals = {}
+        for element in scene:
+            match = re.match(r'g(\d+)', str(element.get('id', '')))
+            if not match or element.get('type') not in {'rect', 'array'}:
+                continue
+            if element.get('type') == 'rect':
+                width, height = element['size']
+                cells = width * height
+            else:
+                cells = element['rows'] * element['columns']
+            if cells == 0:
+                continue
+            totals[match.group(1)] = totals.get(match.group(1), 0) + cells
+        require(totals, 'Shaded groups')
+        require(len(set(totals.values())) == 1, 'Equal groups')
+        groups = len(totals)
+        size = next(iter(totals.values()))
+        shaded = sum(totals.values())
+    require(groups * size == shaded and groups >= 2 and size >= 3, 'Equal groups of at least 3')
+    require(12 <= shaded <= 200, 'Dividend stays within 0.12 and 2.00')
+    return multipart(public, {
+        'dividend': Fraction(shaded, 100),
+        'divisor': groups,
+        'quotient': Fraction(size, 100),
+    })
+
+
 def solve(public):
     require(handles(public), 'Not a place-value clause surface')
     ident, prompt, response = public['templateId'], plain(public['prompt']), public['response']
@@ -485,6 +522,8 @@ def solve(public):
         hundredths = int(a * 100) % 10 + (1 if sign == '+' else -1) * (int(b * 100) % 10)
         regroup = int(hundredths >= 10) if sign == '+' else int(hundredths < 0)
         return structured(public, [[hundredths % 10, regroup], [a+b if sign == '+' else a-b]])
+    if ident == 'decimal-model-written-method' and prompt.startswith('Complete the equation the model shows'):
+        return shaded_division(public)
     if ident in {'decimal-area-model', 'decimal-model-written-method'}:
         expression = re.search(r'model for (.+?)\? Choose', prompt)[1]
         answer = calc(expression)

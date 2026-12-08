@@ -205,10 +205,10 @@ export const staarGrade5 = defineLedger(
       archetypeIds: ["number.decimal-model-operation"],
       demand:
         "Complete the division equation shown by a shaded decimal grid split into two equal groups",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "multidigit-decimal-quotient"],
+      status: "covered",
+      templateIds: ["decimal-model-written-method"],
       limitations:
-        "STAAR interaction: drag and drop, 1 point. decimal-grid-read names a shaded decimal and multidigit-decimal-quotient divides decimals by decimals; reading a division from a model and dragging values into the equation are not practiced.",
+        "decimal-model-written-method grid-groups reads a hundredths grid shaded in 2 to 6 equal groups and completes dividend ÷ divisor = quotient. Each blank takes one choice from its own list, the picker form of placing a value by dragging.",
     },
     {
       item: {

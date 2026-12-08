@@ -175,6 +175,7 @@ const methods: Record<string, ProblemMethod> = {
     [
       "For addition and subtraction, align the decimal points so equal units meet.",
       "For multiplication, tenths times tenths are hundredths. For division, find the missing side of the area model.",
+      "When equal colors share a shaded grid, the shaded hundredths are the dividend, the number of colors is the divisor, and one color is the quotient.",
       "Choose the equation and the reason that both match the model.",
     ],
     "Aligning the final written digits can add tenths to hundredths.",
