@@ -277,6 +277,7 @@
   "decimal-money-change": ["Change and cost in dollars and cents","money-values"],
   "decimal-multiplication": ["Multiply decimals","decimal-arithmetic"],
   "decimal-place-value-hundredths": ["Decimal place value to hundredths","decimal-fractions"],
+  "decimal-product-models-select": ["Select the models of a decimal product","decimal-arithmetic"],
   "decimal-rename-chain": ["Rename a fraction or add decimal weights from a table","decimal-algorithms"],
   "decimal-sum-difference": ["Add or subtract decimals to hundredths","decimal-money-operations"],
   "decompose-flat-shape": ["Name the parts of a cut shape","compose-shapes"],

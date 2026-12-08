@@ -318,10 +318,10 @@ export const staarGrade5 = defineLedger(
       standards: ["TEKS.5.2.3.D"],
       archetypeIds: ["number.decimal-model-operation"],
       demand: "Pick every hundredths model that shows a product of two tenths",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "decimal-multiplication"],
+      status: "covered",
+      templateIds: ["decimal-product-models-select"],
       limitations:
-        "STAAR interaction: multiselect, 2 points. decimal-multiplication multiplies tenths by entry; matching a model to the equation with two correct selections is not practiced.",
+        "decimal-product-models-select (multi-select-v1) selects both orientations of a product of two different tenths, among a same-size product of different tenths, the factors added, and the columns plus extra squares.",
     },
     {
       item: {
