@@ -1,5 +1,9 @@
 import type { TemplateMetadata } from "./contracts";
-import { beforeCircleGapMetadata, circleGapProblem, withCircleGapMetadata } from "./circle-gap-variants";
+import {
+  beforeCircleGapMetadata,
+  circleGapProblem,
+  withCircleGapMetadata,
+} from "./circle-gap-variants";
 import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
@@ -58,5 +62,7 @@ export function clauseProblem(
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];
-  return extension ? extendProblem(beforeCircleGapMetadata(meta), seed, extension, force) : null;
+  return extension
+    ? extendProblem(beforeCircleGapMetadata(meta), seed, extension, force)
+    : null;
 }

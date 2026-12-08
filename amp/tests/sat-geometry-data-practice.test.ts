@@ -373,7 +373,10 @@ test("expected-count surveys state whole numbers of people", () => {
 
 test("both directions: the two equalities agree, and version 1 keeps the old prompt", () => {
   let seen = 0;
-  const seeds = ["audit:54", ...Array.from({ length: 200 }, (_, i) => `both:${i}`)];
+  const seeds = [
+    "audit:54",
+    ...Array.from({ length: 200 }, (_, i) => `both:${i}`),
+  ];
   for (const seed of seeds) {
     const old = generateProblem("independence-test", seed, 1);
     assert.equal(old.public.prompt.includes("Check both directions"), false);

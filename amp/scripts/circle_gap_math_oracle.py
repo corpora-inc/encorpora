@@ -4,9 +4,7 @@ Circle equations are normalized by evaluating their polynomials, independently
 of the generator's center/radius model. Radicals are compared by exact squares.
 No private key, variant, hint or explanation supplies a mathematical given.
 """
-import copy
 import json
-import math
 import re
 import sys
 from fractions import Fraction as F
