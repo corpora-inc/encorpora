@@ -8,6 +8,7 @@ from radical_equation_math_oracle import RADICAL_EQUATION, RADICAL_EQUATION_CHOI
 import decimal
 import clause_coverage_oracle
 import circle_gap_math_oracle
+import parts_gap_math_oracle
 import clock_skill_oracle
 import fraction_clause_math_oracle
 import importlib
@@ -104,6 +105,8 @@ import clause_variants_math_oracle
 
 
 def clause_oracle(public):
+    if parts_gap_math_oracle.handles(public):
+        return parts_gap_math_oracle
     if circle_gap_math_oracle.handles(public):
         return circle_gap_math_oracle
     if clause_variants_math_oracle.handles_public(public):

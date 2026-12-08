@@ -1,6 +1,7 @@
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
+import { partsGapEntries } from "../math/parts-gap-variants";
 import {
   historicalTemplates,
   templateReplacements,
@@ -180,7 +181,11 @@ export function problemLesson(
 ): ProblemLessonView {
   const template = byId.get(templateId);
   if (!template) throw new Error(`Unknown problem type ${templateId}`);
-  const activeClause = learnerProblem?.variant?.axes?.clause;
+  const activeClause =
+    learnerProblem?.variant?.axes?.clause ??
+    (partsGapEntries[templateId]
+      ? learnerProblem?.variant?.axes?.task
+      : undefined);
   // A legacy exercise needs a legacy example even when its family also has
   // construction or explanation clauses with different methods and formats.
   const entry = clauseEntries[templateId];
@@ -190,9 +195,11 @@ export function problemLesson(
       ? 1
       : clauseExtensions[templateId] || clauseFamilies[templateId]
         ? beforeCircleGapMetadata(template).version - 1
-        : circleGapEntries[templateId]?.since !== undefined
-          ? circleGapEntries[templateId]!.since - 1
-          : undefined;
+        : partsGapEntries[templateId]?.since !== undefined
+          ? partsGapEntries[templateId]!.since - 1
+          : circleGapEntries[templateId]?.since !== undefined
+            ? circleGapEntries[templateId]!.since - 1
+            : undefined;
   // These clause tasks replace the figured number problem the lesson
   // animation teaches. The worked example stays on the reprint unless
   // the learner is already on that clause.

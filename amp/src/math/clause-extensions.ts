@@ -8,6 +8,7 @@ import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
+import { partsGapProblem, withPartsGapMetadata } from "./parts-gap-variants";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
 import { radianTestExtensions } from "./radian-test-clauses";
@@ -78,13 +79,15 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         description: `${meta.description} Also practices ${extension.variants.join(", ").replaceAll("-", " ")}.`,
       }
     : meta;
-  return withCircleGapMetadata(extended);
+  return withPartsGapMetadata(withCircleGapMetadata(extended));
 }
 export function clauseProblem(
   meta: TemplateMetadata,
   seed: string,
   force?: string,
 ) {
+  const partsGap = partsGapProblem(meta, seed, force);
+  if (partsGap) return partsGap;
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];
