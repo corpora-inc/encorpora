@@ -692,7 +692,9 @@ function unionDeviceCase(r: Random, task: string): Case {
       ? overlap.length !== 0 || union.length === m
       : overlap.length === 0 ||
         overlap.length === a.length ||
-        overlap.length === b.length
+        overlap.length === b.length ||
+        // A certain union answers 1 (or N) without the rule.
+        union.length === m
   );
   const pA = q(a.length, m),
     pB = q(b.length, m),
@@ -715,17 +717,21 @@ function unionDeviceCase(r: Random, task: string): Case {
       ? `The ${device.name} is ${cube ? "rolled" : "spun"} ${N} times. About how many ${unit} would you expect to show $A$ or $B$ (or both)?`
       : "What is the probability that $A$ or $B$ happens (or both)?"
   }`;
+  const has = (xs: (number | string)[]) =>
+    `${xs.length === 1 ? "outcome" : "outcomes"} ${list(xs.map(String))}`;
+  const verb = cube ? "shows" : "lands on";
+  const phrase = (e: Event) => e.text.slice(`the ${device.name} ${verb} `.length);
   const explanation = [
-    `Event $A$ has outcomes ${list(a.map(String))}, so $P(A) = ${qtex(pA)}$.`,
-    `Event $B$ has outcomes ${list(b.map(String))}, so $P(B) = ${qtex(pB)}$.`,
+    `Event $A$ has ${has(a)}, so $P(A) = ${qtex(pA)}$.`,
+    `Event $B$ has ${has(b)}, so $P(B) = ${qtex(pB)}$.`,
     overlap.length
       ? `Both events happen on ${list(overlap.map(String))}, so $P(A \\text{ and } B) = ${qtex(both)}$.`
       : "The events are mutually exclusive: they cannot happen together. The overlap has probability 0.",
-    `Add both probabilities, then subtract the overlap because it was counted twice: $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B) = ${qtex(pA)} + ${qtex(pB)} - ${qtex(both)} = ${qtex(probability)}$.`,
+    `${overlap.length ? "Add both probabilities, then subtract the overlap because it was counted twice" : "Nothing is counted twice, so the rule is a plain sum"}: $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B) = ${qtex(pA)} + ${qtex(pB)} - ${qtex(both)} = ${qtex(probability)}$.`,
     `Check by listing outcomes in either event: ${list(union.map(String))}. That is ${union.length} of ${m} equally likely outcomes.`,
     task === "or-expected"
       ? `Over ${N} ${unit}, the expected count is $${N} \\times ${qtex(probability)} = ${answer.n}$ ${unit}.`
-      : `The chance of $A$ or $B$ is ${union.length} out of ${m} equally likely ${unit}.`,
+      : `So in about ${probability.n} of every ${probability.d} ${unit}, the ${device.name} ${verb} ${phrase(A)}${overlap.length ? "," : ""} or ${phrase(B)}${overlap.length ? ", or both" : ""}.`,
     ...unionCorrections(answer, [
       ...(overlap.length
         ? [

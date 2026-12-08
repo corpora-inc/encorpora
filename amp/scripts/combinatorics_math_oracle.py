@@ -305,7 +305,7 @@ def union_model(prompt):
         aa = {x for x in space if a(x)}
         bb = {x for x in space if b(x)}
         require(not aa & bb or (aa - bb and bb - aa), 'Overlap has neither event containing the other')
-        require(aa & bb or len(aa | bb) < len(space), 'Exclusive union is not certain')
+        require(len(aa | bb) < len(space), 'One-device union is not certain')
     trials = re.fullmatch(r'The (cube|spinner) is (rolled|spun) (\d+) times\. About how many (rolls|spins) would you expect to show A or B \(or both\)\?', question)
     n = int(trials[3]) if trials else 1
     if trials:

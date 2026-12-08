@@ -188,7 +188,10 @@ export function measurementProblem(
         return `${name} ${i + 1} ends ${rest ? `${rest} ${part}-inch ${rest === 1 ? "space" : "spaces"} past ${whole}` : `at ${whole}`} ${whole === 1 ? "inch" : "inches"}, so it is ${lengthLabel(t, d)} ${t === d ? "inch" : "inches"} long.`;
       }),
       counts
-        .map((c, i) => `${lengthLabel(origin + i, d)} inches: ${c}`)
+        .map(
+          (c, i) =>
+            `${lengthLabel(origin + i, d)} ${origin + i === d ? "inch" : "inches"}: ${c}`,
+        )
         .join("; ") + ".",
       `Put one $X$ above each length. Keep marks with no ${noun} on the scale so each step is 1/${d} inch. Check: ${ticks.length} $X$ marks for ${ticks.length} ${noun}s.`,
       `Reading only whole inches drops the fractional part. Count spaces from 0, not tick marks: the starting tick adds no length.`,
