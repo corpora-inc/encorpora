@@ -1,4 +1,5 @@
 import { withClauseVariants } from "./clause-variants";
+import { digitRatioGap, roundSevenGap } from "./number-gap-eight";
 import { createHash } from "node:crypto";
 import type {
   GeneratedProblem,
@@ -13,6 +14,7 @@ import { countContext } from "./story-kit/place-value";
 import {
   chooseAxes,
   defineAxis,
+  generatingVersion,
   surfaceStream,
   versionGatedAxes,
 } from "./variation/axes";
@@ -133,7 +135,7 @@ const definitions = [
     "Round large numbers",
     "large-place-value",
     "3–5",
-    "Round a whole number to the nearest ten, hundred, thousand, ten thousand, or hundred thousand. The usual draw is a five- or six-digit number to the hundred, thousand, or ten thousand.",
+    "Round a whole number to the nearest ten, hundred, thousand, ten thousand, or hundred thousand. The usual draw is a five- or six-digit number to the hundred, thousand, or ten thousand. Another draw rounds a seven-digit number to the ten thousand or hundred thousand.",
   ],
   [
     "multiply-power-of-ten",
@@ -154,7 +156,7 @@ const definitions = [
     "Ten times the place to its right",
     "large-place-value",
     "3–5",
-    "Compare the values of the same digit in two places of a whole number.",
+    "Compare the values of the same digit in two places of a whole number or a decimal, as a factor, a true statement, or every number where one digit is worth 10 times the other.",
   ],
 ] as const;
 export const numberSenseTemplates: readonly TemplateMetadata[] =
@@ -165,19 +167,26 @@ export const numberSenseTemplates: readonly TemplateMetadata[] =
     gradeBand,
     description,
     version:
-      id === "round-large" ||
-      id === "digit-value-ratio" ||
-      id === "number-line-hops" ||
-      id === "numeral-for-quantity"
-        ? 2
-        : 1,
+      id === "round-large" || id === "digit-value-ratio"
+        ? 3
+        : id === "number-line-hops" || id === "numeral-for-quantity"
+          ? 2
+          : 1,
     ...(id === "round-large" ||
     id === "digit-value-ratio" ||
     id === "number-line-hops" ||
     id === "numeral-for-quantity"
       ? { reprintsFrom: 1 }
       : {}),
-    ...(id === "digit-value-ratio" ? { previousSkillId: "powers-of-ten" } : {}),
+    ...(id === "digit-value-ratio"
+      ? {
+          hasNumericVariants: true as const,
+          requiredResponseCapabilities: [
+            "single-choice-v1",
+            "multi-select-v1",
+          ] as const,
+        }
+      : {}),
     ...(sceneTemplates.has(id)
       ? { requiredFigureCapability: "scenes-v1" as const }
       : {}),
@@ -359,6 +368,15 @@ export function generateNumberSenseProblemLegacy(
   templateId: string,
   seed: string,
 ): GeneratedProblem {
+  const metaForGap = numberSenseTemplates.find((t) => t.id === templateId);
+  if (metaForGap && templateId === "digit-value-ratio") {
+    const gap = digitRatioGap(metaForGap, seed);
+    if (gap) return gap;
+  }
+  if (metaForGap && templateId === "round-large") {
+    const gap = roundSevenGap(metaForGap, seed);
+    if (gap) return gap;
+  }
   if (templateId === "round-large")
     return omitLegacyVariant(
       generateWithAxes(templateId, seed, roundLargeAxes, (values) =>
@@ -870,7 +888,10 @@ function numberSenseProblem(
           : 1,
       seed,
       prompt,
-      skillId: meta.skillId,
+      skillId:
+        templateId === "digit-value-ratio" && (generatingVersion() ?? 3) < 2
+          ? "powers-of-ten"
+          : meta.skillId,
       response: { kind: "number", label: "Answer" },
       ...(figure ? { figure } : {}),
     },

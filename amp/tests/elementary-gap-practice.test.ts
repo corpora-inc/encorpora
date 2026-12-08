@@ -1056,6 +1056,29 @@ const numOf = (text: string) =>
   Number(text.replaceAll("{,}", "").replaceAll(",", "").replaceAll("$", ""));
 test("number-between-bounds: only the keyed value lies strictly between the bounds", () => {
   for (const p of prompts("number-between-bounds")) {
+    const digit = p.public.prompt.match(/Its (ones|tens) digit is (\d)/);
+    if (digit) {
+      const bounds = p.public.prompt.match(
+        /greater than \$([\d,{}]+)\$ and less than \$([\d,{}]+)\$/,
+      );
+      assert.ok(bounds, p.public.prompt);
+      const lo = numOf(bounds[1]!);
+      const hi = numOf(bounds[2]!);
+      const unit = digit[1] === "tens" ? 10 : 1;
+      const wanted = Number(digit[2]);
+      const ok = labels(p)
+        .filter((o) => {
+          const value = numOf(o.label);
+          return (
+            value > lo &&
+            value < hi &&
+            Math.floor(value / unit) % 10 === wanted
+          );
+        })
+        .map((o) => o.id);
+      assert.deepEqual(ok, [p.answer], p.public.prompt);
+      continue;
+    }
     const [lo, hi] = [
       ...p.public.prompt.matchAll(/(\d[\d{},]*)<n<(\d[\d{},]*)/g),
     ].flatMap((m) => [numOf(m[1]!), numOf(m[2]!)]);

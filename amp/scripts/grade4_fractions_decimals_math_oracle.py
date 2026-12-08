@@ -96,7 +96,28 @@ def target_amount(text, denominator):
     return int(whole[1]) * denominator
 
 
+def three_groups(public):
+    if "shaded part of the grid" not in public["prompt"]:
+        return None
+    scene = public.get("figure", {}).get("scene", {})
+    rects = [e for e in scene.get("elements", []) if e.get("type") == "rect"]
+    total = len(rects)
+    shaded = sum(1 for e in rects if e.get("fill") not in (None, "paper", "none"))
+    require(0 < shaded < total, "Shaded groups")
+    options = public["response"]["options"]
+    flags = [same_amount(fractions_in(o["label"]), shaded, total) for o in options]
+    if public["response"]["kind"] == "choice":
+        hits = [o["id"] for o, ok in zip(options, flags) if ok]
+        require(len(hits) == 1, "One true sum")
+        return hits[0]
+    require(sum(flags) == public["response"]["selectionCount"], "True sums")
+    return selected_ids(options, flags)
+
+
 def decompositions(public):
+    groups = three_groups(public)
+    if groups is not None:
+        return groups
     prompt = untex(public["prompt"])
     den = re.search(r"denominator (\d+)", prompt)
     choose = re.search(r"Choose (\d+)\.", prompt)

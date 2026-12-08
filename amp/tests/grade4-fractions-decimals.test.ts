@@ -234,6 +234,10 @@ test("grade-4 denominator axis reaches 5, 10, 12, 100 and 16", () => {
           reduce(Number(m![3]) - Number(m![1]), denominator),
         );
       } else if (id === "like-fraction-difference") {
+        if (prompt.startsWith("How much more is shaded")) {
+          assert.equal(problem.public.figure?.kind, "scene");
+          continue;
+        }
         const parts = [...prompt.matchAll(/(\d+)\/(\d+)/g)];
         assert.ok(parts.length >= 2, prompt);
         denominator = Number(parts[0]![2]);
@@ -315,7 +319,11 @@ test("fraction decompositions, mixed sums and join stories", () => {
   const stories = { meter: 0, liter: 0, hour: 0 };
   for (const seed of seeds(400)) {
     const decomposition = problemOf("fraction-decompositions-select", seed);
-    if (decomposition.variant?.id === "picture") continue;
+    if (
+      decomposition.variant?.id === "picture" ||
+      decomposition.variant?.id === "three-groups"
+    )
+      continue;
     const prompt = decomposition.public.prompt;
     assert.match(prompt, /Choose \d+/);
     const response = decomposition.public.response as SelectResponse;
@@ -381,7 +389,8 @@ test("fraction decompositions, mixed sums and join stories", () => {
     else stories.liter++;
     if (/pizza|chapter|garden|poster/.test(text)) stories.hour++;
   }
-  assert.ok(above >= 100, `greater than one ${above}`);
+  // Three-group grids take some of the decomposition draws.
+  assert.ok(above >= 80, `greater than one ${above}`);
   assert.ok(regroup >= 200, `regroup ${regroup}`);
   assert.ok(stories.meter >= 80, `sums past one ${stories.meter}`);
   assert.ok(stories.liter >= 80, `sums within one ${stories.liter}`);

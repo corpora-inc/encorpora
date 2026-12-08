@@ -115,6 +115,8 @@ def solve_fraction_practice(public):
             d, w = diagram['parts'], diagram['wholes']
             require(type(d) is int and 2 <= d <= 12 and type(w) is int and 1 <= w <= 3, 'Invalid strip units')
             require(all(type(row['selected']) is int and 0 <= row['selected'] <= d*w for row in diagram['rows']), 'Shading outside strip')
+        elif diagram['kind'] == 'scene' and prompt.startswith('How much more is shaded'):
+            pass
         else:
             raise ValueError('Unexpected fraction representation')
     def strip(n, d, unit):
@@ -168,6 +170,22 @@ def solve_fraction_practice(public):
         n, d, total, target_d = match(r'(\d+)/(\d+) \+ [?□] = (\d+)/(\d+)\. What fraction is missing\?', prompt)
         require(d == target_d, 'Unlike units in like-unit task')
         return Fraction(total, d)-Fraction(n, d)
+    if name == 'like-fraction-difference' and prompt.startswith('How much more is shaded'):
+        scene = public.get('figure', {}).get('scene', {})
+        rects = [e for e in scene.get('elements', []) if e.get('type') == 'rect']
+        rows = {}
+        for element in rects:
+            y = round(element['at'][1])
+            rows.setdefault(y, []).append(element)
+        require(len(rows) == 2, 'Two models')
+        def shaded(group):
+            return sum(1 for e in group if e.get('fill') == 'accent-fill')
+        ys = sorted(rows)
+        first, second = shaded(rows[ys[-1]]), shaded(rows[ys[0]])
+        parts = len(rows[ys[-1]])
+        require(len(rows[ys[0]]) == parts and first > second >= 1, 'Shaded counts')
+        require(public['response']['kind'] == 'fraction', 'Fraction entry')
+        return Fraction(first - second, parts)
     if name == 'like-fraction-difference':
         legacy = re.fullmatch(r'A cord is (\d+)/(\d+) meter long\. You remove (\d+)/(\d+) meter\. How many meters remain\?', prompt)
         if legacy:

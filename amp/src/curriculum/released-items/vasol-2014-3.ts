@@ -221,10 +221,10 @@ export const vasolGrade3 = defineLedger(
       archetypeIds: ["fractions.add-subtract-like", "fractions.model"],
       demand:
         "Find the difference of two fractions shaded in two drawn models of one whole",
-      status: "partial",
-      templateIds: ["like-fraction-difference", "fraction-unit-count"],
+      status: "covered",
+      templateIds: ["like-fraction-difference"],
       limitations:
-        "like-fraction-difference subtracts stated like fractions; reading the fractions from two shaded models and choosing among answers written in eighths and sixteenths is not practiced.",
+        "like-fraction-difference (two-models) subtracts the shaded parts of two equal bars cut into 4, 5, 6, 8, 10, or 12 equal parts. Fraction entry accepts an equivalent fraction and rejects a doubled denominator.",
     },
     {
       item: { number: "16", page: "PDF p.20" },

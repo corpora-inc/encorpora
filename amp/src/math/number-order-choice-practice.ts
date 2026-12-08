@@ -2,18 +2,20 @@ import type { TemplateMetadata } from "./contracts";
 import { defineAxis } from "./variation/axes";
 import { chainFamily, choiceSurface, dispatch } from "./chain-kit";
 import { draw, shuffled } from "./elementary-gap-kit";
+import { digitClue } from "./number-gap-eight";
 
 const choice = { requiredResponseCapability: "single-choice-v1" } as const;
 export const numberBetweenTemplate: TemplateMetadata = {
   id: "number-between-bounds",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   ...choice,
   title: "A number between two numbers",
   skillId: "large-place-value",
   gradeBand: "3–5",
   difficultyOffset: 0.1,
   description:
-    "Choose the whole number that makes a statement with a lower and an upper bound true, for five-digit and seven-digit numbers, against numbers below, above and equal to a bound.",
+    "Choose the whole number that makes a statement with a lower and an upper bound true, for five-digit and seven-digit numbers, against numbers below, above and equal to a bound. Another draw adds a ones or tens digit and uses bounds 50 to 100 apart.",
 };
 export const trueComparisonTemplate: TemplateMetadata = {
   id: "true-comparison-statement",
@@ -36,20 +38,39 @@ const plain = (n: number) => n.toLocaleString("en-US");
 /* ----------------------------------------------------------- between */
 const betweenAxes = {
   digits: defineAxis("digits", ["five", "seven"] as const),
+  clue: defineAxis("clue", ["none", "digit"] as const, {
+    legacy: "none",
+    silentLegacy: true,
+    since: 2,
+    weights: [3, 2],
+  }),
 };
 interface BetweenModel {
   digits: "five" | "seven";
   low: number;
   high: number;
+  place?: "ones" | "tens";
+  digit?: number;
   options: {
     n: number;
-    kind: "between" | "below" | "above" | "low" | "high";
+    kind: "between" | "below" | "above" | "low" | "high" | "match" | "inside";
   }[];
 }
 export const numberBetween = chainFamily({
   template: numberBetweenTemplate,
   axes: betweenAxes,
   model: (r: R, a): BetweenModel => {
+    if (a.clue === "digit") {
+      const clue = digitClue(r);
+      return {
+        digits: "five",
+        low: clue.low,
+        high: clue.high,
+        place: clue.place,
+        digit: clue.digit,
+        options: clue.options,
+      };
+    }
     const scale = a.digits === "five" ? 1 : 100;
     const low = r(12000, 85000) * scale + r(0, 99) * scale;
     const gap = r(400, 9000) * scale;
@@ -71,8 +92,39 @@ export const numberBetween = chainFamily({
       throw new Error("Need three retries");
     return { digits: a.digits, low, high, options };
   },
-  variant: (m) => m.digits,
+  variant: (m) => (m.place ? "digit" : m.digits),
   render: (m, _a, r) => {
+    if (m.place && m.digit != null) {
+      const place = m.place;
+      const digit = m.digit;
+      const unit = place === "ones" ? 1 : 10;
+      const why = (o: BetweenModel["options"][number]) => {
+        const got = Math.floor(o.n / unit) % 10;
+        if (o.kind === "above")
+          return `${tex(o.n)} is greater than ${tex(m.high)}. Its ${place} digit is ${digit}, but a number past the upper bound does not fit.`;
+        if (o.kind === "below")
+          return `${tex(o.n)} is less than ${tex(m.low)}. Its ${place} digit is ${got}, not ${digit}.`;
+        return `${tex(o.n)} is between ${tex(m.low)} and ${tex(m.high)}, but its ${place} digit is ${got}, not ${digit}.`;
+      };
+      const match = m.options.find((o) => o.kind === "match")!;
+      return choiceSurface(r, {
+        prompt: `The number is greater than ${tex(m.low)} and less than ${tex(m.high)}. Its ${place} digit is ${digit}. Which number is it?`,
+        options: m.options.map((o) =>
+          o.kind === "match"
+            ? { label: plain(o.n), correct: true as const }
+            : { label: plain(o.n), feedback: why(o) },
+        ),
+        hint: `The number must be greater than ${tex(m.low)} and less than ${tex(m.high)}, and its ${place} digit must be ${digit}. Check the bounds first, then the digit.`,
+        explanation: [
+          `The number is greater than ${tex(m.low)} and less than ${tex(m.high)}, and its ${place} digit is ${digit}.`,
+          `${tex(match.n)} is greater than ${tex(m.low)} and less than ${tex(m.high)}, and its ${place} digit is ${digit}.`,
+          m.options
+            .filter((o) => o.kind !== "match")
+            .map((o) => why(o))
+            .join(" "),
+        ],
+      });
+    }
     const stmt = `$${plain(m.low).replaceAll(",", "{,}")}<n<${plain(m.high).replaceAll(",", "{,}")}$`;
     const why = (o: BetweenModel["options"][number]) =>
       o.kind === "below"

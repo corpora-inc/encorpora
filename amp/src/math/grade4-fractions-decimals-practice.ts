@@ -23,6 +23,7 @@ import {
 import { numberLine } from "./scene/author";
 import { serializeSelection } from "./selection-response";
 import { clauseProblem } from "./fraction-clause-variants";
+import { decompositionGap } from "./number-gap-eight";
 import { denomFits, learnerName } from "./story-kit/fractions";
 
 /** Grade-4 denominators. 16 is the light Florida extra. */
@@ -63,8 +64,14 @@ export const grade4FractionsDecimalsTemplates: readonly TemplateMetadata[] = [
     "fraction-decompositions-select",
     "Choose fraction sums",
     "like-fraction-addition",
-    "Choose every sum of fractions with one denominator that matches a shaded amount, including a sum made only of unit fractions.",
-    { requiredResponseCapability: "multi-select-v1", version: 2, reprintsFrom: 1 },
+    "Choose every sum of fractions with one denominator that matches a shaded amount, including a sum made only of unit fractions. Another draw uses three shaded groups on a grid of 20, 24, or 30 squares.",
+    {
+      requiredResponseCapability: "multi-select-v1",
+      requiredResponseCapabilities: ["multi-select-v1", "single-choice-v1"],
+      fallbackCapabilities: { response: "multi-select-v1" },
+      version: 3,
+      reprintsFrom: 1,
+    },
   ),
   meta(
     "mixed-fraction-sum",
@@ -213,6 +220,8 @@ function fractionParts(label: string): { n: number; d: number }[] {
 /** FR-1. Every keyed sum uses the target denominator. One option is only unit fractions. */
 function decompositions(seed: string): GeneratedProblem {
   const template = byId.get("fraction-decompositions-select")!;
+  const groups = decompositionGap(template, seed);
+  if (groups) return groups;
   const clause = clauseProblem(template.id, seed, template);
   if (clause) return clause;
   const r = random(template.id, seed);
