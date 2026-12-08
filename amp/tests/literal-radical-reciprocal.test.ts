@@ -79,6 +79,8 @@ test("radical and reciprocal formulas have one correct expression over 200 draws
     let shifted = 0;
     let pure = 0;
     let sums = 0;
+    let products = 0;
+    let binomials = 0;
     for (let i = 0; seen < 200 && i < 900; i++) {
       const problem = generateProblem(
         "nonlinear-formula-isolate",
@@ -102,7 +104,20 @@ test("radical and reciprocal formulas have one correct expression over 200 draws
           : { u: 6, v: 5, w: 2 };
       if (task === "reciprocal") {
         if (!prompt.includes("w>t")) sums++;
-        assert.equal(options.filter((o) => o.label.includes("\\frac")).length, 2);
+        assert.equal(options.filter((o) => o.label.includes("\\frac")).length, 3);
+        const correct = options.find((o) => o.id === problem.answer)!;
+        const denom = /\\frac\{[^{}]+\}\{([^{}]+)\}/.exec(correct.label)?.[1];
+        assert.ok(denom);
+        assert.equal(
+          options.filter(
+            (o) => o.id !== problem.answer && o.label.includes(`}{${denom}}`),
+          ).length,
+          1,
+          correct.label,
+        );
+        if (options.some((o) => /\$\d+tw\$/.test(o.label))) products++;
+        if (options.some((o) => /\$\d+\((?:t-w|w\+t)\)\$/.test(o.label)))
+          binomials++;
       } else if (asksW) {
         shifted++;
         assert.equal(options.filter((o) => o.label.includes("\\sqrt")).length, 2);
@@ -138,6 +153,8 @@ test("radical and reciprocal formulas have one correct expression over 200 draws
     } else {
       assert.ok(sums >= 40, `sums ${sums}`);
       assert.ok(200 - sums >= 40);
+      assert.ok(products >= 40, `products ${products}`);
+      assert.ok(binomials >= 40, `binomials ${binomials}`);
     }
     for (const count of slot)
       assert.ok(count / 200 < 0.45 && count > 0, slot.join(","));

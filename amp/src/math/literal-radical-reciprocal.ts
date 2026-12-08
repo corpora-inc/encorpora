@@ -222,18 +222,26 @@ function reciprocal(r: Random): Draft | null {
   const denom = difference ? "w-t" : "w+t";
   const combined = part === 1 ? denom : `${part}(${denom})`;
   const key = `\\frac{${factor}tw}{${denom}}`;
+  // The reduced fraction is not the only choice with this denominator.
+  // Omitting the factor keeps the same bottom and is still wrong.
+  const shared: Choice = {
+    label: math(`\\frac{tw}{${denom}}`),
+    feedback: `That leaves out ${factor}. The numerator is ${factor} times $tw$, and $${denom}$ is the denominator.`,
+  };
+  const product: Choice = {
+    label: math(`${coefficient}tw`),
+    feedback: `That multiplies ${coefficient}, the numerator on the left, by $tw$ and stops. The right side is one fraction, so $n$ is a fraction too.`,
+  };
+  const binomial: Choice = {
+    label: math(difference ? `${factor}(t-w)` : `${factor}(w+t)`),
+    feedback: difference
+      ? `That is negative, because $t-w$ is negative when $w>t$. The value of $n$ is positive, and it still has $tw$ in the numerator.`
+      : `That multiplies ${factor} by the sum $w+t$. The numerator of $n$ is ${factor}tw, and $w+t$ is the denominator.`,
+  };
   const choices: Choice[] = [
     { label: math(key), correct: true },
-    {
-      label: math(`${coefficient}tw`),
-      feedback: `That multiplies ${coefficient}, the numerator on the left, by $tw$ and stops. The right side is one fraction, so $n$ is a fraction too.`,
-    },
-    {
-      label: math(difference ? `${factor}(t-w)` : `${factor}(w+t)`),
-      feedback: difference
-        ? `That is negative, because $t-w$ is negative when $w>t$. The value of $n$ is positive, and it still has $tw$ in the numerator.`
-        : `That multiplies ${factor} by the sum $w+t$. The numerator of $n$ is ${factor}tw, and $w+t$ is the denominator.`,
-    },
+    shared,
+    r(0, 1) === 0 ? product : binomial,
     {
       label: math(`\\frac{${denom}}{${factor}tw}`),
       feedback: `That flips the fraction. $n$ has ${factor}tw on top and $${denom}$ on the bottom.`,
