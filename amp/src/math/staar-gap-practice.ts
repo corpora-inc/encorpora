@@ -1527,18 +1527,27 @@ function orderDecimalTable(r: Random): Built {
   const mid = between[r(0, between.length - 1)]!;
   const lowPart = r(50, 99);
   const low = (whole - 1) * 100 + lowPart;
-  if (
-    !(zeroTenths < mid && mid < one && low < zeroTenths && lowPart > zeroDigit)
-  )
+  if (!(
+    zeroTenths < mid &&
+    mid < one &&
+    low < zeroTenths &&
+    lowPart > zeroDigit
+  ))
     throw new Error("No decimal comparison found");
   const runners = ["Ada", "Ben", "Cora", "Diego"] as const;
-  const times = [one, zeroTenths, mid, low];
+  // Times in any row order, so the table's layout never gives the answer away.
+  const times = shuffle(r, [one, zeroTenths, mid, low]);
   const rows = runners.map((name, i) => ({
     name,
     cents: times[i]!,
     text: showCents(times[i]!),
   }));
+  // Each statement is written either way round: a < b or b > a.
   const cmp = (left: number, op: "<" | ">" | "=", right: number) => {
+    if (r(0, 1) === 1) {
+      [left, right] = [right, left];
+      op = op === "<" ? ">" : op === ">" ? "<" : "=";
+    }
     const text = `${showCents(left)} ${op} ${showCents(right)}`;
     const holds =
       op === "<" ? left < right : op === ">" ? left > right : left === right;
