@@ -155,6 +155,7 @@ fractions-number-line|3.NF.A.2|fraction-line-names-select,fraction-line-position
 compare-fractions|3.NF.A.3|compare-like-denominators,compare-like-numerators
 equivalent-fractions|3.NF.A.3|fraction-whole-as-parts
 fraction-comparison|3.NF.A.3|compare-fractions-reason-blanks,compare-fractions-symbol-blanks
+// fraction-equivalence-choice: strip-equality-reason and line-equality-reason supply model explanations for part 3b.
 fraction-equivalence|3.NF.A.3|equivalent-fractions-number-line,equivalent-fractions-select,equivalent-numerator,fraction-equivalence-choice
 fractions-number-line|3.NF.A.3|fraction-line-names-select
 multiplication-facts|3.OA.A.1|multiply-facts

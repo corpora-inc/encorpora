@@ -18,7 +18,49 @@ def number(text):
 
 def handles(public):
     return (public['templateId'] == 'point-on-signed-grid' and public['prompt'].startswith(('Which horizontal number line', 'Which vertical number line', 'Which graph shows $P'))
-            or public['templateId'] in ('count-objects', 'statistical-question-distribution-answer') and public['response']['kind'] == 'choice')
+            or public['templateId'] in ('count-objects', 'statistical-question-distribution-answer') and public['response']['kind'] == 'choice'
+            or public['templateId'] == 'fraction-equivalence-choice' and public['prompt'].startswith(('These bars', 'These number lines')))
+
+
+def equivalence(public):
+    prompt = public['prompt']
+    pairs = [tuple(map(int, pair)) for pair in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', prompt)]
+    require(len(pairs) == 2, 'Two fraction names')
+    (a, b), (c, d) = pairs
+    require(0 < a < b and 0 < c < d and a*d == c*b, 'Fractions not equivalent and proper')
+    elements = public['figure']['scene']['elements']
+    line = 'number lines' in prompt
+    if line:
+        for row, (n, den) in enumerate(pairs):
+            axis = next(e for e in elements if e.get('id') == f'line-{row}')
+            point = next(e for e in elements if e.get('id') == f'point-{row}')
+            x0, y = axis['from']; x1, _ = axis['to']
+            ticks = [e for e in elements if e.get('id', '').startswith(f'tick-{row}-')]
+            require(len(ticks) == den+1, 'Tick count')
+            require(all(abs(t['at'][0] - (x0+(x1-x0)*i/den)) < 1e-9 and t['at'][1] == y for i,t in enumerate(ticks)), 'Unequal intervals')
+            require(abs((point['at'][0]-x0)/(x1-x0) - n/den) < 1e-9 and point['at'][1] == y, 'Wrong endpoint')
+            require(x0 == 0 and x1 == 8, 'Different unit lengths')
+        truths = {
+            'The unit lengths match, and the points are at the same place.': a*d == c*b,
+            'The written fractions match, and their total tick counts also match.': a == c and b == d,
+            'The points have equal tick counts, and each small step has equal length.': a == c and b == d,
+            'The finer line has more ticks, and its point is farther from zero.': F(max(a,c), max(b,d)) > F(min(a,c), min(b,d)),
+        }
+    else:
+        bar, = elements
+        require(bar['type'] == 'fractionBar', 'Expected fraction bars')
+        require([(r['shaded'], r['parts']) for r in bar['bars']] == pairs, 'Wrong shaded model')
+        require(all(r.get('wholes', 1) == 1 for r in bar['bars']), 'Unequal wholes')
+        truths = {
+            'The wholes have equal lengths, and the shaded lengths also match.': a*d == c*b,
+            'The shaded counts are the same, and the small pieces have equal sizes.': a == c and b == d,
+            'The whole piece counts match, and the shaded piece counts also match.': a == c and b == d,
+            'The finer bar has more pieces, and its shaded length is also greater.': F(max(a,c), max(b,d)) > F(min(a,c), min(b,d)),
+        }
+    require(all(o['label'] in truths for o in public['response']['options']), 'Unknown reason')
+    matches = [o['id'] for o in public['response']['options'] if truths[o['label']]]
+    require(len(matches) == 1, 'Reasons are ambiguous')
+    return matches[0]
 
 
 def measurement(public):
@@ -124,6 +166,8 @@ def solve(public):
         return count_set(public)
     if public['templateId'] == 'statistical-question-distribution-answer':
         return measurement(public)
+    if public['templateId'] == 'fraction-equivalence-choice':
+        return equivalence(public)
     return location(public)
 
 
