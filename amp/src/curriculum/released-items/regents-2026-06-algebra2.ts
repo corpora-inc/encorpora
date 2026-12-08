@@ -242,11 +242,9 @@ export const regentsAlgebra2June2026 = defineLedger(
       standards: ["F-TF.A"],
       archetypeIds: ["circle.angle-units", "circle.unit-trig"],
       demand:
-        "Choose the radian measure of an angle shown in standard position",
-      status: "partial",
-      templateIds: ["unit-circle-coordinate", "degree-radian-conversion"],
-      limitations:
-        "Families convert angle units and read coordinates; naming the radian measure of a drawn angle in its quadrant is not practiced.",
+        "Choose a radian measure that could match a qualitative standard-position drawing within a stated one-turn interval",
+      status: "covered",
+      templateIds: ["degree-radian-conversion"],
     },
     {
       section: "Part I",

@@ -267,10 +267,8 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["circle.angle-units"],
       demand:
         "Add two angle measures given in radians and convert the sum to degrees",
-      status: "partial",
+      status: "covered",
       templateIds: ["degree-radian-conversion"],
-      limitations:
-        "degree-radian-conversion converts a single radian measure; it does not practice adding radian fractions with unlike denominators before converting.",
     },
     {
       section: "Math module 1",

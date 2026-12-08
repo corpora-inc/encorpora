@@ -76,7 +76,10 @@ test("each family is deterministic, valid and has one exact answer", () => {
       seen.add(direct.tag);
       // Print cases keep their original version; current practice can select
       // a later clause surface with a different response protocol.
-      assert.equal(direct.problem.answer, generateProblem(id, seed, direct.problem.public.templateVersion).answer);
+      assert.equal(
+        direct.problem.answer,
+        generateProblem(id, seed, direct.problem.public.templateVersion).answer,
+      );
       generatedProblemSchema.parse(generated);
       assert.equal(generated.public.skillId, template.skillId);
       assert.ok(

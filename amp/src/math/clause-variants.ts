@@ -472,7 +472,9 @@ export function clauseMetadata(meta: TemplateMetadata): TemplateMetadata {
   ];
   return {
     ...meta,
-    version: extended ? 2 + (clauseRevisions[meta.id] ?? 0) : meta.version + 1 + (clauseRevisions[meta.id] ?? 0),
+    version: extended
+      ? 2 + (clauseRevisions[meta.id] ?? 0)
+      : meta.version + 1 + (clauseRevisions[meta.id] ?? 0),
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }
       : {}),

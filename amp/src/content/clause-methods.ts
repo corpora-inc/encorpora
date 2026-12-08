@@ -245,14 +245,17 @@ for (const key of [
   "parallel-through-point",
 ])
   rows[key] = construction;
-export const clauseMethods: Record<string, ProblemMethod> = { ...rightTriangleTestMethods, ...Object.fromEntries(
-  Object.entries(rows).map(([key, [goal, intuition, ...stepsAndWatch]]) => [
-    key,
-    {
-      goal,
-      intuition,
-      method: stepsAndWatch.slice(0, -1),
-      watch: stepsAndWatch.at(-1)!,
-    },
-  ]),
-) };
+export const clauseMethods: Record<string, ProblemMethod> = {
+  ...rightTriangleTestMethods,
+  ...Object.fromEntries(
+    Object.entries(rows).map(([key, [goal, intuition, ...stepsAndWatch]]) => [
+      key,
+      {
+        goal,
+        intuition,
+        method: stepsAndWatch.slice(0, -1),
+        watch: stepsAndWatch.at(-1)!,
+      },
+    ]),
+  ),
+};

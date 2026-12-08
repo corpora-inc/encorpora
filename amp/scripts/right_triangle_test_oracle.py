@@ -8,7 +8,7 @@ import math
 import re
 import sys
 from fractions import Fraction as F
-from radical_public_oracle import tex_value, canonical_tex
+from radical_public_oracle import tex_value
 from radical_math_oracle import root, rational, multiply, scale, add, require
 from function_behavior_math_oracle import evaluate
 
@@ -19,8 +19,8 @@ def clean(text):
 
 def exact(text):
     text = clean(text).strip()
-    # The shared parser intentionally bounds literal roots at 10,000. Reduce
-    # larger roots within this family's 126,000 bound before using that parser.
+    # The shared parser bounds literal roots at 10,000. This family's larger
+    # single-root distractors use the same exact arithmetic directly.
     large = re.fullmatch(r'(\d*)\\sqrt\{(\d+)\}', text)
     if large and int(large[2]) > 10000:
         require(int(large[2]) <= 126000, 'Radicand outside task range')
@@ -30,6 +30,8 @@ def exact(text):
 
 def recognizes(public):
     p = clean(public['prompt'])
+    if public['templateId'] == 'degree-radian-conversion':
+        return p.startswith(('Add ', 'Angle P measures', 'The diagram shows an angle measured counterclockwise'))
     if public['templateId'] == 'complementary-trig':
         return 'Which expression is equivalent to' in p or 'Choose the exact value.' in p
     if public['templateId'] == 'special-triangle-in-figure':
@@ -52,6 +54,32 @@ def choose(public, expected, reader=exact):
 def solve(public):
     require(recognizes(public), 'Unknown right-triangle extension')
     p = clean(public['prompt'])
+    if public['templateId'] == 'degree-radian-conversion':
+        if p.startswith('The diagram'):
+            elements = public['figure']['scene']['elements']
+            ray = next(e for e in elements if e.get('id') == 'terminal-ray')
+            arc = next(e for e in elements if e.get('id') == 'counterclockwise')
+            x, y = ray['to']
+            quadrant = 0 if x > 0 and y > 0 else 1 if x < 0 and y > 0 else 2 if x < 0 and y < 0 else 3
+            require(arc.get('arrow') == 'end' and arc['from'] == 0 and 0 < arc['to'] < 360, 'Counterclockwise arrow missing')
+            require(abs(math.cos(math.radians(arc['to']))-x/2) < 1e-10 and abs(math.sin(math.radians(arc['to']))-y/2) < 1e-10, 'Arrow and ray disagree')
+            require(not any('°' in e.get('text', '') or '\\circ' in e.get('text', '') for e in elements), 'Angle label discloses answer')
+            opts = public['response']['options']
+            values = [evaluate(clean(o['label']).replace('\\pi', '') or '1') for o in opts]
+            require(all(0 <= v < 2 for v in values), 'One-turn interval')
+            quadrants = [int(v*2) for v in values]
+            require(sorted(quadrants) == [0, 1, 2, 3], 'Ambiguous quadrant choices')
+            return opts[quadrants.index(quadrant)]['id']
+        terms = re.findall(r'(?:\\frac\{\d+\}\{\d+\}|\d+)?\\pi', p)
+        require(len(terms) == 2, 'Expected two radian terms')
+        coefficients = [evaluate(t.replace('\\pi', '') or '1') for t in terms]
+        first, second = coefficients
+        require(first.denominator != second.denominator and min(first.denominator, second.denominator) > 1, 'Displayed fractions must have unlike denominators')
+        total = sum(coefficients)
+        require(0 < total <= 2 and (total*360).denominator == 1, 'Sum task range')
+        misconception_values = {180*total, 180*first, 360*total, 180*F(first.numerator+second.numerator, first.denominator+second.denominator)}
+        require({evaluate(clean(o['label']).replace('^\\circ', '')) for o in public['response']['options']} == misconception_values, 'Distractors must use the displayed fractions')
+        return choose(public, rational(180*total), lambda label: rational(evaluate(clean(label).replace('^\\circ', ''))))
     if public['templateId'] == 'complementary-trig':
         if 'Which expression is equivalent to' in p:
             a, b = map(int, re.search(r'\\sin (\d+)\^\\circ\\cos (\d+)\^\\circ', p).groups())
