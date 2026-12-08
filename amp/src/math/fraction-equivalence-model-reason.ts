@@ -158,17 +158,17 @@ export function fractionModelReason(
     );
   const fineRow = reverse ? 0 : 1;
   const walkthrough: Scene = structuredClone(scene);
-  const y = line
-    ? -fineRow * 3 - 1
-    : -(fineRow + 1) * 1.4 - fineRow * 0.8 + 1.4;
+  const below = line || fineRow === 1;
+  const y = line ? -fineRow * 3 - 1 : fineRow === 0 ? 0 : -3.9;
   const width = line ? 8 : 10;
   // The bracket encloses exactly k fine intervals, one coarse interval.
   walkthrough.elements.push({
     type: "brace",
-    from: [line ? width / d : 0, y],
-    to: [line ? 0 : width / d, y],
+    id: "grouping",
+    from: [below ? width / d : 0, y],
+    to: [below ? 0 : width / d, y],
     label: `${k} × 1/${d * k}`,
   });
-  if (line) walkthrough.maxHeight = 300;
+  walkthrough.maxHeight = line ? 300 : 230;
   return { ...result, walkthrough };
 }

@@ -31,6 +31,15 @@ export function checkTask(id: string, task: string) {
     assert.ok(response.kind === "choice" || response.kind === "figure-choice");
     assert.equal(response.options.length, 4);
     assert.equal(new Set(response.options.map((o) => o.label)).size, 4);
+    if (response.kind === "choice") {
+      const key = response.options.find((o) => o.id === p.answer)!;
+      assert.ok(
+        response.options.some(
+          (o) => o.id !== p.answer && o.label.length >= key.label.length,
+        ),
+        `${task}: keyed reason is uniquely longest`,
+      );
+    }
     for (const o of response.options)
       assert.equal(gradeAnswer(p, o.id), o.id === p.answer);
     const walk = (o: unknown): void => {

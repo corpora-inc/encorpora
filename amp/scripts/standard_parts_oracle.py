@@ -75,7 +75,7 @@ def measurement(public):
         require('joins the lunch line' in prompt and 'receives lunch' in prompt, 'Missing timer endpoints')
     elif 'soil surface' in prompt:
         bounds, divisor = (5, 30), 1
-        fields = ['Plant height', 'use a ruler from soil surface to plant top', 'nearest centimeter.']
+        fields = ['Plant height', 'use a ruler from soil to the plant top', 'nearest centimeter.']
         require('top of the plant' in prompt, 'Missing height reference')
     elif 'scale measures' in prompt:
         bounds, divisor = (1, 8), 10

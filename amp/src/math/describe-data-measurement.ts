@@ -33,7 +33,7 @@ const contexts = {
     procedure:
       "For each plant, a ruler measures from the soil surface to the top of the plant. Each height is recorded to the nearest centimeter.",
     choices: [
-      "Plant height; use a ruler from soil surface to plant top; nearest centimeter.",
+      "Plant height; use a ruler from soil to the plant top; nearest centimeter.",
       "Plant height; use a ruler from floor surface to pot rim; nearest meter.",
       "Leaf count; tally the separate leaves on each whole plant; whole leaves.",
       "Plant mass; weigh each plant with its soil and container; nearest kilogram.",

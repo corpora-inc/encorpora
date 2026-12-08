@@ -6,6 +6,7 @@ import {
   equivalencePairs,
 } from "../src/math/fraction-equivalence-model-reason";
 import { random } from "../src/math/distribution-practice";
+import { layoutScene } from "../src/math/scene";
 import { generatedProblemSchema, clientCanDraw } from "../src/math/contracts";
 import { generateProblemFor, templates } from "../src/math/engine";
 
@@ -60,4 +61,27 @@ test("equivalence acceptance models and grouped smaller pieces", () => {
       (task === "line-equality-reason" ? 8 : 10) / d,
     );
   }
+});
+
+test("the grouping label stays outside both fraction bars in either order", () => {
+  for (const [n, d, k] of equivalencePairs)
+    for (const reverse of [false, true]) {
+      const p = fractionModelReason(
+        random("layout", `${n}/${d}`),
+        "strip-equality-reason",
+        { n, d, k, reverse },
+      );
+      const layout = layoutScene({ ...p.walkthrough, width: 264 });
+      const label = layout.items.find(
+        (i) => i.k === "text" && i.id.startsWith("grouping"),
+      );
+      assert.ok(label && label.k === "text");
+      for (const bar of layout.items.filter((i) => i.k === "rect")) {
+        if (bar.k !== "rect") throw new Error();
+        assert.ok(
+          label.box.y1 <= bar.y || label.box.y0 >= bar.y + bar.h,
+          `grouping label intersects a bar: ${n}/${d}, reverse=${reverse}`,
+        );
+      }
+    }
 });
