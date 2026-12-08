@@ -492,7 +492,7 @@ test("absolute value evaluation and number-line points are exact", () => {
         (a, b) => Math.abs(a.at) - Math.abs(b.at),
       );
       const target = askLeast ? ranked[0]! : ranked[ranked.length - 1]!;
-      assert.equal(correct.label, `Point ${target.label}`);
+      assert.equal(correct.label, `Point $${target.label}$`);
       if (!askLeast) {
         const greatest = Math.max(...marks.map((m) => m.at));
         assert.notEqual(target.at, greatest);

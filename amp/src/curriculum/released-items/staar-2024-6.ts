@@ -124,7 +124,7 @@ export const staar2024Grade6 = defineLedger(
       status: "covered",
       templateIds: ["signed-context-order"],
       limitations:
-        "signed-context-order asks which labeled point on a number line from -4 to 4 has the greatest or least absolute value.",
+        "signed-context-order (line-points) asks which labeled point on a number line from -4 to 4, in halves or quarters, has the greatest or least absolute value; the farthest point is never the greatest number. The item's integer points are a simpler case.",
     },
     {
       item: { number: "9", page: "rationale PDF p.10" },

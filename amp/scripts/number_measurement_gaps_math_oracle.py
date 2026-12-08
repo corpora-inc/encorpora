@@ -307,7 +307,7 @@ def solve_line_points(prompt, options, public):
     if match[1] == 'greatest':
         farthest = next(value for _, value in points if abs(value) == extreme)
         require(farthest != max(value for _, value in points), 'Greatest absolute value is also the greatest value')
-    return single(options, [clean(option['label']) == f'Point {name}' for option in options], 'Missing point')
+    return single(options, [clean(option['label']).replace('$', '') == f'Point {name}' for option in options], 'Missing point')
 
 
 def solve_signed_context(public):

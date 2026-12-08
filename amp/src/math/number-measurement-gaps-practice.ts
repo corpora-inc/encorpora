@@ -3,6 +3,7 @@ import type { SemanticFigure, TemplateMetadata } from "./contracts";
 import {
   assemble,
   random,
+  shuffle,
   type Draft,
   type Random,
 } from "./distribution-practice";
@@ -152,49 +153,57 @@ const pointNames = ["P", "Q", "R", "S"] as const;
 
 function absoluteEvaluate(r: Random): Built {
   const negative = r(0, 1) === 1;
-  let shown: string;
-  let answer: string;
-  let dropped: string;
-  let keeps: string;
-  if (r(0, 1) === 0) {
+  let body: string;
+  let slip: string;
+  let slipNote: string;
+  const form = r(0, 2);
+  if (form === 0) {
+    // A zero in the tenths place, as in |4.08|: the slip drops the zero.
     const whole = r(1, 9);
     const digit = r(1, 9);
-    const body = `${whole}.0${digit}`;
-    shown = `${negative ? "-" : ""}${body}`;
-    answer = body;
-    dropped = `${whole}.${digit}`;
-    keeps = negative ? shown : `-${body}`;
+    body = `${whole}.0${digit}`;
+    slip = `${whole}.${digit}`;
+    slipNote = `${tex(slip)} drops the zero, so it is a different number.`;
+  } else if (form === 1) {
+    // Two decimal places, as in |6.28|: the slip moves the decimal point.
+    const whole = r(1, 9);
+    const tenths = r(1, 9);
+    const hundredths = r(1, 9);
+    body = `${whole}.${tenths}${hundredths}`;
+    slip = `${whole}${tenths}.${hundredths}`;
+    slipNote = `${tex(slip)} moves the decimal point, so it is 10 times as great.`;
   } else {
     const den = pick(r, [2, 3, 4, 5, 8] as const);
-    const top = r(1, den - 1);
+    const tops = Array.from({ length: den - 1 }, (_, i) => i + 1).filter(
+      (top) => gcd(top, den) === 1,
+    );
+    const top = pick(r, tops);
     const whole = r(1, 5);
-    const body = `${whole}\\frac{${top}}{${den}}`;
-    shown = `${negative ? "-" : ""}${body}`;
-    answer = body;
-    dropped = String(whole);
-    keeps = negative ? shown : `-${body}`;
+    body = `${whole}\\frac{${top}}{${den}}`;
+    slip = String(whole);
+    slipNote = `${tex(slip)} keeps only the whole number and drops the fraction.`;
   }
+  const shown = `${negative ? "-" : ""}${body}`;
+  const answer = body;
+  const keeps = negative ? shown : `-${body}`;
   const signNote = negative
     ? `${tex(shown)} is negative, so leaving the sign on keeps a negative number. Absolute value is a distance, so it is positive.`
     : `${tex(keeps)} is the opposite. Absolute value does not make a positive number negative.`;
-  const dropNote = answer.includes("\\frac")
-    ? `${tex(dropped)} keeps only the whole number and drops the fraction.`
-    : `${tex(dropped)} drops the zero, so it is a different number.`;
   return {
     variant: "evaluate",
     prompt: `What is ${tex(`|${shown}|`)}?`,
     answer: "",
-    hint: "The bars mean absolute value: the distance from 0. A distance is never negative, and every digit inside the bars stays.",
+    hint: `The bars in ${tex(`|${shown}|`)} ask for the distance from 0 to the number inside them. A distance is never negative, and every digit inside the bars stays.`,
     explanation: [
       "Absolute value is distance from 0, so it is never negative.",
       `${tex(`|${shown}|`)} = ${tex(answer)}.`,
       signNote,
-      dropNote,
+      slipNote,
       `${tex("0")} is the distance of 0 from itself, not the distance of this number.`,
     ],
     choices: choicesFrom(r, tex(answer), [
       { label: tex(keeps), feedback: signNote },
-      { label: tex(dropped), feedback: dropNote },
+      { label: tex(slip), feedback: slipNote },
       {
         label: tex("0"),
         feedback:
@@ -216,9 +225,12 @@ function absoluteLine(r: Random): Built {
     [4, 2, 1, 3, 1],
   ] as const;
   const shape = shapes[r(0, shapes.length - 1)]!;
-  const scale = quarters ? 2 : 1;
+  // In quarters a point may sit on an odd quarter. Shapes differ by at least
+  // one half, so taking a quarter off keeps every distance distinct and in order.
   const [answerMag, greatestMag, closestMag, remainingMag, remainingSign] =
-    shape.map((n, i) => (i === 4 ? n : n * scale)) as [
+    shape.map((n, i) =>
+      i === 4 ? n : quarters ? 2 * n - r(0, 1) : n,
+    ) as [
     number,
     number,
     number,
@@ -240,9 +252,12 @@ function absoluteLine(r: Random): Built {
   const greatest = Math.max(...ticks);
   if (farthest === greatest || nearest === farthest)
     throw new Error("Need three distinct points");
+  // Letters in any order along the line: the farthest point is always
+  // negative, so left-to-right letters would make it P every time.
+  const names = shuffle(r, [...pointNames]);
   const ordered = [...ticks].sort((a, b) => a - b);
   const points = ordered.map((tick, i) => ({
-    name: pointNames[i]!,
+    name: names[i]!,
     tick,
     value: value(tick),
   }));
@@ -254,12 +269,12 @@ function absoluteLine(r: Random): Built {
   for (const point of points) line.mark(point.value, { label: point.name });
   const why = (point: (typeof points)[number]) => {
     if (point.tick === farthest)
-      return `${point.name} is farthest from 0. That is the greatest absolute value, not the least.`;
+      return `${tex(point.name)} is farthest from 0. That is the greatest absolute value, not the least.`;
     if (point.tick === nearest)
-      return `${point.name} is closest to 0, so its absolute value is the least. Being the most negative does not make a distance small.`;
+      return `${tex(point.name)} is closest to 0, so its absolute value is the least, not the greatest.`;
     if (point.tick === greatest)
-      return `${point.name} is the greatest number, the point farthest to the right. Absolute value is distance from 0, not order on the line.`;
-    return `${point.name} is neither farthest from 0 nor closest to it.`;
+      return `${tex(point.name)} is the greatest number, the point farthest to the right. Absolute value is distance from 0, not order on the line.`;
+    return `${tex(point.name)} is neither farthest from 0 nor closest to it.`;
   };
   return {
     variant: "line-points",
@@ -273,21 +288,21 @@ function absoluteLine(r: Random): Built {
         note: `Each whole is split into ${den} equal steps.`,
       }),
     },
-    hint: `Absolute value is the distance from 0. Count the steps from 0 to each of ${points.map((p) => p.name).join(", ")}. Direction does not matter.`,
+    hint: `Absolute value is the distance from 0. Count the steps from 0 to each of ${pointNames.map(tex).join(", ")}. Direction does not matter.`,
     explanation: [
       "Absolute value is distance from 0, so the side of 0 does not matter.",
-      ...points.map(
+      ...[...points].sort((a, b) => a.name.localeCompare(b.name)).map(
         (p) =>
-          `${p.name} is ${Math.abs(p.tick)} step${Math.abs(p.tick) === 1 ? "" : "s"} from 0.`,
+          `${tex(p.name)} is ${Math.abs(p.tick)} step${Math.abs(p.tick) === 1 ? "" : "s"} from 0.`,
       ),
-      `${correct.name} has the ${word} of those distances.`,
+      `${tex(correct.name)} has the ${word} of those distances.`,
     ],
     choices: choicesFrom(
       r,
-      `Point ${correct.name}`,
+      `Point ${tex(correct.name)}`,
       points
         .filter((p) => p.name !== correct.name)
-        .map((p) => ({ label: `Point ${p.name}`, feedback: why(p) })),
+        .map((p) => ({ label: `Point ${tex(p.name)}`, feedback: why(p) })),
     ),
   };
 }
@@ -1883,10 +1898,11 @@ function leaks(draft: Draft & { variant?: string }): boolean {
   const correct = draft.choices
     ? draft.choices.find((c) => c.correct)!.label
     : draft.answer;
-  // |4.08| shows the same digits as its value. The hint must not state it.
+  // |4.08| shows the same digits as its value. The hint names the given
+  // inside its bars, as the prompt does, and must not state it outside them.
   if (draft.variant === "evaluate") {
     const bare = correct.replaceAll("$", "");
-    return draft.hint.includes(bare) || draft.hint.includes(correct);
+    return draft.hint.replace(/\|[^|]*\|/g, "").includes(bare);
   }
   if (/^-?[\d,.]+$/.test(correct))
     return new RegExp(`(?<![\\d.,])${escape(correct)}(?![\\d]|[.,]\\d)`).test(
