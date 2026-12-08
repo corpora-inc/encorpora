@@ -424,11 +424,6 @@ export const reconciledFacetMappings: readonly FacetMapping[] = [
   },
   {
     templateId: "triangle-congruence-criteria",
-    facetId: "congruence-criteria.HSG.CO.B.7",
-    extent: "partial",
-  },
-  {
-    templateId: "triangle-congruence-criteria",
     facetId: "congruence-criteria.HSG.SRT.B.5",
     extent: "partial",
   },
@@ -1474,11 +1469,6 @@ export const reconciledFacetMappings: readonly FacetMapping[] = [
   },
   {
     templateId: "polynomial-behavior-description",
-    facetId: "polynomial-behavior.HSF.IF.B.4",
-    extent: "partial",
-  },
-  {
-    templateId: "polynomial-behavior-description",
     facetId: "polynomial-behavior.HSF.IF.C.7",
     extent: "partial",
   },
@@ -1593,11 +1583,6 @@ export const reconciledFacetMappings: readonly FacetMapping[] = [
     extent: "partial",
   },
   {
-    templateId: "parabola-shift",
-    facetId: "quadratic-graphs.HSF.IF.C.7",
-    extent: "partial",
-  },
-  {
     templateId: "parabola-vertex",
     facetId: "quadratic-graphs.HSF.IF.C.7",
     extent: "partial",
@@ -1663,11 +1648,6 @@ export const reconciledFacetMappings: readonly FacetMapping[] = [
     extent: "partial",
   },
   {
-    templateId: "symbolic-rational-exponent",
-    facetId: "rational-exponents.HSN.RN.A.1",
-    extent: "partial",
-  },
-  {
     templateId: "rational-power",
     facetId: "rational-exponents.core",
     extent: "partial",
@@ -1690,11 +1670,6 @@ export const reconciledFacetMappings: readonly FacetMapping[] = [
   {
     templateId: "rational-expression-simplify",
     facetId: "rational-expressions.core",
-    extent: "partial",
-  },
-  {
-    templateId: "rational-function-features",
-    facetId: "rational-function-behavior.HSF.IF.B.4",
     extent: "partial",
   },
   {
@@ -2120,11 +2095,6 @@ export const reconciledFacetMappings: readonly FacetMapping[] = [
   {
     templateId: "system-model-value",
     facetId: "systems-modeling.core",
-    extent: "partial",
-  },
-  {
-    templateId: "tangent-circle-computation",
-    facetId: "tangent-construction.HSG.C.A.4",
     extent: "partial",
   },
   {
