@@ -175,10 +175,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.5a"],
       archetypeIds: ["number.gcf"],
       demand: "Choose the common factor of three numbers",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-common-factor"],
       limitations:
-        "greatest-common-factor finds the greatest common factor of two numbers by entry; a common factor of three numbers among distractors is not practiced.",
+        "greatest-common-factor chooses a common factor of three whole numbers up to 100. The other choices are factors of only one or two of the numbers.",
     },
     {
       item: { number: "14", page: "PDF p.20" },

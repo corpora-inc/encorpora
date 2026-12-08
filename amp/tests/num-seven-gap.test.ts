@@ -123,6 +123,63 @@ test("fifths, tenths and twelfths read the marked step", () => {
   assert.ok(numerators.has(7) || numerators.size > 10);
 });
 
+test("a common factor of three numbers is the only choice that divides all three", () => {
+  const ranks = [0, 0, 0, 0];
+  let checked = 0;
+  const prompts = new Set<string>();
+  const triples = new Set<string>();
+  const slots = [0, 0, 0, 0];
+  for (let i = 0; checked < 200 && i < 2000; i++) {
+    const problem = generateProblem("greatest-common-factor", `factor-${i}`);
+    if (problem.variant?.id !== "common-of-three") continue;
+    checked++;
+    const response = problem.public.response;
+    assert.equal(response.kind, "choice");
+    if (response.kind !== "choice") continue;
+    const nums = [...problem.public.prompt.matchAll(/\$(\d+)\$/g)].map((m) =>
+      Number(m[1]),
+    );
+    assert.equal(nums.length, 3);
+    assert.equal(new Set(nums).size, 3);
+    for (const n of nums) assert.ok(n >= 12 && n <= 100, String(n));
+    triples.add([...nums].sort((a, b) => a - b).join(","));
+    const labels = response.options.map((o) => Number(o.label));
+    assert.equal(new Set(labels).size, 4);
+    for (const label of labels) assert.ok(!nums.includes(label));
+    const keyed = response.options.find((o) => o.id === problem.answer)!;
+    const key = Number(keyed.label);
+    assert.ok(nums.every((n) => n % key === 0));
+    const wrongs = labels.filter((n) => n !== key);
+    for (const wrong of wrongs) {
+      const hits = nums.filter((n) => n % wrong === 0).length;
+      assert.ok(hits === 1 || hits === 2, `${wrong} of ${nums}`);
+    }
+    assert.ok(wrongs.some((n) => nums.filter((x) => x % n === 0).length === 1));
+    assert.ok(wrongs.some((n) => nums.filter((x) => x % n === 0).length === 2));
+    const below = wrongs.filter((n) => n < key).length;
+    ranks[below]!++;
+    prompts.add(problem.public.prompt.replace(/\$\d+\$/g, "#"));
+    slots["abcd".indexOf(problem.answer.slice(-1))]!++;
+    for (const step of problem.explanation)
+      for (const note of Object.values(problem.choiceFeedback))
+        assert.notEqual(step, note);
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+    for (const option of response.options)
+      if (option.id !== problem.answer)
+        assert.equal(gradeAnswer(problem, option.id), false);
+  }
+  assert.equal(checked, 200);
+  assert.equal(prompts.size, 1);
+  assert.ok(triples.size >= 15, `only ${triples.size} triples`);
+  for (const count of slots)
+    assert.ok(count < 200 * 0.45, `choice slot ${slots}`);
+  const smallest = ranks[0]!;
+  const middle = ranks[1]! + ranks[2]!;
+  const largest = ranks[3]!;
+  for (const count of [smallest, middle, largest])
+    assert.ok(count > 200 * 0.2, `rank spread ${ranks}`);
+});
+
 test("twelfths at 7 steps and at 19 steps are 7/12 and 19/12", () => {
   let seven = false;
   let nineteen = false;
