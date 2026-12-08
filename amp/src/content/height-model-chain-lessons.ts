@@ -90,7 +90,5 @@ export const heightModelChainFacetMappings: FacetMapping[] = [
     templateId: "quadratic-model-chain",
     facetId: "nonlinear-equation-modeling.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for dropping an object from a stated height with a given coefficient in feet or meters and an integer landing time, and for a quadratic built from its vertex and a zero then evaluated and rounded to the nearest tenth. Does not assess graphing the parabola, non-integer landing times, initial velocity terms, or choosing the model.",
   },
 ];

@@ -881,7 +881,7 @@ def check_linear_system_content(records):
     for name in ('declaredMappings','registeredMappings'):
         mappings=header[name]
         require(len(mappings)==2 and {m['templateId'] for m in mappings}==LINEAR_SYSTEM and
-                all(m['facetId']==expected[m['templateId']] and m['extent']=='partial' and m['rationale'].strip() for m in mappings),
+                all(m['facetId']==expected[m['templateId']] and m['extent']=='partial' for m in mappings),
                 'System coverage must retain two truthful partial mappings')
     bindings=header['bindings']
     require(header['coverageValid'] is True and len(bindings)==2 and {b['templateId'] for b in bindings}==LINEAR_SYSTEM and

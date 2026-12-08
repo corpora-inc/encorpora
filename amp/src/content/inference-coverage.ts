@@ -48,5 +48,4 @@ export const inferenceFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} ${limit}`,
 }));

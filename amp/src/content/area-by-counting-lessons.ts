@@ -254,43 +254,31 @@ export const areaByCountingFacetMappings: FacetMapping[] = [
       templateId,
       facetId: "area-by-counting-squares.core",
       extent: "partial",
-      rationale:
-        "Counts drawn square units with optional tap-to-mark scratch work, then reports the area in the given unit. Does not assess physical tiling.",
     }),
   ),
   {
     templateId: "count-unit-squares",
     facetId: "area-by-counting-squares.core",
     extent: "partial",
-    rationale:
-      "Counting the shaded unit squares of a rectangle, an L-shaped, T-shaped, U-shaped, plus-shaped or staircase figure, an irregular edge-connected shape, or a shape with one or two holes, in square centimeters, inches, feet or meters. No side lengths are labeled. Learners count a drawn figure; they do not lay physical squares.",
   },
   {
     templateId: "unit-square-area-statement",
     facetId: "area-by-counting-squares.core",
     extent: "partial",
-    rationale:
-      "Choosing the area statement with the shaded-square count and a square unit, against a length unit, the count of the bounding box (or the perimeter of a rectangle) and the count of edge squares only.",
   },
   {
     templateId: "improvised-unit-count",
     facetId: "area-by-counting-squares.core",
     extent: "partial",
-    rationale:
-      "Counting an improvised square unit (sticky notes, floor tiles, cards, napkins or crackers) that covers a rectangular, L-shaped or T-shaped surface without gaps or overlaps. The covering is drawn; the learner does not lay the units.",
   },
   {
     templateId: "improvised-unit-covering",
     facetId: "area-by-counting-squares.core",
     extent: "partial",
-    rationale:
-      "Choosing, among three coverings of the same surface, the one with no gaps and no overlaps, so that its count is the area. It touches the gaps-and-overlaps condition of 3.MD.C.5b.",
   },
   {
     templateId: "improvised-unit-change",
     facetId: "area-by-counting-squares.core",
     extent: "partial",
-    rationale:
-      "Deciding whether a unit with sides half or twice as long gives more, fewer or the same count for the same surface. It predicts the direction of the change; it does not ask for the new count.",
   },
 ];

@@ -241,42 +241,30 @@ export const pythagoreanProofsFacetMappings: FacetMapping[] = [
     templateId: "pythagorean-proof-area",
     facetId: "pythagorean-theorem.core",
     extent: "partial",
-    rationale:
-      "Numeric areas in the rearrangement proof: the tilted square left by four triangles at the corners, or the two squares left when they form two rectangles, from whole-number legs. It does not ask for a written proof.",
   },
   {
     templateId: "pythagorean-proof-figure",
     facetId: "pythagorean-theorem.core",
     extent: "partial",
-    rationale:
-      "Choosing the equation that counts the big square two ways, the reason the two leftover areas are equal, and the reason the middle shape has right-angle corners. It assesses reading the proof, not writing it.",
   },
   {
     templateId: "pythagorean-proof-steps",
     facetId: "pythagorean-theorem.core",
     extent: "partial",
-    rationale:
-      "Ordering the steps of the two-picture and two-count proofs among unused statements, or choosing two blanks of the written two-count proof. Writing the proof in the learner's own words is not assessed.",
   },
   {
     templateId: "pythagorean-proof-flaw",
     facetId: "pythagorean-theorem.core",
     extent: "partial",
-    rationale:
-      "Naming the gap in a flawed argument: an example used as a proof, a circular reason, a square never shown to have right angles, a triangle area of ab, or the square of a + b written as the sum of squares.",
   },
   {
     templateId: "pythagorean-converse-proof",
     facetId: "pythagorean-theorem.core",
     extent: "partial",
-    rationale:
-      "Choosing the converse among the theorem and other if-then statements, reading a hinge angle from its third side, explaining why the hinge proves the converse, and finding the flaw in a converse argument.",
   },
   {
     templateId: "pythagorean-converse-blanks",
     facetId: "pythagorean-theorem.core",
     extent: "partial",
-    rationale:
-      "Completing the congruence proof of the converse with four blanks, on a Pythagorean triple or with letters. It does not ask the learner to write the proof unaided.",
   },
 ];

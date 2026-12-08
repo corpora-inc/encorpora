@@ -224,7 +224,7 @@ def check_manifest(record):
     expected = {(t, 'rational-exponents.' + suffix) for t, suffix in FACETS.items()}
     require(record['coverageValid'] and own_pairs(record['mappings'], expected),
             'Missing radical facet mappings')
-    require(all(m['extent'] == 'partial' and m['rationale'].strip() for m in record['mappings']),
+    require(all(m['extent'] == 'partial' for m in record['mappings']),
             'Unsupported complete radical coverage claim')
     require(own_pairs(record['bindings'], expected) and
             all(m['skillId'] == 'rational-exponents' and not m['independentlyReviewed'] for m in record['bindings']),

@@ -2570,7 +2570,7 @@ for (const [suffix, description] of [
     status: "implemented",
   });
 
-// Grade 8 real-number tasks; each facet is bounded by its coverage rationale.
+// Grade 8 real-number tasks.
 for (const [skillId, suffix, description] of [
   [
     "irrational-numbers",

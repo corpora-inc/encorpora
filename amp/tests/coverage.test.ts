@@ -77,7 +77,6 @@ test("explicit complete facet mapping and digest-bound separate review establish
         templateId: "example",
         facetId: skill.facets[0]!.id,
         extent: "complete",
-        rationale: "Reviewed against this bounded facet.",
       },
     ],
     evidence: [
@@ -113,7 +112,6 @@ test("self review stale evidence partial mappings and missing stages cannot esta
         templateId: "example",
         facetId: skill.facets[0]!.id,
         extent: "partial",
-        rationale: "Only the calculation is checked.",
       },
     ],
   });
@@ -140,7 +138,6 @@ test("orphan artifacts invalid facet links and conflicting authors fail the audi
         templateId: "example",
         facetId: skill.facets[0]!.id,
         extent: "complete",
-        rationale: "Bad link",
       },
     ],
     artifactDigests: { "template.example": sha256 },

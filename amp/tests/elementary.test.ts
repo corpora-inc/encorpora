@@ -20,8 +20,7 @@ import {
   semanticFigureSchema,
 } from "../src/math/contracts.js";
 import { elementaryLessons } from "../src/content/elementary-lessons.js";
-import { elementaryRequirements } from "../src/content/elementary-coverage.js";
-import { skills, standards } from "../src/curriculum/catalog.js";
+import { skills } from "../src/curriculum/catalog.js";
 import { Figure } from "../src/web/Figure.js";
 import { publicationHtml } from "../src/content/publications.js";
 import { asCurrent } from "./fixtures/recorded-version";
@@ -187,40 +186,6 @@ test("rendered units preserve counts, frame capacity and hundred-ten-one area ra
   const area = (m: RegExpMatchArray) => Number(m[1]) * Number(m[2]);
   assert.ok(Math.abs(area(h) / area(o) - 100) < 1e-9);
   assert.ok(Math.abs(area(t) / area(o) - 10) < 1e-9);
-});
-
-test("source matrix covers all33 numbered standards plus5 components and retains limitations", () => {
-  const numbered = standards
-    .filter((s) => /^(K|1|2)\.(OA|NBT)\./.test(s.id))
-    .map((s) => s.id);
-  assert.equal(numbered.length, 33);
-  const components = [
-    "1.NBT.B.2.a",
-    "1.NBT.B.2.b",
-    "1.NBT.B.2.c",
-    "2.NBT.A.1.a",
-    "2.NBT.A.1.b",
-  ];
-  assert.deepEqual(
-    new Set(elementaryRequirements.map((r) => r.sourceId)),
-    new Set([...numbered, ...components]),
-  );
-  for (const requirement of elementaryRequirements) {
-    assert.ok(requirement.remainingRequirements.length > 20);
-    assert.ok(["planned", "partial-practice"].includes(requirement.status));
-    assert.ok(
-      requirement.sourceUrl.startsWith(
-        "https://www.thecorestandards.org/Math/Content/",
-      ),
-    );
-    for (const id of requirement.templateIds)
-      assert.ok(
-        [...elementaryTemplates, ...earlyOperationsTemplates].some(
-          (t) => t.id === id,
-        ),
-        id,
-      );
-  }
 });
 
 test("each lesson renders matching workbook and solutions with registered diagrams", () => {

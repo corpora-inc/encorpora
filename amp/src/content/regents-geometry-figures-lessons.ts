@@ -439,60 +439,19 @@ export const regentsGeometryFiguresLessons = [
   },
 ];
 
-const m = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const m = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsGeometryFiguresFacetMappings: FacetMapping[] = [
-  m(
-    "geo-altitude-hypotenuse",
-    "similarity-theorems.core",
-    "Single choice of a leg or the altitude as an integer or simplified radical from the two parts of the hypotenuse, stated in words. Does not assess the proportions with a drawn figure, finding parts from a leg, or proofs of the geometric mean theorems.",
-  ),
-  m(
-    "geo-centroid-median",
-    "triangle-circles.core",
-    "Single choice of a true statement about the two parts of a median cut by the centroid, or the length of one part from the whole median. Does not assess coordinates of the centroid, other triangle centers, or proofs of concurrency.",
-  ),
-  m(
-    "geo-parallel-segment-length",
-    "similarity-theorems.core",
-    "Numeric entry of a whole side of a triangle cut by a parallel segment, or of the length that makes a segment parallel, with integer lengths stated in words. Does not assess a drawn figure, algebraic lengths or proofs of the side-splitter theorem.",
-  ),
-  m(
-    "geo-isosceles-exterior-angle",
-    "triangle-angle-theorems.core",
-    "Numeric entry of an exterior angle of an isosceles triangle with base angles given by linear expressions. Does not assess other triangle types, a drawn figure or written justification.",
-  ),
-  m(
-    "geo-complementary-trig-choice",
-    "complementary-trigonometry.core",
-    "Single choice of the equation implied by a sine equal to a cosine of acute angles, or of the smallest angle of the triangle. Does not assess non-acute angles, solving trigonometric equations in general, or proofs of the cofunction identity.",
-  ),
-  m(
-    "geo-polygon-rotation",
-    "polygon-symmetries.core",
-    "Single choice of the regular polygon (3 to 12 sides) that maps onto itself under one or two stated rotations. Does not assess lines of symmetry, drawn polygons, or irregular figures.",
-  ),
-  m(
-    "geo-area-changing-transformation",
-    "transformation-invariants.core",
-    "Single choice of the coordinate rule that changes a rectangle's area, or that keeps area without keeping congruence. Does not assess the area factor of general linear maps, proofs, or transformations of other figures.",
-  ),
-  m(
-    "geo-section-impossible",
-    "solid-cross-sections.core",
-    "Single choice of the shape that cannot be a plane cross section of a rectangular prism, cylinder or cone. Does not assess naming the section from a described slice, drawing sections, or sections of spheres and pyramids.",
-  ),
-  m(
-    "geo-parallelogram-sufficient",
-    "parallelogram-proofs.core",
-    "Single choice of a sufficient extra condition for a rhombus or a rectangle. Does not assess writing the proof or conditions for squares and kites.",
-  ),
+  m("geo-altitude-hypotenuse", "similarity-theorems.core"),
+  m("geo-centroid-median", "triangle-circles.core"),
+  m("geo-parallel-segment-length", "similarity-theorems.core"),
+  m("geo-isosceles-exterior-angle", "triangle-angle-theorems.core"),
+  m("geo-complementary-trig-choice", "complementary-trigonometry.core"),
+  m("geo-polygon-rotation", "polygon-symmetries.core"),
+  m("geo-area-changing-transformation", "transformation-invariants.core"),
+  m("geo-section-impossible", "solid-cross-sections.core"),
+  m("geo-parallelogram-sufficient", "parallelogram-proofs.core"),
 ];

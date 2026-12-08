@@ -24,5 +24,4 @@ export const circleMeasurementFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} Responses assess the exact rational coefficient of pi with bounded positive givens. Inverse formulas, radians, composite regions, approximations, independently supplied units and contextual modeling require separate assessment.`,
 }));

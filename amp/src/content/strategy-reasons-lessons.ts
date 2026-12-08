@@ -141,28 +141,20 @@ export const strategyReasonsFacetMappings: FacetMapping[] = [
     templateId: "strategy-step-reason",
     facetId: "explain-strategies.core",
     extent: "partial",
-    rationale:
-      "Choosing the place-value or order-and-grouping reason that a step of ten addition and subtraction strategies keeps the same amount, against size, rule, benefit and incomplete-fact reasons. It does not grade an explanation the learner writes or says.",
   },
   {
     templateId: "strategy-flaw",
     facetId: "explain-strategies.core",
     extent: "partial",
-    rationale:
-      "Finding the one line of a three-line strategy that breaks the same amount and choosing what went wrong, across nine documented errors. Both parts must be right. It does not grade a written correction.",
   },
   {
     templateId: "written-method-meaning",
     facetId: "explain-strategies.core",
     extent: "partial",
-    rationale:
-      "Choosing the base-ten blocks that show a carried 1 (a ten or a hundred) or the traded state after a borrow, including a borrow across a zero. This relates the written method to place value; it does not ask the learner to compute or to write the method.",
   },
   {
     templateId: "written-method-reason",
     facetId: "explain-strategies.core",
     extent: "partial",
-    rationale:
-      "Choosing why a one- or two-digit number is lined up under a three-digit number by place. It does not ask the learner to write the column method.",
   },
 ];

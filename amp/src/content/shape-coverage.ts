@@ -11,6 +11,4 @@ export const shapeFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale:
-    "Items show exact drawn figures and ask for a choice or a count. Drawing, building and describing shapes in the learner's own words, and positional language, require separate assessment.",
 }));
