@@ -23,7 +23,7 @@ const evidence = (stage: ArtifactEvidence["stage"]): ArtifactEvidence => ({
   actorId: stage === "independently-reviewed" ? "reviewer" : "writer",
   reference: `review-record:${stage}`,
   checks: ["independent answer verification"],
-  facetIds: [skill.facets[0]!.id],
+  facetIds: skill.facets.map((f) => f.id),
 });
 
 test("catalog presence never implies tested reviewed published or full coverage", () => {
@@ -72,13 +72,11 @@ test("explicit complete facet mapping and digest-bound separate review establish
   const report = buildCoverageManifest({
     ...fixture,
     artifactDigests: { "template.example": sha256 },
-    facetMappings: [
-      {
-        templateId: "example",
-        facetId: skill.facets[0]!.id,
-        extent: "complete",
-      },
-    ],
+    facetMappings: skill.facets.map((f) => ({
+      templateId: "example",
+      facetId: f.id,
+      extent: "complete" as const,
+    })),
     evidence: [
       "generated",
       "tested",

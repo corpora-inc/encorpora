@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { actualFacetMappings } from "../src/content/facet-mappings";
+import { isStandardPracticeMapping } from "../src/content/standard-practice";
 import { problemLesson } from "../src/content/problem-lessons";
 import { lessons } from "../src/content/lessons";
 import { skills } from "../src/curriculum/catalog";
@@ -15,6 +16,11 @@ import {
   templateReplacements,
 } from "../src/math/historical-templates";
 import { answerPathways } from "../src/web/features/practice/answer-pathways";
+
+// The template's own family mapping, without the per-standard practice records.
+const ownFacetMappings = actualFacetMappings.filter(
+  (m) => !isStandardPracticeMapping(m),
+);
 
 const nodes = new Map(skills.map((skill) => [skill.id, skill]));
 // Captured from the original generators before replacing their active IDs.
@@ -144,7 +150,7 @@ test("equation truth has grade-appropriate equality skills, facets and the exist
     assert.equal(templateGrade(template, nodes), grade);
     assert.equal(generateProblem(id, "new-equality").public.skillId, skillId);
     assert.equal(objectiveForSkill(skillId), objective);
-    const facets = actualFacetMappings.filter((m) => m.templateId === id);
+    const facets = ownFacetMappings.filter((m) => m.templateId === id);
     assert.deepEqual(
       facets.map((m) => m.facetId),
       [`${skillId}.core`],
@@ -171,7 +177,7 @@ test("digit-value-ratio is grade-4 place value, and grade 5 keeps four powers-of
     const grade = templateGrade(template, nodes);
     assert.ok(grade >= 5 && grade < 6, `${template.id} grade ${grade}`);
   }
-  const facets = actualFacetMappings.filter(
+  const facets = ownFacetMappings.filter(
     (m) => m.templateId === "digit-value-ratio",
   );
   assert.deepEqual(
@@ -236,7 +242,7 @@ test("times-as-many comparison, two-digit quotients and prime powers sit on the 
     assert.equal(again.public.prompt, problem.public.prompt);
     assert.equal(again.answer, problem.answer);
     assert.ok(objectiveForSkill(skillId), skillId);
-    const facets = actualFacetMappings.filter((m) => m.templateId === id);
+    const facets = ownFacetMappings.filter((m) => m.templateId === id);
     assert.deepEqual(
       facets.map((m) => m.facetId),
       [`${skillId}.core`],
@@ -297,7 +303,7 @@ test("clocks to the minute have their own skill; five-minute clocks ask only fiv
     ],
   );
   assert.deepEqual(
-    actualFacetMappings
+    ownFacetMappings
       .filter((m) => m.templateId === "clock-minute-match")
       .map((m) => m.facetId),
     ["clock-minutes.core"],
