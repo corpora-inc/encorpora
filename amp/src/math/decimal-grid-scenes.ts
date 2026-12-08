@@ -275,7 +275,27 @@ export function gridSet(
     elements.push(arrayOf(`${prefix}w${g}`, 10, 10, [g * 12, y0]));
   if (partial > 0) {
     const x0 = wholes * 12;
-    elements.push(...gridLines(x0, y0));
+    for (let k = 0; k <= 10; k++)
+      elements.push({
+        type: "segment",
+        from: [x0 + k, y0],
+        to: [x0 + k, y0 + 10],
+        stroke: "grid",
+      });
+    elements.push(
+      {
+        type: "segment",
+        from: [x0, y0],
+        to: [x0 + 10, y0],
+        stroke: "ink",
+      },
+      {
+        type: "segment",
+        from: [x0, y0 + 10],
+        to: [x0 + 10, y0 + 10],
+        stroke: "ink",
+      },
+    );
     let left = partial;
     let row = 0;
     while (left > 0) {

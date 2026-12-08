@@ -140,7 +140,11 @@ def handles(public):
     if ident == 'measurement-line-fraction-story':
         return kind == 'figure-choice'
     if ident == 'decimal-grid-read':
-        return prompt.startswith(('A ribbon is ', 'A board is '))
+        return prompt.startswith((
+            'A ribbon is ', 'A board is ',
+            'The circle is one whole',
+            'What is the sum of the decimals shown',
+        ))
     if ident == 'compare-decimals-symbol-blanks':
         return 'same whole' in prompt or prompt.startswith('Maya drank ')
     if ident == 'decimal-multiplication':
@@ -408,6 +412,27 @@ def solve(public):
         require(Fraction(answer).denominator == 1 and 0 <= answer <= 20000, 'Exact whole-unit answer within range')
         return answer
     if ident == 'decimal-grid-read':
+        if prompt.startswith('The circle is one whole'):
+            arcs = [e for e in public['figure']['scene']['elements'] if e.get('type') == 'arc']
+            require(len(arcs) == 10, 'Ten equal sectors')
+            shaded = sum(1 for e in arcs if e.get('fill') == 'accent-fill')
+            require(1 <= shaded <= 9, 'Some sectors are shaded')
+            return Fraction(shaded, 10)
+        if prompt.startswith('What is the sum of the decimals shown'):
+            def cells(prefix):
+                total = 0
+                for element in public['figure']['scene']['elements']:
+                    if not str(element.get('id', '')).startswith(prefix):
+                        continue
+                    if element.get('type') == 'rect':
+                        width, height = element['size']
+                        total += width * height
+                    elif element.get('type') == 'array':
+                        total += element['rows'] * element['columns']
+                return total
+            left, right = cells('a'), cells('b')
+            require(1 <= left <= 299 and 1 <= right <= 299, 'Each set is from 0.01 to 2.99')
+            return Fraction(left + right, 100)
         length = value(re.match(r'A (?:ribbon|board) is (' + NUMBER + ')', prompt)[1])
         return length * 100 if prompt.startswith('A board') else length / 100
     if ident == 'measurement-line-fraction-story':
