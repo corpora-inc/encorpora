@@ -14,6 +14,7 @@ import {
 } from "../src/math/contracts";
 import { guessChance, problemGuessChance } from "../src/math/guess-chance";
 import { problemLesson } from "../src/content/problem-lessons";
+import { clauseExtensions } from "../src/math/clause-extensions";
 import { clauseMethod } from "../src/content/clause-variant-lessons";
 import { typographyIssues } from "./fixtures/math-typography";
 import { buildCoverageManifest } from "../src/content/coverage";
@@ -106,8 +107,13 @@ test("clause variants are reachable, grade their answers, and declare every answ
         "At least 25% of 120 current transformation draws are translations",
       );
     if (clauseFamilies[meta.id]) {
-      // The version before its clause surfaces (later revisions add more).
-      const before = meta.version - 1 - (clauseRevisions[meta.id] ?? 0);
+      // The version before its clause surfaces (later revisions add more, and
+      // so does a clause extension stacked on the families).
+      const before =
+        meta.version -
+        1 -
+        (clauseRevisions[meta.id] ?? 0) -
+        (clauseExtensions[meta.id] ? 1 : 0);
       for (let i = 0; i < 8; i++) {
         const old = generateProblem(meta.id, `stored:${i}`, before);
         assert.ok(

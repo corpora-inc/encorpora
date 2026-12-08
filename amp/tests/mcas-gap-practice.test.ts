@@ -27,6 +27,7 @@ import { actualFacetMappings } from "../src/content/facet-mappings";
 import { isStandardPracticeMapping } from "../src/content/standard-practice";
 import { templateArchetypes } from "../src/curriculum/template-archetypes";
 import { parseSelection } from "../src/math/selection-response";
+import { clauseExtensions } from "../src/math/clause-extensions";
 
 // The template's own family mapping, without the per-standard practice records.
 const ownFacetMappings = actualFacetMappings.filter(
@@ -271,7 +272,14 @@ test("engine generation reaches every template and keeps its capability", () => 
   const ids = new Set(templates.map((t) => t.id));
   for (const id of mcasGapTemplateIds) {
     assert.ok(ids.has(id), `${id} is registered`);
-    const problem = generateProblem(id, "engine-seed");
+    // A clause extension adds its own tasks (figure choices, say) one version
+    // later; the gap builder's own surface is the version below.
+    const meta = templates.find((t) => t.id === id)!;
+    const problem = generateProblem(
+      id,
+      "engine-seed",
+      clauseExtensions[id] ? meta.version - 1 : undefined,
+    );
     assert.equal(problem.public.templateId, id);
     assert.equal(
       problem.public.response.kind,

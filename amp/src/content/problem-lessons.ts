@@ -3,6 +3,11 @@ import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
 import { advancedAlgebraGapEntries } from "../math/advanced-algebra-gap-variants";
 import {
+  beforeCongruenceArcMetadata,
+  congruenceArcEntries,
+} from "../math/congruence-arc-variants";
+import { transformationGapExtensions } from "../math/transformation-gap-clauses";
+import {
   historicalTemplates,
   templateReplacements,
 } from "../math/historical-templates";
@@ -190,18 +195,26 @@ export function problemLesson(
     : clauseVariants[templateId]
       ? 1
       : clauseExtensions[templateId] || clauseFamilies[templateId]
-        ? beforeCircleGapMetadata(template).version - 1
+        ? beforeCircleGapMetadata(beforeCongruenceArcMetadata(template))
+            .version -
+          1 -
+          // Transformation tasks are a clause extension stacked on clause
+          // families: one more version above the families' own.
+          (clauseExtensions[templateId] && clauseFamilies[templateId] ? 1 : 0)
         : circleGapEntries[templateId]?.since !== undefined
           ? circleGapEntries[templateId]!.since - 1
           : advancedAlgebraGapEntries[templateId]?.since !== undefined
             ? advancedAlgebraGapEntries[templateId]!.since - 1
-            : undefined;
+            : congruenceArcEntries[templateId]?.since !== undefined
+              ? congruenceArcEntries[templateId]!.since - 1
+              : undefined;
   // These clause tasks replace the figured number problem the lesson
   // animation teaches. The worked example stays on the reprint unless
   // the learner is already on that clause.
   const classicFigure =
     !!entry ||
     !!clauseFamilies[templateId] ||
+    !!transformationGapExtensions[templateId] ||
     templateId === "number-bond-missing" ||
     templateId === "three-addend-story" ||
     templateId === "unknown-addend-story";

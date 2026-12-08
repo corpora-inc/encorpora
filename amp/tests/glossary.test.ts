@@ -9,6 +9,11 @@ import {
   generateClauseVariant,
 } from "../src/math/clause-variants";
 import { clauseMethods } from "../src/content/clause-methods";
+import {
+  congruenceArcEntries,
+  congruenceArcProblem,
+} from "../src/math/congruence-arc-variants";
+import { congruenceArcMethods } from "../src/content/congruence-arc-methods";
 import { clauseVariantMethods } from "../src/content/clause-variant-methods";
 import { lessons } from "../src/content/lessons";
 import { methods } from "../src/content/problem-methods";
@@ -304,11 +309,14 @@ test("problem lessons keep the terms wire shape and carry the glossary they use"
   )) {
     // Check the original method and each added clause independently. A clause
     // teaches its own terms, rather than the terms of a different exercise.
+    const added = congruenceArcEntries[template.id];
     const version = clauseVariants[template.id]
       ? 1
       : clauseExtensions[template.id]
         ? template.version - 1
-        : template.version;
+        : added
+          ? added.since - 1
+          : template.version;
     const cases = [
       {
         problem: generateProblem(template.id, "glossary-shape", version),
@@ -322,6 +330,18 @@ test("problem lessons keep the terms wire shape and carry the glossary they use"
         problem: generateClauseVariant(template, "glossary-shape", clause)!,
         method: clauseVariantMethods[clause]!,
       })),
+      ...(added
+        ? [
+            {
+              problem: congruenceArcProblem(
+                template,
+                "glossary-shape",
+                added.task,
+              )!,
+              method: congruenceArcMethods[added.task]!,
+            },
+          ]
+        : []),
     ];
     for (const { problem, method } of cases)
       check(

@@ -47,20 +47,8 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         ...meta,
         version: meta.version + 1,
         reprintsFrom: meta.reprintsFrom ?? meta.version,
-        ...(transformationGapExtensions[meta.id]?.capability
-          ? {
-              fallbackCapabilities: meta.fallbackCapabilities ?? {
-                response:
-                  meta.id === "dilation-measure"
-                    ? ("structured-work-v1" as const)
-                    : (meta.requiredResponseCapability ??
-                      ("single-choice-v1" as const)),
-                ...(meta.requiredFigureCapability
-                  ? { figure: meta.requiredFigureCapability }
-                  : {}),
-              },
-            }
-          : {}),
+        // Every added task's format is required for admission: a client
+        // without it is never sent the type (clientCanDraw).
         requiredResponseCapabilities: [
           ...new Set([
             ...(meta.requiredResponseCapabilities ?? []),
