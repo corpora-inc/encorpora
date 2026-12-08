@@ -142,12 +142,12 @@ function phrase(kind: Kind, variable: Letter, r: Random): Phrase {
       value,
       lines: [
         `The sum of ${v} and ${n} adds them: $${show(value, variable)}$.`,
-        `Adding in either order is the same sum. Multiplying, $${show(`${n}*${variable}`, variable)}$, is not that sum.`,
+        `Adding in either order is the same sum. Multiplying, $${show(`${n}${variable}`, variable)}$, is not that sum.`,
       ],
     };
   }
   if (kind === "product") {
-    const value = `${n}*${variable}`;
+    const value = `${n}${variable}`;
     return {
       kind,
       label: `The product of ${n} and ${v}`,
@@ -160,8 +160,8 @@ function phrase(kind: Kind, variable: Letter, r: Random): Phrase {
     };
   }
   if (kind === "twice-sum") {
-    const value = `2*(${variable}+${n})`;
-    const onlyFirst = `2*${variable}+${n}`;
+    const value = `2(${variable}+${n})`;
+    const onlyFirst = `2${variable}+${n}`;
     const onlySecond = `${variable}+${2 * n}`;
     const squared = `${variable}^2+${n}`;
     for (const wrong of [onlyFirst, onlySecond, squared])
@@ -173,7 +173,7 @@ function phrase(kind: Kind, variable: Letter, r: Random): Phrase {
       variable,
       value,
       lines: [
-        `Twice the sum doubles the whole sum. Group ${v} and ${n} first: $${show(value, variable)}$, which is $${show(`2*${variable}+${2 * n}`, variable)}$.`,
+        `Twice the sum doubles the whole sum. Group ${v} and ${n} first: $${show(value, variable)}$, which is $${show(`2${variable}+${2 * n}`, variable)}$.`,
         `Doubling only ${v} gives $${show(onlyFirst, variable)}$. Doubling only ${n} gives $${show(onlySecond, variable)}$. Squaring ${v} is not doubling: $${show(squared, variable)}$.`,
       ],
     };
@@ -195,8 +195,8 @@ function phrase(kind: Kind, variable: Letter, r: Random): Phrase {
     };
   }
   if (kind === "times-difference") {
-    const value = `${k}*(${variable}-${n})`;
-    const onlyFirst = `${k}*${variable}-${n}`;
+    const value = `${k}(${variable}-${n})`;
+    const onlyFirst = `${k}${variable}-${n}`;
     if (same(value, onlyFirst, variable))
       throw new Error(`Times-difference distractor matches ${variable}`);
     return {
@@ -205,14 +205,14 @@ function phrase(kind: Kind, variable: Letter, r: Random): Phrase {
       variable,
       value,
       lines: [
-        `${k} times the difference multiplies the whole difference: $${show(value, variable)}$, which is $${show(`${k}*${variable}-${k * n}`, variable)}$.`,
+        `${k} times the difference multiplies the whole difference: $${show(value, variable)}$, which is $${show(`${k}${variable}-${k * n}`, variable)}$.`,
         `Multiplying only ${v} gives $${show(onlyFirst, variable)}$. The ${n} is inside the difference, so ${k} multiplies it too.`,
       ],
     };
   }
   if (kind === "times-sum") {
-    const value = `${k}*(${variable}+${n})`;
-    const onlyFirst = `${k}*${variable}+${n}`;
+    const value = `${k}(${variable}+${n})`;
+    const onlyFirst = `${k}${variable}+${n}`;
     if (same(value, onlyFirst, variable))
       throw new Error(`Times-sum distractor matches ${variable}`);
     return {
@@ -221,7 +221,7 @@ function phrase(kind: Kind, variable: Letter, r: Random): Phrase {
       variable,
       value,
       lines: [
-        `${k} times the sum multiplies the whole sum: $${show(value, variable)}$, which is $${show(`${k}*${variable}+${k * n}`, variable)}$.`,
+        `${k} times the sum multiplies the whole sum: $${show(value, variable)}$, which is $${show(`${k}${variable}+${k * n}`, variable)}$.`,
         `Multiplying only ${v} gives $${show(onlyFirst, variable)}$. The ${n} stays outside that product.`,
       ],
     };
@@ -246,9 +246,9 @@ function phrase(kind: Kind, variable: Letter, r: Random): Phrase {
     };
   }
   const factor = k === n ? (k === 12 ? 2 : k + 1) : k;
-  const value = `${factor}*${variable}+${n}`;
-  const swapped = `${n}*${variable}+${factor}`;
-  const grouped = `${factor}*(${variable}+${n})`;
+  const value = `${factor}${variable}+${n}`;
+  const swapped = `${n}${variable}+${factor}`;
+  const grouped = `${factor}(${variable}+${n})`;
   if (same(value, swapped, variable) || same(value, grouped, variable))
     throw new Error(`More-than-times distractor matches ${variable}`);
   return {
@@ -287,7 +287,11 @@ export function operationPhrases(seed: string): GeneratedProblem {
   const built = fieldsWork(steps, "build", r, "Your work");
   const surface = workSurface(built, {
     prompt: `Write an expression for each phrase. ${phrases.map((item) => item.label).join(". ")}.`,
-    hint: `Quotient means the result of division. In “${phrases[0]!.label}”, decide which quantity comes first. If a whole sum or difference is multiplied or divided, group it.`,
+    hint: `${
+      phrases.some((item) => item.kind.startsWith("quotient"))
+        ? "Quotient means the result of division. "
+        : ""
+    }In “${phrases.find((item) => ORDER_SENSITIVE.includes(item.kind))!.label}”, decide which quantity comes first. If a whole sum or difference is multiplied or divided, group it.`,
     explanation: [
       "Translate each phrase by itself. Name the operation, then which quantity comes first.",
       ...phrases.flatMap((item) => item.lines),

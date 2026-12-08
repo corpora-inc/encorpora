@@ -67,17 +67,17 @@ const phraseValue = (label: string): { value: string; variable: string } => {
     take(new RegExp(`^The quotient of (${letter}) and (${number})$`), (v, n) => `${v}/${n}`, 1) ??
     take(new RegExp(`^The quotient of (${number}) and (${letter})$`), (n, v) => `${n}/${v}`, 2) ??
     take(new RegExp(`^The sum of (${letter}) and (${number})$`), (v, n) => `${v}+${n}`, 1) ??
-    take(new RegExp(`^The product of (${number}) and (${letter})$`), (n, v) => `${n}*${v}`, 2) ??
-    take(new RegExp(`^Twice the sum of (${letter}) and (${number})$`), (v, n) => `2*(${v}+${n})`, 1) ??
+    take(new RegExp(`^The product of (${number}) and (${letter})$`), (n, v) => `${n}${v}`, 2) ??
+    take(new RegExp(`^Twice the sum of (${letter}) and (${number})$`), (v, n) => `2(${v}+${n})`, 1) ??
     take(new RegExp(`^Half the sum of (${letter}) and (${number})$`), (v, n) => `(${v}+${n})/2`, 1) ??
     take(
       new RegExp(`^(${number}) times the difference of (${letter}) and (${number})$`),
-      (k, v, n) => `${k}*(${v}-${n})`,
+      (k, v, n) => `${k}(${v}-${n})`,
       2,
     ) ??
     take(
       new RegExp(`^(${number}) times the sum of (${letter}) and (${number})$`),
-      (k, v, n) => `${k}*(${v}+${n})`,
+      (k, v, n) => `${k}(${v}+${n})`,
       2,
     ) ??
     take(
@@ -87,7 +87,7 @@ const phraseValue = (label: string): { value: string; variable: string } => {
     ) ??
     take(
       new RegExp(`^(${number}) more than (${number}) times (${letter})$`),
-      (n, k, v) => `${k}*${v}+${n}`,
+      (n, k, v) => `${k}${v}+${n}`,
       3,
     ) ??
     assert.fail(`Unread phrase ${label}`)
@@ -115,7 +115,10 @@ test("operation phrases translate three phrases and grade equivalent forms only"
     assert.equal(response.mode, "build");
     assert.equal(response.rows.length, 3);
     assert.match(problem.public.prompt, /^Write an expression for each phrase\. /);
-    assert.match(problem.hint, /Quotient means the result of division/);
+    const quotient = response.rows.some((row) => row.label!.startsWith("The quotient"));
+    assert.equal(/Quotient means the result of division/.test(problem.hint), quotient, problem.hint);
+    const named = /In “(.+?)”/.exec(problem.hint)?.[1];
+    assert.ok(named && isOrderSensitive(named), problem.hint);
     const rows = response.rows.map((row) => phraseValue(row.label!));
     assert.equal(new Set(rows.map((row) => row.variable)).size, 3);
     assert.ok(response.rows.some((row) => isGrouped(row.label!)));
@@ -132,7 +135,7 @@ test("operation phrases translate three phrases and grade equivalent forms only"
     const swapped = entered.map((cell, index) => {
       if (index !== 0) return cell;
       const row = rows[0]!;
-      if (row.value.includes("-") && !row.value.includes("*") && !row.value.includes("/")) {
+      if (row.value.includes("-") && !row.value.includes("(") && !row.value.includes("/")) {
         const [left, right] = row.value.split("-");
         return [`${right}-${left}`];
       }
