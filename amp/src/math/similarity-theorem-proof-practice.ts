@@ -48,7 +48,7 @@ function theoremCase(r: Random, config: Config): TheoremCase {
   const reasonsByKey: Record<string, string> = {
     ...REASONS,
     parallelConverse:
-      "If corresponding angles are congruent, the lines are parallel",
+      "If corresponding angles are congruent, then the lines are parallel",
     midsegment: "Midsegment theorem",
     pythagorean: "Pythagorean theorem",
     sasIncluded:
@@ -61,8 +61,10 @@ function theoremCase(r: Random, config: Config): TheoremCase {
       "Take reciprocals, add 1 to each side, and use segment addition",
     aaA: `AA: both triangles have a right angle, and they share $${ang(B, A, C)}$`,
     aaB: `AA: both triangles have a right angle, and they share $${ang(A, B, C)}$`,
-    legA: `Corresponding sides are proportional: $${ratio(`${A}${C}`, `${A}${B}`, `${A}${D}`, `${A}${C}`)}$. Cross-multiply`,
-    legB: `Corresponding sides are proportional: $${ratio(`${B}${C}`, `${A}${B}`, `${B}${D}`, `${B}${C}`)}$. Cross-multiply`,
+    // One reason for both legs: the learner finds the proportion each
+    // similarity gives instead of matching the letters of a written one.
+    legRatio:
+      "Corresponding sides of similar triangles are proportional; cross-multiply",
     addFactor: `Add the two equations and factor out $${A}${B}$`,
     segmentSum: `Segment addition: $${A}${D}+${B}${D}=${A}${B}$`,
   };
@@ -100,13 +102,13 @@ function theoremCase(r: Random, config: Config): TheoremCase {
         { key: "simB", tex: second, claim: { aaB: [[]] } },
         {
           key: "legA",
-          tex: math(`${squareA}=${A}${B}\\cdot${A}${D}`),
-          claim: { legA: [["simA"]] },
+          tex: math(`${squareA}=${A}${B}\\cdot ${A}${D}`),
+          claim: { legRatio: [["simA"]] },
         },
         {
           key: "legB",
-          tex: math(`${squareB}=${A}${B}\\cdot${B}${D}`),
-          claim: { legB: [["simB"]] },
+          tex: math(`${squareB}=${A}${B}\\cdot ${B}${D}`),
+          claim: { legRatio: [["simB"]] },
         },
         {
           key: "sum",
@@ -116,7 +118,7 @@ function theoremCase(r: Random, config: Config): TheoremCase {
         { key: "goal", tex: goal, claim: { segmentSum: [["sum"]] } },
         {
           key: "altitudeForLeg",
-          tex: math(`${squareA}=${A}${D}\\cdot${D}${B}`),
+          tex: math(`${squareA}=${A}${D}\\cdot ${D}${B}`),
           claim: {},
         },
         {
@@ -133,19 +135,19 @@ function theoremCase(r: Random, config: Config): TheoremCase {
       reasons: [
         "aaA",
         "aaB",
-        "legA",
-        "legB",
+        "legRatio",
         "addFactor",
         "segmentSum",
         "pythagorean",
         "sas",
         "isosceles",
+        "corresponding",
       ],
       path: [
         ["simA", "aaA"],
         ["simB", "aaB"],
-        ["legA", "legA"],
-        ["legB", "legB"],
+        ["legA", "legRatio"],
+        ["legB", "legRatio"],
         ["sum", "addFactor"],
         ["goal", "segmentSum"],
       ],
@@ -169,6 +171,7 @@ function theoremCase(r: Random, config: Config): TheoremCase {
       hint: `From the $90^\\circ$ corner at $${C}$, altitude $${overline(C, D)}$ cuts $${tri(A, B, C)}$ into two smaller right triangles. Each shares an acute angle with $${tri(A, B, C)}$.`,
       why: [
         "Each small triangle is similar to the large one. Each leg squared equals the hypotenuse times the piece next to that leg. The two pieces add up to the hypotenuse.",
+        `From $${tri(A, C, D)}\\sim${tri(A, B, C)}$, $${ratio(`${A}${C}`, `${A}${B}`, `${A}${D}`, `${A}${C}`)}$. From $${tri(C, B, D)}\\sim${tri(A, B, C)}$, $${ratio(`${B}${C}`, `${A}${B}`, `${B}${D}`, `${B}${C}`)}$.`,
       ],
     };
   }

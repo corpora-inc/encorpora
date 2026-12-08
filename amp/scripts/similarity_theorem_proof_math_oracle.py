@@ -294,7 +294,7 @@ class Proof:
             rule(whole, "Corresponding sides of similar triangles are proportional", similar)
             rule(expanded, "Segment addition: $AB=AD+DB$ and $AC=AE+EC$", whole)
             rule(parts, "Split each fraction, subtract 1 from each side, and take reciprocals", expanded)
-            unused = {"Alternate interior angles of parallel lines are congruent", "SAS similarity", "If corresponding angles are congruent, the lines are parallel"}
+            unused = {"Alternate interior angles of parallel lines are congruent", "SAS similarity", "If corresponding angles are congruent, then the lines are parallel"}
         elif self.config == "converse":
             shared = r"\angle DAE\cong\angle BAC"
             rule(parts, "Given")
@@ -302,7 +302,7 @@ class Proof:
             rule(shared, "Reflexive property of congruence")
             rule(similar, "SAS similarity: two pairs of sides are proportional and the included angles are congruent", whole, shared)
             rule(angle, "Corresponding angles of similar triangles are congruent", similar)
-            rule(parallel, "If corresponding angles are congruent, the lines are parallel", angle)
+            rule(parallel, "If corresponding angles are congruent, then the lines are parallel", angle)
             unused = {"AA: two pairs of congruent angles make triangles similar", "Corresponding angles of parallel lines are congruent", "Midsegment theorem"}
         else:
             left = r"\triangle ACD\sim\triangle ABC"
@@ -315,11 +315,14 @@ class Proof:
             require(self.equal_angles("CAD", "CAB") and self.equal_angles("CBD", "ABC"), "The acute angles are shared")
             rule(left, "AA: both triangles have a right angle, and they share $\\angle BAC$")
             rule(right, "AA: both triangles have a right angle, and they share $\\angle ABC$")
-            rule(left_square, "Corresponding sides are proportional: $\\frac{AC}{AB}=\\frac{AD}{AC}$. Cross-multiply", left)
-            rule(right_square, "Corresponding sides are proportional: $\\frac{BC}{AB}=\\frac{BD}{BC}$. Cross-multiply", right)
+            # One generic reason serves both legs, so the bank names no
+            # proportion a learner could match by its letters.
+            proportional = "Corresponding sides of similar triangles are proportional; cross-multiply"
+            rule(left_square, proportional, left)
+            rule(right_square, proportional, right)
             rule(added, "Add the two equations and factor out $AB$", left_square, right_square)
             rule("AC^2+BC^2=AB^2", "Segment addition: $AD+BD=AB$", added)
-            unused = {"Pythagorean theorem", "SAS similarity", "Base angles of an isosceles triangle are congruent"}
+            unused = {"Pythagorean theorem", "SAS similarity", "Base angles of an isosceles triangle are congruent", "Corresponding angles of parallel lines are congruent"}
         require(set(out) == self.true_ids, "The theorem graph contains all and only true statements")
         used_reasons = {reason for reasons in out.values() for reason in reasons}
         require({label for key, label in self.reasons.items() if key not in used_reasons} == unused, "All extra reasons represent the intended unsupported or circular arguments")

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import test from "node:test";
+import katex from "katex";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { clientCanDraw, generatedProblemSchema } from "../src/math/contracts";
@@ -43,6 +44,15 @@ test("similarity theorem proofs: 200 seeds per task and mode have valid unique b
     assert.equal(gradeAnswer(p, p.answer), true);
     assert.equal(p.public.templateVersion, 1);
     assert.equal(p.public.skillId, "similarity-theorems");
+    // Every formula the learner reads must typeset (e.g. "\cdot AD", never
+    // "\cdotAD", which KaTeX reads as one unknown command).
+    for (const text of [
+      p.public.prompt,
+      ...p.explanation,
+      ...r.banks.flatMap((b) => b.options.map((o) => o.label)),
+    ])
+      for (const m of text.matchAll(/\$([^$]+)\$/g))
+        katex.renderToString(m[1]!, { throwOnError: true });
     for (const bank of r.banks) {
       assert.equal(bank.options.length, 9);
       assert.equal(new Set(bank.options.map((o) => o.id)).size, 9);
