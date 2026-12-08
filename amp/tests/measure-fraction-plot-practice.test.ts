@@ -11,6 +11,12 @@ import { clientCanDraw, generatedProblemSchema } from "../src/math/contracts";
 import { random } from "../src/math/distribution-practice";
 import { layoutScene } from "../src/math/scene/layout";
 import { gradeAnswer } from "../src/math/engine";
+import { fixedHint, unnamedGivens } from "./fixtures/hint-rules";
+
+test("measurement hints name the instance's stated givens", () => {
+  assert.equal(fixedHint("measure-fraction-plot"), false);
+  assert.equal(unnamedGivens("measure-fraction-plot"), false);
+});
 
 test("200 seeds each in halves and fourths: exact independent counts, choices, misconceptions and layout", () => {
   const seen = { halves: 0, fourths: 0 };

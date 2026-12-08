@@ -180,7 +180,7 @@ export function measurementProblem(
       fixed: ["0", "1", "2", "3", "4"],
     })),
     figure: { kind: "scene", scene: figure },
-    hint: `Each inch is cut into ${d} equal parts, so each small space is 1/${d} inch. Start with ${name} 1: count whole inches, then the small spaces after the last whole inch. Which plot mark names that length?`,
+    hint: `Measure the ${ticks.length} ${noun}s one at a time. Each inch is cut into ${d} equal parts, so each small space is 1/${d} inch. Start with ${name} 1: count whole inches, then the small spaces after the last whole inch. Which plot mark names that length?`,
     explanation: [
       ...ticks.map((t, i) => {
         const whole = Math.floor(t / d),
