@@ -81,6 +81,7 @@ export { family as pythagoreanProofs } from "./pythagorean-proofs";
 export { family as quadraticModelChain } from "./quadratic-model-chain";
 export { family as quantityPairBlanks } from "./quantity-pair-blanks";
 export { family as rationalExponentMeaning } from "./rational-exponent-meaning";
+export { family as rationalModelFeatures } from "./rational-model-features";
 export { family as reasonableMeasure } from "./reasonable-measure";
 export { family as regentsAlgebraOneData } from "./regents-algebra-one-data";
 export { family as regentsAlgebraOneExpressions } from "./regents-algebra-one-expressions";

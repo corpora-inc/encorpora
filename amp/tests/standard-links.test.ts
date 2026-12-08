@@ -12,7 +12,6 @@ const knownGaps: readonly string[] = [
   "fraction-line-plots 3.MD.B.4",
   "independent-events HSS.CP.B.7",
   "name-shapes K.G.A.1",
-  "rational-function-behavior HSF.IF.B.4",
   "similarity-theorems HSG.SRT.B.4",
 ];
 
