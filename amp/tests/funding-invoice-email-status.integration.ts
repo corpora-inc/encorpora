@@ -67,7 +67,7 @@ test(
       assert.equal((await list("amp|unverified")).statusCode, 403);
       assert.deepEqual((await list("amp|other")).json(), {
         invoices: [],
-        pendingAccessUsed: [],
+        pendingAccessLimits: [],
       });
       const own = async () => {
         const response = await list("amp|owner");
@@ -110,7 +110,7 @@ test(
       assert.equal(claimed.emailStatus, "sent");
       assert.deepEqual((await list("amp|other")).json(), {
         invoices: [],
-        pendingAccessUsed: [],
+        pendingAccessLimits: [],
       });
       await pool.query(
         "DELETE FROM amp_funding_invoice_outbox WHERE invoice_id=$1",

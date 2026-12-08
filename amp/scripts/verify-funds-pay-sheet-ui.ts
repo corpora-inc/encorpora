@@ -3,21 +3,24 @@
  * invoice page after it, for the two accounts it can be (docs/funded-
  * purchases.md, "Access while payment is pending"):
  *
- * - fresh: the account has not had its one access while Arizona ESA pays,
- *   so the strip and the note under Create invoice say practice starts at
- *   once, and the invoice page says the learner has full access now;
- * - used: an earlier invoice started that access and was cancelled, so
- *   nothing promises access: the note says the invoice is emailed and
- *   practice starts when the program pays, and the invoice page says so
- *   without a Start learning button.
+ * - fresh: an invoice starts access while Arizona ESA pays, so the strip
+ *   and the note under Create invoice say practice starts at once, and the
+ *   invoice page says the learner has full access now;
+ * - limit: three earlier invoices started that access and were cancelled
+ *   unpaid (the limit, pending-access.ts), so nothing promises access: the
+ *   note says the invoice is emailed and practice starts when the program
+ *   pays, and the invoice page says so without a Start learning button.
+ *
+ * And the public invoice form, signed out: it may promise a start today,
+ * and names no one.
  *
  * The server answers which with the account's invoices
- * (`pendingAccessUsed`), held back here so it arrives late: the sheet shows
+ * (`pendingAccessLimits`), held back here so it arrives late: the sheet shows
  * its placeholder, then the right words, with no layout shift and no
  * sideways scroll, at each width and theme. Synthetic accounts on the local
  * purchase preview only; every browser is marked driven and sealed from
- * production (scripts/lib/driven-browser.ts). Two invoices are made, both in
- * the preview's own database.
+ * production (scripts/lib/driven-browser.ts). Every invoice is made in the
+ * preview's own database.
  *
  *   AMP_TEST_DATABASE_URL=postgres://…/amp_test npx tsx scripts/verify-funds-pay-sheet-ui.ts \
  *     [--widths 320,390,768,1280] [--themes light,dark] [--out dir] [--port 5126]
@@ -28,6 +31,7 @@ import { chromium as rawChromium, type Page } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import { markDriven, sealedFromProduction } from "./lib/driven-browser";
 import { purchasePreview } from "./purchase-preview-fixture";
+import { FUNDED_PENDING_LIMIT } from "../src/funding-purchase/pending-access";
 
 const argument = (name: string) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -52,12 +56,12 @@ const check = (label: string, ok: boolean, detail: unknown = "") => {
   else failures.push(`${label}: ${JSON.stringify(detail).slice(0, 400)}`);
 };
 
-type State = "fresh" | "used";
+type State = "fresh" | "limit";
 const personas: Record<State, (typeof fixture.personas)[number]> = {
   fresh: fixture.personas.find((entry) => entry.key === "invoice")!,
-  used: fixture.personas.find((entry) => entry.key === "returning")!,
+  limit: fixture.personas.find((entry) => entry.key === "returning")!,
 };
-const NAMES: Record<State, string> = { fresh: "Casey", used: "Jordan" };
+const NAMES: Record<State, string> = { fresh: "Casey", limit: "Jordan" };
 for (const persona of Object.values(personas))
   await db.query(
     `INSERT INTO amp_account_programs(account_id,program,source) VALUES($1,'az-esa','account')
@@ -65,9 +69,9 @@ for (const persona of Object.values(personas))
     [persona.accountId],
   );
 
-/** The used account's history, through the real routes: an invoice that
- * started its access, then was cancelled. */
-async function useAccessOnce(persona: (typeof fixture.personas)[number]) {
+/** The limit account's history, through the real routes: an invoice that
+ * started its access, then was cancelled unpaid. */
+async function startAndCancel(persona: (typeof fixture.personas)[number]) {
   const headers = { origin, authorization: `Bearer ${persona.token}` };
   const offers = await app.inject(
     "/api/v1/funding/invoice-offers?program=az-esa",
@@ -110,7 +114,8 @@ async function useAccessOnce(persona: (typeof fixture.personas)[number]) {
   });
   assert.equal(cancel.statusCode, 200, cancel.body);
 }
-await useAccessOnce(personas.used);
+for (let i = 0; i < FUNDED_PENDING_LIMIT; i++)
+  await startAndCancel(personas.limit);
 for (const [state, persona] of Object.entries(personas) as [
   State,
   (typeof personas)[State],
@@ -122,8 +127,11 @@ for (const [state, persona] of Object.entries(personas) as [
   check(
     `${state}: the server says what the invoice gives`,
     JSON.stringify(
-      (listed.json() as { pendingAccessUsed: string[] }).pendingAccessUsed,
-    ) === JSON.stringify(state === "used" ? ["az-esa"] : []),
+      (listed.json() as { pendingAccessLimits: unknown[] }).pendingAccessLimits,
+    ) ===
+      JSON.stringify(
+        state === "limit" ? [{ programId: "az-esa", learnerId: null }] : [],
+      ),
     listed.body,
   );
 }
@@ -203,7 +211,7 @@ const words = (text: string) => text.replace(/\s+/g, " ").trim();
 
 const STRIP: Record<State, string[]> = {
   fresh: ["Create the invoice", "Start right away", "Your program pays"],
-  used: ["Create the invoice", "Your program pays", "Full access starts"],
+  limit: ["Create the invoice", "Your program pays", "Full access starts"],
 };
 const note = (state: State, email: string) =>
   state === "fresh"
@@ -364,9 +372,41 @@ async function invoicePage(
   await context.close();
 }
 
+/** The public invoice form (`/invoice/arizona-esa`), signed out: it may
+ * promise a start today, and names no one ("your child"). */
+async function guestForm(width: number, theme: string) {
+  const at = `guest form ${width} ${theme}`;
+  const context = await browser.newContext({
+    viewport: { width, height: heightFor(width) },
+    colorScheme: theme as "light" | "dark",
+    ...sealedFromProduction(),
+  });
+  await markDriven(context);
+  const page = await context.newPage();
+  page.setDefaultTimeout(30_000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${origin}/invoice/arizona-esa`);
+  await page.getByRole("heading", { name: "Get your AMP invoice" }).waitFor();
+  await themed(page, theme);
+  await settled(page);
+  const text = words(await page.locator("body").innerText());
+  check(
+    `${at}: starts today, names no one`,
+    text.includes("Start today. No card needed.") && !/your child/i.test(text),
+    text,
+  );
+  check(`${at}: no sideways scroll`, (await sideways(page)) <= 1);
+  check(`${at}: no page errors`, errors.length === 0, errors);
+  await shot(page, `guest-form-${width}-${theme}`);
+  await context.close();
+}
+
 try {
+  for (const width of WIDTHS)
+    for (const theme of THEMES) await guestForm(width, theme);
   const paths: Partial<Record<State, string>> = {};
-  for (const state of ["fresh", "used"] as const) {
+  for (const state of ["fresh", "limit"] as const) {
     for (const width of WIDTHS)
       for (const theme of THEMES) await sheet(state, width, theme);
     paths[state] = await create(state);

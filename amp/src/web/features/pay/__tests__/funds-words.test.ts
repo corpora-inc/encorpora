@@ -65,11 +65,23 @@ test("after it, nothing promises access: the invoice is emailed and practice sta
   );
 });
 
-test("the server's list of programs already used decides it, per program", () => {
-  const history = { pendingAccessUsed: ["az-esa"] };
+test("the server's limits decide it, per program and learner", () => {
+  const history = {
+    pendingAccessLimits: [
+      { programId: "az-esa", learnerId: null },
+      { programId: "nh-efa", learnerId: "pip" },
+    ],
+  };
+  expect(invoiceStartsPractice(history, "az-esa", "pip")).toBe(false);
   expect(invoiceStartsPractice(history, "az-esa")).toBe(false);
+  expect(invoiceStartsPractice(history, "nh-efa", "pip")).toBe(false);
+  expect(invoiceStartsPractice(history, "nh-efa", "sam")).toBe(true);
+  // No learner chosen yet: only a limit for every learner counts.
   expect(invoiceStartsPractice(history, "nh-efa")).toBe(true);
-  expect(invoiceStartsPractice({ pendingAccessUsed: [] }, "az-esa")).toBe(true);
+  expect(invoiceStartsPractice(history, "ar-efa", "pip")).toBe(true);
+  expect(invoiceStartsPractice({ pendingAccessLimits: [] }, "az-esa")).toBe(
+    true,
+  );
   // Before a program is chosen there is no invoice to promise anything of.
   expect(invoiceStartsPractice(history, undefined)).toBe(true);
 });

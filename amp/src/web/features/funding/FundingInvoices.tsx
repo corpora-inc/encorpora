@@ -85,11 +85,11 @@ export const confirmsOnBilling = (
   verified: boolean,
   me: { signedIn: boolean; next?: string } | undefined,
 ) => !verified && !!me?.signedIn && me.next === "start";
-/** The account's invoices not yet tied to a learner, and the programs whose
- * one access while they pay it has had (`pendingAccessUsed`: an invoice for
- * one of them starts practice once the program pays, not at once). Billing's
- * route loads them ahead; the pay sheet waits for them before it says what
- * its invoice gives. */
+/** The account's invoices not yet tied to a learner, and where it is at the
+ * limit of unpaid access while a program pays (`pendingAccessLimits`: a
+ * program, or a program for one learner; an invoice there starts practice
+ * once the program pays, not at once). Billing's route loads them ahead; the
+ * pay sheet waits for them before it says what its invoice gives. */
 export const invoiceHistoryOptions = (session: AuthSession) =>
   queryOptions({
     queryKey: qk.account(session.accountId, "funding-invoice-history"),
@@ -98,17 +98,39 @@ export const invoiceHistoryOptions = (session: AuthSession) =>
         "/funding/invoices",
         z.object({
           invoices: z.array(intent),
-          pendingAccessUsed: z.array(z.string()).default([]),
+          pendingAccessLimits: z
+            .array(
+              z.object({
+                programId: z.string(),
+                learnerId: z.string().nullable(),
+              }),
+            )
+            .default([]),
         }),
         { token: session.token, signal },
       ),
   });
-/** Whether an invoice for `programId` starts practice at once: not after the
- * account's one access while that program pays. */
+/** Whether an invoice for `programId` starts practice at once: not where the
+ * account is at the limit of unpaid access, for every learner or for this
+ * one. With no learner chosen yet, only a limit for every learner counts. */
 export const invoiceStartsPractice = (
-  history: { pendingAccessUsed?: readonly string[] } | undefined,
+  history:
+    | {
+        pendingAccessLimits?: readonly {
+          programId: string;
+          learnerId: string | null;
+        }[];
+      }
+    | undefined,
   programId: string | undefined,
-) => !programId || !history?.pendingAccessUsed?.includes(programId);
+  learnerId?: string,
+) =>
+  !programId ||
+  !history?.pendingAccessLimits?.some(
+    (limit) =>
+      limit.programId === programId &&
+      (limit.learnerId === null || limit.learnerId === learnerId),
+  );
 export function FundingInvoices({
   verified = true,
   exclude,
@@ -360,6 +382,7 @@ export function FundingInvoices({
         const startsNow = invoiceStartsPractice(
           invoices.data,
           i.offer.programId,
+          selected || undefined,
         );
         return (
           <article key={i.id} className={styles.invoice}>

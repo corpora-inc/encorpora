@@ -131,9 +131,10 @@ export async function registerFundingPurchaseRoutes(
             offer: presentOffer(intent.offer),
           }),
         ),
-        // The programs whose access while they pay this account has had: the
-        // pay sheet promises practice at the invoice only for the others.
-        pendingAccessUsed: history.pendingAccessUsed,
+        // Where this account is at the limit of unpaid access (a program, or
+        // a program for one learner): the pay sheet promises practice at the
+        // invoice everywhere else.
+        pendingAccessLimits: history.pendingAccessLimits,
       };
     });
     scope.post("/api/v1/funding/invoices/:id/discard", async (request) => {

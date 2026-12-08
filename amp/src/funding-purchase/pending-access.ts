@@ -2,11 +2,30 @@ import type { Pool, PoolClient } from "pg";
 
 /*
  * Access while a program pays (docs/funded-purchases.md, "Access while
- * payment is pending") is once per program for an account and for its
- * address: `amp_funded_pending_eligibility`, written when an invoice's claim
- * starts it (access-grants/repository.ts). These are the one read of it, so
- * every screen and mail that says what an invoice gives says the same thing.
+ * payment is pending"). The founder, 2026-12-07: "We can be as generous as
+ * possible of granting access when someone gets an invoice and then we just
+ * nag them and cut them off if they don't get us paid."
+ *
+ * So every invoice connected to a learner starts temporary access, renewals
+ * included, with one guard against looping it for free. Count, for a program,
+ * the accesses the account and its address started that were never paid,
+ * since that program's last verified payment for them: those that ended
+ * (expired or cancelled), plus those still running for the learner the new
+ * invoice is for. At FUNDED_PENDING_LIMIT, a new invoice starts practice only
+ * when the program pays. Accesses still running for other learners do not
+ * count, so each child of a family can start one at once.
+ *
+ * `amp_funded_pending_eligibility` keeps one row per access started
+ * (access-grants/repository.ts writes it); a verified payment is a ClassWallet
+ * payment row that has not stopped. These functions are the one read of both,
+ * so every screen and mail that says what an invoice gives says the same.
  */
+
+/** Unpaid accesses, per program, after which a new invoice starts practice
+ * only when the program pays. One learner gets at most this many, each at
+ * most 60 days from its invoice (14 unless reported submitted), so at most
+ * 180 days of practice per program without a payment. */
+export const FUNDED_PENDING_LIMIT = 3;
 
 type Db = Pick<Pool | PoolClient, "query">;
 
@@ -18,32 +37,105 @@ export interface PendingAccessHolder {
   email: string;
 }
 
-const USED = `SELECT DISTINCT e.program_id FROM amp_funded_pending_eligibility e
-  WHERE e.account_id=$1 OR e.recipient_email=lower(btrim($2))
-     OR e.account_id IN (SELECT 'amp|' || u.id FROM amp_auth_users u
-       WHERE lower(btrim(u.email))=lower(btrim($2)) AND u."emailVerified")`;
-
-/** The programs whose access while it pays this account or address has
- * already had: an invoice for one of them starts practice only once the
- * program pays. */
-export async function pendingAccessUsedPrograms(
-  db: Db,
-  holder: PendingAccessHolder,
-): Promise<string[]> {
-  const rows = await db.query<{ program_id: string }>(USED, [
-    holder.accountId ?? null,
-    holder.email,
-  ]);
-  return rows.rows.map((row) => row.program_id).sort();
+/** Per program: started and unpaid accesses since the program's last
+ * verified payment, split into ended ones and running ones per learner. */
+export interface UnpaidPendingAccess {
+  ended: number;
+  running: Map<string, number>;
 }
 
-/** Whether this account or address has already had access while `programId`
- * pays. */
-export async function pendingAccessUsed(
+const UNPAID = `WITH holder AS (
+    SELECT $1::text AS id WHERE $1::text IS NOT NULL
+    UNION SELECT 'amp|' || u.id FROM amp_auth_users u
+      WHERE lower(btrim(u.email))=lower(btrim($2)) AND u."emailVerified"),
+  started AS (
+    SELECT e.program_id,e.invoice_id,e.used_at FROM amp_funded_pending_eligibility e
+    WHERE e.account_id IN (SELECT id FROM holder) OR e.recipient_email=lower(btrim($2))),
+  paid AS (
+    SELECT p.invoice_id,p.received_at,
+      COALESCE(r.offer_snapshot,i.offer_snapshot)->>'programId' AS program_id
+    FROM amp_classwallet_payments p
+    LEFT JOIN amp_funding_requests r ON r.id=p.invoice_id
+    LEFT JOIN amp_funding_invoice_intents i ON i.id=p.invoice_id
+    WHERE p.stopped_at IS NULL AND (r.account_id IN (SELECT id FROM holder)
+      OR i.parent_email=lower(btrim($2)) OR i.claimed_account_id IN (SELECT id FROM holder)
+      OR p.invoice_id IN (SELECT invoice_id FROM started)))
+  SELECT s.program_id,run.learner_id,count(*)::int AS unpaid FROM started s
+  LEFT JOIN LATERAL (SELECT g.learner_id FROM amp_access_gifts g
+    JOIN amp_grants gr ON gr.id=g.grant_id
+    WHERE g.funding_invoice_id=s.invoice_id AND g.revoked_at IS NULL
+      AND gr.status='active' AND gr.ends_at>now() LIMIT 1) run ON true
+  WHERE NOT EXISTS (SELECT 1 FROM paid WHERE paid.invoice_id=s.invoice_id)
+    AND NOT EXISTS (SELECT 1 FROM amp_funding_requests r WHERE r.id=s.invoice_id AND r.order_id IS NOT NULL)
+    AND s.used_at>COALESCE((SELECT max(paid.received_at) FROM paid
+      WHERE paid.program_id=s.program_id),'-infinity')
+  GROUP BY s.program_id,run.learner_id`;
+
+/** Per program, this account's or address's unpaid accesses. */
+export async function unpaidPendingAccess(
   db: Db,
-  holder: PendingAccessHolder & { programId: string },
+  holder: PendingAccessHolder,
+): Promise<Map<string, UnpaidPendingAccess>> {
+  const rows = await db.query<{
+    program_id: string;
+    learner_id: string | null;
+    unpaid: number;
+  }>(UNPAID, [holder.accountId ?? null, holder.email]);
+  const programs = new Map<string, UnpaidPendingAccess>();
+  for (const row of rows.rows) {
+    const program = programs.get(row.program_id) ?? {
+      ended: 0,
+      running: new Map(),
+    };
+    if (row.learner_id) program.running.set(row.learner_id, row.unpaid);
+    else program.ended += row.unpaid;
+    programs.set(row.program_id, program);
+  }
+  return programs;
+}
+
+/** Where a new invoice starts practice only when the program pays: a program
+ * for every learner (`learnerId` null), or a program for one learner. */
+export interface PendingAccessLimit {
+  programId: string;
+  learnerId: string | null;
+}
+
+/** Every program, and program and learner, at the limit. */
+export async function pendingAccessLimits(
+  db: Db,
+  holder: PendingAccessHolder,
+): Promise<PendingAccessLimit[]> {
+  const limits: PendingAccessLimit[] = [];
+  for (const [programId, unpaid] of [
+    ...(await unpaidPendingAccess(db, holder)),
+  ].sort(([a], [b]) => a.localeCompare(b))) {
+    if (unpaid.ended >= FUNDED_PENDING_LIMIT)
+      limits.push({ programId, learnerId: null });
+    else
+      for (const [learnerId, running] of [...unpaid.running].sort(([a], [b]) =>
+        a.localeCompare(b),
+      ))
+        if (unpaid.ended + running >= FUNDED_PENDING_LIMIT)
+          limits.push({ programId, learnerId });
+  }
+  return limits;
+}
+
+/** Whether a new invoice for `programId` starts practice only when the
+ * program pays. Without a learner (an invoice no learner has yet), only
+ * ended accesses count. */
+export async function pendingAccessAtLimit(
+  db: Db,
+  holder: PendingAccessHolder & {
+    programId: string;
+    learnerId?: string | null;
+  },
 ): Promise<boolean> {
-  return (await pendingAccessUsedPrograms(db, holder)).includes(
-    holder.programId,
-  );
+  const unpaid = (await unpaidPendingAccess(db, holder)).get(holder.programId);
+  if (!unpaid) return false;
+  const running = holder.learnerId
+    ? (unpaid.running.get(holder.learnerId) ?? 0)
+    : 0;
+  return unpaid.ended + running >= FUNDED_PENDING_LIMIT;
 }

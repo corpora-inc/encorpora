@@ -84,10 +84,10 @@ export const billingNameGuess = (learner: PayLearner) =>
  * The education-funds tab, a little wizard on one screen: the program, the
  * plan (the same control and choice as card), the student's name as the
  * program account has it, then Create invoice. Creating it emails the
- * invoice and, the first time an account pays with that program, gives the
- * learner access at once; after that, practice starts when the program
- * pays (`invoiceStartsPractice`). The invoice's own page then shows how to
- * submit it.
+ * invoice and gives the learner access at once, unless the account is at the
+ * limit of unpaid access for that program; then practice starts when the
+ * program pays (`invoiceStartsPractice`). The invoice's own page then shows
+ * how to submit it.
  *
  * The program is the account's (features/pay/program.ts), one owner: the
  * Program step saves the choice there, and the wizard opens past it on
@@ -169,7 +169,11 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
   const ready = !!program && !!name.trim() && !!email;
   // Known with the invoices, before anything below is shown: what creating
   // the invoice gives never changes on screen.
-  const startsNow = invoiceStartsPractice(invoices.data, program?.id);
+  const startsNow = invoiceStartsPractice(
+    invoices.data,
+    program?.id,
+    learner.id,
+  );
   // The step shown: the one chosen, never past what is known (a plan needs
   // its program).
   const step: EsaStep = !program ? "program" : (choice.esaStep ?? "plan");

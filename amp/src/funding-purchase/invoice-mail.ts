@@ -11,7 +11,7 @@ import { currentPolicy } from "../parent-consent/policy.js";
 import { disclosesResend } from "../parent-consent/resend.js";
 import { renderEmail, retryPayload } from "../email/email.js";
 import { FundingPurchaseRepository } from "./repository.js";
-import { pendingAccessUsed } from "./pending-access.js";
+import { pendingAccessAtLimit } from "./pending-access.js";
 
 /** The requested invoice, with how to submit it. */
 export function fundingInvoiceMail(input: {
@@ -23,8 +23,8 @@ export function fundingInvoiceMail(input: {
   submitBy: string;
   billingUrl: string;
   pdfBase64: string;
-  /** Whether this invoice starts practice now: false once the address has
-   * had its one access while the program pays (pending-access.ts). */
+  /** Whether this invoice starts practice now: false when the address is at
+   * the limit of unpaid access for the program (pending-access.ts). */
   bridge: boolean;
 }): ConsentMail {
   const { invoiceId, billingUrl } = input;
@@ -37,7 +37,7 @@ export function fundingInvoiceMail(input: {
       heading: "Your AMP invoice",
       body: [
         input.bridge
-          ? "Your AMP invoice is attached. Your child can start today while you arrange payment through your program."
+          ? "Your AMP invoice is attached. Full access can start today, while you arrange payment through your program."
           : "Your AMP invoice is attached. Your program can take a few days to pay. Full access starts when it does.",
         {
           button: { label: "Submit the invoice", url: input.destinationUrl },
@@ -90,7 +90,7 @@ export async function deliverFundingInvoiceMail(
       await currentPolicy(db, policy);
       const row = (
         await db.query(`SELECT o.*,i.parent_email,i.offer_snapshot,i.expires_at,i.state,i.received_payment_at,
-        r.status AS request_status,g.revoked_at AS reservation_revoked_at,g.id AS reservation_id,g.claim_by,
+        r.status AS request_status,r.learner_id,g.revoked_at AS reservation_revoked_at,g.id AS reservation_id,g.claim_by,
         g.activated_at AS reservation_activated_at,
         o.first_dispatch_at+interval '23 hours'<=clock_timestamp()+interval '15 seconds' AS window_ended
       FROM amp_funding_invoice_outbox o JOIN amp_funding_invoice_intents i ON i.id=o.invoice_id
@@ -121,8 +121,8 @@ export async function deliverFundingInvoiceMail(
         digest({ transport: transport.binding, mail: payload });
       // A retry sends the words its first try sent, whichever they were;
       // a first try says what this invoice gives today: practice now (its
-      // own access started, or the address has not had it for this
-      // program), or once the program pays.
+      // own access started, or the address is under the limit for this
+      // program and learner), or once the program pays.
       const mail =
         (row.delivery_binding
           ? [true, false]
@@ -132,9 +132,10 @@ export async function deliverFundingInvoiceMail(
         retryPayload(
           compose(
             !!row.reservation_activated_at ||
-              !(await pendingAccessUsed(db, {
+              !(await pendingAccessAtLimit(db, {
                 email: row.parent_email,
                 programId: offer.programId,
+                learnerId: row.learner_id,
               })),
           ),
           bound,

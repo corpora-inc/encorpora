@@ -77,30 +77,35 @@ for (const offer of [
         );
         const funding = new FundingPurchaseRepository(pool, [offer]);
         const invoices = new FundingInvoiceRepository(funding);
+        // Made now, so its access starts, then moved back to `at` with
+        // everything it started, as if that much time had passed.
         const createSubmitted = async (at: Date) => {
-          const invoice = await invoices.create(
-            {
-              offerId: offer.id,
-              offerRevision: offer.revision,
-              parentEmail: "parent@example.test",
-              studentBillingName: "Synthetic Student",
-              idempotencyKey: randomUUID(),
-            },
-            at,
-          );
-          await invoices.claim(
-            "amp|owner",
-            invoice.id,
-            "child",
-            new Date(at.getTime() + 1000),
-          );
+          const invoice = await invoices.create({
+            offerId: offer.id,
+            offerRevision: offer.revision,
+            parentEmail: "parent@example.test",
+            studentBillingName: "Synthetic Student",
+            idempotencyKey: randomUUID(),
+          });
+          await invoices.claim("amp|owner", invoice.id, "child");
           await funding.update(
             "amp|owner",
             invoice.id,
             "parent-reported-submitted",
-            new Date(at.getTime() + 2000),
           );
-          return invoice;
+          await pool.query(
+            `WITH d AS (SELECT make_interval(secs => EXTRACT(EPOCH FROM (SELECT created_at FROM amp_funding_invoice_intents WHERE id=$1)-$2::timestamptz)) AS by),
+            i AS (UPDATE amp_funding_invoice_intents SET created_at=created_at-(SELECT by FROM d),expires_at=expires_at-(SELECT by FROM d) WHERE id=$1),
+            r AS (UPDATE amp_funding_requests SET created_at=created_at-(SELECT by FROM d),expires_at=expires_at-(SELECT by FROM d) WHERE id=$1),
+            g AS (UPDATE amp_access_gifts SET claim_by=claim_by-(SELECT by FROM d),activated_at=activated_at-(SELECT by FROM d),
+              ends_at=ends_at-(SELECT by FROM d) WHERE funding_invoice_id=$1 RETURNING grant_id)
+            UPDATE amp_grants SET starts_at=starts_at-(SELECT by FROM d),ends_at=ends_at-(SELECT by FROM d) WHERE id IN (SELECT grant_id FROM g)`,
+            [invoice.id, at.toISOString()],
+          );
+          return {
+            ...invoice,
+            createdAt: at.toISOString(),
+          };
         };
         const sent: ConsentPayload[] = [];
         const transport: ConsentTransport = {

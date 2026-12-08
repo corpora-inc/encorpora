@@ -110,12 +110,13 @@ const me = () => ({
 function seed({
   program = null,
   selling = PROGRAMS.map(([id]) => id),
-  used = [],
+  limits = [],
 }: {
   program?: Program | null;
   selling?: readonly string[];
-  /** Programs whose one access while they pay the account has had. */
-  used?: readonly string[];
+  /** Where the account is at the limit of unpaid access while a program
+   * pays: a program, or a program for one learner. */
+  limits?: readonly { programId: string; learnerId: string | null }[];
 } = {}) {
   server = { fundedProgram: program };
   queryClient.setQueryData(sessionOptions.queryKey, () => SESSION);
@@ -127,7 +128,7 @@ function seed({
   });
   queryClient.setQueryData(
     qk.account(SESSION.accountId, "funding-invoice-history"),
-    { invoices: [], pendingAccessUsed: used },
+    { invoices: [], pendingAccessLimits: limits },
   );
 }
 
@@ -454,8 +455,15 @@ test("a known program's change that fails: Program with the error, Education fun
 });
 
 test("what creating the invoice gives is the account's: practice at once, or once the program pays", async () => {
-  for (const used of [[], ["az-esa"]]) {
-    seed({ program: { id: "az-esa", source: "arrival" }, used });
+  for (const [limits, reached] of [
+    [[], false],
+    // Another program's limit, or another learner's, changes nothing here.
+    [[{ programId: "nh-efa", learnerId: null }], false],
+    [[{ programId: "az-esa", learnerId: "another" }], false],
+    [[{ programId: "az-esa", learnerId: null }], true],
+    [[{ programId: "az-esa", learnerId: "pip" }], true],
+  ] as const) {
+    seed({ program: { id: "az-esa", source: "arrival" }, limits });
     open();
     expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
       "true",
@@ -469,7 +477,7 @@ test("what creating the invoice gives is the account's: practice at once, or onc
       .filter((item) => item.closest("[data-pay-instant]"))
       .map((item) => item.textContent?.replace(/\s+/g, " ").trim());
     const note = funds().querySelector("[data-pay-starts]")?.textContent;
-    if (used.length) {
+    if (reached) {
       expect(strip).toEqual([
         "Create the invoice",
         "Your program pays",

@@ -17,7 +17,7 @@ import { z } from "zod";
 import type { PoolClient } from "pg";
 import { fundingOfferMatchesSnapshot } from "./offer-terms.js";
 import { fundedInvoiceTerm } from "./term.js";
-import { pendingAccessUsedPrograms } from "./pending-access.js";
+import { pendingAccessLimits } from "./pending-access.js";
 import { purchaseConsentSatisfied } from "../server/account-access.js";
 import { FundingPurchaseRepository, fundingRequestRow } from "./repository.js";
 import {
@@ -248,16 +248,16 @@ export class FundingInvoiceRepository {
   async list(account: string) {
     return (await this.history(account)).invoices;
   }
-  /** The account's invoices, and the programs whose access while they pay
-   * the account (or its address) has already had: an invoice for one of
-   * those starts practice only once the program pays. One read, so the pay
-   * sheet says what its invoice gives before it shows it. */
+  /** The account's invoices, and where it (or its address) is at the limit
+   * of unpaid access while a program pays: an invoice there starts practice
+   * only once the program pays. One read, so the pay sheet says what its
+   * invoice gives before it shows it. */
   async history(account: string) {
     return this.funding.transaction(account, async (client) => {
       const email = await this.verifiedEmail(client, account);
       return {
         invoices: await this.listed(client, account, email),
-        pendingAccessUsed: await pendingAccessUsedPrograms(client, {
+        pendingAccessLimits: await pendingAccessLimits(client, {
           accountId: account,
           email,
         }),

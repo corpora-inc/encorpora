@@ -1,10 +1,9 @@
 /*
- * What an education-funds invoice gives, in the pay sheet's words. Access
- * while the program pays is once per program for an account and its address
- * (docs/funded-purchases.md, "Access while payment is pending"; the server's
- * `pendingAccessUsed`). Before that, the invoice starts practice at once;
- * after, practice starts when the program pays. Nothing here says more than
- * will happen.
+ * What an education-funds invoice gives, in the pay sheet's words. An invoice
+ * starts practice at once, unless the account is at the limit of unpaid
+ * access while that program pays (docs/funded-purchases.md, "Access while
+ * payment is pending"; the server's `pendingAccessLimits`); then practice
+ * starts when the program pays. Nothing here says more than will happen.
  */
 
 import { fundedPrograms } from "../../lib/funded-programs";
