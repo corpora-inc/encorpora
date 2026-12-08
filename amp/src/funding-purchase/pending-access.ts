@@ -1,4 +1,6 @@
 import type { Pool, PoolClient } from "pg";
+import { accessGrantsFor, grantInForce } from "../account/adult-access.js";
+import { schoolPilotAccess } from "../schools/pilot-access.js";
 
 /*
  * Access while a program pays (docs/funded-purchases.md, "Access while
@@ -101,22 +103,41 @@ export interface PendingAccessLimit {
   learnerId: string | null;
 }
 
-/** Every program, and program and learner, at the limit. */
+/** Every program, and program and learner, at the limit. The address counts
+ * for all of them, but with an account only its own learners are named: an
+ * earlier account at the same address keeps its learners to itself. */
 export async function pendingAccessLimits(
   db: Db,
   holder: PendingAccessHolder,
 ): Promise<PendingAccessLimit[]> {
+  const unpaid = [...(await unpaidPendingAccess(db, holder))].sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
+  const owned = holder.accountId
+    ? new Set(
+        (
+          await db.query<{ id: string }>(
+            "SELECT id FROM amp_learners WHERE account_id=$1 AND id=ANY($2::text[])",
+            [
+              holder.accountId,
+              unpaid.flatMap(([, program]) => [...program.running.keys()]),
+            ],
+          )
+        ).rows.map((row) => row.id),
+      )
+    : null;
   const limits: PendingAccessLimit[] = [];
-  for (const [programId, unpaid] of [
-    ...(await unpaidPendingAccess(db, holder)),
-  ].sort(([a], [b]) => a.localeCompare(b))) {
-    if (unpaid.ended >= FUNDED_PENDING_LIMIT)
+  for (const [programId, program] of unpaid) {
+    if (program.ended >= FUNDED_PENDING_LIMIT)
       limits.push({ programId, learnerId: null });
     else
-      for (const [learnerId, running] of [...unpaid.running].sort(([a], [b]) =>
+      for (const [learnerId, running] of [...program.running].sort(([a], [b]) =>
         a.localeCompare(b),
       ))
-        if (unpaid.ended + running >= FUNDED_PENDING_LIMIT)
+        if (
+          program.ended + running >= FUNDED_PENDING_LIMIT &&
+          (!owned || owned.has(learnerId))
+        )
           limits.push({ programId, learnerId });
   }
   return limits;
@@ -138,4 +159,67 @@ export async function pendingAccessAtLimit(
     ? (unpaid.running.get(holder.learnerId) ?? 0)
     : 0;
   return unpaid.ended + running >= FUNDED_PENDING_LIMIT;
+}
+
+/** Whether a learner has full access now, read as practice reads it
+ * (server/repository.ts `hasAccess`): a grant in force (a school seat only
+ * while its license holds, an adult's access derived from the account) or a
+ * school pilot. `paid`: from something other than an invoice's temporary
+ * access: a plan, a gift, a paid invoice, a school or a pilot. */
+export async function learnerAccessNow(
+  db: Db,
+  learnerId: string,
+): Promise<{ any: boolean; paid: boolean }> {
+  const access = await accessGrantsFor(db as Pick<PoolClient, "query">, [
+    learnerId,
+  ]);
+  const inForce = access.grants
+    .filter((g) => grantInForce(g, access.now))
+    .map((g) => g.id);
+  const valid = new Set(
+    (
+      await db.query<{ id: string }>(
+        "SELECT id FROM unnest($1::text[]) g(id) WHERE amp_school_grant_valid(id)",
+        [inForce],
+      )
+    ).rows.map((row) => row.id),
+  );
+  const pilot = (
+    await schoolPilotAccess(db as Pick<PoolClient, "query">, learnerId)
+  ).active;
+  return {
+    any: pilot || valid.size > 0,
+    paid: pilot || [...valid].some((id) => !id.startsWith("funded-pending:")),
+  };
+}
+
+/** What an invoice's mail may say about access, so it never states what is
+ * false for the learner: `now` (its access started, or, not yet connected to
+ * a learner, it starts when it is), `on-payment` (practice starts when the
+ * program pays) or `unstated`: not yet connected while a learner at this
+ * address is at the limit, or connected without access while the learner
+ * has access from elsewhere. */
+export type InvoiceAccessWords = "now" | "on-payment" | "unstated";
+
+export async function invoiceAccessWords(
+  db: Db,
+  invoice: {
+    email: string;
+    programId: string;
+    /** Null until the invoice is connected to a learner. */
+    learnerId: string | null;
+    /** Whether its access started. */
+    activated: boolean;
+  },
+): Promise<InvoiceAccessWords> {
+  if (invoice.activated) return "now";
+  if (!invoice.learnerId)
+    return (await pendingAccessLimits(db, { email: invoice.email })).some(
+      (limit) => limit.programId === invoice.programId,
+    )
+      ? "unstated"
+      : "now";
+  return (await learnerAccessNow(db, invoice.learnerId)).any
+    ? "unstated"
+    : "on-payment";
 }

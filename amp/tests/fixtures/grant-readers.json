@@ -541,17 +541,17 @@
   },
   {
     "path": "src/funding-purchase/reminder-mail.ts",
-    "hash": "02d738a8018a39fb3a833a7cfc2385d80f35508ac822f80370ad324336c743f6",
-    "reason": "Invoice reminders read the state of the invoice’s own funded-pending bridge grant (active, when it ended) to schedule and recheck the note sent when it ends unpaid; whether the learner still has any access is decided with accessGrantsFor."
+    "hash": "a7abce87dfec78c3662f6ba868c6ad71ef4f2e9dca215df615d2413643aeb25c",
+    "reason": "Invoice reminders read the state of the invoice’s own funded-pending bridge grant (active, when it ended) to schedule and recheck the note sent when it ends unpaid; whether the learner has any or paid access is decided by learnerAccessNow (accessGrantsFor)."
   },
   {
     "path": "src/funding-purchase/reminder-mail.ts",
     "hash": "2039459bf12e6ec65c0647dca5b2b4d9c0cc1acdce1e1c0c7d8d440bd116cc30",
-    "reason": "Invoice reminders read the state of the invoice’s own funded-pending bridge grant (active, when it ended) to schedule and recheck the note sent when it ends unpaid; whether the learner still has any access is decided with accessGrantsFor."
+    "reason": "Invoice reminders read the state of the invoice’s own funded-pending bridge grant (active, when it ended) to schedule and recheck the note sent when it ends unpaid; whether the learner has any or paid access is decided by learnerAccessNow (accessGrantsFor)."
   },
   {
     "path": "src/funding-purchase/reminder-mail.ts",
-    "hash": "b7015b9939bb4123b5b6072613728005469e726a0144dff27434c140d63ba27e",
-    "reason": "Invoice reminders read the state of the invoice’s own funded-pending bridge grant (active, when it ended) to schedule and recheck the note sent when it ends unpaid; whether the learner still has any access is decided with accessGrantsFor."
+    "hash": "f7e1d2aa3191db1c2e7efee16d81796c63c6d5bd8a296b823d8dc0cf23d083a6",
+    "reason": "Invoice reminders read the state of the invoice’s own funded-pending bridge grant (active, when it ended) to schedule and recheck the note sent when it ends unpaid; whether the learner has any or paid access is decided by learnerAccessNow (accessGrantsFor)."
   }
 ]

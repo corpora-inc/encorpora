@@ -135,9 +135,11 @@ for (const offer of [
               ).find((at) => {
                 const remaining =
                   Date.parse(fundedTermEnd(at.toISOString(), 1)) - Date.now();
-                return remaining > day && remaining <= 3 * day;
+                // Its three-days-before stage came due within the last day:
+                // a stage a day late is never sent.
+                return remaining > 2 * day && remaining <= 3 * day;
               })!
-            : new Date(Date.now() - 58 * day);
+            : new Date(Date.now() - 57.5 * day);
         assert.ok(created);
         const invoice = await createSubmitted(created);
         const fixed = fundedInvoiceTerm(invoice);

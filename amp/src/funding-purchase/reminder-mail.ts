@@ -11,9 +11,13 @@ import { currentPolicy } from "../parent-consent/policy.js";
 import { disclosesResend } from "../parent-consent/resend.js";
 import { renderEmail, retryPayload } from "../email/email.js";
 import { FundingPurchaseRepository } from "./repository.js";
-import { pendingAccessAtLimit } from "./pending-access.js";
+import {
+  invoiceAccessWords,
+  learnerAccessNow,
+  pendingAccessAtLimit,
+  type InvoiceAccessWords,
+} from "./pending-access.js";
 import { fundedInvoiceTerm } from "./term.js";
-import { accessGrantsFor, grantInForce } from "../account/adult-access.js";
 import { fundedPrograms } from "../web/lib/funded-programs.js";
 
 /** A program's short name ("Arizona ESA"), else its full one. */
@@ -36,15 +40,15 @@ export type ReminderStage =
   | "access-ended";
 
 /** An invoice reminder: submit it before the deadline, or (once the parent
- * reported submitting) the program has not paid yet. `access`: whether the
- * invoice gives practice while the program pays (its access started, or it
- * will when connected); without it, practice starts when the program pays. */
+ * reported submitting) the program has not paid yet. `access`: what the
+ * invoice gives (pending-access.ts `invoiceAccessWords`): practice while the
+ * program pays, practice once it pays, or nothing said about access. */
 export function invoiceReminderMail(input: {
   invoiceId: string;
   kind: "submission" | "processing";
   /** The stage, for the provider key; the kind's last stage by default. */
   stage?: ReminderStage;
-  access?: boolean;
+  access?: InvoiceAccessWords;
   recipient: string;
   /** YYYY-MM-DD, UTC. */
   deadline: string;
@@ -57,7 +61,7 @@ export function invoiceReminderMail(input: {
 }): ConsentMail {
   const { invoiceId, deadline, destinationUrl, billingUrl } = input;
   const submission = input.kind === "submission";
-  const access = input.access ?? true;
+  const access = input.access ?? "now";
   const program = programShort(input);
   const subject = submission
     ? "Reminder: submit your AMP invoice"
@@ -72,9 +76,11 @@ export function invoiceReminderMail(input: {
       body: [
         submission
           ? `Please submit your AMP invoice by ${deadline} (UTC). Your invoice PDF is attached.`
-          : access
-            ? `We haven’t received payment for your AMP invoice. Your invoice access ends on ${deadline} (UTC).`
-            : `We haven’t received payment for your AMP invoice yet. Full access starts when ${program} pays.`,
+          : {
+              now: `We haven’t received payment for your AMP invoice. Your invoice access ends on ${deadline} (UTC).`,
+              "on-payment": `We haven’t received payment for your AMP invoice yet. Full access starts when ${program} pays.`,
+              unstated: "We haven’t received payment for your AMP invoice yet.",
+            }[access],
         submission
           ? {
               button: { label: "Submit the invoice", url: destinationUrl },
@@ -91,9 +97,12 @@ export function invoiceReminderMail(input: {
           link: { label: "Open Billing", url: billingUrl },
           lead: !submission
             ? "View your invoice and learning access in Billing:"
-            : access
-              ? "After submitting, choose “I’ve submitted it” in Billing to keep practicing while your program processes payment."
-              : `After submitting, choose “I’ve submitted it” in Billing. Full access starts when ${program} pays.`,
+            : {
+                now: "After submitting, choose “I’ve submitted it” in Billing to keep practicing while your program processes payment.",
+                "on-payment": `After submitting, choose “I’ve submitted it” in Billing. Full access starts when ${program} pays.`,
+                unstated:
+                  "After submitting, choose “I’ve submitted it” in Billing.",
+              }[access],
         },
         `Invoice: ${invoiceId}`,
         "For help with your program’s payment request, email support@corpora.inc.",
@@ -194,8 +203,9 @@ export function invoiceAccessEndedMail(input: {
 
 /** Reuses the funded-delivery job and transport. These are invoice follow-ups,
  * not a marketing campaign, and stay outside the one-message ledger
- * (parent-followup/ledger.ts): each invoice has at most one of each stage,
- * never two on one day. */
+ * (parent-followup/ledger.ts). One invoice gets at most one of each stage,
+ * each within a day of its due time or never, and never two mails within a
+ * day of each other. */
 export async function deliverFundingReminderMail(
   pool: Pool,
   transport: ConsentTransport,
@@ -217,12 +227,19 @@ export async function deliverFundingReminderMail(
     "funding-reminder-delivery",
     async (db) => {
       await currentPolicy(db, policy);
-      // Each invoice's latest stage that is due, never on its creation day
-      // nor at or after its deadline, and never within a day of a stage it
-      // already had; an earlier stage passed by is not sent late. A request
+      // Each open invoice's stage due within the last day, never on its
+      // creation day nor at or after its deadline. A stage passed by for a
+      // day is never sent. Nothing is queued while another mail for the
+      // invoice waits or went within the last day: a stage due then goes
+      // when the day is up, if it is still inside its own day. A request
       // reported submitted moves to the processing stages. Match
       // fundedInvoiceTerm's UTC calendar-month bounds. Elapsed-hour windows
       // avoid shifting deadlines when a DB session observes DST.
+      //
+      // A mail stopped as unavailable was never sent (both stops come before
+      // the send). The previous worker image stops every stage it does not
+      // know that way during a rolling deploy; such a stage is queued again
+      // here while it is still due.
       await db.query(`INSERT INTO amp_funding_invoice_reminders(invoice_id,kind,deadline_at,available_at,due_at)
       SELECT latest.id,latest.kind,latest.deadline,latest.at,latest.at FROM (
         SELECT DISTINCT ON (b.id) b.id,s.kind,b.deadline,s.at FROM (
@@ -238,6 +255,7 @@ export async function deliverFundingReminderMail(
             ELSE g.claim_by END AS deadline) d
           WHERE i.state<>'cancelled' AND i.received_payment_at IS NULL AND r.order_id IS NULL
             AND (r.status IS NULL OR r.status<>'cancelled') AND g.revoked_at IS NULL
+            AND NOT EXISTS (SELECT 1 FROM amp_classwallet_payments p WHERE p.invoice_id=i.id AND p.stopped_at IS NULL)
             AND d.deadline>now()) b
         CROSS JOIN LATERAL (VALUES
           (CASE WHEN b.reported THEN 'processing-day-21' ELSE 'submission-day-3' END,
@@ -245,12 +263,21 @@ export async function deliverFundingReminderMail(
           (CASE WHEN b.reported THEN 'processing-day-40' ELSE 'submission-day-7' END,
             b.created_at+CASE WHEN b.reported THEN interval '960 hours' ELSE interval '168 hours' END),
           (CASE WHEN b.reported THEN 'processing' ELSE 'submission' END,b.deadline-interval '72 hours')) s(kind,at)
-        WHERE s.at<=now() AND s.at>=b.created_at+interval '24 hours' AND s.at<b.deadline
+        WHERE s.at<=now() AND s.at>now()-interval '24 hours'
+          AND s.at>=b.created_at+interval '24 hours' AND s.at<b.deadline
         ORDER BY b.id,s.at DESC) latest
       WHERE NOT EXISTS (SELECT 1 FROM amp_funding_invoice_reminders old WHERE old.invoice_id=latest.id
-        AND (old.kind=latest.kind OR old.due_at>latest.at-interval '24 hours'))
+        AND CASE WHEN old.stopped_reason='invoice-unavailable' AND old.accepted_at IS NULL
+          THEN old.kind=latest.kind AND old.kind IN ('submission','processing')
+          ELSE old.kind=latest.kind OR (old.accepted_at IS NULL AND old.stopped_at IS NULL)
+            OR old.first_dispatch_at>now()-interval '24 hours' END)
       ORDER BY latest.at,latest.id LIMIT 32
-      ON CONFLICT DO NOTHING`);
+      ON CONFLICT (invoice_id,kind) DO UPDATE SET deadline_at=EXCLUDED.deadline_at,
+        available_at=EXCLUDED.available_at,due_at=EXCLUDED.due_at,attempts=0,lease_id=NULL,lease_until=NULL,
+        first_dispatch_at=NULL,delivery_binding=NULL,receipt=NULL,stopped_at=NULL,stopped_reason=NULL
+      WHERE amp_funding_invoice_reminders.stopped_reason='invoice-unavailable'
+        AND amp_funding_invoice_reminders.accepted_at IS NULL
+        AND amp_funding_invoice_reminders.kind NOT IN ('submission','processing')`);
       // The note when an invoice's access ends unpaid: once, within three
       // days of the end, and only while nothing else gives the learner
       // access (checked below, before it sends).
@@ -265,14 +292,21 @@ export async function deliverFundingReminderMail(
         AND i.state<>'cancelled' AND i.received_payment_at IS NULL AND r.order_id IS NULL AND r.status<>'cancelled'
         AND NOT EXISTS (SELECT 1 FROM amp_classwallet_payments p WHERE p.invoice_id=i.id AND p.stopped_at IS NULL)
       ORDER BY gr.ends_at,i.id LIMIT 32
-      ON CONFLICT DO NOTHING`);
+      ON CONFLICT (invoice_id,kind) DO UPDATE SET deadline_at=EXCLUDED.deadline_at,
+        available_at=EXCLUDED.available_at,due_at=EXCLUDED.due_at,attempts=0,lease_id=NULL,lease_until=NULL,
+        first_dispatch_at=NULL,delivery_binding=NULL,receipt=NULL,stopped_at=NULL,stopped_reason=NULL
+      WHERE amp_funding_invoice_reminders.stopped_reason='invoice-unavailable'
+        AND amp_funding_invoice_reminders.accepted_at IS NULL`);
+      // A mail waits while another for its invoice went within the last day
+      // (a send that may have reached the provider counts as sent).
       const row = (
         await db.query(`SELECT m.*,i.parent_email,i.state,i.received_payment_at,i.offer_snapshot,
       i.created_at AS invoice_created_at,i.expires_at AS invoice_expires_at,i.claimed_request_id,
       r.status AS request_status,r.order_id,r.account_id,r.learner_id,g.revoked_at,g.activated_at,
       gr.status AS grant_status,gr.ends_at AS access_ends_at,doc.pdf_base64,
       EXISTS (SELECT 1 FROM amp_classwallet_payments p WHERE p.invoice_id=i.id AND p.stopped_at IS NULL) AS payment_imported,
-      m.first_dispatch_at+interval '23 hours'<=clock_timestamp()+interval '15 seconds' AS window_ended
+      m.first_dispatch_at+interval '23 hours'<=clock_timestamp()+interval '15 seconds' AS window_ended,
+      m.first_dispatch_at IS NULL AND m.kind<>'access-ended' AND m.due_at+interval '24 hours'<=now() AS passed
       FROM amp_funding_invoice_reminders m JOIN amp_funding_invoice_intents i ON i.id=m.invoice_id
       LEFT JOIN amp_funding_requests r ON r.id=i.claimed_request_id
       JOIN amp_access_gifts g ON g.funding_invoice_id=i.id
@@ -280,6 +314,9 @@ export async function deliverFundingReminderMail(
       JOIN amp_funding_invoice_outbox doc ON doc.invoice_id=i.id
       WHERE m.accepted_at IS NULL AND m.stopped_at IS NULL AND m.available_at<=now()
         AND (m.lease_until IS NULL OR m.lease_until<=now())
+        AND (m.first_dispatch_at IS NOT NULL OR NOT EXISTS (SELECT 1 FROM amp_funding_invoice_reminders o
+          WHERE o.invoice_id=m.invoice_id AND o.kind<>m.kind AND o.first_dispatch_at>now()-interval '24 hours'
+            AND o.stopped_reason IS DISTINCT FROM 'invoice-unavailable'))
       ORDER BY m.available_at,m.invoice_id,m.kind LIMIT 1 FOR UPDATE OF m SKIP LOCKED`)
       ).rows[0];
       if (!row) return null;
@@ -291,18 +328,21 @@ export async function deliverFundingReminderMail(
       const reported = row.request_status === "parent-reported-submitted";
       const day = (at: Date | string | number) =>
         new Date(at).toISOString().slice(0, 10);
-      // Whether a new invoice (or this one, unconnected) would start
-      // practice now, for this address and, once connected, its learner.
+      // Whether a new invoice would start practice now, for this address
+      // and, once connected, its learner (the note's last line).
       const atLimit = await pendingAccessAtLimit(db, {
         accountId: row.account_id,
         email: row.parent_email,
         programId: offer.programId,
         learnerId: row.learner_id,
       });
-      // Practice while the program pays: this invoice's started, or (not yet
-      // connected) it starts when it is.
-      const access =
-        !!row.activated_at || (!row.claimed_request_id && !atLimit);
+      // What this invoice gives, said only where true for the learner.
+      const access = await invoiceAccessWords(db, {
+        email: row.parent_email,
+        programId: offer.programId,
+        learnerId: row.learner_id,
+        activated: !!row.activated_at,
+      });
       // A payment by the earlier of the invoice's own deadline and its fixed
       // period's end starts access again; only an invoice not reported
       // submitted ends its access before then. Shown only when that is
@@ -319,7 +359,7 @@ export async function deliverFundingReminderMail(
         !reported && payUntil > new Date(row.deadline_at).getTime()
           ? day(payUntil)
           : null;
-      const compose = (limit: boolean, withAccess: boolean) =>
+      const compose = (limit: boolean, words: InvoiceAccessWords) =>
         ended
           ? invoiceAccessEndedMail({
               invoiceId: row.invoice_id,
@@ -339,7 +379,7 @@ export async function deliverFundingReminderMail(
               invoiceId: row.invoice_id,
               kind: submission ? "submission" : "processing",
               stage,
-              access: withAccess,
+              access: words,
               recipient: row.parent_email,
               deadline: day(row.deadline_at),
               instructions: offer.instructions,
@@ -355,28 +395,30 @@ export async function deliverFundingReminderMail(
       // A retry sends the words its first try sent, whichever they were.
       const mail =
         (row.delivery_binding
-          ? [
-              [atLimit, access],
-              [!atLimit, access],
-              [atLimit, !access],
-            ]
-              .map(([limit, withAccess]) =>
-                retryPayload(compose(limit!, withAccess!), bound),
+          ? [false, true]
+              .flatMap((limit) =>
+                (["now", "on-payment", "unstated"] as const).map((words) =>
+                  retryPayload(compose(limit, words), bound),
+                ),
               )
               .find(bound)
           : undefined) ?? retryPayload(compose(atLimit, access), bound);
       const binding = digest({ transport: transport.binding, mail });
-      // The note goes only while nothing gives this learner access: not when
+      // No reminder while the learner has paid access (a plan, a gift, a
+      // paid invoice, a school or a pilot): a paid family is never nagged.
+      // The note goes only while nothing gives the learner access: not when
       // reporting submission extended it, nor beside paid access or another
       // invoice's.
+      const learnerAccess = row.learner_id
+        ? await learnerAccessNow(db, row.learner_id)
+        : { any: false, paid: false };
       const accessContinues =
-        ended &&
-        (!row.learner_id ||
-          row.grant_status !== "active" ||
-          new Date(row.access_ends_at).getTime() > Date.now() ||
-          (await accessGrantsFor(db, [row.learner_id])).grants.some((g) =>
-            grantInForce(g, new Date()),
-          ));
+        learnerAccess.paid ||
+        (ended &&
+          (!row.learner_id ||
+            row.grant_status !== "active" ||
+            new Date(row.access_ends_at).getTime() > Date.now() ||
+            learnerAccess.any));
       const unavailable =
         row.state === "cancelled" ||
         row.request_status === "cancelled" ||
@@ -390,13 +432,15 @@ export async function deliverFundingReminderMail(
         ? "invoice-unavailable"
         : accessContinues
           ? "access-continues"
-          : row.delivery_binding && row.delivery_binding !== binding
-            ? "binding-changed"
-            : row.window_ended
-              ? "retry-window-ended"
-              : row.attempts >= 8
-                ? "attempts-exhausted"
-                : null;
+          : row.passed
+            ? "stage-passed"
+            : row.delivery_binding && row.delivery_binding !== binding
+              ? "binding-changed"
+              : row.window_ended
+                ? "retry-window-ended"
+                : row.attempts >= 8
+                  ? "attempts-exhausted"
+                  : null;
       if (reason) {
         await db.query(
           "UPDATE amp_funding_invoice_reminders SET stopped_at=now(),stopped_reason=$3,lease_id=NULL,lease_until=NULL WHERE invoice_id=$1 AND kind=$2",

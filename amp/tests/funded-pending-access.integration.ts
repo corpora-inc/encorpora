@@ -165,7 +165,8 @@ async function fixture(run: (f: Fixture) => Promise<void>) {
           activated_at=activated_at-(SELECT by FROM d),ends_at=ends_at-(SELECT by FROM d) WHERE funding_invoice_id=$1 RETURNING grant_id),
         gr AS (UPDATE amp_grants SET starts_at=starts_at-(SELECT by FROM d),ends_at=ends_at-(SELECT by FROM d) WHERE id IN (SELECT grant_id FROM g)),
         m AS (UPDATE amp_funding_invoice_reminders SET due_at=due_at-(SELECT by FROM d),deadline_at=deadline_at-(SELECT by FROM d),
-          available_at=available_at-(SELECT by FROM d),accepted_at=accepted_at-(SELECT by FROM d) WHERE invoice_id=$1),
+          available_at=available_at-(SELECT by FROM d),accepted_at=accepted_at-(SELECT by FROM d),
+          first_dispatch_at=first_dispatch_at-(SELECT by FROM d),stopped_at=stopped_at-(SELECT by FROM d) WHERE invoice_id=$1),
         o AS (UPDATE amp_funding_invoice_outbox SET accepted_at=accepted_at-(SELECT by FROM d) WHERE invoice_id=$1)
         UPDATE amp_funded_pending_eligibility SET used_at=used_at-(SELECT by FROM d) WHERE invoice_id=$1`,
         [invoice, days],
@@ -556,19 +557,23 @@ test(
 );
 
 test(
-  "a stage passed by is not sent late, and stages a day apart send once",
+  "a stage goes only within a day of its due time, and one invoice never gets two mails within a day",
   enabled,
   () =>
     fixture(async (f) => {
+      const keys = async () =>
+        (await f.deliver()).map((m) => m.idempotencyKey.split(":").pop());
+      // Passed by: day 7's stage a day and a half late never goes; the next
+      // one does, on time.
       const late = await f.start("child");
       await f.deliver();
-      await f.age(late.id, 8);
-      assert.deepEqual(
-        (await f.deliver()).map((m) => m.idempotencyKey.split(":").pop()),
-        ["submission-day-7"],
-      );
+      await f.age(late.id, 8.5);
+      assert.deepEqual(await keys(), []);
+      await f.age(late.id, 2.6);
+      assert.deepEqual(await keys(), ["submission"]);
       // A deadline at day 10.5 puts its three-days-before stage half a day
-      // after day 7's.
+      // after day 7's: it waits until a day after day 7's mail, inside its
+      // own day.
       const close = await f.start("sibling");
       await f.deliver();
       await f.pool.query(
@@ -576,12 +581,134 @@ test(
         [close.id],
       );
       await f.age(close.id, 7.1);
+      assert.deepEqual(await keys(), ["submission-day-7"]);
+      await f.age(close.id, 0.5);
+      assert.deepEqual(await keys(), [], "never two within a day");
+      await f.age(close.id, 0.6);
+      assert.deepEqual(await keys(), ["submission"]);
+    }),
+);
+
+test(
+  "a fixed month reported submitted late gets only the stages still due, a day or more apart",
+  enabled,
+  () =>
+    fixture(async (f) => {
+      const invoice = await f.start("child", { offer: monthly });
+      await f.deliver();
+      await f.age(invoice.id, 26.6);
+      await f.invoices.funding.update(
+        OWNER,
+        invoice.id,
+        "parent-reported-submitted",
+      );
+      const sent: { key: string; at: number }[] = [];
+      for (let age = 26.6; age < 33; age += 0.25) {
+        for (const mail of await f.deliver())
+          sent.push({ key: mail.idempotencyKey.split(":").pop()!, at: age });
+        await f.age(invoice.id, 0.25);
+      }
+      assert.deepEqual(
+        sent.map((s) => s.key),
+        ["processing", "access-ended"],
+      );
+      assert.ok(sent[1]!.at - sent[0]!.at >= 1);
+    }),
+);
+
+test(
+  "on the day this ships, a live invoice gets only a stage due in the last day",
+  enabled,
+  () =>
+    fixture(async (f) => {
+      // Live invoices, none reminded yet, at day 2, 3.5 and 9.
+      const ages = [2, 3.5, 9];
+      const invoices = [];
+      for (const i of ages.keys())
+        invoices.push((await f.start(i % 2 ? "sibling" : "child")).id);
+      await f.deliver();
+      for (const [i, age] of ages.entries()) await f.age(invoices[i]!, age);
+      const sent = (await f.deliver()).map((m) => m.idempotencyKey);
+      assert.deepEqual(sent, [
+        `amp-invoice-reminder:${invoices[1]}:submission-day-3`,
+      ]);
+    }),
+);
+
+test(
+  "no reminder or note for an invoice while its learner has paid access, nor a sentence about access that is false for the learner",
+  enabled,
+  () =>
+    fixture(async (f) => {
+      // The family recreated the invoice and the program paid the second.
+      const first = await f.start("child");
+      const second = await f.start("child");
+      await f.deliver();
+      await f.pay(second.id);
+      // The payment came before the invoices below (the fixture moves
+      // invoices back an hour to stay under the hourly invoice limit).
+      await f.pool.query(
+        "UPDATE amp_classwallet_payments SET received_at=received_at-interval '1 day'",
+      );
+      for (const days of [3.1, 4, 4, 3.2]) {
+        await f.age(first.id, days);
+        assert.deepEqual(
+          (await f.deliver()).filter((m) => m.text.includes(first.id)),
+          [],
+        );
+      }
+      // At the limit while another invoice's access still runs: the mails
+      // for the new one never say practice starts later.
+      for (const learner of ["sibling", "sibling"]) {
+        const unpaid = await f.start(learner);
+        await f.expire(unpaid.id);
+      }
+      const running = await f.start("sibling");
+      assert.equal(running.bridged, true);
+      const waiting = await f.start("sibling");
+      assert.equal(waiting.bridged, false);
+      const mail = (await f.deliver()).find((m) =>
+        m.text.includes(waiting.id),
+      )!;
+      assert.match(mail.text, /Your AMP invoice is attached\./);
+      assert.doesNotMatch(mail.text, /Full access/);
+      await f.age(waiting.id, 3.1);
+      const reminder = (await f.deliver()).find((m) =>
+        m.text.includes(waiting.id),
+      )!;
+      assert.match(reminder.subject, /submit your AMP invoice/);
+      assert.doesNotMatch(reminder.text, /Full access|keep practicing/);
+    }),
+);
+
+test(
+  "a reminder row from the previous worker image is accepted, and one it stopped is queued again",
+  enabled,
+  () =>
+    fixture(async (f) => {
+      const invoice = await f.start("child");
+      await f.deliver();
+      // The previous image inserts without the newer columns.
+      await f.pool.query(
+        "INSERT INTO amp_funding_invoice_reminders(invoice_id,kind,deadline_at,available_at) VALUES($1,'submission',now()+interval '3 days',now()+interval '1 day')",
+        [invoice.id],
+      );
+      await f.pool.query(
+        "DELETE FROM amp_funding_invoice_reminders WHERE invoice_id=$1",
+        [invoice.id],
+      );
+      await f.age(invoice.id, 3.1);
+      // The previous image met a new stage, leased it and stopped it
+      // unsent: its recheck knows only the two old kinds.
+      await f.pool.query(
+        `INSERT INTO amp_funding_invoice_reminders(invoice_id,kind,deadline_at,available_at,due_at,attempts,first_dispatch_at,delivery_binding,stopped_at,stopped_reason)
+         SELECT $1,'submission-day-3',claim_by,now()-interval '1 hour',now()-interval '1 hour',1,now(),'previous',now(),'invoice-unavailable' FROM amp_access_gifts WHERE funding_invoice_id=$1`,
+        [invoice.id],
+      );
       assert.deepEqual(
         (await f.deliver()).map((m) => m.idempotencyKey.split(":").pop()),
-        ["submission-day-7"],
+        ["submission-day-3"],
       );
-      await f.age(close.id, 0.5);
-      assert.deepEqual(await f.deliver(), []);
     }),
 );
 
@@ -673,13 +800,7 @@ test(
           for (const mail of await f.deliver())
             keys.push(mail.idempotencyKey.split(":").pop()!);
         }
-        assert.deepEqual(
-          keys,
-          stop === "paid-elsewhere"
-            ? ["submission-day-3", "submission-day-7", "submission"]
-            : [],
-          stop,
-        );
+        assert.deepEqual(keys, [], stop);
         if (stop !== "delete" && stop !== "payment")
           await f.invoices.funding
             .update(OWNER, invoice.id, "cancelled")
@@ -724,5 +845,41 @@ test(
         }),
         false,
       );
+      // An earlier account at this address, whose learner's access still
+      // runs: it counts for the address, but the list the signed-in account
+      // reads names none of that account's learners.
+      await f.pool.query("DELETE FROM amp_funded_pending_eligibility");
+      await f.pool.query(
+        `INSERT INTO amp_auth_users(id,name,email,"emailVerified") VALUES('earlier','Earlier','earlier@example.com',true)`,
+      );
+      await f.pool.query(
+        "INSERT INTO amp_learners(id,account_id,name) VALUES('theirs','amp|earlier','Theirs')",
+      );
+      const theirs = randomUUID();
+      await f.pool.query(
+        "INSERT INTO amp_funding_invoice_intents(id,idempotency_key,parent_email,student_billing_name,offer_snapshot,created_at,expires_at) VALUES($1,$2,$3,'Theirs',$4,now(),now()+interval '30 days')",
+        [theirs, randomUUID(), EMAIL, JSON.stringify(yearly)],
+      );
+      await f.pool.query(
+        "INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at) VALUES('funded-pending:theirs','theirs','pilot','funded-pending:theirs','active',now()-interval '1 day',now()+interval '10 days')",
+      );
+      await f.pool.query(
+        "INSERT INTO amp_access_gifts(id,recipient_email,months,source,reference,funding_invoice_id,activated_at,ends_at,account_id,learner_id,grant_id) VALUES($1,$2,1,'funded-pending',$3,$3,now(),now()+interval '10 days','amp|earlier','theirs','funded-pending:theirs')",
+        [randomUUID(), EMAIL, theirs],
+      );
+      await f.pool.query(
+        "INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id,invoice_id) VALUES('amp|earlier',$1,$2,$3)",
+        [EMAIL, program, theirs],
+      );
+      for (let i = 0; i < FUNDED_PENDING_LIMIT - 1; i++)
+        await f.pool.query(
+          "INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id,invoice_id) VALUES('amp|earlier',$1,$2,$3)",
+          [EMAIL, program, randomUUID()],
+        );
+      assert.deepEqual(
+        await pendingAccessLimits(f.pool, { accountId: OWNER, email: EMAIL }),
+        [],
+      );
+      assert.deepEqual(await limitsOf(f), []);
     }),
 );

@@ -11,7 +11,10 @@ import { currentPolicy } from "../parent-consent/policy.js";
 import { disclosesResend } from "../parent-consent/resend.js";
 import { renderEmail, retryPayload } from "../email/email.js";
 import { FundingPurchaseRepository } from "./repository.js";
-import { pendingAccessAtLimit } from "./pending-access.js";
+import {
+  invoiceAccessWords,
+  type InvoiceAccessWords,
+} from "./pending-access.js";
 
 /** The requested invoice, with how to submit it. */
 export function fundingInvoiceMail(input: {
@@ -23,9 +26,8 @@ export function fundingInvoiceMail(input: {
   submitBy: string;
   billingUrl: string;
   pdfBase64: string;
-  /** Whether this invoice starts practice now: false when the address is at
-   * the limit of unpaid access for the program (pending-access.ts). */
-  bridge: boolean;
+  /** What to say about access (pending-access.ts `invoiceAccessWords`). */
+  access: InvoiceAccessWords;
 }): ConsentMail {
   const { invoiceId, billingUrl } = input;
   return {
@@ -36,14 +38,17 @@ export function fundingInvoiceMail(input: {
       subject: "Your AMP invoice and next steps",
       heading: "Your AMP invoice",
       body: [
-        input.bridge
-          ? "Your AMP invoice is attached. Full access can start today, while you arrange payment through your program."
-          : "Your AMP invoice is attached. Your program can take a few days to pay. Full access starts when it does.",
+        {
+          now: "Your AMP invoice is attached. Full access can start today, while you arrange payment through your program.",
+          "on-payment":
+            "Your AMP invoice is attached. Your program can take a few days to pay. Full access starts when it does.",
+          unstated: "Your AMP invoice is attached.",
+        }[input.access],
         {
           button: { label: "Submit the invoice", url: input.destinationUrl },
           lead: `Submit the attached PDF through your program: ${input.instructions}`,
         },
-        input.bridge
+        input.access === "now"
           ? `Submit by ${input.submitBy} to keep learning while your program processes payment.`
           : `Submit it by ${input.submitBy}.`,
         {
@@ -103,7 +108,7 @@ export async function deliverFundingInvoiceMail(
       if (!row) return null;
       const offer = row.offer_snapshot;
       const billingUrl = new URL("/account/billing", accountUrl).href;
-      const compose = (bridge: boolean) =>
+      const compose = (access: InvoiceAccessWords) =>
         fundingInvoiceMail({
           invoiceId: row.invoice_id,
           recipient: row.parent_email,
@@ -114,29 +119,30 @@ export async function deliverFundingInvoiceMail(
             .slice(0, 10),
           billingUrl,
           pdfBase64: row.pdf_base64,
-          bridge,
+          access,
         });
       const bound = (payload: object) =>
         row.delivery_binding ===
         digest({ transport: transport.binding, mail: payload });
       // A retry sends the words its first try sent, whichever they were;
-      // a first try says what this invoice gives today: practice now (its
-      // own access started, or the address is under the limit for this
-      // program and learner), or once the program pays.
+      // a first try says only what is true for this invoice today: practice
+      // now (its own access started, or, not yet connected, no learner at
+      // this address is at the limit), once the program pays, or nothing
+      // about access (pending-access.ts `invoiceAccessWords`).
       const mail =
         (row.delivery_binding
-          ? [true, false]
-              .map((bridge) => retryPayload(compose(bridge), bound))
+          ? (["now", "on-payment", "unstated"] as const)
+              .map((access) => retryPayload(compose(access), bound))
               .find(bound)
           : undefined) ??
         retryPayload(
           compose(
-            !!row.reservation_activated_at ||
-              !(await pendingAccessAtLimit(db, {
-                email: row.parent_email,
-                programId: offer.programId,
-                learnerId: row.learner_id,
-              })),
+            await invoiceAccessWords(db, {
+              email: row.parent_email,
+              programId: offer.programId,
+              learnerId: row.learner_id,
+              activated: !!row.reservation_activated_at,
+            }),
           ),
           bound,
         );

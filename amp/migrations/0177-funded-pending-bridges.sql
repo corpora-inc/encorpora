@@ -20,8 +20,10 @@ CREATE INDEX amp_funded_pending_by_email
 -- before the access deadline; after it on day 21, day 40 and three days
 -- before; and one note when the access ends unpaid. The two kinds that
 -- already exist are the three-days-before ones. `due_at` is the stage's own
--- time (available_at moves with retries); stages less than a day apart send
--- once.
+-- time (available_at moves with retries): a stage goes within a day of it or
+-- never. It stays NULL for rows from before this release and for rows the
+-- previous image inserts during a rolling deploy; those keep the old rule
+-- (sent until the deadline).
 ALTER TABLE amp_funding_invoice_reminders
   DROP CONSTRAINT amp_funding_invoice_reminders_kind_check,
   ADD CONSTRAINT amp_funding_invoice_reminders_kind_check CHECK (kind IN (
@@ -29,5 +31,3 @@ ALTER TABLE amp_funding_invoice_reminders
     'processing-day-21','processing-day-40','processing',
     'access-ended')),
   ADD COLUMN due_at timestamptz;
-UPDATE amp_funding_invoice_reminders SET due_at=deadline_at-interval '72 hours';
-ALTER TABLE amp_funding_invoice_reminders ALTER COLUMN due_at SET NOT NULL;

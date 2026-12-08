@@ -403,7 +403,7 @@ export function emailPreviews(): EmailPreview[] {
       email: fundingInvoiceMail({
         ...funding,
         submitBy: "2026-12-01",
-        bridge: true,
+        access: "now",
       }),
     },
     {
@@ -413,7 +413,17 @@ export function emailPreviews(): EmailPreview[] {
       email: fundingInvoiceMail({
         ...funding,
         submitBy: "2026-12-01",
-        bridge: false,
+        access: "on-payment",
+      }),
+    },
+    {
+      id: "funding-invoice-unstated",
+      title:
+        "Program invoice that says nothing about access: not yet connected beside a learner at the limit, or beside other access",
+      email: fundingInvoiceMail({
+        ...funding,
+        submitBy: "2026-12-01",
+        access: "unstated",
       }),
     },
     {
@@ -441,7 +451,7 @@ export function emailPreviews(): EmailPreview[] {
         ...funding,
         kind: "submission",
         stage: "submission-day-3",
-        access: false,
+        access: "on-payment",
         deadline: "2026-12-01",
       }),
     },
@@ -452,7 +462,19 @@ export function emailPreviews(): EmailPreview[] {
         ...funding,
         kind: "processing",
         stage: "processing-day-21",
-        access: false,
+        access: "on-payment",
+        deadline: "2026-12-15",
+      }),
+    },
+    {
+      id: "invoice-reminder-payment-unstated",
+      title:
+        "Invoice reminder that says nothing about access: the learner has access from another invoice",
+      email: invoiceReminderMail({
+        ...funding,
+        kind: "processing",
+        stage: "processing-day-40",
+        access: "unstated",
         deadline: "2026-12-15",
       }),
     },

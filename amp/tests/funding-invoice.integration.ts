@@ -1085,12 +1085,13 @@ test(
         "amp_funding_requests",
       ])
         await pool.query(
-          `UPDATE ${table} SET created_at=now()-interval '58 days',expires_at=now()-interval '28 days' WHERE id=$1`,
+          `UPDATE ${table} SET created_at=now()-interval '1380 hours',expires_at=now()-interval '660 hours' WHERE id=$1`,
           [invoice.id],
         );
-      // The stage already sent moves back with it (47 days).
+      // The stage already sent moves back with it (46.5 days), so its three-
+      // days-before-day-60 stage came due half a day ago.
       await pool.query(
-        "UPDATE amp_funding_invoice_reminders SET due_at=due_at-interval '47 days' WHERE invoice_id=$1",
+        "UPDATE amp_funding_invoice_reminders SET due_at=due_at-interval '1116 hours',first_dispatch_at=first_dispatch_at-interval '1116 hours',accepted_at=accepted_at-interval '1116 hours' WHERE invoice_id=$1",
         [invoice.id],
       );
       await Promise.all(

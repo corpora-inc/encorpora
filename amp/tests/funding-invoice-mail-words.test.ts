@@ -7,12 +7,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fundingInvoiceMail } from "../src/funding-purchase/invoice-mail.js";
+import type { InvoiceAccessWords } from "../src/funding-purchase/pending-access.js";
 import {
   invoiceAccessEndedMail,
   invoiceReminderMail,
 } from "../src/funding-purchase/reminder-mail.js";
 
-const mail = (bridge: boolean) =>
+const mail = (access: InvoiceAccessWords) =>
   fundingInvoiceMail({
     invoiceId: "6f1d1a54-6a7b-4e44-9d55-2a3c5a2f0e11",
     recipient: "parent@example.test",
@@ -21,11 +22,11 @@ const mail = (bridge: boolean) =>
     submitBy: "2026-12-21",
     billingUrl: "https://amp.example/account/billing",
     pdfBase64: "",
-    bridge,
+    access,
   });
 
 test("under the limit: full access can start today", () => {
-  const { text } = mail(true);
+  const { text } = mail("now");
   assert.match(
     text,
     /Your AMP invoice is attached\. Full access can start today, while you arrange payment through your program\./,
@@ -37,7 +38,7 @@ test("under the limit: full access can start today", () => {
 });
 
 test("at the limit: no access now, practice starts when the program pays; the invoice and how to submit it stay", () => {
-  const { text, html } = mail(false);
+  const { text, html } = mail("on-payment");
   assert.match(
     text,
     /Your AMP invoice is attached\. Your program can take a few days to pay\. Full access starts when it does\./,
@@ -52,11 +53,23 @@ test("at the limit: no access now, practice starts when the program pays; the in
     assert.doesNotMatch(body, /start today|keep learning|your child/i);
 });
 
-test("the two are different mails, so a retry can tell which one it sent", () => {
-  assert.notEqual(mail(true).text, mail(false).text);
+test("not yet connected beside a learner at the limit, or connected beside other access: nothing said about access", () => {
+  const { text, html } = mail("unstated");
+  assert.match(text, /Your AMP invoice is attached\./);
+  assert.match(text, /Submit it by 2026-12-21\./);
+  for (const body of [text, html])
+    assert.doesNotMatch(
+      body,
+      /full access|start today|keep learning|when it does|your child/i,
+    );
+});
+
+test("the three are different mails, so a retry can tell which one it sent", () => {
+  assert.notEqual(mail("now").text, mail("on-payment").text);
+  assert.notEqual(mail("unstated").text, mail("on-payment").text);
   assert.equal(
-    mail(true).idempotencyKey,
-    mail(false).idempotencyKey,
+    mail("now").idempotencyKey,
+    mail("on-payment").idempotencyKey,
     "one invoice, one email",
   );
 });
@@ -92,7 +105,7 @@ test("reminders keep their words for an invoice with access, and say when practi
     ...shared,
     kind: "submission",
     stage: "submission-day-7",
-    access: false,
+    access: "on-payment",
     deadline: "2026-12-21",
   });
   assert.match(
@@ -103,7 +116,7 @@ test("reminders keep their words for an invoice with access, and say when practi
     ...shared,
     kind: "processing",
     stage: "processing-day-21",
-    access: false,
+    access: "on-payment",
     deadline: "2027-01-30",
   });
   assert.match(
@@ -113,6 +126,19 @@ test("reminders keep their words for an invoice with access, and say when practi
   for (const mail of [waiting, unpaid])
     for (const body of [mail.text, mail.html])
       assert.doesNotMatch(body, /keep practicing|access ends|your child/i);
+  for (const kind of ["submission", "processing"] as const) {
+    const silent = invoiceReminderMail({
+      ...shared,
+      kind,
+      access: "unstated",
+      deadline: "2026-12-21",
+    });
+    for (const body of [silent.text, silent.html])
+      assert.doesNotMatch(
+        body,
+        /full access|keep practicing|access ends|your child/i,
+      );
+  }
   // The two existing stages keep their provider keys.
   assert.equal(
     invoiceReminderMail({ ...shared, kind: "processing", deadline: "x" })

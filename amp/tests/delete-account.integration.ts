@@ -323,9 +323,9 @@ test(
         [invoice, randomUUID(), parentEmail, paid],
       );
       await db.query(
-        `INSERT INTO amp_funding_invoice_reminders(invoice_id,kind,deadline_at,available_at,due_at)
-         VALUES($1,'submission',now()+interval '14 days',now()+interval '11 days',now()+interval '11 days'),
-               ($1,'processing',now()+interval '60 days',now()+interval '57 days',now()+interval '57 days')`,
+        `INSERT INTO amp_funding_invoice_reminders(invoice_id,kind,deadline_at,available_at)
+         VALUES($1,'submission',now()+interval '14 days',now()+interval '11 days'),
+               ($1,'processing',now()+interval '60 days',now()+interval '57 days')`,
         [invoice],
       );
       return invoice;
