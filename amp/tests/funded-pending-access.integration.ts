@@ -541,6 +541,17 @@ test(
       );
       assert.match(ended[0]!.text, /\/account\/billing/);
       assert.deepEqual(await stages(0.5), [], "the note goes once");
+      // As the note says: reporting it submitted starts access again while
+      // the program pays.
+      await f.invoices.funding.update(
+        OWNER,
+        invoice.id,
+        "parent-reported-submitted",
+      );
+      assert.equal(
+        await f.learning.transaction(OWNER, "child", (tx) => tx.hasAccess()),
+        true,
+      );
     }),
 );
 
