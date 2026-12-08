@@ -6,8 +6,15 @@ import {
   generatedProblemSchema,
   responseCapabilities,
 } from "../src/math/contracts";
-import { generateProblem, gradeAnswer, templates } from "../src/math/engine";
+import {
+  generateProblem,
+  generateProblemFor,
+  gradeAnswer,
+  templates,
+} from "../src/math/engine";
+import { clauseFamilies } from "../src/math/clause-variants";
 import { clauseExtensions, clauseProblem } from "../src/math/clause-extensions";
+import { beforeCircleGapMetadata } from "../src/math/circle-gap-variants";
 import {
   triangleProofProblem,
   triangleProofVariants,
@@ -41,14 +48,17 @@ test("every clause surface validates, has a credited key, and replays determinis
         assert.deepEqual(p, clauseProblem(meta, seed, variant));
         assert.ok(!gradeAnswer(p, "not-an-answer"));
       }
+    // A circle-gap bump sits on top of some clause extensions; the clause
+    // surface begins one version below the circle-gap version.
+    const before = beforeCircleGapMetadata(meta).version - 1;
     assert.equal(
-      withTemplateVersion(meta.version - 1, () =>
-        clauseProblem(meta, "old-seed"),
-      ),
+      withTemplateVersion(before, () => clauseProblem(meta, "old-seed")),
       null,
     );
-    const legacy = generateProblem(id, "old-seed", meta.version - 1);
-    assert.ok(!legacy.variant?.axes?.clause);
+    const legacy = generateProblem(id, "old-seed", before);
+    if (extension.axisId === "task" && legacy.variant?.axes?.clause)
+      assert.ok(clauseFamilies[id]?.includes(legacy.variant.id));
+    else assert.ok(!legacy.variant?.axes?.clause);
   }
   assert.deepEqual(errors, []);
 });
@@ -101,10 +111,38 @@ test("normal dispatch reaches every clause and mixed-format metadata excludes un
     assert.ok(clientCanDraw(meta, capabilities), id);
     for (let i = 0; i < 150; i++) {
       const p = generateProblem(id, `dispatch-${i}`);
-      if (p.variant?.axes?.clause) seen.add(p.variant.axes.clause);
+      if (
+        p.variant?.axes?.clause &&
+        extension.variants.includes(p.variant.axes.clause)
+      )
+        seen.add(p.variant.axes.clause);
       const kind = p.public.response.kind;
       if (kind !== "number" && kind !== "fraction") {
         const required = forKind[kind];
+        if (meta.fallbackCapabilities) {
+          const available = responseCapabilities.filter((c) => c !== required);
+          if (
+            clientCanDraw(meta, {
+              ...capabilities,
+              responseCapabilities: available,
+            })
+          ) {
+            const fallback = generateProblemFor(
+              id,
+              p.public.seed,
+              figureCapabilities,
+              undefined,
+              available,
+            );
+            const response = fallback.public.response.kind;
+            assert.ok(
+              response === "number" ||
+                response === "fraction" ||
+                available.includes(forKind[response]),
+            );
+          }
+          continue;
+        }
         assert.equal(
           clientCanDraw(meta, {
             ...capabilities,
