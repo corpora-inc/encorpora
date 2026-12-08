@@ -52,6 +52,7 @@ export { family as linePlotBuild } from "./line-plot-build";
 export { family as linkedEquations } from "./linked-equations";
 export { family as matrixEquationSystem } from "./matrix-equation-system";
 export { family as mcasWrittenWork } from "./mcas-written-work";
+export { family as measureFractionPlot } from "./measure-fraction-plot";
 export { family as measurementPrecisionReport } from "./measurement-precision-report";
 export { family as multiPartFormats } from "./multi-part-formats";
 export { family as multiTermChain } from "./multi-term-chain";
