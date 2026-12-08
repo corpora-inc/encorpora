@@ -246,8 +246,22 @@ function buildModel(r: Random): { model: Model; ask: "only" | "smaller" | "large
 }
 
 function windowFor(model: Model, wrong: Pt[]) {
-  const xs = [q(0), model.h, ...model.points.map((p) => p.x), ...wrong.map((p) => p.x)];
-  const ys = [q(0), model.k, ...model.points.map((p) => p.y), ...wrong.map((p) => p.y)];
+  // Two units past the vertex on each side, so a V or a parabola does not
+  // look like a straight line when the crossing sits on only one arm.
+  const xs = [
+    q(0),
+    qSub(model.h, q(2)),
+    qAdd(model.h, q(2)),
+    ...model.points.map((p) => p.x),
+    ...wrong.map((p) => p.x),
+  ];
+  const ys = [
+    q(0),
+    qSub(model.k, q(2)),
+    qAdd(model.k, q(2)),
+    ...model.points.map((p) => p.y),
+    ...wrong.map((p) => p.y),
+  ];
   const nums = (vs: Q[]) => vs.map(qNum);
   const lo = (vs: Q[]) => Math.floor(Math.min(-1, ...nums(vs))) - 1;
   const hi = (vs: Q[]) => Math.ceil(Math.max(1, ...nums(vs))) + 1;
