@@ -354,11 +354,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.geo.right-triangles-trigonometry"],
       archetypeIds: ["triangle.complement"],
       demand:
-        "Rewrite a trigonometric expression using the sine-cosine complement relationship",
-      status: "partial",
+        "Rewrite a sum of two sine-cosine products using complementary numeric angles",
+      status: "covered",
       templateIds: ["complementary-trig"],
-      limitations:
-        "Template is numeric (values and angles); item chooses an equivalent expression.",
+      limitations: "",
     },
     {
       section: "Math module 1",

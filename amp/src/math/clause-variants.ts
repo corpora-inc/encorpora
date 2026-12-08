@@ -452,6 +452,7 @@ const capabilities: Record<string, ResponseCapability[]> = {
 export const clauseRevisions: Readonly<Record<string, number>> = {
   // 3: the aligned-columns work is written in its columns.
   "multidigit-decimal-sum": 1,
+  "complementary-trig": 1,
 };
 
 /** Catalog revision only. Original generator metadata stays untouched so
@@ -471,7 +472,9 @@ export function clauseMetadata(meta: TemplateMetadata): TemplateMetadata {
   ];
   return {
     ...meta,
-    version: extended ? 2 : meta.version + 1 + (clauseRevisions[meta.id] ?? 0),
+    version: extended
+      ? 2 + (clauseRevisions[meta.id] ?? 0)
+      : meta.version + 1 + (clauseRevisions[meta.id] ?? 0),
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }
       : {}),
