@@ -10,6 +10,7 @@ import {
   defineGenerate,
   entry,
   type Generator,
+  type Random,
   frac,
   gcd,
   inlineSentence,
