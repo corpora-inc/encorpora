@@ -132,7 +132,8 @@ function explain(
   return lines;
 }
 
-/** Two bars of equal length. A gap and an ink edge keep every part countable. */
+/** Two bars of equal length. Parts meet edge to edge, so both bars start and
+ * end at the same place; an ink edge keeps every part countable. */
 function barScene(a: number, b: number, c: number, d: number) {
   const elements: Element[] = [];
   const row = (shaded: number, parts: number, y: number, fill: "accent-fill" | "warm-fill") => {
@@ -142,7 +143,7 @@ function barScene(a: number, b: number, c: number, d: number) {
         type: "rect",
         id: `y${y < 0 ? "b" : "t"}${i}`,
         at: [i * piece, y],
-        size: [piece * 0.86, 1.15],
+        size: [piece, 1.15],
         fill: i < shaded ? fill : "paper",
         stroke: "ink",
         width: 2,

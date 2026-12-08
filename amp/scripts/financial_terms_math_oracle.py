@@ -69,16 +69,25 @@ def solve_aid(public):
         {o["label"] for o in options} == {"Student loan", "Work study", "Savings", "Grant"},
         "The four kinds",
     )
-    if "must repay" in prompt and "interest" in prompt:
-        want = "Student loan"
-    elif "part-time job" in prompt:
-        want = "Work study"
-    elif "sets aside money" in prompt:
-        want = "Savings"
-    elif "does not repay" in prompt and "little income" in prompt:
-        want = "Grant"
-    else:
-        raise ValueError("Unknown college-money situation")
+    # Repaid with interest: a loan. Pay from a job: work study. The person's
+    # own money put aside: savings. Given for need, not repaid: a grant.
+    repaid = re.search(r"\b(must repay|pay back|payments)\b", prompt)
+    interest = "interest" in prompt
+    job = re.search(r"\b(job|works ten hours)\b", prompt)
+    own = re.search(r"\b(sets aside|puts part of|own money)\b", prompt)
+    need = re.search(r"\b(little income|income is low|financial need)\b", prompt)
+    not_repaid = re.search(r"\b(does not repay|never has to pay|Nothing has to be paid back)\b", prompt)
+    found = []
+    if repaid and interest and not not_repaid:
+        found.append("Student loan")
+    if job:
+        found.append("Work study")
+    if own:
+        found.append("Savings")
+    if need and not_repaid:
+        found.append("Grant")
+    require(len(found) == 1, "Unknown college-money situation")
+    want = found[0]
     hits = [o["id"] for o in options if o["label"] == want]
     require(len(hits) == 1, want)
     return hits[0]

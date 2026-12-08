@@ -211,6 +211,13 @@ def solve_fraction_practice(public):
             for rect in rects:
                 rows.setdefault(rect['at'][1], []).append(rect)
             require(len(rows) == 2, 'Two bars')
+            spans = set()
+            for parts in rows.values():
+                widths = {round(p['size'][0], 9) for p in parts}
+                require(len(widths) == 1, 'Equal parts in a bar')
+                left = min(p['at'][0] for p in parts)
+                spans.add((round(left, 9), round(left + sum(p['size'][0] for p in parts), 9)))
+            require(len(spans) == 1, 'Both bars start and end at the same place')
             amounts = []
             for parts in rows.values():
                 shaded = sum(1 for part in parts if part['fill'] != 'paper')

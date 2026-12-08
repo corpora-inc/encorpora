@@ -134,34 +134,78 @@ const AID_KINDS: readonly AidKind[] = [
   "Grant",
 ];
 
-const AID: readonly {
-  kind: AidKind;
-  prompt: string;
-  why: string;
-}[] = [
+const AID_WHY: Record<AidKind, string> = {
+  "Student loan":
+    "Money for college that must be repaid, with interest on the unpaid part, is a student loan.",
+  "Work study":
+    "Pay from a part-time job the college arranges is work study. It is earned, not borrowed.",
+  Savings:
+    "Money a person sets aside from pay they already earned is savings. Nobody has to be repaid.",
+  Grant:
+    "Money given for college because of financial need, which is not repaid, is a grant.",
+};
+
+/** Original situations, three for each kind. */
+const AID: readonly { kind: AidKind; prompt: string }[] = [
   {
     kind: "Student loan",
     prompt:
-      "A state program gives Nora money for college tuition. She must repay that money later, and interest is added on any part she has not repaid. Which kind of money is this?",
-    why: "Money for college that must be repaid, with interest on the unpaid part, is a student loan.",
+      "A state program gives Nora money for college tuition. She must repay that money later, and interest is added on any part she has not repaid.",
+  },
+  {
+    kind: "Student loan",
+    prompt:
+      "The government pays part of Marcus's college costs. After he finishes school, he has to pay back the full amount plus interest.",
+  },
+  {
+    kind: "Student loan",
+    prompt:
+      "Hana receives federal money for her first year of college. Monthly payments, with interest, start six months after she graduates.",
   },
   {
     kind: "Work study",
     prompt:
-      "The college arranges a part-time job for Mateo. The pay from that job helps him cover college costs. Which kind of money is this?",
-    why: "Pay from a part-time job the college arranges is work study. It is earned, not borrowed.",
+      "The college arranges a part-time job for Mateo. The pay from that job helps him cover college costs.",
+  },
+  {
+    kind: "Work study",
+    prompt:
+      "Through her financial aid, Aisha works ten hours a week in the campus library. Her paychecks go toward books and fees.",
+  },
+  {
+    kind: "Work study",
+    prompt:
+      "Leo's aid package includes an hourly job in the college dining hall. He earns the money as he works during the school year.",
   },
   {
     kind: "Savings",
     prompt:
-      "Priya sets aside money from her paycheck each month so she can pay for college next year. Which kind of money is this?",
-    why: "Money a person sets aside from pay they already earned is savings. Nobody has to be repaid.",
+      "Priya sets aside money from her paycheck each month so she can pay for college next year.",
+  },
+  {
+    kind: "Savings",
+    prompt:
+      "For four years, Sam puts part of his summer earnings into a bank account to use for college.",
+  },
+  {
+    kind: "Savings",
+    prompt:
+      "Grace's family deposits some of their own money into an account every month so she can pay for college later.",
   },
   {
     kind: "Grant",
     prompt:
-      "A program gives Omar money for college because his family has little income. He does not repay it, and no interest is charged. Which kind of money is this?",
-    why: "Money given for college because of financial need, which is not repaid, is a grant.",
+      "A program gives Omar money for college because his family has little income. He does not repay it, and no interest is charged.",
+  },
+  {
+    kind: "Grant",
+    prompt:
+      "The government gives Ella money for college because her family's income is low. She never has to pay it back.",
+  },
+  {
+    kind: "Grant",
+    prompt:
+      "Jonah's college gives him money based on his family's financial need. Nothing has to be paid back.",
   },
 ];
 
@@ -180,7 +224,12 @@ const aidSlip = (correct: AidKind, picked: AidKind): string => {
 function aidProblem(seed: string): GeneratedProblem {
   checkSeed(seed);
   const r = random(financialTermsTemplate.id, seed);
-  const item = AID[r(0, AID.length - 1)]!;
+  const pick = AID[r(0, AID.length - 1)]!;
+  const item = {
+    kind: pick.kind,
+    prompt: `${pick.prompt} Which kind of money is this?`,
+    why: AID_WHY[pick.kind],
+  };
   const wrong: Wrong[] = AID_KINDS.filter((kind) => kind !== item.kind).map(
     (kind) => ({ label: kind, feedback: aidSlip(item.kind, kind) }),
   );

@@ -56,7 +56,7 @@ test("quarter intervals contain only the keyed leftover", () => {
     assert.notEqual(v2.variant?.id, "left-interval");
   }
   assert.ok(seen > 20, `interval draws ${seen}`);
-  assert.ok(phrases.size >= 2, `phrases ${[...phrases]}`);
+  assert.equal(phrases.size, 3, `phrases ${[...phrases]}`);
   assert.ok(slots.size > 1, "the interval is not always the same slot");
   const shows = (pair: (typeof quarterPairs)[number], n: number, d: number, which: "exact" | "near") =>
     pair[which].show.n === n && pair[which].show.d === d;
@@ -70,11 +70,9 @@ test("quarter intervals contain only the keyed leftover", () => {
   assert.ok(
     quarterPairs.some(
       (pair) =>
-        pair.exact.show.n === 3 &&
-        pair.exact.show.d === 12 &&
-        pair.near.show.n === 5 &&
-        pair.near.show.d === 12,
+        pair.exact.show.d === pair.near.show.d &&
+        pair.exact.show.d !== pair.exactBench.d,
     ),
-    "3/12 with 5/12 is in the pool",
+    "an unreduced benchmark beside a fraction with the same denominator is in the pool",
   );
 });

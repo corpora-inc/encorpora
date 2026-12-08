@@ -162,8 +162,20 @@ export interface QuarterInterval {
   left: Part;
 }
 
+/** Pairs grouped by the keyed interval, so each interval is keyed about
+ * equally often. Drawn uniformly, most pairs leave a little less than 1/4. */
+const byCorrect: readonly (readonly Drawn[])[] = (() => {
+  const groups = new Map<string, Drawn[]>();
+  for (const pair of quarterPairs) {
+    const key = intervalPhrase(pair.correct);
+    groups.set(key, [...(groups.get(key) ?? []), pair]);
+  }
+  return [...groups.values()];
+})();
+
 export function drawQuarterInterval(r: Random): QuarterInterval {
-  const drawn = quarterPairs[r(0, quarterPairs.length - 1)]!;
+  const group = byCorrect[r(0, byCorrect.length - 1)]!;
+  const drawn = group[r(0, group.length - 1)]!;
   const exactFirst = r(0, 1) === 1;
   const wording = r(0, contexts.length - 1);
   const first = exactFirst ? drawn.exact.show : drawn.near.show;
@@ -177,7 +189,9 @@ export function drawQuarterInterval(r: Random): QuarterInterval {
     left,
     hint: `${tex(drawn.exact.show)} matches a benchmark exactly. Decide whether ${tex(drawn.near.show)} is a little more or a little less than the nearest of 0, one fourth, one half and three fourths. Then estimate what is left of the whole.`,
     explanation: [
-      `${tex(drawn.exact.show)} is exactly ${tex(drawn.exactBench)}.`,
+      drawn.exact.show.n === drawn.exactBench.n && drawn.exact.show.d === drawn.exactBench.d
+        ? `${tex(drawn.exact.show)} is itself a benchmark.`
+        : `${tex(drawn.exact.show)} is exactly ${tex(drawn.exactBench)}.`,
       `${tex(drawn.near.show)} is a little ${sideWord(drawn.nearSide)} than ${tex(drawn.nearBench)}.`,
       `Together the two parts are a little ${sideWord(sumSide)} than ${tex(add(drawn.exactBench, drawn.nearBench))}.`,
       `The whole is 1, so what is left is a little ${sideWord(leftSide)} than ${tex(sub(ONE, add(drawn.exactBench, drawn.nearBench)))}.`,

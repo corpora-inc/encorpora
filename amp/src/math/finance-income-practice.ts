@@ -1286,7 +1286,8 @@ function missingAssetCase(meta: TemplateMetadata, seed: string) {
     if (withHouse) rows.push(["Mortgage", -500 * r(40, 160)]);
     rows.push(["Car loan", -100 * r(10, 120)]);
     if (!withHouse) rows.push(["Credit card", -100 * r(2, 40)]);
-    const savings = 100 * r(4, 250);
+    // Wide enough that the balance is not usually the smallest choice.
+    const savings = 100 * r(4, 600);
     const signedSum = rows.reduce((s, [, v]) => s + v, 0);
     const liabilities = rows.reduce((s, [, v]) => s + (v < 0 ? -v : 0), 0);
     const net = signedSum + savings;
