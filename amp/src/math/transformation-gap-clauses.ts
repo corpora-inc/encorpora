@@ -15,13 +15,65 @@ const affine = (base: number, coefficient: number) =>
   coefficient === 0 ? String(base) : `${base}${coefficient > 0 ? "+" : "-"}u`;
 
 function outlineScene(polygons: Pt[][], mirror?: [Pt, Pt]): Scene {
+  const bound = mirror ? 10 : 6;
   const elements: Element[] = [
     // Identical transparent bounds keep all choice panels at the same scale.
-    { type: "polygon", points: [[-10, -10], [10, -10], [10, 10], [-10, 10]], opacity: 0 },
+    { type: "polygon", points: [[-bound, -bound], [bound, -bound], [bound, bound], [-bound, bound]], opacity: 0 },
     ...polygons.map((points, i): Element => ({ type: "polygon", id: i ? "image" : "original", points, stroke: i ? "warm" : "accent", fill: "none", width: 2 })),
     ...(mirror ? [{ type: "segment" as const, id: "mirror", from: mirror[0], to: mirror[1], stroke: "muted" as const, dash: "dash" as const }] : []),
   ];
   return { v: 1, width: 280, maxHeight: 280, elements };
+}
+
+/** Each regular model is the exact symbolic set R(cos(2πj/n), sin(2πj/n)).
+ * Adding 2π/n to the angle permutes its boundary cyclically. Only the scene
+ * projection rounds the coordinates; nonregular models use exact integers. */
+function regularOutline(n: number, radius: number): Pt[] {
+  return Array.from({ length: n }, (_, j) => [radius * Math.cos(2 * Math.PI * j / n), radius * Math.sin(2 * Math.PI * j / n)]);
+}
+
+export function drawnSymmetry(r: Random): ClauseSurface {
+  const kind = r(0, 5), size = r(2, 3);
+  const positive: Pt[] = kind < 4 ? regularOutline(kind + 3, size)
+    : kind === 4 ? [[-3,-1],[1,-2],[3,1],[-1,2]]
+    : [[-3,-1],[-1,-1],[-1,-2],[3,-2],[3,1],[1,1],[1,2],[-3,2]];
+  const negatives: Pt[][] = [
+    [[-3,-2],[3,-2],[0,2]],
+    [[-3,-1],[-1,-1],[-1,-2],[3,-2],[3,1],[1,1],[1,3],[-3,3]],
+    pick(r, [
+      [[-2,-1],[3,-1],[-1,3]],
+      [[-3,-2],[2,-2],[2,-1],[-1,-1],[-1,3],[-3,3]],
+    ] as Pt[][]),
+  ];
+  const descriptions = [
+    kind < 4 ? `A closed outline with ${kind + 3} sides, with equal side lengths and equally spaced corners around its center.`
+      : kind === 4 ? "A slanted four-sided outline with two longer opposite sides and two shorter opposite sides."
+      : "An eight-sided outline with matching inward steps on opposite sides.",
+    "A triangle with a horizontal base and its top corner centered above the base.",
+    "An eight-sided outline with inward steps; one outer arm extends farther than the other.",
+    negatives[2]!.length === 3 ? "A triangle with three unequal sides." : "An L-shaped outline with unequal arms.",
+  ];
+  const options = [positive, ...negatives].map((pts, i) => {
+    const quarter = r(0, 3), offset: Pt = [r(-1, 1), r(-1, 1)];
+    return { label: `${descriptions[i]} The outline is turned ${quarter * 90} degrees from this description.`, scene: outlineScene([pts.map(p => add(turn(p, quarter), offset))]) };
+  });
+  const feedback = new Map(options.slice(1).map((o, i) => [o.scene, [
+    "This triangle has a mirror match, but no turn smaller than 360° matches all three corners.",
+    "The longer arm does not land on a matching arm. Compare the entire boundary, including each indentation.",
+    "A full 360° turn returns every figure to its start. It does not establish the requested symmetry.",
+  ][i]!]));
+  const angle = kind < 4 ? 360 / (kind + 3) : 180;
+  const p = figures(r, "Which outline maps exactly onto itself after a rotation greater than 0° and less than 360°?",
+    options,
+    [`The matching outline returns to itself after a ${angle}° turn about its center. Every corner and edge lands on the boundary.`,
+      "Compare all indentations as well as the outer tips. Matching only some corners is not enough.",
+      "A reflection is a flip across a line. A mirror match alone does not show that a turn will match."],
+    "Pick a distinctive corner or indentation in an outline. Imagine turning it to another corner, then check where every other corner lands.");
+  if (p.response.kind === "figure-choice") {
+    p.response.noun = "Picture"; p.response.label = "Choose the outline";
+    p.choiceFeedback = Object.fromEntries(p.response.options.filter(o => o.id !== p.answer).map(o => [o.id, feedback.get(o.scene)!]));
+  }
+  return p;
 }
 
 export function ungriddedReflection(r: Random): ClauseSurface {
@@ -140,5 +192,9 @@ export const transformationGapExtensions: Record<string, ClauseExtension> = {
   "transformation-image": {
     axisId: "task", variants: ["compose-all-vertices", "ungridded-reflection"],
     capability: "structured-work-v1", build: (r, task) => task === "ungridded-reflection" ? ungriddedReflection(r) : composeCoordinates(r),
+  },
+  "mcas-rotational-symmetry": {
+    axisId: "task", variants: ["drawn-outline"],
+    capability: "figure-choice-v1", build: drawnSymmetry,
   },
 };

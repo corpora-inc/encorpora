@@ -1,6 +1,7 @@
 """Solve transformation extensions using only displayed coordinates and outlines."""
 import json
 import re
+import math
 from fractions import Fraction as F
 
 
@@ -15,6 +16,7 @@ def plain(text):
 
 def handles(public):
     return ((public['templateId'] == 'transformation-image' and public['response']['kind'] in ('structured-work', 'figure-choice'))
+            or (public['templateId'] == 'mcas-rotational-symmetry' and public['response']['kind'] == 'figure-choice')
             or (public['templateId'] == 'dilation-measure'
             and plain(public['prompt']).startswith('Triangles ABC and ADE have coordinates')))
 
@@ -25,9 +27,45 @@ def affine(text, u):
     return F(match[1]) + (u if match[2] == '+u' else -u if match[2] else 0)
 
 
+def rotation_shifts(points):
+    """Enumerate every orientation-preserving vertex correspondence.
+
+    Rational outlines are checked exactly. For a rounded regular projection,
+    reconstruct equal-radius/equal-angle vertices from roots of unity first;
+    cyclic permutation of those symbolic roots proves the symmetry.
+    """
+    n = len(points)
+    exact = all(float(x).is_integer() for p in points for x in p)
+    center = [sum(F(str(p[j])) for p in points) / n for j in (0, 1)]
+    vectors = [[F(str(p[j])) - center[j] for j in (0, 1)] for p in points]
+    if not exact:
+        radius = math.hypot(*vectors[0])
+        phase = math.atan2(float(vectors[0][1]), float(vectors[0][0]))
+        require(all(abs(float(v[j]) - radius * (math.cos if j == 0 else math.sin)(phase + 2*math.pi*i/n)) < 1e-10
+                    for i, v in enumerate(vectors) for j in (0, 1)), 'Rounded regular model matches symbolic roots of unity')
+        return list(range(1, n))
+    u, norm = vectors[0], sum(x*x for x in vectors[0])
+    require(norm > 0, 'Noncentral boundary vertex')
+    shifts = []
+    for k in range(1, n):
+        v = vectors[k]
+        cosine = sum(a*b for a, b in zip(u, v)) / norm
+        sine = (u[0]*v[1] - u[1]*v[0]) / norm
+        if cosine*cosine + sine*sine != 1:
+            continue
+        if all([cosine*x - sine*y, sine*x + cosine*y] == vectors[(i+k) % n] for i, (x,y) in enumerate(vectors)):
+            shifts.append(k)
+    return shifts
+
+
 def solve(public):
     text = plain(public['prompt'])
     if public['response']['kind'] == 'figure-choice':
+        if public['templateId'] == 'mcas-rotational-symmetry':
+            correct = [o['id'] for o in public['response']['options']
+                       if rotation_shifts(next(e['points'] for e in o['scene']['elements'] if e.get('id') == 'original'))]
+            require(len(correct) == 1, 'Exactly one boundary has nontrivial rotational symmetry')
+            return correct[0]
         correct, signatures = [], []
         for option in public['response']['options']:
             elements = option['scene']['elements']

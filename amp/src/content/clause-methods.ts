@@ -11,6 +11,13 @@ type MethodRow = [
   watch: string,
 ];
 const rows: Record<string, MethodRow> = {
+  "drawn-outline": [
+    "Find an outline that matches itself after less than a full turn.",
+    "A rotation turns every point around one center. A shape has rotational symmetry when a nonzero turn smaller than 360° puts its entire boundary back in place.",
+    "Choose a corner or indentation and imagine turning it to another matching feature.",
+    "Check every corner and every edge under the same turn. Include inward steps as well as outward tips.",
+    "A mirror match is a reflection. A full turn works for every shape, so neither test alone proves rotational symmetry.",
+  ],
   "ungridded-reflection": [
     "Choose the outline that is reflected across the dashed line.",
     "A reflection flips a figure across a line. Matching points lie at equal distances on opposite sides, along a line perpendicular to the mirror.",
