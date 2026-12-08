@@ -329,7 +329,9 @@ test("tile fixtures grade equivalent fractions and decimals and reject common wr
         [n, d = 1] = answer[i]![0]!.split("/").map(Number);
       equivalent[i] = [`${n! * 2}/${d * 2}`];
       assert.ok(gradeAnswer(p, JSON.stringify(equivalent)));
-      if ([2, 4, 8, 16, 64].includes(d)) {
+      let remainder = d;
+      for (const prime of [2, 5]) while (remainder % prime === 0) remainder /= prime;
+      if (remainder === 1) {
         equivalent[i] = [String(n! / d)];
         assert.ok(gradeAnswer(p, JSON.stringify(equivalent)));
       }

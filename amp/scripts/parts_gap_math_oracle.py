@@ -32,6 +32,7 @@ def solve(public):
         return solve_line(public)
     spans = re.findall(r'\$([^$]+)\$', public['prompt'])
     length, width, tile = map(measure, spans[:3])
+    require(length * width not in (length, width, tile), 'Area is not a value already supplied by the prompt')
     across, down = length / tile, width / tile
     require(across.denominator == down.denominator == 1, 'Whole tiles on each side')
     require(2 <= across <= 12 and 2 <= down <= 12 and across * down <= 96, 'Countable grid')

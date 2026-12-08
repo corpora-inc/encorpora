@@ -33,6 +33,8 @@ for (const b of [2, 3, 4, 5, 6, 8])
           m <= 12 &&
           n <= 12 &&
           m * n <= 96 &&
+          // The area entry must not repeat the given tile-side value.
+          m * n !== D &&
           m + n !== m * n
         )
           models.push({ a, b, c, d });
