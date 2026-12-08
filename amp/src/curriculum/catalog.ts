@@ -342,7 +342,7 @@ odd-and-even|2|number|Determine parity by pairing or grouping|count-to-20|2.OA.C
 arrays|2|operations|Count rectangular arrays using equal rows|skip-counting|2.OA.C.4,2.G.A.2
 ruler-measurement|2|measurement|Measure and estimate lengths with appropriate units and tools|measure-equal-units|2.MD.A.1,2.MD.A.3,2.MD.A.4,3.MD.B.4,3.OA.A.3
 number-line-arithmetic|2|number|Represent sums and differences as number-line moves|subtraction-within-100|2.MD.B.6,2.NBT.B.5,2.OA.A.1
-clock-five-minutes|2|measurement|Read analog and digital clocks in five-minute intervals|clock-half-hours,skip-counting|2.MD.C.7,3.MD.A.1
+clock-five-minutes|2|measurement|Read analog and digital clocks in five-minute intervals|clock-half-hours,skip-counting|2.MD.C.7
 clock-minutes|2|measurement|Read analog and digital clocks to the minute|clock-five-minutes|3.MD.A.1
 money-values|2|measurement|Calculate amounts with common coins and bills|addition-within-100|2.MD.C.8,2.OA.A.1,3.OA.D.8,4.MD.A.2,5.NBT.B.7
 line-plots|2|data|Display measured lengths on a line plot|ruler-measurement|2.MD.D.9,2.MD.B.5
@@ -1218,7 +1218,7 @@ const highSchoolRows: [string, string, string, boolean][] = [
   [
     "HSA.REI.A.2",
     "Detect extraneous solutions",
-    "square-root-equations,radical-equations,rational-equation-one-denominator,rational-equations,cross-representation-comparison,rational-exponents",
+    "square-root-equations,radical-equations,rational-equation-one-denominator,rational-equations,rational-exponents",
     false,
   ],
   [
@@ -1535,12 +1535,7 @@ const highSchoolRows: [string, string, string, boolean][] = [
     "slope-proofs,circle-theorems,coordinate-proofs,linear-equation-modeling",
     false,
   ],
-  [
-    "HSG.GPE.B.6",
-    "Directed segment partitions",
-    "segment-division,coordinate-distance",
-    false,
-  ],
+  ["HSG.GPE.B.6", "Directed segment partitions", "segment-division", false],
   [
     "HSG.GPE.B.7",
     "Coordinate perimeter and area",
@@ -1599,12 +1594,7 @@ const highSchoolRows: [string, string, string, boolean][] = [
     false,
   ],
   ["HSG.SRT.D.9", "Derive trigonometric area", "trigonometric-area", true],
-  [
-    "HSG.SRT.D.10",
-    "Prove sine cosine laws",
-    "triangle-law-proofs,oblique-triangles",
-    true,
-  ],
+  ["HSG.SRT.D.10", "Prove sine cosine laws", "triangle-law-proofs", true],
   ["HSG.SRT.D.11", "Apply oblique triangle laws", "oblique-triangles", true],
   ["HSS.CP.A.1", "Event set operations", "event-sets", false],
   [
@@ -3853,3 +3843,21 @@ for (const [skillId, suffix, description] of [
       status: "implemented",
     });
 }
+
+// Every link to a numbered standard is a facet `<skill>.<standard>`, so the
+// coverage report can say which problem types practise it
+// (src/content/standard-practice.ts, tests/standard-links.test.ts).
+const numberedStandards = new Map(
+  standards.filter((s) => s.scope === "standard").map((s) => [s.id, s]),
+);
+for (const skill of skills)
+  for (const { standardId } of skill.alignments) {
+    const standard = numberedStandards.get(standardId);
+    const id = `${skill.id}.${standardId}`;
+    if (standard && !skill.facets.some((facet) => facet.id === id))
+      skill.facets.push({
+        id,
+        description: standard.description,
+        status: "planned",
+      });
+  }

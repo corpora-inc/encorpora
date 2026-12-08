@@ -10,6 +10,12 @@ import {
 import { templates } from "../src/math/engine";
 import { problemLesson } from "../src/content/problem-lessons";
 import { actualFacetMappings } from "../src/content/facet-mappings";
+import { isStandardPracticeMapping } from "../src/content/standard-practice";
+
+// The template's own family mapping, without the per-standard practice records.
+const ownFacetMappings = actualFacetMappings.filter(
+  (m) => !isStandardPracticeMapping(m),
+);
 
 type Case = ReturnType<typeof geometryRequirementGapCase>;
 const cases = (id: string, count = 400, prefix = "s"): Case[] =>
@@ -139,7 +145,7 @@ test("templates are registered with their own skill, a lesson and a partial face
     assert.ok(lesson.watch);
     assert.ok(lesson.principle);
     assert.ok(lesson.example.steps.length >= 3);
-    const mapping = actualFacetMappings.filter((m) => m.templateId === t.id);
+    const mapping = ownFacetMappings.filter((m) => m.templateId === t.id);
     assert.equal(mapping.length, 1);
     assert.ok(
       curriculumSkills
