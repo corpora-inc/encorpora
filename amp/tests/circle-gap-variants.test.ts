@@ -249,10 +249,11 @@ test("every covered question is attached to a reachable named task", () => {
 });
 
 test("point-circle fixtures include inside, boundary and exterior comparisons", () => {
+  const where = (label: string) => label.split(" ")[2];
   for (const [P, expected] of [
-    [[6, 2], "Inside"],
-    [[0, 7], "On"],
-    [[8, 2], "Outside"],
+    [[6, 2], "inside"],
+    [[0, 7], "on"],
+    [[8, 2], "outside"],
   ] as const) {
     const item = pointCircleItem(rng("point-fixture", expected), {
       C: [0, 0],
@@ -260,11 +261,17 @@ test("point-circle fixtures include inside, boundary and exterior comparisons", 
       P: [...P],
     });
     assert.ok(item.response.kind === "choice");
-    assert.ok(
-      item.response.options
-        .find((o) => o.id === item.answer)!
-        .label.startsWith(expected),
+    assert.equal(
+      where(item.response.options.find((o) => o.id === item.answer)!.label),
+      expected,
     );
+    if (expected === "inside")
+      assert.deepEqual(item.response.options.map((o) => o.label).sort(), [
+        "$P$ lies inside the circle because $CP<CR$.",
+        "$P$ lies on the circle because $CP=CR$.",
+        "$P$ lies outside the circle because $CP<CR$.",
+        "$P$ lies outside the circle because $CP>CR$.",
+      ]);
   }
   const seen = new Set(
     records
@@ -272,12 +279,12 @@ test("point-circle fixtures include inside, boundary and exterior comparisons", 
       .map(
         (p) =>
           p.public.response.kind === "choice" &&
-          p.public.response.options
-            .find((o) => o.id === p.answer)!
-            .label.split(",")[0],
+          where(
+            p.public.response.options.find((o) => o.id === p.answer)!.label,
+          ),
       ),
   );
-  assert.deepEqual([...seen].sort(), ["Inside", "On", "Outside"]);
+  assert.deepEqual([...seen].sort(), ["inside", "on", "outside"]);
 });
 
 test("tangent membership includes exact halves and axis-aligned radii", () => {

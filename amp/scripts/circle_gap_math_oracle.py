@@ -141,15 +141,15 @@ def solve(public):
         C, R, P = [tuple(map(F, p)) for p in pts]
         radius2 = sum((x-y)**2 for x, y in zip(C, R))
         distance2 = sum((x-y)**2 for x, y in zip(C, P))
-        location = 'Inside' if distance2 < radius2 else 'On' if distance2 == radius2 else 'Outside'
+        location = 'inside' if distance2 < radius2 else 'on' if distance2 == radius2 else 'outside'
         parsed = []
         for o in public['response']['options']:
-            match = re.fullmatch(r'(Inside|On|Outside), because \$CP([<=>])CR(\^2)?\$\.', o['label'])
+            match = re.fullmatch(r'\$P\$ lies (inside|on|outside) the circle because \$CP([<=>])CR\$\.', o['label'])
             require(match is not None, 'Location plus comparison')
-            parsed.append((match[1], match[2], bool(match[3])))
+            parsed.append((match[1], match[2]))
         def true(v):
-            where, sign, squared = v
-            rhs = radius2**2 if squared else radius2
+            where, sign = v
+            rhs = radius2
             comparison = distance2 < rhs if sign == '<' else distance2 == rhs if sign == '=' else distance2 > rhs
             return where == location and comparison
         require('figure' not in public, 'Text coordinates do not reveal the point location')

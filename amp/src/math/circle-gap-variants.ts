@@ -81,12 +81,15 @@ const difference = (v: string, c: number | string): string =>
     : c === 0
       ? v
       : `${v}${c < 0 ? "+" : "-"}${circleNumber(Math.abs(c))}`;
+/** A zero center coordinate prints as x^2, never (x)^2. */
+const square = (v: string, c: number): string =>
+  c === 0 ? `${v}^2` : `(${difference(v, c)})^2`;
 export type CircleModel = { h: number; k: number; R: number };
 export const circleEquation = (
   c: CircleModel,
   rhs: number | string = c.R,
 ): string =>
-  `(${difference("x", c.h)})^2+(${difference("y", c.k)})^2=${typeof rhs === "number" ? circleNumber(rhs) : rhs}`;
+  `${square("x", c.h)}+${square("y", c.k)}=${typeof rhs === "number" ? circleNumber(rhs) : rhs}`;
 const sameCircle = (a: CircleModel, b: CircleModel) =>
   a.h === b.h && a.k === b.k && a.R === b.R;
 export function circleRoot(R: number): string {
@@ -253,7 +256,7 @@ export function circleCoordinateItem(
         hint: `Read the center from $${circleEquation(c)}$. Apply the ${moves} shift to that center first.`,
         explanation: [
           read,
-          `The translated center is $(${circleNumber(h)}+(${u}),${circleNumber(k)}+(${v}))=${centerText(target)}$.`,
+          `Moving ${moves} takes the center from $${centerText(c)}$ to $${centerText(target)}$.`,
           ...(s === 1
             ? ["A translation leaves the radius unchanged."]
             : [
@@ -314,7 +317,7 @@ export function circleCoordinateItem(
         hint: `In $${circleEquation(c)}$, the squared vertical difference cannot be negative. Bound the squared horizontal difference first.`,
         explanation: [
           read,
-          `A possible horizontal coordinate must satisfy $(x-(${h}))^2\\le ${circleNumber(R)}$.`,
+          `A possible horizontal coordinate must satisfy $${square("x", h)}\\le ${circleNumber(R)}$.`,
           `For $x=${x}$, the squared horizontal difference is ${circleNumber((x - h) ** 2).replaceAll("{,}", ",")}, at most ${circleNumber(R).replaceAll("{,}", ",")}.`,
           `The remaining squared vertical difference is $${circleNumber(R)}-${circleNumber((x - h) ** 2)}=${circleNumber(R - (x - h) ** 2)}$, so at least one point on the circle has this horizontal coordinate.`,
         ],
@@ -365,7 +368,9 @@ export function circleCoordinateItem(
       if (Number.isInteger(Math.sqrt(R)) || h === 0 || k === 0) continue;
       const F = h * h + k * k - R;
       const term = (n: number, v = "") =>
-        n === 0 ? "" : `${n < 0 ? "-" : "+"}${circleNumber(Math.abs(n))}${v}`;
+        n === 0
+          ? ""
+          : `${n < 0 ? "-" : "+"}${v && Math.abs(n) === 1 ? "" : circleNumber(Math.abs(n))}${v}`;
       const moved = fixed?.expandedMoved ?? r(0, 1) === 0;
       const eq = moved
         ? `x^2${term(-2 * h, "x")}+y^2=${circleNumber(-F)}${term(2 * k, "y")}`
@@ -419,41 +424,48 @@ export function circleCoordinateItem(
     }
     if (task === "axis-tangency-equation") {
       const axis = fixed?.axis ?? pick(r, ["x", "y"] as const);
-      const distance = Math.abs(axis === "y" ? h : k),
-        other = axis === "y" ? k : h;
+      // `across` is the center coordinate measured away from the named axis.
+      const across = axis === "y" ? h : k,
+        along = axis === "y" ? k : h,
+        distance = Math.abs(across);
       if (
         distance === 0 ||
         distance === 1 ||
-        other === 0 ||
-        Math.abs(other) === distance
+        distance > 12 ||
+        along === 0 ||
+        Math.abs(along) === distance
       )
         continue;
-      const target = { h, k, R: distance ** 2 };
+      // As in released items, every option has the same radius; the centers differ.
+      const R2 = distance ** 2;
+      const at = (a: number, b: number): CircleModel =>
+        axis === "y" ? { h: a, k: b, R: R2 } : { h: b, k: a, R: R2 };
+      const target = at(across, along);
       const options = equations(r, target, [
         {
-          circle: { h, k, R: other ** 2 },
-          feedback: `Use the perpendicular distance to the $${axis}$-axis, not the other coordinate's distance.`,
+          circle: at(along, across),
+          feedback: `The distance to the $${axis}$-axis comes from the center's $${axis === "y" ? "x" : "y"}$-coordinate, not its other coordinate.`,
         },
         {
-          circle: { ...target, ...(axis === "y" ? { h: 0 } : { k: 0 }) },
+          circle: at(0, along),
           feedback:
             "A circle centered on the axis crosses that axis twice; it is not tangent to it.",
         },
         {
-          circle: { h, k, R: distance },
+          circle: at(Math.sign(across) * R2, along),
           feedback:
-            "Compare the center's distance to the radius, not to the radius squared.",
+            "The right side is the radius squared. Compare the center's distance with its square root.",
         },
       ]);
       if (!options) continue;
       return {
         prompt: `Which equation describes a circle that meets the $${axis}$-axis at exactly one point?`,
         ...options,
-        hint: `The first option has right side ${options.response.kind === "choice" ? m(options.response.options[0]!.label.split("=")[1]!.replaceAll("$", "")) : "shown"}. Take its positive square root, then compare with the center's distance to the $${axis}$-axis.`,
+        hint: `Each right side is ${circleNumber(R2).replaceAll("{,}", ",")}, the radius squared. Take its square root, then find each center's distance to the $${axis}$-axis.`,
         explanation: [
           "An axis touches a circle once when its distance from the center equals the radius.",
-          `For $${circleEquation(target)}$, the center is $${centerText(target)}$. Its distance to the $${axis}$-axis is ${distance}.`,
-          `The radius is $\\sqrt{${circleNumber(target.R)}}=${distance}$, so this circle is tangent to the axis. A smaller center-to-axis distance gives two crossings; a larger distance gives none.`,
+          `Every option has radius $\\sqrt{${circleNumber(R2)}}=${circleNumber(distance)}$.`,
+          `The center $${centerText(target)}$ is ${circleNumber(distance).replaceAll("{,}", ",")} units from the $${axis}$-axis, so $${circleEquation(target)}$ touches it once. A center closer to the axis gives two crossings; a farther one gives none.`,
         ],
       };
     }
@@ -498,8 +510,8 @@ export function pointCircleItem(
     if (!fixed && location !== wanted) continue;
     const relation =
       location === "inside" ? "<" : location === "on" ? "=" : ">";
-    const statement = (where: string, sign: string, rhs = "CR") =>
-      `${where[0]!.toUpperCase()}${where.slice(1)}, because $CP${sign}${rhs}$.`;
+    const statement = (where: string, sign: string) =>
+      `$P$ lies ${where} the circle because $CP${sign}CR$.`;
     return {
       prompt: `A circle has center $C${pair(C)}$ and passes through $R${pair(R)}$. Point $P$ is at $${pair(P)}$. Which statement correctly locates $P$ and compares its distance from the center with the radius?`,
       ...choice(r, statement(location, relation), [
@@ -520,13 +532,13 @@ export function pointCircleItem(
             "Compute both distances from the center before asserting equality or a greater distance.",
         },
         {
-          label: statement(
-            location,
-            distance2 <= radius2 ** 2 ? ">" : "<",
-            "CR^2",
-          ),
+          // The location and comparison agree with each other but not with the givens.
+          label:
+            location === "inside"
+              ? statement("outside", ">")
+              : statement("inside", "<"),
           feedback:
-            "Compare two lengths or compare their squares. Do not compare a distance with a squared radius.",
+            "Compare $CP^2$ with $CR^2$. The smaller squared distance belongs to the shorter distance.",
         },
       ]),
       hint: `Use the center $C${pair(C)}$ and the point $R${pair(R)}$ to find the radius squared: square both coordinate differences and add.`,
