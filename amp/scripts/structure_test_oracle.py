@@ -54,8 +54,6 @@ def solve(public):
         flags.append(at0 == 0)
     require(len(set(constants)) == len(set(bases)) == 1, 'All four rules must be exactly equivalent')
     require(sum(flags) == 1, 'Exactly one rule must display the initial value')
-    coefficients = [Fraction(re.search(r'=([\d.]+)\(', o['label'].replace('{,}', ''))[1]) for o in options]
-    require(min(coefficients) < constants[0] < max(coefficients), 'Initial value must not be an extreme coefficient')
     return options[flags.index(True)]['id']
 
 

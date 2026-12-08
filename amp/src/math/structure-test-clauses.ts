@@ -11,7 +11,7 @@ const bases = [
   [2, 1],
   [3, 1],
 ] as const;
-const shifts = [-2, -1, 0, 1, 2] as const;
+const shifts = [-3, -2, -1, 0, 1, 2, 3] as const;
 const shiftCoefficient = (
   initial: number,
   numerator: number,
@@ -36,34 +36,56 @@ export function initialValueRules(
   );
   if (values.some(({ top, bottom }) => (top * 1000) % bottom !== 0))
     throw new Error("Coefficients need at most three decimal places");
-  const places = Math.max(
-    ...values.map(({ top, bottom }) => {
-      for (let p = 0; p <= 3; p++) if ((top * 10 ** p) % bottom === 0) return p;
-      return 3;
-    }),
-  );
   const base =
     numerator === 1 && denominator === 2
       ? "\\frac{1}{2}"
       : String(numerator / denominator);
-  return selected.map((s, i) => ({
-    shift: s,
-    coefficient: (values[i]!.top / values[i]!.bottom).toFixed(places),
-    rule: `f(x)=${(values[i]!.top / values[i]!.bottom).toFixed(places)}(${base})^{${s === 0 ? "x" : `x${s < 0 ? "+" : "-"}${Math.abs(s)}`}}`,
-  }));
+  // Coefficients print as tests print them: 33 and 49.5, not 33.0 and 49.50.
+  return selected.map((s, i) => {
+    const coefficient = String((values[i]!.top * 1000) / values[i]!.bottom / 1000);
+    return {
+      shift: s,
+      coefficient,
+      rule: `f(x)=${coefficient}(${base})^{${s === 0 ? "x" : `x${s < 0 ? "+" : "-"}${Math.abs(s)}`}}`,
+    };
+  });
+}
+
+/** The key's rank among the four coefficients is drawn first, so it is the
+ * largest or smallest as often as a middle one. Whole coefficients come in at
+ * least pairs and decimals likewise, so neither form marks an option. */
+function initialValueDraw(r: Random) {
+  for (;;) {
+    const [numerator, denominator] = pick(r, bases);
+    const candidates = Array.from({ length: 491 }, (_, i) => i + 10).filter(
+      (c) =>
+        shifts.every((s) => {
+          const { top, bottom } = shiftCoefficient(c, numerator, denominator, s);
+          return (top * 1000) % bottom === 0;
+        }),
+    );
+    const initial = pick(r, candidates);
+    // For a base above 1, an exponent x+k has the smaller coefficient.
+    const grows = numerator > denominator;
+    const smaller = r(0, 3);
+    const selected = [
+      0,
+      ...shuffle(r, grows ? [-1, -2, -3] : [1, 2, 3]).slice(0, smaller),
+      ...shuffle(r, grows ? [1, 2, 3] : [-1, -2, -3]).slice(0, 3 - smaller),
+    ];
+    const rules = initialValueRules(initial, numerator, denominator, selected);
+    const whole = rules.filter((x) => !x.coefficient.includes(".")).length;
+    // No coefficient of 1 and none equal to the base, which reads as f(0).
+    const plain = rules.every(
+      (x) => Number(x.coefficient) !== 1 && Number(x.coefficient) !== numerator / denominator,
+    );
+    if (plain && (whole === 4 || whole === 2))
+      return { numerator, denominator, initial, rules };
+  }
 }
 
 export function initialValueVisible(r: Random): ClauseSurface {
-  const [numerator, denominator] = pick(r, bases);
-  const candidates = Array.from({ length: 491 }, (_, i) => i + 10).filter((c) =>
-    shifts.every((s) => {
-      const { top, bottom } = shiftCoefficient(c, numerator, denominator, s);
-      return (top * 1000) % bottom === 0;
-    }),
-  );
-  const initial = pick(r, candidates);
-  const selected = [0, ...shuffle(r, [-2, -1, 1, 2]).slice(0, 3)];
-  const rules = initialValueRules(initial, numerator, denominator, selected);
+  const { numerator, denominator, initial, rules } = initialValueDraw(r);
   const correct = rules[0]!;
   return explainedChoice(
     r,
@@ -112,7 +134,10 @@ export function areaFactorMeaning(r: Random): ClauseSurface {
   const answer = givenWidth ? length : width;
   const requested = givenWidth ? "length" : "width";
   const factors = r(0, 1) ? [length, width] : [width, length];
-  const area = `(${factors[0]})(${factors[1]})`;
+  // A monomial factor prints first and bare, as in t(t+9), never (t)(t+9).
+  const bare = factors.find((f) => /^\d*t$/.test(f));
+  const other = factors.find((f) => f !== bare) ?? factors[1]!;
+  const area = bare ? `${bare}(${other})` : `(${factors[0]})(${factors[1]})`;
   const knownWrong = given === answer ? String(givenWidth ? a : c) : given;
   const monomial = (givenWidth ? b : d) === 0;
   return explainedChoice(
