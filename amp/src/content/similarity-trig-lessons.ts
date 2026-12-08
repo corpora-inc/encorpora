@@ -147,6 +147,16 @@ export const similarityTrigLessons: Lesson[] = [
         illustration: "trig-sides-named",
       },
       {
+        title: "Changing the triangle or the reference angle",
+        paragraphs: [
+          "If $\\cos A=12/13$, use adjacent leg 12 and hypotenuse 13. The missing leg is $\\sqrt{13^2-12^2}=5$.",
+          "At the other acute angle $B$, that leg is adjacent, so $\\cos B=5/13$. Scaling every length by the same factor leaves these ratios unchanged.",
+          "If the opposite leg is 9 and angle $A$ is given, write $\\sin A=9/H$, where $H$ is the hypotenuse. Solving gives $H=9/\\sin A$.",
+          "An altitude is a perpendicular segment from a vertex to the opposite side. Altitude $CD$ to hypotenuse $AB$ makes two smaller triangles similar to the whole triangle.",
+          "Their corresponding side ratios give $CD^2=AD\\cdot DB$. Then $\\tan B=CD/DB=AD/CD$.",
+        ],
+      },
+      {
         title: "As the angle grows",
         paragraphs: [
           "Keep the hypotenuse 1 and open the angle. The opposite side, which equals sin $A$ here, grows from near 0 toward 1, and the adjacent side shrinks.",
@@ -159,6 +169,8 @@ export const similarityTrigLessons: Lesson[] = [
         paragraphs: [
           "A square's diagonal makes a 45°-45°-90° triangle with sides $s$, $s$ and $s\\sqrt 2$. Half of an equilateral triangle makes a 30°-60°-90° triangle with sides $s$ (opposite 30°), $s\\sqrt 3$ (opposite 60°) and 2s.",
           "The two acute angles of a right triangle add to 90°, and the side opposite one is adjacent to the other. So $\\sin A = \\cos(90^\\circ - A)$: for example, $\\sin 30^\\circ = \\cos 60^\\circ = \\frac{1}{2}$.",
+          "The identity also works with exact radical values. If $\\sin A=\\sqrt{5}/3$ and $A+B=90^\\circ$, then $\\cos B=\\sqrt{5}/3$.",
+          "For a sum of products, replace each sine separately. Since 28° and 62° add to 90°, $\\sin28^\\circ\\cos62^\\circ+\\cos28^\\circ\\sin62^\\circ=\\cos^2 62^\\circ+\\cos^2 28^\\circ$.",
         ],
         illustration: "trig-special-triangles",
       },
@@ -258,6 +270,11 @@ export const similarityTrigMethods: Record<string, ProblemMethod> = {
       "Find any missing side with the Pythagorean theorem.",
       "From the angle asked about, name the opposite side, the adjacent side and the hypotenuse.",
       "Divide: sin = opposite ÷ hypotenuse, cos = adjacent ÷ hypotenuse, tan = opposite ÷ adjacent.",
+      "A given cosine supplies proportional adjacent and hypotenuse lengths. Find the missing leg before changing reference angles.",
+      "For a 30° or 60° angle, use side lengths proportional to $1$, $\\sqrt{3}$, and 2. Divide the appropriate legs for tangent.",
+      "Similar triangles have equal corresponding angles. Scaling both lengths in a ratio leaves the ratio unchanged.",
+      "If the opposite leg is $\\ell$ and the hypotenuse is $H$, then $\\sin A=\\ell/H$, so $H=\\ell/\\sin A$.",
+      "An altitude to the hypotenuse forms similar triangles. With foot $D$, use $CD^2=AD\\cdot DB$ to find a missing segment before taking a ratio.",
     ],
     watch:
       "Opposite and adjacent swap when the angle changes; read them from the named angle.",
@@ -272,6 +289,8 @@ export const similarityTrigMethods: Record<string, ProblemMethod> = {
     method: [
       "Recognize a sine and a cosine of two angles that must be complementary.",
       "Set the two angles' sum to 90 and solve, or read the other ratio directly.",
+      "For a sum of products, replace each sine by cosine of its complement. Keep both products and the addition sign, then write repeated factors as squares.",
+      "An exact radical ratio transfers unchanged between the sine of one acute angle and the cosine of its complement.",
     ],
     watch:
       "$\\sin A=\\cos A$ only when $A=45^\\circ$. The cosine that matches $\\sin A$ belongs to the other angle.",
@@ -285,7 +304,7 @@ export const similarityTrigPrinciples: Record<string, string> = {
   "special-right-triangle":
     "For $s>0$, a 45°-45°-90° triangle has sides $s$, $s$, $s\\sqrt2$; a 30°-60°-90° triangle has sides $s$, $s\\sqrt3$, $2s$, with $s$ opposite 30°.",
   "trig-ratio":
-    "For a chosen acute angle $A$ in a right triangle, an angle under $90^\\circ$, $\\sin A$ is opposite ÷ hypotenuse, $\\cos A$ is adjacent ÷ hypotenuse, and $\\tan A$ is opposite ÷ adjacent.",
+    "For a chosen acute angle $A$ in a right triangle, an angle under $90^\\circ$, $\\sin A$ is opposite ÷ hypotenuse, $\\cos A$ is adjacent ÷ hypotenuse, and $\\tan A$ is opposite ÷ adjacent. Corresponding angles in similar triangles have equal ratios. An altitude $CD$ to hypotenuse $AB$ gives $CD^2=AD\\cdot DB$ and $\\tan B=AD/CD$.",
   "complementary-trig":
-    "The acute angles of a right triangle are complementary, and the side opposite one is adjacent to the other, so $\\sin A = \\cos(90° - A)$.",
+    "The acute angles of a right triangle are complementary, and the side opposite one is adjacent to the other, so $\\sin A = \\cos(90° - A)$. For $A+B=90^\\circ$, $\\sin A\\cos B+\\cos A\\sin B=\\cos^2 B+\\cos^2 A$.",
 };

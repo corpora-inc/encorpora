@@ -11,6 +11,7 @@ from fractions import Fraction as Q
 
 from function_toolkit_math_oracle import python_source
 from rational_expression_math_oracle import add, multiply, trim, roots
+import right_triangle_test_oracle
 
 SUPPORTED = frozenset({
     'sample-mean-estimate', 'probability-missing-count', 'standard-deviation-compare', 'sample-size-margin', 'compound-unit-conversion',
@@ -152,6 +153,8 @@ def table_rows(public):
 
 def solve(public):
     kind = public['templateId']; require(kind in SUPPORTED, 'Unknown SAT family')
+    if right_triangle_test_oracle.recognizes(public):
+        return right_triangle_test_oracle.solve(public)
     p = plain(public['prompt'])
     if kind == 'sample-mean-estimate':
         m=match(r'A simple random sample of (\d+) plants from a population of (\d+) plants has mean height '+N+r' centimeters',p)
