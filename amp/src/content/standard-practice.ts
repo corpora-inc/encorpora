@@ -616,6 +616,7 @@ matrix-properties|HSN.VM.C.8|matrix-laws
 conditional-probability|HSS.CP.A.2|conditional-everyday-reasoning
 independent-events|HSS.CP.A.4|independence-test
 independent-events|HSS.CP.A.5|independence-test
+independent-events|HSS.CP.B.7|independent-events-probability
 statistical-report-critique|HSS.IC.A.1|report-flaw-critique
 study-design|HSS.IC.A.1|scope-of-inference-choice
 model-validation|HSS.ID.B.6|model-residual-conclusion

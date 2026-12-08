@@ -444,10 +444,9 @@ export const regentsGeometryJanuary2026 = defineLedger(
       archetypeIds: ["transformation.image"],
       demand:
         "State the vertices of a triangle after a reflection over an axis followed by a translation",
-      status: "partial",
-      templateIds: ["transformation-image", "place-transformed-image"],
-      limitations:
-        "The families give one transformed point by choice or by placing it. Composing two transformations for three vertices and writing the coordinates has no protocol.",
+      status: "covered",
+      templateIds: ["transformation-image"],
+      limitations: "",
     },
     {
       section: "Part II",

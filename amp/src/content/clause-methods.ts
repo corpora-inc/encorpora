@@ -13,6 +13,48 @@ type MethodRow = [
   watch: string,
 ];
 const rows: Record<string, MethodRow> = {
+  "nonorigin-rectangle": [
+    "Read the scale factor of a dilation from a plotted center and two rectangles.",
+    "A dilation moves each point along a ray from its center. The scale factor multiplies every distance from that center and every side length.",
+    "Read the center and a matching pair of vertices. Subtract the center's coordinate from each vertex's coordinate.",
+    "Divide the image distance by the original distance. Check a second vertex and a pair of matching sides.",
+    "Dividing raw coordinates ignores the center. A difference is not a scale factor, and reversing the ratio reverses the direction.",
+  ],
+  "graphed-pentagon": [
+    "Find a reflection and translation that map all five labeled corners.",
+    "A reflection flips a figure across an axis. A translation then shifts every point by the same horizontal and vertical amounts.",
+    "Read one original vertex and its primed image from the grid. Reflect the original across a proposed axis.",
+    "Subtract the reflected coordinates from the final coordinates to find the shift. Check that shift on all five vertices.",
+    "Matching one point is not enough. Reversing the order changes the shift perpendicular to the mirror.",
+  ],
+  "drawn-outline": [
+    "Find an outline that matches itself after less than a full turn.",
+    "A rotation turns every point around one center. A shape has rotational symmetry when a nonzero turn smaller than 360° puts its entire boundary back in place.",
+    "Choose a corner or indentation and imagine turning it to another matching feature.",
+    "Check every corner and every edge under the same turn. Include inward steps as well as outward tips.",
+    "A mirror match is a reflection. A full turn works for every shape, so neither test alone proves rotational symmetry.",
+  ],
+  "ungridded-reflection": [
+    "Choose the outline that is reflected across the dashed line.",
+    "A reflection flips a figure across a line. Matching points lie at equal distances on opposite sides, along a line perpendicular to the mirror.",
+    "Pick a distinctive corner or indentation. Find its matching position across the mirror.",
+    "Check both the reversed outline and equal perpendicular distances. Repeat for another corner.",
+    "Sliding or turning can move a figure across a line without reflecting it. A reflected shape at the wrong distance also fails.",
+  ],
+  "compose-all-vertices": [
+    "Find each labeled vertex after a reflection and a translation.",
+    "A vertex is a corner. Reflection flips a point across a mirror line. Translation adds the same horizontal and vertical shifts to every point.",
+    "Across the $x$-axis, change the $y$-coordinate's sign. Across the $y$-axis, change the $x$-coordinate's sign.",
+    "Add the signed horizontal shift to $x$ and the signed vertical shift to $y$. Enter $x$ first in each labeled row.",
+    "Do the reflection first. Do not exchange vertex labels or change the sign of the coordinate along the mirror.",
+  ],
+  "parameter-coordinate-angles": [
+    "Use coordinate differences to relate angles in two triangles.",
+    "Horizontal and vertical segments meet at a right angle. Two equal legs make the opposite angles equal, even when both legs grow.",
+    "Subtract endpoint coordinates to find each horizontal or vertical leg's length.",
+    "Check that each triangle has equal perpendicular legs. Its two acute angles, the angles smaller than 90°, add to 90°.",
+    "Keep lengths and angle measures separate. A parameter added to both legs does not add degrees to an angle.",
+  ],
   "explain-with-property": [
     "Explain why a table pattern holds for every entry.",
     "Splitting equal groups or changing the order of addends explains a whole row. Checking one cell only checks one case.",
