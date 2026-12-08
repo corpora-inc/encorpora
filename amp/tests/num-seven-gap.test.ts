@@ -200,3 +200,157 @@ test("twelfths at 7 steps and at 19 steps are 7/12 and 19/12", () => {
   }
   assert.ok(seven && nineteen);
 });
+
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
+
+test("a unit-fraction claim is judged from the part sizes", () => {
+  const verdicts = new Map<string, number>();
+  const reasonSlots = [0, 0];
+  const verdictSlots = [0, 0];
+  let unequalSeven = false;
+  let bentFour = false;
+  let checked = 0;
+  const shaded = new Set<number>();
+  for (let i = 0; checked < 200 && i < 4000; i++) {
+    const problem = generateProblem("find-equal-shares", `claim-${i}`);
+    if (problem.variant?.id !== "claim") continue;
+    checked++;
+    const response = problem.public.response;
+    assert.equal(response.kind, "multi-part-choice");
+    if (response.kind !== "multi-part-choice") continue;
+    const figure = problem.public.figure;
+    assert.ok(figure);
+    let parts = 0;
+    let equal = false;
+    if (figure?.kind === "area-partition") {
+      const counts = new Map<number, number>();
+      for (const region of figure.regions)
+        counts.set(region, (counts.get(region) ?? 0) + 1);
+      parts = counts.size;
+      equal = new Set(counts.values()).size === 1;
+      assert.equal(figure.shaded.length, 1);
+      shaded.add(figure.shaded[0]!);
+      if (parts === 4) bentFour = true;
+    } else if (figure?.kind === "partitioned-shapes") {
+      const shape = figure.shapes[0]!;
+      parts = shape.sizes.length;
+      equal = shape.sizes.every((size) => size === shape.sizes[0]);
+      if (!equal)
+        assert.ok(Math.max(...shape.sizes) >= 2 * Math.min(...shape.sizes));
+      assert.equal(shape.shaded.length, 1);
+      shaded.add(shape.shaded[0]!);
+      if (!equal && parts === 7) unequalSeven = true;
+    } else {
+      assert.fail("claim figure");
+    }
+    assert.ok(parts >= 3 && parts <= 8);
+    const blanks = Object.fromEntries(
+      response.blanks.map((blank) => [blank.id, blank]),
+    );
+    const verdict = blanks.verdict!;
+    const reason = blanks.reason!;
+    assert.deepEqual(verdict.options.map((option) => option.label).sort(), [
+      "correct",
+      "incorrect",
+    ]);
+    assert.deepEqual(
+      reason.options.map((option) => option.label).sort(),
+      [
+        `out of ${parts} equal parts`,
+        `out of ${parts} parts of any size`,
+      ].sort(),
+    );
+    const key = JSON.parse(problem.answer) as Record<string, string>;
+    const verdictLabel = verdict.options.find(
+      (o) => o.id === key.verdict,
+    )!.label;
+    const reasonLabel = reason.options.find((o) => o.id === key.reason)!.label;
+    assert.equal(verdictLabel, equal ? "correct" : "incorrect");
+    assert.equal(reasonLabel, `out of ${parts} equal parts`);
+    verdicts.set(verdictLabel, (verdicts.get(verdictLabel) ?? 0) + 1);
+    verdictSlots["ab".indexOf(key.verdict)]!++;
+    reasonSlots["ab".indexOf(key.reason)]!++;
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+    const swapped = JSON.stringify({
+      verdict: verdict.options.find((o) => o.id !== key.verdict)!.id,
+      reason: key.reason,
+    });
+    assert.equal(gradeAnswer(problem, swapped), false);
+    for (const step of problem.explanation)
+      for (const sentence of sentences(step))
+        assert.ok(sentence.split(/\s+/).length <= 35, sentence);
+    if (!equal)
+      assert.match(problem.explanation.join(" "), /claim is incorrect/);
+    else assert.match(problem.explanation.join(" "), /claim is correct/);
+  }
+  assert.equal(checked, 200);
+  assert.ok(unequalSeven, "seven unequal parts");
+  assert.ok(bentFour, "four equal-area parts");
+  assert.ok(shaded.size > 1);
+  for (const count of verdicts.values())
+    assert.ok(count > 200 * 0.3, [...verdicts]);
+  for (const count of [...verdictSlots, ...reasonSlots])
+    assert.ok(count > 200 * 0.3, `${verdictSlots} ${reasonSlots}`);
+});
+
+test("thousands cubes beside flats, rods and units name their value", () => {
+  let checked = 0;
+  let regrouped = 0;
+  const cubeCounts = new Set<number>();
+  for (let i = 0; checked < 200 && i < 4000; i++) {
+    const problem = generateProblem("hundreds-model", `thou-${i}`);
+    if (problem.variant?.id !== "thousands") continue;
+    checked++;
+    const figure = problem.public.figure;
+    assert.equal(figure?.kind, "scene");
+    if (figure?.kind !== "scene") continue;
+    assert.ok(figure.scene.elements.length <= 64);
+    const faces = new Map<string, number>();
+    let blocks: { hundreds: number; tens: number; ones: number } | undefined;
+    for (const element of figure.scene.elements) {
+      if (element.type === "polygon" && element.id?.startsWith("thou")) {
+        const cube = element.id.split("-")[0]!;
+        faces.set(cube, (faces.get(cube) ?? 0) + 1);
+      }
+      if (element.type === "baseTen")
+        blocks = {
+          hundreds: element.hundreds,
+          tens: element.tens,
+          ones: element.ones,
+        };
+      if (element.type === "text") assert.equal(element.text, "Thousands");
+    }
+    assert.ok(blocks);
+    assert.ok([...faces.values()].every((count) => count === 3));
+    const cubes = faces.size;
+    cubeCounts.add(cubes);
+    assert.ok(cubes >= 1 && cubes <= 9);
+    const value =
+      cubes * 1000 + blocks!.hundreds * 100 + blocks!.tens * 10 + blocks!.ones;
+    assert.equal(problem.answer, String(value));
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+    assert.equal(gradeAnswer(problem, String(value + 10)), false);
+    if (blocks!.ones >= 10) {
+      regrouped++;
+      const sideBySide = Number(
+        `${cubes}${blocks!.hundreds}${blocks!.tens}${blocks!.ones}`,
+      );
+      const dropped = value - 10;
+      assert.notEqual(sideBySide, value);
+      assert.notEqual(dropped, value);
+      assert.match(problem.explanation.join(" "), /ones make/);
+    } else {
+      assert.doesNotMatch(problem.explanation.join(" "), /ones make/);
+    }
+    for (const step of problem.explanation)
+      for (const sentence of sentences(step))
+        assert.ok(sentence.split(/\s+/).length <= 35, sentence);
+    assert.equal(
+      problem.public.prompt,
+      "What number does this base-ten model show?",
+    );
+  }
+  assert.equal(checked, 200);
+  assert.ok(regrouped > 40 && regrouped < 100, `regrouped ${regrouped}`);
+  assert.ok(cubeCounts.size >= 5);
+});

@@ -9,6 +9,7 @@ import {
   clauseTask,
   fourthsWording,
 } from "./fraction-clause-variants.js";
+import { equalPartsClaim } from "./num-seven-gap";
 import { snakeRegions, type PartitionedShape } from "./part-whole-models";
 import { fractionBar } from "./scene/author";
 import type { Scene } from "./scene/spec";
@@ -16,7 +17,7 @@ import type { Scene } from "./scene/spec";
 type Response = "choice" | "fraction" | "number";
 // id | title | skill | grade band | response | description
 const rows = `
-find-equal-shares|Find halves or quarters|halves-and-quarters|K–2|choice|Pick the shape cut into two or four equal parts from a shape with unequal parts and a shape with a different number of equal parts.
+find-equal-shares|Find halves or quarters|halves-and-quarters|K–2|choice|Pick the shape cut into two or four equal parts from a shape with unequal parts and a shape with a different number of equal parts. Also judge a claim that one shaded part is 1/n of a shape cut into 3 to 8 parts.
 name-equal-share|Name halves and quarters|halves-and-quarters|K–2|choice|Name the shaded part of a circle, square or rectangle cut into two or four equal parts.
 larger-share|Halves and quarters of one size|halves-and-quarters|K–2|choice|Decide whether one half or one quarter of two same-size shapes is larger or smaller.
 find-equal-thirds|Find halves, thirds or quarters|thirds-and-partitions|K–2|choice|Pick the shape cut into two, three or four equal parts from a shape with unequal parts and a shape with a different number of equal parts.
@@ -45,7 +46,7 @@ const CLAUSE_PARTS = new Set([
 export const partWholeTemplates: readonly TemplateMetadata[] = definitions.map(
   ({ id, title, skillId, gradeBand, response, description }) => ({
     id,
-    version: CLAUSE_PARTS.has(id) ? 2 : 1,
+    version: id === "find-equal-shares" ? 3 : CLAUSE_PARTS.has(id) ? 2 : 1,
     ...(CLAUSE_PARTS.has(id) ? { reprintsFrom: 1 } : {}),
     title,
     skillId,
@@ -53,6 +54,14 @@ export const partWholeTemplates: readonly TemplateMetadata[] = definitions.map(
     description,
     ...(response === "choice"
       ? { requiredResponseCapability: "single-choice-v1" as const }
+      : {}),
+    ...(id === "find-equal-shares"
+      ? {
+          requiredResponseCapabilities: [
+            "single-choice-v1",
+            "multi-part-choice-v1",
+          ] as const,
+        }
       : {}),
   }),
 );
@@ -651,6 +660,10 @@ export function generatePartWholeProblem(
   if (templateId === "name-equal-share" || templateId === "name-share") {
     const clause = clauseProblem(templateId, seed, meta);
     if (clause) return clause;
+  }
+  if (templateId === "find-equal-shares") {
+    const claim = equalPartsClaim(meta, seed);
+    if (claim) return claim;
   }
   const r = random(templateId, seed);
   const d = draft(templateId, r);

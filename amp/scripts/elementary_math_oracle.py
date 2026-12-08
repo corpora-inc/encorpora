@@ -18,6 +18,27 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def solve_thousands_model(public):
+    """Value of large cubes beside one base-ten group. Each cube is 1,000."""
+    require(public['prompt'] == 'What number does this base-ten model show?', 'Prompt')
+    elements = public['figure']['scene']['elements']
+    faces = {}
+    for element in elements:
+        if element['type'] == 'polygon' and element['id'].startswith('thou'):
+            faces.setdefault(element['id'].rsplit('-', 1)[0], []).append(element['id'])
+    require(1 <= len(faces) <= 9 and all(len(ids) == 3 for ids in faces.values()), 'One to nine cubes, three faces each')
+    blocks = [element for element in elements if element['type'] == 'baseTen']
+    require(len(blocks) == 1, 'One base-ten group')
+    block = blocks[0]
+    require(
+        0 <= block['hundreds'] <= 9 and 0 <= block['tens'] <= 9 and 0 <= block['ones'] <= 19,
+        'Flats, rods and units',
+    )
+    labels = [element['text'] for element in elements if element['type'] == 'text']
+    require(labels == ['Thousands'], 'The cube column is named, and the total is not printed')
+    return 1000 * len(faces) + 100 * block['hundreds'] + 10 * block['tens'] + block['ones']
+
+
 def solve_elementary(public):
     """Recover the answer from public story/equation quantities and visible units."""
     name, prompt = public['templateId'], public['prompt']
@@ -31,6 +52,8 @@ def solve_elementary(public):
         elif figure['kind'] == 'base-ten':
             require(all(type(figure[k]) is int and 0 <= figure[k] <= high for k, high in [('hundreds', 9), ('tens', 19), ('ones', 19)]), 'Invalid block count')
             require(100 * figure['hundreds'] + 10 * figure['tens'] + figure['ones'] <= 999, 'Oversized model')
+        elif figure['kind'] == 'scene' and name == 'hundreds-model':
+            pass
         else:
             raise ValueError('Unexpected elementary figure')
     def frame(first, second, capacity):
@@ -76,6 +99,8 @@ def solve_elementary(public):
         start, total_change, removed = numbers
         require(start - removed == 10 and total_change >= removed, 'Invalid subtraction split')
         return total_change - removed
+    if name == 'hundreds-model' and figure and figure.get('kind') == 'scene':
+        return solve_thousands_model(public)
     if name in ('tens-ones-model', 'hundreds-model'):
         require(figure['tens'] <= 9 and figure['ones'] <= 9, 'Expected canonical digits')
         if name == 'tens-ones-model':

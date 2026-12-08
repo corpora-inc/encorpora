@@ -1,6 +1,7 @@
 """Independent part-whole oracle: shares, equal-area parts and fraction
 comparison derived only from the public prompt, figure geometry and option
 labels. It never reads a generated answer or explanation."""
+import json
 import re
 from fractions import Fraction
 
@@ -90,6 +91,56 @@ def share_value(label):
     return Fraction(WORDS[count], UNITS[unit])
 
 
+def claim_parts(figure):
+    """Part count and whether every part has the same size."""
+    if figure['kind'] == 'area-partition':
+        regions = figure['regions']
+        require(len(regions) == figure['columns'] * figure['rows'], 'Every square is in a part')
+        counts = {}
+        for region in regions:
+            counts[region] = counts.get(region, 0) + 1
+        require(len(set(counts.values())) == 1 and len(counts) >= 2, 'Equal-area parts')
+        require(len(figure['shaded']) == 1 and figure['shaded'][0] in counts, 'One shaded part')
+        return len(counts), True
+    require(figure['kind'] == 'partitioned-shapes' and len(figure['shapes']) == 1, 'One shape')
+    shape = figure['shapes'][0]
+    sizes = shape['sizes']
+    require(3 <= len(sizes) <= 8 and len(shape['shaded']) == 1, 'One shaded part of 3 to 8')
+    require(shape['shaded'][0] < len(sizes), 'Shaded part exists')
+    equal = len(set(sizes)) == 1
+    if not equal:
+        require(max(sizes) >= 2 * min(sizes), 'Unequal parts differ by enough to see')
+    return len(sizes), equal
+
+
+def solve_equal_claim(public):
+    found = re.fullmatch(
+        r'A student says the shaded part is \$\\frac\{1\}\{(\d+)\}\$ of the shape\. Complete the statement\.',
+        public['prompt'],
+    )
+    require(found is not None, 'Unrecognized equal-parts claim')
+    n = int(found[1])
+    parts, equal = claim_parts(public['figure'])
+    require(parts == n and 3 <= n <= 8, 'Prompt part count')
+    response = public['response']
+    require(response['layout'] == 'inline' and len(response['blanks']) == 2, 'Two inline blanks')
+    blanks = {blank['id']: blank for blank in response['blanks']}
+    require(set(blanks) == {'verdict', 'reason'}, 'Verdict and reason')
+
+    def pick(blank_id, label):
+        hits = [option['id'] for option in blanks[blank_id]['options'] if option['label'] == label]
+        require(len(hits) == 1 and len(blanks[blank_id]['options']) == 2, 'Two distinct options')
+        return hits[0]
+
+    verdict = 'correct' if equal else 'incorrect'
+    key = {
+        'verdict': pick('verdict', verdict),
+        'reason': pick('reason', f'out of {n} equal parts'),
+    }
+    require(any(option['label'] == f'out of {n} parts of any size' for option in blanks['reason']['options']), 'Size misconception')
+    return json.dumps(key, separators=(',', ':'))
+
+
 def solve_part_whole(public):
     from fraction_clause_math_oracle import solve_clause
     clause = solve_clause(public)
@@ -99,6 +150,8 @@ def solve_part_whole(public):
     prompt = public['prompt'].replace('fourths', 'quarters').replace('fourth', 'quarter')
     require(template in PART_WHOLE, 'Unknown part-whole family')
     figure = public.get('figure')
+    if template == 'find-equal-shares' and public['response']['kind'] == 'multi-part-choice':
+        return solve_equal_claim(public)
     if template in ('find-equal-shares', 'find-equal-thirds'):
         (unit,) = match(r'Which shape is cut into (halves|thirds|quarters)\?', prompt)
         n = UNITS[unit]

@@ -5,7 +5,10 @@ import {
   shuffle,
   type Random,
 } from "./distribution-practice";
-import { numberLine } from "./scene/author";
+import { grouped, multiPartProblem } from "./multi-part-support";
+import { snakeRegions } from "./part-whole-models";
+import { scene, numberLine } from "./scene/author";
+import { iso } from "./scene/components/iso-solid";
 import { chooseAxes, defineAxis } from "./variation/axes";
 
 /**
@@ -344,5 +347,364 @@ function commonFactorProblem(
     ],
     choiceFeedback,
     variant: { id: "common-of-three", axes: { task: "common-of-three" } },
+  };
+}
+
+const claimAxis = defineAxis("claim", ["legacy", "claim"] as const, {
+  legacy: "legacy",
+  silentLegacy: true,
+  since: 3,
+  weights: [3, 1],
+});
+
+const BENT_GRIDS: readonly (readonly [number, number, readonly number[]])[] = [
+  [4, 3, [2, 3, 4, 6]],
+  [4, 4, [2, 4, 8]],
+  [6, 2, [2, 3, 4, 6]],
+  [6, 3, [2, 3, 6]],
+  [6, 4, [2, 3, 4, 6, 8]],
+  [8, 2, [2, 4, 8]],
+  [8, 3, [2, 3, 4, 6, 8]],
+  [5, 4, [2, 4]],
+];
+
+function regionBends(columns: number, regions: readonly number[]): boolean {
+  const count = Math.max(...regions) + 1;
+  return Array.from({ length: count }, (_, region) => {
+    const cells = regions.flatMap((value, i) => (value === region ? [i] : []));
+    const rows = new Set(cells.map((i) => Math.floor(i / columns))).size;
+    const cols = new Set(cells.map((i) => i % columns)).size;
+    return rows * cols !== cells.length;
+  }).some(Boolean);
+}
+
+const BENT_PARTS = BENT_GRIDS.flatMap(([columns, rows, counts]) =>
+  counts.flatMap((n) =>
+    [false, true].flatMap((byColumn) => {
+      const regions = snakeRegions(columns, rows, n, byColumn);
+      return regionBends(columns, regions)
+        ? [{ columns, rows, n, regions }]
+        : [];
+    }),
+  ),
+).filter((part) => part.n >= 3 && part.n <= 8);
+
+type ShapeName = "rectangle" | "square" | "circle";
+type CutName = "columns" | "rows" | "sectors";
+
+function claimShape(r: Random, n: number): { shape: ShapeName; cut: CutName } {
+  const roll = r(0, 2);
+  if (roll === 0) return { shape: "circle", cut: "sectors" };
+  const shape: ShapeName = r(0, 1) === 0 ? "square" : "rectangle";
+  return { shape, cut: roll === 1 ? "columns" : "rows" };
+}
+
+/** One part is at least twice another, and the heavy part is not always first. */
+function unequalSizes(r: Random, n: number): number[] {
+  const sizes = Array<number>(n).fill(1);
+  const heavy = r(0, n - 1);
+  sizes[heavy] = r(0, 1) === 0 ? 2 : 3;
+  if (n >= 4 && r(0, 1) === 0) {
+    const other = (heavy + 1 + r(0, n - 2)) % n;
+    sizes[other] = 2;
+  }
+  return sizes;
+}
+
+function claimWords(n: number, equal: boolean, areaNote: string): string[] {
+  const fraction = `$\\frac{1}{${n}}$`;
+  const definition = `${fraction} of a shape is 1 shaded part out of ${n} equal parts, not out of ${n} parts of any size.`;
+  if (!equal)
+    return [
+      `The shape is cut into ${n} parts, and 1 of those parts is shaded.`,
+      areaNote,
+      `A shaded part is ${fraction} only when every part is the same size, so the claim is incorrect.`,
+      definition,
+    ];
+  return [
+    `The shape is cut into ${n} parts, and 1 of those parts is shaded.`,
+    areaNote,
+    `The parts have the same size, so the shaded part is ${fraction} and the claim is correct.`,
+    definition,
+  ];
+}
+
+/** Judge whether one shaded part is 1/n. Null on the stored shape-choice task. */
+export function equalPartsClaim(
+  meta: TemplateMetadata,
+  seed: string,
+): GeneratedProblem | null {
+  if (meta.id !== "find-equal-shares") return null;
+  if (chooseAxes(meta.id, seed, { claim: claimAxis }).claim !== "claim")
+    return null;
+  const r = makeRandom(`${meta.id}:claim`, seed);
+  const mode = r(0, 3);
+  const n = mode === 2 ? 0 : r(3, 8);
+  let figure: GeneratedProblem["public"]["figure"];
+  let equal = true;
+  let areaNote = "";
+  let parts = n;
+  if (mode === 2) {
+    const bent = BENT_PARTS[r(0, BENT_PARTS.length - 1)]!;
+    parts = bent.n;
+    const each = (bent.columns * bent.rows) / bent.n;
+    figure = {
+      kind: "area-partition",
+      columns: bent.columns,
+      rows: bent.rows,
+      regions: bent.regions,
+      shaded: [r(0, bent.n - 1)],
+      units: true,
+    };
+    areaNote = `Count the squares in each part: every part has ${each} squares, so the parts have the same area even where their shapes differ.`;
+  } else if (mode <= 1) {
+    const { shape, cut } = claimShape(r, n);
+    const sizes = unequalSizes(r, n);
+    const max = Math.max(...sizes);
+    const min = Math.min(...sizes);
+    figure = {
+      kind: "partitioned-shapes",
+      shapes: [{ shape, cut, sizes, shaded: [r(0, n - 1)] }],
+    };
+    equal = false;
+    areaNote =
+      max === 2 * min
+        ? "The largest part is twice the smallest, so the parts are not the same size."
+        : "The largest part is three times the smallest, so the parts are not the same size.";
+  } else {
+    const { shape, cut } = claimShape(r, n);
+    figure = {
+      kind: "partitioned-shapes",
+      shapes: [
+        {
+          shape,
+          cut,
+          sizes: Array<number>(n).fill(1),
+          shaded: [r(0, n - 1)],
+        },
+      ],
+    };
+    areaNote = `Each of the ${n} parts is the same size.`;
+  }
+  const fraction = `$\\frac{1}{${parts}}$`;
+  const problem = multiPartProblem(meta, seed, r, {
+    prompt: `A student says the shaded part is ${fraction} of the shape. Complete the statement.`,
+    layout: "inline",
+    label: "Complete the statement",
+    slots: [
+      {
+        id: "verdict",
+        label: "The claim",
+        correct: equal ? "correct" : "incorrect",
+        wrong: [equal ? "incorrect" : "correct"],
+      },
+      {
+        id: "reason",
+        label: "One part",
+        correct: `out of ${parts} equal parts`,
+        wrong: [`out of ${parts} parts of any size`],
+      },
+    ],
+    sentence: [
+      { text: "The claim is " },
+      { blank: "verdict" },
+      { text: ` because ${fraction} of a shape is 1 shaded part ` },
+      { blank: "reason" },
+      { text: "." },
+    ],
+    figure,
+    hint: `Count the parts. Then compare their sizes before you decide whether the claim is right.`,
+    explanation: claimWords(parts, equal, areaNote),
+  });
+  return { ...problem, variant: { id: "claim", axes: { task: "claim" } } };
+}
+
+const thousandsAxis = defineAxis("model", ["legacy", "thousands"] as const, {
+  legacy: "legacy",
+  silentLegacy: true,
+  since: 2,
+  weights: [3, 1],
+  needs: { thousands: "scenes-v1" },
+});
+
+const ISO_C = Math.sqrt(3) / 2;
+
+function cubeFaces(index: number, x: number, y: number, s: number) {
+  const p = (dx: number, dy: number, dz: number): [number, number] =>
+    iso(x + dx, y + dy, dz);
+  const face = (
+    key: string,
+    points: [number, number][],
+    fill: "accent-strong" | "accent-fill" | "empty",
+  ) => ({
+    type: "polygon" as const,
+    id: `thou${index}-${key}`,
+    points,
+    fill,
+    stroke: "ink" as const,
+    width: 1.25,
+  });
+  return [
+    face(
+      "top",
+      [p(0, 0, s), p(s, 0, s), p(s, s, s), p(0, s, s)],
+      "accent-strong",
+    ),
+    face(
+      "left",
+      [p(0, s, 0), p(s, s, 0), p(s, s, s), p(0, s, s)],
+      "accent-fill",
+    ),
+    face("right", [p(s, 0, 0), p(s, s, 0), p(s, s, s), p(s, 0, s)], "empty"),
+  ];
+}
+
+function placeCubes(count: number, s: number) {
+  const cols = Math.min(3, count);
+  const pitchX = s * 2.4;
+  const pitchY = s * 4.4;
+  const x0 = -8 / ISO_C - s - (cols - 1) * pitchX;
+  return Array.from({ length: count }, (_, i) => ({
+    i,
+    x: x0 + (i % cols) * pitchX,
+    y: Math.floor(i / cols) * pitchY,
+  }));
+}
+
+function piece(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function thousandsExplanation(
+  cubes: number,
+  flats: number,
+  rods: number,
+  units: number,
+): string[] {
+  const steps = [
+    "Each large cube is 1,000, each flat is 100, each rod is 10 and each small cube is 1.",
+    `The model has ${piece(cubes, "large cube", "large cubes")}, ${piece(flats, "flat", "flats")}, ${piece(rods, "rod", "rods")} and ${piece(units, "small cube", "small cubes")}.`,
+  ];
+  let thousands = cubes;
+  let hundreds = flats;
+  let tens = rods;
+  let ones = units;
+  if (ones >= 10) {
+    const carry = Math.floor(ones / 10);
+    const left = ones % 10;
+    steps.push(
+      left === 0
+        ? `${ones} ones make ${piece(carry, "ten", "tens")}.`
+        : `${ones} ones make ${piece(carry, "ten", "tens")} and ${piece(left, "one", "ones")}.`,
+    );
+    tens += carry;
+    ones = left;
+  }
+  if (tens >= 10) {
+    const carry = Math.floor(tens / 10);
+    const left = tens % 10;
+    steps.push(
+      left === 0
+        ? `${tens} tens make ${piece(carry, "hundred", "hundreds")}.`
+        : `${tens} tens make ${piece(carry, "hundred", "hundreds")} and ${piece(left, "ten", "tens")}.`,
+    );
+    hundreds += carry;
+    tens = left;
+  }
+  if (hundreds >= 10) {
+    const carry = Math.floor(hundreds / 10);
+    const left = hundreds % 10;
+    steps.push(
+      left === 0
+        ? `${hundreds} hundreds make ${piece(carry, "thousand", "thousands")}.`
+        : `${hundreds} hundreds make ${piece(carry, "thousand", "thousands")} and ${piece(left, "hundred", "hundreds")}.`,
+    );
+    thousands += carry;
+    hundreds = left;
+  }
+  const total = cubes * 1000 + flats * 100 + rods * 10 + units;
+  const parts = [thousands * 1000, hundreds * 100, tens * 10, ones].filter(
+    (value) => value > 0,
+  );
+  steps.push(
+    `Add the place values: ${parts.map((value) => grouped(value)).join(" + ")} = ${grouped(total)}.`,
+  );
+  return steps;
+}
+
+/** Thousands cubes beside a base-ten group, or null on the stored hundreds model. */
+export function thousandsCubeModel(
+  meta: TemplateMetadata,
+  seed: string,
+): GeneratedProblem | null {
+  if (meta.id !== "hundreds-model") return null;
+  if (chooseAxes(meta.id, seed, { model: thousandsAxis }).model !== "thousands")
+    return null;
+  const r = makeRandom(`${meta.id}:thousands`, seed);
+  const cubes = r(1, 9);
+  const flats = r(0, 9);
+  const rods = r(0, 9);
+  const units = r(0, 2) === 0 ? r(10, 19) : r(0, 9);
+  const s = 6;
+  const spots = placeCubes(cubes, s);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const spot of spots)
+    for (const dx of [0, s])
+      for (const dy of [0, s])
+        for (const dz of [0, s]) {
+          const [x, y] = iso(spot.x + dx, spot.y + dy, dz);
+          minX = Math.min(minX, x);
+          maxX = Math.max(maxX, x);
+          maxY = Math.max(maxY, y);
+        }
+  const faces = [...spots]
+    .sort((a, b) => b.y - a.y || a.x - b.x)
+    .flatMap((spot) => cubeFaces(spot.i, spot.x, spot.y, s));
+  const drawn = scene(
+    ...faces,
+    {
+      type: "text" as const,
+      id: "thousands-label",
+      at: [(minX + maxX) / 2, maxY + 2] as [number, number],
+      text: "Thousands",
+      font: "sans" as const,
+      size: "sm" as const,
+      color: "ink" as const,
+      bold: true,
+      align: [0, 1] as [0, 1],
+    },
+    {
+      type: "baseTen" as const,
+      id: "blocks",
+      hundreds: flats,
+      tens: rods,
+      ones: units,
+    },
+  ).build({
+    note: `${piece(cubes, "large cube", "large cubes")} in the thousands, beside the flats, rods and units.`,
+  });
+  const total = cubes * 1000 + flats * 100 + rods * 10 + units;
+  return {
+    public: {
+      id: createHash("sha256")
+        .update(JSON.stringify([meta.id, 1, seed]))
+        .digest("hex"),
+      templateId: meta.id,
+      templateVersion: 1,
+      skillId: meta.skillId,
+      seed,
+      prompt: "What number does this base-ten model show?",
+      response: { kind: "number", label: "Answer" },
+      figure: { kind: "scene", scene: drawn },
+    },
+    answer: String(total),
+    hint:
+      units >= 10
+        ? `Count the large cubes, the flats, the rods and the small cubes. ${units} small cubes is more than 9, so trade 10 of them for 1 ten before you read the number.`
+        : "Count the large cubes, then the flats, the rods and the small cubes. Each kind has its own place.",
+    explanation: thousandsExplanation(cubes, flats, rods, units),
+    variant: { id: "thousands", axes: { model: "thousands" } },
   };
 }

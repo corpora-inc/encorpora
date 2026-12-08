@@ -60,7 +60,8 @@ test("bounded public models validate across generated variants, with important e
       );
       generatedProblemSchema.parse(problem);
       const answer = Number(problem.answer);
-      assert.ok(Number.isInteger(answer) && answer >= 0 && answer <= 1000);
+      const cap = problem.variant?.id === "thousands" ? 10009 : 1000;
+      assert.ok(Number.isInteger(answer) && answer >= 0 && answer <= cap);
       reportEditorialLimit(
         problem.public.prompt.length < 185,
         `${template.id}: prompt reaches 185 characters`,

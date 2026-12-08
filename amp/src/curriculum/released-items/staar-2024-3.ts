@@ -144,10 +144,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["fractions.equal-shares", "fractions.model"],
       demand:
         "Say whether a unit fraction claim for a model is correct and why when the parts are unequal",
-      status: "partial",
-      templateIds: ["find-equal-shares", "fraction-model"],
+      status: "covered",
+      templateIds: ["find-equal-shares"],
       limitations:
-        "STAAR interaction: inline choice, 1 point. find-equal-shares tells equal from unequal parts for halves to fourths and fraction-model names a shaded part; neither judges a claim about seven parts, and the answer is two dropdown blanks.",
+        "find-equal-shares completes two blanks: whether a claim that one shaded part is 1/n is correct, and that 1/n means one of n equal parts. The shape has 3 to 8 parts, unequal or equal in area, including parts of different shapes.",
     },
     {
       item: { number: "11", page: "rationale PDF p.12" },
