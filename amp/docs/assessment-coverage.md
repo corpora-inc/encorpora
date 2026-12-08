@@ -104,19 +104,9 @@ Slope-triangle practice connects geometry and algebra through three-of-six state
 
 ## Skill-level practice coverage
 
-Every one of the 321 catalog skills has at least one adaptive practice family with a hint, worked explanation, standalone lesson and facet mapping. Previously 65 high-school skills had none, including 33 of 35 precalculus skills. The added families cover:
+Every catalog skill has at least one adaptive practice family with a hint, worked explanation, standalone lesson and facet mapping. `npm run coverage:report` counts them as `skillsWithPractice` and `skillsWithoutPractice`. Reasoning for proofs, definitions and constructions is chosen from options; written proofs and drawn constructions are not assessed.
 
-- trigonometry: special angles, symmetry, graphs, inverse functions, equations, identities, oblique triangles, triangle area and periodic models;
-- polynomial and rational function behavior, graphical solving, identities, the binomial theorem and number-system closure;
-- geometric measurement and modeling, Cavalieri's principle, solids of revolution and similarity theorems;
-- probability distributions, expected value, fair decisions, simulation and randomization tests, report critique and model validation;
-- vectors, matrices and matrix transformations;
-- the complex plane, polar and parametric forms, and conic sections;
-- reasoning for proofs, definitions and constructions, chosen from options. Written proofs and drawn constructions are not assessed.
-
-A second round added task types inside existing skills, chosen by an audit of SAT question archetypes and Common Core standards. Examples are root relations, expression values from systems, rates, absolute inequalities, trigonometry in context, midpoints, circle segments, frequency-table centers, independence, proportional graphs, story graphs, triangle uniqueness, percent applications, compound events, series, compound growth, factoring patterns, residual fits, unit chains and estimation.
-
-Every template now maps to the facets it assesses, all with partial extent. Each family has an independent oracle in `scripts/independent-math-review.py` that derives answers from public problem text. Skill presence does not establish full standard coverage: the report still lists facets without mapped evidence, and state inventories remain pending.
+Every template maps to the facets it assesses, nearly all with partial extent. Each skill-to-standard link has its own facet, and the problem types that practise the link map to it ([curriculum](curriculum.md#standards-and-scope)). The report lists links with no practice under `linksWithoutPractice`; `tests/standard-links.test.ts` fails if that list differs from its known gaps. Families are checked by independent oracles in `scripts/independent-math-review.py` that derive answers from public problem text. A practised link is not full standard coverage, and state inventories remain pending.
 
 Editorial connections in `src/curriculum/connections.ts` link every practiced skill to a later skill, either through a prerequisite or an extension, application or related link. A test keeps it that way.
 
@@ -126,24 +116,9 @@ The coverage report inventories every student expectation, lettered or unlettere
 
 Each inventory validates its requirement identifiers against an outline of the official document, and records the sources, a requirement per expectation, and reusable task links. Process standards (1)(A)–(G) are one cross-cutting group per course, recorded as unreviewed and not assessed by item practice. Grade 5, reconciled first, keeps its seven process rows.
 
-| Course | Requirements | Related practice | Missing family only | Unreviewed (including process) | Open-ended among unreviewed |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| K | 30 | 17 | 8 | 5 | 4 |
-| 1 | 44 | 29 | 10 | 5 | 4 |
-| 2 | 44 | 30 | 11 | 3 | 2 |
-| 3 | 47 | 32 | 7 | 8 | 6 |
-| 4 | 47 | 34 | 6 | 7 | 5 |
-| 5 | 46 | 28 | 4 | 14 | 0 |
-| 6 | 53 | 31 | 14 | 8 | 7 |
-| 7 | 44 | 35 | 4 | 5 | 3 |
-| 8 | 46 | 36 | 4 | 6 | 5 |
-| Algebra I | 50 | 45 | 4 | 1 | 0 |
-| Algebra II | 49 | 41 | 6 | 2 | 1 |
-| Geometry | 43 | 34 | 6 | 3 | 2 |
-| Precalculus | 51 | 41 | 8 | 2 | 1 |
-| Total | 594 | 433 | 92 | 69 | 40 |
+Counts per course (requirements, related practice, missing family only, unreviewed) are in the "State requirement reconciliation" section of `npm run coverage:report -- markdown`, one heading per state and grade; this page records none of them.
 
-Every related-practice link is partial. Its limitations say what the linked templates establish, such as a numeric response without a learner-built model, a range narrower than the standard, or a skill authored for another grade; one generated sample of each linked template was reviewed, and a test regenerates two problems from each. A missing-family record names a concrete absent demand and the closest skill; sixteen more requirements have related practice and also name a missing demand. Open-ended demands (explain, describe, create, draw, list) are unreviewed because tap-response items do not assess them. Spring 2025 STAAR rationale items 14 and 21 establish occurrence of two Grade 5 tasks, not their frequency.
+Every related-practice link is partial. Its limitations say what the linked templates establish, such as a numeric response without a learner-built model, a range narrower than the standard, or a skill authored for another grade; one generated sample of each linked template was reviewed, and a test regenerates two problems from each. A missing-family record names a concrete absent demand and the closest skill; some requirements with related practice also name a missing demand. Open-ended demands (explain, describe, create, draw, list) are unreviewed because tap-response items do not assess them. Spring 2025 STAAR rationale items 14 and 21 establish occurrence of two Grade 5 tasks, not their frequency.
 
 `src/curriculum/texas/` holds the band files (`k2.ts`, `35.ts`, `68.ts`, `hs.ts`), the shared builder and the aggregate; `src/curriculum/texas-grade5.ts` holds Grade 5. The report validates source, requirement, skill and template-owner references; invalid links cannot establish reconciliation. The 2025 advanced middle-school courses, the other high-school courses, the introduction rules for each course and the complete STAAR and end-of-course assessment inventories remain unreviewed. Texas has a partial source inventory, while statewide coverage and component reconciliation remain incomplete. Custom catalog reports do not inherit production state mappings unless explicitly supplied.
 
@@ -151,14 +126,7 @@ Every related-practice link is partial. Its limitations say what the linked temp
 
 The coverage report includes 486 requirements from [Florida's B.E.S.T. Standards for Mathematics](https://cpalmsmediaprod.blob.core.windows.net/uploads/docs/standards/best/ma/mathbeststandardsfinal.pdf), the July 2025 PDF linked from the [FLDOE mathematics page](https://cdn.fldoe.org/academics/standards/subject-areas/math-science/mathematics/): every benchmark in kindergarten through grade 8 (298), the 181 benchmarks listed for Algebra 1, Geometry, [Algebra 2](https://cdn.fldoe.org/core/fileparse.php/7576/urlt/Algebra-2.pdf) and [Precalculus Honors](https://cdn.fldoe.org/core/fileparse.php/7576/urlt/PrecalcHonors.pdf), and the seven Mathematical Thinking and Reasoning standards. Sources carry URL, retrieval date (2026-10-26) and SHA-256. Summaries are original; benchmark clarifications such as number ranges, denominators and term limits are kept in each requirement's scope.
 
-Each benchmark is related practice with partial scope, a missing family with a concrete demand, or unreviewed. Of 479 benchmarks, 428 have related practice and 51 are missing; none is unreviewed. Related means a template assesses a real subset, checked against generated samples; limitations record range mismatches (for example generators that exceed a stated limit) and every unassessed representation, including drawing, constructing, explaining and graphing. Related practice never certifies a benchmark. The Mathematical Thinking and Reasoning standards are cross-cutting and not assessed by item practice.
-
-| Band                                        | Benchmarks | Related | Missing |
-| ------------------------------------------- | ---------: | ------: | ------: |
-| K-2                                         |         75 |      64 |      11 |
-| 3-5                                         |        109 |      97 |      12 |
-| 6-8                                         |        114 |      94 |      20 |
-| Algebra 1, Geometry, Algebra 2, Precalculus |        181 |     158 |      23 |
+Each benchmark is related practice with partial scope, a missing family with a concrete demand, or unreviewed. The coverage report gives the counts per band. Related means a template assesses a real subset, checked against generated samples; limitations record range mismatches (for example generators that exceed a stated limit) and every unassessed representation, including drawing, constructing, explaining and graphing. Related practice never certifies a benchmark. The Mathematical Thinking and Reasoning standards are cross-cutting and not assessed by item practice.
 
 Calculus, further data analysis, logic and discrete mathematics, financial literacy and benchmarks used only by other 9-12 courses (156 in all) are out of scope. `src/curriculum/florida/` holds the inventory; the Florida statewide assessment blueprints are not inventoried, and the target stays incomplete.
 
