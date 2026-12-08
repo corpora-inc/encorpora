@@ -177,6 +177,9 @@ export const satGeometryAdvancedMethods: Record<string, ProblemMethod> = {
       "Find the length the figure gives. When all sides are equal, as in a square or an equilateral triangle, the perimeter (the distance around) divided by the number of sides gives one side. When a square's four corners lie on a circle, its diagonal is a diameter: twice the radius.",
       "Draw the altitude of an equilateral triangle, or a diagonal of a square. Name the special right triangle that results.",
       "Apply its ratio, then read off the requested number.",
+      "For a chord between perpendicular radii, first find the radius squared from coordinate offsets. The chord squared is twice that value.",
+      "For an isosceles right triangle's perimeter, add the hypotenuse to both legs, keeping the radicals exact.",
+      "If a rectangle's diagonal is twice its short side $s$, its long side is $s\\sqrt{3}$. Use area $s^2\\sqrt{3}$ to find $s$, then double it for the diameter.",
     ],
     watch:
       "The shorter leg is opposite the smaller angle. When an altitude cuts an equilateral triangle into two right triangles, the altitude is the longer leg of each, not the hypotenuse (the longest side).",
@@ -199,7 +202,7 @@ export const satGeometryAdvancedPrinciples: Record<string, string> = {
   "radical-side-entry":
     "In a right triangle with legs $a$ and $b$ and hypotenuse $c$, $a^2+b^2=c^2$. If $c^2=m^2n$ with $m$ and $n$ positive integers, then $c=m\\sqrt{n}$.",
   "special-triangle-in-figure":
-    "A 45-45-90 triangle has sides in the ratio $1:1:\\sqrt{2}$, and a 30-60-90 triangle has sides in the ratio $1:\\sqrt{3}:2$. The shorter leg is opposite the smaller angle.",
+    "A 45-45-90 triangle has sides in the ratio $1:1:\\sqrt{2}$, and a 30-60-90 triangle has sides in the ratio $1:\\sqrt{3}:2$. The shorter leg is opposite the smaller angle. Two perpendicular radii give a chord $r\\sqrt{2}$. A rectangle inscribed in a circle has its diagonal as the diameter. An isosceles right triangle with hypotenuse $H$ has perimeter $H+H\\sqrt{2}$.",
 };
 
 export const satGeometryAdvancedLessons: Lesson[] = [
@@ -364,6 +367,10 @@ export const satGeometryAdvancedLessons: Lesson[] = [
         paragraphs: [
           "For legs 6 and 8 the hypotenuse is 10. For legs 3 and 9, $c^2=90=9\\cdot10$, so $c=3\\sqrt{10}$: here $m=3$ and $n=10$. For decimals, square each length, add or subtract the squares as the Pythagorean theorem says, and take the root last. A triangle with hypotenuse 1.3 and leg 0.5 has other leg $\\sqrt{1.69-0.25}=1.2$.",
           "A 45-45-90 triangle has sides in the ratio $1:1:\\sqrt{2}$. A 30-60-90 triangle has sides in the ratio $1:\\sqrt{3}:2$, with the shorter leg opposite 30°. An altitude of an equilateral triangle with side $s$ is the longer leg of such a triangle, so it measures $\\frac{s\\sqrt{3}}{2}$.",
+          "For center $(h,k)$ and circle point $(h+3,k+\\sqrt{7})$, the radius squared is $3^2+7=16$. Two perpendicular radii then give a chord of length $\\sqrt{16+16}=4\\sqrt{2}$.",
+          "An isosceles right triangle with hypotenuse 11 has each leg $11\\sqrt{2}/2$. Its perimeter is $11+11\\sqrt{2}$.",
+          "Suppose an inscribed rectangle has diagonal twice its shorter side $s$. The longer side has square $(2s)^2-s^2=3s^2$, so it is $s\\sqrt{3}$.",
+          "If its area is $81\\sqrt{3}$, then $s^2=81$ and $s=9$. The circle's diameter is the diagonal, $2s=18$.",
         ],
       },
       {

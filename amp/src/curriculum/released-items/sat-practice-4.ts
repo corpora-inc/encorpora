@@ -358,10 +358,9 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["triangle.special"],
       demand:
         "Find the perimeter of an isosceles right triangle from an integer hypotenuse",
-      status: "partial",
-      templateIds: ["special-right-triangle"],
-      limitations:
-        "special-right-triangle (numeric) finds a leg from a hypotenuse given as k√2, giving integer legs; item's legs are radicals and choices are radical perimeter expressions.",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -647,10 +646,9 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.complement"],
       demand:
         "Given one acute angle's cosine as an unreduced ratio, find the other acute angle's cosine",
-      status: "partial",
-      templateIds: ["trig-ratio", "complementary-trig"],
-      limitations:
-        "trig-ratio gives sides and sometimes a missing side; complementary-trig maps sin A to cos(90° − A) without a missing side. No template switches angles from a given ratio while finding the third side.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 2",

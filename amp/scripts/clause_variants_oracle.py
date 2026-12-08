@@ -10,6 +10,7 @@ import json
 import math
 import re
 from fractions import Fraction
+import right_triangle_test_oracle
 
 
 def require(test, message):
@@ -222,6 +223,8 @@ MARKERS = {
 
 
 def matches(public):
+    if public['templateId'] == 'complementary-trig' and right_triangle_test_oracle.recognizes(public):
+        return True
     # Typesetting wraps names in $...$. plain() strips those dollars, so a
     # marker written either way still selects the same task. No draw changes.
     prompt = plain(public['prompt'])
@@ -229,6 +232,8 @@ def matches(public):
 
 
 def solve(public):
+    if public['templateId'] == 'complementary-trig' and right_triangle_test_oracle.recognizes(public):
+        return right_triangle_test_oracle.solve(public)
     require(matches(public), 'Not a clause-variant prompt: ' + public['templateId'])
     tid, p, response = public['templateId'], plain(public['prompt']), public['response']
     opts = response.get('options', [])

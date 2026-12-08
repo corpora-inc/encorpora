@@ -12,6 +12,7 @@ import {
 import { graph, scene, triangle } from "./scene/author";
 import { obliqueFigure } from "./geometry-teaching-figures";
 import type { Point } from "./scene/spec";
+import { cofunctionProblem } from "./cofunction-test-clauses";
 
 export const trigonometryClauses: Record<string, readonly string[]> = {
   "special-angle-exact-value": ["cut-derivation"],
@@ -41,6 +42,8 @@ export function trigonometryClause(
   seed: string,
   force?: string,
 ): GeneratedProblem | null {
+  const cofunction = cofunctionProblem(meta, seed, force);
+  if (cofunction) return cofunction;
   const variants = trigonometryClauses[meta.id];
   if (!variants) return null;
   const variant = force ?? clauseDraw(meta.id, seed, variants);

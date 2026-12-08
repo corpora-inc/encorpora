@@ -14,6 +14,7 @@ import re
 from fractions import Fraction as F
 
 from function_behavior_math_oracle import evaluate as expression_value
+import right_triangle_test_oracle
 
 
 def require(value, message):
@@ -231,12 +232,16 @@ MARKERS = {
 
 
 def recognizes(public):
+    if right_triangle_test_oracle.recognizes(public):
+        return True
     if public['templateId'] == 'two-column-triangle-proof':
         return True
     return any(plain(marker) in plain(public['prompt']) for marker in MARKERS.get(public['templateId'], ()))
 
 
 def solve(public):
+    if right_triangle_test_oracle.recognizes(public):
+        return right_triangle_test_oracle.solve(public)
     require(recognizes(public), 'Not a clause-extension item')
     tid, prompt, response = public['templateId'], public['prompt'], public['response']
     text = plain(prompt)

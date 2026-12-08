@@ -14,6 +14,7 @@ import { normalizePointPlot } from "./point-plot";
 
 export type ClauseSurface = Surface & {
   pointGrading?: GeneratedProblem["pointGrading"];
+  entryPolicy?: GeneratedProblem["entryPolicy"];
 };
 export type ClauseBuilder = (r: Random, variant: string) => ClauseSurface;
 export interface ClauseExtension {
@@ -226,6 +227,7 @@ export function extendProblem(
     ...(s.choiceFeedback ? { choiceFeedback: s.choiceFeedback } : {}),
     ...(s.workGrading ? { workGrading: s.workGrading } : {}),
     ...(s.pointGrading ? { pointGrading: s.pointGrading } : {}),
+    ...(s.entryPolicy ? { entryPolicy: s.entryPolicy } : {}),
     variant: { id: variant, axes: { clause: variant } },
   };
 }
