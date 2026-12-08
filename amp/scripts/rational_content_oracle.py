@@ -311,4 +311,8 @@ def review_rational_content(review_variant=None):
 
 
 if __name__ == '__main__':
-    print(json.dumps(review_rational_content()))
+    # The runtime serves some seeds as clause variants; review them with the
+    # central review's clause oracle, as review:math does.
+    import runpy
+    central = runpy.run_path(str(Path(__file__).with_name('independent-math-review.py')))
+    print(json.dumps(review_rational_content(review_variant=central['review_clause_variant'])))
