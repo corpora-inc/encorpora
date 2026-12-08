@@ -967,11 +967,11 @@
   },
   "associative-compute": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -980,10 +980,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
@@ -1374,11 +1374,11 @@
   },
   "better-buy": {
     "id": "unit-rate--su",
-    "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
+    "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
     "title": "Finding a unit rate",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-    "duration": 422.19997732426305,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+    "duration": 422.26,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -1386,10 +1386,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-        "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
-        "duration": 422.19997732426305
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+        "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
+        "duration": 422.26
       }
     ],
     "skill": "unit-rates"
@@ -1752,11 +1752,11 @@
   },
   "categorical-summary": {
     "id": "picture-graph-questions--sp",
-    "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
+    "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
     "title": "One picture, one answer",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-    "duration": 118.74,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+    "duration": 118.86,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -1765,10 +1765,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-        "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
-        "duration": 118.74
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+        "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
+        "duration": 118.86
       }
     ],
     "skill": "categorical-data"
@@ -2127,6 +2127,28 @@
       }
     ],
     "skill": "percentages"
+  },
+  "circle-line-system": {
+    "id": "circle-line-system--sc",
+    "version": "bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f",
+    "title": "Solving a line and a curve together",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/audio.m4a",
+    "duration": 578.5,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/audio.m4a",
+        "version": "bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f",
+        "duration": 578.5
+      }
+    ],
+    "skill": "nonlinear-systems"
   },
   "circle-radii-triangle": {
     "id": "circle-angles--sc",
@@ -3747,11 +3769,11 @@
   },
   "congruent-figure-pair": {
     "id": "solid-bottom-face-shape--ss",
-    "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
+    "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
     "title": "Name a solid by its faces",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-    "duration": 128.10002267573697,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+    "duration": 128.54004535147394,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -3760,10 +3782,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-        "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
-        "duration": 128.10002267573697
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+        "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
+        "duration": 128.54004535147394
       }
     ],
     "skill": "polygon-properties"
@@ -4037,6 +4059,28 @@
       }
     ],
     "skill": "coordinate-four-quadrants"
+  },
+  "coordinate-quadrilateral-claims": {
+    "id": "coordinate-quadrilateral-claims--sc",
+    "version": "65e581a14d1e7ec40aff02c647645db41afdbe972c2be846330466c1f62391ff",
+    "title": "What do the coordinates prove?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-quadrilateral-claims--sc/65e581a14d1e7ec40aff02c647645db41afdbe972c2be846330466c1f62391ff/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-quadrilateral-claims--sc/65e581a14d1e7ec40aff02c647645db41afdbe972c2be846330466c1f62391ff/audio.m4a",
+    "duration": 681.439954648526,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-quadrilateral-claims--sc/65e581a14d1e7ec40aff02c647645db41afdbe972c2be846330466c1f62391ff/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/coordinate-quadrilateral-claims--sc/65e581a14d1e7ec40aff02c647645db41afdbe972c2be846330466c1f62391ff/audio.m4a",
+        "version": "65e581a14d1e7ec40aff02c647645db41afdbe972c2be846330466c1f62391ff",
+        "duration": 681.439954648526
+      }
+    ],
+    "skill": "coordinate-proofs"
   },
   "coordinate-rectangle-measure": {
     "id": "coordinate-side-length--sc",
@@ -4683,6 +4727,28 @@
         "duration": 663.629977324263
       }
     ]
+  },
+  "curved-solid-surface-area": {
+    "id": "geometric-model-choice--sg",
+    "version": "08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94",
+    "title": "Modeling with geometry",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/audio.m4a",
+    "duration": 578.66,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/audio.m4a",
+        "version": "08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94",
+        "duration": 578.66
+      }
+    ],
+    "skill": "geometric-modeling"
   },
   "customary-equivalent-select": {
     "id": "unit-rename-larger--su",
@@ -6280,11 +6346,11 @@
   },
   "equal-chance-choice": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -6292,10 +6358,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
@@ -6843,11 +6909,11 @@
   },
   "expected-count-blanks": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -6855,21 +6921,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
   },
   "experimental-probability-predict": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -6877,10 +6943,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
@@ -7331,11 +7397,11 @@
   },
   "facts-from-known": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -7344,10 +7410,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
@@ -9150,6 +9216,28 @@
     ],
     "skill": "right-triangle-trigonometry"
   },
+  "geometric-model-choice": {
+    "id": "geometric-model-choice--sg",
+    "version": "08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94",
+    "title": "Modeling with geometry",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/audio.m4a",
+    "duration": 578.66,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/audio.m4a",
+        "version": "08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94",
+        "duration": 578.66
+      }
+    ],
+    "skill": "geometric-modeling"
+  },
   "geometric-rule-forms": {
     "id": "geometric-rule-forms--sg",
     "version": "1b02c6264c379d2890c4e858ec559b2804d1ac2474a72a4f3584f06057e06441",
@@ -10827,11 +10915,11 @@
   },
   "likelihood-in-words": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -10839,10 +10927,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
@@ -13367,11 +13455,11 @@
   },
   "name-cut-shape-pieces": {
     "id": "solid-bottom-face-shape--ss",
-    "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
+    "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
     "title": "Name a solid by its faces",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-    "duration": 128.10002267573697,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+    "duration": 128.54004535147394,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -13380,10 +13468,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-        "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
-        "duration": 128.10002267573697
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+        "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
+        "duration": 128.54004535147394
       }
     ],
     "skill": "polygon-properties"
@@ -13614,11 +13702,11 @@
   },
   "nested-bag-total": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -13627,10 +13715,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
@@ -13789,6 +13877,28 @@
       }
     ],
     "skill": "nonlinear-intersection-reading"
+  },
+  "nonlinear-system-solve": {
+    "id": "circle-line-system--sc",
+    "version": "bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f",
+    "title": "Solving a line and a curve together",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/audio.m4a",
+    "duration": 578.5,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/circle-line-system--sc/bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f/audio.m4a",
+        "version": "bc0714757cf9b538c168a1ac66d676e6f7f83c27ba73aebe549a81445b84fb0f",
+        "duration": 578.5
+      }
+    ],
+    "skill": "nonlinear-systems"
   },
   "nonmonic-complex-quadratic": {
     "id": "complex-multiplication--sc",
@@ -14244,11 +14354,11 @@
   },
   "operation-property-identify": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -14257,10 +14367,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
@@ -15288,11 +15398,11 @@
   },
   "picture-graph-questions": {
     "id": "picture-graph-questions--sp",
-    "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
+    "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
     "title": "One picture, one answer",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-    "duration": 118.74,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+    "duration": 118.86,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -15301,10 +15411,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-        "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
-        "duration": 118.74
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+        "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
+        "duration": 118.86
       }
     ],
     "skill": "categorical-data"
@@ -16244,11 +16354,11 @@
   },
   "probability-missing-count": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -16256,21 +16366,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
   },
   "probability-on-number-line": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -16278,10 +16388,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
@@ -17841,11 +17951,11 @@
   },
   "regions-to-whole": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -17854,10 +17964,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
@@ -17927,6 +18037,28 @@
       }
     ],
     "skill": "regression-interpretation"
+  },
+  "regular-polygon-area": {
+    "id": "geometric-model-choice--sg",
+    "version": "08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94",
+    "title": "Modeling with geometry",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/audio.m4a",
+    "duration": 578.66,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-model-choice--sg/08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94/audio.m4a",
+        "version": "08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94",
+        "duration": 578.66
+      }
+    ],
+    "skill": "geometric-modeling"
   },
   "related-division-sentence": {
     "id": "divide-facts--sd",
@@ -19595,11 +19727,11 @@
   },
   "scale-drawing": {
     "id": "scale-drawing--ss",
-    "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
+    "version": "7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd",
     "title": "Scale drawings: lengths once, areas twice",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
-    "duration": 578.729977324263,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/audio.m4a",
+    "duration": 579.57,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -19607,21 +19739,21 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
-        "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
-        "duration": 578.729977324263
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/audio.m4a",
+        "version": "7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd",
+        "duration": 579.57
       }
     ],
     "skill": "scale-drawings"
   },
   "scale-drawing-work": {
     "id": "scale-drawing--ss",
-    "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
+    "version": "7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd",
     "title": "Scale drawings: lengths once, areas twice",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
-    "duration": 578.729977324263,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/audio.m4a",
+    "duration": 579.57,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -19629,10 +19761,10 @@
         "voices": {
           "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf/audio.m4a",
-        "version": "26e557a0042ad5cd85ecd88aa5f1f61b86dbe1b94e2c694429ccfcc5c9495dcf",
-        "duration": 578.729977324263
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scale-drawing--ss/7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd/audio.m4a",
+        "version": "7fe73097ee51fb8ee662c2ecdd83dfd025375e501151017f49b7e7abb36978fd",
+        "duration": 579.57
       }
     ],
     "skill": "scale-drawings"
@@ -20395,11 +20527,11 @@
   },
   "simple-probability": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -20407,10 +20539,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
@@ -20528,11 +20660,11 @@
   },
   "skip-count-missing": {
     "id": "skip-count-missing--sk",
-    "version": "7647cb7f05d6a6fe8d26faaf694ab8eec77cd374c6a933e331ba6d088907836b",
+    "version": "03c1e6c778eb4a23c0280dc3f432336b6001d7b6f915a041d50ae115a7ce6060",
     "title": "Skip-counting: watch the digit that moves",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/7647cb7f05d6a6fe8d26faaf694ab8eec77cd374c6a933e331ba6d088907836b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/7647cb7f05d6a6fe8d26faaf694ab8eec77cd374c6a933e331ba6d088907836b/audio.m4a",
-    "duration": 106.48997732426304,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/03c1e6c778eb4a23c0280dc3f432336b6001d7b6f915a041d50ae115a7ce6060/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/03c1e6c778eb4a23c0280dc3f432336b6001d7b6f915a041d50ae115a7ce6060/audio.m4a",
+    "duration": 106.60997732426304,
     "teacher": "Paul",
     "capability": "lesson-film-v2",
     "editions": [
@@ -20541,10 +20673,10 @@
           "teacher": "J3Ei0Lj6fAobhIqY5ySH",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/7647cb7f05d6a6fe8d26faaf694ab8eec77cd374c6a933e331ba6d088907836b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/7647cb7f05d6a6fe8d26faaf694ab8eec77cd374c6a933e331ba6d088907836b/audio.m4a",
-        "version": "7647cb7f05d6a6fe8d26faaf694ab8eec77cd374c6a933e331ba6d088907836b",
-        "duration": 106.48997732426304
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/03c1e6c778eb4a23c0280dc3f432336b6001d7b6f915a041d50ae115a7ce6060/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/skip-count-missing--sk/03c1e6c778eb4a23c0280dc3f432336b6001d7b6f915a041d50ae115a7ce6060/audio.m4a",
+        "version": "03c1e6c778eb4a23c0280dc3f432336b6001d7b6f915a041d50ae115a7ce6060",
+        "duration": 106.60997732426304
       }
     ],
     "skill": "skip-counting"
@@ -20643,11 +20775,11 @@
   },
   "solid-bottom-face-shape": {
     "id": "solid-bottom-face-shape--ss",
-    "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
+    "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
     "title": "Name a solid by its faces",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-    "duration": 128.10002267573697,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+    "duration": 128.54004535147394,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -20656,21 +20788,21 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-        "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
-        "duration": 128.10002267573697
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+        "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
+        "duration": 128.54004535147394
       }
     ],
     "skill": "polygon-properties"
   },
   "solid-figure-select": {
     "id": "solid-bottom-face-shape--ss",
-    "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
+    "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
     "title": "Name a solid by its faces",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-    "duration": 128.10002267573697,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+    "duration": 128.54004535147394,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -20679,10 +20811,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-        "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
-        "duration": 128.10002267573697
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+        "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
+        "duration": 128.54004535147394
       }
     ],
     "skill": "polygon-properties"
@@ -20711,11 +20843,11 @@
   },
   "solid-property-select": {
     "id": "solid-bottom-face-shape--ss",
-    "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
+    "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
     "title": "Name a solid by its faces",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-    "duration": 128.10002267573697,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+    "duration": 128.54004535147394,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -20724,10 +20856,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298/audio.m4a",
-        "version": "4f3f37848f1624802ff87459bf5f74bc78650885734e7e1e260174d31046a298",
-        "duration": 128.10002267573697
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
+        "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
+        "duration": 128.54004535147394
       }
     ],
     "skill": "polygon-properties"
@@ -21044,11 +21176,11 @@
   },
   "split-array-part": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -21057,21 +21189,21 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
   },
   "split-the-dividend": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -21080,10 +21212,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
@@ -21223,11 +21355,11 @@
   },
   "staar-experiment-probability": {
     "id": "simple-probability--ss",
-    "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
+    "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
     "title": "Probability Is a Share of All the Chance",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-    "duration": 658.4500226757369,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+    "duration": 658.52,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -21235,10 +21367,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1/audio.m4a",
-        "version": "267095c6ef7902d79836c40898f79cef450e54d4e4225bd0f6ad619e0335cae1",
-        "duration": 658.4500226757369
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simple-probability--ss/95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2/audio.m4a",
+        "version": "95e006099c70c5bf39630270a4818e1141ddfad6be552cd848c3ec30b8be80e2",
+        "duration": 658.52
       }
     ],
     "skill": "probability"
@@ -22728,11 +22860,11 @@
   },
   "table-fits-description": {
     "id": "picture-graph-questions--sp",
-    "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
+    "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
     "title": "One picture, one answer",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-    "duration": 118.74,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+    "duration": 118.86,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -22741,10 +22873,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-        "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
-        "duration": 118.74
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+        "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
+        "duration": 118.86
       }
     ],
     "skill": "categorical-data"
@@ -22818,11 +22950,11 @@
   },
   "tally-and-t-chart": {
     "id": "picture-graph-questions--sp",
-    "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
+    "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
     "title": "One picture, one answer",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-    "duration": 118.74,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+    "duration": 118.86,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -22831,10 +22963,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6/audio.m4a",
-        "version": "5cb0c22c0259979bddb0c33421422e8eb789afa404e03d5ac365ba3a4cb079b6",
-        "duration": 118.74
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/picture-graph-questions--sp/f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8/audio.m4a",
+        "version": "f0d5a04c7736ba5df5fc62b25c42b67d08c688b9ecdfbc09f57dc683e9a371d8",
+        "duration": 118.86
       }
     ],
     "skill": "categorical-data"
@@ -22909,11 +23041,11 @@
   },
   "ten-frame-complement": {
     "id": "ten-frame-complement--sm",
-    "version": "16aafcb7fd38056c88141eaaebca42942a932384e893d6bfa46d3b167f97bd1d",
+    "version": "659bd6079305948ce3dcc39e356267762274464424065e25d81d389922d68ec1",
     "title": "How many more to fill the ten?",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/16aafcb7fd38056c88141eaaebca42942a932384e893d6bfa46d3b167f97bd1d/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/16aafcb7fd38056c88141eaaebca42942a932384e893d6bfa46d3b167f97bd1d/audio.m4a",
-    "duration": 120.52,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/659bd6079305948ce3dcc39e356267762274464424065e25d81d389922d68ec1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/659bd6079305948ce3dcc39e356267762274464424065e25d81d389922d68ec1/audio.m4a",
+    "duration": 120.62997732426304,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -22922,10 +23054,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/16aafcb7fd38056c88141eaaebca42942a932384e893d6bfa46d3b167f97bd1d/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/16aafcb7fd38056c88141eaaebca42942a932384e893d6bfa46d3b167f97bd1d/audio.m4a",
-        "version": "16aafcb7fd38056c88141eaaebca42942a932384e893d6bfa46d3b167f97bd1d",
-        "duration": 120.52
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/659bd6079305948ce3dcc39e356267762274464424065e25d81d389922d68ec1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/ten-frame-complement--sm/659bd6079305948ce3dcc39e356267762274464424065e25d81d389922d68ec1/audio.m4a",
+        "version": "659bd6079305948ce3dcc39e356267762274464424065e25d81d389922d68ec1",
+        "duration": 120.62997732426304
       }
     ],
     "skill": "make-ten"
@@ -24339,11 +24471,11 @@
   },
   "unit-price-sentence-slots": {
     "id": "unit-rate--su",
-    "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
+    "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
     "title": "Finding a unit rate",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-    "duration": 422.19997732426305,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+    "duration": 422.26,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -24351,21 +24483,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-        "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
-        "duration": 422.19997732426305
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+        "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
+        "duration": 422.26
       }
     ],
     "skill": "unit-rates"
   },
   "unit-rate": {
     "id": "unit-rate--su",
-    "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
+    "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
     "title": "Finding a unit rate",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-    "duration": 422.19997732426305,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+    "duration": 422.26,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -24373,21 +24505,21 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-        "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
-        "duration": 422.19997732426305
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+        "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
+        "duration": 422.26
       }
     ],
     "skill": "unit-rates"
   },
   "unit-rate-pair-blanks": {
     "id": "unit-rate--su",
-    "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
+    "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
     "title": "Finding a unit rate",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-    "duration": 422.19997732426305,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+    "duration": 422.26,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
@@ -24395,10 +24527,10 @@
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097/audio.m4a",
-        "version": "10a1c09f8dcd93bc60691296afcd70a8746298e3042b104b89768cba40561097",
-        "duration": 422.19997732426305
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rate--su/ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73/audio.m4a",
+        "version": "ca27d2e540d87e3db3435267e2da225a91c31e9e0aad6e6a5f7ff32be23b5e73",
+        "duration": 422.26
       }
     ],
     "skill": "unit-rates"
@@ -24497,11 +24629,11 @@
   },
   "unknown-addend-story": {
     "id": "unknown-addend-story--su",
-    "version": "b5b5ceec5e11fad9b78b865459498cbcfd209b8ee8378bcab6c32bc900eb8e02",
+    "version": "8b5de5ac570c04b36ffd3770fc977a555e5b57e280ff5e0671716ba034660e11",
     "title": "The missing part: whole and one part, find the gap",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/b5b5ceec5e11fad9b78b865459498cbcfd209b8ee8378bcab6c32bc900eb8e02/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/b5b5ceec5e11fad9b78b865459498cbcfd209b8ee8378bcab6c32bc900eb8e02/audio.m4a",
-    "duration": 90.36,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/8b5de5ac570c04b36ffd3770fc977a555e5b57e280ff5e0671716ba034660e11/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/8b5de5ac570c04b36ffd3770fc977a555e5b57e280ff5e0671716ba034660e11/audio.m4a",
+    "duration": 90.49995464852607,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v2",
     "editions": [
@@ -24510,10 +24642,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/b5b5ceec5e11fad9b78b865459498cbcfd209b8ee8378bcab6c32bc900eb8e02/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/b5b5ceec5e11fad9b78b865459498cbcfd209b8ee8378bcab6c32bc900eb8e02/audio.m4a",
-        "version": "b5b5ceec5e11fad9b78b865459498cbcfd209b8ee8378bcab6c32bc900eb8e02",
-        "duration": 90.36
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/8b5de5ac570c04b36ffd3770fc977a555e5b57e280ff5e0671716ba034660e11/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unknown-addend-story--su/8b5de5ac570c04b36ffd3770fc977a555e5b57e280ff5e0671716ba034660e11/audio.m4a",
+        "version": "8b5de5ac570c04b36ffd3770fc977a555e5b57e280ff5e0671716ba034660e11",
+        "duration": 90.49995464852607
       }
     ],
     "skill": "missing-addend"
@@ -24745,11 +24877,11 @@
   },
   "which-split": {
     "id": "regions-to-whole--so",
-    "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
+    "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
     "title": "Properties of multiplication",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-    "duration": 291.2299546485261,
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+    "duration": 291.71993197278914,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -24758,10 +24890,10 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b/audio.m4a",
-        "version": "230ff1609d45b2908b806d78b081b79ec024298b1846d73406263ed7e865e81b",
-        "duration": 291.2299546485261
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/regions-to-whole--so/bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2/audio.m4a",
+        "version": "bbf34ccabed0610dbbfc68f6d694ae6104588212711f3cc17a02c5c902225fb2",
+        "duration": 291.71993197278914
       }
     ],
     "skill": "operation-properties"
