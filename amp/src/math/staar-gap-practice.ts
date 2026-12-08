@@ -22,6 +22,12 @@ export const orderDecimalAxes = {
     since: 2,
     legacyRetiredSince: 3,
   }),
+  // `order` is the list or the place-in-order question stored before tables.
+  kind: defineAxis("kind", ["order", "table-statement"] as const, {
+    silentLegacy: true,
+    since: 4,
+    needs: { "table-statement": "scenes-v1" },
+  }),
 } as const;
 
 /**
@@ -120,8 +126,8 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "compare-decimals",
     "3–5",
     0.2,
-    "Choose the list of four decimals in order, or the decimal in a stated position when four decimals with different numbers of places are ordered.",
-    { ...choice, version: 3, reprintsFrom: 1 },
+    "Choose the list of four decimals in order, the decimal in a stated position, or the one true comparison of four times in a table.",
+    { ...choice, version: 4, reprintsFrom: 1 },
   ),
   meta(
     "staar-order-mixed-forms",
@@ -1499,7 +1505,102 @@ function orderHundredths(r: Random): Built {
   };
 }
 
+const showCents = (cents: number) => {
+  const whole = Math.floor(Math.abs(cents) / 100);
+  const part = Math.abs(cents) % 100;
+  const sign = cents < 0 ? "-" : "";
+  if (part === 0) return `${sign}${whole}`;
+  if (part % 10 === 0) return `${sign}${whole}.${part / 10}`;
+  return `${sign}${whole}.${String(part).padStart(2, "0")}`;
+};
+
+function orderDecimalTable(r: Random): Built {
+  const whole = r(20, 80);
+  const tenthsDigit = r(2, 9);
+  const zeroDigit = r(1, 9);
+  const one = whole * 100 + tenthsDigit * 10;
+  const zeroTenths = whole * 100 + zeroDigit;
+  const between = [];
+  for (let cents = zeroTenths + 1; cents < one; cents++)
+    if (cents % 10 !== 0) between.push(cents);
+  if (!between.length) throw new Error("No decimal comparison found");
+  const mid = between[r(0, between.length - 1)]!;
+  const lowPart = r(50, 99);
+  const low = (whole - 1) * 100 + lowPart;
+  if (
+    !(zeroTenths < mid && mid < one && low < zeroTenths && lowPart > zeroDigit)
+  )
+    throw new Error("No decimal comparison found");
+  const runners = ["Ada", "Ben", "Cora", "Diego"] as const;
+  const times = [one, zeroTenths, mid, low];
+  const rows = runners.map((name, i) => ({
+    name,
+    cents: times[i]!,
+    text: showCents(times[i]!),
+  }));
+  const cmp = (left: number, op: "<" | ">" | "=", right: number) => {
+    const text = `${showCents(left)} ${op} ${showCents(right)}`;
+    const holds =
+      op === "<" ? left < right : op === ">" ? left > right : left === right;
+    return { text, holds };
+  };
+  const statements = [
+    {
+      ...cmp(zeroTenths, "<", mid),
+      feedback: "",
+    },
+    {
+      ...cmp(one, "<", mid),
+      feedback:
+        "The one-place time is not smaller just because it is written with fewer digits. Write a zero in the hundredths place and compare again.",
+    },
+    {
+      ...cmp(low, ">", zeroTenths),
+      feedback:
+        "The digits after the decimal point are not a whole number. Compare the whole-number part first.",
+    },
+    {
+      ...cmp(one, "=", zeroTenths),
+      feedback:
+        "A zero in the tenths place changes the value. It is not the same as dropping that zero.",
+    },
+  ];
+  if (statements.filter((s) => s.holds).length !== 1)
+    throw new Error("No decimal comparison found");
+  if (new Set(statements.map((s) => s.text)).size !== 4)
+    throw new Error("No decimal comparison found");
+  const trueOne = statements.find((s) => s.holds)!;
+  return {
+    variant: "table-statement",
+    prompt: "Which statement is true?",
+    answer: "",
+    figure: {
+      kind: "scene",
+      scene: table({
+        id: "times",
+        corner: "Runner",
+        columns: ["Seconds"],
+        rows: rows.map((row) => ({ label: row.name, cells: [row.text] })),
+      }).scene({ title: "Race times in seconds" }),
+    },
+    hint: "Line up the decimal points and compare from the left. A time written with one decimal place is the same as that time with a zero in the hundredths place.",
+    explanation: [
+      `Write every time with two decimal places. ${showCents(one)} is ${(one / 100).toFixed(2)}, because a zero at the end of the decimal does not change the value.`,
+      `Compare from the left. ${showCents(zeroTenths)} is less than ${showCents(mid)}, and ${showCents(mid)} is less than ${showCents(one)}. ${showCents(low)} has a smaller whole-number part.`,
+      `${trueOne.text} is the only true statement. A longer decimal is not automatically greater, and a zero in the tenths place is not the same as leaving it out.`,
+    ],
+    choices: choicesFrom(
+      r,
+      trueOne.text,
+      statements
+        .filter((s) => !s.holds)
+        .map((s) => ({ label: s.text, feedback: s.feedback })),
+    ),
+  };
+}
+
 function orderDecimals(r: Random, axes?: Record<string, string>): Built {
+  if (axes?.kind === "table-statement") return orderDecimalTable(r);
   if (axes?.places === "hundredths") return orderHundredths(r);
   const items = randomDecimals(r);
   const sorted = items.slice().sort((a, b) => a.v - b.v);
@@ -3144,10 +3245,25 @@ export function staarGapCase(templateId: string, seed: string) {
       throw error;
     }
     if (leaks(draft, draft.selects)) continue;
+    const recordedPlaces =
+      places == null
+        ? undefined
+        : {
+            ...(places.places === "hundredths"
+              ? { places: places.places }
+              : {}),
+            ...(places.kind !== "order" ? { kind: places.kind } : {}),
+          };
     const attached = sweep
       ? sweepVariant(draft.variant, sweep)
-      : places?.places === "hundredths"
-        ? { id: draft.variant, axes: axisRecord(places) }
+      : recordedPlaces && Object.keys(recordedPlaces).length
+        ? {
+            id:
+              places?.kind === "table-statement"
+                ? "table-statement"
+                : draft.variant,
+            axes: axisRecord(recordedPlaces),
+          }
         : undefined;
     return {
       variant: draft.variant,

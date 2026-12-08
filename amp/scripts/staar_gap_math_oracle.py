@@ -277,9 +277,39 @@ def listing(text):
     return [t.strip() for t in re.split(r',\\ |,\s*', plain(text)) if t.strip()]
 
 
+def cents_of(text):
+    require(re.fullmatch(r'\d+\.\d{1,2}', text) is not None, f'Not a race time: {text!r}')
+    whole, frac = text.split('.')
+    return int(whole) * 100 + int((frac + '00')[:2])
+
+
+def solve_decimal_statements(public, options):
+    figure = public.get('figure')
+    require(figure and figure.get('kind') == 'scene', 'A table of times is required')
+    tables = [e for e in figure['scene']['elements'] if e.get('type') == 'table']
+    require(len(tables) == 1, 'One times table')
+    shown = [cents_of(str(row['cells'][0])) for row in tables[0]['rows']]
+    require(len(shown) == 4 and len(set(shown)) == 4, 'Four distinct times')
+
+    def holds(label):
+        match = re.fullmatch(r'(\d+\.\d{1,2}) ([<>=]) (\d+\.\d{1,2})', plain(label))
+        require(match is not None, f'Unreadable statement {label!r}')
+        left, right = cents_of(match[1]), cents_of(match[3])
+        require(left in shown and right in shown, 'A statement names a time that is not in the table')
+        if match[2] == '<':
+            return left < right
+        if match[2] == '>':
+            return left > right
+        return left == right
+
+    return only(options, lambda option: holds(option['label']), 'True comparison')
+
+
 def solve_order_decimals(public):
     prompt = plain(public['prompt'])
     options = options_of(public)
+    if prompt == 'Which statement is true?':
+        return solve_decimal_statements(public, options)
     match = re.search(r'Which list shows the numbers (.+?) in order from (least to greatest|greatest to least)\?$', prompt)
     if match:
         items = [value_of(t) for t in re.split(r',\s*', match[1])]
