@@ -9,9 +9,6 @@ import { buildGapLedger } from "../src/curriculum/gap-ledger";
  * template to the facet `<skill>.<standard>`, then delete its line here.
  */
 const knownGaps: readonly string[] = [
-  "fraction-line-plots 3.MD.B.4",
-  "independent-events HSS.CP.B.7",
-  "name-shapes K.G.A.1",
   "polynomial-behavior HSF.IF.B.4",
   "rational-function-behavior HSF.IF.B.4",
   "similarity-theorems HSG.SRT.B.4",

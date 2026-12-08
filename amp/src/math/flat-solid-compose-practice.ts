@@ -420,7 +420,7 @@ function pointsOf(e: Element): Pt[] {
       return [];
   }
 }
-function boundsOf(elements: Element[]) {
+export function boundsOf(elements: Element[]) {
   const all = elements.flatMap(pointsOf);
   return {
     x0: Math.min(...all.map((p) => p[0])),
@@ -429,7 +429,7 @@ function boundsOf(elements: Element[]) {
     y1: Math.max(...all.map((p) => p[1])),
   };
 }
-function shift(elements: Element[], dx: number, dy: number): Element[] {
+export function shift(elements: Element[], dx: number, dy: number): Element[] {
   const m = (p: readonly number[]): Pt => pt(p[0]! + dx, p[1]! + dy);
   return elements.map((e): Element => {
     switch (e.type) {
@@ -491,7 +491,7 @@ type Pose = {
   form?: "acute" | "right" | "obtuse";
   tall?: boolean;
 };
-type Drawn = { kind: Kind; size: number; pose: Pose; filled: boolean };
+export type Drawn = { kind: Kind; size: number; pose: Pose; filled: boolean };
 const pick = <T>(r: Random, items: readonly T[]) =>
   items[r(0, items.length - 1)]!;
 
@@ -543,7 +543,7 @@ function posed(points: Pt[], turn: number, scale: number): Pt[] {
   });
 }
 /** One shape's elements, centered near the origin. */
-function drawShape(id: string, s: Drawn): Element[] {
+export function drawShape(id: string, s: Drawn): Element[] {
   const f = s.size;
   const flat = (points: Pt[]): Element[] => [
     {
@@ -665,7 +665,7 @@ function drawShape(id: string, s: Drawn): Element[] {
   }
 }
 /** What a sighted learner sees, without the shape's name or kind. */
-const SEEN: Record<Kind, string> = {
+export const SEEN: Record<Kind, string> = {
   circle: "a round outline",
   triangle: "an outline with 3 straight sides",
   square: "an outline with 4 sides of the same length",
@@ -682,7 +682,7 @@ const CELL_W = 3.8,
   CELL_H = 4.1;
 /** A row of shapes in cells, three to a row when there are five or six, so
  * a phone shows two rows of three. Lettered rows carry a letter per cell. */
-function rowScene(shapes: Drawn[], lettered: boolean): Scene {
+export function rowScene(shapes: Drawn[], lettered: boolean): Scene {
   const n = shapes.length,
     cols = n <= 4 ? n : 3;
   const elements: Element[] = [];
@@ -758,7 +758,7 @@ function singleScene(s: Drawn): Scene {
 }
 /** A size for each shape, ±30% around 1. The largest shape is flat in about
  * half of the mixed rows, so size never tells flat from solid. */
-function sizes(r: Random, kinds: Kind[]): number[] {
+export function sizes(r: Random, kinds: Kind[]): number[] {
   const out = kinds.map(() => 0.7 + r(0, 10) * 0.05);
   const flats = kinds.flatMap((k, i) => (isSolid(k) ? [] : [i]));
   const solids = kinds.flatMap((k, i) => (isSolid(k) ? [i] : []));
