@@ -13,6 +13,7 @@ export const financeIncomeMethods: Record<string, ProblemMethod> = {
       "Total cost is the fixed costs plus the cost to make one item times the number made. These problems assume every item made is sold, so the number made is the number sold.",
       "Revenue is the price times the number sold. Profit is revenue minus total cost. A profit below 0 is a loss.",
       "Each sale leaves the price minus the making cost to pay the fixed costs. When the price is more than the making cost, the break-even number is the fixed costs divided by (price minus making cost). If that is not a whole number, round up to get the first number of sales with no loss.",
+      "For a resale, add the purchase price and every extra cost, then subtract that total from the selling price.",
     ],
     watch:
       "Count the fixed costs once and the variable cost for every item. Divide the fixed costs by the price minus the making cost, not by the price alone.",

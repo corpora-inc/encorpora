@@ -1,6 +1,17 @@
+import { createHash } from "node:crypto";
 import { count, article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { assemble, random } from "./distribution-practice";
+import { spreadWrongs } from "./spread-wrongs";
+import { chooseAxes, generatingVersion } from "./variation/axes";
+import {
+  enhancedInterest,
+  interestGapDraft,
+  interestGrade8Axes,
+  interestGrade8Template,
+  interestSurfaceAxes,
+  type InterestAxes,
+} from "./interest-formula-gap";
 
 /**
  * Personal finance: interest, loans, credit cards and savings plans.
@@ -27,14 +38,18 @@ const meta = (
   description,
 });
 
-export const interestCompareYearsTemplate = meta(
-  "interest-compare-years",
-  "Simple and compound interest side by side",
-  "exponential-models",
-  "9–12",
-  0.05,
-  "Compare a simple-interest account with a compound-interest account over several years: the gap after $t$ years, which account holds more, a balance table, and the interest earned in one year, in exact cents.",
-);
+export const interestCompareYearsTemplate = {
+  ...meta(
+    "interest-compare-years",
+    "Simple and compound interest side by side",
+    "exponential-models",
+    "9–12",
+    0.05,
+    "Compare a simple-interest account with a compound-interest account over several years: the balance gap or the interest gap, which account holds more, a balance table, and the interest earned in one year. Rates are whole percents or half percents, and compound interest is rounded each year or once from A = P(1 + r)^t, in exact cents.",
+  ),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const loanTotalCostTemplate = meta(
   "loan-total-cost",
   "Total cost of a loan",
@@ -85,6 +100,7 @@ export const interestTableTypeTemplate = meta(
 );
 export const financeCreditTemplates: readonly TemplateMetadata[] = [
   interestCompareYearsTemplate,
+  interestGrade8Template,
   loanTotalCostTemplate,
   loanCompareOptionsTemplate,
   creditCardBalanceTemplate,
@@ -233,11 +249,146 @@ const interestWords = [
   "Simple interest is paid only on the original deposit, the principal, so it is the same amount every year.",
   "Compound interest is paid on the whole balance, including earlier interest, so the yearly interest grows.",
 ];
+
+/** Version 1 keeps the original order: the three shown wrong amounts are all
+ * larger than the gap. Later versions draw three real mistakes so the gap's
+ * rank among the choices varies (spreadWrongs). */
+function balanceGapWrongs(
+  version: number | null,
+  r: Random,
+  under: number,
+  g: {
+    diff: number;
+    prior: number;
+    balance: number;
+    compoundInterest: number;
+    simpleInterest: number;
+    crossed: number;
+    tenth: number;
+    years: number;
+  },
+): [number, string][] | null {
+  const earlier = `That is the gap after ${g.years - 1} year${g.years - 1 === 1 ? "" : "s"}. Use all ${g.years} years.`;
+  const wrong: [number, string][] = [
+    [
+      g.balance,
+      "That is Account C's whole balance. The question asks for the difference between the two balances.",
+    ],
+    [
+      g.compoundInterest,
+      "That is the interest Account C earned. Subtract the interest Account S earned too.",
+    ],
+    [
+      g.simpleInterest,
+      "That is the interest Account S earned. Compare the two balances instead.",
+    ],
+    [g.prior, earlier],
+    [
+      g.crossed,
+      `Account S has had ${g.years} years of interest, not ${g.years - 1}.`,
+    ],
+  ];
+  if (version === 1) return wrong;
+  return spreadWrongs(
+    r,
+    g.diff,
+    [
+      ...wrong,
+      [
+        g.tenth,
+        "That is one year of simple interest with the rate's decimal point moved, such as reading 0.05 as 0.005.",
+      ],
+    ],
+    under,
+  );
+}
+
+/** Version 1's year-2 wrong amounts are all larger than the extra interest.
+ * Later versions add two real mistakes below it and draw three with
+ * spreadWrongs, so the answer's rank varies. */
+function yearTwoWrongs(
+  version: number | null,
+  r: Random,
+  under: number,
+  g: {
+    diff: number;
+    yearInterest: number;
+    compoundYear: number;
+    balance: number;
+    principal: number;
+    pct: number;
+  },
+): [number, string][] | null {
+  const wrong: [number, string][] = [
+    [
+      g.compoundYear,
+      "That is all of Account C's year-2 interest. Subtract what Account S earns in year 2.",
+    ],
+    [
+      g.yearInterest,
+      "That is one year of interest for either account. Compare year 2 for both.",
+    ],
+    [g.balance, "That is Account C's balance, not a difference in interest."],
+    [
+      g.yearInterest * 2,
+      "That is two years of simple interest. The question compares only year 2.",
+    ],
+    [g.balance - g.principal, "That is Account C's interest over both years."],
+  ];
+  if (version === 1 || g.diff <= 0) return wrong;
+  const below: [number, string][] = [
+    [
+      0,
+      "The rates are equal, but Account C also earns interest on year 1's interest, so it earns more in year 2.",
+    ],
+  ];
+  const moved = g.yearInterest * g.pct;
+  if (moved % 1000 !== 500)
+    below.push([
+      Math.round(moved / 1000),
+      `That is ${g.pct}% of year 1's interest with the rate's decimal point moved, such as reading 0.05 as 0.005.`,
+    ]);
+  return spreadWrongs(r, g.diff, [...wrong, ...below], under);
+}
 export function interestCompareYearsCase(seed: string): FinanceCase {
   checkSeed(seed);
   const m = interestCompareYearsTemplate;
   const r = random(m.id, seed);
+  const version = generatingVersion();
+  const axes: InterestAxes =
+    version === 1
+      ? { rate: "whole", rounding: "yearly", ask: "balance" }
+      : chooseAxes(m.id, seed, interestSurfaceAxes);
+  if (version !== 1 && enhancedInterest(axes)) {
+    const draft = interestGapDraft(r, axes);
+    const problem = finish(m, seed, r, draft);
+    return {
+      variant: draft.variant,
+      given: draft.given,
+      value: draft.value,
+      problem: {
+        ...problem,
+        public: {
+          ...problem.public,
+          id: createHash("sha256")
+            .update(JSON.stringify([m.id, 2, seed]))
+            .digest("hex"),
+        },
+        variant: {
+          id: draft.variant,
+          axes: {
+            rate: axes.rate,
+            rounding: axes.rounding,
+            ask: axes.ask,
+          },
+        },
+      },
+    };
+  }
   const variant = r(0, 3);
+  // Version 2+: wrong amounts below the answer, 0, 1 or 2, drawn once so the
+  // answer's rank is uniform. Version 1 draws nothing here.
+  const under = version === 1 ? 0 : r(0, 2);
   for (let guard = 0; guard < 500; guard++) {
     const P = pick(r, PRINCIPALS);
     const Pc = P * 100;
@@ -249,6 +400,17 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
       const S = (y: number) => simpleBalance(Pc, pct, y);
       const diff = C[t]! - S(t);
       const prior = C[t - 1]! - S(t - 1);
+      const gapWrongs = balanceGapWrongs(version, r, under, {
+        diff,
+        tenth: (Pc * pct) / 1000,
+        prior,
+        balance: C[t]!,
+        compoundInterest: C[t]! - Pc,
+        simpleInterest: S(t) - Pc,
+        crossed: C[t]! - S(t - 1),
+        years: t,
+      });
+      if (!gapWrongs) continue;
       return {
         variant: "gap",
         given: { P, pct, t },
@@ -268,28 +430,7 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
             `After ${t} years, Account C holds ${usd(diff)} more than Account S.`,
           ],
           correct: usd(diff),
-          wrong: mw([
-            [
-              C[t]!,
-              "That is Account C's whole balance. The question asks for the difference between the two balances.",
-            ],
-            [
-              C[t]! - Pc,
-              "That is the interest Account C earned. Subtract the interest Account S earned too.",
-            ],
-            [
-              S(t) - Pc,
-              "That is the interest Account S earned. Compare the two balances instead.",
-            ],
-            [
-              prior,
-              `That is the gap after ${t - 1} year${t - 1 === 1 ? "" : "s"}. Use all ${t} years.`,
-            ],
-            [
-              C[t]! - S(t - 1),
-              `Account S has had ${t} years of interest, not ${t - 1}.`,
-            ],
-          ]),
+          wrong: mw(gapWrongs),
         }),
       };
     }
@@ -423,6 +564,15 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
     const int1 = C[1]! - Pc;
     const int2 = C[2]! - C[1]!;
     const diff = int2 - int1;
+    const twoWrongs = yearTwoWrongs(version, r, under, {
+      diff,
+      pct,
+      yearInterest: int1,
+      compoundYear: int2,
+      balance: C[2]!,
+      principal: Pc,
+    });
+    if (!twoWrongs) continue;
     return {
       variant: "year-two",
       given: { P, pct },
@@ -438,22 +588,7 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
           `So Account C earns ${usd(diff)} more interest than Account S during year 2.`,
         ],
         correct: usd(diff),
-        wrong: mw([
-          [
-            int2,
-            "That is all of Account C's year-2 interest. Subtract what Account S earns in year 2.",
-          ],
-          [
-            int1,
-            "That is one year of interest for either account. Compare year 2 for both.",
-          ],
-          [C[2]!, "That is Account C's balance, not a difference in interest."],
-          [
-            int1 * 2,
-            "That is two years of simple interest. The question compares only year 2.",
-          ],
-          [C[2]! - Pc, "That is Account C's interest over both years."],
-        ]),
+        wrong: mw(twoWrongs),
       }),
     };
   }
@@ -1684,8 +1819,36 @@ export function interestTableTypeCase(seed: string): FinanceCase {
   throw new Error("No tie-free table instance");
 }
 
+export function interestGrade8Case(seed: string): FinanceCase {
+  checkSeed(seed);
+  const m = interestGrade8Template;
+  const r = random(m.id, seed);
+  const axes = chooseAxes(m.id, seed, interestGrade8Axes);
+  const draft = interestGapDraft(r, axes);
+  // finish() opens a 6–8 explanation with the meanings of simple and compound
+  // interest; drop the draft's own two definition lines so they are not said twice.
+  const taught = { ...draft, explanation: draft.explanation.slice(2) };
+  return {
+    variant: draft.variant,
+    given: draft.given,
+    value: draft.value,
+    problem: {
+      ...finish(m, seed, r, taught),
+      variant: {
+        id: draft.variant,
+        axes: {
+          rate: axes.rate,
+          rounding: axes.rounding,
+          ask: axes.ask,
+        },
+      },
+    },
+  };
+}
+
 const cases: Record<string, (seed: string) => FinanceCase> = {
   "interest-compare-years": interestCompareYearsCase,
+  "interest-compare-years-grade-8": interestGrade8Case,
   "loan-total-cost": loanTotalCostCase,
   "loan-compare-options": loanCompareOptionsCase,
   "credit-card-balance": creditCardBalanceCase,
