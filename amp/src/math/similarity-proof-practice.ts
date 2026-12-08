@@ -44,7 +44,7 @@ export const similarityProofTemplates: readonly TemplateMetadata[] = [
   },
 ];
 
-const REASONS: Record<string, string> = {
+export const REASONS: Record<string, string> = {
   given: "Given",
   perpendicular: "Perpendicular lines form congruent right angles",
   corresponding: "Corresponding angles of parallel lines are congruent",
@@ -66,7 +66,7 @@ interface Statement {
   tex: string;
   claim: Claim;
 }
-interface Case {
+export interface Case {
   config: string;
   given: string[];
   goalTex: string;
@@ -79,7 +79,7 @@ interface Case {
   why: string[];
 }
 
-function assemble(r: Random, c: Case): ProofModel {
+export function assemble(r: Random, c: Case, reasons = REASONS): ProofModel {
   const shown = shuffle(r, [...c.statements]);
   const sid = new Map(shown.map((s, i) => [s.key, `s${"abcdefghij"[i]}`]));
   const rid = new Map(c.reasons.map((k, i) => [k, `r${"abcdefghijkl"[i]}`]));
@@ -95,7 +95,7 @@ function assemble(r: Random, c: Case): ProofModel {
   }
   return {
     statements: shown.map((s) => ({ id: sid.get(s.key)!, label: s.tex })),
-    reasons: c.reasons.map((k) => ({ id: rid.get(k)!, label: REASONS[k]! })),
+    reasons: c.reasons.map((k) => ({ id: rid.get(k)!, label: reasons[k]! })),
     claims,
     goal: sid.get(c.goal)!,
     goalTex: c.statements.find((s) => s.key === c.goal)!.tex,
@@ -106,7 +106,7 @@ function assemble(r: Random, c: Case): ProofModel {
 /* ------------------------------------------------------------- figure */
 
 const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]];
-function figure(
+export function figure(
   title: string,
   at: Record<string, Point>,
   letters: Record<string, string>,
@@ -146,13 +146,14 @@ function figure(
 
 /* -------------------------------------------------------------- cases */
 
-const math = (s: string) => `$${s}$`;
-const overline = (a: string, b: string) => `\\overline{${a}${b}}`;
-const ang = (a: string, b: string, c: string) => `\\angle ${a}${b}${c}`;
-const tri = (a: string, b: string, c: string) => `\\triangle ${a}${b}${c}`;
-const ratio = (a: string, b: string, c: string, d: string) =>
+export const math = (s: string) => `$${s}$`;
+export const overline = (a: string, b: string) => `\\overline{${a}${b}}`;
+export const ang = (a: string, b: string, c: string) => `\\angle ${a}${b}${c}`;
+export const tri = (a: string, b: string, c: string) =>
+  `\\triangle ${a}${b}${c}`;
+export const ratio = (a: string, b: string, c: string, d: string) =>
   `\\frac{${a}}{${b}}=\\frac{${c}}{${d}}`;
-const given = (key: string, tex: string): Statement => ({
+export const given = (key: string, tex: string): Statement => ({
   key,
   tex,
   claim: { given: [[]] },
@@ -162,7 +163,7 @@ const letterSets7 = [
   ["P", "Q", "R", "S", "T", "U", "W"],
   ["J", "K", "L", "M", "N", "X", "Y"],
 ] as const;
-const letterSets = [
+export const letterSets = [
   ["A", "B", "C", "D", "E"],
   ["P", "Q", "R", "S", "T"],
   ["J", "K", "L", "M", "N"],
