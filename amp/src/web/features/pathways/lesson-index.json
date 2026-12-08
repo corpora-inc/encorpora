@@ -569,6 +569,7 @@
   "integer-power": ["Evaluate powers","integer-powers"],
   "intercept-point-choice": ["Intercepts as points","graph-solution-sets"],
   "interest-compare-years": ["Simple and compound interest side by side","exponential-models"],
+  "interest-compare-years-grade-8": ["Simple and compound interest in middle school","percent-change"],
   "interest-table-type": ["Tell simple from compound interest in a table","percent-change"],
   "interpret-linear-parameters": ["Meaning of slope and initial value","linear-equation-modeling"],
   "interquartile-range-data": ["Interquartile range","signed-data-summaries"],

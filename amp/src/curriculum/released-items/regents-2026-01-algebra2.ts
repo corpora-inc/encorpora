@@ -215,10 +215,10 @@ export const regentsAlgebra2January2026 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Choose the expression that models monthly growth from an annual growth rate",
-      status: "partial",
-      templateIds: ["exponential-time-scale", "growth-model-rewrite"],
+      status: "covered",
+      templateIds: ["exponential-time-scale"],
       limitations:
-        "The choices give the monthly factor as a calculator decimal; practice keeps exact exponent forms.",
+        "The monthly-base task chooses a six-decimal monthly growth factor and the matching exponent while time stays in years.",
     },
     {
       section: "Part I",

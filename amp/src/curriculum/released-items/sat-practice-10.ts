@@ -185,10 +185,9 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["expression.exponent-rules"],
       demand:
         "Multiply two three-variable monomials with positive and negative exponents and choose the equivalent expression",
-      status: "partial",
-      templateIds: ["product-of-powers-exponent"],
-      limitations:
-        "Numeric entry of one exponent for a single base; the item multiplies multi-variable monomials and selects an equivalent expression.",
+      status: "covered",
+      templateIds: ["rg-exponent-monomial-power"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -352,11 +351,11 @@ export const satPractice10 = defineLedger(
       standards: ["sat.geo.lines-angles-triangles"],
       archetypeIds: ["triangle.relationships"],
       demand:
-        "Decide which additional fact makes two triangles with two pairs of equal angles congruent",
-      status: "partial",
+        "Decide which measurements determine whether two triangles with two pairs of equal angles are congruent",
+      status: "covered",
       templateIds: ["triangle-congruence-criteria"],
       limitations:
-        "Template names the criterion to complete or classifies stated givens; the item gives two equal angle pairs and asks which added fact suffices, with a one-triangle-only side and an AAA distractor.",
+        "The decide-after-aa task compares one corresponding side in each triangle, distinguishing information that decides congruence from information that necessarily proves it.",
     },
     {
       section: "Math module 1",
@@ -635,10 +634,9 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["nonlinear.input-output"],
       demand:
         "Find the y-intercept of a vertically shifted exponential function with a negative coefficient",
-      status: "partial",
-      templateIds: ["function-graph-features", "exponential-model-value"],
-      limitations:
-        "function-graph-features reads intercepts of shifted exponentials but is not SAT-eligible; exponential-model-value evaluates unshifted models.",
+      status: "covered",
+      templateIds: ["exponential-model-value"],
+      limitations: "",
     },
     {
       section: "Math module 2",

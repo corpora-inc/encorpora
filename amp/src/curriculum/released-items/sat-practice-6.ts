@@ -687,10 +687,10 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Rewrite an exponential with a fractional time exponent as a per-unit factor and read the percent rate",
-      status: "partial",
+      status: "covered",
       templateIds: ["exponential-time-scale"],
       limitations:
-        "Template chooses the equivalent model form symbolically; item requires computing the per-unit factor numerically and converting it to a percent rate.",
+        "The approximate-unit-percent task takes a root of an arbitrary decimal growth factor, converts it to a percent, and chooses the nearest whole-number rate.",
     },
     {
       section: "Math module 2",

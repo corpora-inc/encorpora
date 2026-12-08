@@ -1,13 +1,17 @@
+import { createHash } from "node:crypto";
 import { article } from "./agreement";
 import type {
   GeneratedProblem,
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts";
+import { chooseAxes, defineAxis, generatingVersion } from "./variation/axes";
+import { profitResaleAxes, resaleDraw, resalePrompt } from "./profit-resale";
 import { table } from "./scene/author";
 import {
   assemble,
   random,
+  shuffle,
   type Draft,
   type Random,
 } from "./distribution-practice";
@@ -19,14 +23,15 @@ const scenes = { requiredFigureCapability: "scenes-v1" } as const;
 export const financeIncomeTemplates: readonly TemplateMetadata[] = [
   {
     id: "profit-cost-breakeven",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     ...choice,
     title: "Profit, cost and break-even",
     skillId: "financial-literacy-elementary",
     gradeBand: "3–5",
     difficultyOffset: 0.3,
     description:
-      "Use revenue, fixed and variable costs with whole-dollar amounts: profit or loss for a number sold, the cost to make a number of items, the break-even number, how many more to sell, and which cost is variable.",
+      "Use revenue, fixed and variable costs with whole-dollar amounts: profit or loss for a number sold, the cost to make a number of items, the break-even number, how many more to sell, and which cost is variable. Also find the profit on a resale after the purchase and one or two extra costs, in whole dollars or quarter dollars.",
   },
   {
     id: "tax-kinds-defined",
@@ -76,7 +81,8 @@ export const financeIncomeTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "net-worth-statement",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     ...choice,
     ...scenes,
     title: "Assets, liabilities and net worth",
@@ -84,7 +90,7 @@ export const financeIncomeTemplates: readonly TemplateMetadata[] = [
     gradeBand: "6–8",
     difficultyOffset: 0.45,
     description:
-      "Classify items as assets or liabilities, find net worth as assets minus liabilities including negative net worth, find a missing total, and decide how a transaction changes net worth.",
+      "Classify items as assets or liabilities, find net worth as assets minus liabilities including negative net worth, find a missing total, find one missing asset from net worth and the other signed items, and decide how a transaction changes net worth.",
   },
   {
     id: "incentive-compare",
@@ -154,10 +160,72 @@ const profitLabel = (x: number) =>
       ? `Loss of ${wd(-x)}`
       : "No profit and no loss";
 
+/** One fixed-cost name shares the variable cost's length, so the answer is
+ * not the only long choice. Version 1 keeps the short names. */
+function lengthenFixedTitle(titles: string[], variable: string) {
+  const key = variable.length;
+  const longest = Math.max(...titles.map((title) => title.length));
+  if (!(key >= longest * 1.4 && key - longest >= 4)) return;
+  let at = 0;
+  for (let i = 1; i < titles.length; i++)
+    if (titles[i]!.length > titles[at]!.length) at = i;
+  titles[at] = `${titles[at]} for the day`;
+}
+
 export function profitCase(seed: string) {
   checkSeed(seed);
   const meta = byId("profit-cost-breakeven");
   const r = random(meta.id, seed);
+  const version = generatingVersion();
+  const resale =
+    version !== 1 &&
+    chooseAxes(meta.id, seed, profitResaleAxes).kind === "resale";
+  if (resale) {
+    // Wrong amounts below the profit: 0, 1 or 2, so the profit is smallest,
+    // second or third equally often.
+    const under = r(0, 2);
+    for (let guard = 0; guard < 200; guard++) {
+      const model = resaleDraw(r);
+      if (!model) continue;
+      let draft;
+      try {
+        draft = resalePrompt(model, r, under);
+      } catch (error) {
+        if (error instanceof Error && error.message === "Need three") continue;
+        throw error;
+      }
+      const problem = assemble(meta, seed, r, {
+        prompt: draft.prompt,
+        answer: "",
+        hint: draft.hint,
+        explanation: draft.explanation,
+        choices: options(
+          draft.correct,
+          draft.wrong.map(([label, feedback]) => wrong(label, feedback)),
+        ),
+      });
+      return {
+        variant: 7,
+        model: {
+          price: model.sale,
+          unitCost: 0,
+          fixedTotal: model.buy + model.costs.reduce((s, c) => s + c, 0),
+          star: model.profit,
+        },
+        problem: {
+          ...problem,
+          public: {
+            ...problem.public,
+            id: createHash("sha256")
+              .update(JSON.stringify([meta.id, 2, seed]))
+              .digest("hex"),
+          },
+          variant: { id: "resale", axes: { kind: "resale" } },
+        },
+      };
+    }
+    throw new Error("No resale profit");
+  }
   const variant = r(0, 6);
   const biz = pick(r, businesses);
   const margin = r(2, 5);
@@ -177,6 +245,43 @@ export function profitCase(seed: string) {
     const revenue = n * price;
     const profit = revenue - costOf(n);
     const ok = profitLabel(profit);
+    const profitWrongs = [
+      wrong(
+        profitLabel(-profit),
+        "The sign is reversed. Revenue above total cost is a profit; revenue below total cost is a loss.",
+      ),
+      wrong(
+        profitLabel(n * margin),
+        "This leaves out the fixed costs. They must be paid however many are sold.",
+      ),
+      wrong(
+        profitLabel(revenue - fixedTotal),
+        "This leaves out the cost of making each one. Every one made adds its variable cost.",
+      ),
+      wrong(
+        profitLabel(revenue),
+        "Revenue is the money taken in. Profit subtracts all the costs from it.",
+      ),
+      wrong(
+        profitLabel(n * margin + fixedTotal),
+        "The fixed costs are subtracted, not added.",
+      ),
+      wrong(
+        profitLabel(-fixedTotal),
+        "This counts only the fixed costs as a loss. The sales bring in money that pays part of them.",
+      ),
+      wrong(
+        profitLabel(n * unitCost),
+        "The cost of making the items is subtracted from revenue; it is not the profit.",
+      ),
+    ];
+    if (version !== 1 && profit === 0)
+      profitWrongs.unshift(
+        wrong(
+          "No sales and no costs",
+          "There were sales and costs. They came out equal, so there is no profit and no loss.",
+        ),
+      );
     draft = {
       prompt: `${setup} If ${count(n)} are made and all are sold, what is the result?`,
       answer: "",
@@ -188,36 +293,7 @@ export function profitCase(seed: string) {
         `Profit is revenue minus total cost: $${revenue} − ${costOf(n)} = ${profit}$. ${profit > 0 ? "A positive result is a profit." : profit < 0 ? "A negative result is a loss." : "Zero means the sales exactly pay the costs."}`,
         `The result is ${/^(loss|profit)/i.test(ok) ? "a " : ""}${ok[0]!.toLowerCase()}${ok.slice(1)}.`,
       ],
-      choices: options(ok, [
-        wrong(
-          profitLabel(-profit),
-          "The sign is reversed. Revenue above total cost is a profit; revenue below total cost is a loss.",
-        ),
-        wrong(
-          profitLabel(n * margin),
-          "This leaves out the fixed costs. They must be paid however many are sold.",
-        ),
-        wrong(
-          profitLabel(revenue - fixedTotal),
-          "This leaves out the cost of making each one. Every one made adds its variable cost.",
-        ),
-        wrong(
-          profitLabel(revenue),
-          "Revenue is the money taken in. Profit subtracts all the costs from it.",
-        ),
-        wrong(
-          profitLabel(n * margin + fixedTotal),
-          "The fixed costs are subtracted, not added.",
-        ),
-        wrong(
-          profitLabel(-fixedTotal),
-          "This counts only the fixed costs as a loss. The sales bring in money that pays part of them.",
-        ),
-        wrong(
-          profitLabel(n * unitCost),
-          "The cost of making the items is subtracted from revenue; it is not the profit.",
-        ),
-      ]),
+      choices: options(ok, profitWrongs),
     };
   } else if (variant === 2) {
     const n = r(4, 25);
@@ -293,23 +369,25 @@ export function profitCase(seed: string) {
     };
   } else if (variant === 4) {
     const amounts = biz.fixedTitles.map(() => r(3, 20));
-    const list = biz.fixedTitles
+    const titles = [...biz.fixedTitles];
+    if (version !== 1) lengthenFixedTitle(titles, biz.variable);
+    const list = titles
       .map((name, i) => `${name.toLowerCase()} (${wd(amounts[i]!)})`)
       .join(", ");
     const ok = biz.variable;
     draft = {
       prompt: `${biz.seller} has these costs for selling ${biz.items}: ${list}, and ${biz.make} (${wd(unitCost)} for each one made). Which cost is a variable cost, one that grows with the number made?`,
       answer: "",
-      hint: `Imagine making twice as many ${biz.items}. Would the ${wd(amounts[0]!)} for ${biz.fixedTitles[0]!.toLowerCase()} change? A cost that stays at the same amount is fixed; a cost that doubles is variable. Test each listed cost this way.`,
+      hint: `Imagine making twice as many ${biz.items}. Would the ${wd(amounts[0]!)} for ${titles[0]!.toLowerCase()} change? A cost that stays at the same amount is fixed; a cost that doubles is variable. Test each listed cost this way.`,
       explanation: [
         `A fixed cost stays the same however many are made. A variable cost grows with the number made.`,
-        `Test each cost by imagining twice as many made. The ${biz.fixed.join(", ")} costs stay the same, so they are fixed.`,
+        `Test each cost by imagining twice as many made. The ${titles.map((name) => name.toLowerCase()).join(", ")} costs stay the same, so they are fixed.`,
         `The cost of ${biz.make} is ${wd(unitCost)} for each one, so it doubles when twice as many are made.`,
         `The variable cost is ${ok.toLowerCase()}.`,
       ],
       choices: options(
         ok,
-        biz.fixedTitles.map((name) =>
+        titles.map((name) =>
           wrong(
             name,
             `This stays the same however many ${biz.items} are made, so it is a fixed cost.`,
@@ -1262,9 +1340,98 @@ function pickN<T>(r: Random, items: readonly T[], n: number) {
     .map(([x]) => x);
 }
 
+/** Finding one unlisted asset. `legacy` is every ask stored before version 2. */
+const netWorthAsk = defineAxis("ask", ["legacy", "missing-asset"] as const, {
+  silentLegacy: true,
+  since: 2,
+  weights: [5, 2],
+});
+
+function missingAssetCase(meta: TemplateMetadata, seed: string) {
+  const r = random(meta.id, seed);
+  const signedCell = (n: number) => `${n < 0 ? "−" : ""}${commas(Math.abs(n))}`;
+  let draft: Draft | undefined;
+  for (let attempt = 0; attempt < 80 && !draft; attempt++) {
+    const withHouse = r(0, 2) > 0;
+    const rows: [string, number][] = [];
+    if (withHouse) rows.push(["House", 500 * r(80, 240)]);
+    rows.push(["Car", 100 * r(40, 180)]);
+    rows.push(["Checking account", 100 * r(5, 80)]);
+    if (withHouse) rows.push(["Mortgage", -500 * r(40, 160)]);
+    rows.push(["Car loan", -100 * r(10, 120)]);
+    if (!withHouse) rows.push(["Credit card", -100 * r(2, 40)]);
+    // Wide enough that the balance is not usually the smallest choice.
+    const savings = 100 * r(4, 600);
+    const signedSum = rows.reduce((s, [, v]) => s + v, 0);
+    const liabilities = rows.reduce((s, [, v]) => s + (v < 0 ? -v : 0), 0);
+    const net = signedSum + savings;
+    const debtsOnly = Math.abs(net - liabilities);
+    const added = signedSum + net;
+    const amounts = [savings, signedSum, debtsOnly, added];
+    const shown = new Set(rows.map(([, v]) => Math.abs(v)));
+    if (signedSum <= 0 || net <= 0) continue;
+    if (new Set(amounts).size !== 4) continue;
+    if (amounts.some((n) => n <= 0 || shown.has(n))) continue;
+    const ordered = shuffle(r, rows);
+    const figure: SemanticFigure = {
+      kind: "scene",
+      scene: table({
+        id: "net-worth-missing",
+        corner: "Item",
+        columns: ["Dollars"],
+        rows: ordered.map(([n, v]) => ({ label: n, cells: [signedCell(v)] })),
+      }).scene(),
+    };
+    const ok = wd(savings);
+    const list = ordered
+      .map(([, v], i) => {
+        const body = commas(Math.abs(v));
+        if (i === 0) return v < 0 ? `−${body}` : body;
+        return `${v < 0 ? "−" : "+"} ${body}`;
+      })
+      .join(" ");
+    draft = {
+      prompt: `Net worth is ${wd(net)}. The table lists the other assets and liabilities. An asset is a positive amount. A liability is a negative amount. What is the savings account balance?`,
+      figure,
+      answer: "",
+      hint: `Add the amounts in the table, and keep each minus sign. The savings balance is the net worth, ${wd(net)}, minus that sum.`,
+      explanation: [
+        `An asset is shown as a positive amount. A liability is shown as a negative amount. The savings account is not in the table.`,
+        `Add the shown amounts: ${list} = ${signedCell(signedSum)}.`,
+        `The savings balance is the net worth minus that sum: ${signedCell(net)} − ${signedCell(signedSum)} = ${signedCell(savings)}.`,
+        `The savings account balance is ${ok}.`,
+      ],
+      choices: options(ok, [
+        wrong(
+          wd(added),
+          "This adds the net worth to the sum of the table. The missing amount is the net worth minus that sum.",
+        ),
+        wrong(
+          wd(debtsOnly),
+          "This uses only the amounts owed, not the assets that are already listed.",
+        ),
+        wrong(
+          wd(signedSum),
+          "This is the sum of the items already listed. The savings account is the gap between that sum and the net worth.",
+        ),
+      ]),
+    };
+  }
+  if (!draft) throw new Error("No missing-asset set found");
+  return {
+    variant: 6,
+    problem: {
+      ...assemble(meta, seed, r, draft),
+      variant: { id: "missing-asset", axes: { ask: "missing-asset" } },
+    },
+  };
+}
+
 export function netWorthCase(seed: string) {
   checkSeed(seed);
   const meta = byId("net-worth-statement");
+  if (chooseAxes(meta.id, seed, { ask: netWorthAsk }).ask === "missing-asset")
+    return missingAssetCase(meta, seed);
   const r = random(meta.id, seed);
   const variant = r(0, 5);
   const value = (lo: number, hi: number) =>

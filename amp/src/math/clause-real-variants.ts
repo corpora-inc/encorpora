@@ -1,4 +1,5 @@
 import { term } from "./agreement";
+import { generatingVersion } from "./variation/axes";
 import {
   choice,
   figures,
@@ -31,9 +32,20 @@ function equation(r: Rng): Item {
         ? String(n / d)
         : fracTex(n, d);
   const correct = cube ? `x=${root}` : `x=${root}\\text{ or }x=-${root}`;
-  const wrong = cube
+  let wrong = cube
     ? [`x=${root}\\text{ or }x=-${root}`, `x=-${root}`, `x=0`]
     : [`x=${root}`, `x=-${root}`, `x=0`];
+  if ((generatingVersion() ?? 3) >= 3) {
+    // Cross two magnitudes with one-root/both-sign reasoning. The isolated
+    // power is the wrong magnitude; at 1, use division by the power instead.
+    const wrongRoot = !irrational && n === d ? fracTex(1, index) :
+      domain === 2 ? String(p / d ** index) : radicand;
+    wrong = [
+      cube ? `x=${root}\\text{ or }x=-${root}` : `x=${root}`,
+      `x=${wrongRoot}`,
+      `x=${wrongRoot}\\text{ or }x=-${wrongRoot}`,
+    ];
+  }
   return {
     prompt: `Find all real solutions of $x^{${index}}=${domain === 2 ? (p / d ** index).toFixed(index) : radicand}$.`,
     ...choice(r, math(correct), wrong.map(math)),

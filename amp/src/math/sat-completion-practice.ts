@@ -233,6 +233,9 @@ export const satCompletionTemplates: readonly TemplateMetadata[] =
     skillId,
     description,
     version: id === "rational-expression-operation" ? 2 : 1,
+    ...(id === "exponential-time-scale"
+      ? { hasNumericVariants: true as const }
+      : {}),
     ...(id === "rational-expression-operation" ? { reprintsFrom: 1 as const } : {}),
     gradeBand: "9–12",
     ...(!numeric.has(id)

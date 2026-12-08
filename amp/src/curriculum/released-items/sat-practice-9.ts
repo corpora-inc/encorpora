@@ -80,10 +80,9 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["nonlinear.input-output"],
       demand:
         "Find an input of a shifted squaring function that gives a stated output",
-      status: "partial",
+      status: "covered",
       templateIds: ["solve-square-cube-equation"],
-      limitations:
-        "solve-square-cube-equation solves bare x² = c; the item needs function notation and removing a constant first, then picking the listed root.",
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -184,10 +183,10 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["circle.arc-sector"],
       demand:
         "Find an arc length when two diameters split a circle into arcs in a given ratio, using vertical-angle arc equality",
-      status: "partial",
+      status: "covered",
       templateIds: ["arc-length-coefficient"],
       limitations:
-        "arc-length-coefficient gives the central angle in degrees and is numeric; the item derives arc lengths from an arc ratio and vertical-angle congruence, with π-multiple choices.",
+        "The diameter-ratio task uses a drawn pair of diameters, adjacent arc-length ratios, radius or circumference givens, and exact pi-multiple choices for an opposite arc.",
     },
     {
       section: "Math module 1",
@@ -639,10 +638,10 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Find the doubling time of an exponential model whose exponent is time divided by a constant",
-      status: "partial",
+      status: "covered",
       templateIds: ["exponential-time-scale"],
       limitations:
-        "exponential-time-scale interprets the same structure but is choice-only; the item requires numeric entry.",
+        "The doubling-period task accepts an exact typed duration, including large integer and fractional periods, from a base-two exponential model.",
     },
     {
       section: "Math module 2",

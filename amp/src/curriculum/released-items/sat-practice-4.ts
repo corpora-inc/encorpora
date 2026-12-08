@@ -68,13 +68,9 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["nonlinear.quadratic"],
       demand:
         "Solve an equation of the form x²/k = c by clearing the denominator and taking square roots",
-      status: "partial",
-      templateIds: [
-        "solve-square-cube-equation",
-        "sat-entry-quadratic-solution",
-      ],
-      limitations:
-        "solve-square-cube-equation only generates x² = c (no coefficient or denominator to clear); sat-entry-quadratic-solution factors trinomials. The clear-then-root step is not practiced.",
+      status: "covered",
+      templateIds: ["solve-square-cube-equation"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -687,10 +683,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Convert a decay model with a monthly exponent into an annual percent decrease",
-      status: "partial",
-      templateIds: ["exponential-time-scale", "compound-growth"],
+      status: "covered",
+      templateIds: ["exponential-time-scale"],
       limitations:
-        "exponential-time-scale phrases t/k exponents as 'multiplied by b every k units' with simple factors; compound-growth reads percent rates from compounding formulas. Neither asks the percent decrease 100(1 − b) for a decimal decay factor over x/12.",
+        "The interval-percent task converts a model's monthly exponent to an annual decimal decay factor and selects the percent decrease.",
     },
     {
       section: "Math module 2",

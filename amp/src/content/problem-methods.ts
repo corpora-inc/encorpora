@@ -1093,6 +1093,7 @@ const legacyMethods: Record<string, ProblemMethod> = {
       "To take one fraction away from another, first describe both using equal-sized pieces. Then subtract their piece counts. Renaming the fractions changes how you count the amounts, without changing the amounts themselves.",
     goal: "Given two fractions with different denominators, find their difference.",
     method: [
+      "If the fractions are shaded bars, count the shaded parts and the equal parts in each bar.",
       "Rename both with a common denominator.",
       "Subtract the numerators. Keep the denominator.",
       "Simplify.",

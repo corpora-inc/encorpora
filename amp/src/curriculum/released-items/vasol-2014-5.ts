@@ -271,10 +271,10 @@ export const vasolGrade5 = defineLedger(
       archetypeIds: ["number.divisibility"],
       demand:
         "Choose the digit that could be in the ones place of a number divisible by two",
-      status: "partial",
+      status: "covered",
       templateIds: ["divisibility-rule-check"],
       limitations:
-        "divisibility-rule-check chooses a number divisible by a given number or a completing digit; naming a possible ones digit from the rule is not practiced.",
+        "divisibility-rule-check asks which ones digit makes a three- or four-digit number divisible by 2, 5 or 10. Exactly one of the four digits works.",
     },
     {
       item: { number: "20", page: "PDF p.26" },

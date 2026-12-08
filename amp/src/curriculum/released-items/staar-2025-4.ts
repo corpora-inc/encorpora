@@ -427,10 +427,10 @@ export const staarGrade4 = defineLedger(
       archetypeIds: ["number.fraction-benchmark-estimate"],
       demand:
         "Estimate with benchmark fractions what fraction remains after sharing portions",
-      status: "partial",
+      status: "covered",
       templateIds: ["benchmark-fraction-estimate"],
       limitations:
-        "benchmark-fraction-estimate rounds two fractions to 0, one half or 1 and estimates the amount left, a sum or a difference; the fractions and the wording of the item differ.",
+        "benchmark-fraction-estimate estimates how much of a whole is left after two portions, using one fourth, one half and three fourths, and the choices are intervals such as a little more than one fourth but less than one half.",
     },
     {
       item: {

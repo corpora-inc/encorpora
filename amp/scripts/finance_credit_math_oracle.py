@@ -9,7 +9,8 @@ import re
 from fractions import Fraction as Q
 
 SUPPORTED = frozenset({
-    'interest-compare-years', 'loan-total-cost', 'loan-compare-options', 'credit-card-balance',
+    'interest-compare-years', 'interest-compare-years-grade-8',
+    'loan-total-cost', 'loan-compare-options', 'credit-card-balance',
     'credit-cost-concepts', 'savings-plan-growth', 'interest-table-type',
 })
 NUM = r'([\d,]+(?:\.\d+)?)'
@@ -49,6 +50,11 @@ def compound_balances(principal, rate_percent, years):
 
 def simple_balance(principal, rate_percent, years):
     return Q(principal) * (1 + Q(rate_percent) * years / 100)
+
+
+def formula_balance(principal, rate_percent, years):
+    """A = P(1 + r)^t rounded once to the cent."""
+    return cents(Q(principal) * (1 + Q(rate_percent) / 100) ** years)
 
 
 # ---------- canonical option parsing ----------
@@ -131,9 +137,13 @@ def solve_interest_table(prompt):
 def solve_interest_compare(prompt):
     if '\\begin{array}' in prompt:
         return solve_interest_table(prompt)
-    if m := match(r'Two accounts each start with ' + NUM + r' dollars and earn (\d+)% interest a year\. Account S pays simple interest on the original deposit only\. Account C pays compound interest: each year\'s interest is added to the balance at the end of the year, rounded to the nearest cent, and earns interest the next year\. Nothing else is added or withdrawn\. After (\d+) years, how much more does Account C hold than Account S\?', prompt):
-        p, r, n = num(m[1]), num(m[2]), int(m[3])
-        return ('$', compound_balances(p, r, n)[-1] - simple_balance(p, r, n))
+    if m := match(r'Two accounts each start with ' + NUM + r' dollars and earn (\d+(?:\.\d+)?)% interest a year\. Account S pays simple interest on the original deposit only\. Account C\'s balance after (\d+) years is \$A = P\(1 \+ r\)\^\{(\d+)\}\$, rounded to the nearest cent\. Nothing else is added or withdrawn\. After (\d+) years, how much more (?:interest does Account C earn|does Account C hold) than Account S\?', prompt):
+        require(m[3] == m[4] == m[5], 'Year counts must agree')
+        p, rate, n = num(m[1]), num(m[2]), int(m[3])
+        return ('$', formula_balance(p, rate, n) - simple_balance(p, rate, n))
+    if m := match(r'Two accounts each start with ' + NUM + r' dollars and earn (\d+(?:\.\d+)?)% interest a year\. Account S pays simple interest on the original deposit only\. Account C pays compound interest: each year\'s interest is added to the balance at the end of the year, rounded to the nearest cent, and earns interest the next year\. Nothing else is added or withdrawn\. After (\d+) years, how much more (?:interest does Account C earn|does Account C hold) than Account S\?', prompt):
+        p, rate, n = num(m[1]), num(m[2]), int(m[3])
+        return ('$', compound_balances(p, rate, n)[-1] - simple_balance(p, rate, n))
     if m := match(r'Account S pays (\d+)% simple interest and Account C pays (\d+)% interest compounded yearly with each year\'s interest rounded to the nearest cent\. Each starts with ' + NUM + r' dollars and nothing else is added or withdrawn\. During year (\d+), how much more interest does Account C earn than Account S\?', prompt):
         require(m[1] == m[2], 'Rates must match')
         r, p, k = num(m[1]), num(m[3]), int(m[4])
@@ -328,6 +338,7 @@ def solve_savings(prompt):
 
 SOLVERS = {
     'interest-compare-years': solve_interest_compare,
+    'interest-compare-years-grade-8': solve_interest_compare,
     'interest-table-type': solve_interest_compare,
     'loan-total-cost': solve_loan_total,
     'loan-compare-options': solve_loan_compare,

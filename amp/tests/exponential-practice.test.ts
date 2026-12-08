@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generateProblem, normalizeAnswer } from "../src/math/engine";
+import { normalizeAnswer } from "../src/math/engine";
+import { generateBeforeClauses as generateProblem } from "./helpers/before-clause-variants";
 import { exponentialTemplates } from "../src/math/exponential-practice";
 import { semanticFigureSchema } from "../src/math/contracts";
 import { layoutScene, describeScene, sceneSchema } from "../src/math/scene";
@@ -23,12 +24,22 @@ test("every exponential template is deterministic, exact and renderable", () => 
         assert.equal(t.requiredResponseCapability, "single-choice-v1", t.id);
         const ids = p.public.response.options.map((o) => o.id);
         assert.ok(ids.includes(p.answer), `${t.id}: answer is an option`);
-        assert.equal(Object.keys(p.choiceFeedback ?? {}).length, ids.length - 1);
+        assert.equal(
+          Object.keys(p.choiceFeedback ?? {}).length,
+          ids.length - 1,
+        );
       } else
-        assert.notEqual(normalizeAnswer(p.answer), null, `${t.id}: ${p.answer}`);
+        assert.notEqual(
+          normalizeAnswer(p.answer),
+          null,
+          `${t.id}: ${p.answer}`,
+        );
       if (p.public.figure) {
         assert.equal(t.requiredFigureCapability, "scenes-v1", t.id);
-        assert.ok(semanticFigureSchema.safeParse(p.public.figure).success, t.id);
+        assert.ok(
+          semanticFigureSchema.safeParse(p.public.figure).success,
+          t.id,
+        );
         assert.equal(p.public.figure.kind, "scene");
       }
       assert.ok(p.explanation.length >= 1 && p.hint.length > 20, t.id);
@@ -221,6 +232,9 @@ test("every walkthrough step targets elements its scene has", () => {
       if (f?.kind !== "scene" || !f.scene.steps) continue;
       assert.deepEqual(missingTargets(layoutScene(f.scene), f.scene.steps), []);
       // Hint steps work from the givens: none is lesson-only.
-      assert.ok(f.scene.steps.every((s) => s.audience !== "lesson"), t.id);
+      assert.ok(
+        f.scene.steps.every((s) => s.audience !== "lesson"),
+        t.id,
+      );
     }
 });

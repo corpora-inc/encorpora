@@ -38,10 +38,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["circle.arc-sector"],
       demand:
         "Choose the expression for a sector's area from the radius and the unshaded central angle",
-      status: "partial",
+      status: "covered",
       templateIds: ["sector-area-coefficient"],
       limitations:
-        "Numeric coefficient exists; expression selection and complementary-angle reasoning need explicit cases.",
+        "The remaining-sector-expression task shades the complement of the stated angle and asks for the full unevaluated area expression, using radius or diameter givens.",
     },
     {
       section: "Session 1",
@@ -207,11 +207,11 @@ export const mcasGrade10 = defineLedger(
       standards: ["G-CO.C.11"],
       archetypeIds: ["proof.parallelogram"],
       demand:
-        "Judge a statement false about a parallelogram's sides and diagonals and find x from angle expressions at the diagonals, in two parts",
-      status: "partial",
+        "Judge a segment-congruence statement false and solve equal alternate interior angle expressions at opposite parallelogram vertices, in two parts",
+      status: "covered",
       templateIds: ["parallelogram-property-consequences"],
       limitations:
-        "The family finds measures from parallelogram properties; the false-statement choice, angle expressions meeting at the diagonals and linked scoring are not practiced.",
+        "The claims-and-transversal task jointly scores the false segment claim and the rational solution of the diagonal-transversal angle equation using multi-part-choice-v1.",
     },
     {
       section: "Session 1",
@@ -434,10 +434,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["triangle.relationships"],
       demand:
         "Choose the side lengths that could belong to two similar triangles that share a vertex",
-      status: "partial",
+      status: "covered",
       templateIds: ["similar-triangles-side"],
       limitations:
-        "similar-triangles-side finds one side by proportion; testing four sets of lengths for proportionality is not practiced.",
+        "The consistent-length-set task uses nested triangles sharing a vertex and four named length sets, including half-unit values and varied correspondence order.",
     },
     {
       section: "Session 2",
@@ -531,10 +531,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["construction.compass-straightedge"],
       demand:
         "Name the figure that a described six-arc compass construction completes",
-      status: "partial",
+      status: "covered",
       templateIds: ["compass-straightedge-reasoning"],
       limitations:
-        "compass-straightedge-reasoning orders or justifies the steps of bisector constructions; identifying an inscribed hexagon from its steps is not practiced.",
+        "The identify-finished-polygon task shows the six consecutive radius-opening compass arcs without the completed outline and asks which polygon connecting neighbors creates.",
     },
     {
       section: "Session 2",
