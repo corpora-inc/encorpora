@@ -111,28 +111,20 @@ export const tangentConstructionReasoningFacetMappings: FacetMapping[] = [
     templateId: "tangent-construct-steps",
     facetId: "tangent-construction.HSG.C.A.4",
     extent: "partial",
-    rationale:
-      "Choose the next step of the tangent construction after zero to three steps, the order of its steps when one listed step does not belong, or the drawn line that is the tangent it produces. Does not assess performing the compass-and-straightedge construction.",
   },
   {
     templateId: "tangent-construct-justify",
     facetId: "tangent-construction.HSG.C.A.4",
     extent: "partial",
-    rationale:
-      "Justify the tangent construction: why the circle with diameter OP finds the points of tangency, why line PT is tangent, what three faulty constructions get wrong, and which second fact completes the justification. Does not assess performing the construction.",
   },
   {
     templateId: "tangent-construct-steps",
     facetId: "tangent-construction.core",
     extent: "partial",
-    rationale:
-      "Sequence and continue the construction of tangents from an exterior point. Physical or drawn constructions remain unassessed.",
   },
   {
     templateId: "tangent-construct-justify",
     facetId: "tangent-construction.core",
     extent: "partial",
-    rationale:
-      "Justify why the radius is perpendicular to the tangent in the construction from an exterior point. Physical or drawn constructions remain unassessed.",
   },
 ];

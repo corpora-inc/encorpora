@@ -124,7 +124,6 @@ test("the family uses the existing skill, lesson, and narrow partial hierarchy f
   );
   assert.equal(facet?.facetId, "shape-hierarchy.inclusion");
   assert.equal(facet?.extent, "partial");
-  assert.match(facet.rationale, /Does not assess/);
   const item = releasedItems.find(
     (row) => row.sourceId === "mcas-2025-5" && row.item.number === "8",
   );

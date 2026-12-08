@@ -103,7 +103,5 @@ export const percentChainFacetMappings: FacetMapping[] = [
     templateId: "percent-chain",
     facetId: "percent-change.successive-changes",
     extent: "partial",
-    rationale:
-      "Numeric entry for undoing an increase and a decrease to find the original price, a decrease followed by comparing the new price with an earlier cost, the single factor of two increases as a decimal, and a very large increase followed by a decrease on whole-number amounts with exact results. Does not assess rounding to cents, percent-point versus percent-of language, tax or tip chains, or written explanations.",
   },
 ];

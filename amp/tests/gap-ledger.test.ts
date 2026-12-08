@@ -77,7 +77,6 @@ test("presence, scope and independently reviewed facets have distinct states", (
         templateId: "fixture",
         facetId,
         extent: "partial",
-        rationale: "Only one case.",
       },
     ],
   };
@@ -89,7 +88,6 @@ test("presence, scope and independently reviewed facets have distinct states", (
         templateId: "fixture",
         facetId,
         extent: "complete",
-        rationale: "All declared bounded cases.",
       },
     ],
   };
@@ -138,7 +136,6 @@ test("invalid mappings cannot promote facets or suppress template reconciliation
         templateId: "nonexistent",
         facetId,
         extent: "complete",
-        rationale: "Invalid claim",
       },
     ],
   });

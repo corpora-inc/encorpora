@@ -88,7 +88,5 @@ export const perimeterAreaChainFacetMappings: FacetMapping[] = [
     templateId: "perimeter-area-chain",
     facetId: "area-perimeter-models.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for a square's area from its perimeter and perimeter from its area, and a rectangle's area from its perimeter and width and perimeter from its area and width, with whole-number sides up to 21. Does not assess composite figures, drawing, fractional sides, or maximum-area reasoning.",
   },
 ];

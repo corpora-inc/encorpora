@@ -30,15 +30,11 @@ export const family = {
       templateId: "plot-the-polygon",
       facetId: "coordinate-polygons.core",
       extent: "partial",
-      rationale:
-        "Plot the four vertices of an axis-aligned rectangle from their coordinates. Does not assess side lengths, perimeter, or area.",
     },
     {
       templateId: "missing-vertex",
       facetId: "coordinate-polygons.core",
       extent: "partial",
-      rationale:
-        "Plot the fourth vertex of an axis-aligned rectangle from the other three. Does not assess diagonal lengths or area.",
     },
   ],
 } satisfies ContentFamily;

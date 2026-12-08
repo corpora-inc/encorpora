@@ -37,11 +37,7 @@ async function main() {
   const manifest = buildCoverageManifest();
   const emptyOverride = buildCoverageManifest({ facetMappings: [] });
   const isolated = buildCoverageManifest({ templates: [] });
-  const replacement: FacetMapping = {
-    ...inequalityFacetMappings[0]!,
-    rationale:
-      "Caller-supplied partial mapping for the same template and facet.",
-  };
+  const replacement: FacetMapping = { ...inequalityFacetMappings[0]! };
   const replacementManifest = buildCoverageManifest({
     facetMappings: [replacement],
   });
@@ -55,7 +51,9 @@ async function main() {
   // An invalid supplied value must be validated instead of silently retaining
   // its valid default. This makes replacement precedence observable.
   const invalidReplacement = buildCoverageManifest({
-    facetMappings: [{ ...replacement, rationale: "" }],
+    facetMappings: [
+      { ...replacement, extent: "unknown" as FacetMapping["extent"] },
+    ],
   });
   const explicitSkills = buildCoverageManifest({ skills: catalogSkills });
   const bindings = (value: ReturnType<typeof buildCoverageManifest>) =>

@@ -133,21 +133,15 @@ export const trigModelEquationsFacetMappings: FacetMapping[] = [
     templateId: "trig-model-inverse-setup",
     facetId: tf,
     extent: "partial",
-    rationale:
-      "Solves an equation from a sinusoidal model (tide, Ferris wheel, temperature, daylight, spring) with an inverse function: isolate the sine or cosine, choose the inverse-function expression for one solution, and evaluate the first time in the domain with a radian-mode calculator, against degree-mode, dropped-shift and dropped-division slips. Choices, not typed entries; the app's calculator has no trigonometric keys, so the learner uses their own.",
   },
   {
     templateId: "trig-model-solve-interval",
     facetId: tf,
     extent: "partial",
-    rationale:
-      "Finds the complete solution set of a model's equation on its domain, the next solution after a given one, or the number of solutions, using the second angle by symmetry and the period. Distractors track principal-branch-only, wrong-symmetry, ignored-shift, first-period-only and degree-mode answers.",
   },
   {
     templateId: "trig-model-interpret-solutions",
     facetId: tf,
     extent: "partial",
-    rationale:
-      "Interprets the solutions of a model's equation in context: instants rather than durations, repetition every period, no solution when the value is outside the model's range, a negative time moved into the domain by a period, and the stretches where the quantity is above or below the value.",
   },
 ];

@@ -87,7 +87,5 @@ export const repeatingPatternFacetMappings: FacetMapping[] = [
     templateId: "repeating-shape-pattern",
     facetId: "arithmetic-patterns.core",
     extent: "partial",
-    rationale:
-      "Single choice of the two shapes that continue or fill a gap in a repeating pattern of circles, squares and triangles with a repeating part of 2 to 4 shapes. Does not assess number patterns with a rule, growing patterns, describing the rule in words, or creating a pattern.",
   },
 ];

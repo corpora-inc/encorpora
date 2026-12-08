@@ -292,40 +292,22 @@ export const formBlanksLessons = built.lessons;
 export const formBlanksMethods = built.methods;
 export const formBlanksPrinciples = built.principles;
 
-const partial = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const partial = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const formBlanksFacetMappings: readonly FacetMapping[] = [
-  partial(
-    "fraction-forms-blanks",
-    "percentages.core",
-    "Choose the decimal and the percent of a fraction with denominator 4, 5, 8, 20 or 25 that ends as a decimal. Does not assess fractions that repeat, percents over 100, or ordering the three forms.",
-  ),
+  partial("fraction-forms-blanks", "percentages.core"),
   partial(
     "decimal-mixed-number-blanks",
     "decimal-fractions.tenths-hundredths-notation",
-    "Choose the whole number, the numerator and the denominator of a mixed number equal to a decimal with one or two places and a whole part of 1 to 9. Does not assess reducing the fraction, decimals with three places, or models.",
   ),
   partial(
     "inequality-solution-blanks",
     "linear-inequalities.affine-solution-set",
-    "Choose the solution of each of two inequalities $ax+b$ compared with $c$ whose coefficient is negative, with strict or inclusive symbols. Does not assess variables on both sides, graphing, or interval notation.",
   ),
-  partial(
-    "conversion-proportion-blanks",
-    "ratios.core",
-    "Choose the four parts of a proportion that converts yards to meters with the factor 0.9 or 0.91 and the first ratio fixed as the factor. Does not assess solving the proportion, other units, or unit-analysis with several conversions.",
-  ),
-  partial(
-    "exponential-parameters-blanks",
-    "exponential-models.HSF.LE.B.5",
-    "Choose the initial value, the direction and the percent rate of $a\\cdot b^t$ with a rate of 4 to 25 percent. Does not assess models with other forms, rates per different periods, or interpreting the parts in the learner's own words.",
-  ),
-  partial(
-    "circle-estimate-blanks",
-    "circle-measurement.core",
-    "Choose the radius and the area of a circle from its diameter with 3.14, or the measurements and the quotient that estimate $\\pi$. Does not assess exact answers in terms of $\\pi$, circumference with 3.14, or composite figures.",
-  ),
+  partial("conversion-proportion-blanks", "ratios.core"),
+  partial("exponential-parameters-blanks", "exponential-models.HSF.LE.B.5"),
+  partial("circle-estimate-blanks", "circle-measurement.core"),
 ];

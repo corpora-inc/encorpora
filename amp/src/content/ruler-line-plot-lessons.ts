@@ -183,28 +183,20 @@ export const rulerLinePlotFacetMappings: FacetMapping[] = [
     templateId: "ruler-length-difference",
     facetId: "ruler-measurement.core",
     extent: "partial",
-    rationale:
-      "Two objects drawn along one ruler or measuring tape, starting at 0, at the same mark or at different marks; the learner measures both and enters how much longer one is, in the ruler's unit. Measuring is reading a drawn ruler, not handling one.",
   },
   {
     templateId: "compare-measured-lengths",
     facetId: "ruler-measurement.core",
     extent: "partial",
-    rationale:
-      "Two objects on two rulers in one unit, one starting at 0 and one at a later mark: choose which is longer, or that they are equal, and choose the difference among options that include the end-mark difference, the other unit, a tick-count slip, the longer length and the sum.",
   },
   {
     templateId: "ruler-read-nearest-unit",
     facetId: "line-plots.core",
     extent: "partial",
-    rationale:
-      "A length read to the nearest whole centimeter or inch from a drawn ruler, with ends on a mark or two or three tenths away from one, and objects that do not start at 0. Measuring is reading a drawn ruler, not handling one.",
   },
   {
     templateId: "line-plot-choose-for-data",
     facetId: "line-plots.core",
     extent: "partial",
-    rationale:
-      "Choosing the line plot for several objects' measurements, one object measured several times, or a table of lengths. Distractors shift every mark, drop repeated measurements, skip an empty number on the scale, or move one mark. The learner chooses a plot; building one is not assessed.",
   },
 ];

@@ -31,8 +31,6 @@ export const family = {
     templateId: t.id,
     facetId: "scatterplots.core",
     extent: "partial" as const,
-    rationale:
-      "Fits a line informally, compares closeness, or reads an estimate within the observed range. Curved-cloud assessment is covered by trend-line-fit-assess.",
   })),
   archetypeLinks: Object.fromEntries(
     trendLineFitTemplates.map((t) => [t.id, ["bivariate.scatter"]]),

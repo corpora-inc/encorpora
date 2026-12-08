@@ -44,5 +44,4 @@ export const comparisonFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} The response is a numeric answer or one selected statement; written symbols, oral explanations and learner-built models require separate assessment.`,
 }));

@@ -237,21 +237,15 @@ export const congruenceRigidMotionFacetMappings: FacetMapping[] = [
     templateId: "six-parts-imply-rigid-motion-proof",
     facetId: "congruence-criteria.HSG.CO.B.7",
     extent: "partial",
-    rationale:
-      "The direction “six congruent pairs of parts give a rigid motion” as a two-column proof with statement and reason banks: translate and rotate, land the second vertex by a length, reflect when orientations differ, pin the third vertex by an angle and a side or by two angles, and conclude by the definition of congruence; build, choose reasons or order, with every valid order credited. Does not assess a freely written proof.",
   },
   {
     templateId: "congruence-definition-reasoning",
     facetId: "congruence-criteria.HSG.CO.B.7",
     extent: "partial",
-    rationale:
-      "The direction “a rigid motion makes all six pairs congruent” (choose the correct and complete explanation for a side or an angle), the biconditional (which direction an argument proves and what remains), and finding the flaw in a construction of the motion. Single choice; does not assess composing the explanation.",
   },
   {
     templateId: "rigid-motion-from-six-parts-coordinates",
     facetId: "congruence-criteria.HSG.CO.B.7",
     extent: "partial",
-    rationale:
-      "Constructs the rigid motion for congruent triangles on a grid: the translation, the rotation about the landed vertex (multiples of 90 degrees), whether a reflection is needed, and the length and angle facts that force each landing. Rotations other than multiples of 90 degrees are not assessed.",
   },
 ];

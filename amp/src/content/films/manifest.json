@@ -626,6 +626,29 @@
     ],
     "skill": "angle-relationships"
   },
+  "angle-classify": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
+  },
   "angle-equation": {
     "id": "angle-equation--sa",
     "version": "0fd6efeb4b67e376ace4a2871e61916170acca0d2880586a09fb979c73a9536f",
@@ -647,6 +670,29 @@
       }
     ],
     "skill": "angle-relationships"
+  },
+  "angle-kind-select": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
   },
   "angle-pair-measure": {
     "id": "angle-equation--sa",
@@ -782,6 +828,28 @@
       }
     ],
     "skill": "whole-multiplication"
+  },
+  "area-probability": {
+    "id": "conditional-probability-value--sc",
+    "version": "337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c",
+    "title": "Given changes the group",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/audio.m4a",
+    "duration": 509.97,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/audio.m4a",
+        "version": "337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c",
+        "duration": 509.97
+      }
+    ],
+    "skill": "conditional-probability"
   },
   "area-tiling-distributive": {
     "id": "rectangle-area",
@@ -2239,6 +2307,28 @@
     ],
     "skill": "irrational-numbers"
   },
+  "classify-triangle-angles": {
+    "id": "shape-sides-select--ps",
+    "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+    "title": "Sorting shapes by their sides and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+    "duration": 625.89,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+        "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+        "duration": 625.89
+      }
+    ]
+  },
   "classify-triangle-by-sides": {
     "id": "quadrilateral-names--sq",
     "version": "afdf56d1bbad7ded76937268d88ce95d9d7c7b8897544b145dadb18e7f53646f",
@@ -2420,6 +2510,50 @@
       }
     ],
     "skill": "linear-expressions"
+  },
+  "combine-square-roots": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
+  "combine-unlike-radicals": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
   },
   "compare-capacity": {
     "id": "compare-lengths--sm",
@@ -3680,6 +3814,28 @@
     ],
     "skill": "units-and-precision"
   },
+  "conditional-everyday-reasoning": {
+    "id": "conditional-probability-value--sc",
+    "version": "337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c",
+    "title": "Given changes the group",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/audio.m4a",
+    "duration": 509.97,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/audio.m4a",
+        "version": "337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c",
+        "duration": 509.97
+      }
+    ],
+    "skill": "conditional-probability"
+  },
   "conditional-frequency-choice": {
     "id": "conditional-frequency-choice--sc",
     "version": "507f09b8d2714c80f616524a394c1aca96a8e45c6b31c0000ff93fb00ee2e04c",
@@ -3701,6 +3857,28 @@
       }
     ],
     "skill": "categorical-association"
+  },
+  "conditional-probability-value": {
+    "id": "conditional-probability-value--sc",
+    "version": "337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c",
+    "title": "Given changes the group",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/audio.m4a",
+    "duration": 509.97,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conditional-probability-value--sc/337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c/audio.m4a",
+        "version": "337067550c87ce340e9b029db621c1dee2ab867893cb6cab29c19cdba781836c",
+        "duration": 509.97
+      }
+    ],
+    "skill": "conditional-probability"
   },
   "cone-sphere-volume": {
     "id": "cone-sphere-volume--sc",
@@ -7940,6 +8118,28 @@
     ],
     "skill": "numerical-expressions"
   },
+  "fl-even-odd-classify": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
+  },
   "fl-expression-description-match": {
     "id": "operation-order--so",
     "version": "f3f3856edc9fa328d37b61cca9c540d4ba770990faddcebfa9d4fd25b298119c",
@@ -9370,6 +9570,28 @@
     ],
     "skill": "piecewise-functions"
   },
+  "graph-after-shift": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
+  },
   "graph-domain-range": {
     "id": "graph-domain-range--sg",
     "version": "db4061281b33fce5d780ac34ad5bfd81c7d085c3c51fc4003fa3c4a53cbcb0ac",
@@ -9593,6 +9815,28 @@
     ],
     "skill": "proportional-relationships"
   },
+  "graph-of-quadratic-or-exponential": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
+  },
   "graph-quadratic-points": {
     "id": "graph-quadratic-points--sg",
     "version": "32ad13b3ef6748e341f441512e745c62d85836a51106b2329a8ea9e1c92008f3",
@@ -9614,6 +9858,28 @@
       }
     ],
     "skill": "quadratic-graphs"
+  },
+  "graph-sqrt-points": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
   },
   "graphed-line-slope": {
     "id": "graphed-line-slope--sl",
@@ -11002,6 +11268,29 @@
     ],
     "skill": "coordinate-first-quadrant"
   },
+  "line-pair-select": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
+  },
   "line-plot-build": {
     "id": "line-plot-build--sl",
     "version": "aff0fb574fcbff814843d7c211b9897bc8f8ec43430e3f4ecdf234381046acaf",
@@ -11137,6 +11426,52 @@
         "duration": 129.37
       }
     ]
+  },
+  "line-ray-segment": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
+  },
+  "line-relationship": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
   },
   "line-relationship-equations": {
     "id": "line-relationship-equations--sp",
@@ -13430,6 +13765,28 @@
     ],
     "skill": "powers-of-ten"
   },
+  "multiply-square-roots": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
   "multiply-two-digit": {
     "id": "area-model-product--sa",
     "version": "63d849e131abce1bbee3b8944bfc88493b5d7b2faf0a856874a4ca7d45523641",
@@ -13855,6 +14212,28 @@
       }
     ],
     "skill": "arithmetic-sequences"
+  },
+  "nonlinear-system-count": {
+    "id": "nonlinear-system-count--sn",
+    "version": "09ac2a715d23ce6a4e6be3a87be263473855432c6482dcc1aad6d5462ea33d9b",
+    "title": "How many times can a line meet a parabola?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/nonlinear-system-count--sn/09ac2a715d23ce6a4e6be3a87be263473855432c6482dcc1aad6d5462ea33d9b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/nonlinear-system-count--sn/09ac2a715d23ce6a4e6be3a87be263473855432c6482dcc1aad6d5462ea33d9b/audio.m4a",
+    "duration": 738.2,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/nonlinear-system-count--sn/09ac2a715d23ce6a4e6be3a87be263473855432c6482dcc1aad6d5462ea33d9b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/nonlinear-system-count--sn/09ac2a715d23ce6a4e6be3a87be263473855432c6482dcc1aad6d5462ea33d9b/audio.m4a",
+        "version": "09ac2a715d23ce6a4e6be3a87be263473855432c6482dcc1aad6d5462ea33d9b",
+        "duration": 738.2
+      }
+    ],
+    "skill": "nonlinear-intersection-count"
   },
   "nonlinear-system-read": {
     "id": "nonlinear-system-read--sn",
@@ -17036,6 +17415,28 @@
     ],
     "skill": "quadratic-minimum"
   },
+  "quadrilateral-attributes": {
+    "id": "shape-sides-select--ps",
+    "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+    "title": "Sorting shapes by their sides and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+    "duration": 625.89,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+        "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+        "duration": 625.89
+      }
+    ]
+  },
   "quadrilateral-hierarchy-multiselect": {
     "id": "quadrilateral-names--sq",
     "version": "afdf56d1bbad7ded76937268d88ce95d9d7c7b8897544b145dadb18e7f53646f",
@@ -17258,6 +17659,28 @@
       }
     ],
     "skill": "square-root-equations"
+  },
+  "radical-exponent-notation-reason": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
   },
   "radical-function-value": {
     "id": "function-evaluation--sf",
@@ -17544,6 +17967,94 @@
     ],
     "skill": "rational-equation-one-denominator"
   },
+  "rational-exponent-definition-test": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
+  "rational-exponent-derivation": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
+  "rational-exponent-equation": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
+  "rational-exponent-product": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
   "rational-expression-operation": {
     "id": "rational-expression-operation--sr",
     "version": "308b4c1c3a448c2ee939a69e2b7fb0d73083b4ad4d5eac963cd0a17a4f1709b2",
@@ -17632,6 +18143,28 @@
     ],
     "skill": "rational-expressions"
   },
+  "rational-power": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
   "rational-two-denominators": {
     "id": "rational-two-denominators",
     "version": "9d371601611395f0177adc9d20d2b7a8a305755d0000d7debc3336a940dad95c",
@@ -17653,6 +18186,28 @@
       }
     ],
     "skill": "rational-equations"
+  },
+  "rationalize-radical-denominator": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
   },
   "read-clock-five-minutes": {
     "id": "read-clock-five-minutes--sr",
@@ -18636,6 +19191,28 @@
       }
     ],
     "skill": "parallelogram-proofs"
+  },
+  "rg-rational-exponent-forms": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
   },
   "rg-triangle-third-side-test": {
     "id": "triangle-conditions--st",
@@ -20059,6 +20636,28 @@
     ],
     "skill": "arithmetic-sequences"
   },
+  "shape-sides-select": {
+    "id": "shape-sides-select--ps",
+    "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+    "title": "Sorting shapes by their sides and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+    "duration": 625.89,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+        "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+        "duration": 625.89
+      }
+    ]
+  },
   "share-or-group": {
     "id": "share-or-group--ss",
     "version": "c19edd62c02afb5dbac443bce44f65bd2d4b3082a0fbf8ba964b710949a5d421",
@@ -20171,6 +20770,50 @@
       }
     ],
     "skill": "linear-systems"
+  },
+  "shift-function-notation": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
+  },
+  "shifted-polynomial-features": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
   },
   "shifted-ruler-length": {
     "id": "shifted-ruler-length--sr",
@@ -20546,6 +21189,28 @@
       }
     ],
     "skill": "probability"
+  },
+  "simplify-square-root": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
   },
   "sinusoid-compare-rule": {
     "id": "sinusoid-compare-rule",
@@ -22677,6 +23342,97 @@
     ],
     "skill": "financial-literacy-elementary"
   },
+  "symbolic-rational-exponent": {
+    "id": "rational-exponent-derivation--sr",
+    "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+    "title": "Rational exponents: one cube explains roots and powers",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+    "duration": 805.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-exponent-derivation--sr/4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570/audio.m4a",
+        "version": "4d05f69fecacc24eda8e7c04a118eb30868c800e1a812da52f7857e126612570",
+        "duration": 805.09
+      }
+    ],
+    "skill": "rational-exponents"
+  },
+  "symmetry-line-check": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
+  },
+  "symmetry-line-count": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
+  },
+  "symmetry-lines-select": {
+    "id": "line-ray-segment--pl",
+    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+    "title": "Lines and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+    "duration": 634.290022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
+        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
+        "duration": 634.290022675737
+      }
+    ],
+    "skill": "lines-symmetry"
+  },
   "system-crossing-estimate": {
     "id": "system-intersection-reason--sg",
     "version": "4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79",
@@ -23335,6 +24091,50 @@
     ],
     "skill": "systems-modeling"
   },
+  "transform-equation": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
+  },
+  "transform-point": {
+    "id": "transform-equation--st",
+    "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+    "title": "Why graphs slide, stretch and flip",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+    "duration": 617.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transform-equation--st/58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae/audio.m4a",
+        "version": "58b7bbf6b30e8a3b96c95ff8595f635d6e02cd7f8e3b64f067d721fe0aee59ae",
+        "duration": 617.56
+      }
+    ],
+    "skill": "function-transformations"
+  },
   "transformation-composition-image": {
     "id": "identify-rigid-motion--si",
     "version": "4e1e75db2ecbe9e55df92318c6360d996486297f677fdd7bf293871dad533e18",
@@ -23752,6 +24552,28 @@
       }
     ],
     "skill": "triangle-construction"
+  },
+  "triangle-sides-angles-blanks": {
+    "id": "shape-sides-select--ps",
+    "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+    "title": "Sorting shapes by their sides and angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+    "duration": 625.89,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-sides-select--ps/b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d/audio.m4a",
+        "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
+        "duration": 625.89
+      }
+    ]
   },
   "triangle-third-side": {
     "id": "triangle-conditions--st",

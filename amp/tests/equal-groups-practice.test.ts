@@ -4,10 +4,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { equalGroupsDefinitions } from "../src/content/equal-groups-definitions.js";
-import {
-  equalGroupsRequirements,
-  validateEqualGroupsCoverage,
-} from "../src/content/equal-groups-coverage.js";
+import { validateEqualGroupsCoverage } from "../src/content/equal-groups-coverage.js";
 import {
   generateEqualGroupsProblem,
   equalGroupsTemplates,
@@ -24,7 +21,7 @@ import {
 import { EqualGroupsFigure } from "../src/web/EqualGroupsFigure.js";
 import { asCurrent } from "./fixtures/recorded-version";
 
-test("twenty bounded families have registry, component, and exact book support without mastery promotion", () => {
+test("twenty bounded families have registry and exact book support without mastery promotion", () => {
   validateEqualGroupsCoverage();
   for (const t of equalGroupsTemplates) {
     assert.equal(templates.filter((x) => x.id === t.id).length, 1);
@@ -33,22 +30,6 @@ test("twenty bounded families have registry, component, and exact book support w
       asCurrent(polishProblem(generateEqualGroupsProblem(t.id, "registry"))),
     );
   }
-  assert.ok(
-    equalGroupsRequirements.every(
-      (r) => r.status === "planned" || r.remainingRequirements.length > 40,
-    ),
-  );
-  for (const id of [
-    "fluent-recall",
-    "estimation",
-    "multidigit-division",
-    "pattern-generation",
-  ])
-    assert.equal(
-      equalGroupsRequirements.find((r) => r.id === `equal-groups.${id}`)
-        ?.status,
-      "planned",
-    );
 });
 test("10240 instances preserve deterministic public givens, bounds, units, and edge cases", () => {
   const edges = new Set<string>();

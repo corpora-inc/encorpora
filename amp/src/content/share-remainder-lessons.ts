@@ -115,14 +115,10 @@ export const shareRemainderFacetMappings: FacetMapping[] = [
     templateId: "share-remainder-fractions",
     facetId: "fraction-multiplication.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for two proper fractions of a whole number up to 120 with exact whole-number parts and the rest, and for a fraction of a multi-digit periodic amount scaled over several periods. Does not assess fractions of fractions, mixed-number wholes, area models, or explaining the steps.",
   },
   {
     templateId: "share-remainder-percent",
     facetId: "percentages.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for percents of a stated total for three groups, then the remaining group or the difference between two groups, with whole-number counts. Does not assess reading a circle graph's angles, percents that are not multiples of 5, or percents of a part.",
   },
 ];

@@ -30,7 +30,6 @@ const fixtureMapping = {
   templateId: "right-triangle",
   facetId: "pythagorean-theorem.integer-hypotenuse",
   extent: "complete" as const,
-  rationale: "Independent mapping input fixture.",
 };
 const coverageResults = {
   defaults: buildCoverageManifest(),

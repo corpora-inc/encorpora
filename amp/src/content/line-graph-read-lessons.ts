@@ -147,14 +147,10 @@ export const lineGraphReadFacetMappings: FacetMapping[] = [
     templateId: "line-graph-reader",
     facetId: "coordinate-first-quadrant.core",
     extent: "partial",
-    rationale:
-      "Read a line graph of one quantity over days, weeks or hours or of four categories over weeks: a value, the greatest or least point, the value closest to a given number, a change, the greatest increase or decrease, and a true statement. Does not assess drawing a line graph, choosing a scale, or graphs with unequal time intervals.",
   },
   {
     templateId: "dot-plot-arithmetic",
     facetId: "fraction-plot-arithmetic.core",
     extent: "partial",
-    rationale:
-      "Find the total, the greatest minus the least or a missing value from a dot plot of whole-number or mixed-number measurements in halves or fourths, and, less often, of measurements in hundredths. Does not assess making a dot plot, fractions with denominators other than 2 and 4 on the mixed surface, or operations other than addition and subtraction.",
   },
 ];
