@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { algebraDefinitions } from "../content/algebra-definitions.js";
+import {
+  buildPowerFormula,
+  substituteTaskAxes,
+} from "./power-formula-practice.js";
 import { graph } from "./scene/author.js";
+import { chooseAxes, versionGatedAxes } from "./variation/axes.js";
 import type {
   GeneratedProblem,
   SemanticFigure,
@@ -12,7 +17,10 @@ export const algebraTemplates: readonly TemplateMetadata[] =
     title: d.title,
     skillId: d.skillId,
     description: d.description,
-    version: 1,
+    version: d.id === "substitute-linear-expression" ? 2 : 1,
+    ...(d.id === "substitute-linear-expression"
+      ? { reprintsFrom: 1 as const }
+      : {}),
     gradeBand: "6–8",
     ...(d.mode === "choice"
       ? { requiredResponseCapability: "single-choice-v1" as const }
@@ -72,9 +80,25 @@ export function generateAlgebraProblem(
     hint = "",
     explanation: string[] = [],
     figure: SemanticFigure | undefined,
-    choices: Choice[] | undefined;
+    choices: Choice[] | undefined,
+    variant: GeneratedProblem["variant"] | undefined = undefined;
   switch (templateId) {
     case "substitute-linear-expression": {
+      const task = chooseAxes(
+        templateId,
+        seed,
+        substituteTaskAxes,
+      ).task;
+      if (task !== "legacy") {
+        const built = buildPowerFormula(templateId, seed, task);
+        prompt = built.prompt;
+        answer = built.answer;
+        label = built.label;
+        hint = built.hint;
+        explanation = built.explanation;
+        variant = { id: task, axes: { task } };
+        break;
+      }
       const a = nz(6),
         b = r(-9, 9),
         n = r(-12, 12),
@@ -578,10 +602,18 @@ export function generateAlgebraProblem(
   return {
     public: {
       id: createHash("sha256")
-        .update(JSON.stringify([templateId, 1, seed]))
+        .update(
+          JSON.stringify(
+            variant?.axes?.task
+              ? [templateId, meta.version, seed, variant.axes.task]
+              : [templateId, 1, seed],
+          ),
+        )
         .digest("hex"),
       templateId,
-      templateVersion: 1,
+      templateVersion: versionGatedAxes().some((axis) => axis.id === "task")
+        ? 1
+        : meta.version,
       seed,
       prompt,
       skillId: meta.skillId,
@@ -592,5 +624,6 @@ export function generateAlgebraProblem(
     hint,
     explanation,
     ...(choiceFeedback ? { choiceFeedback } : {}),
+    ...(variant ? { variant } : {}),
   };
 }

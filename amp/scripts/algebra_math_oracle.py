@@ -135,14 +135,69 @@ def sole_option(public, evaluate):
     return correct[0]
 
 
+def _side_value(token):
+    frac = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\}', token)
+    if frac:
+        return F(int(frac[1]), int(frac[2]))
+    if re.fullmatch(r'\d+\.\d+', token):
+        return F(token)
+    if re.fullmatch(r'\d+', token):
+        return F(int(token))
+    raise ValueError(f'Unread side {token}')
+
+
+def _unit_family(word):
+    if word.startswith('centimeter'):
+        return 'centimeters'
+    if word.startswith('meter'):
+        return 'meters'
+    if word.startswith('inch'):
+        return 'inches'
+    raise ValueError(word)
+
+
+SIDE_INNER = r'\$((?:\\frac\{\d+\}\{\d+\}|\d+\.\d+|\d+))\$'
+LENGTH_UNIT = r'(centimeter|centimeters|meter|meters|inch|inches)'
+
+
+def solve_substitute(prompt):
+    linear = re.fullmatch(rf'Find the value of (.+) when x = ({NUMBER})\.', prompt)
+    if linear:
+        return evaluated(linear[1], fraction(linear[2]))
+    volume = re.fullmatch(
+        rf'A cube has side length {SIDE_INNER} {LENGTH_UNIT}\. Its volume is \$V=s\^\{{3}}\$\. What is its volume, in cubic (centimeters|meters|inches)\?',
+        prompt,
+    )
+    if volume:
+        require(_unit_family(volume[2]) == volume[3], 'Volume unit does not match the side')
+        return _side_value(volume[1]) ** 3
+    area = re.fullmatch(
+        rf'A cube has side length {SIDE_INNER} {LENGTH_UNIT}\. Its surface area is \$A=6s\^\{{2}}\$\. What is its surface area, in square (centimeters|meters|inches)\?',
+        prompt,
+    )
+    if area:
+        require(_unit_family(area[2]) == area[3], 'Area unit does not match the side')
+        return 6 * _side_value(area[1]) ** 2
+    cost = re.fullmatch(
+        r'The cost in dollars is \$C=(\d+)n\^\{([23])\}(?:\+(\d*)n)\+(\d+)\$, where \$n\$ is the number of (posters|tickets|banners|displays)\. Find \$C\$ when \$n=(\d+)\$\.',
+        prompt,
+    )
+    if cost:
+        coefficient, exponent, middle, constant, _noun, input_value = cost.groups()
+        a, e, b, c, n = int(coefficient), int(exponent), int(middle or '1'), int(constant), int(input_value)
+        require(2 <= a <= 6 and 1 <= b <= 6 and 1 <= c <= 6 and 2 <= n <= 6, 'Pricing numbers outside the family')
+        require(not (e == 2 and n == 2), 'Exponent-as-multiplication matches the power')
+        return F(a * n ** e + b * n + c)
+    raise ValueError(f'Unsupported or ambiguous public wording: {prompt}')
+
+
 def solve_algebra(public):
     template, prompt = public['templateId'], public['prompt']
     require(template in ALGEBRA, 'Unknown algebra family')
     require(public['response']['kind'] == ('choice' if template in ALGEBRA_CHOICE else 'fraction'), 'Incorrect algebra response protocol')
     require(template == 'distance-graph-meaning' or public.get('figure') is None, 'Unexpected unsupported algebra diagram')
     if template == 'substitute-linear-expression':
-        expression, value = match(rf'Find the value of (.+) when x = ({NUMBER})\.', prompt)
-        return evaluated(expression, fraction(value))
+        return solve_substitute(prompt)
     if template == 'combine-like-coefficient':
         expression, = match(r'Combine like terms in (.+)\. What is the coefficient of x\?', prompt)
         return affine(expression)[0]
@@ -293,7 +348,14 @@ def review_algebra_fixtures():
         except (ValueError,SyntaxError):
             continue
         raise ValueError(f'Unsafe/nonlinear expression accepted: {expression}')
-    return {'handwrittenCases':len(cases)+2,'rejectedMutations':len(invalid),'rejectedExpressions':5}
+    power_cases = [
+        (public('substitute-linear-expression', r'A cube has side length $\frac{1}{2}$ centimeter. Its volume is $V=s^{3}$. What is its volume, in cubic centimeters?'), F(1, 8)),
+        (public('substitute-linear-expression', r'A cube has side length $\frac{1}{2}$ meter. Its surface area is $A=6s^{2}$. What is its surface area, in square meters?'), F(3, 2)),
+        (public('substitute-linear-expression', r'The cost in dollars is $C=2n^{2}+3n+4$, where $n$ is the number of displays. Find $C$ when $n=3$.'), F(31)),
+    ]
+    for given, expected in power_cases:
+        require(solve_algebra(given) == expected, f'Power-formula fixture failed: {given}')
+    return {'handwrittenCases':len(cases)+len(power_cases)+2,'rejectedMutations':len(invalid),'rejectedExpressions':5}
 
 
 if __name__ == '__main__':
