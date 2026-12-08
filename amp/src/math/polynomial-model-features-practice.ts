@@ -6,12 +6,13 @@ import {
   pick,
   type ChoiceOption,
 } from "./chain-kit";
-import { figures, picture } from "./clause-kit";
+import { picture } from "./clause-kit";
 import { f } from "./scene/author";
 import type { Fn } from "./scene/spec";
 import { defineAxis } from "./variation/axes";
 import {
   modelCurve,
+  modelFigures as figures,
   modelNumber as n,
   modelTable,
   type ModelPlot,

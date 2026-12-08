@@ -36,7 +36,7 @@ export const rationalModelLessons = [
       "You need to read coordinates, divide numbers and substitute into formulas. In an ordered pair, the horizontal input comes before the vertical output.",
       "A fixed hall bill of 180 dollars is shared among guests. With 20 guests, each pays 9 dollars toward the hall. With 60 guests, each pays 3 dollars.",
       "If food costs another 5 dollars per guest, the averages are 14 and 8 dollars. More guests reduce the hall share, but each still pays for food.",
-      "Concentration means an amount per volume. A medicine concentration of 4 mg/L means 4 milligrams per liter of blood. A peak on its time graph gives the greatest concentration and when it occurs.",
+      "Concentration means an amount per volume. A medicine concentration of 4 $\\text{mg/L}$ means 4 milligrams per liter of blood. A peak on its time graph gives the greatest concentration and when it occurs.",
     ],
     example: {
       prompt:
@@ -57,7 +57,7 @@ export const rationalModelLessons = [
       "For fixed cost $F > 0$ and per-guest cost $c > 0$, the average for $n > 0$ guests is $A(n) = c + F/n$. It decreases toward $c$ and stays above $c$.",
       "A concentration model is $C(t) = at/(t^2+b)$, where $t$ is nonnegative time and $a$ and $b$ are positive constants. Here $t^2$ means time multiplied by itself.",
       "Its peak time is $\\sqrt{b}$, the positive number whose square is $b$. Concentration rises before that time, falls afterward and approaches 0 without reaching it again.",
-      "For example, $C(t) = 16t/(t^2+4)$ peaks at 2 hours with 4 mg/L. At both 1 hour and 4 hours, it is 3.2 mg/L. The same concentration can occur before and after the peak.",
+      "For example, $C(t) = 16t/(t^2+4)$ peaks at 2 hours with 4 $\\text{mg/L}$. At both 1 hour and 4 hours, it is 3.2 $\\text{mg/L}$. The same concentration can occur before and after the peak.",
     ],
     pitfalls: [
       method.watch!,

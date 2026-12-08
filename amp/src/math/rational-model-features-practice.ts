@@ -6,11 +6,12 @@ import {
   pick,
   type ChoiceOption,
 } from "./chain-kit";
-import { figures, picture } from "./clause-kit";
+import { picture } from "./clause-kit";
 import { f } from "./scene/author";
 import { defineAxis } from "./variation/axes";
 import {
   modelCurve,
+  modelFigures as figures,
   modelNumber as n,
   modelTable,
   type ModelPlot,
@@ -157,7 +158,7 @@ function doseStatements(model: Extract<RationalModel, { context: "dose" }>) {
     a = 2 * peak * time;
   const explanation = [
     `$t$ measures hours after the dose. $C(t)$ is concentration, the milligrams of medicine per liter of blood.`,
-    `The highest point is $(${time}, ${peak})$: the greatest concentration is ${peak} mg/L at ${time} ${time === 1 ? "hour" : "hours"}. Check: $C(${time}) = \\frac{${a}(${time})}{${time}^2 + ${b}} = ${peak}$.`,
+    `The highest point is $(${time}, ${peak})$: the greatest concentration is ${peak} $\\text{mg/L}$ at ${time} ${time === 1 ? "hour" : "hours"}. Check: $C(${time}) = \\frac{${a}(${time})}{${time}^2 + ${b}} = ${peak}$.`,
     `Concentration rises for $0 < t < ${time}$, then falls for $t > ${time}$. A positive concentration need not be increasing.`,
     `For positive time, $C(t) = \\frac{${a}/t}{1 + ${b}/t^2}$. As time grows, this approaches 0 but stays positive; the model never returns to 0 at a finite positive time.`,
   ];
@@ -166,24 +167,24 @@ function doseStatements(model: Extract<RationalModel, { context: "dose" }>) {
       question: "What does the highest point mean after the dose?",
       options: [
         yes(
-          `The concentration is greatest, ${peak} mg/L, ${time} ${time === 1 ? "hour" : "hours"} after the dose.`,
+          `The concentration is greatest, ${peak} $\\text{mg/L}$, ${time} ${time === 1 ? "hour" : "hours"} after the dose.`,
         ),
         // When the coordinates coincide, swapping them is correct. Use the
         // doubled-time misconception instead and retain the full parameter range.
         no(
           time === peak
-            ? `The concentration is greatest, ${peak} mg/L, ${2 * time} hours after the dose.`
-            : `The concentration is greatest, ${time} mg/L, ${peak} hours after the dose.`,
+            ? `The concentration is greatest, ${peak} $\\text{mg/L}$, ${2 * time} hours after the dose.`
+            : `The concentration is greatest, ${time} $\\text{mg/L}$, ${peak} hours after the dose.`,
           time === peak
             ? "Doubling the peak time gives a smaller concentration, not the maximum."
             : "Read time first and concentration second; the coordinates have been reversed.",
         ),
         no(
-          `The concentration stays at ${peak} mg/L after ${time} ${time === 1 ? "hour" : "hours"}.`,
+          `The concentration stays at ${peak} $\\text{mg/L}$ after ${time} ${time === 1 ? "hour" : "hours"}.`,
           "The curve falls after the peak; it does not stay level.",
         ),
         no(
-          `The concentration is 0 mg/L after ${time} ${time === 1 ? "hour" : "hours"}.`,
+          `The concentration is 0 $\\text{mg/L}$ after ${time} ${time === 1 ? "hour" : "hours"}.`,
           "The peak is not a zero: medicine is present then.",
         ),
       ],
@@ -201,7 +202,7 @@ function doseStatements(model: Extract<RationalModel, { context: "dose" }>) {
           "This interval includes times after the peak, when concentration falls.",
         ),
         no(
-          `$0 < C < ${peak}$ mg/L`,
+          `$0 < C < ${peak}$ $\\text{mg/L}$`,
           "This describes concentrations, not times.",
         ),
       ],
@@ -211,13 +212,15 @@ function doseStatements(model: Extract<RationalModel, { context: "dose" }>) {
   return {
     question: "What happens to the concentration as time grows without bound?",
     options: [
-      yes("It gets closer and closer to 0 mg/L but stays above 0 mg/L."),
+      yes(
+        "It gets closer and closer to 0 $\\text{mg/L}$ but stays above 0 $\\text{mg/L}$.",
+      ),
       no(
-        "It reaches 0 mg/L at the last time shown.",
+        "It reaches 0 $\\text{mg/L}$ at the last time shown.",
         "A low, nearly flat tail does not mean the curve reaches zero.",
       ),
       no(
-        `It levels off at ${peak} mg/L.`,
+        `It levels off at ${peak} $\\text{mg/L}$.`,
         "The peak is not the long-run concentration.",
       ),
       no(
@@ -273,7 +276,7 @@ function sketch(model: RationalModel, r: Parameters<typeof figures>[0]) {
     time = Math.sqrt(b);
   return figures(
     r,
-    `After a dose, the concentration of a medicine in blood starts at 0 mg/L, rises to a peak of ${peak} mg/L at ${time} ${time === 1 ? "hour" : "hours"}, then falls slowly toward 0 mg/L without reaching it. Choose the graph of concentration against hours after the dose.`,
+    `After a dose, the concentration of a medicine in blood starts at 0 $\\text{mg/L}$, rises to a peak of ${peak} $\\text{mg/L}$ at ${time} ${time === 1 ? "hour" : "hours"}, then falls slowly toward 0 $\\text{mg/L}$ without reaching it. Choose the graph of concentration against hours after the dose.`,
     [
       {
         label: `Concentration peaks at $(${time}, ${peak})$, then falls toward 0.`,
@@ -291,7 +294,7 @@ function sketch(model: RationalModel, r: Parameters<typeof figures>[0]) {
         scene: modelCurve(f.vertex(-peak / b, time, peak), plot),
       },
       {
-        label: `Concentration rises toward ${peak} mg/L and never falls.`,
+        label: `Concentration rises toward ${peak} $\\text{mg/L}$ and never falls.`,
         scene: modelCurve(f.rational([peak, 0], [1, 1]), plot),
       },
     ],
@@ -299,7 +302,7 @@ function sketch(model: RationalModel, r: Parameters<typeof figures>[0]) {
       `The graph must start at 0, peak at $(${time}, ${peak})$, and then fall while staying above 0.`,
       `One wrong curve peaks at ${2 * time} hours. Another reaches 0 at ${2 * time} hours and becomes negative. The last never falls.`,
     ],
-    `Use the stated peak of ${peak} mg/L to compare the peak time and the tail of each curve.`,
+    `Use the stated peak of ${peak} $\\text{mg/L}$ to compare the peak time and the tail of each curve.`,
   );
 }
 
@@ -330,7 +333,7 @@ export const rationalModelFeatures = chainFamily({
     const given =
       model.context === "average-cost"
         ? `A club pays ${model.fixed} dollars for a hall plus ${model.cost} dollars per guest. The average cost per guest is $A(n) = \\frac{${model.fixed} + ${model.cost}n}{n}$ dollars for $n$ guests. Guest counts are positive whole numbers; the curve shows the model between them.`
-        : `A model gives the concentration of a medicine in blood as $C(t) = \\frac{${2 * model.peak * Math.sqrt(model.b)}t}{t^2 + ${model.b}}$ milligrams per liter (mg/L), $t$ hours after a dose, for $t \\ge 0$.`;
+        : `A model gives the concentration of a medicine in blood as $C(t) = \\frac{${2 * model.peak * Math.sqrt(model.b)}t}{t^2 + ${model.b}}$ milligrams per liter ($\\text{mg/L}$), $t$ hours after a dose, for $t \\ge 0$.`;
     const surface = choiceSurface(r, {
       ...spec,
       prompt: `${given} ${axes.task === "table" ? "Table values are rounded to the nearest hundredth. " : ""}${spec.question}`,

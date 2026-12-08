@@ -1,5 +1,21 @@
 import { graph, lineTable, table } from "./scene/author";
 import type { Fn, Scene } from "./scene/spec";
+import { figures } from "./clause-kit";
+
+/** The graph is chosen from a description; feedback refers to that task. */
+export function modelFigures(...args: Parameters<typeof figures>) {
+  const result = figures(...args);
+  if (result.response.kind === "figure-choice")
+    result.choiceFeedback = Object.fromEntries(
+      result.response.options
+        .filter((option) => option.id !== result.answer)
+        .map((option) => [
+          option.id,
+          `${option.label} This does not match the description. ${args[3].at(-1)}`,
+        ]),
+    );
+  return result;
+}
 
 /** Short exact decimals or explicitly rounded hundredths, with US separators. */
 export const modelNumber = (n: number) =>
