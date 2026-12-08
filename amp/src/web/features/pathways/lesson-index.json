@@ -269,6 +269,7 @@
   "decimal-both-sides-equation": ["Solve an equation with decimal coefficients and variables on both sides","linear-equations"],
   "decimal-digit-value": ["Value of a decimal digit","decimal-place-value"],
   "decimal-fraction-locate": ["Locate a decimal or a fraction","decimal-fractions"],
+  "decimal-grid-operation-choice": ["Choose the model of a decimal product or quotient","decimal-arithmetic"],
   "decimal-grid-read": ["Name a shaded decimal","decimal-fractions"],
   "decimal-line-point": ["Read a decimal on a number line","decimal-fractions"],
   "decimal-mixed-number-blanks": ["A decimal as a mixed number","decimal-fractions"],
