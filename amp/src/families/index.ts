@@ -106,6 +106,7 @@ export { family as rigidMotionDefinition } from "./rigid-motion-definition";
 export { family as rulerLinePlot } from "./ruler-line-plot";
 export { family as shapeComposer } from "./shape-composer";
 export { family as shapeFigureGap } from "./shape-figure-gap";
+export { family as shapePositions } from "./shape-positions";
 export { family as shareRemainder } from "./share-remainder";
 export { family as showWorkWordProblem } from "./show-work-word-problem";
 export { family as similarSolidChain } from "./similar-solid-chain";
