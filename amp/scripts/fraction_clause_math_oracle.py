@@ -118,6 +118,24 @@ def solve_clause(public):
         found = re.fullmatch(r"Write (\d+) wholes? as \?/1\. What is the missing numerator\?", prompt)
         if found:
             return str(int(found[1]))
+        which = re.fullmatch(r"Which fraction is equal to (\d+)\?", prompt)
+        if which:
+            whole = int(which[1])
+
+            def equals_whole(label):
+                parts = re.fullmatch(r"(\d+)/(\d+)", label.strip())
+                require(parts is not None, "Fraction choice")
+                return int(parts[1]) == whole * int(parts[2])
+
+            return choose_where(public, equals_whole)
+        if prompt == "Which equation is true?":
+
+            def true_equation(label):
+                parts = re.fullmatch(r"(\d+)/(\d+) = (\d+)", label.strip())
+                require(parts is not None, "Equation choice")
+                return int(parts[3]) * int(parts[2]) == int(parts[1])
+
+            return choose_where(public, true_equation)
         return None
     if template == "fraction-decompositions-select" and prompt.startswith("The strip has"):
         found = re.fullmatch(
