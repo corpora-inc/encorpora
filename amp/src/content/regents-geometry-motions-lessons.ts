@@ -259,40 +259,15 @@ export const regentsGeometryMotionLessons = [
   },
 ];
 
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const fm = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsGeometryMotionFacetMappings: FacetMapping[] = [
-  fm(
-    "geo-dilation-center",
-    "dilation-properties.core",
-    "Single choice, with a drawn triangle and image, of the scale factor and center of a dilation with scale factor 2, 3, 3/2, 1/2 or 1/3 and a center off the origin, or of the center alone for a stated factor. Does not assess negative scale factors, non-lattice centers or constructing the center.",
-  ),
-  fm(
-    "geo-dilation-line-center",
-    "dilation-properties.core",
-    "Single choice of the image of a line under a dilation about a lattice center on or off the line, with factor 2, 3, 4 or 1/2. Does not assess dilating a segment or polygon, finding the center, or proofs about dilated lines.",
-  ),
-  fm(
-    "geo-motion-chain",
-    "transformation-constructions.core",
-    "Single choice of the types of two successive rigid motions from the coordinates of three triangles, using axis and diagonal reflections, quarter-turn rotations about the origin and translations. Does not assess rotations about other points, glide reflections or writing the motion's rule.",
-  ),
-  fm(
-    "geo-reflection-side",
-    "transformation-constructions.core",
-    "Single choice of the segment that is the image of a named side of a quadrilateral after reflections over the axes and the lines $y=x$ and $y=-x$, with a drawn figure. Does not assess reflections over other lines or the intermediate image.",
-  ),
-  fm(
-    "geo-rigid-statement",
-    "transformation-invariants.core",
-    "Single choice of the statement that must be true after two to four rigid motions, with an odd or even number of reflections. Does not assess dilations, specific coordinates of the image or proofs of congruence.",
-  ),
+  fm("geo-dilation-center", "dilation-properties.core"),
+  fm("geo-dilation-line-center", "dilation-properties.core"),
+  fm("geo-motion-chain", "transformation-constructions.core"),
+  fm("geo-reflection-side", "transformation-constructions.core"),
+  fm("geo-rigid-statement", "transformation-invariants.core"),
 ];

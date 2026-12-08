@@ -203,28 +203,20 @@ export const parallelogramProofFacetMappings: FacetMapping[] = [
     templateId: "parallelogram-proof-fill",
     facetId: "parallelogram-proofs.HSG.CO.C.11",
     extent: "partial",
-    rationale:
-      "Completes two-column proofs that opposite sides and opposite angles of a parallelogram are congruent, that its diagonals bisect each other, the converses from bisecting diagonals and from congruent opposite sides, and that rectangle diagonals are congruent and a parallelogram with congruent diagonals has right angles, by choosing blank reasons or one missing statement. Does not assess writing a proof from a blank page.",
   },
   {
     templateId: "parallelogram-proof-order",
     facetId: "parallelogram-proofs.HSG.CO.C.11",
     extent: "partial",
-    rationale:
-      "Orders the given lines of the same seven parallelogram and rectangle proofs so that every line follows from lines above it; any valid order is credited. Does not assess choosing the statements or reasons.",
   },
   {
     templateId: "parallelogram-converse-reasoning",
     facetId: "parallelogram-proofs.HSG.CO.C.11",
     extent: "partial",
-    rationale:
-      "Finds the unjustified line of a parallelogram proof, decides which single facts prove a quadrilateral is a parallelogram, chooses the counterexample to a near-converse, and chooses the correct and complete explanation of a theorem or of why its converse fails. Does not assess writing an argument.",
   },
   {
     templateId: "parallelogram-proof-fill",
     facetId: "parallelogram-proofs.core",
     extent: "partial",
-    rationale:
-      "Supplies the reasons and missing statements of parallelogram and rectangle proofs. Written proofs without banks and constructions remain unassessed.",
   },
 ];

@@ -81,14 +81,10 @@ export const slopeCriteriaProofFacetMappings: FacetMapping[] = [
     templateId: "slope-criteria-proof",
     facetId: "slope-proofs.HSG.GPE.B.5",
     extent: "partial",
-    rationale:
-      "Complete an ordered proof of the parallel and perpendicular slope criteria by choosing one reason per step. Does not assess a proof the learner writes, or constructing the lines from scratch.",
   },
   {
     templateId: "slope-criteria-proof",
     facetId: "slope-proofs.core",
     extent: "partial",
-    rationale:
-      "Follow the slope proofs for parallel lines, the converse, and a quarter turn. The numeric perpendicular slope is one blank. This does not certify inventing a proof.",
   },
 ];

@@ -212,35 +212,25 @@ export const kBuildRepresentFacetMappings: FacetMapping[] = [
     templateId: "sticks-and-balls-needed",
     facetId: "build-and-draw-shapes.core",
     extent: "partial",
-    rationale:
-      "Counting the sticks (sides) and clay balls (corners) a model of a triangle, square, rectangle, hexagon or cube needs, the sticks missing from a partial build, and the balls that join a set of sticks. Pictured objects are named in words with the shape's outline. The learner does not place sticks or balls on a peg board.",
   },
   {
     templateId: "check-the-drawing",
     facetId: "build-and-draw-shapes.core",
     extent: "partial",
-    rationale:
-      "Choosing the one drawing that is a triangle, square, rectangle or hexagon among drawings that are open, have a curved side, have one side too many or too few, or have corners or sides that do not fit. Judging drawings stands in for drawing; the learner does not draw.",
   },
   {
     templateId: "drawing-mistake",
     facetId: "build-and-draw-shapes.core",
     extent: "partial",
-    rationale:
-      "Naming the one flaw in a child's drawing of a shape (not closed, a curved side, the wrong number of sides, or corners that are not square corners), or that nothing is wrong when the shape is only turned. The learner does not draw.",
   },
   {
     templateId: "picture-to-number-sentence",
     facetId: "represent-join-separate.core",
     extent: "partial",
-    rationale:
-      "Reading a counter picture of joining or taking away, a spoken story, or a picture of things as an expression, an equation or a sentence of words, within 10. Fingers and claps are not shown, and the learner does not act out or say an explanation.",
   },
   {
     templateId: "number-sentence-to-picture",
     facetId: "represent-join-separate.core",
     extent: "partial",
-    rationale:
-      "Choosing the counter picture or ten frame that shows an addition or subtraction expression or equation within 10. The learner chooses a drawing and does not build one with counters or fingers.",
   },
 ];

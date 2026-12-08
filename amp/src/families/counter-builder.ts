@@ -24,8 +24,6 @@ export const family = {
       templateId: "build-the-number-sentence",
       facetId: "represent-join-separate.core",
       extent: "partial",
-      rationale:
-        "Builds virtual object models and number sentences for joining and taking away within 10. Fingers, claps, sounds and physical acting out are not assessed.",
     },
   ],
 } satisfies ContentFamily;

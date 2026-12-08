@@ -1,0 +1,7566 @@
+{
+  "id": "line-ray-segment--pl",
+  "title": "Lines and angles",
+  "skill": "lines-symmetry",
+  "teaches": [
+    "line-relationship",
+    "line-pair-select",
+    "angle-classify",
+    "angle-kind-select"
+  ],
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.4,
+          8.1,
+          8.5
+        ],
+        "points": {
+          "Va": [
+            0.5,
+            3.5
+          ],
+          "Ea": [
+            7.5,
+            3.5
+          ],
+          "Pa": {
+            "on": "ca",
+            "deg": 14
+          },
+          "Vb": [
+            4.2,
+            0.4
+          ],
+          "Eb": [
+            6.6,
+            0.4
+          ],
+          "Pb": {
+            "on": "cb",
+            "deg": 14
+          }
+        },
+        "parts": [
+          {
+            "id": "ca",
+            "circle": "Va",
+            "r": 7
+          },
+          {
+            "id": "cb",
+            "circle": "Vb",
+            "r": 2.4
+          },
+          {
+            "id": "swa",
+            "sweep": "Pa",
+            "r": 70,
+            "group": "angA"
+          },
+          {
+            "id": "a1",
+            "vector": [
+              "Va",
+              "Ea"
+            ],
+            "w": 7,
+            "group": "angA"
+          },
+          {
+            "id": "a2",
+            "vector": [
+              "Va",
+              "Pa"
+            ],
+            "w": 7,
+            "group": "angA"
+          },
+          {
+            "id": "ad",
+            "dot": "Va",
+            "group": "angA"
+          },
+          {
+            "id": "swb",
+            "sweep": "Pb",
+            "r": 70,
+            "group": "angB"
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "Vb",
+              "Eb"
+            ],
+            "w": 7,
+            "group": "angB"
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "Vb",
+              "Pb"
+            ],
+            "w": 7,
+            "group": "angB"
+          },
+          {
+            "id": "bd",
+            "dot": "Vb",
+            "group": "angB"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Today is about the straight paths that shapes are drawn with, and the openings where those paths meet.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Lines and angles"
+            },
+            {
+              "do": "text",
+              "text": "Straight paths, and the openings where they meet"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "a1",
+                "ad"
+              ],
+              "at": "straight"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b1",
+                "bd"
+              ],
+              "at": "shapes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a2",
+                "swa",
+                "b2",
+                "swb"
+              ],
+              "at": "openings"
+            }
+          ],
+          "pause": 0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here are two angles. Each one is two straight paths from one dot, swinging open like a pair of scissors.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "angA",
+                "angB"
+              ],
+              "at": "two",
+              "until": "Each"
+            },
+            {
+              "do": "glide",
+              "point": "Pa",
+              "deg": 40,
+              "at": "swinging",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Pb",
+              "deg": 120,
+              "at": "swinging",
+              "dur": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So here is a question. Which angle is bigger?",
+          "do": [
+            {
+              "do": "text",
+              "text": "Which angle is bigger?",
+              "at": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "angA",
+              "at": "Which",
+              "until": "bigger"
+            },
+            {
+              "do": "highlight",
+              "target": "angB",
+              "at": "bigger"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "The top one! It's way longer.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "angA",
+              "at": "top"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is longer. But is it bigger? Hold on to your answer. To settle it, we need to know what an angle is made of. And that starts with a single dot.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "at": "longer",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "swa",
+                "swb"
+              ],
+              "at": "bigger",
+              "until": "Hold"
+            },
+            {
+              "do": "text",
+              "text": "Is longer the same as bigger?",
+              "at": "bigger"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2",
+                "b1",
+                "b2"
+              ],
+              "at": "made",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ad",
+                "bd"
+              ],
+              "at": "dot"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0.1,
+          0.1,
+          10.9,
+          9.3
+        ],
+        "points": {
+          "pg1": [
+            0.5,
+            0.5
+          ],
+          "pg2": [
+            8.3,
+            0.5
+          ],
+          "pg3": [
+            8.3,
+            8.9
+          ],
+          "pg4": [
+            0.5,
+            8.9
+          ],
+          "A": [
+            1.8,
+            5.0
+          ],
+          "B": [
+            5.4,
+            5.0
+          ],
+          "Z": [
+            10.4,
+            5.0
+          ],
+          "r1": [
+            1.0,
+            1.8
+          ],
+          "r2": [
+            7.4,
+            1.8
+          ],
+          "r3": [
+            7.4,
+            2.9
+          ],
+          "r4": [
+            1.0,
+            2.9
+          ],
+          "k1": [
+            1.4,
+            2.9
+          ],
+          "j1": [
+            1.4,
+            2.45
+          ],
+          "k2": [
+            2.1,
+            2.9
+          ],
+          "j2": [
+            2.1,
+            2.55
+          ],
+          "k3": [
+            2.8,
+            2.9
+          ],
+          "j3": [
+            2.8,
+            2.45
+          ],
+          "k4": [
+            3.5,
+            2.9
+          ],
+          "j4": [
+            3.5,
+            2.55
+          ],
+          "k5": [
+            4.2,
+            2.9
+          ],
+          "j5": [
+            4.2,
+            2.45
+          ],
+          "k6": [
+            4.9,
+            2.9
+          ],
+          "j6": [
+            4.9,
+            2.55
+          ],
+          "k7": [
+            5.6,
+            2.9
+          ],
+          "j7": [
+            5.6,
+            2.45
+          ],
+          "k8": [
+            6.3,
+            2.9
+          ],
+          "j8": [
+            6.3,
+            2.55
+          ],
+          "k9": [
+            7.0,
+            2.9
+          ],
+          "j9": [
+            7.0,
+            2.45
+          ],
+          "t0": [
+            1.8,
+            5.0
+          ],
+          "c1": [
+            1.885,
+            5.586
+          ],
+          "c2": [
+            2.265,
+            5.366
+          ],
+          "e1": [
+            2.81,
+            7.188
+          ],
+          "e2": [
+            3.19,
+            6.968
+          ],
+          "f1": [
+            2.985,
+            7.492
+          ],
+          "f2": [
+            3.365,
+            7.272
+          ],
+          "l1": [
+            1.828,
+            5.192
+          ],
+          "l2": [
+            1.952,
+            5.12
+          ],
+          "NA": [
+            4.4,
+            7.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "page",
+            "poly": [
+              "pg1",
+              "pg2",
+              "pg3",
+              "pg4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rbody",
+            "poly": [
+              "r1",
+              "r2",
+              "r3",
+              "r4"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 3,
+            "solid": true,
+            "group": "ruler"
+          },
+          {
+            "id": "m1",
+            "seg": [
+              "k1",
+              "j1"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m2",
+            "seg": [
+              "k2",
+              "j2"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m3",
+            "seg": [
+              "k3",
+              "j3"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m4",
+            "seg": [
+              "k4",
+              "j4"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m5",
+            "seg": [
+              "k5",
+              "j5"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m6",
+            "seg": [
+              "k6",
+              "j6"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m7",
+            "seg": [
+              "k7",
+              "j7"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m8",
+            "seg": [
+              "k8",
+              "j8"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "m9",
+            "seg": [
+              "k9",
+              "j9"
+            ],
+            "w": 2.5,
+            "group": "ruler"
+          },
+          {
+            "id": "AB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "BZ",
+            "vector": [
+              "B",
+              "Z"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "nseg",
+            "label": "\\text{line segment } AB",
+            "at": "NA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "nray",
+            "label": "\\text{ray } AB",
+            "at": "NA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "pbody",
+            "poly": [
+              "c1",
+              "c2",
+              "e2",
+              "e1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "pencil"
+          },
+          {
+            "id": "pcone",
+            "poly": [
+              "t0",
+              "c2",
+              "c1"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 2,
+            "group": "pencil"
+          },
+          {
+            "id": "plead",
+            "poly": [
+              "t0",
+              "l2",
+              "l1"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "w": 2,
+            "group": "pencil"
+          },
+          {
+            "id": "perase",
+            "poly": [
+              "e1",
+              "e2",
+              "f2",
+              "f1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "pencil"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This dot marks a point: an exact place. It has no length or width. We name it with a capital letter, so this is point *A*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Points and straight paths"
+            },
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "dot"
+            },
+            {
+              "do": "text",
+              "text": "Point: an exact place, shown by a dot",
+              "at": "exact"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "capital"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "point",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put a second point, *B*. Lay down a ruler, and draw straight from *A* to *B*.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "ruler",
+              "at": "ruler"
+            },
+            {
+              "do": "slide",
+              "target": "ruler",
+              "by": [
+                0,
+                1.9
+              ],
+              "at": "ruler",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "pencil",
+              "at": "draw"
+            },
+            {
+              "do": "draw",
+              "target": "AB",
+              "at": "straight",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "pencil",
+              "by": [
+                3.6,
+                0
+              ],
+              "at": "straight",
+              "dur": 1.8
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is line segment *A* *B*. It stops at both dots, called its endpoints, so you could measure how long it is.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "pencil"
+            },
+            {
+              "do": "show",
+              "target": "nseg",
+              "at": "line"
+            },
+            {
+              "do": "text",
+              "text": "Line segment: stops at two endpoints",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "stops",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "AB",
+              "at": "long"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now keep going past *B*. The pencil reaches the edge of the paper, but the path does not stop. It goes on forever. We draw an arrow to say so.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "nseg"
+            },
+            {
+              "do": "show",
+              "target": "pencil"
+            },
+            {
+              "do": "draw",
+              "target": "BZ",
+              "at": "keep",
+              "dur": 3
+            },
+            {
+              "do": "slide",
+              "target": "pencil",
+              "by": [
+                4.6,
+                0
+              ],
+              "at": "keep",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "page",
+              "at": "edge",
+              "until": "but"
+            },
+            {
+              "do": "highlight",
+              "target": "BZ",
+              "at": "arrow"
+            },
+            {
+              "do": "hide",
+              "target": "pencil",
+              "at": "arrow"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is ray *A* *B*. A ray starts at one endpoint and goes on forever in one direction. Think of a ray of sunlight leaving the sun.",
+          "do": [
+            {
+              "do": "show",
+              "target": "nray",
+              "at": "ray"
+            },
+            {
+              "do": "text",
+              "text": "Ray: one endpoint, then forever one way",
+              "at": "starts"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "endpoint",
+              "until": "goes"
+            },
+            {
+              "do": "highlight",
+              "target": "BZ",
+              "at": "forever"
+            }
+          ],
+          "pause": 0.05
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          1.4,
+          -1.3,
+          12.6,
+          12.2
+        ],
+        "points": {
+          "A1": [
+            5,
+            10.6
+          ],
+          "B1": [
+            9,
+            10.6
+          ],
+          "N1": [
+            7,
+            11.35
+          ],
+          "A2": [
+            5,
+            7.0
+          ],
+          "B2": [
+            9,
+            7.0
+          ],
+          "E2": [
+            12.2,
+            7.0
+          ],
+          "N2": [
+            7,
+            7.75
+          ],
+          "A3": [
+            5,
+            3.4
+          ],
+          "B3": [
+            9,
+            3.4
+          ],
+          "W3": [
+            1.8,
+            3.4
+          ],
+          "N3": [
+            7,
+            4.15
+          ],
+          "A4": [
+            5,
+            -0.2
+          ],
+          "B4": [
+            9,
+            -0.2
+          ],
+          "M4": [
+            7,
+            -0.2
+          ],
+          "W4": [
+            1.8,
+            -0.2
+          ],
+          "E4": [
+            12.2,
+            -0.2
+          ],
+          "N4": [
+            7,
+            0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "s1",
+            "seg": [
+              "A1",
+              "B1"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true,
+            "group": "row1"
+          },
+          {
+            "id": "d1a",
+            "dot": "A1",
+            "r": 12,
+            "start": true,
+            "group": "row1"
+          },
+          {
+            "id": "d1b",
+            "dot": "B1",
+            "r": 12,
+            "start": true,
+            "group": "row1"
+          },
+          {
+            "id": "l1a",
+            "label": "A",
+            "at": "A1",
+            "dir": "s",
+            "start": true,
+            "group": "row1"
+          },
+          {
+            "id": "l1b",
+            "label": "B",
+            "at": "B1",
+            "dir": "s",
+            "start": true,
+            "group": "row1"
+          },
+          {
+            "id": "n1",
+            "label": "\\text{line segment } AB",
+            "at": "N1",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "s2",
+            "vector": [
+              "A2",
+              "E2"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true,
+            "group": "row2"
+          },
+          {
+            "id": "d2a",
+            "dot": "A2",
+            "r": 12,
+            "start": true,
+            "group": "row2"
+          },
+          {
+            "id": "d2b",
+            "dot": "B2",
+            "r": 12,
+            "start": true,
+            "group": "row2"
+          },
+          {
+            "id": "l2a",
+            "label": "A",
+            "at": "A2",
+            "dir": "s",
+            "start": true,
+            "group": "row2"
+          },
+          {
+            "id": "l2b",
+            "label": "B",
+            "at": "B2",
+            "dir": "s",
+            "start": true,
+            "group": "row2"
+          },
+          {
+            "id": "n2",
+            "label": "\\text{ray } AB",
+            "at": "N2",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "d3a",
+            "dot": "A3",
+            "r": 12,
+            "group": "row3"
+          },
+          {
+            "id": "d3b",
+            "dot": "B3",
+            "r": 12,
+            "group": "row3"
+          },
+          {
+            "id": "l3a",
+            "label": "A",
+            "at": "A3",
+            "dir": "s",
+            "group": "row3"
+          },
+          {
+            "id": "l3b",
+            "label": "B",
+            "at": "B3",
+            "dir": "s",
+            "group": "row3"
+          },
+          {
+            "id": "s3",
+            "vector": [
+              "B3",
+              "W3"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "o3a",
+            "dot": "A3",
+            "r": 12
+          },
+          {
+            "id": "o3b",
+            "dot": "B3",
+            "r": 12
+          },
+          {
+            "id": "n3",
+            "label": "\\text{ray } BA",
+            "at": "N3",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "s4a",
+            "vector": [
+              "M4",
+              "W4"
+            ],
+            "ink": "violet",
+            "w": 8,
+            "group": "line4"
+          },
+          {
+            "id": "s4b",
+            "vector": [
+              "M4",
+              "E4"
+            ],
+            "ink": "violet",
+            "w": 8,
+            "group": "line4"
+          },
+          {
+            "id": "d4a",
+            "dot": "A4",
+            "r": 12,
+            "group": "row4"
+          },
+          {
+            "id": "d4b",
+            "dot": "B4",
+            "r": 12,
+            "group": "row4"
+          },
+          {
+            "id": "l4a",
+            "label": "A",
+            "at": "A4",
+            "dir": "s",
+            "group": "row4"
+          },
+          {
+            "id": "l4b",
+            "label": "B",
+            "at": "B4",
+            "dir": "s",
+            "group": "row4"
+          },
+          {
+            "id": "n4",
+            "label": "\\text{line } AB",
+            "at": "N4",
+            "dir": "c",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "learner",
+          "say": "So is ray *B* *A* just the same thing, said backwards?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Read the ends"
+            },
+            {
+              "do": "text",
+              "text": "Is ray $BA$ the same as ray $AB$?"
+            },
+            {
+              "do": "highlight",
+              "target": "row2",
+              "at": "ray"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch. Ray *B* *A* starts at *B* and goes the other way, out past *A*. It is a different ray. The first letter of a ray's name is always its endpoint.",
+          "do": [
+            {
+              "do": "show",
+              "target": "row3",
+              "at": "Watch"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "Ray"
+            },
+            {
+              "do": "draw",
+              "target": "s3",
+              "at": "starts",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "o3a",
+                "o3b"
+              ],
+              "at": "starts"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "o3b",
+                "d2a"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "No: a ray's first letter is its endpoint.",
+              "at": "first"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, put arrows on both ends. This path never stops either way. That is a line: line *A* *B*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "row4",
+              "at": "Last"
+            },
+            {
+              "do": "draw",
+              "target": "line4",
+              "at": "arrows",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "line"
+            },
+            {
+              "do": "text",
+              "text": "Line: forever both ways, no endpoints",
+              "at": "line"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is how to read any of them. Look at the very ends. A dot on the end means stop. An arrow on the end means keep going.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Dot at an end: stop. Arrow: go.",
+              "at": "dot"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1a",
+                "d1b",
+                "d2a"
+              ],
+              "at": "dot",
+              "until": "arrow"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "line4"
+              ],
+              "at": "arrow"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          1.4,
+          0.8,
+          11,
+          7
+        ],
+        "points": {
+          "Q": [
+            9.5,
+            2.0
+          ],
+          "P": [
+            6.0,
+            4.0
+          ],
+          "F": [
+            2.5,
+            6.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ray",
+            "vector": [
+              "Q",
+              "F"
+            ],
+            "ink": "ink",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lQ",
+            "label": "Q",
+            "at": "Q",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Your turn. Which name matches this figure?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which name matches this figure?",
+              "choices": [
+                "ray $PQ$",
+                "line $PQ$",
+                "ray $QP$",
+                "line segment $PQ$"
+              ]
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "The end by *Q* is just a dot, so it stops there. The other end is an arrow. So it's a ray. *P* has a dot, but the path keeps going past it.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dQ",
+              "at": "dot",
+              "until": "other"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "arrow",
+              "until": "dot",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "dot",
+              "nth": 2
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "And its name starts at the endpoint.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dQ",
+                "lQ"
+              ],
+              "at": "endpoint"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "It starts at *Q* and goes through *P*. Ray *Q* *P*!",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{ray } QP",
+              "at": "Ray"
+            }
+          ],
+          "pause": 1.21
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.2,
+          -4.2,
+          5.2,
+          5.2
+        ],
+        "points": {
+          "V": [
+            0,
+            0
+          ],
+          "E": [
+            4.9,
+            0
+          ],
+          "P": {
+            "on": "c",
+            "deg": 40
+          },
+          "s1": [
+            0,
+            0
+          ],
+          "s2": [
+            3.6,
+            0
+          ],
+          "s3": [
+            3.6,
+            4.0
+          ],
+          "s4": [
+            0,
+            4.0
+          ],
+          "h1a": [
+            0.25,
+            0.8
+          ],
+          "h1b": [
+            3.4,
+            0.8
+          ],
+          "h2a": [
+            0.25,
+            1.55
+          ],
+          "h2b": [
+            3.4,
+            1.55
+          ],
+          "h3a": [
+            0.25,
+            2.3
+          ],
+          "h3b": [
+            3.4,
+            2.3
+          ],
+          "h4a": [
+            0.25,
+            3.05
+          ],
+          "h4b": [
+            3.4,
+            3.05
+          ],
+          "t1": [
+            0,
+            0
+          ],
+          "t2": [
+            -3.6,
+            0
+          ],
+          "t3": [
+            -3.6,
+            4.0
+          ],
+          "t4": [
+            0,
+            4.0
+          ],
+          "U": [
+            0,
+            3
+          ],
+          "R": [
+            3,
+            0
+          ],
+          "Q130": [
+            -1.93,
+            2.298
+          ],
+          "Pac": {
+            "on": "c",
+            "deg": 45
+          },
+          "Pob": {
+            "on": "c",
+            "deg": 135
+          },
+          "NM": [
+            2.4,
+            -2.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "c",
+            "circle": "V",
+            "r": 4.9
+          },
+          {
+            "id": "sw",
+            "sweep": "P",
+            "r": 125
+          },
+          {
+            "id": "wedge",
+            "angle": [
+              "U",
+              "V",
+              "Q130"
+            ],
+            "r": 125,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "low",
+            "vector": [
+              "V",
+              "E"
+            ],
+            "w": 8
+          },
+          {
+            "id": "top",
+            "vector": [
+              "V",
+              "P"
+            ],
+            "w": 8
+          },
+          {
+            "id": "ra",
+            "vector": [
+              "V",
+              "Pac"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "ro",
+            "vector": [
+              "V",
+              "Pob"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "r": 13
+          },
+          {
+            "id": "lV",
+            "label": "A",
+            "at": "V",
+            "dir": "se",
+            "size": "l"
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "paper"
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "h1a",
+              "h1b"
+            ],
+            "ink": "blue",
+            "w": 1.5,
+            "group": "paper"
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "h2a",
+              "h2b"
+            ],
+            "ink": "blue",
+            "w": 1.5,
+            "group": "paper"
+          },
+          {
+            "id": "h3",
+            "seg": [
+              "h3a",
+              "h3b"
+            ],
+            "ink": "blue",
+            "w": 1.5,
+            "group": "paper"
+          },
+          {
+            "id": "h4",
+            "seg": [
+              "h4a",
+              "h4b"
+            ],
+            "ink": "blue",
+            "w": 1.5,
+            "group": "paper"
+          },
+          {
+            "id": "sheet2",
+            "poly": [
+              "t1",
+              "t2",
+              "t3",
+              "t4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "R",
+              "V",
+              "U"
+            ],
+            "right": true,
+            "r": 52,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "n_ac",
+            "label": "\\text{acute}",
+            "at": "NM",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n_rt",
+            "label": "\\text{right: } 90^\\circ",
+            "at": "NM",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n_ob",
+            "label": "\\text{obtuse}",
+            "at": "NM",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n_st",
+            "label": "\\text{straight: } 180^\\circ",
+            "at": "NM",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n_rf",
+            "label": "\\text{reflex}",
+            "at": "NM",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now start at point *A* and draw two rays from it. Two rays with the same endpoint make an angle. That shared endpoint is called the vertex.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Angles"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dV",
+                "lV"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "low",
+              "at": "draw"
+            },
+            {
+              "do": "draw",
+              "target": "top",
+              "at": "rays"
+            },
+            {
+              "do": "show",
+              "target": "sw",
+              "at": "angle"
+            },
+            {
+              "do": "term",
+              "word": "Angle",
+              "meaning": "two rays from one endpoint",
+              "at": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dV",
+                "lV"
+              ],
+              "at": "shared"
+            },
+            {
+              "do": "term",
+              "word": "Vertex",
+              "meaning": "the point where they start",
+              "at": "vertex"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The size of an angle is how far one ray has swung away from the other: how wide it opens. Watch it close, and open.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Bigger angle = opens wider",
+              "at": "wide"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 3,
+              "at": "close",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 65,
+              "at": "open",
+              "dur": 1.2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "To name an angle, compare it with one special opening. And you already own it: the corner of a sheet of paper.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Compare with the corner of a page"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 3,
+              "at": "compare",
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "paper",
+              "by": [
+                1.6,
+                1.1
+              ],
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "paper",
+              "at": "corner"
+            },
+            {
+              "do": "text",
+              "text": "Test: a paper corner on the vertex",
+              "at": "corner"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "So I put the paper's corner right on the vertex?",
+          "do": [
+            {
+              "do": "slide",
+              "target": "paper",
+              "by": [
+                -1.6,
+                -1.1
+              ],
+              "at": "corner",
+              "dur": 1.2
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes, with one edge along the bottom ray. Now the paper stays still, and the top ray swings open, slowly, like a door.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "low",
+              "at": "edge",
+              "until": "paper"
+            },
+            {
+              "do": "highlight",
+              "target": "sheet",
+              "at": "still"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 45,
+              "at": "swings",
+              "dur": 3
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ray is still under the paper. This opening is narrower than the corner, so it is an acute angle. Picture a cute little angle.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "ray",
+              "until": "This"
+            },
+            {
+              "do": "highlight",
+              "target": "sheet",
+              "at": "corner",
+              "until": "so"
+            },
+            {
+              "do": "show",
+              "target": "n_ac",
+              "at": "acute"
+            },
+            {
+              "do": "text",
+              "text": "Acute: narrower than the corner",
+              "at": "acute"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep swinging. Watch the paper's edge.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "n_ac"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 90,
+              "at": "Watch",
+              "dur": 2.6
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "Oh! It lines up exactly with the side of the paper.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "lines"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "A perfect fit. That is a right angle: a square corner. Degrees measure how far a ray has turned, and a right angle is ninety degrees. A small square marks it.",
+          "do": [
+            {
+              "do": "show",
+              "target": "n_rt",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Right: fits the corner exactly, $90^\\circ$",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "turned",
+              "until": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "square",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swing farther. The ray leaves the paper behind, with open space past the edge. Wider than the corner: an obtuse angle.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "n_rt",
+                "sq"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 130,
+              "at": "Swing",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "wedge",
+              "at": "space"
+            },
+            {
+              "do": "show",
+              "target": "n_ob",
+              "at": "obtuse"
+            },
+            {
+              "do": "text",
+              "text": "Obtuse: wider than the corner, not yet flat",
+              "at": "obtuse"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Farther still, until the two rays point opposite ways and make one straight line. That is a straight angle. Two paper corners fill it exactly: one hundred eighty degrees.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "n_ob",
+                "wedge"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "until",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "n_st",
+              "at": "straight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "sheet2",
+              "at": "Two",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Straight: flat, $180^\\circ$",
+              "at": "fill"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "And if it swings past flat, so the angle goes the long way around, it is called a reflex angle.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "n_st",
+                "sheet2"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 235,
+              "at": "swings",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "n_rf",
+              "at": "reflex"
+            },
+            {
+              "do": "text",
+              "text": "Reflex: past flat, the long way around",
+              "at": "reflex"
+            }
+          ],
+          "pause": 2.11
+        },
+        {
+          "speaker": "teacher",
+          "say": "To draw a right angle, draw one ray, then trace the paper's other edge up from the vertex.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Draw each kind"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n_rf",
+                "top",
+                "sw"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 90,
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": "low",
+              "at": "one",
+              "until": "trace"
+            },
+            {
+              "do": "draw",
+              "target": "top",
+              "at": "trace",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "Right: trace the corner's two edges",
+              "at": "trace"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq",
+                "n_rt"
+              ],
+              "at": "vertex"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "For an acute angle, draw the second ray inside the corner. For an obtuse angle, draw it outside the corner, short of flat.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "n_rt",
+                "paper"
+              ],
+              "at": "acute"
+            },
+            {
+              "do": "draw",
+              "target": "ra",
+              "at": "inside",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$\\cw{\\text{Acute}}$: second ray inside the corner",
+              "at": "inside"
+            },
+            {
+              "do": "draw",
+              "target": "ro",
+              "at": "outside",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$\\cv{\\text{Obtuse}}$: outside it, short of flat",
+              "at": "outside"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0.2,
+          -0.6,
+          9.4,
+          11.4
+        ],
+        "points": {
+          "V1": [
+            0.8,
+            6.0
+          ],
+          "Ea": [
+            5.6,
+            6.0
+          ],
+          "Ua": [
+            4.477,
+            9.085
+          ],
+          "C1": [
+            4.8,
+            8.5
+          ],
+          "a1": [
+            0.8,
+            6.0
+          ],
+          "a2": [
+            3.0,
+            6.0
+          ],
+          "a3": [
+            3.0,
+            8.4
+          ],
+          "a4": [
+            0.8,
+            8.4
+          ],
+          "V2": [
+            4.6,
+            0.8
+          ],
+          "Eb": [
+            7.2,
+            0.8
+          ],
+          "Ub": [
+            3.3,
+            3.052
+          ],
+          "b1": [
+            4.6,
+            0.8
+          ],
+          "b2": [
+            6.8,
+            0.8
+          ],
+          "b3": [
+            6.8,
+            3.2
+          ],
+          "b4": [
+            4.6,
+            3.2
+          ],
+          "W90": [
+            4.6,
+            2.8
+          ],
+          "N1": [
+            6.6,
+            7.3
+          ],
+          "N3": [
+            3.0,
+            9.7
+          ],
+          "N2": [
+            5.8,
+            0.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "ar1",
+            "angle": [
+              "Ea",
+              "V1",
+              "Ua"
+            ],
+            "r": 64,
+            "group": "left"
+          },
+          {
+            "id": "x1",
+            "vector": [
+              "V1",
+              "Ea"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "x2",
+            "vector": [
+              "V1",
+              "Ua"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "xd",
+            "dot": "V1",
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "ar2",
+            "angle": [
+              "Eb",
+              "V2",
+              "Ub"
+            ],
+            "r": 64
+          },
+          {
+            "id": "y1",
+            "vector": [
+              "V2",
+              "Eb"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "y2",
+            "vector": [
+              "V2",
+              "Ub"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "yd",
+            "dot": "V2",
+            "start": true
+          },
+          {
+            "id": "wedge",
+            "angle": [
+              "W90",
+              "V2",
+              "Ub"
+            ],
+            "r": 105,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "pa",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "left"
+          },
+          {
+            "id": "pb",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "va",
+            "label": "\\text{narrower}",
+            "at": "N1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "vb",
+            "label": "\\text{wider}",
+            "at": "N2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "va2",
+            "label": "\\text{narrower}",
+            "at": "N3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now we can settle our question. Lay a paper corner on each angle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which angle is bigger?"
+            },
+            {
+              "do": "text",
+              "text": "Test each one with a paper corner."
+            },
+            {
+              "do": "show",
+              "target": "pa",
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": "pb",
+              "at": "each"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the top angle, the slanted ray runs under the paper. In the bottom angle, the slanted ray pokes out past it.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "x2",
+              "at": "top",
+              "until": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "va",
+              "at": "under"
+            },
+            {
+              "do": "highlight",
+              "target": "y2",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wedge",
+                "vb"
+              ],
+              "at": "pokes"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "But if we made the top one even longer, would it win?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2"
+              ],
+              "at": "longer"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try it. Stretch those rays longer, and longer, and longer.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "va",
+              "at": "Stretch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Ea": [
+                  9.3,
+                  6.0
+                ],
+                "Ua": [
+                  7.23,
+                  11.35
+                ]
+              },
+              "at": "Stretch",
+              "dur": 3.4
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now which angle is bigger?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "x1",
+                "x2"
+              ],
+              "at": "Now",
+              "until": "bigger"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "y1",
+                "y2",
+                "wedge"
+              ],
+              "at": "bigger"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ask the paper. The long ray still runs under it: narrower than the corner. Turn it upside down. Still narrower.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pa",
+              "at": "paper",
+              "until": "long"
+            },
+            {
+              "do": "highlight",
+              "target": "x2",
+              "at": "long",
+              "until": "Turn"
+            },
+            {
+              "do": "show",
+              "target": "va",
+              "at": "narrower"
+            },
+            {
+              "do": "hide",
+              "target": "va",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "left",
+              "about": "C1",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "va2",
+              "at": "Still"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "So the short one is bigger! It opens wider.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "y1",
+                "y2",
+                "wedge"
+              ],
+              "at": "short"
+            },
+            {
+              "do": "text",
+              "text": "The short-rayed angle is bigger.",
+              "at": "bigger"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly. An angle is measured by how wide it opens, not by how long its rays are drawn.",
+          "do": [
+            {
+              "do": "text",
+              "text": "An angle's size is how wide it opens, not how long its rays are drawn.",
+              "at": "wide"
+            }
+          ],
+          "pause": 1.3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -3.8,
+          4.8,
+          3.8
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "E": [
+            4.2,
+            0
+          ],
+          "W": [
+            -4.2,
+            0
+          ],
+          "N": [
+            0,
+            3.3
+          ],
+          "S": [
+            0,
+            -3.3
+          ],
+          "p1": [
+            0,
+            0
+          ],
+          "p2": [
+            1.8,
+            0
+          ],
+          "p3": [
+            1.8,
+            1.8
+          ],
+          "p4": [
+            0,
+            1.8
+          ],
+          "R": [
+            2,
+            0
+          ],
+          "U": [
+            0,
+            2
+          ],
+          "T1": [
+            -0.573,
+            3.25
+          ],
+          "T2": [
+            0.573,
+            -3.25
+          ],
+          "G90": [
+            0,
+            2.5
+          ],
+          "G100": [
+            -0.434,
+            2.462
+          ]
+        },
+        "parts": [
+          {
+            "id": "h1",
+            "vector": [
+              "C",
+              "E"
+            ],
+            "w": 7,
+            "group": "cross"
+          },
+          {
+            "id": "h2",
+            "vector": [
+              "C",
+              "W"
+            ],
+            "w": 7,
+            "group": "cross"
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "C",
+              "N"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "cross"
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "C",
+              "S"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "cross"
+          },
+          {
+            "id": "mk",
+            "angle": [
+              "R",
+              "C",
+              "U"
+            ],
+            "right": true,
+            "r": 46,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "cross"
+          },
+          {
+            "id": "g1",
+            "vector": [
+              "C",
+              "E"
+            ],
+            "w": 7,
+            "group": "near"
+          },
+          {
+            "id": "g2",
+            "vector": [
+              "C",
+              "W"
+            ],
+            "w": 7,
+            "group": "near"
+          },
+          {
+            "id": "g3",
+            "vector": [
+              "C",
+              "T1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "near"
+          },
+          {
+            "id": "g4",
+            "vector": [
+              "C",
+              "T2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "near"
+          },
+          {
+            "id": "gap",
+            "angle": [
+              "G90",
+              "C",
+              "G100"
+            ],
+            "r": 190,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "paper"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "That same corner tells us about lines. When two lines cross to make a right angle, we call them perpendicular.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Perpendicular lines"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "lines"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "v1",
+                "v2"
+              ],
+              "at": "cross"
+            },
+            {
+              "do": "term",
+              "word": "Perpendicular",
+              "meaning": "lines that cross at a right angle",
+              "at": "perpendicular"
+            },
+            {
+              "do": "slide",
+              "target": "paper",
+              "by": [
+                1.7,
+                1.2
+              ],
+              "dur": 0.1
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the paper's corner into the crossing. It fits.",
+          "do": [
+            {
+              "do": "show",
+              "target": "paper",
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "paper",
+              "by": [
+                -1.7,
+                -1.2
+              ],
+              "at": "corner",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "mk",
+              "at": "fits"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "Do they have to go straight up and straight across, like a plus sign?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cross",
+              "at": "plus"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tilt them and see. Turn the corner along with them. It still fits, so they are still perpendicular.",
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "cross",
+                "paper"
+              ],
+              "about": "C",
+              "deg": 35,
+              "at": "Tilt",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "mk",
+              "at": "fits"
+            },
+            {
+              "do": "text",
+              "text": "Tilted lines can be perpendicular too.",
+              "at": "still"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now here are two lines that meet at almost a square corner. Do not trust your eyes. Check them.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cross",
+                "paper"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "here"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "g3",
+                "g4"
+              ],
+              "at": "lines"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "One edge lies along a line, but the other line misses the other edge. There is a sliver of a gap. These are not perpendicular.",
+          "do": [
+            {
+              "do": "turn",
+              "target": "paper",
+              "about": "C",
+              "deg": -35,
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "paper",
+              "at": "edge"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "sliver"
+            },
+            {
+              "do": "text",
+              "text": "A gap at the corner: not perpendicular.",
+              "at": "not"
+            }
+          ],
+          "pause": 1.23
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9,
+          -0.8,
+          9,
+          8.2
+        ],
+        "points": {
+          "O": [
+            0,
+            1.8
+          ],
+          "FE": [
+            8.6,
+            1.8
+          ],
+          "FW": [
+            -8.6,
+            1.8
+          ],
+          "P": [
+            0.5,
+            3.8
+          ],
+          "TE": [
+            7.601,
+            7.9
+          ],
+          "TW": [
+            -6.601,
+            -0.3
+          ],
+          "X": [
+            -2.964,
+            1.8
+          ],
+          "m1": [
+            -4,
+            1.8
+          ],
+          "m2": [
+            -4,
+            3.8
+          ],
+          "m3": [
+            4.5,
+            1.8
+          ],
+          "m4": [
+            4.5,
+            3.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "f1",
+            "vector": [
+              "O",
+              "FE"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "f2",
+            "vector": [
+              "O",
+              "FW"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "m1",
+              "m2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "group": "gaps"
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "m3",
+              "m4"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "group": "gaps"
+          },
+          {
+            "id": "t1",
+            "vector": [
+              "P",
+              "TE"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "t2",
+            "vector": [
+              "P",
+              "TW"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "xd",
+            "dot": "X",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "gl1",
+            "label": "\\text{same gap}",
+            "at": "g1",
+            "dir": "w",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "gl2",
+            "label": "\\text{same gap}",
+            "at": "g2",
+            "dir": "e",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more pair of words. These two lines cross at this orange point. Watch it as I turn the tilted line toward the lean of the flat one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Parallel lines"
+            },
+            {
+              "do": "text",
+              "text": "Where do the two lines meet?"
+            },
+            {
+              "do": "highlight",
+              "target": "xd",
+              "at": "orange"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A little turn, and the crossing slides farther away.",
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "about": "P",
+              "deg": -14,
+              "at": "turn",
+              "dur": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  -6.475,
+                  1.8
+                ]
+              },
+              "at": "turn",
+              "dur": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A little more, and it races off the screen. Now the two lines lean exactly the same way.",
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "about": "P",
+              "deg": -16,
+              "at": "more",
+              "dur": 2.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  -8.8,
+                  1.8
+                ]
+              },
+              "at": "more",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "xd",
+              "at": "races"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "f1",
+                "f2"
+              ],
+              "at": "same"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "Where did the crossing go?",
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "There isn't one. The lines stay the same distance apart, so however far you follow them, they never meet. They are parallel.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "gaps",
+                "gl1",
+                "gl2"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "term",
+              "word": "Parallel",
+              "meaning": "lines going the same way that never meet",
+              "at": "parallel"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn just a bit more, and the crossing comes back from the other side. Close is not enough: parallel means exactly the same lean.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "gaps",
+                "gl1",
+                "gl2"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  8.8,
+                  1.8
+                ]
+              },
+              "dur": 0.05
+            },
+            {
+              "do": "turn",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "about": "P",
+              "deg": -16,
+              "at": "Turn",
+              "dur": 2.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  7.475,
+                  1.8
+                ]
+              },
+              "at": "crossing",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "xd",
+              "at": "comes"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "about": "P",
+              "deg": 16,
+              "at": "Close",
+              "dur": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  8.8,
+                  1.8
+                ]
+              },
+              "at": "Close",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "xd",
+              "at": "Close"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "f1",
+                "f2"
+              ],
+              "at": "exactly"
+            },
+            {
+              "do": "clear",
+              "at": "Close"
+            },
+            {
+              "do": "text",
+              "text": "Almost the same lean still crosses.",
+              "at": "Close"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "To remember the word, look in the middle of parallel: the letter *l* stands there twice, side by side, and the two never touch.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Remember: the two l's side by side in the middle of \"parallel\"",
+              "at": "middle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gaps"
+              ],
+              "at": "side"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -0.9,
+          9,
+          7.1
+        ],
+        "points": {
+          "g00": [
+            0,
+            0
+          ],
+          "g10": [
+            1,
+            0
+          ],
+          "g20": [
+            2,
+            0
+          ],
+          "g30": [
+            3,
+            0
+          ],
+          "g40": [
+            4,
+            0
+          ],
+          "g50": [
+            5,
+            0
+          ],
+          "g60": [
+            6,
+            0
+          ],
+          "g70": [
+            7,
+            0
+          ],
+          "g80": [
+            8,
+            0
+          ],
+          "g01": [
+            0,
+            1
+          ],
+          "g11": [
+            1,
+            1
+          ],
+          "g21": [
+            2,
+            1
+          ],
+          "g31": [
+            3,
+            1
+          ],
+          "g41": [
+            4,
+            1
+          ],
+          "g51": [
+            5,
+            1
+          ],
+          "g61": [
+            6,
+            1
+          ],
+          "g71": [
+            7,
+            1
+          ],
+          "g81": [
+            8,
+            1
+          ],
+          "g02": [
+            0,
+            2
+          ],
+          "g12": [
+            1,
+            2
+          ],
+          "g22": [
+            2,
+            2
+          ],
+          "g32": [
+            3,
+            2
+          ],
+          "g42": [
+            4,
+            2
+          ],
+          "g52": [
+            5,
+            2
+          ],
+          "g62": [
+            6,
+            2
+          ],
+          "g72": [
+            7,
+            2
+          ],
+          "g82": [
+            8,
+            2
+          ],
+          "g03": [
+            0,
+            3
+          ],
+          "g13": [
+            1,
+            3
+          ],
+          "g23": [
+            2,
+            3
+          ],
+          "g33": [
+            3,
+            3
+          ],
+          "g43": [
+            4,
+            3
+          ],
+          "g53": [
+            5,
+            3
+          ],
+          "g63": [
+            6,
+            3
+          ],
+          "g73": [
+            7,
+            3
+          ],
+          "g83": [
+            8,
+            3
+          ],
+          "g04": [
+            0,
+            4
+          ],
+          "g14": [
+            1,
+            4
+          ],
+          "g24": [
+            2,
+            4
+          ],
+          "g34": [
+            3,
+            4
+          ],
+          "g44": [
+            4,
+            4
+          ],
+          "g54": [
+            5,
+            4
+          ],
+          "g64": [
+            6,
+            4
+          ],
+          "g74": [
+            7,
+            4
+          ],
+          "g84": [
+            8,
+            4
+          ],
+          "g05": [
+            0,
+            5
+          ],
+          "g15": [
+            1,
+            5
+          ],
+          "g25": [
+            2,
+            5
+          ],
+          "g35": [
+            3,
+            5
+          ],
+          "g45": [
+            4,
+            5
+          ],
+          "g55": [
+            5,
+            5
+          ],
+          "g65": [
+            6,
+            5
+          ],
+          "g75": [
+            7,
+            5
+          ],
+          "g85": [
+            8,
+            5
+          ],
+          "g06": [
+            0,
+            6
+          ],
+          "g16": [
+            1,
+            6
+          ],
+          "g26": [
+            2,
+            6
+          ],
+          "g36": [
+            3,
+            6
+          ],
+          "g46": [
+            4,
+            6
+          ],
+          "g56": [
+            5,
+            6
+          ],
+          "g66": [
+            6,
+            6
+          ],
+          "g76": [
+            7,
+            6
+          ],
+          "g86": [
+            8,
+            6
+          ],
+          "A0": [
+            4,
+            4
+          ],
+          "A1": [
+            8.6,
+            6.3
+          ],
+          "A2": [
+            -0.6,
+            1.7
+          ],
+          "B0": [
+            5,
+            1.5
+          ],
+          "B1": [
+            8.6,
+            3.3
+          ],
+          "B2": [
+            1.4,
+            -0.3
+          ],
+          "C1": [
+            2.7,
+            6.6
+          ],
+          "C2": [
+            6.3,
+            -0.6
+          ],
+          "D1": [
+            3.1,
+            6.7
+          ],
+          "D2": [
+            5.5,
+            -0.5
+          ],
+          "p1": [
+            4,
+            4
+          ],
+          "p2": [
+            5.61,
+            4.805
+          ],
+          "p3": [
+            6.415,
+            3.195
+          ],
+          "p4": [
+            4.805,
+            2.39
+          ],
+          "PE": [
+            4.9,
+            2.2
+          ],
+          "DE": [
+            4.59,
+            2.23
+          ],
+          "L2": [
+            4,
+            3
+          ],
+          "L1": [
+            4.5,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "z00",
+            "dot": "g00",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z10",
+            "dot": "g10",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z20",
+            "dot": "g20",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z30",
+            "dot": "g30",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z40",
+            "dot": "g40",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z50",
+            "dot": "g50",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z60",
+            "dot": "g60",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z70",
+            "dot": "g70",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z80",
+            "dot": "g80",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z01",
+            "dot": "g01",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z11",
+            "dot": "g11",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z21",
+            "dot": "g21",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z31",
+            "dot": "g31",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z41",
+            "dot": "g41",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z51",
+            "dot": "g51",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z61",
+            "dot": "g61",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z71",
+            "dot": "g71",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z81",
+            "dot": "g81",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z02",
+            "dot": "g02",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z12",
+            "dot": "g12",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z22",
+            "dot": "g22",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z32",
+            "dot": "g32",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z42",
+            "dot": "g42",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z52",
+            "dot": "g52",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z62",
+            "dot": "g62",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z72",
+            "dot": "g72",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z82",
+            "dot": "g82",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z03",
+            "dot": "g03",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z13",
+            "dot": "g13",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z23",
+            "dot": "g23",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z33",
+            "dot": "g33",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z43",
+            "dot": "g43",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z53",
+            "dot": "g53",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z63",
+            "dot": "g63",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z73",
+            "dot": "g73",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z83",
+            "dot": "g83",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z04",
+            "dot": "g04",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z14",
+            "dot": "g14",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z24",
+            "dot": "g24",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z34",
+            "dot": "g34",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z44",
+            "dot": "g44",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z54",
+            "dot": "g54",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z64",
+            "dot": "g64",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z74",
+            "dot": "g74",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z84",
+            "dot": "g84",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z05",
+            "dot": "g05",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z15",
+            "dot": "g15",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z25",
+            "dot": "g25",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z35",
+            "dot": "g35",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z45",
+            "dot": "g45",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z55",
+            "dot": "g55",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z65",
+            "dot": "g65",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z75",
+            "dot": "g75",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z85",
+            "dot": "g85",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z06",
+            "dot": "g06",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z16",
+            "dot": "g16",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z26",
+            "dot": "g26",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z36",
+            "dot": "g36",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z46",
+            "dot": "g46",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z56",
+            "dot": "g56",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z66",
+            "dot": "g66",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z76",
+            "dot": "g76",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "z86",
+            "dot": "g86",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "A1v",
+            "vector": [
+              "A0",
+              "A1"
+            ],
+            "w": 7,
+            "group": "lineA"
+          },
+          {
+            "id": "A2v",
+            "vector": [
+              "A0",
+              "A2"
+            ],
+            "w": 7,
+            "group": "lineA"
+          },
+          {
+            "id": "B1v",
+            "vector": [
+              "B0",
+              "B1"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "lineB"
+          },
+          {
+            "id": "B2v",
+            "vector": [
+              "B0",
+              "B2"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "lineB"
+          },
+          {
+            "id": "C1v",
+            "vector": [
+              "A0",
+              "C1"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "lineC"
+          },
+          {
+            "id": "C2v",
+            "vector": [
+              "A0",
+              "C2"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "lineC"
+          },
+          {
+            "id": "D1v",
+            "vector": [
+              "A0",
+              "D1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "lineD"
+          },
+          {
+            "id": "D2v",
+            "vector": [
+              "A0",
+              "D2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "lineD"
+          },
+          {
+            "id": "sa1",
+            "seg": [
+              "g02",
+              "g22"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "stepA"
+          },
+          {
+            "id": "sa2",
+            "seg": [
+              "g22",
+              "g23"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "stepA"
+          },
+          {
+            "id": "sal1",
+            "label": "2",
+            "at": "sa1",
+            "dir": "s",
+            "ink": "gold",
+            "halo": true,
+            "size": "l",
+            "group": "stepA"
+          },
+          {
+            "id": "sal2",
+            "label": "1",
+            "at": "sa2",
+            "dir": "e",
+            "ink": "gold",
+            "halo": true,
+            "size": "l",
+            "group": "stepA"
+          },
+          {
+            "id": "sb1",
+            "seg": [
+              "g41",
+              "g61"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "stepB"
+          },
+          {
+            "id": "sb2",
+            "seg": [
+              "g61",
+              "g62"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "stepB"
+          },
+          {
+            "id": "sbl1",
+            "label": "2",
+            "at": "sb1",
+            "dir": "s",
+            "ink": "gold",
+            "halo": true,
+            "size": "l",
+            "group": "stepB"
+          },
+          {
+            "id": "sbl2",
+            "label": "1",
+            "at": "sb2",
+            "dir": "e",
+            "ink": "gold",
+            "halo": true,
+            "size": "l",
+            "group": "stepB"
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "gapw",
+            "angle": [
+              "PE",
+              "A0",
+              "DE"
+            ],
+            "r": 150,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "sc1",
+            "seg": [
+              "g44",
+              "g64"
+            ],
+            "ink": "violet",
+            "w": 6,
+            "group": "stepC"
+          },
+          {
+            "id": "sc2",
+            "seg": [
+              "g64",
+              "g65"
+            ],
+            "ink": "violet",
+            "w": 6,
+            "group": "stepC"
+          },
+          {
+            "id": "tl1",
+            "label": "2",
+            "at": "L2",
+            "dir": "w",
+            "ink": "violet",
+            "halo": true,
+            "size": "l"
+          },
+          {
+            "id": "tl2",
+            "label": "1",
+            "at": "L1",
+            "dir": "s",
+            "ink": "violet",
+            "halo": true,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "On a dot grid, you can check by counting. Follow this line from dot to dot: across two, up one. Across two, up one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Count the steps between dots"
+            },
+            {
+              "do": "draw",
+              "target": "lineA",
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sa1",
+                "sal1"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sa2",
+                "sal2"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "stepA",
+              "at": "Across",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Step: across 2, up 1",
+              "at": "up"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at another dot and take the very same step: across two, up one. Same step, same lean, so these two lines are parallel.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "lineB",
+              "at": "another"
+            },
+            {
+              "do": "show",
+              "target": "stepB",
+              "at": "across"
+            },
+            {
+              "do": "text",
+              "text": "Same step: parallel",
+              "at": "parallel"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a perpendicular line, take that step, and turn it a quarter turn.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "For a perpendicular line: turn the step."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lineB",
+                "stepB",
+                "stepA"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "stepC",
+              "at": "take"
+            },
+            {
+              "do": "turn",
+              "target": "stepC",
+              "about": "A0",
+              "deg": -90,
+              "at": "turn",
+              "dur": 2.4
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "Now it goes across one and down two. The numbers traded places, and up turned into down!",
+          "do": [
+            {
+              "do": "show",
+              "target": "tl2",
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": "tl1",
+              "at": "down"
+            },
+            {
+              "do": "text",
+              "text": "Swap the numbers, and up becomes down",
+              "at": "traded"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the line along that new step, and check it with the corner. It fits. Perpendicular.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "lineC",
+              "at": "line",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "sheet",
+              "at": "corner"
+            },
+            {
+              "do": "text",
+              "text": "It fits the corner: perpendicular",
+              "at": "Perpendicular"
+            }
+          ],
+          "pause": 1.49
+        },
+        {
+          "speaker": "teacher",
+          "say": "But watch out. Across one and down three also looks almost like a square corner. Lay the corner on it, and there is the gap. Count the steps; do not trust the look.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular to across 2, up 1: across 1, down 2"
+            },
+            {
+              "do": "text",
+              "text": "Across 1, down 3: a gap. Not perpendicular.",
+              "at": "gap"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lineC",
+                "stepC",
+                "tl1",
+                "tl2"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "lineD",
+              "at": "Across",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "sheet",
+              "at": "corner",
+              "until": "gap"
+            },
+            {
+              "do": "show",
+              "target": "gapw",
+              "at": "gap"
+            },
+            {
+              "do": "watch",
+              "text": "Looks nearly perpendicular? Count the steps to be sure.",
+              "at": "Count"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -1.6,
+          10.2,
+          9.1
+        ],
+        "points": {
+          "a00": [
+            0,
+            5.5
+          ],
+          "a10": [
+            1,
+            5.5
+          ],
+          "a20": [
+            2,
+            5.5
+          ],
+          "a30": [
+            3,
+            5.5
+          ],
+          "a01": [
+            0,
+            6.5
+          ],
+          "a11": [
+            1,
+            6.5
+          ],
+          "a21": [
+            2,
+            6.5
+          ],
+          "a31": [
+            3,
+            6.5
+          ],
+          "a02": [
+            0,
+            7.5
+          ],
+          "a12": [
+            1,
+            7.5
+          ],
+          "a22": [
+            2,
+            7.5
+          ],
+          "a32": [
+            3,
+            7.5
+          ],
+          "a03": [
+            0,
+            8.5
+          ],
+          "a13": [
+            1,
+            8.5
+          ],
+          "a23": [
+            2,
+            8.5
+          ],
+          "a33": [
+            3,
+            8.5
+          ],
+          "b00": [
+            6,
+            5.5
+          ],
+          "b10": [
+            7,
+            5.5
+          ],
+          "b20": [
+            8,
+            5.5
+          ],
+          "b30": [
+            9,
+            5.5
+          ],
+          "b01": [
+            6,
+            6.5
+          ],
+          "b11": [
+            7,
+            6.5
+          ],
+          "b21": [
+            8,
+            6.5
+          ],
+          "b31": [
+            9,
+            6.5
+          ],
+          "b02": [
+            6,
+            7.5
+          ],
+          "b12": [
+            7,
+            7.5
+          ],
+          "b22": [
+            8,
+            7.5
+          ],
+          "b32": [
+            9,
+            7.5
+          ],
+          "b03": [
+            6,
+            8.5
+          ],
+          "b13": [
+            7,
+            8.5
+          ],
+          "b23": [
+            8,
+            8.5
+          ],
+          "b33": [
+            9,
+            8.5
+          ],
+          "c00": [
+            3,
+            0
+          ],
+          "c10": [
+            4,
+            0
+          ],
+          "c20": [
+            5,
+            0
+          ],
+          "c30": [
+            6,
+            0
+          ],
+          "c01": [
+            3,
+            1
+          ],
+          "c11": [
+            4,
+            1
+          ],
+          "c21": [
+            5,
+            1
+          ],
+          "c31": [
+            6,
+            1
+          ],
+          "c02": [
+            3,
+            2
+          ],
+          "c12": [
+            4,
+            2
+          ],
+          "c22": [
+            5,
+            2
+          ],
+          "c32": [
+            6,
+            2
+          ],
+          "c03": [
+            3,
+            3
+          ],
+          "c13": [
+            4,
+            3
+          ],
+          "c23": [
+            5,
+            3
+          ],
+          "c33": [
+            6,
+            3
+          ],
+          "m1": [
+            1,
+            7.5
+          ],
+          "m1a": [
+            2.4,
+            8.9
+          ],
+          "m1b": [
+            -0.4,
+            6.1
+          ],
+          "m2": [
+            2,
+            6.5
+          ],
+          "m2a": [
+            3.4,
+            7.9
+          ],
+          "m2b": [
+            0.6,
+            5.1
+          ],
+          "n1": [
+            7,
+            6.9
+          ],
+          "n1a": [
+            7,
+            8.9
+          ],
+          "n1b": [
+            7,
+            5.1
+          ],
+          "n2": [
+            7.6,
+            7.5
+          ],
+          "n2a": [
+            9.4,
+            7.5
+          ],
+          "n2b": [
+            5.6,
+            7.5
+          ],
+          "o1": [
+            4.4,
+            1.4
+          ],
+          "o1a": [
+            6.4,
+            3.4
+          ],
+          "o1b": [
+            2.6,
+            -0.4
+          ],
+          "o2": [
+            4.7,
+            1
+          ],
+          "o2a": [
+            6.4,
+            1
+          ],
+          "o2b": [
+            2.6,
+            1
+          ],
+          "N1": [
+            1.5,
+            4.3
+          ],
+          "N2": [
+            7.5,
+            4.3
+          ],
+          "N3": [
+            4.5,
+            -1.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "p00",
+            "dot": "a00",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p10",
+            "dot": "a10",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p20",
+            "dot": "a20",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p30",
+            "dot": "a30",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p01",
+            "dot": "a01",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p11",
+            "dot": "a11",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p21",
+            "dot": "a21",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p31",
+            "dot": "a31",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p02",
+            "dot": "a02",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p12",
+            "dot": "a12",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p22",
+            "dot": "a22",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p32",
+            "dot": "a32",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p03",
+            "dot": "a03",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p13",
+            "dot": "a13",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p23",
+            "dot": "a23",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "p33",
+            "dot": "a33",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q00",
+            "dot": "b00",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q10",
+            "dot": "b10",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q20",
+            "dot": "b20",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q30",
+            "dot": "b30",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q01",
+            "dot": "b01",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q11",
+            "dot": "b11",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q21",
+            "dot": "b21",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q31",
+            "dot": "b31",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q02",
+            "dot": "b02",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q12",
+            "dot": "b12",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q22",
+            "dot": "b22",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q32",
+            "dot": "b32",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q03",
+            "dot": "b03",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q13",
+            "dot": "b13",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q23",
+            "dot": "b23",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "q33",
+            "dot": "b33",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r00",
+            "dot": "c00",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r10",
+            "dot": "c10",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r20",
+            "dot": "c20",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r30",
+            "dot": "c30",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r01",
+            "dot": "c01",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r11",
+            "dot": "c11",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r21",
+            "dot": "c21",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r31",
+            "dot": "c31",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r02",
+            "dot": "c02",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r12",
+            "dot": "c12",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r22",
+            "dot": "c22",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r32",
+            "dot": "c32",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r03",
+            "dot": "c03",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r13",
+            "dot": "c13",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r23",
+            "dot": "c23",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "r33",
+            "dot": "c33",
+            "ink": "muted",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "vector": [
+              "m1",
+              "m1a"
+            ],
+            "w": 6,
+            "start": true,
+            "group": "one"
+          },
+          {
+            "id": "k2",
+            "vector": [
+              "m1",
+              "m1b"
+            ],
+            "w": 6,
+            "start": true,
+            "group": "one"
+          },
+          {
+            "id": "k3",
+            "vector": [
+              "m2",
+              "m2a"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "one"
+          },
+          {
+            "id": "k4",
+            "vector": [
+              "m2",
+              "m2b"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "one"
+          },
+          {
+            "id": "k5",
+            "vector": [
+              "n1",
+              "n1a"
+            ],
+            "w": 6,
+            "start": true,
+            "group": "two"
+          },
+          {
+            "id": "k6",
+            "vector": [
+              "n1",
+              "n1b"
+            ],
+            "w": 6,
+            "start": true,
+            "group": "two"
+          },
+          {
+            "id": "k7",
+            "vector": [
+              "n2",
+              "n2a"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "two"
+          },
+          {
+            "id": "k8",
+            "vector": [
+              "n2",
+              "n2b"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "two"
+          },
+          {
+            "id": "k9",
+            "vector": [
+              "o1",
+              "o1a"
+            ],
+            "w": 6,
+            "start": true,
+            "group": "three"
+          },
+          {
+            "id": "k10",
+            "vector": [
+              "o1",
+              "o1b"
+            ],
+            "w": 6,
+            "start": true,
+            "group": "three"
+          },
+          {
+            "id": "k11",
+            "vector": [
+              "o2",
+              "o2a"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "three"
+          },
+          {
+            "id": "k12",
+            "vector": [
+              "o2",
+              "o2b"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "three"
+          },
+          {
+            "id": "v1",
+            "label": "\\text{parallel}",
+            "at": "N1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "v2",
+            "label": "\\text{perpendicular}",
+            "at": "N2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "v3",
+            "label": "\\text{neither}",
+            "at": "N3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three quick ones. For each pair: parallel, perpendicular, or neither?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Each pair: parallel, perpendicular or neither?"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "The first pair both go across one, up one. Same step, so they're parallel.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "one",
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": "v1",
+              "at": "parallel"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "learner",
+          "say": "The second has one straight up and one straight across. That makes a square corner: perpendicular.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "two",
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "v2",
+              "at": "perpendicular"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "learner",
+          "say": "The third pair crosses, so not parallel. The corner is too narrow to be square. So it's neither.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "three",
+              "at": "third"
+            },
+            {
+              "do": "show",
+              "target": "v3",
+              "at": "neither"
+            }
+          ],
+          "pause": 0.05
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.6,
+          13.2,
+          7.2
+        ],
+        "points": {
+          "A0": [
+            1.6,
+            5.2
+          ],
+          "Au": [
+            0.75,
+            6.67
+          ],
+          "Ad": [
+            2.45,
+            3.73
+          ],
+          "B0": [
+            5.2,
+            5.2
+          ],
+          "Bu": [
+            6.05,
+            6.67
+          ],
+          "Bd": [
+            4.35,
+            3.73
+          ],
+          "C0": [
+            8.8,
+            5.4
+          ],
+          "Cu": [
+            10.44,
+            5.84
+          ],
+          "Cd": [
+            7.16,
+            4.96
+          ],
+          "D0": [
+            11.3,
+            3.0
+          ],
+          "Du": [
+            12.15,
+            4.47
+          ],
+          "Dd": [
+            10.45,
+            1.53
+          ],
+          "E0": [
+            7.6,
+            1.6
+          ],
+          "Eu": [
+            7.16,
+            3.24
+          ],
+          "Ed": [
+            8.04,
+            -0.04
+          ],
+          "X1": [
+            3.4,
+            2.08
+          ],
+          "q1": [
+            6.73,
+            4.85
+          ],
+          "q2": [
+            7.986,
+            5.186
+          ],
+          "q3": [
+            8.323,
+            3.93
+          ],
+          "q4": [
+            7.067,
+            3.594
+          ]
+        },
+        "parts": [
+          {
+            "id": "a1",
+            "vector": [
+              "A0",
+              "Au"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lA"
+          },
+          {
+            "id": "a2",
+            "vector": [
+              "A0",
+              "Ad"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lA"
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "B0",
+              "Bu"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lB"
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "B0",
+              "Bd"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lB"
+          },
+          {
+            "id": "c1",
+            "vector": [
+              "C0",
+              "Cu"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lC"
+          },
+          {
+            "id": "c2",
+            "vector": [
+              "C0",
+              "Cd"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lC"
+          },
+          {
+            "id": "d1",
+            "vector": [
+              "D0",
+              "Du"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lD"
+          },
+          {
+            "id": "d2",
+            "vector": [
+              "D0",
+              "Dd"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lD"
+          },
+          {
+            "id": "e1",
+            "vector": [
+              "E0",
+              "Eu"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lE"
+          },
+          {
+            "id": "e2",
+            "vector": [
+              "E0",
+              "Ed"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "lE"
+          },
+          {
+            "id": "ta",
+            "label": "A",
+            "at": "Au",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tb",
+            "label": "B",
+            "at": "Bu",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tc",
+            "label": "C",
+            "at": "Cu",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "td",
+            "label": "D",
+            "at": "Du",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "te",
+            "label": "E",
+            "at": "Ed",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x1",
+            "dot": "X1",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A harder one: five lines. Which two are parallel, and which two are perpendicular? Take a look.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which two are parallel? Which two are perpendicular?"
+            },
+            {
+              "do": "text",
+              "text": "Pick one pair of each kind."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lA",
+                "lB",
+                "lC",
+                "lD",
+                "lE"
+              ],
+              "at": "five",
+              "until": "Which"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "*A* and *B* lean the same amount. Are they parallel?",
+          "do": [
+            {
+              "do": "text",
+              "text": "Try $A$ and $B$ ..."
+            },
+            {
+              "do": "highlight",
+              "target": "lA",
+              "at": "A"
+            },
+            {
+              "do": "highlight",
+              "target": "lB",
+              "at": "B"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same amount, but in opposite directions. Carry them on, and they cross. So no.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "Ad": [
+                  3.75,
+                  1.47
+                ],
+                "Bd": [
+                  3.05,
+                  1.47
+                ]
+              },
+              "at": "Carry",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "x1",
+              "at": "cross"
+            },
+            {
+              "do": "text",
+              "text": "$A$ and $B$ lean opposite ways: they cross.",
+              "at": "cross"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* and *D* lean the same amount, the same way. They are the parallel pair.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "x1"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Ad": [
+                  2.45,
+                  3.73
+                ],
+                "Bd": [
+                  4.35,
+                  3.73
+                ]
+              },
+              "dur": 0.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lB",
+                "lD"
+              ],
+              "at": "B"
+            },
+            {
+              "do": "text",
+              "text": "Parallel: $B$ and $D$",
+              "at": "parallel"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "For perpendicular, carry two lines on until they meet, and turn the corner to match. *C* and *E*. A perfect fit.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "Cd": [
+                  5.9,
+                  4.63
+                ],
+                "Eu": [
+                  6.45,
+                  5.9
+                ]
+              },
+              "at": "carry",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "sheet",
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lC",
+                "lE"
+              ],
+              "at": "C"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular: $C$ and $E$",
+              "at": "fit"
+            }
+          ],
+          "pause": 1.19
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.2,
+          11.2,
+          12.8
+        ],
+        "points": {
+          "A": [
+            3.0,
+            10.1
+          ],
+          "A1": [
+            4.54,
+            10.82
+          ],
+          "A2": [
+            1.53,
+            10.95
+          ],
+          "a1": [
+            3.0,
+            10.1
+          ],
+          "a2": [
+            4.0,
+            10.57
+          ],
+          "a3": [
+            3.53,
+            11.56
+          ],
+          "a4": [
+            2.53,
+            11.1
+          ],
+          "B": [
+            6.6,
+            9.6
+          ],
+          "B1": [
+            9.99,
+            9.9
+          ],
+          "B2": [
+            9.0,
+            12.0
+          ],
+          "b1": [
+            6.6,
+            9.6
+          ],
+          "b2": [
+            7.7,
+            9.7
+          ],
+          "b3": [
+            7.6,
+            10.79
+          ],
+          "b4": [
+            6.5,
+            10.7
+          ],
+          "C": [
+            2.9,
+            5.4
+          ],
+          "C1": [
+            4.6,
+            7.1
+          ],
+          "C2": [
+            1.2,
+            7.1
+          ],
+          "c1": [
+            2.9,
+            5.4
+          ],
+          "c2": [
+            3.68,
+            6.18
+          ],
+          "c3": [
+            2.9,
+            6.96
+          ],
+          "c4": [
+            2.12,
+            6.18
+          ],
+          "D": [
+            8.2,
+            7.9
+          ],
+          "D1": [
+            7.28,
+            5.36
+          ],
+          "D2": [
+            9.75,
+            5.69
+          ],
+          "d1": [
+            8.2,
+            7.9
+          ],
+          "d2": [
+            7.82,
+            6.87
+          ],
+          "d3": [
+            8.85,
+            6.49
+          ],
+          "d4": [
+            9.23,
+            7.52
+          ],
+          "E": [
+            3.5,
+            2.7
+          ],
+          "E1": [
+            1.24,
+            3.52
+          ],
+          "E2": [
+            3.29,
+            0.31
+          ],
+          "e1": [
+            3.5,
+            2.7
+          ],
+          "e2": [
+            2.47,
+            3.08
+          ],
+          "e3": [
+            2.09,
+            2.05
+          ],
+          "e4": [
+            3.12,
+            1.67
+          ],
+          "F": [
+            9.2,
+            3.2
+          ],
+          "F1": [
+            6.94,
+            2.38
+          ],
+          "F2": [
+            10.02,
+            0.94
+          ],
+          "f1": [
+            9.2,
+            3.2
+          ],
+          "f2": [
+            8.17,
+            2.82
+          ],
+          "f3": [
+            8.55,
+            1.79
+          ],
+          "f4": [
+            9.58,
+            2.17
+          ],
+          "NA": [
+            3.0,
+            9.05
+          ],
+          "NB": [
+            8.2,
+            8.85
+          ],
+          "NC": [
+            2.9,
+            4.6
+          ],
+          "ND": [
+            8.4,
+            4.7
+          ],
+          "NE": [
+            1.5,
+            0.8
+          ],
+          "NF": [
+            7.4,
+            0.7
+          ],
+          "TA": [
+            0.5,
+            12.1
+          ],
+          "TB": [
+            6.1,
+            12.1
+          ],
+          "TC": [
+            0.5,
+            7.85
+          ],
+          "TD": [
+            6.1,
+            7.85
+          ],
+          "TE": [
+            0.5,
+            3.8
+          ],
+          "TF": [
+            6.1,
+            3.7
+          ],
+          "v0": [
+            5.5,
+            0.0
+          ],
+          "v1": [
+            5.5,
+            12.6
+          ],
+          "h0": [
+            0.0,
+            4.25
+          ],
+          "h1": [
+            11.0,
+            4.25
+          ],
+          "g0": [
+            0.0,
+            8.4
+          ],
+          "g1": [
+            11.0,
+            8.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "dv",
+            "seg": [
+              "v0",
+              "v1"
+            ],
+            "ink": "muted",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dh",
+            "seg": [
+              "h0",
+              "h1"
+            ],
+            "ink": "muted",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "dg",
+            "seg": [
+              "g0",
+              "g1"
+            ],
+            "ink": "muted",
+            "w": 1.2,
+            "start": true
+          },
+          {
+            "id": "A1v",
+            "vector": [
+              "A",
+              "A1"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gA"
+          },
+          {
+            "id": "A2v",
+            "vector": [
+              "A",
+              "A2"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gA"
+          },
+          {
+            "id": "Ad",
+            "dot": "A",
+            "start": true,
+            "group": "gA"
+          },
+          {
+            "id": "B1v",
+            "vector": [
+              "B",
+              "B1"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gB"
+          },
+          {
+            "id": "B2v",
+            "vector": [
+              "B",
+              "B2"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gB"
+          },
+          {
+            "id": "Bd",
+            "dot": "B",
+            "start": true,
+            "group": "gB"
+          },
+          {
+            "id": "C1v",
+            "vector": [
+              "C",
+              "C1"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gC"
+          },
+          {
+            "id": "C2v",
+            "vector": [
+              "C",
+              "C2"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gC"
+          },
+          {
+            "id": "Cd",
+            "dot": "C",
+            "start": true,
+            "group": "gC"
+          },
+          {
+            "id": "D1v",
+            "vector": [
+              "D",
+              "D1"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gD"
+          },
+          {
+            "id": "D2v",
+            "vector": [
+              "D",
+              "D2"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gD"
+          },
+          {
+            "id": "Dd",
+            "dot": "D",
+            "start": true,
+            "group": "gD"
+          },
+          {
+            "id": "E1v",
+            "vector": [
+              "E",
+              "E1"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gE"
+          },
+          {
+            "id": "E2v",
+            "vector": [
+              "E",
+              "E2"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gE"
+          },
+          {
+            "id": "Ed",
+            "dot": "E",
+            "start": true,
+            "group": "gE"
+          },
+          {
+            "id": "F1v",
+            "vector": [
+              "F",
+              "F1"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gF"
+          },
+          {
+            "id": "F2v",
+            "vector": [
+              "F",
+              "F2"
+            ],
+            "w": 7,
+            "start": true,
+            "group": "gF"
+          },
+          {
+            "id": "Fd",
+            "dot": "F",
+            "start": true,
+            "group": "gF"
+          },
+          {
+            "id": "tA",
+            "label": "A",
+            "at": "TA",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tB",
+            "label": "B",
+            "at": "TB",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tC",
+            "label": "C",
+            "at": "TC",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tD",
+            "label": "D",
+            "at": "TD",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tE",
+            "label": "E",
+            "at": "TE",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tF",
+            "label": "F",
+            "at": "TF",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "pA",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "pB",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "pC",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "pD",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "pE",
+            "poly": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "pF",
+            "poly": [
+              "f1",
+              "f2",
+              "f3",
+              "f4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "vA",
+            "label": "\\text{obtuse}",
+            "at": "NA",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "vB",
+            "label": "\\text{acute}",
+            "at": "NB",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "vC",
+            "label": "\\text{right}",
+            "at": "NC",
+            "dir": "c",
+            "ink": "violet"
+          },
+          {
+            "id": "vD",
+            "label": "\\text{acute}",
+            "at": "ND",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "vE",
+            "label": "\\text{obtuse}",
+            "at": "NE",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "vF",
+            "label": "\\text{right}",
+            "at": "NF",
+            "dir": "c",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Six angles, turned every which way, with long rays and short ones. Which are obtuse? Which are acute? Which are right?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Select the angles of each kind"
+            },
+            {
+              "do": "text",
+              "text": "Which are acute, right, obtuse?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gA",
+                "gB",
+                "gC",
+                "gD",
+                "gE",
+                "gF"
+              ],
+              "at": "Six",
+              "until": "turned"
+            },
+            {
+              "do": "highlight",
+              "target": "gB",
+              "at": "long",
+              "until": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "gA",
+              "at": "short",
+              "until": "Which",
+              "untilNth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the paper's corner on the vertex of *A*, with one edge along a ray.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gA",
+              "at": "vertex"
+            },
+            {
+              "do": "show",
+              "target": "pA",
+              "at": "corner"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "The other ray is outside the paper, so *A* is obtuse. In *B*, the other ray hides under the paper, so *B* is acute.",
+          "do": [
+            {
+              "do": "show",
+              "target": "vA",
+              "at": "obtuse"
+            },
+            {
+              "do": "show",
+              "target": "pB",
+              "at": "hides"
+            },
+            {
+              "do": "show",
+              "target": "vB",
+              "at": "acute"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "learner",
+          "say": "*C* looks like an arrowhead, but the corner fits. *C* is right.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gC",
+              "at": "C"
+            },
+            {
+              "do": "show",
+              "target": "pC",
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": "vC",
+              "at": "right"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same test for the rest. In *D* the ray hides: acute. In *E* it pokes out: obtuse. In *F* it fits: right.",
+          "do": [
+            {
+              "do": "show",
+              "target": "pD",
+              "at": "D"
+            },
+            {
+              "do": "show",
+              "target": "vD",
+              "at": "acute"
+            },
+            {
+              "do": "show",
+              "target": "pE",
+              "at": "E"
+            },
+            {
+              "do": "show",
+              "target": "vE",
+              "at": "obtuse"
+            },
+            {
+              "do": "show",
+              "target": "pF",
+              "at": "F"
+            },
+            {
+              "do": "show",
+              "target": "vF",
+              "at": "right"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So if a question asks for the obtuse angles, you choose *A* and *E*. Turning an angle, or drawing longer rays, never changes its kind.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Obtuse: $A, E$",
+              "at": "obtuse"
+            },
+            {
+              "do": "text",
+              "text": "Acute: $B, D$",
+              "at": "obtuse"
+            },
+            {
+              "do": "text",
+              "text": "Right: $C, F$",
+              "at": "obtuse"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gA",
+                "gE"
+              ],
+              "at": "A",
+              "until": "Turning"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pA",
+                "pB",
+                "pC",
+                "pD",
+                "pE",
+                "pF"
+              ],
+              "at": "Turning",
+              "until": "longer"
+            },
+            {
+              "do": "highlight",
+              "target": "gB",
+              "at": "longer"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -1.2,
+          9,
+          10
+        ],
+        "points": {
+          "P": [
+            0,
+            0
+          ],
+          "Q": [
+            6,
+            0
+          ],
+          "R": [
+            6,
+            4
+          ],
+          "S": [
+            0,
+            4
+          ],
+          "T": [
+            3,
+            9.196
+          ],
+          "FW": [
+            -2.5,
+            0
+          ],
+          "FE": [
+            8.5,
+            0
+          ],
+          "d1": [
+            2.35,
+            0
+          ],
+          "d2": [
+            3.65,
+            0
+          ],
+          "d3": [
+            3.65,
+            2.1
+          ],
+          "d4": [
+            2.35,
+            2.1
+          ],
+          "p1": [
+            0,
+            0
+          ],
+          "p2": [
+            1.5,
+            0
+          ],
+          "p3": [
+            1.5,
+            1.5
+          ],
+          "p4": [
+            0,
+            1.5
+          ],
+          "s1": [
+            0,
+            4
+          ],
+          "s2": [
+            1.5,
+            4
+          ],
+          "s3": [
+            1.5,
+            2.5
+          ],
+          "s4": [
+            0,
+            2.5
+          ],
+          "t1": [
+            3,
+            9.196
+          ],
+          "t2": [
+            2.25,
+            7.897
+          ],
+          "t3": [
+            3.549,
+            7.147
+          ],
+          "t4": [
+            4.299,
+            8.446
+          ]
+        },
+        "parts": [
+          {
+            "id": "door",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ceil",
+            "seg": [
+              "S",
+              "R"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "wr",
+            "seg": [
+              "Q",
+              "R"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rr",
+            "seg": [
+              "R",
+              "T"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rl",
+            "seg": [
+              "T",
+              "S"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "wl",
+            "seg": [
+              "S",
+              "P"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ext1",
+            "vector": [
+              "P",
+              "FW"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "ext2",
+            "vector": [
+              "Q",
+              "FE"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "par1",
+            "seg": [
+              "P",
+              "S"
+            ],
+            "ink": "accent",
+            "w": 9,
+            "group": "walls"
+          },
+          {
+            "id": "par2",
+            "seg": [
+              "Q",
+              "R"
+            ],
+            "ink": "accent",
+            "w": 9,
+            "group": "walls"
+          },
+          {
+            "id": "rP",
+            "angle": [
+              "Q",
+              "P",
+              "S"
+            ],
+            "right": true,
+            "r": 46,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "rQ",
+            "angle": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "right": true,
+            "r": 46,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "oS",
+            "angle": [
+              "P",
+              "S",
+              "T"
+            ],
+            "r": 46,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "oR",
+            "angle": [
+              "Q",
+              "R",
+              "T"
+            ],
+            "r": 46,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "aT",
+            "angle": [
+              "S",
+              "T",
+              "R"
+            ],
+            "r": 58
+          },
+          {
+            "id": "k1",
+            "dot": "P",
+            "r": 11
+          },
+          {
+            "id": "k2",
+            "dot": "Q",
+            "r": 11
+          },
+          {
+            "id": "k3",
+            "dot": "R",
+            "r": 11
+          },
+          {
+            "id": "k4",
+            "dot": "S",
+            "r": 11
+          },
+          {
+            "id": "k5",
+            "dot": "T",
+            "r": 11
+          },
+          {
+            "id": "shP",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "shS",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "shT",
+            "poly": [
+              "t1",
+              "t2",
+              "t3",
+              "t4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, find them all in one picture: the front of a house. Its corners are points, and its sides are line segments.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find them in a house"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "k5"
+              ],
+              "at": "corners"
+            },
+            {
+              "do": "text",
+              "text": "Corners: points. Sides: segments.",
+              "at": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "wr",
+                "rr",
+                "rl",
+                "wl"
+              ],
+              "at": "sides"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stretch the floor on forever, both ways, and you get a line. The floor is one segment of it.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "ext1",
+                "ext2"
+              ],
+              "at": "Stretch",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "Floor carried on: a line",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "at": "segment"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "What can you say about the two walls?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wl",
+                "wr"
+              ],
+              "at": "walls"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "They go the same way and never meet. Parallel! And each wall meets the floor like a paper corner.",
+          "do": [
+            {
+              "do": "show",
+              "target": "walls",
+              "at": "Parallel"
+            },
+            {
+              "do": "text",
+              "text": "Walls: parallel",
+              "at": "Parallel"
+            },
+            {
+              "do": "show",
+              "target": "shP",
+              "at": "paper"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rP",
+                "rQ"
+              ],
+              "at": "corner"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. Sides are segments, and the same words fit them. Sides that meet at a right angle are perpendicular, like a wall and the floor. Sides that would never meet, however far you carried them on, are parallel, like the two walls.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "wl",
+                "wr",
+                "rr",
+                "rl"
+              ],
+              "at": "Sides",
+              "until": "meet"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rP",
+                "rQ",
+                "floor"
+              ],
+              "at": "right",
+              "until": "Sides",
+              "untilNth": 3
+            },
+            {
+              "do": "text",
+              "text": "Wall and floor: perpendicular",
+              "at": "perpendicular"
+            },
+            {
+              "do": "highlight",
+              "target": "walls",
+              "at": "never"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now what about the corner where a wall meets the roof?",
+          "do": [
+            {
+              "do": "hide",
+              "target": "shP",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "shS",
+              "at": "roof"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "The roof pokes past the paper, so that's obtuse. On both sides.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "oS",
+                "oR"
+              ],
+              "at": "obtuse"
+            },
+            {
+              "do": "text",
+              "text": "Wall and roof: obtuse",
+              "at": "obtuse"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "And what kind of angle is at the peak of the roof?",
+          "do": [
+            {
+              "do": "hide",
+              "target": "shS"
+            },
+            {
+              "do": "show",
+              "target": "shT",
+              "at": "peak"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "It hides under the corner. Acute!",
+          "do": [
+            {
+              "do": "show",
+              "target": "aT",
+              "at": "Acute"
+            },
+            {
+              "do": "text",
+              "text": "Roof peak: acute",
+              "at": "Acute"
+            }
+          ],
+          "pause": 1.51
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -1,
+          6,
+          5.8
+        ],
+        "points": {
+          "V": [
+            0,
+            0
+          ],
+          "E": [
+            5.2,
+            0
+          ],
+          "P": {
+            "on": "c",
+            "deg": 3
+          },
+          "K": [
+            3,
+            2.4
+          ],
+          "Ke": [
+            5.4,
+            2.4
+          ],
+          "Kw": [
+            0.6,
+            2.4
+          ],
+          "Kn": [
+            3,
+            4.8
+          ],
+          "Ks": [
+            3,
+            0
+          ],
+          "M1": [
+            -3.2,
+            3.4
+          ],
+          "M1a": [
+            -0.96,
+            4.52
+          ],
+          "M1b": [
+            -5.44,
+            2.28
+          ],
+          "M2": [
+            -3.2,
+            1.2
+          ],
+          "M2a": [
+            -0.96,
+            2.32
+          ],
+          "M2b": [
+            -5.44,
+            0.08
+          ],
+          "s1": [
+            0,
+            0
+          ],
+          "s2": [
+            3.3,
+            0
+          ],
+          "s3": [
+            3.3,
+            3.7
+          ],
+          "s4": [
+            0,
+            3.7
+          ],
+          "U": [
+            0,
+            3
+          ],
+          "R": [
+            3,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "c",
+            "circle": "V",
+            "r": 5.2
+          },
+          {
+            "id": "sw",
+            "sweep": "P",
+            "r": 100,
+            "start": true
+          },
+          {
+            "id": "low",
+            "vector": [
+              "V",
+              "E"
+            ],
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "top",
+            "vector": [
+              "V",
+              "P"
+            ],
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "R",
+              "V",
+              "U"
+            ],
+            "right": true,
+            "r": 52,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "k1",
+            "vector": [
+              "K",
+              "Ke"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "perp"
+          },
+          {
+            "id": "k2",
+            "vector": [
+              "K",
+              "Kw"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "perp"
+          },
+          {
+            "id": "k3",
+            "vector": [
+              "K",
+              "Kn"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "perp"
+          },
+          {
+            "id": "k4",
+            "vector": [
+              "K",
+              "Ks"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "perp"
+          },
+          {
+            "id": "kmk",
+            "angle": [
+              "Ke",
+              "K",
+              "Kn"
+            ],
+            "right": true,
+            "r": 46,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "q1a",
+            "vector": [
+              "M1",
+              "M1a"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "para"
+          },
+          {
+            "id": "q1b",
+            "vector": [
+              "M1",
+              "M1b"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "para"
+          },
+          {
+            "id": "q2a",
+            "vector": [
+              "M2",
+              "M2a"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "para"
+          },
+          {
+            "id": "q2b",
+            "vector": [
+              "M2",
+              "M2b"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "para"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "First, the ends. A dot on an end means stop. An arrow means it keeps going.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Lines and angles"
+            },
+            {
+              "do": "text",
+              "text": "Dot: stop. Arrow: keeps going.",
+              "at": "dot"
+            },
+            {
+              "do": "highlight",
+              "target": "dV",
+              "at": "dot",
+              "until": "arrow"
+            },
+            {
+              "do": "highlight",
+              "target": "low",
+              "at": "arrow"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the ray swing open one more time. Under the paper. Flush with it. Past it. And flat.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Angle size: how wide it opens, not how long its rays are.",
+              "at": "Watch"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 45,
+              "at": "Under",
+              "dur": 1
+            },
+            {
+              "do": "text",
+              "text": "Narrower than the corner: acute. Fits: right.",
+              "at": "Flush"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 90,
+              "at": "Flush",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "it"
+            },
+            {
+              "do": "hide",
+              "target": "sq",
+              "at": "Past"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 130,
+              "at": "Past",
+              "dur": 1
+            },
+            {
+              "do": "text",
+              "text": "Wider, but not flat: obtuse. Flat: straight.",
+              "at": "Past"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "flat",
+              "dur": 1.4
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lines that cross at that square corner are perpendicular. Lines that lean the same way never meet: they are parallel.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sw",
+                "top",
+                "low",
+                "dV",
+                "sheet"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4"
+              ],
+              "at": "Lines",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "kmk",
+              "at": "square"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "q1a",
+                "q1b",
+                "q2a",
+                "q2b"
+              ],
+              "at": "lean",
+              "dur": 1.2
+            },
+            {
+              "do": "clear",
+              "at": "perpendicular"
+            },
+            {
+              "do": "text",
+              "text": "Square corner: perpendicular",
+              "at": "perpendicular"
+            },
+            {
+              "do": "text",
+              "text": "Same lean, never meet: parallel",
+              "at": "parallel"
+            }
+          ],
+          "pause": 2.4
+        }
+      ]
+    }
+  ]
+}

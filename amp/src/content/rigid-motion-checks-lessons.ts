@@ -186,28 +186,20 @@ export const rigidMotionChecksFacetMappings: FacetMapping[] = [
     templateId: "rigid-motion-measure-verify",
     facetId: facet,
     extent: "partial",
-    rationale:
-      "Measures a segment's length, three points' slopes, two parallel sides' slopes or a triangle's squared sides on integer coordinates before and after a stated translation, reflection or rotation about the origin, then chooses the claim that the motion kept the length, line, parallel pair or right angle. General angles are not measured.",
   },
   {
     templateId: "rigid-motion-property-claims",
     facetId: facet,
     extent: "partial",
-    rationale:
-      "Selects the true statements about a trapezoid's or parallelogram's image: kept lengths and angles, parallel sides, area, parallel to the original side, and orientation, against taxicab lengths, an angle plus the turn and the angle at the wrong corner. The number of true statements is shown.",
   },
   {
     templateId: "rigid-motion-image-check",
     facetId: facet,
     extent: "partial",
-    rationale:
-      "Chooses the one graph whose quadrilateral is congruent in order to a parallelogram, against decoys that change one length, one angle or one parallel pair. The motion is not named, and the true image is a mirror image in a large share of items.",
   },
   {
     templateId: "rigid-motion-image-flaw",
     facetId: facet,
     extent: "partial",
-    rationale:
-      "Chooses the measured fact that settles whether one quadrilateral could be a parallelogram's image: a length, a diagonal or right angle, a parallel pair, or that everything matches. It does not ask the learner to name or perform the motion.",
   },
 ];

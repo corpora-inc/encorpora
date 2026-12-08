@@ -380,45 +380,16 @@ export const regentsAlgebraOneExpressionLessons = [
     noLink: r1NoLink,
   },
 ];
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const fm = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsAlgebraOneExpressionFacetMappings: FacetMapping[] = [
-  fm(
-    "rate-unit-chain",
-    "units-and-precision.core",
-    "Single choice for the unit of a rate after two conversion factors, from length and time units. Does not assess computing the converted value, choosing the factors, or significant digits.",
-  ),
-  fm(
-    "negative-monomial-power",
-    "exponent-laws.core",
-    "Single choice for a monomial with a negative integer coefficient raised to an odd or even power of 2 to 5. Does not assess several variables, negative or zero exponents, or quotients.",
-  ),
-  fm(
-    "combine-unlike-radicals",
-    "rational-exponents.core",
-    "Single choice for a sum of three square-root terms where one simplifies to match another radicand. Does not assess products of radicals, cube roots, rationalizing denominators, or decimal approximations.",
-  ),
-  fm(
-    "complete-square-equation",
-    "complete-square.core",
-    "Single choice for the completed-square form of a monic quadratic equation with an even middle coefficient. Does not assess nonmonic equations, odd middle coefficients, or solving for $x$.",
-  ),
-  fm(
-    "complete-square-step-property",
-    "equation-reasoning.core",
-    "Single choice for the addition or multiplication property of equality justifying a step of completing the square. Does not assess written justification or other properties such as factoring a perfect square.",
-  ),
-  fm(
-    "polynomial-structure",
-    "polynomial-arithmetic.core",
-    "Single choice for the polynomial matching a stated degree, leading coefficient and constant term when the terms are out of order. Does not assess adding or multiplying polynomials, or polynomials in several variables.",
-  ),
+  fm("rate-unit-chain", "units-and-precision.core"),
+  fm("negative-monomial-power", "exponent-laws.core"),
+  fm("combine-unlike-radicals", "rational-exponents.core"),
+  fm("complete-square-equation", "complete-square.core"),
+  fm("complete-square-step-property", "equation-reasoning.core"),
+  fm("polynomial-structure", "polynomial-arithmetic.core"),
 ];

@@ -211,42 +211,30 @@ export const distributionShapeFitFacetMappings: FacetMapping[] = [
     templateId: "distribution-describe-dot-plot",
     facetId: "describe-distributions.core",
     extent: "partial",
-    rationale:
-      "Chooses the center (the middle value), the spread (smallest to largest) and the shape (symmetric, tail toward high or low values, two clusters, flat) of a whole-number dot plot from options. It does not ask the learner to compute a mean or to write a description.",
   },
   {
     templateId: "distribution-match-description",
     facetId: "describe-distributions.core",
     extent: "partial",
-    rationale:
-      "Chooses the dot plot that matches a center, spread and shape description; each other plot differs in exactly one of the three. Selection only.",
   },
   {
     templateId: "distribution-read-description",
     facetId: "describe-distributions.core",
     extent: "partial",
-    rationale:
-      "Chooses the correct and complete center, spread and shape description of a dot plot; each wrong description changes one attribute. Selection only.",
   },
   {
     templateId: "statistical-question-distribution-answer",
     facetId: "describe-distributions.core",
     extent: "partial",
-    rationale:
-      "Identifies the statistical question data were collected to answer and chooses an answer that describes the distribution rather than one number. Selection only; it does not assess writing a statistical question.",
   },
   {
     templateId: "trend-line-best-fit-choice",
     facetId: "scatterplots.trend-line-models",
     extent: "partial",
-    rationale:
-      "Chooses, among four lines on the same linear scatter plot, the one closest to the points with points on both sides. Distractors sit above or below the cloud, tilt too much or too little, connect two dots, stay flat or pass through the origin. It does not ask the learner to draw the line.",
   },
   {
     templateId: "trend-line-fit-assess",
     facetId: "scatterplots.trend-line-models",
     extent: "partial",
-    rationale:
-      "Judges a drawn line's fit by the closeness and balance of the points, including a curved cloud that no straight line fits. Selection only; drawing a trend line is not assessed.",
   },
 ];

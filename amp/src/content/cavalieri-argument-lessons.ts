@@ -159,28 +159,20 @@ export const cavalieriArgumentFacetMappings: FacetMapping[] = [
     templateId: "cavalieri-sphere-argument",
     facetId: gmd,
     extent: "partial",
-    rationale:
-      "The Cavalieri argument for the sphere's volume (hemisphere against a cylinder with a cone removed): justify each step, choose the next step, find the flaw in five student arguments (two with right conclusions), and choose the complete argument. Recognition and completion, not free writing.",
   },
   {
     templateId: "cavalieri-slice-area-check",
     facetId: gmd,
     extent: "partial",
-    rationale:
-      "Computes exact slice areas at a numeric height for the hemisphere and the cylinder with a cone removed, for a pyramid and a cone with equal base and height, and for a hemisphere and a cone whose slices differ, with the conclusion each supports; and the closing volume computation for the sphere. The general-height equality is stated, not derived by the learner.",
   },
   {
     templateId: "cavalieri-other-solids-argument",
     facetId: gmd,
     extent: "partial",
-    rationale:
-      "Chooses the Cavalieri argument for an oblique cylinder, the reason a cone's slices match a pyramid's and its consequence, why two pyramids of a prism's dissection have equal volume, whether slices matching at two heights suffice, the flaw in a claim from equal bases and heights, and the correct statement of the principle.",
   },
   {
     templateId: "cavalieri-other-solids-argument",
     facetId: "cavalieri-principle.core",
     extent: "partial",
-    rationale:
-      "Applies Cavalieri's principle to leaning stacks and oblique cylinders, cones and pyramids, and tests its hypothesis of equal slices at every height.",
   },
 ];

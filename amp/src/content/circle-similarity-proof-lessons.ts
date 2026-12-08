@@ -130,42 +130,30 @@ export const circleSimilarityProofFacetMappings: FacetMapping[] = [
     templateId: "circle-similarity-proof-steps",
     facetId: "circle-similarity.HSG.C.A.1",
     extent: "partial",
-    rationale:
-      "A two-column proof that circle A is similar to circle B by a translation of centers and a dilation by the ratio of the radii, concluding that all circles are similar when the radii are letters; built from banks with false statements and invalid reasons, ordered, or with one line missing. Does not assess a proof written freely without banks.",
   },
   {
     templateId: "circle-similarity-justify-flaw",
     facetId: "circle-similarity.HSG.C.A.1",
     extent: "partial",
-    rationale:
-      "Justify a step of the proof that all circles are similar, find the one step that does not follow among six flaw types (inverted factor, wrong center, example taken as proof, circular reasoning, a translation said to change size, a result taken as a cause), or choose the complete explanation. Does not assess writing the proof.",
   },
   {
     templateId: "circle-similarity-general-map",
     facetId: "circle-similarity.HSG.C.A.1",
     extent: "partial",
-    rationale:
-      "Select every translation and dilation sequence that maps a circle with center (a, b) and radius r onto one with center (c, d) and radius s for every value of the letters, or every statement true for all circle pairs, including concentric circles and equal radii. Does not assess writing the proof.",
   },
   {
     templateId: "circle-similarity-proof-steps",
     facetId: "circle-similarity.core",
     extent: "partial",
-    rationale:
-      "Prove circle similarity with a translation followed by a dilation in a two-column proof. Physical or drawn constructions remain unassessed.",
   },
   {
     templateId: "circle-similarity-justify-flaw",
     facetId: "circle-similarity.core",
     extent: "partial",
-    rationale:
-      "Justify or find the flaw in the translation-and-dilation proof that circles are similar. Physical or drawn constructions remain unassessed.",
   },
   {
     templateId: "circle-similarity-general-map",
     facetId: "circle-similarity.core",
     extent: "partial",
-    rationale:
-      "Choose the translation and dilation sequences that map any circle onto any other, with letters for centers and radii. Physical or drawn constructions remain unassessed.",
   },
 ];
