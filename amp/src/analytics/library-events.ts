@@ -20,8 +20,12 @@ import {
  * scripts/check-bundle-budget.ts). The library's script (web/library-entry.ts)
  * imports only these types.
  *
- * `library_ask_*` are not the app's `ask_*`: those are asks to buy, by
- * moment and persona. The library asks to answer, at `/try-it`.
+ * `library_pitch_*` are the standing pitch on a lesson or film page
+ * (library/pitch.tsx): seen, and each of its links pressed. They are not the
+ * app's `ask_*`, which are asks to buy, by moment and persona.
+ * `library_ask_*` were the once-a-day card the pitch replaced (2026-12-07):
+ * no page sends them now, and the collector still takes them from a page
+ * loaded before, and keeps the rows already stored.
  */
 export const LIBRARY_EVENTS = [
   "library_view",
@@ -30,6 +34,8 @@ export const LIBRARY_EVENTS = [
   "library_ask_view",
   "library_ask_click",
   "library_ask_dismiss",
+  "library_pitch_view",
+  "library_pitch_click",
 ] as const;
 export type LibraryOwnEvent = (typeof LIBRARY_EVENTS)[number];
 
@@ -43,6 +49,8 @@ const film = z
   .max(96)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9-]+)?$/);
 const asked = z.strictObject({ kind });
+/** The page the pitch is on: a lesson or a film, and its skill. */
+const pitched = { kind: z.enum(["skill", "film"]), skill: skill.optional() };
 
 export const libraryPropsSchemas = {
   /** A library page, as it loads. */
@@ -62,10 +70,18 @@ export const libraryPropsSchemas = {
     place: z.enum(["skill", "film"]),
     step: z.enum(["play", "complete"]),
   }),
-  /** The ask card came into view, was followed, or was quieted. */
+  /** The retired ask card came into view, was followed, or was quieted. */
   library_ask_view: asked,
   library_ask_click: asked,
   library_ask_dismiss: asked,
+  /** The pitch came into view: once a page view, as its heading shows. */
+  library_pitch_view: z.strictObject(pitched),
+  /** A link in the pitch pressed: its action (`try`, the free assessment
+   * at `/try-it`), the guarantee (`refund`) or education funds (`funds`). */
+  library_pitch_click: z.strictObject({
+    ...pitched,
+    target: z.enum(["try", "funds", "refund"]),
+  }),
 } as const satisfies Record<LibraryOwnEvent, z.ZodType>;
 
 /** `try_click` from a library page: where the hand-off sat, and the skill

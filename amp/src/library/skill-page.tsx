@@ -23,21 +23,15 @@ import { ExampleSheet, ReferenceSheet, ShortSheet } from "./lesson-sheet";
 import { LessonSheet } from "../content/LessonSheet";
 import { shareMathPaths } from "./math-paths";
 import { markPaper } from "./paper";
-import {
-  AskSlot,
-  LibraryDocument,
-  TryLink,
-  visitAnswersWord,
-  type LibraryAssets,
-  type ShareImage,
-} from "./shell";
+import { LibraryDocument, type LibraryAssets, type ShareImage } from "./shell";
+import { Pitch } from "./pitch";
 import { skillPageData } from "./structured-data";
 
 /*
  * A skill's page, `/pathways/<skill>` (design §2.1): the lesson, worked
  * examples, the skill's film when it has one, three problems
- * to try with "Check" panels, the hand-off to `/try-it`, the ask slot, and
- * the skill's neighbors. All of it is in the HTML, with math typeset at
+ * to try with "Check" panels, the pitch (what AMP adds, and the hand-off to
+ * `/try-it`), and the skill's neighbors. All of it is in the HTML, with math typeset at
  * build time; the page loads no app code.
  */
 
@@ -235,13 +229,6 @@ function TryThese({ problems }: { problems: GeneratedProblem[] }) {
           </li>
         ))}
       </ol>
-      <div className="library-handoff">
-        <p>
-          AMP grades each answer and picks the next one. Answer{" "}
-          {visitAnswersWord()}, with no account.
-        </p>
-        <TryLink place="page" />
-      </div>
     </section>
   );
 }
@@ -302,7 +289,7 @@ export function SkillPageView({ page }: { page: SkillPage }) {
       </section>
       {examples.length > 0 && <Examples examples={examples} />}
       <TryThese problems={problems} />
-      <AskSlot heading="Practice this with AMP." />
+      <Pitch kind="skill" skillId={page.skill.id} />
       <Neighbors page={page} />
       <p className="library-map">
         <a
