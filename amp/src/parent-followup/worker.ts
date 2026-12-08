@@ -7,11 +7,12 @@ import {
   ACQUISITION_INTENTS,
   DEFAULT_STAGES,
   TEMPLATE_VERSIONS,
+  isReminder,
   type AutomaticStage,
   type MailPersona,
 } from "./contracts.js";
 import { FREE_ONLINE_PROBLEMS } from "../learning/free-allowance.js";
-import { PURCHASED } from "./audience.js";
+import { ACCOUNT_ACTIVITY, INVOICE_STARTED, PURCHASED } from "./audience.js";
 import {
   OffersUnavailable,
   serverOffers,
@@ -27,9 +28,10 @@ import {
   type MailContent,
 } from "./mail.js";
 import { accountProgram } from "./program.js";
-import { firstSession, learnerProgress } from "./summary.js";
+import { firstSession, learnerProgress, nextSkill } from "./summary.js";
 import { FIRST_RESULT_MIN_ANSWERS } from "./planner.js";
 import {
+  MAIL_CAP,
   MAIL_RECHECK_MINUTES,
   lastMail,
   mailLockKey,
@@ -130,6 +132,35 @@ const ROW = `SELECT o.*,p.email,p.unsubscribe_token,p.unsubscribed_at,
 
 type Row = Record<string, any>;
 
+/** What a reminder's stops read beyond `ROW` (contracts.ts
+ * `REMINDER_STAGES`), in a query of their own, so the other stages' rows
+ * are read as before:
+ * - `answered_since`: an answer of the account's real learners after the
+ *   row's moment (a quiet note's last answer);
+ * - `recent_hand`: a hand message sent in the last 3 days (the weekly, a
+ *   hand follow-up or reply), the nudge's own rule for hand mail;
+ * - `hand_since`: a hand message sent or reserved after the row's moment
+ *   (the free-start-finished note's send);
+ * - `invoice_started`: an education-funds invoice started (audience.ts). */
+async function withReminderFacts(db: Pool | PoolClient, row: Row) {
+  if (!isReminder(row.stage)) return row;
+  const facts = (
+    await db.query(
+      `SELECT
+         EXISTS(SELECT 1 FROM ${ACCOUNT_ACTIVITY("'amp|'||o.user_id")} t WHERE t.at>o.moment_at) AS answered_since,
+         EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND m.channel<>'app'
+           AND m.status='sent' AND m.sent_at>now()-interval '3 days') AS recent_hand,
+         EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND m.channel<>'app'
+           AND m.status IN ('sent','sending') AND COALESCE(m.sent_at,m.claimed_at)>o.moment_at) AS hand_since,
+         ${INVOICE_STARTED("'amp|'||o.user_id", "p.email")} AS invoice_started
+       FROM amp_parent_followup_outbox o JOIN amp_parent_followups p ON p.user_id=o.user_id
+       WHERE o.id=$1`,
+      [row.id],
+    )
+  ).rows[0];
+  return { ...row, ...facts };
+}
+
 /** Why a row may not send, or null. The order is the order a reviewer asks.
  * `stages` are the stages switched on (`followupStages`): a row of any
  * other stage stops as `stage-off`, whatever approval its template has. */
@@ -201,6 +232,29 @@ export function stopReason(
     if (row.purchased) return "purchased";
     if (row.category && row.category !== "prospect") return "not-a-prospect";
   }
+  // The reminders: a prospect's parent or "myself" account that has not
+  // paid (docs/parent-signup.md, "Reminders"). Their facts come from
+  // `withReminderFacts`; the cap is read under the address's lock.
+  if (isReminder(stage)) {
+    if (persona === "tutor" || persona === "teacher" || persona === "school")
+      return "not-for-persona";
+    if (!row.learner) return "learner-deleted";
+    if (row.purchased) return "purchased";
+    if (row.category && row.category !== "prospect") return "not-a-prospect";
+    if (stage === "after_trial") {
+      if (row.invoice_started) return "invoice-started";
+      if (row.hand_since) return "hand-message-since";
+    } else {
+      if (row.answered_since) return "answered-since";
+      if (row.learner_free_used >= FREE_ONLINE_PROBLEMS)
+        return "free-start-finished";
+      if (row.recent_hand) return "recent-mail";
+      // Never a button that fails: the workbook note goes only while the
+      // learner has a free workbook to print (learning/free-allowance.ts).
+      if (stage === "quiet_workbook" && row.free_workbooks_used >= 5)
+        return "no-workbook-left";
+    }
+  }
   if (row.attempts >= 8) return "attempts-exhausted";
   if (
     row.first_dispatch_at &&
@@ -247,15 +301,15 @@ async function compose(
     const fundsProgram = prospect
       ? await accountProgram(db, row.user_id)
       : null;
-    // The offers decide the price and the way to pay: always for the end of
-    // the free start, for the progress note when a funds program may be on
-    // sale. Never read here: under the address's lock no network call waits.
-    const needed = stage === "trial_end" || fundsProgram !== null;
+    // The offers decide the price and the way to pay: for the end of the
+    // free start, and for a prospect's progress note, which states the price
+    // once. Never read here: under the address's lock no network call waits.
+    const needed = stage === "trial_end" || prospect;
     if (needed && !read) throw new OffersUnavailable("not-read");
     if (needed && read instanceof OffersUnavailable) throw read;
     const offers = needed ? (read as PlanOffers) : null;
-    // Never the end of the free start without a price.
-    if (stage === "trial_end" && !saleOf(offers, fundsProgram).price)
+    // Never a price note without a price.
+    if (needed && !saleOf(offers, fundsProgram).price)
       throw new OffersUnavailable("nothing-on-sale");
     const note = {
       persona,
@@ -279,8 +333,63 @@ async function compose(
               prospect && numbers
                 ? Math.max(0, FREE_ONLINE_PROBLEMS - row.learner_free_used)
                 : null,
+            next: numbers ? await nextSkill(db, row.learner) : null,
           }
         : { stage, ...note, offers: offers! };
+  } else if (stage === "come_back" || stage === "after_trial") {
+    const own = row.learner_adult === true;
+    const numbers = own || (await providerDisclosed(db));
+    // The way to pay is the note after the free start's alone.
+    const fundsProgram =
+      stage === "after_trial" && prospect
+        ? await accountProgram(db, row.user_id)
+        : null;
+    const note = {
+      persona,
+      firstName,
+      own,
+      learnerName:
+        numbers && !own && !row.learner_name_pending
+          ? clearFirstName(row.learner_name)
+          : null,
+      prospect,
+      fundsProgram,
+    };
+    if (stage === "come_back")
+      content = {
+        stage,
+        ...note,
+        progress: numbers ? await learnerProgress(db, row.learner) : null,
+        next: numbers ? await nextSkill(db, row.learner) : null,
+        freeLeft: numbers
+          ? Math.max(0, FREE_ONLINE_PROBLEMS - row.learner_free_used)
+          : null,
+      };
+    else {
+      // How to pay, with a price: never without one, as at the free start's
+      // end. Read before the transaction, like the others.
+      if (!read) throw new OffersUnavailable("not-read");
+      if (read instanceof OffersUnavailable) throw read;
+      if (!saleOf(read, fundsProgram).price)
+        throw new OffersUnavailable("nothing-on-sale");
+      content = { stage, ...note, progress: null, offers: read };
+    }
+  } else if (stage === "quiet_workbook") {
+    const own = row.learner_adult === true;
+    const numbers = own || (await providerDisclosed(db));
+    content = {
+      stage,
+      persona,
+      firstName,
+      own,
+      learnerName:
+        numbers && !own && !row.learner_name_pending
+          ? clearFirstName(row.learner_name)
+          : null,
+      workbooksLeft: numbers ? Math.max(0, 5 - row.free_workbooks_used) : null,
+      workbookUrl: new URL(`/learners/${row.learner}/workbooks`, config.origin)
+        .href,
+    };
   } else if (stage === "welcome") {
     content = {
       stage,
@@ -360,16 +469,22 @@ async function recordClaim(
  * tests of the switched-off path; the job passes nothing and gets
  * `ACQUISITION_MAIL_LIVE`. `stages` are the stages switched on (the job
  * passes `followupStages(env)`; nothing means `DEFAULT_STAGES`). `offers`
- * reads the plans on sale for the free-start-finished note (default: the
- * AMP server at `config.origin`). */
+ * reads the plans on sale for the notes with a price (default: the AMP
+ * server at `config.origin`). `tally`, when given, hears what became of each
+ * row with the row's stage (the job's line counts them by stage). */
 export interface DeliveryOptions {
   live?: boolean;
   stages?: readonly AutomaticStage[];
   offers?: OffersReader;
+  tally?: (stage: string, delivery: Delivery) => void;
 }
 
 /** The stages whose words read the plans on sale. */
-const OFFER_STAGES: readonly AutomaticStage[] = ["progress", "trial_end"];
+const OFFER_STAGES: readonly AutomaticStage[] = [
+  "progress",
+  "trial_end",
+  "after_trial",
+];
 
 /** The plans on sale when a row that may need them is due, read outside any
  * transaction; the reason when they could not be read; null when no such row
@@ -401,11 +516,26 @@ export async function deliverParentFollowup(
   pool: Pool,
   config: MailConfig,
   send: Transport,
+  options: DeliveryOptions = {},
+): Promise<Delivery | false> {
+  let stage: string | null = null;
+  const delivery = await deliverOne(pool, config, send, options, (claimed) => {
+    stage = claimed;
+  });
+  if (delivery && stage && options.tally) options.tally(stage, delivery);
+  return delivery;
+}
+
+async function deliverOne(
+  pool: Pool,
+  config: MailConfig,
+  send: Transport,
   {
     live = ACQUISITION_MAIL_LIVE,
     stages = DEFAULT_STAGES,
     offers = serverOffers(config.origin),
-  }: DeliveryOptions = {},
+  }: DeliveryOptions,
+  claimed: (stage: string) => void,
 ): Promise<Delivery | false> {
   // The plans on sale are read here, before the transaction, never under a
   // row's lock or the address's: only when a progress or free-start-finished
@@ -415,16 +545,18 @@ export async function deliverParentFollowup(
   let job;
   try {
     await db.query("BEGIN");
-    const row = (
+    const claim = (
       await db.query(`${ROW}
       WHERE o.accepted_at IS NULL AND o.stopped_at IS NULL AND o.available_at<=now()
         AND (o.lease_until IS NULL OR o.lease_until<=now())
       ORDER BY o.available_at,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED`)
     ).rows[0];
-    if (!row) {
+    if (!claim) {
       await db.query("COMMIT");
       return false;
     }
+    claimed(claim.stage);
+    const row = await withReminderFacts(db, claim);
     const reason = stopReason(row, live, stages);
     if (reason) {
       await db.query(
@@ -445,18 +577,33 @@ export async function deliverParentFollowup(
     await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
       mailLockKey(row.email),
     ]);
+    // A reminder also reads how many messages the person had lately: the
+    // cap (`MAIL_CAP`) stops it, under the same lock, before any wait.
+    const reminder = isReminder(row.stage);
     const ledger = (
       await db.query(
-        `SELECT mail.last_at,mail.in_flight,now() AS now,
+        `SELECT mail.last_at,mail.in_flight,${reminder ? "mail.recent," : ""}now() AS now,
            EXISTS(SELECT 1 FROM amp_parent_followup_outbox s JOIN amp_parent_followups sp ON sp.user_id=s.user_id
              WHERE s.id<>o.id AND (s.user_id=o.user_id OR lower(sp.email)=lower(p.email)) AND s.stage=ANY($2::text[])
                AND s.accepted_at IS NULL AND s.stopped_at IS NULL AND s.available_at<=now()) AS earlier_due
          FROM amp_parent_followup_outbox o JOIN amp_parent_followups p ON p.user_id=o.user_id
-         CROSS JOIN LATERAL ${lastMail("o.user_id", "p.email", { exceptOutbox: "o.id" })} mail
+         CROSS JOIN LATERAL ${lastMail("o.user_id", "p.email", { exceptOutbox: "o.id", ...(reminder ? { recent: true } : {}) })} mail
          WHERE o.id=$1`,
         [row.id, stagesBefore(row.stage)],
       )
     ).rows[0];
+    if (reminder && ledger.recent >= MAIL_CAP) {
+      await db.query(
+        "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='mail-cap',lease_until=NULL WHERE id=$1",
+        [row.id],
+      );
+      await db.query(
+        "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
+        [row.id],
+      );
+      await db.query("COMMIT");
+      return { stopped: "mail-cap" };
+    }
     const wait = mailWait({
       lastAt: ledger.last_at,
       inFlight: ledger.in_flight,
@@ -514,13 +661,14 @@ export async function deliverParentFollowup(
   }
   // Recheck immediately before dispatch: the row's own gates, read again. An
   // in-flight request cannot be recalled.
-  const again = (
+  const fresh = (
     await pool.query(
       `${ROW} WHERE o.id=$1 AND o.lease_id=$2
       AND o.lease_until>now()+interval '15 seconds' AND o.accepted_at IS NULL AND o.stopped_at IS NULL`,
       [job.id, job.lease],
     )
   ).rows[0];
+  const again = fresh && (await withReminderFacts(pool, fresh));
   if (!again || stopReason(again, live, stages)) {
     await pool.query(
       "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='preferences-changed',lease_until=NULL WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL",
@@ -581,9 +729,13 @@ export async function deliverDue(
     log = (line: string) => console.error(line),
     stages,
     offers = serverOffers(config.origin),
+    byStage,
   }: {
     limit?: number;
     log?: (line: string) => void;
+    /** Filled, when given, with what became of each stage's rows: the job's
+     * line reports it. */
+    byStage?: Record<string, StageCounts>;
   } & Pick<DeliveryOptions, "stages" | "offers"> = {},
 ) {
   const run = {
@@ -601,6 +753,7 @@ export async function deliverDue(
       delivery = await deliverParentFollowup(pool, config, send, {
         stages,
         offers,
+        ...(byStage ? { tally: tallyInto(byStage) } : {}),
       });
     } catch (error) {
       if (!(error instanceof ProviderSetupError)) throw error;
@@ -629,6 +782,32 @@ export async function deliverDue(
   }
   return run;
 }
+/** What became of one stage's rows in a run. */
+export type StageCounts = {
+  sent: number;
+  unclear: number;
+  stopped: Record<string, number>;
+  deferred: Record<string, number>;
+};
+const tallyInto =
+  (byStage: Record<string, StageCounts>) =>
+  (stage: string, delivery: Delivery) => {
+    const counts = (byStage[stage] ??= {
+      sent: 0,
+      unclear: 0,
+      stopped: {},
+      deferred: {},
+    });
+    if ("sent" in delivery) counts.sent++;
+    else if ("unclear" in delivery) counts.unclear++;
+    else if ("deferred" in delivery)
+      counts.deferred[delivery.deferred] =
+        (counts.deferred[delivery.deferred] ?? 0) + 1;
+    else
+      counts.stopped[delivery.stopped] =
+        (counts.stopped[delivery.stopped] ?? 0) + 1;
+  };
+
 export function resendTransport(config: MailConfig): Transport {
   return async (mail, id) => {
     const response = await fetch("https://api.resend.com/emails", {

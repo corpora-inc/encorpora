@@ -2,7 +2,10 @@ import { createDatabasePool } from "../src/server/database.js";
 import { followupConfiguration } from "../src/parent-followup/mail.js";
 import { followupStages } from "../src/parent-followup/contracts.js";
 import { deliverDue, resendTransport } from "../src/parent-followup/worker.js";
-import { planFollowups } from "../src/parent-followup/planner.js";
+import {
+  planFollowups,
+  planReminders,
+} from "../src/parent-followup/planner.js";
 import { readBack, resendLookup } from "../src/parent-followup/readback.js";
 const config = followupConfiguration(process.env);
 // The stages switched on: the three that went live unless
@@ -22,9 +25,15 @@ try {
   );
   // Queue what is due, then deliver. A row that may not go stops unsent
   // with its reason (worker.ts `stopReason`).
-  const planned = await planFollowups(pool, { stages });
+  const planned = {
+    ...(await planFollowups(pool, { stages })),
+    ...(await planReminders(pool, { stages })),
+  };
+  // What became of each stage's rows, for the line below.
+  const byStage = {};
   const run = await deliverDue(pool, config, resendTransport(config), {
     stages,
+    byStage,
   });
   // Then read back bounces and complaints (readback.ts): after sending, so a
   // slow or failing lookup never holds a send back.
@@ -47,6 +56,7 @@ try {
       stages,
       planned,
       ...run,
+      byStage,
       readback,
     }),
   );

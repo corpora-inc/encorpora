@@ -6,7 +6,7 @@ import {
   TEMPLATE_VERSIONS,
   type AutomaticStage,
 } from "./contracts.js";
-import { PURCHASED } from "./audience.js";
+import { ACCOUNT_ACTIVITY, PURCHASED } from "./audience.js";
 import { MAIL_GAP, lastMail } from "./ledger.js";
 
 /*
@@ -223,5 +223,101 @@ export async function planFollowups(
     firstResult: firstResult.rowCount ?? 0,
     progress: progress.rowCount ?? 0,
     trialEnd: trialEnd.rowCount ?? 0,
+  };
+}
+
+/** How long a learner's account is quiet before each reminder: the
+ * come-back note at 3 days, the workbook note at 7 (docs/parent-signup.md,
+ * "Reminders"). The note after a finished free start comes 3 days after the
+ * free-start-finished note was sent. */
+export const COME_BACK_HOURS = 72;
+export const QUIET_WORKBOOK_HOURS = 7 * 24;
+export const AFTER_TRIAL_HOURS = 72;
+
+/** One quiet reminder (`come_back`, `quiet_workbook`): due `hours` after the
+ * account's last answer (any of its real learners, in the app or entered
+ * from a workbook, or a skip), about the most recently active learner who
+ * has reached a first result and still has free problems; never an account
+ * with paid or granted access. The moment (`moment_at`) is that last
+ * answer: one after it stops the row (worker.ts). */
+const quietPlan = (stage: "come_back" | "quiet_workbook", hours: number) =>
+  `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,learner_id,available_at,send_by,moment_at)
+     SELECT gen_random_uuid(),x.user_id,'${stage}',$1,x.learner_id,${AVAILABLE("x.due")},x.due+interval '24 hours',x.last_at
+     FROM (
+       SELECT DISTINCT ON (p.user_id) p.user_id,p.email,l.id AS learner_id,q.last_at,
+         q.last_at+interval '${hours} hours' AS due
+       FROM amp_parent_followups p
+       JOIN amp_acquisition_contacts c USING(user_id)
+       CROSS JOIN LATERAL (SELECT max(t.at) AS last_at FROM ${ACCOUNT_ACTIVITY("'amp|'||p.user_id")} t) q
+       JOIN amp_learners l ON l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used<$2
+       CROSS JOIN LATERAL (
+         SELECT count(*)::int AS answers,max(a.created_at) AS own_last FROM amp_attempts a WHERE a.learner_id=l.id
+       ) n
+       WHERE p.unsubscribed_at IS NULL AND n.answers>=$3
+         AND q.last_at+interval '${hours} hours'<=now()
+         AND q.last_at+interval '${hours} hours'>now()-interval '24 hours'
+         AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage='${stage}')
+         AND NOT ${PURCHASED("'amp|'||p.user_id")}
+         AND ${DELIVERABLE("p.user_id")}
+       ORDER BY p.user_id,n.own_last DESC
+     ) x
+     CROSS JOIN LATERAL ${lastMail("x.user_id", "x.email")} mail
+     ON CONFLICT (user_id,stage) DO NOTHING`;
+
+/**
+ * Queues the reminders that are due, each only while switched on: the
+ * come-back note (3 quiet days), the workbook note (7 quiet days) and the
+ * note after a finished free start (3 days after it was sent). Separate from
+ * `planFollowups`, whose statements and counts stay as they were; the job
+ * runs both. Like the others, only a recent moment (within 24 hours) is
+ * queued, so switching one on never reaches back.
+ */
+export async function planReminders(
+  pool: Pool,
+  {
+    stages = DEFAULT_STAGES,
+  }: {
+    stages?: readonly AutomaticStage[];
+  } = {},
+) {
+  const on = (stage: AutomaticStage) => stages.includes(stage);
+  const quiet = (stage: "come_back" | "quiet_workbook", hours: number) =>
+    !on(stage)
+      ? none
+      : pool.query(quietPlan(stage, hours), [
+          TEMPLATE_VERSIONS[stage],
+          FREE_ONLINE_PROBLEMS,
+          FIRST_RESULT_MIN_ANSWERS,
+        ]);
+  const comeBack = await quiet("come_back", COME_BACK_HOURS);
+  const quietWorkbook = await quiet("quiet_workbook", QUIET_WORKBOOK_HOURS);
+  // After the free start: 3 days after the free-start-finished note was
+  // accepted, about its learner; never an account with paid or granted
+  // access. The moment is that send: a hand message after it stops the row.
+  const afterTrial = !on("after_trial")
+    ? none
+    : await pool.query(
+        `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,learner_id,available_at,send_by,moment_at)
+     SELECT gen_random_uuid(),x.user_id,'after_trial',$1,x.learner_id,${AVAILABLE("x.due")},x.due+interval '24 hours',x.sent_at
+     FROM (
+       SELECT t.user_id,p.email,t.learner_id,t.accepted_at AS sent_at,
+         t.accepted_at+interval '${AFTER_TRIAL_HOURS} hours' AS due
+       FROM amp_parent_followup_outbox t
+       JOIN amp_parent_followups p ON p.user_id=t.user_id
+       WHERE t.stage='trial_end' AND t.accepted_at IS NOT NULL AND t.template_version IS NOT NULL
+         AND p.unsubscribed_at IS NULL
+         AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=t.user_id AND o.stage='after_trial')
+         AND NOT ${PURCHASED("'amp|'||t.user_id")}
+         AND ${DELIVERABLE("t.user_id")}
+     ) x
+     CROSS JOIN LATERAL ${lastMail("x.user_id", "x.email")} mail
+     WHERE x.due<=now() AND x.due>now()-interval '24 hours'
+     ON CONFLICT (user_id,stage) DO NOTHING`,
+        [TEMPLATE_VERSIONS.after_trial],
+      );
+  return {
+    comeBack: comeBack.rowCount ?? 0,
+    quietWorkbook: quietWorkbook.rowCount ?? 0,
+    afterTrial: afterTrial.rowCount ?? 0,
   };
 }

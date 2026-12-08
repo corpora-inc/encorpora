@@ -141,10 +141,10 @@ test("the picture is cells, its words are the text and the label", () => {
   assert.doesNotMatch(email.html, /amp-c-band-algebra/);
 });
 
-test("only the progress and free-start-finished notes carry the picture", () => {
+test("only the progress, free-start-finished and come-back notes carry the picture", () => {
   for (const { id, email } of followupPreviews()) {
     const picture =
-      /-(progress|trial-end)-/.test(id) && !id.includes("no-numbers");
+      /-(progress|trial-end|come-back)-/.test(id) && !id.includes("no-numbers");
     assert.equal(/amp-c-/.test(email.html), picture, id);
     // Well under Gmail's clipping at 102 KB.
     assert.ok(Buffer.byteLength(email.html) < 80_000, `${id} size`);

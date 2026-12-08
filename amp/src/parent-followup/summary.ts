@@ -208,3 +208,31 @@ export async function learnerProgress(
     overall: dashboardLevel(stored?.latest?.overall),
   };
 }
+
+/**
+ * The skill AMP has up next for a learner, by its title, or null. Practice
+ * plans the next problem as soon as an answer is recorded
+ * (server/practice-serve.ts `serveBatch`), so the newest problem practice
+ * served, still unanswered and unskipped, is the one on screen when the
+ * learner stopped: the app's own "Up next" (features/level/FirstResult) is
+ * its skill. Null when practice has nothing open (the newest served problem
+ * was answered or skipped, or none was served). A learner who returns in a
+ * new tab is served a problem planned then, from the same level and
+ * evidence, so the mail says it was up next, never that it will be.
+ */
+export async function nextSkill(
+  db: Pool | PoolClient,
+  learnerId: string,
+): Promise<string | null> {
+  const open = await db.query<{ skill: string | null }>(
+    `SELECT CASE WHEN NOT COALESCE((i.content->>'skipped')::boolean,false)
+         AND NOT EXISTS(SELECT 1 FROM amp_attempts a WHERE a.problem_id=i.id)
+       THEN i.content->'public'->>'skillId' END AS skill
+       FROM amp_instances i
+       WHERE i.learner_id=$1 AND i.content ? 'selection'
+       ORDER BY i.created_at DESC LIMIT 1`,
+    [learnerId],
+  );
+  const id = open.rows[0]?.skill;
+  return id ? (skills.find((skill) => skill.id === id)?.title ?? null) : null;
+}
