@@ -178,16 +178,22 @@ def solve_substitute(prompt):
     if area:
         require(_unit_family(area[2]) == area[3], 'Area unit does not match the side')
         return 6 * _side_value(area[1]) ** 2
-    cost = re.fullmatch(
-        r'The cost in dollars is \$C=(\d+)n\^\{([23])\}(?:\+(\d*)n)\+(\d+)\$, where \$n\$ is the number of (posters|tickets|banners|displays)\. Find \$C\$ when \$n=(\d+)\$\.',
+    soil = re.fullmatch(
+        rf'Potting soil costs (\d+(?:\.\d\d)?) dollars per cubic foot\. The cost in dollars to fill a cube-shaped planter is \$C=ps\^\{{3}}\$, where \$p\$ is the price per cubic foot and \$s\$ is the side length in feet\. Find \$C\$ for a planter with side length {SIDE_INNER} (foot|feet)\.',
         prompt,
     )
-    if cost:
-        coefficient, exponent, middle, constant, _noun, input_value = cost.groups()
-        a, e, b, c, n = int(coefficient), int(exponent), int(middle or '1'), int(constant), int(input_value)
-        require(2 <= a <= 6 and 1 <= b <= 6 and 1 <= c <= 6 and 2 <= n <= 6, 'Pricing numbers outside the family')
-        require(not (e == 2 and n == 2), 'Exponent-as-multiplication matches the power')
-        return F(a * n ** e + b * n + c)
+    paint = re.fullmatch(
+        rf'Paint costs (\d+(?:\.\d\d)?) dollars per square foot of surface\. The cost in dollars to paint all six faces of a cube-shaped box is \$C=6ps\^\{{2}}\$, where \$p\$ is the price per square foot and \$s\$ is the side length in feet\. Find \$C\$ for a box with side length {SIDE_INNER} (foot|feet)\.',
+        prompt,
+    )
+    if soil or paint:
+        found = soil or paint
+        price, side = F(found[1]), _side_value(found[2])
+        require(found[3] == ('feet' if side > 1 else 'foot'), 'Side unit number')
+        cost = price * side ** 3 if soil else 6 * price * side ** 2
+        require((cost * 100).denominator == 1, 'Cost is not whole cents')
+        require(1 <= cost <= 200, 'Cost outside a household purchase')
+        return cost
     raise ValueError(f'Unsupported or ambiguous public wording: {prompt}')
 
 
@@ -351,7 +357,8 @@ def review_algebra_fixtures():
     power_cases = [
         (public('substitute-linear-expression', r'A cube has side length $\frac{1}{2}$ centimeter. Its volume is $V=s^{3}$. What is its volume, in cubic centimeters?'), F(1, 8)),
         (public('substitute-linear-expression', r'A cube has side length $\frac{1}{2}$ meter. Its surface area is $A=6s^{2}$. What is its surface area, in square meters?'), F(3, 2)),
-        (public('substitute-linear-expression', r'The cost in dollars is $C=2n^{2}+3n+4$, where $n$ is the number of displays. Find $C$ when $n=3$.'), F(31)),
+        (public('substitute-linear-expression', r'Potting soil costs 2.40 dollars per cubic foot. The cost in dollars to fill a cube-shaped planter is $C=ps^{3}$, where $p$ is the price per cubic foot and $s$ is the side length in feet. Find $C$ for a planter with side length $\frac{3}{2}$ feet.'), F(81, 10)),
+        (public('substitute-linear-expression', r'Paint costs 0.75 dollars per square foot of surface. The cost in dollars to paint all six faces of a cube-shaped box is $C=6ps^{2}$, where $p$ is the price per square foot and $s$ is the side length in feet. Find $C$ for a box with side length $2$ feet.'), F(18)),
     ]
     for given, expected in power_cases:
         require(solve_algebra(given) == expected, f'Power-formula fixture failed: {given}')

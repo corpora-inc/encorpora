@@ -227,21 +227,37 @@ test("cube and pricing formulas evaluate the power before the other operations",
     assert.equal(gradeAnswer(problem, problem.answer), true);
     assert.equal(gradeAnswer(problem, problem.public.prompt.match(/\$(\d+(?:\.\d+)?)\$/)?.[1] ?? "0"), false);
     if (task === "power-formula-value") {
-      const found = /\$C=(\d+)n\^\{([23])\}(?:\+(\d*)n)\+(\d+)\$/.exec(problem.public.prompt);
-      assert.ok(found, problem.public.prompt);
-      const a = Number(found![1]);
-      const e = Number(found![2]);
-      const b = found![3] === "" ? 1 : Number(found![3]);
-      const c = Number(found![4]);
-      const n = Number(/\$n=(\d+)\$/.exec(problem.public.prompt)![1]);
-      const key = a * n ** e + b * n + c;
-      assert.equal(problem.answer, String(key));
-      assert.ok(key <= 1000);
-      assert.notEqual((a * n) ** e + b * n + c, key);
-      assert.notEqual(a * (n ** e + b * n + c), key);
-      assert.notEqual(a * (n * e) + b * n + c, key);
-      for (const shown of [a, b, c, n, e])
-        assert.equal(gradeAnswer(problem, String(shown)), false, `${shown} echoes ${key}`);
+      // Soil for a cube planter (C = ps^3) or paint for a cube box (C = 6ps^2).
+      const prompt = problem.public.prompt;
+      const found = /costs (\d+(?:\.\d\d)?) dollars per (cubic|square) foot/.exec(prompt);
+      assert.ok(found, prompt);
+      const cubic = found![2] === "cubic";
+      assert.ok(prompt.includes(cubic ? "$C=ps^{3}$" : "$C=6ps^{2}$"), prompt);
+      assert.ok(cubic ? /cube-shaped planter/.test(prompt) : /six faces of a cube-shaped box/.test(prompt));
+      const priceCents = Math.round(Number(found![1]) * 100);
+      const side = sideOf(prompt);
+      assert.match(prompt, side.n > side.d ? /\$ feet\.$/ : /\$ foot\.$/);
+      const top = cubic ? priceCents * side.n ** 3 : 6 * priceCents * side.n ** 2;
+      const bottom = cubic ? side.d ** 3 : side.d ** 2;
+      assert.equal(top % bottom, 0, `not whole cents: ${prompt}`);
+      const cents = top / bottom;
+      assert.ok(cents >= 100 && cents <= 20000, `${cents} cents: ${prompt}`);
+      assert.equal(Number(problem.answer), cents / 100);
+      assert.match(problem.answer, /^\d+(\.\d\d?)?$/);
+      assert.equal(gradeAnswer(problem, (cents / 100).toFixed(2)), true);
+      assert.equal(problem.public.response.label, "Cost in dollars");
+      // The coefficient inside the power, or a missing power, gives another value.
+      const s = side.n / side.d;
+      const p = priceCents / 100;
+      const wrong = cubic ? [(p * s) ** 3, 3 * p * s, p * s * s] : [p * (6 * s) ** 2, 6 * p * s, 6 * p * s ** 3];
+      for (const value of wrong) assert.ok(Math.abs(value - cents / 100) > 1e-9, prompt);
+      for (const shown of [found![1], cubic ? "3" : "6", "2"])
+        assert.equal(gradeAnswer(problem, shown), false, `${shown} echoes ${problem.answer}`);
+      assert.equal(gradeAnswer(problem, rational(side.n, side.d)), false);
+      assert.match(
+        problem.explanation.at(-1)!,
+        new RegExp(`costs ${(cents / 100).toFixed(cents % 100 ? 2 : 0).replace(".", "\\.")} dollars?\\.$`),
+      );
     } else {
       const side = sideOf(problem.public.prompt);
       const key = task === "cube-volume"

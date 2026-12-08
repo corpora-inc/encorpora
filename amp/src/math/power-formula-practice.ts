@@ -5,9 +5,8 @@ import { defineAxis, surfaceStream } from "./variation/axes";
  * Power-formula substitution on `substitute-linear-expression`.
  * Legacy keeps the original linear generator and its random stream.
  *
- * The power's coefficient starts at 2: a coefficient of 1 makes
- * (1·n)^e the same as 1·n^e. Exponent 2 with n = 2 is excluded because
- * reading the exponent as multiplication then gives n·2 = n^2.
+ * `power-formula-value` is a cost formula with a power: soil for a
+ * cube-shaped planter or paint for a cube-shaped box (see `pricing`).
  */
 export const substituteTaskAxes = {
   task: defineAxis(
@@ -161,83 +160,132 @@ function cube(
   };
 }
 
-interface Pricing {
-  a: number;
-  e: 2 | 3;
-  b: number;
-  c: number;
+/**
+ * A cost formula with a power, in a context where the power is natural:
+ * soil to fill a cube-shaped planter at a price per cubic foot, C = ps^3,
+ * or paint for all six faces of a cube-shaped box at a price per square
+ * foot, C = 6ps^2. The price is at least 2 in the fill formula and the
+ * paint formula leads with 6, so putting the coefficient inside the power
+ * always changes the value. Totals are whole cents from 1 to 200 dollars.
+ */
+type CostContext = "fill" | "paint";
+
+/** Prices in cents. */
+const FILL_PRICES = [240, 320, 400, 480, 600, 640, 800, 960] as const;
+const PAINT_PRICES = [25, 50, 75, 125, 150, 200] as const;
+const FILL_SIDES = SIDES.filter((s) => s.n / s.d <= 3);
+const PAINT_SIDES = SIDES.filter((s) => s.n / s.d <= 4);
+
+export interface CostDraw {
+  context: CostContext;
+  /** Price in cents per cubic or square foot. */
+  price: number;
   n: number;
+  d: number;
 }
 
-const formulaTex = (p: Pricing) =>
-  `${p.a}n^{${p.e}}${p.b === 1 ? "+n" : `+${p.b}n`}+${p.c}`;
+/** The cost in cents, or null when it is not a whole number of cents. */
+export function costCents(draw: CostDraw): number | null {
+  const top =
+    draw.context === "fill"
+      ? draw.price * draw.n ** 3
+      : 6 * draw.price * draw.n ** 2;
+  const bottom = draw.context === "fill" ? draw.d ** 3 : draw.d ** 2;
+  return top % bottom === 0 ? top / bottom : null;
+}
 
-const valueOf = (p: Pricing) => p.a * p.n ** p.e + p.b * p.n + p.c;
+/** 8.10, 0.75, 18: money as written on a price tag. */
+export const money = (cents: number) =>
+  cents % 100 === 0
+    ? String(cents / 100)
+    : `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
 
-/** Wrong values named in the explanation. Each must differ from the key. */
-export function pricingMistakes(p: Pricing): number[] {
-  const key = valueOf(p);
-  const coefficientSquared = (p.a * p.n) ** p.e + p.b * p.n + p.c;
-  const coefficientOnEveryTerm = p.a * (p.n ** p.e + p.b * p.n + p.c);
-  const exponentAsFactor = p.a * (p.n * p.e) + p.b * p.n + p.c;
-  return [coefficientSquared, coefficientOnEveryTerm, exponentAsFactor].filter(
-    (wrong) => wrong !== key,
-  );
+const key = (cents: number) =>
+  cents % 100 === 0
+    ? String(cents / 100)
+    : (cents / 100).toFixed(2).replace(/0$/, "");
+
+export function drawCost(r: Random): CostDraw {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const context: CostContext = r(0, 1) === 0 ? "fill" : "paint";
+    const prices = context === "fill" ? FILL_PRICES : PAINT_PRICES;
+    const sides = context === "fill" ? FILL_SIDES : PAINT_SIDES;
+    const side = sides[r(0, sides.length - 1)]!;
+    const draw = {
+      context,
+      price: prices[r(0, prices.length - 1)]!,
+      n: side.n,
+      d: side.d,
+    };
+    const cents = costCents(draw);
+    if (cents == null || cents < 100 || cents > 20000) continue;
+    // The total must not be a number the prompt already shows.
+    if (
+      cents === draw.price ||
+      cents * draw.d === 100 * draw.n ||
+      cents === 600
+    )
+      continue;
+    return draw;
+  }
+  throw new Error("Could not draw a cost formula");
 }
 
 function pricing(r: Random): PowerBuilt {
-  const nouns = ["posters", "tickets", "banners", "displays"] as const;
-  let drawn: Pricing | undefined;
-  for (let attempt = 0; attempt < 40 && !drawn; attempt++) {
-    const candidate: Pricing = {
-      a: r(2, 6),
-      e: r(0, 1) === 0 ? 2 : 3,
-      b: r(1, 6),
-      c: r(1, 6),
-      n: r(2, 6),
-    };
-    const value = valueOf(candidate);
-    const mistakes = pricingMistakes(candidate);
-    const shown = new Set([candidate.a, candidate.e, candidate.b, candidate.c, candidate.n]);
-    if (
-      candidate.e === 2 &&
-      candidate.n === 2
-    )
-      continue;
-    if (value > 1000 || value < 1) continue;
-    if (mistakes.length < 3) continue;
-    if (shown.has(value)) continue;
-    if (new Set(mistakes).size < 3) continue;
-    drawn = candidate;
-  }
-  if (!drawn) throw new Error("Could not draw a pricing formula");
-  const noun = nouns[r(0, nouns.length - 1)]!;
-  const tex = formulaTex(drawn);
-  const power = drawn.n ** drawn.e;
-  const leading = drawn.a * power;
-  const middle = drawn.b * drawn.n;
-  const answer = String(valueOf(drawn));
-  const [squaredCoef, everyTerm, asFactor] = pricingMistakes(drawn) as [
-    number,
-    number,
-    number,
-  ];
-  const middleWords =
-    drawn.b === 1
-      ? `The middle term is just $n$, which is ${drawn.n}.`
-      : `The middle term is $${drawn.b} \\times ${drawn.n} = ${middle}$.`;
+  const draw = drawCost(r);
+  const cents = costCents(draw)!;
+  const fill = draw.context === "fill";
+  const side = texNumber(draw.n, draw.d);
+  const sideWords = `$${side}$ ${draw.n > draw.d ? "feet" : "foot"}`;
+  const price = money(draw.price);
+  const e = fill ? 3 : 2;
+  const powerOf =
+    draw.d === 1 ? `${side}^{${e}}` : `\\left(${side}\\right)^{${e}}`;
+  const factors = Array.from({ length: e }, () => side).join("\\times ");
+  const power = texNumber(draw.n ** e, draw.d ** e);
+  const amountTop = fill ? draw.n ** 3 : 6 * draw.n ** 2;
+  const amountBottom = draw.d ** e;
+  const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+  const common = g(amountTop, amountBottom);
+  const top = amountTop / common;
+  const bottom = amountBottom / common;
+  const amount = texNumber(top, bottom);
+  const unit = fill ? "cubic feet" : "square feet";
+  const times =
+    bottom === 1
+      ? `$${price} \\times ${amount} = ${money(cents)}$`
+      : `$${price} \\times ${amount} = ${price} \\times ${top} \\div ${bottom} = ${money(draw.price * top)} \\div ${bottom} = ${money(cents)}$`;
+  const prompt = fill
+    ? `Potting soil costs ${price} dollars per cubic foot. The cost in dollars to fill a cube-shaped planter is $C=ps^{3}$, where $p$ is the price per cubic foot and $s$ is the side length in feet. Find $C$ for a planter with side length ${sideWords}.`
+    : `Paint costs ${price} dollars per square foot of surface. The cost in dollars to paint all six faces of a cube-shaped box is $C=6ps^{2}$, where $p$ is the price per square foot and $s$ is the side length in feet. Find $C$ for a box with side length ${sideWords}.`;
+  const explanation = fill
+    ? [
+        "The planter holds $s^{3}$ cubic feet of soil, and each cubic foot costs $p$ dollars, so $C=ps^{3}$.",
+        `Replace $s$ with $${side}$ and $p$ with ${price}. The power comes first: $${powerOf} = ${factors} = ${power}$ cubic feet.`,
+        `Then multiply by the price: ${times}.`,
+        "Cubing the price along with the side, $(ps)^{3}$, multiplies the price by itself too. Tripling the side or squaring it does not give the space inside the planter.",
+        ...(draw.d > 1
+          ? [
+              `Cubing only the numerator gives $${texNumber(draw.n ** 3, draw.d)}$ cubic feet. The denominator has to be cubed too.`,
+            ]
+          : []),
+        `Filling the planter costs ${money(cents)} dollars.`,
+      ]
+    : [
+        "A cube has 6 square faces. Each face is $s^{2}$ square feet, and each square foot costs $p$ dollars, so $C=6ps^{2}$.",
+        `Replace $s$ with $${side}$ and $p$ with ${price}. The power comes first: one face is $${powerOf} = ${factors} = ${power}$ square feet, and six faces are $6 \\times ${power} = ${amount}$ ${unit}.`,
+        `Then multiply by the price: ${times}.`,
+        "Putting the 6 inside the square, $p(6s)^{2}$, squares the 6 too. Dropping the square, $6ps$, uses a length, not an area. Cubing the side uses volume, not area.",
+        `Painting the box costs ${money(cents)} dollars.`,
+      ];
   return {
-    prompt: `The cost in dollars is $C=${tex}$, where $n$ is the number of ${noun}. Find $C$ when $n=${drawn.n}$.`,
-    answer,
+    prompt,
+    answer: key(cents),
     label: "Cost in dollars",
-    hint: `Replace $n$ with ${drawn.n}. Find $${drawn.n}^{${drawn.e}}$ before you multiply by ${drawn.a} or add.`,
-    explanation: [
-      `This pricing rule gives the cost in dollars for $n$ ${noun}: $C=${tex}$.`,
-      `Replace $n$ with ${drawn.n}. The power comes first: $${drawn.n}^{${drawn.e}} = ${power}$, so $${drawn.a} \\times ${power} = ${leading}$.`,
-      `${middleWords} The last term is ${drawn.c}.`,
-      `Add $${leading}+${middle}+${drawn.c}=${answer}$. The cost is ${answer} dollars.`,
-      `Raising ${drawn.a} along with $n$ to the power ${drawn.e} gives ${squaredCoef}. Multiplying ${drawn.a} by every term gives ${everyTerm}. Reading the exponent as multiplication gives ${asFactor}.`,
-    ],
+    hint: fill
+      ? `Replace $s$ with $${side}$. Find $s^{3}$ first, then multiply by the price.`
+      : `Replace $s$ with $${side}$. Square the side first, then multiply by 6 and by the price.`,
+    explanation,
   };
 }
 
