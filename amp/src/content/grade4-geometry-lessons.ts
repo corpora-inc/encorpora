@@ -312,49 +312,35 @@ export const grade4GeometryFacetMappings: FacetMapping[] = [
     templateId: "protractor-ray-choice",
     facetId: "angle-measure.protractor",
     extent: "partial",
-    rationale:
-      "Choosing which drawn ray makes a given whole-degree angle with the baseline, including the wrong-scale ray at 180° minus that measure. This is a selection stand-in for sketching the angle. It does not assess drawing the ray.",
   },
   {
     templateId: "adjacent-angle-equation",
     facetId: "angle-measure.additive",
     extent: "partial",
-    rationale:
-      "Choosing an equation with a symbol for an unknown adjacent angle, either the unknown plus the known part equals the whole or the whole minus the part equals the unknown. A distractor adds the whole and the part. It does not ask the learner to compute the measure.",
   },
   {
     templateId: "angle-benchmark-estimate",
     facetId: "angle-measure.benchmarks",
     extent: "partial",
-    rationale:
-      "Choosing the nearest of the benchmarks 30°, 45°, 60°, 90° and 180° for a drawn angle within 10° of that benchmark and farther from the others. The exact degree is not labeled.",
   },
   {
     templateId: "triangle-sides-angles-blanks",
     facetId: "lines-symmetry.lines-angles",
     extent: "partial",
-    rationale:
-      "Two blanks name one drawn triangle by equal sides and by angles, including a right isosceles triangle. A square mark shows a right angle. When there is no square mark, the widest angle is labeled, and that measure decides acute or obtuse. Isosceles means exactly two equal sides. It does not assess drawing the triangle.",
   },
   {
     templateId: "quadrilateral-attributes",
     facetId: "lines-symmetry.lines-angles",
     extent: "partial",
-    rationale:
-      "The most exact name among trapezoid, parallelogram, rectangle, rhombus and square, from parallel sides, right angles and equal sides. It does not move the grade-3 naming items, and it does not ask for every fitting name at once.",
   },
   {
     templateId: "composite-rectangle-measure",
     facetId: "area-perimeter-models.composite-formulas",
     extent: "partial",
-    rationale:
-      "The area or the perimeter of a figure made of two rectangles, with every outer side labeled. The perimeter is asked on most items. A dashed inside line is not an outer side.",
   },
   {
     templateId: "rectangle-formula-select",
     facetId: "area-perimeter-models.composite-formulas",
     extent: "partial",
-    rationale:
-      "Selecting the expressions that equal a rectangle's perimeter, including the sum of the four sides, twice the length plus twice the width, and twice the sum of the length and the width, or the expressions that equal its area. Length times width is a distractor when the question asks for the perimeter.",
   },
 ];

@@ -162,21 +162,15 @@ export const twoColumnProofFacetMappings: FacetMapping[] = [
     templateId: "two-column-congruence-proof",
     facetId: "congruence-criteria.HSG.SRT.B.5",
     extent: "partial",
-    rationale:
-      "Complete two-column triangle congruence proofs built from statement and reason banks: parallel congruent sides with alternate interior and vertical angles (ASA or AAS, optionally CPCTC), a quadrilateral with one pair of sides parallel and congruent, a shared midpoint with vertical angles, an angle bisector or kite with a shared side, and a perpendicular bisector. Every line is checked against the lines above it, and any valid proof is accepted. Does not assess free-form written proofs or similarity proofs.",
   },
   {
     templateId: "two-column-congruence-proof",
     facetId: "congruence-criteria.HSG.CO.B.8",
     extent: "partial",
-    rationale:
-      "Each proof ends with a congruence justified by SSS, SAS, ASA or AAS whose three pairs of parts must be stated on earlier lines; SAS needs the included angle. Explaining the criteria through rigid motions is not assessed.",
   },
   {
     templateId: "two-column-angle-proof",
     facetId: "line-angle-proofs.HSG.CO.C.9",
     extent: "partial",
-    rationale:
-      "Two-column proofs that alternate interior or exterior angles are congruent, that same-side interior angles are supplementary, and that lines are parallel when alternate exterior angles are congruent, from vertical, corresponding and linear-pair relationships; any valid chain is accepted. Perpendicular bisector proofs are not in this family.",
   },
 ];

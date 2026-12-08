@@ -246,42 +246,30 @@ export const flatSolidComposeFacetMappings: FacetMapping[] = [
     templateId: "flat-or-solid-name",
     facetId: "name-shapes.solid-names",
     extent: "partial",
-    rationale:
-      "Says whether one drawn shape is flat or solid, then names it among choices that include its look-alike (cube and square, sphere and circle, cone and triangle, cylinder and circle or rectangle). Drawings stand in for objects the child can hold.",
   },
   {
     templateId: "pick-flat-or-solid",
     facetId: "name-shapes.solid-names",
     extent: "partial",
-    rationale:
-      "Chooses every flat or every solid shape in a lettered row of 4 to 6 distinct shapes, with fill, size and turn varied so they do not predict the answer. The number to choose is shown, so a row never has exactly one to choose.",
   },
   {
     templateId: "count-flat-or-solid",
     facetId: "name-shapes.solid-names",
     extent: "partial",
-    rationale:
-      "Counts the flat or the solid shapes in a row of 4 to 6, including rows built from look-alike pairs. It does not ask for names.",
   },
   {
     templateId: "composite-shape-name",
     facetId: "composite-shapes.core",
     extent: "partial",
-    rationale:
-      "Names the flat shape that squares, rectangles, triangles, trapezoids, half-circles and quarter-circles make with their sides touching, and the solid that two equal cubes, cylinders or rectangular prisms make. It names a composite; building one is not assessed.",
   },
   {
     templateId: "composite-which-pieces",
     facetId: "composite-shapes.core",
     extent: "partial",
-    rationale:
-      "Chooses the one set of pieces that covers a shape on a grid exactly; the other sets have the wrong size, the wrong kinds or one piece too few. Choosing stands in for placing the pieces.",
   },
   {
     templateId: "composite-which-solids",
     facetId: "composite-shapes.core",
     extent: "partial",
-    rationale:
-      "Chooses the cubes, rectangular prisms, cylinders and cones used to build a composite solid whose seams show. Composing new shapes from a composite is shown in the lesson but not assessed.",
   },
 ];

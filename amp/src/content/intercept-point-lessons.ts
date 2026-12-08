@@ -101,7 +101,5 @@ export const interceptPointFacetMappings: FacetMapping[] = [
     templateId: "intercept-point-choice",
     facetId: "graph-solution-sets.core",
     extent: "partial",
-    rationale:
-      "Choose the x-intercept or y-intercept of a graphed line or of a line given in standard or slope-intercept form as an ordered pair, choose the zero of a linear function, or choose the sum of the two nonzero intercept coordinates. Does not assess sketching a line from its intercepts, intercepts of nonlinear graphs, or interpreting an intercept in a context.",
   },
 ];

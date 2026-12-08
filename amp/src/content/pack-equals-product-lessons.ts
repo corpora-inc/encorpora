@@ -98,7 +98,8 @@ export const packEqualsProductMethods: Record<string, ProblemMethod> = {
       "Keep each product that uses all three edges.",
       "Reject a sum, a product of two edges, and a base with the height added.",
     ],
-    watch: "Parentheses change which face is the base. They do not change the product.",
+    watch:
+      "Parentheses change which face is the base. They do not change the product.",
   },
   "pack-equals-product-picture": {
     goal: "Choose the prism that shows the asked number of layers of the asked base.",
@@ -111,7 +112,8 @@ export const packEqualsProductMethods: Record<string, ProblemMethod> = {
       "On each picture, multiply the two base edges and count the layers.",
       "Choose the picture where both numbers match.",
     ],
-    watch: "A square base is not the one you want just because its area is close.",
+    watch:
+      "A square base is not the one you want just because its area is close.",
   },
 };
 
@@ -132,6 +134,4 @@ export const packEqualsProductFacetMappings: readonly FacetMapping[] = [
   templateId,
   facetId: "volume-cubes.cube-prism-volume",
   extent: "partial" as const,
-  rationale:
-    "Shows that packing by layers equals the product of three whole-number edges. Fractional edges and a given base area without the edges are separate.",
 }));

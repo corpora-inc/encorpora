@@ -90,7 +90,5 @@ export const fractionChoiceFacetMappings: FacetMapping[] = [
     templateId: "fraction-choice-compare",
     facetId: "fraction-comparison.core",
     extent: "partial",
-    rationale:
-      "Single choice among four fractions with denominators 3 to 12 for the one greater or less than a stated proper fraction or a whole number from 1 to 3, and the greatest of four mixed numbers with the same whole part and denominators 3, 4, 6 and 12. Does not assess fractions built from counts of objects, shaded models, ordering by drag, or reasons written in words.",
   },
 ];

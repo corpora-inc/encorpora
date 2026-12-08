@@ -214,21 +214,15 @@ export const shapeFigureGapFacetMappings: FacetMapping[] = [
     templateId: "congruent-figure-pair",
     facetId: "polygon-properties.core",
     extent: "partial",
-    rationale:
-      "Single choice of the congruent pair among four drawn convex figures of three to five sides at one scale: a turned or flipped copy, a larger or smaller copy and a figure with one corner moved. Does not assess congruence of figures cut into equal parts, congruent triangle criteria, or justifying a match.",
   },
   {
     templateId: "classify-triangle-by-sides",
     facetId: "shape-hierarchy.core",
     extent: "partial",
-    rationale:
-      "Single choice for a triangle named from its side lengths, or for the drawn triangle with no, exactly two or three equal sides among four with tick marks. Does not assess classification by angles, the inclusive view that every equilateral triangle is isosceles, or the triangle inequality.",
   },
   {
     templateId: "name-cut-shape-pieces",
     facetId: "polygon-properties.core",
     extent: "partial",
-    rationale:
-      "Single choice naming all pieces of a rectangle or square cut by one or two straight lines into triangles, rectangles, squares or trapezoids. Does not assess cutting a figure to a stated result, composing a figure from named pieces, or pentagons and hexagons.",
   },
 ];

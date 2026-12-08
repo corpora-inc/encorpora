@@ -203,21 +203,15 @@ export const aaCriterionProofFacetMappings: FacetMapping[] = [
     templateId: "aa-criterion-proof-build",
     facetId: "similarity-proofs.HSG.SRT.A.3",
     extent: "partial",
-    rationale:
-      "Establishes the AA criterion as a two-column proof from transformation properties: dilate by the ratio of the sides between the angles, ASA, the rigid motion, the composition; or rigid motions first, a dilation, and lines meeting in one point. Reasons are chosen for a given proof or the proof is built from banks with circular and false-property distractors. Does not assess writing the argument without banks.",
   },
   {
     templateId: "aa-criterion-step-reason",
     facetId: "similarity-proofs.HSG.SRT.A.3",
     extent: "partial",
-    rationale:
-      "Names the property of similarity transformations behind one step of the AA proof: angles kept, the choice of scale factor, ASA, the composition, lines through the center, why two angles suffice and why AA is not congruence. Does not assess building the whole proof.",
   },
   {
     templateId: "aa-criterion-argument-check",
     facetId: "similarity-proofs.HSG.SRT.A.3",
     extent: "partial",
-    rationale:
-      "Finds the first flawed sentence in an argument for AA (circular, no dilation, lengths kept, angles scaled, wrong criterion, AA for congruence, wrong pair) or chooses the complete argument among four. Does not assess writing the argument.",
   },
 ];

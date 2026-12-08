@@ -326,35 +326,25 @@ export const multiTermChainFacetMappings: FacetMapping[] = [
     templateId: "fraction-term-chain",
     facetId: "fraction-addition.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for sums and differences of three or four fractions, mixed numbers or decimals with denominators up to 16, from a table, a story or a written expression, answered as a fraction, decimal or whole number. Does not assess models, answers written as a mixed number, or explaining why a common denominator works.",
   },
   {
     templateId: "decimal-rename-chain",
     facetId: "decimal-algorithms.multidigit-decimal-operations",
     extent: "partial",
-    rationale:
-      "Numeric entry for a decimal plus or minus a fraction, a decimal minus a mixed number times a whole number (which can be negative), and sums, differences and missing weights from a table of decimals to hundredths. Does not assess division of decimals, rounding, or writing the equation.",
   },
   {
     templateId: "price-count-chain",
     facetId: "decimal-arithmetic.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for the cost of a group from two prices, either one of each per person or separate counts, with prices in dollars and cents and counts up to 24. Does not assess tax, discounts, change, or estimation.",
   },
   {
     templateId: "dollar-rate-scale",
     facetId: "ratio-tables.missing-table-value",
     extent: "partial",
-    rationale:
-      "Numeric entry for a charge for a new number of hours, or the hours for a charge, when a two-column table lists the charge for two numbers of hours at a constant price in dollars and cents. Does not assess tables that are not proportional, graphing, or writing the rate equation.",
   },
   {
     templateId: "signed-changes-sum",
     facetId: "signed-addition.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for the net change or final count from a table of five to seven integer gains and losses between -18 and 18. Does not assess number-line models, absolute value, or rational-number changes.",
   },
 ];

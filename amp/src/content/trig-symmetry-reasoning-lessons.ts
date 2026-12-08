@@ -141,28 +141,20 @@ export const trigSymmetryReasoningFacetMappings: FacetMapping[] = [
     templateId: "unit-circle-symmetry-derivation",
     facetId: "trigonometric-symmetry.HSF.TF.A.4",
     extent: "partial",
-    rationale:
-      "Build the unit-circle explanation of symmetry: name the reflection or half turn that carries P = (a, b) to the point for −θ, π − θ or π + θ, give its coordinates in symbols or numbers, and conclude that cosine is even, sine and tangent are odd, tangent keeps its value under a half turn, or that sin(π − θ) = sin θ does not make sine even. Does not assess an explanation written freely.",
   },
   {
     templateId: "trig-periodicity-explanation",
     facetId: "trigonometric-symmetry.HSF.TF.A.4",
     extent: "partial",
-    rationale:
-      "Choose the unit-circle explanation of why sine and cosine repeat after whole turns and tangent after half a turn, find the false step in four kinds of faulty periodicity arguments, and choose a counterexample to a claimed period of π or π/2 among angles where the values coincide. Does not assess an explanation written freely.",
   },
   {
     templateId: "unit-circle-claim-check",
     facetId: "trigonometric-symmetry.HSF.TF.A.4",
     extent: "partial",
-    rationale:
-      "Select the claims about evenness, oddness and periods that are true and correctly justified by the points for θ, −θ, π − θ and π + θ, rejecting true equations with wrong conclusions and false equations. Does not assess an explanation written freely.",
   },
   {
     templateId: "unit-circle-claim-check",
     facetId: "trigonometric-symmetry.core",
     extent: "partial",
-    rationale:
-      "Explain odd, even and periodic relationships with reflections and turns of a point on the unit circle. Does not assess computing values.",
   },
 ];

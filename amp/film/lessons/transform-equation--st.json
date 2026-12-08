@@ -1,0 +1,7085 @@
+{
+  "id": "transform-equation--st",
+  "title": "Why graphs slide, stretch and flip",
+  "skill": "function-transformations",
+  "teaches": [
+    "graph-sqrt-points",
+    "transform-point",
+    "graph-after-shift",
+    "shift-function-notation",
+    "graph-of-quadratic-or-exponential",
+    "fl-even-odd-classify"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -5.7,
+          10.8,
+          5.8
+        ],
+        "points": {
+          "k0": [
+            0,
+            0
+          ],
+          "k1": [
+            0.0625,
+            0.25
+          ],
+          "k2": [
+            0.25,
+            0.5
+          ],
+          "k3": [
+            0.5625,
+            0.75
+          ],
+          "k4": [
+            1,
+            1
+          ],
+          "k5": [
+            1.5625,
+            1.25
+          ],
+          "k6": [
+            2.25,
+            1.5
+          ],
+          "k7": [
+            3.0625,
+            1.75
+          ],
+          "k8": [
+            4,
+            2
+          ],
+          "k9": [
+            5.0625,
+            2.25
+          ],
+          "k10": [
+            6.25,
+            2.5
+          ],
+          "kt": [
+            6.95,
+            2.64
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -1,
+              10.4
+            ],
+            "yrange": [
+              -5.4,
+              5.4
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "curve",
+            "curve": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "k10",
+              "kt"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "k0",
+            "r": 13,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "k4",
+            "r": 13,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "d8",
+            "dot": "k8",
+            "r": 13,
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Change an equation just a little, and its whole graph can slide over, stretch taller, or flip upside down.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How a change in an equation moves its graph"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "curve",
+                "arrow"
+              ],
+              "at": "graph",
+              "until": "slide"
+            },
+            {
+              "do": "text",
+              "text": "Slide, stretch, flip",
+              "at": "slide"
+            },
+            {
+              "do": "move",
+              "at": "slide",
+              "dur": 1.1,
+              "points": {
+                "k0": [
+                  3,
+                  0
+                ],
+                "k1": [
+                  3.0625,
+                  0.25
+                ],
+                "k2": [
+                  3.25,
+                  0.5
+                ],
+                "k3": [
+                  3.5625,
+                  0.75
+                ],
+                "k4": [
+                  4,
+                  1
+                ],
+                "k5": [
+                  4.5625,
+                  1.25
+                ],
+                "k6": [
+                  5.25,
+                  1.5
+                ],
+                "k7": [
+                  6.0625,
+                  1.75
+                ],
+                "k8": [
+                  7,
+                  2
+                ],
+                "k9": [
+                  8.0625,
+                  2.25
+                ],
+                "k10": [
+                  9.25,
+                  2.5
+                ],
+                "kt": [
+                  9.95,
+                  2.64
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "stretch",
+              "dur": 1.1,
+              "points": {
+                "k0": [
+                  3,
+                  0
+                ],
+                "k1": [
+                  3.0625,
+                  0.5
+                ],
+                "k2": [
+                  3.25,
+                  1
+                ],
+                "k3": [
+                  3.5625,
+                  1.5
+                ],
+                "k4": [
+                  4,
+                  2
+                ],
+                "k5": [
+                  4.5625,
+                  2.5
+                ],
+                "k6": [
+                  5.25,
+                  3
+                ],
+                "k7": [
+                  6.0625,
+                  3.5
+                ],
+                "k8": [
+                  7,
+                  4
+                ],
+                "k9": [
+                  8.0625,
+                  4.5
+                ],
+                "k10": [
+                  9.25,
+                  5
+                ],
+                "kt": [
+                  9.95,
+                  5.28
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "flip",
+              "dur": 1.1,
+              "points": {
+                "k0": [
+                  3,
+                  0
+                ],
+                "k1": [
+                  3.0625,
+                  -0.5
+                ],
+                "k2": [
+                  3.25,
+                  -1
+                ],
+                "k3": [
+                  3.5625,
+                  -1.5
+                ],
+                "k4": [
+                  4,
+                  -2
+                ],
+                "k5": [
+                  4.5625,
+                  -2.5
+                ],
+                "k6": [
+                  5.25,
+                  -3
+                ],
+                "k7": [
+                  6.0625,
+                  -3.5
+                ],
+                "k8": [
+                  7,
+                  -4
+                ],
+                "k9": [
+                  8.0625,
+                  -4.5
+                ],
+                "k10": [
+                  9.25,
+                  -5
+                ],
+                "kt": [
+                  9.95,
+                  -5.28
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is a transformation: one instruction that every point follows. See why, and you can read a graph straight from its equation.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "term",
+              "word": "Transformation",
+              "meaning": "one instruction that every point of a graph follows",
+              "at": "transformation"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d4",
+                "d8"
+              ],
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -1.0,
+          10.9,
+          7.6
+        ],
+        "points": {
+          "q00": [
+            5,
+            4.4
+          ],
+          "q10": [
+            6,
+            4.4
+          ],
+          "q11": [
+            6,
+            5.4
+          ],
+          "q01": [
+            5,
+            5.4
+          ],
+          "q20": [
+            7,
+            4.4
+          ],
+          "q22": [
+            7,
+            6.4
+          ],
+          "q02": [
+            5,
+            6.4
+          ],
+          "q30": [
+            8,
+            4.4
+          ],
+          "q33": [
+            8,
+            7.4
+          ],
+          "q03": [
+            5,
+            7.4
+          ],
+          "r21": [
+            6,
+            6.4
+          ],
+          "r12": [
+            7,
+            5.4
+          ],
+          "r31": [
+            6,
+            7.4
+          ],
+          "r32": [
+            7,
+            7.4
+          ],
+          "r13": [
+            8,
+            5.4
+          ],
+          "r23": [
+            8,
+            6.4
+          ],
+          "sl1": [
+            5,
+            4.9
+          ],
+          "sl4": [
+            5,
+            5.4
+          ],
+          "sl9": [
+            5,
+            5.9
+          ],
+          "al1": [
+            6,
+            4.9
+          ],
+          "al4": [
+            7,
+            5.4
+          ],
+          "al9": [
+            8,
+            5.9
+          ],
+          "s1a": [
+            5,
+            4.4
+          ],
+          "s1b": [
+            5,
+            5.4
+          ],
+          "s4a": [
+            5,
+            4.4
+          ],
+          "s4b": [
+            5,
+            6.4
+          ],
+          "s9a": [
+            5,
+            4.4
+          ],
+          "s9b": [
+            5,
+            7.4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "P1": [
+            1,
+            1
+          ],
+          "P4": [
+            4,
+            2
+          ],
+          "P9": [
+            9,
+            3
+          ],
+          "k0": [
+            0,
+            0
+          ],
+          "k1": [
+            0.0625,
+            0.25
+          ],
+          "k2": [
+            0.25,
+            0.5
+          ],
+          "k3": [
+            0.5625,
+            0.75
+          ],
+          "k4": [
+            1,
+            1
+          ],
+          "k5": [
+            1.5625,
+            1.25
+          ],
+          "k6": [
+            2.25,
+            1.5
+          ],
+          "k7": [
+            3.0625,
+            1.75
+          ],
+          "k8": [
+            4,
+            2
+          ],
+          "k9": [
+            5.0625,
+            2.25
+          ],
+          "k10": [
+            6.25,
+            2.5
+          ],
+          "k11": [
+            7.5625,
+            2.75
+          ],
+          "k12": [
+            9,
+            3
+          ],
+          "kt": [
+            10,
+            3.162
+          ],
+          "xn": [
+            10.4,
+            0
+          ],
+          "yn": [
+            0,
+            3.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              0,
+              10.4
+            ],
+            "yrange": [
+              0,
+              3.8
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "\\text{area}",
+            "at": "xn",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "\\text{side}",
+            "at": "yn",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "g1p",
+            "poly": [
+              "q00",
+              "q10",
+              "q11",
+              "q01"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "g1"
+          },
+          {
+            "id": "g4p",
+            "poly": [
+              "q00",
+              "q20",
+              "q22",
+              "q02"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "g4"
+          },
+          {
+            "id": "g4v",
+            "seg": [
+              "q10",
+              "r21"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "g4"
+          },
+          {
+            "id": "g4h",
+            "seg": [
+              "q01",
+              "r12"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "g4"
+          },
+          {
+            "id": "g9p",
+            "poly": [
+              "q00",
+              "q30",
+              "q33",
+              "q03"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "g9"
+          },
+          {
+            "id": "g9v1",
+            "seg": [
+              "q10",
+              "r31"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "g9"
+          },
+          {
+            "id": "g9v2",
+            "seg": [
+              "q20",
+              "r32"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "g9"
+          },
+          {
+            "id": "g9h1",
+            "seg": [
+              "q01",
+              "r13"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "g9"
+          },
+          {
+            "id": "g9h2",
+            "seg": [
+              "q02",
+              "r23"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "group": "g9"
+          },
+          {
+            "id": "side1",
+            "label": "\\text{side }1",
+            "at": "sl1",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "side4",
+            "label": "\\text{side }2",
+            "at": "sl4",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "side9",
+            "label": "\\text{side }3",
+            "at": "sl9",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "area1",
+            "label": "\\text{area }1",
+            "at": "al1",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "area4",
+            "label": "\\text{area }4",
+            "at": "al4",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "area9",
+            "label": "\\text{area }9",
+            "at": "al9",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "curve",
+            "curve": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "k12",
+              "kt"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "s1a",
+              "s1b"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "s4a",
+              "s4b"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "s9",
+            "seg": [
+              "s9a",
+              "s9b"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "d0",
+            "dot": "O",
+            "r": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "d1",
+            "dot": "P1",
+            "r": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "d4",
+            "dot": "P4",
+            "r": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "d9",
+            "dot": "P9",
+            "r": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "l0",
+            "label": "(0,0)",
+            "at": "O",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "l1",
+            "label": "(1,1)",
+            "at": "P1",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "l4",
+            "label": "(4,2)",
+            "at": "P4",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "l9",
+            "label": "(9,3)",
+            "at": "P9",
+            "dir": "n",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start with a rule you can see: a square's area gives its side. Area one, side one. On the graph, go across to the area, and stand the side up as a height.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "From a square's area to its side"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "area1"
+              ],
+              "at": "Area"
+            },
+            {
+              "do": "show",
+              "target": [
+                "side1",
+                "s1"
+              ],
+              "at": "side",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "s1a": [
+                  1,
+                  0
+                ],
+                "s1b": [
+                  1,
+                  1
+                ]
+              },
+              "at": "stand",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "height"
+            },
+            {
+              "do": "text",
+              "text": "Input (across): the area",
+              "at": "across"
+            },
+            {
+              "do": "text",
+              "text": "Output (height): the side",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area four gives side two. Area nine, side three. And area zero, side zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "g1",
+                "area1",
+                "side1"
+              ],
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "g4",
+                "area4",
+                "side4",
+                "s4"
+              ],
+              "at": "four",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "s4a": [
+                  4,
+                  0
+                ],
+                "s4b": [
+                  4,
+                  2
+                ]
+              },
+              "at": "two",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "d4",
+                "l4"
+              ],
+              "at": "two",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "g4",
+                "area4",
+                "side4"
+              ],
+              "at": "nine",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "g9",
+                "area9",
+                "side9",
+                "s9"
+              ],
+              "at": "nine",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "s9a": [
+                  9,
+                  0
+                ],
+                "s9b": [
+                  9,
+                  3
+                ]
+              },
+              "at": "three",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "d9",
+                "l9"
+              ],
+              "at": "three",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "l0"
+              ],
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every area in between works too, so the dots join into a curve. The arrow says it keeps going.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "curve",
+              "at": "dots",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "arrow",
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A function is a rule giving exactly one output for each input. Call this one *f*. We write *f* of *x* for the output at input *x*. Here it is the square root of *x*.",
+          "pause": 1.26,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Function",
+              "meaning": "a rule: one output for each input",
+              "at": "function"
+            },
+            {
+              "do": "text",
+              "text": "$f(x)$: the output at input $x$",
+              "at": "write"
+            },
+            {
+              "do": "write",
+              "tex": "f(x)=\\sqrt{x}",
+              "fresh": true,
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "l4"
+              ],
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its domain, the inputs it accepts, is zero and up. And this plain square root graph is the parent graph: others are moved or stretched copies of it.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=\\sqrt{x}"
+            },
+            {
+              "do": "text",
+              "text": "Domain, the allowed inputs: $x\\ge 0$",
+              "at": "domain"
+            },
+            {
+              "do": "highlight",
+              "target": "xname",
+              "at": "inputs",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "l0"
+              ],
+              "at": "zero",
+              "until": "plain"
+            },
+            {
+              "do": "text",
+              "text": "Parent graph: the plain graph that others copy",
+              "at": "parent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "curve",
+                "arrow"
+              ],
+              "at": "parent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -5.7,
+          10.8,
+          5.8
+        ],
+        "points": {
+          "P0": [
+            0,
+            0
+          ],
+          "P1": [
+            1,
+            1
+          ],
+          "P4": [
+            4,
+            2
+          ],
+          "pa": [
+            6.25,
+            2.5
+          ],
+          "pt": [
+            6.95,
+            2.64
+          ],
+          "R": {
+            "on": "par",
+            "x": 1
+          },
+          "RF": {
+            "foot": "R"
+          },
+          "Q": [
+            4,
+            2
+          ],
+          "QF": {
+            "foot": "Q"
+          },
+          "aS": [
+            4,
+            -1.2
+          ],
+          "aE": [
+            1,
+            -1.2
+          ],
+          "aM": {
+            "mid": [
+              "aS",
+              "aE"
+            ]
+          },
+          "Q1": [
+            4,
+            1
+          ],
+          "Q0": [
+            3,
+            0
+          ],
+          "u4a": [
+            4.2,
+            2
+          ],
+          "u4b": [
+            6.8,
+            2
+          ],
+          "u4m": {
+            "mid": [
+              "u4a",
+              "u4b"
+            ]
+          },
+          "u1a": [
+            1.2,
+            1
+          ],
+          "u1b": [
+            3.8,
+            1
+          ],
+          "u0a": [
+            0.2,
+            0
+          ],
+          "u0b": [
+            2.8,
+            0
+          ],
+          "g0": [
+            0,
+            0
+          ],
+          "g1": [
+            0.0625,
+            0.25
+          ],
+          "g2": [
+            0.25,
+            0.5
+          ],
+          "g3": [
+            0.5625,
+            0.75
+          ],
+          "g4": [
+            1,
+            1
+          ],
+          "g5": [
+            1.5625,
+            1.25
+          ],
+          "g6": [
+            2.25,
+            1.5
+          ],
+          "g7": [
+            3.0625,
+            1.75
+          ],
+          "g8": [
+            4,
+            2
+          ],
+          "g9": [
+            5.0625,
+            2.25
+          ],
+          "g10": [
+            6.25,
+            2.5
+          ],
+          "gt": [
+            6.95,
+            2.64
+          ],
+          "F4": {
+            "foot": "g4"
+          },
+          "F8": {
+            "foot": "g8"
+          }
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -1,
+              10.4
+            ],
+            "yrange": [
+              -5.4,
+              5.4
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "par",
+            "plot": "sqrt(x)",
+            "from": 0,
+            "to": 6.25,
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parArrow",
+            "vector": [
+              "pa",
+              "pt"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dP0",
+            "dot": "P0",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dP1",
+            "dot": "P1",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dP4",
+            "dot": "P4",
+            "r": 13,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lP4",
+            "label": "(4,2)",
+            "at": "P4",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lpar",
+            "label": "f(x)=\\sqrt{x}",
+            "at": "pt",
+            "dir": "n",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "rdrop",
+            "seg": [
+              "RF",
+              "R"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "qdrop",
+            "seg": [
+              "QF",
+              "Q"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "back",
+            "vector": [
+              "aS",
+              "aE"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "m1",
+            "label": "4-3=1",
+            "at": "aM",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m2",
+            "label": "5-3=2",
+            "at": "aM",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m3",
+            "label": "6-3=3",
+            "at": "aM",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m4",
+            "label": "7-3=4",
+            "at": "aM",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "r": 17,
+            "ink": "gold"
+          },
+          {
+            "id": "c4",
+            "vector": [
+              "u4a",
+              "u4b"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "c1",
+            "vector": [
+              "u1a",
+              "u1b"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "c0",
+            "vector": [
+              "u0a",
+              "u0b"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 6
+          },
+          {
+            "id": "plus3",
+            "label": "+3",
+            "at": "u4m",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "h4",
+            "seg": [
+              "F4",
+              "g4"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "h8",
+            "seg": [
+              "F8",
+              "g8"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "gc",
+            "curve": [
+              "g0",
+              "g1",
+              "g2",
+              "g3",
+              "g4",
+              "g5",
+              "g6",
+              "g7",
+              "g8",
+              "g9",
+              "g10"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "ga",
+            "vector": [
+              "g10",
+              "gt"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "r": 15,
+            "ink": "accent"
+          },
+          {
+            "id": "dQ1",
+            "dot": "Q1",
+            "r": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "dQ0",
+            "dot": "Q0",
+            "r": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "lQ",
+            "label": "(7,2)",
+            "at": "Q",
+            "dir": "se",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "dg0",
+            "dot": "g0",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "dg4",
+            "dot": "g4",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "dg8",
+            "dot": "g8",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "up0",
+            "label": "(@x,@y)",
+            "at": "g0",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "up4",
+            "label": "(@x,@y)",
+            "at": "g4",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "up8",
+            "label": "(@x,@y)",
+            "at": "g8",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lo4",
+            "label": "(@x,@y)",
+            "at": "g4",
+            "dir": "sw",
+            "far": 1.5,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lo8",
+            "label": "(@x,@y)",
+            "at": "g8",
+            "dir": "sw",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a new function, *g*. *g* of *x* is *f* of the quantity *x* minus three: it subtracts three first, then does what *f* does.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "par",
+                "parArrow"
+              ],
+              "at": "new",
+              "until": "subtracts"
+            },
+            {
+              "do": "header",
+              "tex": "g(x)=f(x-3)=\\sqrt{x-3}",
+              "at": "new"
+            },
+            {
+              "do": "text",
+              "text": "$g$: subtract 3, then do what $f$ does",
+              "at": "subtracts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting three: does the graph move left, or right? Make your bet.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "We subtracted 3. Does the graph move left or right?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "par",
+                "parArrow"
+              ],
+              "at": "graph"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Follow one point to find out. On *f*, input four gives output two. Where does *g* reach that height?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dP4",
+                "lP4"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "write",
+              "tex": "f(4)=\\sqrt{4}=2",
+              "fresh": true,
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test a copy of the point four, two at the same spot, *x* equals four. *g* steps back three before it asks *f*. So *f* receives only one, and gives back only one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "qdrop"
+              ],
+              "at": "copy"
+            },
+            {
+              "do": "draw",
+              "target": "back",
+              "at": "steps"
+            },
+            {
+              "do": "show",
+              "target": "m1",
+              "at": "steps"
+            },
+            {
+              "do": "draw",
+              "target": "rdrop",
+              "at": "receives"
+            },
+            {
+              "do": "show",
+              "target": "dR",
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So slide the copy right, keeping its height. At five, *f* receives two. At six, three. At seven, *f* receives four.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lP4",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": "m1",
+              "at": "slide",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  5,
+                  2
+                ],
+                "aS": [
+                  5,
+                  -1.2
+                ],
+                "aE": [
+                  2,
+                  -1.2
+                ]
+              },
+              "at": "five",
+              "dur": 0.8
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 2,
+              "at": "five",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "m2",
+              "at": "receives",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": "m2",
+              "at": "six",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  6,
+                  2
+                ],
+                "aS": [
+                  6,
+                  -1.2
+                ],
+                "aE": [
+                  3,
+                  -1.2
+                ]
+              },
+              "at": "six",
+              "dur": 0.7
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 3,
+              "at": "six",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "m3",
+              "at": "three",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": "m3",
+              "at": "seven",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  7,
+                  2
+                ],
+                "aS": [
+                  7,
+                  -1.2
+                ],
+                "aE": [
+                  4,
+                  -1.2
+                ]
+              },
+              "at": "seven",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 4,
+              "at": "seven",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "m4",
+              "at": "four",
+              "dur": 0.3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is the old point again, and *f* answers two. So the new point is seven, two: it sits three to the right, to make up for the three that *g* takes away.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dR",
+                "dP4"
+              ],
+              "at": "old"
+            },
+            {
+              "do": "write",
+              "tex": "g(7)=f(7-3)",
+              "fresh": true,
+              "at": "old"
+            },
+            {
+              "do": "write",
+              "tex": "=f(4)=2",
+              "at": "answers"
+            },
+            {
+              "do": "show",
+              "target": "lQ",
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": "c4",
+              "at": "sits"
+            },
+            {
+              "do": "show",
+              "target": "plus3",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Height one needs *f* to receive one, so that point moves to four. And the starting point moves to three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dR",
+                "rdrop",
+                "qdrop",
+                "back",
+                "m4"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "draw",
+              "target": "c1",
+              "at": "moves"
+            },
+            {
+              "do": "show",
+              "target": "dQ1",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "c0",
+              "at": "starting"
+            },
+            {
+              "do": "show",
+              "target": "dQ0",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And every point in between does too. The whole curve slides three units to the right.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "gc",
+                "ga"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "slides",
+              "dur": 1.8,
+              "points": {
+                "g0": [
+                  3,
+                  0
+                ],
+                "g1": [
+                  3.0625,
+                  0.25
+                ],
+                "g2": [
+                  3.25,
+                  0.5
+                ],
+                "g3": [
+                  3.5625,
+                  0.75
+                ],
+                "g4": [
+                  4,
+                  1
+                ],
+                "g5": [
+                  4.5625,
+                  1.25
+                ],
+                "g6": [
+                  5.25,
+                  1.5
+                ],
+                "g7": [
+                  6.0625,
+                  1.75
+                ],
+                "g8": [
+                  7,
+                  2
+                ],
+                "g9": [
+                  8.0625,
+                  2.25
+                ],
+                "g10": [
+                  9.25,
+                  2.5
+                ],
+                "gt": [
+                  9.95,
+                  2.64
+                ]
+              }
+            },
+            {
+              "do": "write",
+              "tex": "f(x-3):\\ \\text{shift 3 right}",
+              "fresh": true,
+              "at": "units"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is a horizontal shift. Inside the parentheses works backwards: minus three moves right, plus three moves left.",
+          "pause": 1.81,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Horizontal shift: a slide left or right",
+              "at": "horizontal"
+            },
+            {
+              "do": "text",
+              "text": "Inside works backwards:",
+              "at": "backwards"
+            },
+            {
+              "do": "write",
+              "tex": "f(x-3):\\ \\text{right 3}",
+              "fresh": true,
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "f(x+3):\\ \\text{left 3}",
+              "fresh": true,
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change what comes out of *f*. A two in front doubles every height: one becomes two, two becomes four, zero stays zero. A vertical stretch.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Outside changes act on the heights"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c4",
+                "c1",
+                "c0",
+                "plus3",
+                "lQ",
+                "dQ",
+                "dQ1",
+                "dQ0"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": "lpar",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "dg0",
+                "dg4",
+                "dg8",
+                "up4",
+                "up8",
+                "h4",
+                "h8"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "write",
+              "tex": "y=2\\sqrt{x-3}",
+              "note": "\\text{stretch: heights}\\times 2",
+              "fresh": true,
+              "at": "front"
+            },
+            {
+              "do": "move",
+              "at": "doubles",
+              "dur": 1.6,
+              "points": {
+                "g1": [
+                  3.0625,
+                  0.5
+                ],
+                "g2": [
+                  3.25,
+                  1
+                ],
+                "g3": [
+                  3.5625,
+                  1.5
+                ],
+                "g4": [
+                  4,
+                  2
+                ],
+                "g5": [
+                  4.5625,
+                  2.5
+                ],
+                "g6": [
+                  5.25,
+                  3
+                ],
+                "g7": [
+                  6.0625,
+                  3.5
+                ],
+                "g8": [
+                  7,
+                  4
+                ],
+                "g9": [
+                  8.0625,
+                  4.5
+                ],
+                "g10": [
+                  9.25,
+                  5
+                ],
+                "gt": [
+                  9.95,
+                  5.28
+                ]
+              }
+            },
+            {
+              "do": "highlight",
+              "target": "dg0",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A minus sign makes every height its opposite. The curve reflects across the *x* axis, the flat one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "up4",
+                "up8"
+              ],
+              "dur": 0.2
+            },
+            {
+              "do": "write",
+              "tex": "y=-2\\sqrt{x-3}",
+              "note": "\\text{reflect across the }x\\text{-axis}",
+              "at": "minus"
+            },
+            {
+              "do": "move",
+              "at": "opposite",
+              "dur": 1.8,
+              "points": {
+                "g1": [
+                  3.0625,
+                  -0.5
+                ],
+                "g2": [
+                  3.25,
+                  -1
+                ],
+                "g3": [
+                  3.5625,
+                  -1.5
+                ],
+                "g4": [
+                  4,
+                  -2
+                ],
+                "g5": [
+                  4.5625,
+                  -2.5
+                ],
+                "g6": [
+                  5.25,
+                  -3
+                ],
+                "g7": [
+                  6.0625,
+                  -3.5
+                ],
+                "g8": [
+                  7,
+                  -4
+                ],
+                "g9": [
+                  8.0625,
+                  -4.5
+                ],
+                "g10": [
+                  9.25,
+                  -5
+                ],
+                "gt": [
+                  9.95,
+                  -5.28
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "lo4",
+                "lo8"
+              ],
+              "at": "reflects"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "axis"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then add one: every height goes up one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=-2\\sqrt{x-3}+1",
+              "note": "\\text{shift up }1",
+              "at": "add"
+            },
+            {
+              "do": "move",
+              "at": "goes",
+              "dur": 1.4,
+              "points": {
+                "g0": [
+                  3,
+                  1
+                ],
+                "g1": [
+                  3.0625,
+                  0.5
+                ],
+                "g2": [
+                  3.25,
+                  0
+                ],
+                "g3": [
+                  3.5625,
+                  -0.5
+                ],
+                "g4": [
+                  4,
+                  -1
+                ],
+                "g5": [
+                  4.5625,
+                  -1.5
+                ],
+                "g6": [
+                  5.25,
+                  -2
+                ],
+                "g7": [
+                  6.0625,
+                  -2.5
+                ],
+                "g8": [
+                  7,
+                  -3
+                ],
+                "g9": [
+                  8.0625,
+                  -3.5
+                ],
+                "g10": [
+                  9.25,
+                  -4
+                ],
+                "gt": [
+                  9.95,
+                  -4.28
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "up0",
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a new function, so give it a new name: *m*. Check *m* of seven. Seven minus three is four, its square root is two, times negative two is negative four, plus one is negative three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dg8",
+                "lo8"
+              ],
+              "at": "Check"
+            },
+            {
+              "do": "clear",
+              "at": "name"
+            },
+            {
+              "do": "write",
+              "tex": "m(x)=-2\\sqrt{x-3}+1",
+              "fresh": true,
+              "at": "name"
+            },
+            {
+              "do": "write",
+              "tex": "m(7)=-2\\sqrt{7-3}+1",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "=-2(2)+1",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "=-3",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the outside changes, multiply by negative two first, then add one, as PEMDAS says.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Outside: multiply by $-2$ first, then add $1$",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This graph starts at three, one. Under the root, *x* minus three cannot be negative, so its domain is *x* at least three. Its range, the outputs it reaches, is one and below.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dg0",
+                "up0"
+              ],
+              "at": "starts",
+              "until": "domain"
+            },
+            {
+              "do": "text",
+              "text": "Starts at $(3,1)$",
+              "at": "starts"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Domain: } x\\ge 3",
+              "fresh": true,
+              "at": "domain"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Range: } y\\le 1",
+              "fresh": true,
+              "at": "range"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One pattern holds it all: *a* times *f* of the quantity *x* minus *h*, plus *k*. *h* slides sideways, *a* multiplies the heights, and *k* slides up or down.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=a\\,f(x-h)+k"
+            },
+            {
+              "do": "text",
+              "text": "$h$: slide right by $h$",
+              "at": "sideways"
+            },
+            {
+              "do": "text",
+              "text": "$a$: multiply heights; flip if negative",
+              "at": "multiplies"
+            },
+            {
+              "do": "text",
+              "text": "$k$: slide up by $k$",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A rhyme to keep: add to *y*, go high. Add to *x*, go left. Subtracting goes the other way.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Add to $y$, go high. Add to $x$, go left.",
+              "at": "add"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.2,
+          -4.4,
+          5.4,
+          5.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "pL": [
+            -4.4,
+            4.4
+          ],
+          "pR": [
+            4.4,
+            4.4
+          ],
+          "C": [
+            -2,
+            3
+          ],
+          "sL": [
+            -5.3,
+            -3.6
+          ],
+          "sR": [
+            1.3,
+            -3.6
+          ],
+          "Sm": [
+            -1,
+            1
+          ],
+          "c1": [
+            -1,
+            3
+          ],
+          "o1": [
+            1,
+            0
+          ],
+          "o2": [
+            1,
+            1
+          ],
+          "pl": [
+            3.6,
+            3.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 1,
+            "xrange": [
+              -5.8,
+              5
+            ],
+            "yrange": [
+              -4,
+              5.2
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pl1",
+            "vector": [
+              "O",
+              "pL"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "pl2",
+            "vector": [
+              "O",
+              "pR"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "plab",
+            "label": "y=|x|",
+            "at": "pl",
+            "dir": "se",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sl1",
+            "vector": [
+              "C",
+              "sL"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "sl2",
+            "vector": [
+              "C",
+              "sR"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "over",
+            "seg": [
+              "C",
+              "c1"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "c1",
+              "Sm"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "pover",
+            "seg": [
+              "O",
+              "o1"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "prise",
+            "seg": [
+              "o1",
+              "o2"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 15,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "(-2,3)",
+            "at": "C",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ldrop",
+            "label": "-2",
+            "at": "drop",
+            "dir": "e",
+            "far": 0.15,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lrise",
+            "label": "+1",
+            "at": "prise",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Run it backwards. The dashed V is the absolute value of *x*, corner at zero, zero. What equation gives the solid V? Pause and try.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which equation gives the solid graph?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pl1",
+                "pl2",
+                "plab"
+              ],
+              "at": "dashed",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "corner",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sl1",
+                "sl2"
+              ],
+              "at": "solid"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The corner moved to negative two, three. So *h* is negative two, and *k* is three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "h=-2,\\quad k=3",
+              "fresh": true,
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now step one right of each corner. The parent rises one; the solid graph drops two. So *a* is negative two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "pover",
+                "over"
+              ],
+              "at": "step"
+            },
+            {
+              "do": "draw",
+              "target": "prise",
+              "at": "rises"
+            },
+            {
+              "do": "show",
+              "target": "lrise",
+              "at": "rises"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "drops"
+            },
+            {
+              "do": "show",
+              "target": "ldrop",
+              "at": "drops"
+            },
+            {
+              "do": "write",
+              "tex": "a=-2",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "drop",
+                "ldrop"
+              ],
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* minus negative two is *x* plus two. So the equation is negative two times the absolute value of *x* plus two, plus three.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dC",
+                "lC"
+              ],
+              "at": "minus",
+              "until": "equation"
+            },
+            {
+              "do": "answer",
+              "tex": "y=-2|x+2|+3",
+              "at": "equation"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sl1",
+                "sl2"
+              ],
+              "at": "equation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.1,
+          -3,
+          6.4,
+          5.5
+        ],
+        "stretch": true,
+        "points": {
+          "p0": [
+            0,
+            0
+          ],
+          "p1": [
+            0.0625,
+            0.25
+          ],
+          "p2": [
+            0.25,
+            0.5
+          ],
+          "p3": [
+            0.5625,
+            0.75
+          ],
+          "p4": [
+            1,
+            1
+          ],
+          "p5": [
+            1.5625,
+            1.25
+          ],
+          "p6": [
+            2.25,
+            1.5
+          ],
+          "p7": [
+            3.0625,
+            1.75
+          ],
+          "p8": [
+            4,
+            2
+          ],
+          "p9": [
+            5.0625,
+            2.25
+          ],
+          "pt": [
+            5.6,
+            2.37
+          ],
+          "a0": [
+            0,
+            0
+          ],
+          "a1": [
+            0.0625,
+            0.25
+          ],
+          "a2": [
+            0.25,
+            0.5
+          ],
+          "a3": [
+            0.5625,
+            0.75
+          ],
+          "a4": [
+            1,
+            1
+          ],
+          "a5": [
+            1.5625,
+            1.25
+          ],
+          "a6": [
+            2.25,
+            1.5
+          ],
+          "a7": [
+            3.0625,
+            1.75
+          ],
+          "a8": [
+            4,
+            2
+          ],
+          "a9": [
+            5.0625,
+            2.25
+          ],
+          "at": [
+            5.6,
+            2.37
+          ],
+          "b0": [
+            0,
+            0
+          ],
+          "b1": [
+            0.0625,
+            0.25
+          ],
+          "b2": [
+            0.25,
+            0.5
+          ],
+          "b3": [
+            0.5625,
+            0.75
+          ],
+          "b4": [
+            1,
+            1
+          ],
+          "b5": [
+            1.5625,
+            1.25
+          ],
+          "b6": [
+            2.25,
+            1.5
+          ],
+          "b7": [
+            3.0625,
+            1.75
+          ],
+          "b8": [
+            4,
+            2
+          ],
+          "b9": [
+            5.0625,
+            2.25
+          ],
+          "bt": [
+            5.6,
+            2.37
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -6,
+              6.2
+            ],
+            "yrange": [
+              -2.8,
+              5.3
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "par",
+            "curve": [
+              "p0",
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parr",
+            "vector": [
+              "p9",
+              "pt"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ac",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6",
+              "a7",
+              "a8",
+              "a9"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "A"
+          },
+          {
+            "id": "aa",
+            "vector": [
+              "a9",
+              "at"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "A"
+          },
+          {
+            "id": "a0d",
+            "dot": "a0",
+            "r": 11,
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "bc",
+            "curve": [
+              "b0",
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "b6",
+              "b7",
+              "b8",
+              "b9"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "B"
+          },
+          {
+            "id": "ba",
+            "vector": [
+              "b9",
+              "bt"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "B"
+          },
+          {
+            "id": "b0d",
+            "dot": "b0",
+            "r": 11,
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "dp",
+            "dot": "p8",
+            "r": 14,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lp",
+            "label": "(4,2)",
+            "at": "p8",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "da",
+            "dot": "a8",
+            "r": 15,
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "db",
+            "dot": "b8",
+            "r": 15,
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "la1",
+            "label": "(4,4)",
+            "at": "a8",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lb1",
+            "label": "(2,2)",
+            "at": "b8",
+            "dir": "ne",
+            "far": 1.8,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lb3",
+            "label": "(-4,2)",
+            "at": "b8",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lb4",
+            "label": "(-4,-2)",
+            "at": "b8",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now multiply inside. Compare two times *f* of *x* with *f* of two *x*, at our point four, two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Outside changes heights. Inside changes inputs."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dp",
+                "lp"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "problem",
+              "text": "$2f(x)$ or $f(2x)$: where does $(4,2)$ go?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside, the output doubles: same input, four, but height four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "A",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "doubles",
+              "dur": 1.5,
+              "points": {
+                "a1": [
+                  0.0625,
+                  0.5
+                ],
+                "a2": [
+                  0.25,
+                  1
+                ],
+                "a3": [
+                  0.5625,
+                  1.5
+                ],
+                "a4": [
+                  1,
+                  2
+                ],
+                "a5": [
+                  1.5625,
+                  2.5
+                ],
+                "a6": [
+                  2.25,
+                  3
+                ],
+                "a7": [
+                  3.0625,
+                  3.5
+                ],
+                "a8": [
+                  4,
+                  4
+                ],
+                "a9": [
+                  5.0625,
+                  4.5
+                ],
+                "at": [
+                  5.6,
+                  4.74
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "la1",
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "2f(x):\\ (4,4)",
+              "fresh": true,
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inside, the input doubles before *f* sees it. For *f* to receive four, *x* only needs to be two. So every *x* coordinate is halved: a horizontal shrink.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "B",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "receive",
+              "dur": 1.5,
+              "points": {
+                "b1": [
+                  0.03125,
+                  0.25
+                ],
+                "b2": [
+                  0.125,
+                  0.5
+                ],
+                "b3": [
+                  0.28125,
+                  0.75
+                ],
+                "b4": [
+                  0.5,
+                  1
+                ],
+                "b5": [
+                  0.78125,
+                  1.25
+                ],
+                "b6": [
+                  1.125,
+                  1.5
+                ],
+                "b7": [
+                  1.53125,
+                  1.75
+                ],
+                "b8": [
+                  2,
+                  2
+                ],
+                "b9": [
+                  2.53125,
+                  2.25
+                ],
+                "bt": [
+                  2.8,
+                  2.37
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "lb1",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "f(2x):\\ (2,2)",
+              "note": "\\text{since }2\\cdot 2=4\\text{: halve }x",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A minus sign inside, *f* of negative *x*: for *f* to receive four, *x* must be negative four. The graph reflects across the *y* axis, the upright one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "A",
+                "la1",
+                "lb1"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "receive",
+              "dur": 1.6,
+              "points": {
+                "b1": [
+                  -0.0625,
+                  0.25
+                ],
+                "b2": [
+                  -0.25,
+                  0.5
+                ],
+                "b3": [
+                  -0.5625,
+                  0.75
+                ],
+                "b4": [
+                  -1,
+                  1
+                ],
+                "b5": [
+                  -1.5625,
+                  1.25
+                ],
+                "b6": [
+                  -2.25,
+                  1.5
+                ],
+                "b7": [
+                  -3.0625,
+                  1.75
+                ],
+                "b8": [
+                  -4,
+                  2
+                ],
+                "b9": [
+                  -5.0625,
+                  2.25
+                ],
+                "bt": [
+                  -5.6,
+                  2.37
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "lb3",
+              "at": "must"
+            },
+            {
+              "do": "clear",
+              "at": "reflects"
+            },
+            {
+              "do": "write",
+              "tex": "f(-x):\\ (-4,2)",
+              "note": "\\text{reflect across the }y\\text{-axis}",
+              "fresh": true,
+              "at": "reflects"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put a minus outside as well, and the height flips too. Now the point is at negative four, negative two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lb3",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "at": "height",
+              "dur": 1.4,
+              "points": {
+                "b1": [
+                  -0.0625,
+                  -0.25
+                ],
+                "b2": [
+                  -0.25,
+                  -0.5
+                ],
+                "b3": [
+                  -0.5625,
+                  -0.75
+                ],
+                "b4": [
+                  -1,
+                  -1
+                ],
+                "b5": [
+                  -1.5625,
+                  -1.25
+                ],
+                "b6": [
+                  -2.25,
+                  -1.5
+                ],
+                "b7": [
+                  -3.0625,
+                  -1.75
+                ],
+                "b8": [
+                  -4,
+                  -2
+                ],
+                "b9": [
+                  -5.0625,
+                  -2.25
+                ],
+                "bt": [
+                  -5.6,
+                  -2.37
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "lb4",
+              "at": "point"
+            },
+            {
+              "do": "write",
+              "tex": "-f(-x):\\ (-4,-2)",
+              "fresh": true,
+              "at": "point"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -2.9,
+          6,
+          6.1
+        ],
+        "points": {
+          "p0": [
+            -3.5,
+            4.25
+          ],
+          "p1": [
+            -3,
+            2
+          ],
+          "p2": [
+            -2.5,
+            0.25
+          ],
+          "p3": [
+            -2,
+            -1
+          ],
+          "p4": [
+            -1.5,
+            -1.75
+          ],
+          "V": [
+            -1,
+            -2
+          ],
+          "p6": [
+            -0.5,
+            -1.75
+          ],
+          "N": [
+            0,
+            -1
+          ],
+          "p8": [
+            0.5,
+            0.25
+          ],
+          "p9": [
+            1,
+            2
+          ],
+          "p10": [
+            1.5,
+            4.25
+          ],
+          "pl": [
+            -3.62,
+            4.85
+          ],
+          "pr": [
+            1.62,
+            4.85
+          ],
+          "q0": [
+            -3.5,
+            4.25
+          ],
+          "q1": [
+            -3,
+            2
+          ],
+          "q2": [
+            -2.5,
+            0.25
+          ],
+          "q3": [
+            -2,
+            -1
+          ],
+          "q4": [
+            -1.5,
+            -1.75
+          ],
+          "q5": [
+            -1,
+            -2
+          ],
+          "q6": [
+            -0.5,
+            -1.75
+          ],
+          "q7": [
+            0,
+            -1
+          ],
+          "q8": [
+            0.5,
+            0.25
+          ],
+          "q9": [
+            1,
+            2
+          ],
+          "q10": [
+            1.5,
+            4.25
+          ],
+          "ql": [
+            -3.62,
+            4.85
+          ],
+          "qr": [
+            1.62,
+            4.85
+          ],
+          "x1": [
+            1,
+            0
+          ],
+          "x3": [
+            3,
+            0
+          ],
+          "yi": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 4,
+            "xrange": [
+              -4.2,
+              5.6
+            ],
+            "yrange": [
+              -2.6,
+              5.7
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pc",
+            "curve": [
+              "p0",
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "V",
+              "p6",
+              "N",
+              "p8",
+              "p9",
+              "p10"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "pa1",
+            "vector": [
+              "p0",
+              "pl"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "pa2",
+            "vector": [
+              "p10",
+              "pr"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "qc",
+            "curve": [
+              "q0",
+              "q1",
+              "q2",
+              "q3",
+              "q4",
+              "q5",
+              "q6",
+              "q7",
+              "q8",
+              "q9",
+              "q10"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "Q"
+          },
+          {
+            "id": "qa1",
+            "vector": [
+              "q0",
+              "ql"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "Q"
+          },
+          {
+            "id": "qa2",
+            "vector": [
+              "q10",
+              "qr"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "Q"
+          },
+          {
+            "id": "dV",
+            "dot": "V",
+            "r": 13,
+            "ink": "ink"
+          },
+          {
+            "id": "dN",
+            "dot": "N",
+            "r": 13,
+            "ink": "ink"
+          },
+          {
+            "id": "lV",
+            "label": "(-1,-2)",
+            "at": "V",
+            "dir": "w",
+            "far": 1.4,
+            "size": "m"
+          },
+          {
+            "id": "lN",
+            "label": "(0,-1)",
+            "at": "N",
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "dq5",
+            "dot": "q5",
+            "r": 15,
+            "ink": "accent"
+          },
+          {
+            "id": "dq7",
+            "dot": "q7",
+            "r": 15,
+            "ink": "accent"
+          },
+          {
+            "id": "lq5",
+            "label": "(2,-1)",
+            "at": "q5",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lq7",
+            "label": "(3,0)",
+            "at": "q7",
+            "dir": "ne",
+            "far": 2,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "dx1",
+            "dot": "x1",
+            "r": 15,
+            "ink": "gold"
+          },
+          {
+            "id": "dx3",
+            "dot": "x3",
+            "r": 15,
+            "ink": "gold"
+          },
+          {
+            "id": "dyi",
+            "dot": "yi",
+            "r": 15,
+            "ink": "warm"
+          },
+          {
+            "id": "lx1",
+            "label": "(1,0)",
+            "at": "x1",
+            "dir": "w",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "lyi",
+            "label": "(0,3)",
+            "at": "yi",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same moves work on a graph that has already moved. *p* of *x* is *x* plus one, squared, minus two. Its turning point, the vertex, is negative one, negative two. One step right is zero, negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "p(x)=(x+1)^2-2"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pc",
+                "pa1",
+                "pa2"
+              ],
+              "at": "moved",
+              "until": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "squared",
+              "until": "turning"
+            },
+            {
+              "do": "term",
+              "word": "Vertex",
+              "meaning": "the turning point of a parabola",
+              "at": "vertex"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dV",
+                "lV"
+              ],
+              "at": "vertex"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dN",
+                "lN"
+              ],
+              "at": "step"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move it right three and up one: *q* of *x* is *p* of the quantity *x* minus three, plus one. Both points go right three, then up one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "q(x)=p(x-3)+1",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Q",
+                "dq5",
+                "dq7"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "go",
+              "dur": 1.3,
+              "points": {
+                "q0": [
+                  -0.5,
+                  4.25
+                ],
+                "q1": [
+                  0,
+                  2
+                ],
+                "q2": [
+                  0.5,
+                  0.25
+                ],
+                "q3": [
+                  1,
+                  -1
+                ],
+                "q4": [
+                  1.5,
+                  -1.75
+                ],
+                "q5": [
+                  2,
+                  -2
+                ],
+                "q6": [
+                  2.5,
+                  -1.75
+                ],
+                "q7": [
+                  3,
+                  -1
+                ],
+                "q8": [
+                  3.5,
+                  0.25
+                ],
+                "q9": [
+                  4,
+                  2
+                ],
+                "q10": [
+                  4.5,
+                  4.25
+                ],
+                "ql": [
+                  -0.62,
+                  4.85
+                ],
+                "qr": [
+                  4.62,
+                  4.85
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "up",
+              "nth": 2,
+              "dur": 0.9,
+              "points": {
+                "q0": [
+                  -0.5,
+                  5.25
+                ],
+                "q1": [
+                  0,
+                  3
+                ],
+                "q2": [
+                  0.5,
+                  1.25
+                ],
+                "q3": [
+                  1,
+                  0
+                ],
+                "q4": [
+                  1.5,
+                  -0.75
+                ],
+                "q5": [
+                  2,
+                  -1
+                ],
+                "q6": [
+                  2.5,
+                  -0.75
+                ],
+                "q7": [
+                  3,
+                  0
+                ],
+                "q8": [
+                  3.5,
+                  1.25
+                ],
+                "q9": [
+                  4,
+                  3
+                ],
+                "q10": [
+                  4.5,
+                  5.25
+                ],
+                "ql": [
+                  -0.62,
+                  5.85
+                ],
+                "qr": [
+                  4.62,
+                  5.85
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "lq5",
+                "lq7"
+              ],
+              "at": "up",
+              "nth": 2,
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The algebra agrees: put *x* minus three where *p* had *x*, add one, and it tidies to *x* minus two, squared, minus one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=(x-3+1)^2-2+1",
+              "at": "put"
+            },
+            {
+              "do": "write",
+              "tex": "=(x-2)^2-1",
+              "at": "tidies"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dq5",
+                "lq5"
+              ],
+              "at": "tidies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read its features. The lowest output is negative one, at the vertex. Height zero at one and three: the *x* intercepts. *q* of zero is three, the *y* intercept. Both ends rise.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "q(x)=(x-2)^2-1"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dV",
+                "dN",
+                "lV",
+                "lN",
+                "pc",
+                "pa1",
+                "pa2",
+                "lq7"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "text",
+              "text": "Minimum: $-1$, at $x=2$",
+              "at": "lowest"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dq5",
+                "lq5"
+              ],
+              "at": "lowest",
+              "until": "Height"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dx1",
+                "dx3"
+              ],
+              "at": "Height"
+            },
+            {
+              "do": "text",
+              "text": "$x$-intercepts: $1$ and $3$",
+              "at": "intercepts"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dyi",
+                "lyi"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "$y$-intercept: $q(0)=3$",
+              "at": "intercept"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qa1",
+                "qa2"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "text",
+              "text": "Both ends rise",
+              "at": "ends"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.2,
+          -4.2,
+          5.4,
+          4.4
+        ],
+        "points": {
+          "A": [
+            -4,
+            1
+          ],
+          "B": [
+            -2,
+            3
+          ],
+          "C": [
+            0,
+            -1
+          ],
+          "D": [
+            1,
+            0
+          ],
+          "E": [
+            -4,
+            1
+          ],
+          "F": [
+            -2,
+            3
+          ],
+          "G": [
+            0,
+            -1
+          ],
+          "H": [
+            1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "yevery": 2,
+            "ystep": 1,
+            "xrange": [
+              -5,
+              5
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "z1",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "z2",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "z3",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lf",
+            "label": "y=f(x)",
+            "at": "B",
+            "dir": "n",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "y1",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "Z"
+          },
+          {
+            "id": "y2",
+            "seg": [
+              "F",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "Z"
+          },
+          {
+            "id": "y3",
+            "seg": [
+              "G",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "Z"
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "r": 15,
+            "ink": "accent",
+            "group": "Z"
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "r": 15,
+            "ink": "accent",
+            "group": "Z"
+          },
+          {
+            "id": "dG",
+            "dot": "G",
+            "r": 15,
+            "ink": "accent",
+            "group": "Z"
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "r": 15,
+            "ink": "accent",
+            "group": "Z"
+          },
+          {
+            "id": "lB",
+            "label": "(-2,3)",
+            "at": "B",
+            "dir": "w",
+            "far": 1.3,
+            "size": "m"
+          },
+          {
+            "id": "lF",
+            "label": "(@x,@y)",
+            "at": "F",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here *f* is a different graph, this zigzag. Take *y* equals *f* of the quantity *x* minus three, minus two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "z1",
+                "z2",
+                "z3"
+              ],
+              "at": "zigzag"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "zigzag"
+            },
+            {
+              "do": "header",
+              "tex": "y=f(x-3)-2",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Send every corner and endpoint right three, then down two. The corner at negative two, three lands at one, one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "dD"
+              ],
+              "at": "corner",
+              "until": "right"
+            },
+            {
+              "do": "show",
+              "target": "Z",
+              "at": "corner",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "right",
+              "dur": 1.2,
+              "points": {
+                "E": [
+                  -1,
+                  1
+                ],
+                "F": [
+                  1,
+                  3
+                ],
+                "G": [
+                  3,
+                  -1
+                ],
+                "H": [
+                  4,
+                  0
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "down",
+              "dur": 1.1,
+              "points": {
+                "E": [
+                  -1,
+                  -1
+                ],
+                "F": [
+                  1,
+                  1
+                ],
+                "G": [
+                  3,
+                  -3
+                ],
+                "H": [
+                  4,
+                  -2
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "lF",
+              "at": "down"
+            },
+            {
+              "do": "text",
+              "text": "Move every corner and endpoint alike",
+              "at": "down"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "negative",
+              "until": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dF",
+                "lF"
+              ],
+              "at": "lands"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -3.8,
+          7.6,
+          6
+        ],
+        "stretch": true,
+        "points": {
+          "c1": [
+            -3.375,
+            -1.5
+          ],
+          "c2": [
+            -1.953,
+            -1.25
+          ],
+          "L": [
+            -1,
+            -1
+          ],
+          "c4": [
+            -0.422,
+            -0.75
+          ],
+          "c5": [
+            -0.125,
+            -0.5
+          ],
+          "c6": [
+            -0.016,
+            -0.25
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "c8": [
+            0.016,
+            0.25
+          ],
+          "c9": [
+            0.125,
+            0.5
+          ],
+          "c10": [
+            0.422,
+            0.75
+          ],
+          "Rt": [
+            1,
+            1
+          ],
+          "c12": [
+            1.953,
+            1.25
+          ],
+          "c13": [
+            3.375,
+            1.5
+          ],
+          "cl": [
+            -3.95,
+            -1.585
+          ],
+          "cr": [
+            3.95,
+            1.585
+          ],
+          "g1": [
+            -3.375,
+            -1.5
+          ],
+          "g2": [
+            -1.953,
+            -1.25
+          ],
+          "g3": [
+            -1,
+            -1
+          ],
+          "g4": [
+            -0.422,
+            -0.75
+          ],
+          "g5": [
+            -0.125,
+            -0.5
+          ],
+          "g6": [
+            -0.016,
+            -0.25
+          ],
+          "g7": [
+            0,
+            0
+          ],
+          "g8": [
+            0.016,
+            0.25
+          ],
+          "g9": [
+            0.125,
+            0.5
+          ],
+          "g10": [
+            0.422,
+            0.75
+          ],
+          "g11": [
+            1,
+            1
+          ],
+          "g12": [
+            1.953,
+            1.25
+          ],
+          "g13": [
+            3.375,
+            1.5
+          ],
+          "gl": [
+            -3.95,
+            -1.585
+          ],
+          "gr": [
+            3.95,
+            1.585
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "xrange": [
+              -4.2,
+              7.4
+            ],
+            "yrange": [
+              -3.5,
+              5.8
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pc",
+            "curve": [
+              "c1",
+              "c2",
+              "L",
+              "c4",
+              "c5",
+              "c6",
+              "M",
+              "c8",
+              "c9",
+              "c10",
+              "Rt",
+              "c12",
+              "c13"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "pa1",
+            "vector": [
+              "c1",
+              "cl"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "pa2",
+            "vector": [
+              "c13",
+              "cr"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dL",
+            "dot": "L",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "dRt",
+            "dot": "Rt",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "lL",
+            "label": "(-1,-1)",
+            "at": "L",
+            "dir": "sw",
+            "far": 2.2,
+            "size": "m"
+          },
+          {
+            "id": "lRt",
+            "label": "(1,1)",
+            "at": "Rt",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "gc",
+            "curve": [
+              "g1",
+              "g2",
+              "g3",
+              "g4",
+              "g5",
+              "g6",
+              "g7",
+              "g8",
+              "g9",
+              "g10",
+              "g11",
+              "g12",
+              "g13"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "G"
+          },
+          {
+            "id": "ga1",
+            "vector": [
+              "g1",
+              "gl"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "G"
+          },
+          {
+            "id": "ga2",
+            "vector": [
+              "g13",
+              "gr"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "G"
+          },
+          {
+            "id": "d3",
+            "dot": "g3",
+            "r": 15,
+            "ink": "accent",
+            "group": "G"
+          },
+          {
+            "id": "d7",
+            "dot": "g7",
+            "r": 15,
+            "ink": "accent",
+            "group": "G"
+          },
+          {
+            "id": "d11",
+            "dot": "g11",
+            "r": 15,
+            "ink": "accent",
+            "group": "G"
+          },
+          {
+            "id": "l3",
+            "label": "(2,4)",
+            "at": "g3",
+            "dir": "sw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "l7",
+            "label": "(3,2)",
+            "at": "g7",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "l11",
+            "label": "(4,0)",
+            "at": "g11",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A cube root undoes cubing, even below zero. The cube root of negative one is negative one, of zero is zero, of one is one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=-2\\sqrt[3]{x-3}+2"
+            },
+            {
+              "do": "text",
+              "text": "Parent: $y=\\sqrt[3]{x}$",
+              "at": "cube"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dL",
+                "lL"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "dM",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dRt",
+                "lRt"
+              ],
+              "at": "one",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now graph negative two times the cube root of *x* minus three, plus two. Inside first: right three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "G",
+              "at": "Inside",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lL",
+                "lRt"
+              ],
+              "at": "Inside",
+              "dur": 0.3
+            },
+            {
+              "do": "write",
+              "tex": "\\text{right }3",
+              "fresh": true,
+              "at": "right"
+            },
+            {
+              "do": "move",
+              "at": "right",
+              "dur": 1.2,
+              "points": {
+                "g1": [
+                  -0.375,
+                  -1.5
+                ],
+                "g2": [
+                  1.047,
+                  -1.25
+                ],
+                "g3": [
+                  2,
+                  -1
+                ],
+                "g4": [
+                  2.578,
+                  -0.75
+                ],
+                "g5": [
+                  2.875,
+                  -0.5
+                ],
+                "g6": [
+                  2.984,
+                  -0.25
+                ],
+                "g7": [
+                  3,
+                  0
+                ],
+                "g8": [
+                  3.016,
+                  0.25
+                ],
+                "g9": [
+                  3.125,
+                  0.5
+                ],
+                "g10": [
+                  3.422,
+                  0.75
+                ],
+                "g11": [
+                  4,
+                  1
+                ],
+                "g12": [
+                  4.953,
+                  1.25
+                ],
+                "g13": [
+                  6.375,
+                  1.5
+                ],
+                "gl": [
+                  -0.95,
+                  -1.585
+                ],
+                "gr": [
+                  6.95,
+                  1.585
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside: multiply every height by negative two, stretched and flipped. Then lift everything two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{heights}\\times(-2)",
+              "fresh": true,
+              "at": "multiply"
+            },
+            {
+              "do": "move",
+              "at": "stretched",
+              "dur": 1.4,
+              "points": {
+                "g1": [
+                  -0.375,
+                  3
+                ],
+                "g2": [
+                  1.047,
+                  2.5
+                ],
+                "g3": [
+                  2,
+                  2
+                ],
+                "g4": [
+                  2.578,
+                  1.5
+                ],
+                "g5": [
+                  2.875,
+                  1
+                ],
+                "g6": [
+                  2.984,
+                  0.5
+                ],
+                "g7": [
+                  3,
+                  0
+                ],
+                "g8": [
+                  3.016,
+                  -0.5
+                ],
+                "g9": [
+                  3.125,
+                  -1
+                ],
+                "g10": [
+                  3.422,
+                  -1.5
+                ],
+                "g11": [
+                  4,
+                  -2
+                ],
+                "g12": [
+                  4.953,
+                  -2.5
+                ],
+                "g13": [
+                  6.375,
+                  -3
+                ],
+                "gl": [
+                  -0.95,
+                  3.17
+                ],
+                "gr": [
+                  6.95,
+                  -3.17
+                ]
+              }
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up }2",
+              "fresh": true,
+              "at": "lift"
+            },
+            {
+              "do": "move",
+              "at": "lift",
+              "dur": 1.1,
+              "points": {
+                "g1": [
+                  -0.375,
+                  5
+                ],
+                "g2": [
+                  1.047,
+                  4.5
+                ],
+                "g3": [
+                  2,
+                  4
+                ],
+                "g4": [
+                  2.578,
+                  3.5
+                ],
+                "g5": [
+                  2.875,
+                  3
+                ],
+                "g6": [
+                  2.984,
+                  2.5
+                ],
+                "g7": [
+                  3,
+                  2
+                ],
+                "g8": [
+                  3.016,
+                  1.5
+                ],
+                "g9": [
+                  3.125,
+                  1
+                ],
+                "g10": [
+                  3.422,
+                  0.5
+                ],
+                "g11": [
+                  4,
+                  0
+                ],
+                "g12": [
+                  4.953,
+                  -0.5
+                ],
+                "g13": [
+                  6.375,
+                  -1
+                ],
+                "gl": [
+                  -0.95,
+                  5.17
+                ],
+                "gr": [
+                  6.95,
+                  -1.17
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The points land at two, four; three, two; and four, zero. The middle one is the center: it is where zero, zero moved, and the graph matches itself turned halfway around it. It is not an endpoint: every real number is allowed in.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l7",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "l11",
+              "at": "zero"
+            },
+            {
+              "do": "clear",
+              "at": "middle"
+            },
+            {
+              "do": "text",
+              "text": "Center: $(3,2)$",
+              "at": "center"
+            },
+            {
+              "do": "text",
+              "text": "A half turn about it fits the graph onto itself",
+              "at": "halfway"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d7",
+                "l7"
+              ],
+              "at": "center",
+              "until": "every"
+            },
+            {
+              "do": "text",
+              "text": "Domain: all real numbers",
+              "at": "real"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ga1",
+                "ga2"
+              ],
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -1.1,
+          4.4,
+          9.3
+        ],
+        "points": {
+          "r0": [
+            -3,
+            0.125
+          ],
+          "r1": [
+            -2.5,
+            0.177
+          ],
+          "r2": [
+            -2,
+            0.25
+          ],
+          "r3": [
+            -1.5,
+            0.354
+          ],
+          "r4": [
+            -1,
+            0.5
+          ],
+          "r5": [
+            -0.5,
+            0.707
+          ],
+          "r6": [
+            0,
+            1
+          ],
+          "r7": [
+            0.5,
+            1.414
+          ],
+          "r8": [
+            1,
+            2
+          ],
+          "r9": [
+            1.5,
+            2.828
+          ],
+          "r10": [
+            2,
+            4
+          ],
+          "rl": [
+            -3.5,
+            0.088
+          ],
+          "rr": [
+            2.16,
+            4.47
+          ],
+          "s0": [
+            -3,
+            0.125
+          ],
+          "s1": [
+            -2.5,
+            0.177
+          ],
+          "s2": [
+            -2,
+            0.25
+          ],
+          "s3": [
+            -1.5,
+            0.354
+          ],
+          "s4": [
+            -1,
+            0.5
+          ],
+          "s5": [
+            -0.5,
+            0.707
+          ],
+          "s6": [
+            0,
+            1
+          ],
+          "s7": [
+            0.5,
+            1.414
+          ],
+          "s8": [
+            1,
+            2
+          ],
+          "s9": [
+            1.5,
+            2.828
+          ],
+          "s10": [
+            2,
+            4
+          ],
+          "sl": [
+            -3.5,
+            0.088
+          ],
+          "sr": [
+            2.16,
+            4.47
+          ],
+          "m0": [
+            -3,
+            0.25
+          ],
+          "m1": [
+            -2.5,
+            0.354
+          ],
+          "m2": [
+            -2,
+            0.5
+          ],
+          "m3": [
+            -1.5,
+            0.707
+          ],
+          "m4": [
+            -1,
+            1
+          ],
+          "m5": [
+            -0.5,
+            1.414
+          ],
+          "m6": [
+            0,
+            2
+          ],
+          "m7": [
+            0.5,
+            2.828
+          ],
+          "m8": [
+            1,
+            4
+          ],
+          "m9": [
+            1.5,
+            5.657
+          ],
+          "m10": [
+            2,
+            8
+          ],
+          "ml": [
+            -3.5,
+            0.177
+          ],
+          "mr": [
+            2.12,
+            8.7
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            0,
+            1
+          ],
+          "n1": [
+            1,
+            1
+          ],
+          "n2": [
+            2,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -0.8,
+              9
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "rc",
+            "curve": [
+              "r0",
+              "r1",
+              "r2",
+              "r3",
+              "r4",
+              "r5",
+              "r6",
+              "r7",
+              "r8",
+              "r9",
+              "r10"
+            ],
+            "ink": "muted",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ra1",
+            "vector": [
+              "r0",
+              "rl"
+            ],
+            "ink": "muted",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ra2",
+            "vector": [
+              "r10",
+              "rr"
+            ],
+            "ink": "muted",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sc",
+            "curve": [
+              "s0",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "S"
+          },
+          {
+            "id": "sa1",
+            "vector": [
+              "s0",
+              "sl"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "S"
+          },
+          {
+            "id": "sa2",
+            "vector": [
+              "s10",
+              "sr"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "S"
+          },
+          {
+            "id": "mc",
+            "curve": [
+              "m0",
+              "m1",
+              "m2",
+              "m3",
+              "m4",
+              "m5",
+              "m6",
+              "m7",
+              "m8",
+              "m9",
+              "m10"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "M"
+          },
+          {
+            "id": "ma1",
+            "vector": [
+              "m0",
+              "ml"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "M"
+          },
+          {
+            "id": "ma2",
+            "vector": [
+              "m10",
+              "mr"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "group": "M"
+          },
+          {
+            "id": "o6",
+            "dot": "r6",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "o8",
+            "dot": "r8",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "o10",
+            "dot": "r10",
+            "r": 12,
+            "ink": "ink"
+          },
+          {
+            "id": "lo6",
+            "label": "(0,1)",
+            "at": "r6",
+            "dir": "e",
+            "far": 1.4,
+            "size": "m"
+          },
+          {
+            "id": "lo8",
+            "label": "(1,2)",
+            "at": "r8",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "lo10",
+            "label": "(2,4)",
+            "at": "r10",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "d6",
+            "dot": "s6",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "d8",
+            "dot": "s8",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "d10",
+            "dot": "s10",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "l6",
+            "label": "(0,2)",
+            "at": "s6",
+            "dir": "w",
+            "far": 1.6,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "l8",
+            "label": "(1,4)",
+            "at": "s8",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "l10",
+            "label": "(2,8)",
+            "at": "s10",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "dn1",
+            "dot": "n1",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "dn2",
+            "dot": "n2",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "ln1",
+            "label": "(1,1)",
+            "at": "n1",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "ln2",
+            "label": "(2,\\tfrac12)",
+            "at": "n2",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "In two to the *x*, the input is the exponent, so it is called exponential. Call it *r*. Each step right doubles the output: one, two, four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "r(x)=2^x"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rc",
+                "ra1",
+                "ra2"
+              ],
+              "at": "two",
+              "until": "exponent"
+            },
+            {
+              "do": "term",
+              "word": "Exponential",
+              "meaning": "the input is in the exponent",
+              "at": "exponential"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rc",
+                "ra2"
+              ],
+              "at": "step"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o6",
+                "lo6"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o8",
+                "lo8"
+              ],
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "o10",
+                "lo10"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two times *r* of *x* doubles every height. One becomes two, two becomes four, four becomes eight.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "S",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "doubles",
+              "dur": 1.4,
+              "points": {
+                "s0": [
+                  -3,
+                  0.25
+                ],
+                "s1": [
+                  -2.5,
+                  0.354
+                ],
+                "s2": [
+                  -2,
+                  0.5
+                ],
+                "s3": [
+                  -1.5,
+                  0.707
+                ],
+                "s4": [
+                  -1,
+                  1
+                ],
+                "s5": [
+                  -0.5,
+                  1.414
+                ],
+                "s6": [
+                  0,
+                  2
+                ],
+                "s7": [
+                  0.5,
+                  2.828
+                ],
+                "s8": [
+                  1,
+                  4
+                ],
+                "s9": [
+                  1.5,
+                  5.657
+                ],
+                "s10": [
+                  2,
+                  8
+                ],
+                "sl": [
+                  -3.5,
+                  0.177
+                ],
+                "sr": [
+                  2.12,
+                  8.7
+                ]
+              }
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lo6",
+                "lo8",
+                "lo10"
+              ],
+              "at": "every",
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "o6",
+                "o8",
+                "o10"
+              ],
+              "at": "becomes",
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "d6",
+                "l6"
+              ],
+              "at": "becomes"
+            },
+            {
+              "do": "show",
+              "target": "d8",
+              "at": "becomes",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "d10",
+                "l10"
+              ],
+              "at": "becomes",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "2r(x)=2\\cdot 2^x",
+              "fresh": true,
+              "at": "doubles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A minus sign inside, two times *r* of negative *x*, reflects the curve across the *y* axis. Each step right now halves: two, one, one half.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "M",
+              "at": "minus",
+              "dur": 0.3
+            },
+            {
+              "do": "flip",
+              "target": "M",
+              "over": [
+                "A",
+                "B"
+              ],
+              "at": "reflects",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "2r(-x)=2\\left(\\tfrac12\\right)^x",
+              "fresh": true,
+              "at": "reflects"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dn1",
+                "ln1"
+              ],
+              "at": "one",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "dn2",
+                "ln2"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both cross the *y* axis at two, and each gets ever closer to height zero at one end, never reaching it.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d6",
+                "l6"
+              ],
+              "at": "cross",
+              "until": "closer"
+            },
+            {
+              "do": "text",
+              "text": "Both $y$-intercepts: $2$",
+              "at": "cross"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sa1",
+                "ma1"
+              ],
+              "at": "closer"
+            },
+            {
+              "do": "text",
+              "text": "Approach $0$, never reach it",
+              "at": "closer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -1.3,
+          4.2,
+          6.8
+        ],
+        "points": {
+          "e0": [
+            -2.4,
+            5.76
+          ],
+          "e1": [
+            -2,
+            4
+          ],
+          "e2": [
+            -1.6,
+            2.56
+          ],
+          "e3": [
+            -1.2,
+            1.44
+          ],
+          "e4": [
+            -0.8,
+            0.64
+          ],
+          "e5": [
+            -0.4,
+            0.16
+          ],
+          "e6": [
+            0,
+            0
+          ],
+          "e7": [
+            0.4,
+            0.16
+          ],
+          "e8": [
+            0.8,
+            0.64
+          ],
+          "e9": [
+            1.2,
+            1.44
+          ],
+          "e10": [
+            1.6,
+            2.56
+          ],
+          "e11": [
+            2,
+            4
+          ],
+          "e12": [
+            2.4,
+            5.76
+          ],
+          "el": [
+            -2.52,
+            6.35
+          ],
+          "er": [
+            2.52,
+            6.35
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            0,
+            1
+          ],
+          "Lp": [
+            -2,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4,
+              4
+            ],
+            "yrange": [
+              -1,
+              6.5
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "c",
+            "curve": [
+              "e0",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e8",
+              "e9",
+              "e10",
+              "e11",
+              "e12"
+            ],
+            "ink": "muted",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "ca1",
+            "vector": [
+              "e0",
+              "el"
+            ],
+            "ink": "muted",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "ca2",
+            "vector": [
+              "e12",
+              "er"
+            ],
+            "ink": "muted",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "k",
+            "curve": [
+              "e0",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e8",
+              "e9",
+              "e10",
+              "e11",
+              "e12"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "ka1",
+            "vector": [
+              "e0",
+              "el"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "ka2",
+            "vector": [
+              "e12",
+              "er"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "kd",
+            "dot": "e11",
+            "r": 15,
+            "ink": "accent",
+            "group": "K"
+          },
+          {
+            "id": "lR",
+            "label": "(2,4)",
+            "at": "e11",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lL",
+            "label": "(-2,4)",
+            "at": "Lp",
+            "dir": "w",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "dR",
+            "dot": "e11",
+            "r": 13,
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Some graphs can be transformed and land exactly on themselves. Reflect *y* equals *x* squared across the *y* axis.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "When a flipped or turned copy fits the original"
+            },
+            {
+              "do": "show",
+              "target": [
+                "K",
+                "dR",
+                "lR"
+              ],
+              "at": "graphs"
+            },
+            {
+              "do": "write",
+              "tex": "y=x^2",
+              "fresh": true,
+              "at": "Reflect"
+            },
+            {
+              "do": "flip",
+              "target": "K",
+              "over": [
+                "A",
+                "B"
+              ],
+              "at": "across",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A perfect fit: opposite inputs give equal outputs. That is an even function. Negative *x*, squared, is *x* squared.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "lL",
+              "at": "fit"
+            },
+            {
+              "do": "term",
+              "word": "Even function",
+              "meaning": "$f(-x)=f(x)$: mirrors in the $y$-axis",
+              "at": "even"
+            },
+            {
+              "do": "write",
+              "tex": "(-x)^2=x^2",
+              "fresh": true,
+              "at": "Negative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -4.7,
+          4.2,
+          4.7
+        ],
+        "points": {
+          "o0": [
+            -1.8,
+            -4.032
+          ],
+          "o1": [
+            -1.5,
+            -1.875
+          ],
+          "o2": [
+            -1.2,
+            -0.528
+          ],
+          "o3": [
+            -0.9,
+            0.171
+          ],
+          "o4": [
+            -0.6,
+            0.384
+          ],
+          "o5": [
+            -0.3,
+            0.273
+          ],
+          "o6": [
+            0,
+            0
+          ],
+          "o7": [
+            0.3,
+            -0.273
+          ],
+          "o8": [
+            0.6,
+            -0.384
+          ],
+          "o9": [
+            0.9,
+            -0.171
+          ],
+          "o10": [
+            1.2,
+            0.528
+          ],
+          "o11": [
+            1.5,
+            1.875
+          ],
+          "o12": [
+            1.8,
+            4.032
+          ],
+          "ol": [
+            -1.85,
+            -4.47
+          ],
+          "or": [
+            1.85,
+            4.47
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "Lp": [
+            -1.5,
+            -1.875
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -3.4,
+              3.4
+            ],
+            "yrange": [
+              -4.2,
+              4.2
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "c",
+            "curve": [
+              "o0",
+              "o1",
+              "o2",
+              "o3",
+              "o4",
+              "o5",
+              "o6",
+              "o7",
+              "o8",
+              "o9",
+              "o10",
+              "o11",
+              "o12"
+            ],
+            "ink": "muted",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "ca1",
+            "vector": [
+              "o0",
+              "ol"
+            ],
+            "ink": "muted",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "ca2",
+            "vector": [
+              "o12",
+              "or"
+            ],
+            "ink": "muted",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "k",
+            "curve": [
+              "o0",
+              "o1",
+              "o2",
+              "o3",
+              "o4",
+              "o5",
+              "o6",
+              "o7",
+              "o8",
+              "o9",
+              "o10",
+              "o11",
+              "o12"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "ka1",
+            "vector": [
+              "o0",
+              "ol"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "ka2",
+            "vector": [
+              "o12",
+              "or"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "dR",
+            "dot": "o11",
+            "r": 13,
+            "ink": "ink"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "kd",
+            "dot": "o11",
+            "r": 15,
+            "ink": "accent",
+            "group": "K"
+          },
+          {
+            "id": "lR",
+            "label": "(a,b)",
+            "at": "o11",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lL",
+            "label": "(-a,-b)",
+            "at": "Lp",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now *x* cubed minus *x*. Turn a copy halfway around the origin, the point zero, zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=x^3-x",
+              "at": "cubed"
+            },
+            {
+              "do": "show",
+              "target": [
+                "K",
+                "dR",
+                "lR"
+              ],
+              "at": "copy"
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "origin"
+            },
+            {
+              "do": "turn",
+              "target": "K",
+              "about": "O",
+              "deg": 180,
+              "at": "zero",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It fits again: opposite inputs give opposite outputs. That is an odd function. Putting in negative *x* flips the sign of the whole rule.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "lL",
+              "at": "opposite"
+            },
+            {
+              "do": "term",
+              "word": "Odd function",
+              "meaning": "$f(-x)=-f(x)$: half-turn about the origin",
+              "at": "odd"
+            },
+            {
+              "do": "write",
+              "tex": "(-x)^3-(-x)=-x^3+x=-(x^3-x)",
+              "fresh": true,
+              "at": "Putting"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now take any function *f*. If *f* is odd and *f* of four is six, then *f* of negative four is negative six. If *f* is even, it is six.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Using symmetry to find an output"
+            },
+            {
+              "do": "text",
+              "text": "Given $f(4)=6$:",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{odd: } f(-4)=-6",
+              "fresh": true,
+              "at": "then"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{even: } f(-4)=6",
+              "fresh": true,
+              "at": "even"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -5.8,
+          4.6,
+          5.8
+        ],
+        "points": {
+          "n0": [
+            -1.4,
+            4.76
+          ],
+          "n1": [
+            -1,
+            3
+          ],
+          "n2": [
+            -0.6,
+            1.56
+          ],
+          "n3": [
+            -0.2,
+            0.44
+          ],
+          "n4": [
+            0.2,
+            -0.36
+          ],
+          "n5": [
+            0.6,
+            -0.84
+          ],
+          "n6": [
+            1,
+            -1
+          ],
+          "n7": [
+            1.4,
+            -0.84
+          ],
+          "n8": [
+            1.8,
+            -0.36
+          ],
+          "n9": [
+            2.2,
+            0.44
+          ],
+          "n10": [
+            2.6,
+            1.56
+          ],
+          "n11": [
+            3,
+            3
+          ],
+          "n12": [
+            3.4,
+            4.76
+          ],
+          "nl": [
+            -1.52,
+            5.4
+          ],
+          "nr": [
+            3.52,
+            5.4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            0,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -4.4,
+              4.4
+            ],
+            "yrange": [
+              -5,
+              5.5
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "c",
+            "curve": [
+              "n0",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ],
+            "ink": "muted",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ca1",
+            "vector": [
+              "n0",
+              "nl"
+            ],
+            "ink": "muted",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ca2",
+            "vector": [
+              "n12",
+              "nr"
+            ],
+            "ink": "muted",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "m",
+            "curve": [
+              "n0",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "m1",
+            "vector": [
+              "n0",
+              "nl"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "m2",
+            "vector": [
+              "n12",
+              "nr"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "K"
+          },
+          {
+            "id": "t",
+            "curve": [
+              "n0",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "T"
+          },
+          {
+            "id": "t1",
+            "vector": [
+              "n0",
+              "nl"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "T"
+          },
+          {
+            "id": "t2",
+            "vector": [
+              "n12",
+              "nr"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "T"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 11,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "n6",
+            "r": 13,
+            "ink": "ink"
+          },
+          {
+            "id": "d2",
+            "dot": "n1",
+            "r": 13,
+            "ink": "ink"
+          },
+          {
+            "id": "l1",
+            "label": "(1,-1)",
+            "at": "n6",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "l2",
+            "label": "(-1,3)",
+            "at": "n1",
+            "dir": "w",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Is *x* squared minus two *x* even, odd, or neither? Pause and decide.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "$y=x^2-2x$: even, odd, or neither?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reflect a copy: it misses. Turn a copy halfway: it misses again.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "K",
+              "dur": 0.3
+            },
+            {
+              "do": "flip",
+              "target": "K",
+              "over": [
+                "A",
+                "B"
+              ],
+              "at": "Reflect",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "T",
+              "at": "Turn",
+              "dur": 0.3
+            },
+            {
+              "do": "turn",
+              "target": "T",
+              "about": "O",
+              "deg": 180,
+              "at": "halfway",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*f* of one is negative one, but *f* of negative one is three: not equal, and not opposite. So it is neither.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "K",
+                "T"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "f(1)=-1,\\quad f(-1)=3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{neither}",
+              "at": "neither"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A shortcut for polynomials, which are sums of powers of *x*: check the exponents. All even, counting a plain number, means even. All odd means odd. A mix means neither. *x* squared minus two *x* has exponents two and one: a mix, so neither.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "exponents"
+            },
+            {
+              "do": "text",
+              "text": "For a polynomial, check the exponents:",
+              "at": "exponents"
+            },
+            {
+              "do": "text",
+              "text": "All even (a constant counts): even",
+              "at": "All"
+            },
+            {
+              "do": "text",
+              "text": "All odd: odd",
+              "at": "All",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "A mix: neither",
+              "at": "mix"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-2x\\text{: exponents 2 and 1, neither}",
+              "fresh": true,
+              "at": "exponents",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -5.7,
+          10.8,
+          5.8
+        ],
+        "points": {
+          "P4": [
+            4,
+            2
+          ],
+          "pa": [
+            6.25,
+            2.5
+          ],
+          "pt": [
+            6.95,
+            2.64
+          ],
+          "P0": [
+            0,
+            0
+          ],
+          "Q": [
+            4,
+            2
+          ],
+          "aS": [
+            4,
+            -1.2
+          ],
+          "aE": [
+            1,
+            -1.2
+          ],
+          "aM": {
+            "mid": [
+              "aS",
+              "aE"
+            ]
+          },
+          "g0": [
+            3,
+            1
+          ],
+          "g1": [
+            3.0625,
+            0.5
+          ],
+          "g2": [
+            3.25,
+            0
+          ],
+          "g3": [
+            3.5625,
+            -0.5
+          ],
+          "g4": [
+            4,
+            -1
+          ],
+          "g5": [
+            4.5625,
+            -1.5
+          ],
+          "g6": [
+            5.25,
+            -2
+          ],
+          "g7": [
+            6.0625,
+            -2.5
+          ],
+          "g8": [
+            7,
+            -3
+          ],
+          "g9": [
+            8.0625,
+            -3.5
+          ],
+          "g10": [
+            9.25,
+            -4
+          ],
+          "gt": [
+            9.95,
+            -4.28
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -1,
+              10.4
+            ],
+            "yrange": [
+              -5.4,
+              5.4
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "par",
+            "plot": "sqrt(x)",
+            "from": 0,
+            "to": 6.25,
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "parArrow",
+            "vector": [
+              "pa",
+              "pt"
+            ],
+            "ink": "muted",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dP0",
+            "dot": "P0",
+            "r": 12,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dP4",
+            "dot": "P4",
+            "r": 13,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lP4",
+            "label": "(4,2)",
+            "at": "P4",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "back",
+            "vector": [
+              "aS",
+              "aE"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "m1",
+            "label": "4-3=1",
+            "at": "aM",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m4",
+            "label": "7-3=4",
+            "at": "aM",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "gc",
+            "curve": [
+              "g0",
+              "g1",
+              "g2",
+              "g3",
+              "g4",
+              "g5",
+              "g6",
+              "g7",
+              "g8",
+              "g9",
+              "g10"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "ga",
+            "vector": [
+              "g10",
+              "gt"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "dg0",
+            "dot": "g0",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "r": 16,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lQ",
+            "label": "(7,2)",
+            "at": "Q",
+            "dir": "se",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lE",
+            "label": "(7,-3)",
+            "at": "Q",
+            "dir": "sw",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Our point once more. Inside, it slides right until seven minus three hands *f* its old input, four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "m(x)=-2\\sqrt{x-3}+1"
+            },
+            {
+              "do": "draw",
+              "target": "back",
+              "at": "Inside"
+            },
+            {
+              "do": "show",
+              "target": "m1",
+              "at": "Inside"
+            },
+            {
+              "do": "hide",
+              "target": "m1",
+              "at": "slides",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  7,
+                  2
+                ],
+                "aS": [
+                  7,
+                  -1.2
+                ],
+                "aE": [
+                  4,
+                  -1.2
+                ]
+              },
+              "at": "slides",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "m4",
+                "lQ"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "Inside: find the $x$ that gives $f$ its old input",
+              "at": "hands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside: the old height, two, times negative two, plus one, drops it to negative three. And every point travels with it.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lQ",
+                "back",
+                "m4"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  7,
+                  -3
+                ]
+              },
+              "at": "drops",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "lE",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Outside: change the old output",
+              "at": "Outside"
+            },
+            {
+              "do": "draw",
+              "target": "gc",
+              "at": "every",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "ga",
+                "dg0"
+              ],
+              "at": "travels"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So with any new equation, ask two things. Inside: which input gives *f* what it had before? Outside: what happens to the height?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "par",
+                "parArrow"
+              ],
+              "at": "equation",
+              "until": "Inside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP4",
+                "lP4"
+              ],
+              "at": "Inside",
+              "until": "Outside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dQ",
+                "lE"
+              ],
+              "at": "Outside"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

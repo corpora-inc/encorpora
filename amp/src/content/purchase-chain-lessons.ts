@@ -97,14 +97,10 @@ export const purchaseChainFacetMappings: FacetMapping[] = [
     templateId: "wallet-purchase-chain",
     facetId: "money-values.coin-bill-totals",
     extent: "partial",
-    rationale:
-      "Numeric entry in dollars for two prices minus a coupon and for a wallet of five-dollar bills, one-dollar bills, quarters, dimes and nickels minus a purchase price. Does not assess making change with a chosen set of coins, sales tax, or rounding.",
   },
   {
     templateId: "mixed-quantity-discount",
     facetId: "percentages.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for a mixed-number quantity at a decimal unit price with a one-tenth, one-fifth or one-fourth discount shown as a fraction or a percent, with an exact cent result. Does not assess sales tax, tips, unit-price comparison, or discounts that need rounding.",
   },
 ];

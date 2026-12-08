@@ -144,35 +144,25 @@ export const unitCircleExtensionFacetMappings: FacetMapping[] = [
     templateId: "unit-circle-extension-reason",
     facetId: "radians-unit-circle.HSF.TF.A.2",
     extent: "partial",
-    rationale:
-      "Recognize the reasoning behind extending sine and cosine to every real number: justify each step of the unit-circle definition (no end to the circle, radius 1 making arc length the angle, agreement with right-triangle ratios, bounds from x² + y² = 1), explain why the triangle definition fails, choose a correct and complete explanation, and find the flaw in faulty claims, for positive, negative, multi-turn and π-multiple real numbers. Does not assess an explanation written freely.",
   },
   {
     templateId: "unit-circle-extension-cloze",
     facetId: "radians-unit-circle.HSF.TF.A.2",
     extent: "partial",
-    rationale:
-      "Complete a four-blank explanation of the unit-circle definition: direction and distance from the sign of t, the angle in radians, the coordinates (cos t, sin t), and why every real number works. Does not assess an explanation written freely.",
   },
   {
     templateId: "real-number-terminal-point",
     facetId: "radians-unit-circle.HSF.TF.A.2",
     extent: "partial",
-    rationale:
-      "Locate the terminal point of a non-special real number, including negative numbers, numbers past one full turn and multiples of π, among points for the wrong direction, mirror images, a compass start, π taken as a full turn and degrees. Does not assess plotting the point freely.",
   },
   {
     templateId: "real-number-terminal-point",
     facetId: "radians-unit-circle.core",
     extent: "partial",
-    rationale:
-      "Read a real number as a radian measure travelled around the unit circle and find the quadrant of its terminal point. Does not assess exact coordinates.",
   },
   {
     templateId: "real-number-same-terminal-point",
     facetId: "radians-unit-circle.HSF.TF.A.2",
     extent: "partial",
-    rationale:
-      "Select the real numbers that differ from t by whole turns of 2π and so share its terminal point, among −t, π − t, t + π and t + 360. Does not assess writing the general form t + 2πk.",
   },
 ];

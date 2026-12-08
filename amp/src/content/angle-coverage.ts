@@ -13,6 +13,4 @@ export const angleFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale:
-    "Items read exact drawn figures and ask for a number or a choice. Drawing angles of a given measure, sketching lines and symmetry lines, and explaining reasoning require separate assessment.",
 }));

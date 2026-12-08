@@ -332,35 +332,25 @@ export const grade4DataFacetMappings: FacetMapping[] = [
     templateId: "line-plot-build-slots",
     facetId: "fraction-plot-arithmetic.build-match-center",
     extent: "partial",
-    rationale:
-      "Count listed lengths at each mark of a blank line plot, including an empty mark and a repeated length. Lengths are halves, fourths, or eighths of an inch, from 1 to 4 inches. Does not assess collecting the measurements, denominator 100, or a plot that is already marked.",
   },
   {
     templateId: "line-plot-data-match",
     facetId: "fraction-plot-arithmetic.build-match-center",
     extent: "partial",
-    rationale:
-      "Choose the line plot that matches a list of lengths. The other graphs move one mark by one tick, move one mark farther, or leave one length out. Does not assess drawing a plot, collecting data, or denominator 100.",
   },
   {
     templateId: "line-plot-center-range",
     facetId: "fraction-plot-arithmetic.build-match-center",
     extent: "partial",
-    rationale:
-      "Find the mode, the median or the range of an odd number of lengths in halves, fourths or eighths. Does not assess an even number of lengths, so the median is always one of the lengths, or denominators other than 2, 4 and 8.",
   },
   {
     templateId: "frequency-table-grade4",
     facetId: "frequency-bar-graphs.tables-and-scaled-bars",
     extent: "partial",
-    rationale:
-      "Sort numbers into four intervals of width 5, 10, 25, 50 or 100, or find how many more are in the first two intervals together than in the last. Does not assess collecting data or stem-and-leaf plots.",
   },
   {
     templateId: "scaled-bar-grade4",
     facetId: "frequency-bar-graphs.tables-and-scaled-bars",
     extent: "partial",
-    rationale:
-      "Read a bar graph scaled by 5, 10, 25, 50 or 100 and find how many more are in two categories together than in a third. Does not assess choosing a scale, drawing the graph, or collecting the data.",
   },
 ];

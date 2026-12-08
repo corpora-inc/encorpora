@@ -788,65 +788,21 @@ export const regentsAlgebraTwoAlgebraLessons = [
   }),
 ];
 
-const m = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const m = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const regentsAlgebraTwoAlgebraFacetMappings: FacetMapping[] = [
-  m(
-    "nonmonic-complex-quadratic",
-    "complex-numbers.HSN.CN.C.7",
-    "Single choice for quadratics with $a=2,3,5$ and a negative discriminant whose radicand has no square factor, in zero-right and constant-right arrangements. Does not assess completing the square, perfect-square discriminants, or checking solutions.",
-  ),
-  m(
-    "inverse-exponential-root",
-    "inverse-functions.core",
-    "Single choice for the logarithmic inverse of $b^x$, $a\\cdot b^x$ and $b^x+k$, and for the function whose inverse is a scaled cube root of a linear expression. Does not assess domain and range, composition checks, or graphing.",
-  ),
-  m(
-    "circle-line-system",
-    "nonlinear-systems.HSA.REI.C.7",
-    "Single choice for lattice-point intersections of a circle at the origin with a line, and for classifying the solutions of a circle and a vertical line. Does not assess solving by hand with non-integer intersections, a parabola, or graphing.",
-  ),
-  m(
-    "rational-two-denominators",
-    "rational-equations.core",
-    "Single choice for a rational equation with two linear denominators whose cleared quadratic has one valid root and one excluded root. Does not assess equations with no extraneous root, three denominators, or applications.",
-  ),
-  m(
-    "trinomial-product",
-    "polynomial-arithmetic.core",
-    "Single choice for a product of two quadratic trinomials or the square of one, with small integer coefficients. Does not assess higher degrees, special products by name, or area models.",
-  ),
-  m(
-    "cubic-quotient-remainder",
-    "polynomial-division.divide-by-linear",
-    "Single choice for a cubic divided by $x\\pm k$ with $k\\le3$, quotient plus remainder over the divisor. Does not assess long division by a quadratic, the remainder theorem stated in words, or zero remainders.",
-  ),
-  m(
-    "powers-of-i-sum",
-    "complex-numbers.HSN.CN.A.1",
-    "Single choice for sums of three or four terms with a letter or integer coefficient and powers of $i$ up to 11. Does not assess products of complex numbers, conjugates, or division.",
-  ),
-  m(
-    "two-radical-equation",
-    "radical-equations.core",
-    "Numeric entry for an equation $\\sqrt{px+a}-\\sqrt{x+b}=c$ with $p=2$ to $5$, a single valid integer solution and one extraneous integer candidate. Does not assess the written solution, no-solution cases, or cube roots.",
-  ),
-  m(
-    "absolute-value-linear",
-    "absolute-value-equations.affine-solution-set",
-    "Single choice for $|x-p|=qx+r$ with integer solutions from both cases and either both valid or one extraneous. Does not assess graphing the functions, inequalities, or non-integer solutions.",
-  ),
-  m(
-    "shifted-trinomial-factor",
-    "expression-structure.rewrite-by-structure",
-    "Single choice for factoring a monic or non-monic trinomial in $x-k$ into binomials in $x$. Does not assess factoring by grouping, higher degrees, or complex factors.",
-  ),
-  m(
-    "rational-exponent-product",
-    "rational-exponents.core",
-    "Single choice for a cube root times powers divided by a power of one variable, and for a coefficient times a power times a cube root of a perfect-cube coefficient and a power. Does not assess other roots, negative exponents, or evaluating numerically.",
-  ),
+  m("nonmonic-complex-quadratic", "complex-numbers.HSN.CN.C.7"),
+  m("inverse-exponential-root", "inverse-functions.core"),
+  m("circle-line-system", "nonlinear-systems.HSA.REI.C.7"),
+  m("rational-two-denominators", "rational-equations.core"),
+  m("trinomial-product", "polynomial-arithmetic.core"),
+  m("cubic-quotient-remainder", "polynomial-division.divide-by-linear"),
+  m("powers-of-i-sum", "complex-numbers.HSN.CN.A.1"),
+  m("two-radical-equation", "radical-equations.core"),
+  m("absolute-value-linear", "absolute-value-equations.affine-solution-set"),
+  m("shifted-trinomial-factor", "expression-structure.rewrite-by-structure"),
+  m("rational-exponent-product", "rational-exponents.core"),
 ];

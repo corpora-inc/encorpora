@@ -8,7 +8,7 @@ Run `npm run coverage:report -- json` for machine-readable evidence or `npm run 
 
 The target list records membership, not completed source research. All target inventories remain pending until their official standards, subparts, assessment specifications, scoring rubrics and blueprints have been reconciled. Shared mathematical requirements reuse canonical families; state-specific requirements need explicit additional records. Common Core mappings do not certify state alignment.
 
-A missing facet mapping means the report has no declared assessment evidence for that facet; related content may exist under another skill or in a book. Reconcile before authoring. The initial checklist distinguishes known instruction from adaptive practice and lists acceptance cases. Its entries are open tasks, not machine-verified completion records. Broad skill presence never closes a narrow task.
+A missing facet mapping means the report has no declared assessment evidence for that facet; related content may exist under another skill or in a book. Reconcile before authoring. The initial checklist lists open tasks with their acceptance cases. Its entries are open tasks, not machine-verified completion records. Broad skill presence never closes a narrow task.
 
 Choose the next task by assessment importance, prerequisite value, distinct requirements closed, and implementation plus verification effort. Do not count duplicate state mappings or randomized instances as independent value. Claim one coherent issue, use a worktree, and link its PR and review evidence to the task. Follow the repository trunk procedure.
 

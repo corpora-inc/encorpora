@@ -114,14 +114,10 @@ export const totalMinusPartsFacetMappings: FacetMapping[] = [
     templateId: "bag-totals-chain",
     facetId: "add-subtract-thousands.three-digit-algorithms",
     extent: "partial",
-    rationale:
-      "Numeric entry for adding two three-digit totals with regrouping and subtracting a third amount, or subtracting the sum of two parts from a total below 1,000. Does not assess four-digit numbers, estimation, or explaining the regrouping.",
   },
   {
     templateId: "fraction-total-minus-parts",
     facetId: "fraction-addition.core",
     extent: "partial",
-    rationale:
-      "Numeric entry for a total minus the sum of two measures given as mixed numbers with eighths and sixteenths, or as a fraction and a decimal, answered as a fraction or decimal. Does not assess three or more unlike denominators, models, or writing the answer as a mixed number.",
   },
 ];
