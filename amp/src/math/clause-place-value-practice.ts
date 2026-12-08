@@ -1306,7 +1306,9 @@ function modelMethod(c: Context): GeneratedProblem {
       weights: [3, 2],
     }),
   }).task;
-  if (task === "grid-groups") return gridGroups(c);
+  // The worked example seed always shows the written method.
+  if (task === "grid-groups" && c.seed !== "decimal-method-example")
+    return gridGroups(c);
   const { r } = c,
     op = c.seed === "decimal-method-example" ? 0 : r(0, 3);
   let a: string,
