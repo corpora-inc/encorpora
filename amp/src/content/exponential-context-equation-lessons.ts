@@ -5,21 +5,22 @@ import type { ProblemMethod } from "./problem-lessons";
 
 const noLink = ["base", "power", "half"];
 
-export const exponentialContextEquationMethods: Record<string, ProblemMethod> = {
-  "exponential-context-equation": {
-    goal: "Choose the exponential equation for a growth or half-life situation, then choose the integer time.",
-    intuition:
-      "Doubling multiplies by 2. It does not add 2. After $t$ hours, a start of 500 that doubles is 500 times 2 to the power $t$. A half-life multiplies by 1/2 once each half-life.",
-    noLink,
-    method: [
-      "Write the start times the multiplier to a power. The power counts the steps, or time divided by the half-life.",
-      "Set that expression equal to the target amount.",
-      "Match the bases. The exponents are equal, so read the time. Check by stepping the start forward.",
-    ],
-    watch:
-      "Do not turn doubling into adding the base, and do not drop the starting amount.",
-  },
-};
+export const exponentialContextEquationMethods: Record<string, ProblemMethod> =
+  {
+    "exponential-context-equation": {
+      goal: "Choose the exponential equation for a growth or half-life situation, then choose the integer time.",
+      intuition:
+        "Doubling multiplies by 2. It does not add 2. After $t$ hours, a start of 500 that doubles is 500 times 2 to the power $t$. A half-life multiplies by 1/2 once each half-life.",
+      noLink,
+      method: [
+        "Write the start times the multiplier to a power. The power counts the steps, or time divided by the half-life.",
+        "Set that expression equal to the target amount.",
+        "Match the bases. The exponents are equal, so read the time. Check by stepping the start forward.",
+      ],
+      watch:
+        "Do not turn doubling into adding the base, and do not drop the starting amount.",
+    },
+  };
 
 export const exponentialContextEquationPrinciples: Record<string, string> = {
   "exponential-context-equation":
@@ -81,14 +82,10 @@ export const exponentialContextEquationFacetMappings: FacetMapping[] = [
     templateId: "exponential-context-equation",
     facetId: "nonlinear-equation-modeling.HSA.CED.A.1",
     extent: "partial",
-    rationale:
-      "Choose and solve an exponential equation from a repeated multiplier or a half-life, by matching bases. Does not assess logarithms, graphing, or writing the equation without choices.",
   },
   {
     templateId: "exponential-context-equation",
     facetId: "nonlinear-equation-modeling.core",
     extent: "partial",
-    rationale:
-      "Model a doubling, tripling or half-life with an exponential equation and solve for a small whole-number time. Does not assess quadratic or rational models.",
   },
 ];

@@ -82,7 +82,5 @@ export const evenAsEqualAddendsFacetMappings: FacetMapping[] = [
     templateId: "even-as-equal-addends",
     facetId: "odd-and-even.core",
     extent: "partial",
-    rationale:
-      "Choose the equation that writes an even number of objects from 2 to 20 as a sum of two equal addends. It does not ask the learner to type the equation.",
   },
 ];

@@ -77,36 +77,26 @@ export const family = {
       templateId: decimalMethod.id,
       facetId: "decimal-arithmetic.core",
       extent: "partial",
-      rationale:
-        "Connects decimal models to written equations and place-value reasons across all four operations.",
     },
     {
       templateId: numberNamesTemplate.id,
       facetId: "hundreds-place-value.core",
       extent: "partial",
-      rationale:
-        "Reads three-digit number names and produces numerals, including zeros, teens and round hundreds.",
     },
     {
       templateId: grade8.id,
       facetId: "dilations-similarity.core",
       extent: "partial",
-      rationale:
-        "Grade-8 selection route for the grade-8-origin variant: compare corresponding sides and identify an origin dilation followed by a rigid motion.",
     },
     {
       templateId: "geo-reflection-side",
       facetId: "transformation-constructions.HSG.CO.B.6",
       extent: "partial",
-      rationale:
-        "Uses geometric descriptions of two reflections to determine the image of a side.",
     },
     {
       templateId: "similarity-proof-aa",
       facetId: "similarity-proofs.HSG.SRT.B.4",
       extent: "partial",
-      rationale:
-        "Reason-selection proofs establish the proportional-side converse and derive the Pythagorean theorem from triangle similarity.",
     },
   ],
   archetypeLinks: {

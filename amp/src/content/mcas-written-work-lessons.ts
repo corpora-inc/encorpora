@@ -204,28 +204,20 @@ export const mcasWrittenWorkFacetMappings: FacetMapping[] = [
     templateId: "similar-triangles-work",
     facetId: "dilations-similarity.core",
     extent: "partial",
-    rationale:
-      "Written work for two similar triangles drawn as a figure: the corresponding angle from the angle sum, the scale factor from one pair of sides and the two other sides, each an exact step. Factors with numerators and denominators up to 5, enlargements and reductions. Does not assess overlapping or nested triangles in one figure, a proof of similarity, or explanations in words.",
   },
   {
     templateId: "scale-drawing-work",
     facetId: "scale-drawings.core",
     extent: "partial",
-    rationale:
-      "Written work for a scale drawing of a rectangle: the actual length, the actual area, the scale of a second drawing from its length and that drawing's width, each an exact step, in feet and inches or meters and centimeters. Does not assess scales stated as ratios, map scales with fractions, or explanations in words.",
   },
   {
     templateId: "scientific-notation-work",
     facetId: "scientific-notation.standard-form",
     extent: "partial",
-    rationale:
-      "Written work: a large and a small number written in scientific notation as a coefficient and a power of 10 (each graded exactly, so 20 and 5 is not accepted for 2 and 6), with exact quotients and products of numbers in scientific notation. Does not assess negative numbers, calculator notation or explanations in words.",
   },
   {
     templateId: "scientific-notation-work",
     facetId: "scientific-notation.operations",
     extent: "partial",
-    rationale:
-      "A quotient of two numbers in scientific notation entered as an exact number, and a count times a number in scientific notation entered as a coefficient and a power of 10. Does not assess sums or differences of numbers in scientific notation.",
   },
 ];

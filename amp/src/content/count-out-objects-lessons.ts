@@ -81,7 +81,5 @@ export const countOutObjectsFacetMappings: FacetMapping[] = [
     templateId: "count-out-objects",
     facetId: "count-to-20.core",
     extent: "partial",
-    rationale:
-      "Choose the ten-frame that shows a given number from 1 to 20. This selects a counted set. It does not ask the learner to tap objects out of a pile.",
   },
 ];

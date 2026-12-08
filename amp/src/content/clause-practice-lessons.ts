@@ -165,21 +165,15 @@ export const clauseFacetMappings: FacetMapping[] = [
     templateId: "angle-recognize",
     facetId: "angle-measure.core",
     extent: "partial",
-    rationale:
-      "Recognize rays with a common endpoint, name vertices, and count ray pairs (4.MD.C.5); does not measure an angle.",
   },
   {
     templateId: "triangle-construct-plot",
     facetId: "triangle-construction.determining-conditions",
     extent: "partial",
-    rationale:
-      "Construct the third vertex above a base on an integer coordinate grid from SSS, right-angle SAS, or benchmark ASA conditions (7.G.A.2). Assesses construction with technology; no freehand or physical-instrument drawing.",
   },
   {
     templateId: "fraction-to-decimal-long-division",
     facetId: "signed-multiplication.core",
     extent: "partial",
-    rationale:
-      "Divide signed fractions to exact decimals and use zero or returning remainders to justify termination or repetition (7.NS.A.2d).",
   },
 ];

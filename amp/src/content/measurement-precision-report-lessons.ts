@@ -176,35 +176,25 @@ export const measurementPrecisionFacetMappings: FacetMapping[] = [
     templateId: "justified-report-from-measurements",
     facetId: "units-and-precision.HSN.Q.A.3",
     extent: "partial",
-    rationale:
-      "Choose the report of a converted, summed, subtracted, multiplied or divided measurement that matches the accuracy of its readings, with the window rule stated, against the calculator display, one digit too many, a trailing zero and arithmetic slips. Does not assess choosing a level of accuracy for a modeling purpose or writing the report freely.",
   },
   {
     templateId: "justified-report-from-measurements",
     facetId: "units-and-precision.core",
     extent: "partial",
-    rationale:
-      "Justify the precision of a computed quantity from the readings' windows. Does not assess choosing units.",
   },
   {
     templateId: "measurement-report-meaning",
     facetId: "units-and-precision.HSN.Q.A.3",
     extent: "partial",
-    rationale:
-      "Select the statements a tool's reading or a written report justifies: its window of true values, possible values, exactness, a trailing zero, and which display could have produced it. Does not assess propagating windows through calculations.",
   },
   {
     templateId: "precision-report-critique",
     facetId: "units-and-precision.HSN.Q.A.3",
     extent: "partial",
-    rationale:
-      "Choose the correct and complete critique of an overstated product, an understated reading, a sum that keeps the finer reading's decimals, and an added trailing zero. Does not assess open modeling judgments about the purpose of a report.",
   },
   {
     templateId: "precision-report-critique",
     facetId: "units-and-precision.core",
     extent: "partial",
-    rationale:
-      "Judge whether a reported quantity's precision matches its measurements. Does not assess choosing units.",
   },
 ];

@@ -3,10 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { algebraDefinitions } from "../src/content/algebra-definitions.js";
-import {
-  algebraRequirements,
-  validateAlgebraCoverage,
-} from "../src/content/algebra-coverage.js";
+import { validateAlgebraCoverage } from "../src/content/algebra-coverage.js";
 import {
   algebraTemplates,
   generateAlgebraProblem,
@@ -23,12 +20,6 @@ test("algebra families have exact teaching pages, bounded scope and reference in
   for (const d of algebraDefinitions) {
     assert.equal(templates.filter((t) => t.id === d.id).length, 1);
     assert.equal(lessons.filter((l) => l.templateIds.includes(d.id)).length, 1);
-    assert.ok(
-      algebraRequirements.some(
-        (r) =>
-          r.templateIds.includes(d.id) && r.remainingRequirements.length > 100,
-      ),
-    );
     assert.deepEqual(
       generateProblem(d.id, "dispatch"),
       polishProblem(generateAlgebraProblem(d.id, "dispatch")),

@@ -191,35 +191,25 @@ export const parabolaDerivationFacetMappings: FacetMapping[] = [
     templateId: "parabola-derive-equation",
     facetId: "parabola-locus.HSG.GPE.A.2",
     extent: "partial",
-    rationale:
-      "Choose each line of the derivation from a numeric focus and directrix, horizontal or vertical: the equal-distance equation, both sides squared, the squares expanded and cancelled, and the factored standard form or its p and vertex. Wrong lines are named slips. Does not assess writing the derivation freely or with a letter focus.",
   },
   {
     templateId: "parabola-derive-equation",
     facetId: "parabola-locus.core",
     extent: "partial",
-    rationale:
-      "Derive the standard form of a parabola from its focus and directrix by choosing each line. Does not assess graphing the parabola.",
   },
   {
     templateId: "parabola-derivation-check",
     facetId: "parabola-locus.HSG.GPE.A.2",
     extent: "partial",
-    rationale:
-      "Find the first incorrect line of a five-line derivation and name the mistake (wrong distance, swapped focus and directrix, split root, one-sided squaring, dropped middle term, unchanged sign, wrong factor), or choose the reasons for two marked steps of a correct derivation. Does not assess writing a derivation freely.",
   },
   {
     templateId: "parabola-point-equidistance",
     facetId: "parabola-locus.HSG.GPE.A.2",
     extent: "partial",
-    rationale:
-      "Apply the equal-distance condition to one point: find the missing coordinate of a point on the parabola, or choose the correct and complete explanation of whether a point is on it. Does not assess the general equation.",
   },
   {
     templateId: "parabola-point-equidistance",
     facetId: "parabola-locus.core",
     extent: "partial",
-    rationale:
-      "Use equal distances to the focus and directrix to find or test a point on a parabola. Does not assess deriving or graphing the equation.",
   },
 ];

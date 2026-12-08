@@ -95,7 +95,5 @@ export const namedUnitCubeChoiceFacetMappings: readonly FacetMapping[] = [
     templateId: "named-unit-cube-choice",
     facetId: "volume-cubes.cube-prism-volume",
     extent: "partial",
-    rationale:
-      "Chooses a volume in cubic centimeters, cubic inches, cubic feet, or an improvised unit. Fractional edges and unit conversion are separate.",
   },
 ];

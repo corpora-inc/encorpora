@@ -224,30 +224,13 @@ export const regentsAlgebraOneFigureLessons: Lesson[] = [
   },
 ];
 
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({
+const fm = (templateId: string, facetId: string): FacetMapping => ({
   templateId,
   facetId,
   extent: "partial",
-  rationale,
 });
 export const regentsAlgebraOneFigureFacetMappings: FacetMapping[] = [
-  fm(
-    "parabola-axis-vertex-graph",
-    "quadratic-graphs.core",
-    "Single choice for the axis equation and vertex of a drawn parabola with integer vertex. Does not assess nonvertical features such as intercepts or the maximum value, or writing the equation of the parabola.",
-  ),
-  fm(
-    "graph-is-function",
-    "function-domain-range.core",
-    "Figure choice of the one graph that passes the vertical line test among four drawn graphs. Does not assess tables, mappings or equations, or explaining the test in words.",
-  ),
-  fm(
-    "inequality-both-sides-number-line",
-    "linear-inequalities.core",
-    "Figure choice of the number line for an inequality with the variable on both sides and a halfway boundary. Does not assess compound inequalities, word problems or writing the solution set in notation.",
-  ),
+  fm("parabola-axis-vertex-graph", "quadratic-graphs.core"),
+  fm("graph-is-function", "function-domain-range.core"),
+  fm("inequality-both-sides-number-line", "linear-inequalities.core"),
 ];

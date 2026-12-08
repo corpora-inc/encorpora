@@ -210,21 +210,15 @@ export const timeUnitChoiceFacetMappings: FacetMapping[] = [
     templateId: "elapsed-time-hm",
     facetId: "elapsed-time.core",
     extent: "partial",
-    rationale:
-      "Choose the end time or start time from elapsed hours and minutes, or the elapsed hours and minutes between two times, with the known time on an analog clock or written, in the morning or afternoon and across noon. Does not assess times across midnight, days, or typing a time as an answer.",
   },
   {
     templateId: "object-for-measure",
     facetId: "unit-conversion.core",
     extent: "partial",
-    rationale:
-      "Choose the everyday object whose mass or capacity is closest to a stated metric or customary measure from a small set of benchmark objects. Does not assess pictured containers, converting between units, or measures between the benchmarks.",
   },
   {
     templateId: "approximate-unit-factor",
     facetId: "measurement-conversions.core",
     extent: "partial",
-    rationale:
-      "Choose the measure closest to a quantity converted between meters and feet, kilograms and pounds, inches and centimeters, or miles and kilometers using a stated decimal factor, in either direction. Does not assess factors that are not stated or conversions of squared or cubed units.",
   },
 ];
