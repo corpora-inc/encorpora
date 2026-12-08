@@ -6,6 +6,8 @@ import {
   addSubtractTemplates,
   borrows,
   carries,
+  digitwiseGap,
+  subtractionStory,
 } from "../src/math/add-subtract-practice";
 import { generatedProblemSchema } from "../src/math/contracts";
 import { openerSlots, templateRole } from "../src/learning/placement";
@@ -204,6 +206,35 @@ test("version 1 hard cases appear: regrouping in each place, zeros, and controls
     (a, b) => String(a + b).length > String(Math.max(a, b)).length,
   );
   assert.ok(newPlace > 0.2 && newPlace < 0.5, `${newPlace}`);
+});
+
+test("a take-away story within 1,000 asks for the difference", () => {
+  assert.equal(642 - 275, 367);
+  assert.equal(digitwiseGap(642, 275), 433);
+  assert.equal(642 + 275, 917);
+  const told = subtractionStory(() => 0, 642, 275);
+  assert.match(told.prompt, /had 642 tickets and sold 275/);
+  assert.equal((told.prompt.match(/\d[\d,]*/g) ?? []).length, 2);
+  assert.ok(told.explanation.some((line) => line.includes("433")));
+  assert.ok(told.explanation.some((line) => line.includes("917")));
+  let stories = 0;
+  for (let i = 0; i < 200; i++) {
+    const stored = generateProblem("subtract-three-digit", `story:${i}`, 2);
+    assert.equal(stored.variant?.axes?.setting, undefined);
+    assert.doesNotMatch(stored.public.prompt, /How many .+ are left/);
+    const p = generateProblem("subtract-three-digit", `story:${i}`);
+    if (p.variant?.axes?.setting !== "story") continue;
+    stories++;
+    const nums = numbersIn(p.public.prompt);
+    assert.equal(nums.length, 2, p.public.prompt);
+    assert.equal(Number(p.answer), nums[0]! - nums[1]!);
+    assert.equal(p.public.response.kind, "number");
+    assert.equal(gradeAnswer(p, p.answer), true);
+    const slip = digitwiseGap(nums[0]!, nums[1]!);
+    if (slip !== nums[0]! - nums[1]!)
+      assert.equal(gradeAnswer(p, String(slip)), false);
+  }
+  assert.ok(stories >= 40, `story draws ${stories}`);
 });
 
 test("column helpers match place-value arithmetic", () => {

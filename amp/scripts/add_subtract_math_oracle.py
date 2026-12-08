@@ -18,10 +18,36 @@ def whole(text):
     return int(text.replace(',', ''))
 
 
+def story_operands(prompt):
+    sold = re.fullmatch(
+        r'A \w+ had ([\d,]+) \w+ and (?:sold|lent) ([\d,]+)\. How many \w+ are left\?',
+        prompt,
+    )
+    if sold:
+        return whole(sold[1]), whole(sold[2])
+    taken = re.fullmatch(
+        r'A bin held ([\d,]+) crayons, and ([\d,]+) were taken out\. How many crayons are left\?',
+        prompt,
+    )
+    if taken:
+        return whole(taken[1]), whole(taken[2])
+    # The amount sold, given the total and the amount not sold.
+    unsold = re.fullmatch(
+        r'A [\w ]+ had ([\d,]+) ([\w ]+?)\. [\w ,]+, ([\d,]+) (\w+) were not sold\. How many \4 were sold\?',
+        prompt,
+    )
+    if unsold:
+        return whole(unsold[1]), whole(unsold[3])
+    return None
+
+
 def operation(prompt):
     m = re.fullmatch(r'What is ([\d,]+) ([+−]) ([\d,]+)\?', prompt)
-    require(m is not None, f'Unexpected prompt {prompt!r}')
-    return whole(m[1]), m[2], whole(m[3])
+    if m:
+        return whole(m[1]), m[2], whole(m[3])
+    story = story_operands(prompt)
+    require(story is not None, f'Unexpected prompt {prompt!r}')
+    return story[0], '−', story[1]
 
 
 def column_carries(a, b):

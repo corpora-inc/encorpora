@@ -121,10 +121,10 @@ export const staar2024Grade6 = defineLedger(
       archetypeIds: ["rational.order-absolute"],
       demand:
         "Pick the labeled point on a number line with the greatest absolute value",
-      status: "partial",
-      templateIds: ["signed-context-order", "number-line-distance"],
+      status: "covered",
+      templateIds: ["signed-context-order"],
       limitations:
-        "signed-context-order and number-line-distance use absolute value as a size or distance; choosing among labeled points on a number line is not practiced.",
+        "signed-context-order (line-points) asks which labeled point on a number line from -4 to 4, in halves or quarters, has the greatest or least absolute value; the farthest point is never the greatest number. The item's integer points are a simpler case.",
     },
     {
       item: { number: "9", page: "rationale PDF p.10" },

@@ -371,10 +371,10 @@ export const staarGrade5 = defineLedger(
       archetypeIds: ["money.budget"],
       demand:
         "Find the entertainment amount that makes a monthly budget equal income",
-      status: "partial",
-      templateIds: ["budget-category-balance", "gross-net-pay"],
+      status: "covered",
+      templateIds: ["budget-category-balance"],
       limitations:
-        "STAAR interaction: equation editor, 1 point. budget-category-balance is a choice family that picks a balancing change; the item needs typed entry of the missing category.",
+        "budget-category-balance asks for the missing category by number entry. Income is 1,000 to 4,000 dollars and the known categories are amounts in cents.",
     },
     {
       item: {
