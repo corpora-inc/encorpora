@@ -43,8 +43,12 @@ const rendered = [
   "fraction-unit-rate",
 ].flatMap((templateId) =>
   Array.from({ length: 24 }, (_, i) => {
-    const figure = generateProblem(templateId, `render-${i}`).public
-      .figure as FigureData;
+    // Version 1 of ratio-table-missing is the drawn table; later tasks use scenes.
+    const figure = generateProblem(
+      templateId,
+      `render-${i}`,
+      templateId === "ratio-table-missing" ? 1 : undefined,
+    ).public.figure as FigureData;
     return {
       templateId,
       figure,
