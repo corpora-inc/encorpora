@@ -4,6 +4,7 @@ import { circleClauseExtensions } from "./circle-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
+import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
 
 /** Extensions retain their existing type and skill, hence their selection budget.
  * Their own axis leaves the previous generator and its random stream untouched. */
@@ -12,6 +13,7 @@ export const clauseExtensions = {
   ...circleClauseExtensions,
   ...geometricClauseExtensions,
   ...rightTriangleTestExtensions,
+  ...specialTriangleTestExtensions,
 };
 export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
   const extension = clauseExtensions[meta.id];

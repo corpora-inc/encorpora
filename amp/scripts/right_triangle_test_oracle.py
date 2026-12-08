@@ -9,7 +9,7 @@ import re
 import sys
 from fractions import Fraction as F
 from radical_public_oracle import tex_value, canonical_tex
-from radical_math_oracle import root, rational, multiply, scale, require
+from radical_math_oracle import root, rational, multiply, scale, add, require
 from function_behavior_math_oracle import evaluate
 
 
@@ -21,12 +21,17 @@ def exact(text):
     text = clean(text).strip()
     # The shared parser intentionally bounds literal roots at 10,000. Reduce
     # larger roots within this family's 126,000 bound before using that parser.
-    text = re.sub(r'\\sqrt\{(\d+)\}', lambda m: canonical_tex(root(int(m[1]))) if int(m[1]) > 10000 else m[0], text)
+    large = re.fullmatch(r'(\d*)\\sqrt\{(\d+)\}', text)
+    if large and int(large[2]) > 10000:
+        require(int(large[2]) <= 126000, 'Radicand outside task range')
+        return scale(root(int(large[2])), int(large[1] or 1))
     return tex_value(text)
 
 
 def recognizes(public):
     p = clean(public['prompt'])
+    if public['templateId'] == 'special-triangle-in-figure':
+        return any(s in p for s in ('center O=(h', 'vertices of square ABCD', 'An isosceles right triangle ABC', 'vertices of rectangle ABCD'))
     return public['templateId'] == 'trig-ratio' and any(s in p for s in (
         'Enter a fraction or decimal.', 'What is \\tan A?', 'scale factor from the first triangle',
         'Which expression gives hypotenuse', 'CD is perpendicular to AB'))
@@ -88,6 +93,32 @@ def solve(public):
         # In the whole triangle, sin B=AC/AB, cos B=BC/AB, hence tan² B=AC²/BC².
         tangent = root((p0*p0+h*h)/((b-p0)**2+h*h))
         return choose(public, tangent)
+    if 'center O=(h' in p:
+        horizontal = re.search(r'A=\(h\+(\d+)k\+\\sqrt\{(\d+)\}\)', p)
+        vertical = re.search(r'A=\(h\+\\sqrt\{(\d+)\}k\+(\d+)\)', p)
+        require(horizontal or vertical, 'Missing symbolic offsets')
+        a, b = map(int, horizontal.groups() if horizontal else reversed(vertical.groups()))
+        # Subtract symbolic center coordinates, then take the distance between
+        # perpendicular radius vectors (a,sqrt(b)) and (-sqrt(b),a).
+        return choose(public, root(2*a*a+2*b))
+    if 'vertices of square ABCD' in p:
+        kind, given = re.search(r'circle with (radius|diameter) (.+?)\. What', p).groups()
+        radius = exact(given)
+        if kind == 'diameter': radius = scale(radius, F(1, 2))
+        # Four vertices at (+/-x,+/-x): radius squared=2x², side=2x.
+        r2 = multiply(radius, radius)[1]
+        return choose(public, root(2*r2))
+    if 'An isosceles right triangle ABC' in p:
+        h = int(re.search(r'AB=(\d+)', p)[1])
+        leg = root(F(h*h, 2))
+        return choose(public, add(rational(h), scale(leg, 2)))
+    if 'vertices of rectangle ABCD' in p:
+        coefficient = int(re.search(r'area is (\d+)\\sqrt\{3\}', p)[1])
+        # If short=x and diagonal=2x, long²=3x² and area²=3x⁴.
+        short = math.isqrt(coefficient)
+        require(short*short == coefficient, 'Nonintegral diameter')
+        require(3*short**4 == 3*coefficient**2, 'Area check')
+        return F(2*short)
     raise ValueError('Unparsed task')
 
 

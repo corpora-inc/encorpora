@@ -711,11 +711,9 @@ export const satPractice6 = defineLedger(
       standards: ["sat.geo.circles"],
       archetypeIds: ["circle.parts", "coordinate.distance-midpoint"],
       demand:
-        "Use the distance formula for a radius, then a right central angle, to find a chord length",
-      status: "partial",
-      templateIds: ["coordinate-distance-exact"],
-      limitations:
-        "Template finds exact distances between numeric points; item uses symbolic center coordinates and then the right isosceles triangle formed by two radii.",
+        "Use symbolic center coordinates and a radical coordinate offset to find a radius, then a right central angle to find a chord length",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
     },
     {
       section: "Math module 2",

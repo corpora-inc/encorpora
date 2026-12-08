@@ -1,6 +1,30 @@
 import type { ProblemMethod } from "./problem-lessons";
 
 export const rightTriangleTestMethods: Record<string, ProblemMethod> = {
+  "coordinate-radius-chord": {
+    goal: "Find a chord from symbolic coordinates and a right central angle.",
+    intuition: "Subtracting center coordinates gives a radius's horizontal and vertical offsets. Two equal radii meeting at a right angle form equal legs of a right triangle.",
+    method: ["Subtract the center coordinates from the circle point and square both offsets.", "Add those squares to find the radius squared.", "The chord squared is twice the radius squared. Take the positive square root."],
+    watch: "Squaring a square root removes the root sign; it does not square the number under the sign again.",
+  },
+  "square-side-choice": {
+    goal: "Choose an exact square side length from its circumscribed circle.",
+    intuition: "A diagonal joins opposite vertices of a square. When every vertex lies on a circle, that diagonal is the circle's diameter.",
+    method: ["Double the radius to find the diameter, or use the given diameter.", "The diagonal forms a right triangle with two equal legs. Divide the diagonal by $\\sqrt{2}$ to find a side."],
+    watch: "The diameter is the diagonal, not a side. Keep the complete radical expression in the answer.",
+  },
+  "isosceles-perimeter": {
+    goal: "Find the full perimeter of an isosceles right triangle.",
+    intuition: "Isosceles means two sides are equal. In a right triangle those equal sides are the legs, and their squares add to the hypotenuse squared.",
+    method: ["Divide the hypotenuse by $\\sqrt{2}$ to find each equal leg.", "Add both legs and the hypotenuse to get the perimeter, the distance around the triangle."],
+    watch: "The two legs alone do not give the perimeter. Include all three sides.",
+  },
+  "inscribed-rectangle-area": {
+    goal: "Find a circle's diameter from an inscribed rectangle's area and side condition.",
+    intuition: "An inscribed rectangle has all four corners on a circle. Its diagonal passes through the center, making a right triangle with two sides of the rectangle.",
+    method: ["Call the short side $s$. Use diagonal $2s$ to find the long side $s\\sqrt{3}$ from the Pythagorean theorem.", "Set the area equal to $s^2\\sqrt{3}$, cancel $\\sqrt{3}$, and take the positive square root.", "Double the short side to obtain the diagonal, which is the circle's diameter."],
+    watch: "The area coefficient is the square of the short side. Finding the short side is only an intermediate step.",
+  },
   "cosine-other-angle": {
     goal: "Find the cosine of the other acute angle from a given cosine.",
     intuition: "Cosine compares a leg with the hypotenuse, the side opposite the right angle. At the other acute angle, the adjacent leg changes.",

@@ -358,10 +358,8 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["triangle.special"],
       demand:
         "Find the perimeter of an isosceles right triangle from an integer hypotenuse",
-      status: "partial",
-      templateIds: ["special-right-triangle"],
-      limitations:
-        "special-right-triangle (numeric) finds a leg from a hypotenuse given as k√2, giving integer legs; item's legs are radicals and choices are radical perimeter expressions.",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
     },
     {
       section: "Math module 1",

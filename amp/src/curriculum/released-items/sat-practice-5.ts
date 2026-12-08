@@ -650,10 +650,8 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["triangle.special", "circle.parts"],
       demand:
         "Use a 30-60-90 rectangle inscribed in a circle and its area to find the diameter",
-      status: "partial",
-      templateIds: ["special-right-triangle"],
-      limitations:
-        "special-right-triangle finds sides from one side of a named special triangle; item must infer the ratio from a length condition, solve from an area with √3 and use diagonal = diameter.",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
     },
     {
       section: "Math module 2",

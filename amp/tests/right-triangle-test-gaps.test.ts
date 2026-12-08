@@ -4,9 +4,11 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { clauseProblem } from "../src/math/clause-extensions";
 import { rightTriangleTestExtensions, ratioTransfer } from "../src/math/right-triangle-test-clauses";
+import { specialTriangleTestExtensions, specialConfigurations } from "../src/math/special-triangle-test-clauses";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
 import { layoutScene } from "../src/math/scene";
+const extensions = { ...rightTriangleTestExtensions, ...specialTriangleTestExtensions };
 
 const before: [string, number, string][] = [
   ["trig-ratio", 1, "93126131874af8a8ee9971d1d63117fd3e2b48fcfd8c71f8461127ab01b385b6"],
@@ -46,9 +48,28 @@ test("every historical version replays its pre-extension bytes", () => {
   }
 });
 
+test("special configurations retain complete radical answers and numeric diameter", () => {
+  const fixtures: [string, number[], string][] = [
+    ["coordinate-radius-chord", [2, 77, 0, 0], "$9\\sqrt{2}$"],
+    ["square-side-choice", [9, 1], "$18$"],
+    ["isosceles-perimeter", [15], "$15+15\\sqrt{2}$"],
+    ["inscribed-rectangle-area", [26], "52"],
+  ];
+  for (const [task, draws, expected] of fixtures) {
+    let index = 0;
+    const p = specialConfigurations((lo, hi) => { const n = draws[index++] ?? lo; assert.ok(n >= lo && n <= hi); return n; }, task);
+    assert.equal(p.response.kind === "choice" ? p.response.options.find(o => o.id === p.answer)!.label : p.answer, expected);
+    if (task === "inscribed-rectangle-area") {
+      const base = clauseProblem(templates.find(t => t.id === "special-triangle-in-figure")!, "fixture", task)!;
+      assert.ok(!gradeAnswer({ ...base, answer: p.answer }, "26"));
+      assert.ok(!gradeAnswer({ ...base, answer: p.answer }, "676"));
+    }
+  }
+});
+
 test("each task survives 200 seeds, exact independent math, grading, and scene layout", () => {
   const records = [];
-  for (const [id, extension] of Object.entries(rightTriangleTestExtensions)) {
+  for (const [id, extension] of Object.entries(extensions)) {
     const meta = templates.find(t => t.id === id)!;
     for (const task of extension.variants) for (let i = 0; i < 200; i++) {
       const seed = `hs-transfer-${i}`;
@@ -84,7 +105,7 @@ test("each task survives 200 seeds, exact independent math, grading, and scene l
 });
 
 test("current engine reaches every task and older clients get compatible responses", () => {
-  for (const [id, extension] of Object.entries(rightTriangleTestExtensions)) {
+  for (const [id, extension] of Object.entries(extensions)) {
     const seen = new Set<string>();
     for (let i = 0; i < 240; i++) {
       const seed = `reach-hs-${i}`, p = generateProblem(id, seed);

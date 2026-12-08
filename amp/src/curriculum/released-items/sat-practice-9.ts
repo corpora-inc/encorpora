@@ -690,10 +690,8 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["circle.parts", "triangle.special"],
       demand:
         "Find the side of a square inscribed in a circle from the circle's radical radius",
-      status: "partial",
+      status: "covered",
       templateIds: ["special-triangle-in-figure"],
-      limitations:
-        "Numeric entry finds the side of a square inscribed in a circle from a radical radius or diameter, using the diagonal as a diameter. The released item's choices may be radical expressions, which numeric integer entry does not verify.",
     },
     {
       section: "Math module 2",

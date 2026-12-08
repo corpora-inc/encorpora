@@ -689,7 +689,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "space-diagonal": ["measure.space-diagonal"],
   "special-angle-exact-value": ["circle.unit-trig"],
   "special-right-triangle": ["triangle.special"],
-  "special-triangle-in-figure": ["triangle.special", "circle.parts"],
+  "special-triangle-in-figure": ["triangle.special", "circle.parts", "coordinate.distance-midpoint"],
   "split-array-part": ["whole.distributive-parts"],
   "square-root-extraneous": ["nonlinear.rational-radical"],
   "standard-deviation-compare": ["univariate.spread"],
