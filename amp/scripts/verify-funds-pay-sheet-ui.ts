@@ -203,12 +203,12 @@ const words = (text: string) => text.replace(/\s+/g, " ").trim();
 
 const STRIP: Record<State, string[]> = {
   fresh: ["Create the invoice", "Start right away", "Your program pays"],
-  used: ["Create the invoice", "Your program pays", "Practice starts"],
+  used: ["Create the invoice", "Your program pays", "Full access starts"],
 };
 const note = (state: State, email: string) =>
   state === "fresh"
     ? `${NAMES.fresh} gets full access as soon as it’s created. We email the invoice to ${email}.`
-    : `We email the invoice to ${email}. Arizona ESA can take a few days to pay. Practice starts when it does.`;
+    : `We email the invoice to ${email}. Arizona ESA can take a few days to pay. Full access starts when it does.`;
 
 /** The sheet at Plan, then Name, its state arriving late. */
 async function sheet(state: State, width: number, theme: string) {
@@ -246,6 +246,26 @@ async function sheet(state: State, width: number, theme: string) {
     `${at}: the strip`,
     JSON.stringify(strip) === JSON.stringify(STRIP[state]),
     strip,
+  );
+  // Each part whole: at most two lines, nothing cut, inside its column.
+  check(
+    `${at}: the strip's parts are whole, two lines at most`,
+    await funds(page)
+      .locator("[data-pay-instant]")
+      .evaluate((strip) =>
+        [...strip.querySelectorAll("li")].every((part) => {
+          const text = part.querySelector("span:not([class])") ?? part;
+          const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+          const box = part.getBoundingClientRect();
+          const edge = strip.getBoundingClientRect();
+          return (
+            part.scrollWidth <= part.clientWidth + 1 &&
+            text.getBoundingClientRect().height <= lineHeight * 2 + 2 &&
+            box.left >= edge.left - 1 &&
+            box.right <= edge.right + 1
+          );
+        }),
+      ),
   );
   check(`${at}: Plan arrives without a shift`, (await shift(page)) < 0.01);
   check(`${at}: Plan has no sideways scroll`, (await sideways(page)) <= 1);
@@ -331,9 +351,9 @@ async function invoicePage(
       `${at}: the invoice is ready, practice once Arizona ESA pays, no Start learning`,
       title === "Your invoice is ready" &&
         text.includes(
-          "Arizona ESA can take a few days to pay. Practice starts when it does.",
+          "Arizona ESA can take a few days to pay. Full access starts when it does.",
         ) &&
-        !/full access|keep access/i.test(text) &&
+        !/full access now|as soon as|keep access/i.test(title + " " + text) &&
         start === 0,
       { title, text, start },
     );

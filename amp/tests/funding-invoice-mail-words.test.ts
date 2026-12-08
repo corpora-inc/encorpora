@@ -36,7 +36,7 @@ test("after it: no access now, practice starts when the program pays; the invoic
   const { text, html } = mail(false);
   assert.match(
     text,
-    /Your AMP invoice is attached\. Your program can take a few days to pay\. Practice starts when it does\./,
+    /Your AMP invoice is attached\. Your program can take a few days to pay\. Full access starts when it does\./,
   );
   assert.match(text, /Submit it by 2026-12-21\./);
   assert.match(

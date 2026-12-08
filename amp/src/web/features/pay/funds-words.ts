@@ -16,7 +16,7 @@ export const programShortName = (program: { id?: string; name: string }) =>
 
 /** The sentence after a program's name once it is waiting to be paid. */
 export const waitForProgram = (program: string) =>
-  `${program} can take a few days to pay. Practice starts when it does.`;
+  `${program} can take a few days to pay. Full access starts when it does.`;
 
 /** Under Create invoice: what creating it does. `who` is the learner's name,
  * or null for the adult's own practice. */
@@ -43,5 +43,9 @@ export function howFundsWork(startsNow: boolean) {
   const pays = { id: "pays", lines: ["Your program", "pays"] } as const;
   return startsNow
     ? [create, { id: "start", lines: ["Start", "right away"] } as const, pays]
-    : [create, pays, { id: "start", lines: ["Practice", "starts"] } as const];
+    : [
+        create,
+        pays,
+        { id: "start", lines: ["Full access", "starts"] } as const,
+      ];
 }

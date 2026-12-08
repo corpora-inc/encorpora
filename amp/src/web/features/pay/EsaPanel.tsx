@@ -713,7 +713,7 @@ export function InvoiceDone({ invoiceId }: { invoiceId: string }) {
             {record.offer.programName} reviews and pays it.
             {deadline &&
               ` Access continues through ${day(deadline)} while it does.`}
-            {!access && " Practice starts when it does."} Billing shows when
+            {!access && " Full access starts when it does."} Billing shows when
             it’s paid.
           </p>
         ) : (

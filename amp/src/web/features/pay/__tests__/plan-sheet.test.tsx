@@ -473,10 +473,10 @@ test("what creating the invoice gives is the account's: practice at once, or onc
       expect(strip).toEqual([
         "Create the invoice",
         "Your program pays",
-        "Practice starts",
+        "Full access starts",
       ]);
       expect(note).toBe(
-        "We email the invoice to dana@example.test. Arizona ESA can take a few days to pay. Practice starts when it does.",
+        "We email the invoice to dana@example.test. Arizona ESA can take a few days to pay. Full access starts when it does.",
       );
     } else {
       expect(strip).toEqual([

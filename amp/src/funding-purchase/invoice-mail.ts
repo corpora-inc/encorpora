@@ -38,7 +38,7 @@ export function fundingInvoiceMail(input: {
       body: [
         input.bridge
           ? "Your AMP invoice is attached. Your child can start today while you arrange payment through your program."
-          : "Your AMP invoice is attached. Your program can take a few days to pay. Practice starts when it does.",
+          : "Your AMP invoice is attached. Your program can take a few days to pay. Full access starts when it does.",
         {
           button: { label: "Submit the invoice", url: input.destinationUrl },
           lead: `Submit the attached PDF through your program: ${input.instructions}`,

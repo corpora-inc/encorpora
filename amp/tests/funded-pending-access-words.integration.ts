@@ -134,7 +134,7 @@ async function deliverAll(pool: Pool, sent: ConsentPayload[]) {
 }
 const STARTS_TODAY = /can start today while you arrange payment/;
 const WAITS =
-  /Your program can take a few days to pay\. Practice starts when it does\./;
+  /Your program can take a few days to pay\. Full access starts when it does\./;
 
 test(
   "a fresh account: the invoice list says nothing is used, the claim starts practice, and the email says it can start today",

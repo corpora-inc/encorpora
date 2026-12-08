@@ -46,14 +46,14 @@ test("after it, nothing promises access: the invoice is emailed and practice sta
       startsNow: false,
     });
     expect(note).toBe(
-      "We email the invoice to parent@example.test. Arizona ESA can take a few days to pay. Practice starts when it does.",
+      "We email the invoice to parent@example.test. Arizona ESA can take a few days to pay. Full access starts when it does.",
     );
-    expect(note).not.toMatch(/full access|right away|today|your child/i);
+    expect(note).not.toMatch(/as soon as|right away|today|your child/i);
   }
   expect(howFundsWork(false).map((part) => part.lines.join(" "))).toEqual([
     "Create the invoice",
     "Your program pays",
-    "Practice starts",
+    "Full access starts",
   ]);
   // The same three parts, two short lines each: the strip keeps its shape.
   for (const parts of [howFundsWork(true), howFundsWork(false)]) {
@@ -61,7 +61,7 @@ test("after it, nothing promises access: the invoice is emailed and practice sta
     expect(parts.every((part) => part.lines.length === 2)).toBe(true);
   }
   expect(waitForProgram("Arizona ESA")).toBe(
-    "Arizona ESA can take a few days to pay. Practice starts when it does.",
+    "Arizona ESA can take a few days to pay. Full access starts when it does.",
   );
 });
 
