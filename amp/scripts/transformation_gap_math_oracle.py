@@ -14,8 +14,9 @@ def plain(text):
 
 
 def handles(public):
-    return (public['templateId'] == 'dilation-measure'
-            and plain(public['prompt']).startswith('Triangles ABC and ADE have coordinates'))
+    return ((public['templateId'] == 'transformation-image' and public['response']['kind'] == 'structured-work')
+            or (public['templateId'] == 'dilation-measure'
+            and plain(public['prompt']).startswith('Triangles ABC and ADE have coordinates')))
 
 
 def affine(text, u):
@@ -26,6 +27,21 @@ def affine(text, u):
 
 def solve(public):
     text = plain(public['prompt'])
+    if public['response']['kind'] == 'structured-work':
+        vertices = re.findall(r'([ABC])\((-?\d+),(-?\d+)\)', text)
+        require([v[0] for v in vertices] == list('ABC'), 'Three labeled vertices')
+        axis = re.search(r'over the ([xy])-axis', text)[1]
+        dx, dy = map(int, re.search(r'\\langle (-?\d+),(-?\d+)\\rangle', text).groups())
+        intermediate = [[int(x) * (-1 if axis == 'y' else 1), int(y) * (-1 if axis == 'x' else 1)] for _, x, y in vertices]
+        final = [[x+dx, y+dy] for x, y in intermediate]
+        graph = next(e for e in public['figure']['scene']['elements'] if e['type'] == 'graph')
+        points = {p['label']: (p['x'], p['y']) for p in graph['points']}
+        require(points == {n: (int(x), int(y)) for n, x, y in vertices}, 'Diagram matches coordinate givens')
+        rows = public['response']['rows']
+        values = intermediate + final if len(rows) == 6 else final
+        require(len(rows) in (3, 6), 'Complete coordinate rows')
+        require([plain(row['label']) for row in rows[-3:]] == ["A'", "B'", "C'"], 'Ordered vertex labels')
+        return json.dumps([[str(v) for v in p] for p in values], separators=(',', ':'))
     coordinates = re.findall(r'([ABCDE])\(([^,]+),([^\)]+)\)', text)
     require(len(coordinates) == 5 and 'u>0' in text, 'Five vertices and positive parameter')
     # Squared lengths and dot products are degree two in u; three exact values
@@ -53,7 +69,13 @@ def solve(public):
 
 
 def review_problem(problem):
-    require(problem['answer'] == solve(problem['public']), 'Independent transformation answer')
+    expected = solve(problem['public'])
+    if problem['public']['response']['kind'] == 'structured-work':
+        values = json.loads(expected)
+        require(json.loads(problem['answer']) == values, 'Independent coordinate answer')
+        require([[field['value'] for field in row] for row in problem['workGrading']['fields']] == values, 'Private numeric rules agree with independent coordinates')
+    else:
+        require(problem['answer'] == expected, 'Independent transformation answer')
 
 
 def self_test():

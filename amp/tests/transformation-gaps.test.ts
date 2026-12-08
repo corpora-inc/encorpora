@@ -5,7 +5,7 @@ import test from "node:test";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, figureCapabilities, responseCapabilities } from "../src/math/contracts";
 import { clauseProblem } from "../src/math/clause-extensions";
-import { parameterCoordinateAngles, transformationGapExtensions } from "../src/math/transformation-gap-clauses";
+import { composeCoordinates, parameterCoordinateAngles, transformationGapExtensions } from "../src/math/transformation-gap-clauses";
 import { problemLesson } from "../src/content/problem-lessons";
 
 // Captured before extending these templates; every previously released version.
@@ -91,4 +91,15 @@ test("parameter coordinates give equal perpendicular legs before and after growt
   assert.match(p.prompt, /E\(3\+u,1\)/);
   assert.equal(p.response.kind, "choice");
   if (p.response.kind === "choice") assert.equal(p.response.options.find(o => o.id === p.answer)!.label, "$(90-t)^\\circ$");
+});
+
+test("composed coordinates include the intermediate work and retain vertex labels", () => {
+  const draws = [-4, 2, 1, 5, 3, -1, 1, -2, 3, 1];
+  const s = composeCoordinates((lo) => draws.length ? draws.shift()! : lo);
+  assert.deepEqual(JSON.parse(s.answer), [["4", "2"], ["-1", "5"], ["-3", "-1"], ["2", "5"], ["-3", "8"], ["-5", "2"]]);
+  const meta = templates.find(t => t.id === "transformation-image")!;
+  const p = clauseProblem(meta, "gap:4", "compose-all-vertices")!;
+  const rows = JSON.parse(p.answer);
+  [rows[rows.length - 3], rows[rows.length - 2]] = [rows[rows.length - 2], rows[rows.length - 3]];
+  assert.equal(gradeAnswer(p, JSON.stringify(rows)), false);
 });

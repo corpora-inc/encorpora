@@ -1,5 +1,7 @@
 import { choice, pick, type ClauseExtension, type ClauseSurface } from "./clause-kit";
 import type { Random } from "./variation/axes";
+import { graph } from "./scene/author";
+import type { SemanticFigure } from "./contracts";
 
 type Pt = [number, number];
 const turn = ([x, y]: Pt, quarter: number): Pt =>
@@ -9,6 +11,54 @@ const named = (pts: Pt[], names: string[]) =>
   pts.map(([x, y], i) => `$${names[i]}(${x},${y})$`).join(", ");
 const affine = (base: number, coefficient: number) =>
   coefficient === 0 ? String(base) : `${base}${coefficient > 0 ? "+" : "-"}u`;
+
+const reflect = ([x, y]: Pt, axis: "x" | "y"): Pt => axis === "x" ? [x, -y] : [-x, y];
+function coordinateFigure(original: Pt[], image?: Pt[], center?: Pt): SemanticFigure {
+  const all = [...original, ...(image ?? []), ...(center ? [center] : [])];
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const tick = span > 40 ? 10 : span > 22 ? 5 : span > 12 ? 2 : 1;
+  const bounds = (ns: number[]): Pt => [Math.floor((Math.min(0, ...ns) - 1) / tick) * tick, Math.ceil((Math.max(0, ...ns) + 1) / tick) * tick];
+  const g = graph({ x: bounds(xs), y: bounds(ys), grid: 1, tick, aspect: 1 });
+  const draw = (pts: Pt[], prime: boolean) => pts.forEach((p, i) => {
+    const color = prime ? "warm" : "accent";
+    g.point(...p, `${"ABCDE"[i]}${prime ? "′" : ""}`, { color });
+    g.segment(p, pts[(i + 1) % pts.length]!, { color });
+  });
+  draw(original, false);
+  if (image) draw(image, true);
+  if (center) g.point(...center, "Z", { color: "gold" });
+  return { kind: "scene", scene: g.scene({ width: 440, maxHeight: 440, note: "Each small grid square is 1 unit on each axis." }) };
+}
+
+export function composeCoordinates(r: Random): ClauseSurface {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const original: Pt[] = Array.from({ length: 3 }, () => [r(-9, 9), r(-9, 9)]);
+    const [a, b, c] = original as [Pt, Pt, Pt];
+    if ((b[0] - a[0]) * (c[1] - a[1]) === (c[0] - a[0]) * (b[1] - a[1])) continue;
+    const axis = pick(r, ["x", "y"] as const), shift: Pt = [r(-7, 7), r(-7, 7)];
+    const intermediate = original.map(p => reflect(p, axis));
+    const final = intermediate.map(p => add(p, shift));
+    if (final.some(p => p.some(x => Math.abs(x) > 15))) continue;
+    const showWork = !!r(0, 1);
+    const values = [...(showWork ? intermediate : []), ...final];
+    const labels = [...(showWork ? ["A after reflection", "B after reflection", "C after reflection"] : []), "A′", "B′", "C′"];
+    return {
+      prompt: `Triangle $ABC$ has vertices ${named(original, ["A", "B", "C"])}. Reflect it over the $${axis}$-axis, then translate by $\\langle ${shift.join(",")}\\rangle$. ${showWork ? "Enter the reflected coordinates and then the final coordinates." : "Enter the final coordinates of every labeled vertex."}`,
+      response: { kind: "structured-work", label: "Enter x, then y, for each vertex", layout: "steps", mode: "build", banks: [], rows: labels.map((label, i) => ({ id: `r${i + 1}`, label, fields: [{ kind: "number", label: "x-coordinate", maxLength: 12 }, { kind: "number", label: "y-coordinate", maxLength: 12 }] })) },
+      answer: JSON.stringify(values.map(p => p.map(String))),
+      workGrading: { mode: "fields", fields: values.map(p => p.map(value => ({ kind: "number" as const, value: String(value) }))) },
+      figure: coordinateFigure(original),
+      hint: `Start with $A(${a.join(",")})$. Reflection over the $${axis}$-axis changes the sign of its ${axis === "x" ? "y" : "x"}-coordinate. Keep the other coordinate.`,
+      explanation: [
+        `First reflect: ${named(intermediate, ["A", "B", "C"])}. Only the coordinate perpendicular to the mirror changes sign.`,
+        `Then add $${shift[0]}$ to each x-coordinate and $${shift[1]}$ to each y-coordinate: ${named(final, ["A′", "B′", "C′"])}.`,
+        "Check each labeled row separately. Keep x before y, use the signed shifts, and apply the reflection before the translation.",
+      ],
+    };
+  }
+  throw new Error("Could not construct bounded triangle images");
+}
 
 export function parameterCoordinateAngles(r: Random): ClauseSurface {
   const center: Pt = [r(-12, 12), r(-12, 12)];
@@ -41,5 +91,9 @@ export const transformationGapExtensions: Record<string, ClauseExtension> = {
   "dilation-measure": {
     axisId: "task", variants: ["parameter-coordinate-angles"],
     capability: "single-choice-v1", build: parameterCoordinateAngles,
+  },
+  "transformation-image": {
+    axisId: "task", variants: ["compose-all-vertices"],
+    capability: "structured-work-v1", build: composeCoordinates,
   },
 };
