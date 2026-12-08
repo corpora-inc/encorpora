@@ -190,14 +190,14 @@ export function measurementProblem(
       counts
         .map((c, i) => `${lengthLabel(origin + i, d)} inches: ${c}`)
         .join("; ") + ".",
-      `Put one X above each length. Keep marks with no ${noun} on the scale so each step is 1/${d} inch. Check: ${ticks.length} X's for ${ticks.length} ${noun}s.`,
+      `Put one $X$ above each length. Keep marks with no ${noun} on the scale so each step is 1/${d} inch. Check: ${ticks.length} $X$ marks for ${ticks.length} ${noun}s.`,
       `Reading only whole inches drops the fractional part. Count spaces from 0, not tick marks: the starting tick adds no length.`,
       ...(d === 4
         ? [
-            "Rounding a quarter-inch end to a half inch moves its X to the wrong mark.",
+            "Rounding a quarter-inch end to a half inch moves its $X$ to the wrong mark.",
           ]
         : []),
-      "Repeated lengths need repeated X's. One X per different length would leave objects out.",
+      "Repeated lengths need repeated $X$ marks. One $X$ per different length would leave objects out.",
     ],
   });
   const walkthrough = dotScene({
