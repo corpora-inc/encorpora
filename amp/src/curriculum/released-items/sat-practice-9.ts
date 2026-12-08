@@ -639,10 +639,10 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Find the doubling time of an exponential model whose exponent is time divided by a constant",
-      status: "partial",
+      status: "covered",
       templateIds: ["exponential-time-scale"],
       limitations:
-        "exponential-time-scale interprets the same structure but is choice-only; the item requires numeric entry.",
+        "The doubling-period task accepts an exact typed duration, including large integer and fractional periods, from a base-two exponential model.",
     },
     {
       section: "Math module 2",

@@ -700,10 +700,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Find the period in months over which an exponential model grows by its base rate when the exponent is a fractional multiple of t",
-      status: "partial",
+      status: "covered",
       templateIds: ["exponential-time-scale"],
       limitations:
-        "exponential-time-scale uses integer periods t/k in years; item has exponent (6/4)t and asks the period in months.",
+        "The base-period task finds one multiplication period from a rational exponent coefficient and converts years to months.",
     },
     {
       section: "Math module 2",

@@ -16,6 +16,7 @@ import transformation_gap_math_oracle as transformation_gap
 
 from function_behavior_math_oracle import evaluate as expression_value
 import right_triangle_test_oracle
+import exponential_period_rate_oracle
 
 
 def require(value, message):
@@ -233,6 +234,8 @@ MARKERS = {
 
 
 def recognizes(public):
+    if exponential_period_rate_oracle.handles(public):
+        return True
     if transformation_gap.handles(public):
         return True
     if right_triangle_test_oracle.recognizes(public):
@@ -243,6 +246,8 @@ def recognizes(public):
 
 
 def solve(public):
+    if exponential_period_rate_oracle.handles(public):
+        return exponential_period_rate_oracle.solve(public)
     if transformation_gap.handles(public):
         return transformation_gap.solve(public)
     if right_triangle_test_oracle.recognizes(public):
@@ -876,6 +881,8 @@ def check_proof_geometry(public):
 
 
 def review_problem(problem):
+    if exponential_period_rate_oracle.handles(problem['public']):
+        return exponential_period_rate_oracle.review_problem(problem)
     if transformation_gap.handles(problem['public']):
         transformation_gap.review_problem(problem)
         return transformation_gap.solve(problem['public'])

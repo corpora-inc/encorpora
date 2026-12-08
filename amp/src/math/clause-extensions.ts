@@ -6,6 +6,7 @@ import {
 } from "./circle-gap-variants";
 import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
+import { exponentialPeriodRateExtensions } from "./exponential-period-rate-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
@@ -19,6 +20,7 @@ import { forcingLegacySurfaces } from "./number-domain-axes";
 export const clauseExtensions = {
   ...patternClauseExtensions,
   ...circleClauseExtensions,
+  ...exponentialPeriodRateExtensions,
   ...geometricClauseExtensions,
   ...rightTriangleTestExtensions,
   ...specialTriangleTestExtensions,

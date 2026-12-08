@@ -152,6 +152,9 @@ def table_rows(public):
 
 
 def solve(public):
+    import exponential_period_rate_oracle as period_rate
+    if period_rate.handles(public):
+        return period_rate.solve(public)
     kind = public['templateId']; require(kind in SUPPORTED, 'Unknown SAT family')
     if right_triangle_test_oracle.recognizes(public):
         return right_triangle_test_oracle.solve(public)
@@ -424,6 +427,9 @@ def solve(public):
 
 
 def review_problem(problem):
+    import exponential_period_rate_oracle as period_rate
+    if period_rate.handles(problem['public']):
+        return period_rate.review_problem(problem)
     public = problem['public']; actual = solve(public)
     if public['templateId'] in NUMERIC:
         require(public['response']['kind'] in ('number','fraction'),'Expected numeric response')
