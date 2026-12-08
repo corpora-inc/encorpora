@@ -186,15 +186,19 @@ export function reciprocalShiftProblem(
   r: Random,
 ): GeneratedProblem {
   const a = pick(r, [1, -1, 2, -2, 3, -3]);
-  const q = r(-3, 3);
+  // A level of 0 or -1 rides along the x-axis labels. Keep every branch
+  // at least a full square above the axis, or at least two below it.
+  const clear = (level: number) =>
+    Math.abs(level) <= 5 && (level <= -2 || level >= 1);
+  const q = pick(r, [-3, -2, 1, 2, 3]);
   const sign = r(0, 1) === 0 ? -1 : 1;
   const k = sign * r(1, 5);
-  if (Math.abs(q) + Math.abs(k) > 5)
+  if (!clear(q) || !clear(q + k) || !clear(q - k))
     throw new Error("Need a reciprocal inside the window");
   const levels = [q + k, q - k, q];
   const used = new Set(levels);
-  const extra = [sign, 2 * sign, 0, q + 2 * k].find(
-    (c) => !used.has(c) && Math.abs(c) <= 5,
+  const extra = [sign, 2 * sign, q + 2 * k, -2, 2].find(
+    (c) => !used.has(c) && clear(c),
   );
   if (extra === undefined) throw new Error("Need a fourth reciprocal level");
   const wrong = [
