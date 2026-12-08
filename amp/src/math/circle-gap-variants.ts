@@ -1,8 +1,8 @@
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { chooseAxes, defineAxis } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
-import { choice, finish, fraction, pick, rng, type Item, type Rng } from "./number-geometry-clause-kit";
-import { graph } from "./scene/author";
+import { choice, finish, fraction, pick, rng, shuffled, type Item, type Rng } from "./number-geometry-clause-kit";
+import { circleDiagram, graph } from "./scene/author";
 import type { Point } from "./scene/spec";
 
 export const circleCoordinateTasks = [
@@ -17,6 +17,7 @@ export const circleGapEntries: Record<string, { since: number; tasks: readonly s
   "circle-equation": { since: 3, tasks: circleCoordinateTasks },
   "coordinate-distance-exact": { since: 2, tasks: ["compare-to-circle"] },
   "circle-segment-lengths": { since: 2, tasks: ["point-membership"] },
+  "circle-angles": { since: 3, tasks: ["arc-to-central"] },
 };
 
 export function withCircleGapMetadata(meta: TemplateMetadata): TemplateMetadata {
@@ -267,6 +268,39 @@ export function tangentPointItem(r: Rng, fixed?: { C: Point; T: Point; t: number
   throw new Error("Cannot construct distinct tangent points");
 }
 
+export function arcCentralItem(r: Rng, fixed: { theta?: number; arcGiven: "minor" | "major"; format: "number" | "choice"; rotation?: number } ): Item {
+  let theta = fixed.theta ?? r(20, 350) / 2;
+  // At 120 degrees two misconception transforms collide (or become correct).
+  while (fixed.format === "choice" && theta === 120) theta = r(20, 350) / 2;
+  const major = fixed.arcGiven === "major", given = major ? 360 - theta : theta;
+  const rotation = fixed.rotation ?? r(0, 359);
+  const [A, B, D] = shuffled(r, ["A", "B", "D", "F", "G"]).slice(0, 3) as [string, string, string];
+  const arc = major ? `${A}${D}${B}` : `${A}${B}`;
+  const wrong = major ? [
+    { value: given / 2, feedback: "Halving an arc finds an inscribed angle, whose vertex is on the circle. This vertex is at the center." },
+    { value: given, feedback: "The major arc goes the long way around. The requested angle is less than a half turn." },
+    { value: theta / 2, feedback: "After finding the minor arc, use its full measure for the central angle. Do not halve it." },
+  ] : [
+    { value: given / 2, feedback: "A central angle equals its intercepted arc. Halving applies to an inscribed angle." },
+    { value: given * 2, feedback: "The given measure is an arc, not an inscribed angle. Do not double it." },
+    { value: 360 - given, feedback: "The smaller central angle intercepts the minor arc, not the remaining major arc." },
+  ];
+  return {
+    prompt: `In circle $O$, the marked ${fixed.arcGiven} arc $${arc}$ measures ${given}°. What is the measure, in degrees, of the nonreflex central angle $${A}O${B}$ (the angle less than 180°)?`,
+    ...(fixed.format === "choice" ? choice(r, `${theta}°`, wrong.map((w) => ({ label: `${w.value}°`, feedback: w.feedback }))) : { response: { kind: "number" as const, label: "Degrees" }, answer: String(theta) }),
+    figure: { kind: "scene", scene: circleDiagram({ id: "circle", center: true,
+      points: [{ name: A, at: rotation }, { name: B, at: rotation + theta }, ...(major ? [{ name: D, at: (rotation + theta + (360 - theta) / 2) % 360 }] : [])],
+      segments: [{ from: "O", to: A }, { from: "O", to: B }],
+      arcs: [{ from: major ? B : A, to: major ? A : B, label: `${given}°`, color: "accent" }],
+      angles: [{ at: "O", from: A, to: B, label: null, color: "gold" }],
+    }).scene({ width: 360, maxHeight: 320 }) },
+    hint: `The marked arc measures ${given}°. Decide whether it is the short arc or the long arc between $${A}$ and $${B}$ before using the central angle rule.`,
+    explanation: ["A central angle has its vertex at the center. Its degree measure equals the measure of the arc it intercepts.",
+      major ? `The marked major arc takes the long way around. A full turn is 360°, so the minor arc measures $360^\\circ-${given}^\\circ=${theta}^\\circ$.` : `The marked minor arc measures ${given}°, so the angle at the center intercepting it has that same measure.`,
+      `The requested angle $${A}O${B}$ measures ${theta}°. Halving an arc would instead give an angle with its vertex on the circle.`],
+  };
+}
+
 export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: string): GeneratedProblem | null {
   const e = circleGapEntries[meta.id];
   if (!e || forcingLegacySurfaces() || (force && !e.tasks.includes(force))) return null;
@@ -279,9 +313,14 @@ export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: s
   }).task;
   if (task === "legacy") return null;
   const r = rng(`${meta.id}:${task}`, seed);
+  const arcAxes = task === "arc-to-central" ? chooseAxes(meta.id, seed, {
+    "arc-given": defineAxis("arc-given", ["minor", "major"]),
+    "answer-format": defineAxis("answer-format", ["number", "choice"]),
+  }) : undefined;
   const item = task === "compare-to-circle" ? pointCircleItem(r)
     : task === "point-membership" ? tangentPointItem(r)
+    : arcAxes ? arcCentralItem(r, { arcGiven: arcAxes["arc-given"], format: arcAxes["answer-format"] })
     : circleCoordinateItem(r, task as CircleCoordinateTask);
   const problem = finish({ ...meta, version: e.since }, seed, task, item);
-  return { ...problem, variant: { id: task, axes: { task, clause: task } } };
+  return { ...problem, variant: { id: task, axes: { task, clause: task, ...arcAxes } } };
 }

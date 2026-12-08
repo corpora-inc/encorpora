@@ -53,6 +53,8 @@ def root_square(text):
 
 
 def handles(public):
+    if public['templateId'] == 'circle-angles' and 'marked' in public['prompt'] and 'nonreflex central angle' in public['prompt']:
+        return True
     if public['templateId'] == 'circle-segment-lengths' and 'Which other point' in public['prompt']:
         return True
     if public['templateId'] == 'coordinate-distance-exact' and 'correctly locates' in public['prompt']:
@@ -74,6 +76,29 @@ def choose(public, values, predicate):
 
 def solve(public):
     prompt = public['prompt']
+    if 'nonreflex central angle' in prompt:
+        match = re.search(r'marked (minor|major) arc \$([A-Z]+)\$ measures (\d+(?:\.\d+)?)°', prompt)
+        require(match is not None, 'Marked arc given')
+        kind, names, text = match.groups()
+        measure = F(text)
+        theta = 360-measure if kind == 'major' else measure
+        require(10 <= theta <= 175, 'Nonreflex angle range')
+        diagram, = public['figure']['scene']['elements']
+        require(diagram['type'] == 'circleDiagram' and diagram['center'], 'Circle and center drawn')
+        positions = {p['name']: F(str(p['at'])) for p in diagram['points']}
+        arc, = diagram['arcs']
+        sweep = (positions[arc['to']] - positions[arc['from']]) % 360
+        require(sweep == measure and F(arc['label'].rstrip('°')) == measure, 'Marked sweep matches stated arc')
+        require(set([names[0], names[-1]]) == {arc['from'], arc['to']}, 'Named arc endpoints match')
+        if kind == 'major':
+            require(0 < (positions[names[1]]-positions[arc['from']]) % 360 < sweep, 'Third point is on major arc')
+        angle, = diagram['angles']
+        require(angle['at'] == 'O' and angle['label'] is None and angle['color'] == 'gold', 'Requested angle remains unknown')
+        delta = (positions[angle['from']] - positions[angle['to']]) % 360
+        require(min(delta, 360-delta) == theta, 'Drawn requested angle matches derived answer')
+        if public['response']['kind'] == 'number':
+            return theta
+        return choose(public, [F(o['label'].rstrip('°')) for o in public['response']['options']], lambda n: n == theta)
     if 'Which other point' in prompt:
         C, T = [tuple(map(F, p)) for p in re.findall(r'\((-?\d+),(-?\d+)\)', prompt)]
         u, v = (T[i]-C[i] for i in range(2))

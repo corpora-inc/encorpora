@@ -293,10 +293,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["circle.parts"],
       demand:
         "Give a central angle's measure from the degree measure of its arc",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-angles"],
       limitations:
-        "circle-angles relates inscribed and central angles, semicircles and tangents; it never asks the arc-measure-equals-central-angle relation itself.",
+        "The arc-to-central task draws and labels a minor or major arc and accepts the nonreflex central angle as a number, including half-degree values.",
     },
     {
       section: "Math module 1",

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, responseCapabilities, figureCapabilities } from "../src/math/contracts";
-import { circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, pointCircleItem, tangentPointItem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
+import { arcCentralItem, circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, pointCircleItem, tangentPointItem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
 import { rng, finish } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { layoutScene } from "../src/math/scene";
@@ -49,6 +49,18 @@ test("tangent membership includes exact halves and axis-aligned radii", () => {
     assert.equal(result.status, 0, result.stderr);
   }
   for (const [Q, residual] of [[[14, 13], 50], [[12, 8], 24], [[12, 3], 4]] as const) assert.equal(3*(Q[0]-8)+4*(Q[1]-5), residual);
+});
+
+test("major arcs use the long sweep while minor arcs accept exact half degrees", () => {
+  const major = arcCentralItem(rng("arc-fixture", "major"), { theta: 112, arcGiven: "major", format: "choice" });
+  assert.ok(major.response.kind === "choice");
+  assert.deepEqual(major.response.options.map((o) => o.label).sort(), ["112°", "124°", "248°", "56°"].sort());
+  const minor = arcCentralItem(rng("arc-fixture", "minor"), { theta: 73.5, arcGiven: "minor", format: "number" });
+  assert.equal(minor.answer, "73.5");
+  const result = spawnSync("python3", ["scripts/circle_gap_math_oracle.py"], { input: [major, minor].map((item) => JSON.stringify(finish(meta("circle-angles"), "fixture", "arc-to-central", item))).join("\n"), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const seen = new Set(records.filter((p) => p.variant?.id === "arc-to-central").map((p) => `${p.variant!.axes!["arc-given"]}/${p.public.response.kind}`));
+  assert.deepEqual([...seen].sort(), ["major/choice", "major/number", "minor/choice", "minor/number"]);
 });
 
 test("seven original acceptance models have exact answers", () => {

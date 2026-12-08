@@ -322,10 +322,10 @@ export const mcasGrade10 = defineLedger(
       standards: ["G-C.A.2"],
       archetypeIds: ["circle.parts"],
       demand: "Find a central angle from the measure of a major arc",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-angles"],
       limitations:
-        "circle-angles uses inscribed angles and diameters; a central angle from the measure of its major arc is not practiced.",
+        "The arc-to-central task labels the major arc on a circle and selects the nonreflex central angle obtained by subtracting that arc from a full turn.",
     },
     {
       section: "Session 2",

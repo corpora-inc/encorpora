@@ -4,6 +4,14 @@ const model = "A circle consists of points at one fixed distance from its center
 const circle = (goal: string, method: string[], watch: string): ProblemMethod => ({ goal, intuition: model, method, watch });
 
 export const circleGapMethods: Record<string, ProblemMethod> = {
+  "arc-to-central": {
+    goal: "Find an angle at a circle's center from a marked arc.",
+    intuition: "An arc is part of a circle's boundary. Two radii open onto an arc. The angle between them has the same degree measure as that arc.",
+    method: ["Identify the marked arc. A minor arc is the shorter path between its endpoints; a major arc is the longer path.",
+      "For the angle less than 180°, use the minor arc. If the major arc is given, subtract its measure from 360°.",
+      "The central angle equals the resulting minor arc measure."],
+    watch: "Halving an arc applies to an angle with its vertex on the circle, not at the center.",
+  },
   "point-membership": {
     goal: "Choose a point on the tangent to a circle at a given point.",
     intuition: "A tangent touches a circle once. At that point it makes a right angle with the radius, the segment from the center.",
