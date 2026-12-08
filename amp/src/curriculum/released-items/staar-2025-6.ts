@@ -197,14 +197,10 @@ export const staarGrade6 = defineLedger(
       archetypeIds: ["rational.order-absolute"],
       demand:
         "Place numbers into inequalities so each statement holds, using signed decimals and fractions",
-      status: "partial",
-      templateIds: [
-        "inequality-number-blanks",
-        "signed-context-order",
-        "compare-decimals-thousandths",
-      ],
+      status: "covered",
+      templateIds: ["inequality-number-blanks"],
       limitations:
-        "STAAR interaction: drag and drop, 2 points. inequality-number-blanks chooses numbers for two separate inequalities from a bank of signed decimals and fractions; the chained form of two inequalities in one statement is not practiced.",
+        "inequality-number-blanks places a bank number into each of two chains, such as a number between two bounds and a second number between two other bounds. Each blank takes one card from the shared bank, the picker form of placing a value by dragging.",
     },
     {
       item: {

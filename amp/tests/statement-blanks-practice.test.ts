@@ -210,6 +210,23 @@ test("fraction reasons and inequality numbers are decided by the values", () => 
       return n / d;
     };
     const bank = response.blanks[0]!.options.map((o) => value(o.label));
+    assert.equal(new Set(bank).size, bank.length);
+    const chains = [
+      ...sentence.matchAll(
+        /\$([^$]+)\$ < \[(less|more)\] < \$([^$]+)\$/g,
+      ),
+    ];
+    if (chains.length === 2) {
+      for (const chain of chains) {
+        const lo = value(chain[1]!),
+          hi = value(chain[3]!),
+          id = chain[2] as "less" | "more";
+        const fits = bank.filter((v) => v > lo && v < hi);
+        assert.equal(fits.length, 1, sentence);
+        assert.equal(value(chosen[id]!), fits[0]);
+      }
+      continue;
+    }
     const [lt, gt] = [...sentence.matchAll(/\$([<>])(.+?)\$/g)].map(
       (m) => [m[1], value(m[2]!)] as const,
     );
@@ -220,4 +237,69 @@ test("fraction reasons and inequality numbers are decided by the values", () => 
     assert.equal(value(chosen.less!), fitsLess[0]);
     assert.equal(value(chosen.more!), fitsMore[0]);
   }
+});
+
+test("chained inequalities keep one bank number in each chain", () => {
+  let chains = 0;
+  for (let i = 0; i < 200; i++) {
+    const { response, sentence, chosen, problem } = view(
+      "inequality-number-blanks",
+      `chain:${i}`,
+    );
+    if (problem.variant?.axes?.task !== "chain") continue;
+    chains++;
+    const value = (t: string) => {
+      const [n, d] = ratio(t);
+      return n / d;
+    };
+    const labels = response.blanks[0]!.options.map((o) => o.label);
+    assert.deepEqual(
+      labels,
+      response.blanks[1]!.options.map((o) => o.label),
+    );
+    assert.equal(new Set(labels).size, 4);
+    const found = [
+      ...sentence.matchAll(
+        /\$([^$]+)\$ < \[(less|more)\] < \$([^$]+)\$/g,
+      ),
+    ];
+    assert.equal(found.length, 2, sentence);
+    const fitted = new Set<number>();
+    for (const chain of found) {
+      const lo = value(chain[1]!),
+        hi = value(chain[3]!),
+        id = chain[2] as "less" | "more";
+      const hits = labels.filter((label) => {
+        const v = value(label);
+        return v > lo && v < hi;
+      });
+      assert.equal(hits.length, 1, sentence);
+      assert.equal(chosen[id], hits[0]);
+      fitted.add(value(hits[0]!));
+    }
+    assert.equal(fitted.size, 2);
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+  }
+  assert.ok(chains >= 40, `chain draws ${chains}`);
+});
+
+test("the signed chain bank resolves uniquely", () => {
+  // −1 < x < 0 and 1 < x < 2, bank −1.6, −3/4, 0.2, 5/4.
+  const value = (t: string) => {
+    const [n, d] = ratio(t);
+    return n / d;
+  };
+  const bank = [-1.6, -0.75, 0.2, 1.25];
+  const left = bank.filter((v) => v > -1 && v < 0);
+  const right = bank.filter((v) => v > 1 && v < 2);
+  assert.deepEqual(left, [-0.75]);
+  assert.deepEqual(right, [1.25]);
+  assert.equal(value("$-\\frac{3}{4}$"), -0.75);
+  assert.equal(value("$\\frac{5}{4}$"), 1.25);
+  assert.equal(value("$-1.6$"), -1.6);
+  assert.equal(value("$0.2$"), 0.2);
+  assert.equal(Math.abs(-1.6) > 1 && Math.abs(-1.6) < 2, true);
+  assert.equal(-1.6 > 1 && -1.6 < 2, false);
+  assert.equal(0.2 > -1 && 0.2 < 0, false);
+  assert.equal(-0.2 > -1 && -0.2 < 0, true);
 });
