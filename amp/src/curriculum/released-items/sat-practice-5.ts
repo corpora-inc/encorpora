@@ -429,10 +429,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["expression.factor"],
       demand:
         "Factor the greatest common monomial from a two-variable binomial",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-monomial-factor"],
       limitations:
-        "greatest-monomial-factor uses single-variable polynomials only; item's common factor contains two variables.",
+        "equivalent chooses which monomial-times-binomial equals a two-variable sum or difference. Coefficients run through 120 and exponents through 6, and the correct product may be the greatest common factor or a correct partial factorization.",
     },
     {
       section: "Math module 2",
