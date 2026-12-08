@@ -133,11 +133,9 @@ function boxFigure(baseLabel: string, heightLabel: string): SemanticFigure {
       bold: true,
       halo: true,
       align: [0, 1],
-      place: [
-        [0, 8, 0, 1],
-        [-16, 4, 1, 0],
-        [16, 4, -1, 0],
-      ],
+      // Pixel y grows downward. The only seat is above the back corner:
+      // a short label fits inside the top face and would be parked there.
+      place: [[0, -18, 0, 1]],
     },
     {
       type: "text",
