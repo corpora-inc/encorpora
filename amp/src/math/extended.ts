@@ -9,6 +9,7 @@ import { exactDecimal, sweepChoose, sweepVariant } from "./number-domain-axes";
 import { count, isAre } from "./agreement.js";
 import { chooseAxes, defineAxis, versionGatedAxes } from "./variation/axes.js";
 import { clauseProblem } from "./fraction-clause-variants.js";
+import { areaRectangleProblem } from "./fraction-area-rectangle.js";
 export const generatorVersion = 1 as const;
 export const extendedTemplates: readonly TemplateMetadata[] = [
   [
@@ -125,9 +126,23 @@ export const extendedTemplates: readonly TemplateMetadata[] = [
   ],
 ].map(([id, title, skillId, gradeBand, description]) => ({
   id: id!,
-  version: id === "simple-probability" || id === "divide-fractions" ? 2 : 1,
-  ...(id === "simple-probability" || id === "divide-fractions"
+  version:
+    id === "simple-probability" ||
+    id === "divide-fractions" ||
+    id === "multiply-fractions"
+      ? 2
+      : 1,
+  ...(id === "simple-probability" ||
+  id === "divide-fractions" ||
+  id === "multiply-fractions"
     ? { reprintsFrom: 1 }
+    : {}),
+  ...(id === "multiply-fractions"
+    ? {
+        hasNumericVariants: true as const,
+        requiredResponseCapability: "single-choice-v1" as const,
+        requiredResponseCapabilities: ["single-choice-v1" as const],
+      }
     : {}),
   title: title!,
   skillId: skillId!,
@@ -246,6 +261,10 @@ export function generateExtendedProblemLegacy(
   if (templateId === "divide-fractions") {
     const clause = clauseProblem(templateId, seed, meta);
     if (clause) return clause;
+  }
+  if (templateId === "multiply-fractions") {
+    const area = areaRectangleProblem(meta, seed);
+    if (area) return area;
   }
   let counter = 0;
   const r = (lo: number, hi: number) => {

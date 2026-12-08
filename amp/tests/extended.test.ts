@@ -137,8 +137,19 @@ test("extended families solve independently from their displayed givens across 1
         default:
           throw new Error("Missing oracle");
       }
+      const got =
+        p.public.response.kind === "choice"
+          ? (() => {
+              const label = p.public.response.options.find(
+                (o) => o.id === p.answer,
+              )!.label;
+              const fraction = label.match(/\\frac\{(\d+)\}\{(\d+)\}/);
+              assert.ok(fraction, label);
+              return Number(fraction[1]) / Number(fraction[2]);
+            })()
+          : value(p.answer);
       assert.ok(
-        Math.abs(value(p.answer) - expected) < 1e-10,
+        Math.abs(got - expected) < 1e-10,
         `${t.id}: ${q}; ${p.answer} versus ${expected}`,
       );
       assert.deepEqual(p, generateExtendedProblem(t.id, `oracle-${i}`));

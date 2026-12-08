@@ -350,6 +350,27 @@ def rename_steps_key(public):
     }, separators=(',', ':'))
 
 
+def area_rectangle_choice(public):
+    """Both sides are proper fractions. Every choice is an unreduced area over the product of the denominators."""
+    found = re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', public['prompt'])
+    require(len(found) == 2, 'Two side fractions')
+    (a, b), (c, d) = ((int(n), int(den)) for n, den in found)
+    den = b * d
+    key = Fraction(a * c, den)
+    options = public['response']['options']
+    require(len(options) == 4, 'Four areas')
+    hits = []
+    for option in options:
+        body = option['label'].replace('$', '')
+        match = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\} square inch', body)
+        require(match is not None, 'Area choice form')
+        require(int(match[2]) == den, 'Shared denominator')
+        if Fraction(int(match[1]), den) == key:
+            hits.append(option['id'])
+    require(len(hits) == 1, 'One matching area')
+    return hits[0]
+
+
 def rectangle_width(public):
     """Width = area ÷ length for a rectangle named in the prompt."""
     found = re.fullmatch(
@@ -659,6 +680,8 @@ def solve_family(public):
             return rename_steps_key(public)
         if template == 'divide-fractions' and public['prompt'].startswith('A rectangle has area'):
             return rectangle_width(public)
+        if template == 'multiply-fractions' and public['response']['kind'] == 'choice':
+            return area_rectangle_choice(public)
         a, b, c, d = numbers
         left, right = f(a, b), f(c, d)
         if template == 'add-fractions':
