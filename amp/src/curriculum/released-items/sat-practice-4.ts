@@ -293,10 +293,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["circle.parts"],
       demand:
         "Give a central angle's measure from the degree measure of its arc",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-angles"],
       limitations:
-        "circle-angles relates inscribed and central angles, semicircles and tangents; it never asks the arc-measure-equals-central-angle relation itself.",
+        "The arc-to-central task draws and labels a minor or major arc and accepts the nonreflex central angle as a number, including half-degree values.",
     },
     {
       section: "Math module 1",
@@ -712,10 +712,10 @@ export const satPractice4 = defineLedger(
       standards: ["sat.geo.circles"],
       archetypeIds: ["circle.coordinate"],
       demand: "Choose the equation of a circle translated vertically",
-      status: "partial",
-      templateIds: ["circle-equation", "transform-equation"],
+      status: "covered",
+      templateIds: ["circle-equation"],
       limitations:
-        "circle-equation reads center or radius numerically; transform-equation shifts function graphs. No template translates a circle and chooses its equation.",
+        "The translated-equation task selects the equation after a horizontal or vertical translation, keeping the radius fixed.",
     },
     {
       section: "Math module 2",

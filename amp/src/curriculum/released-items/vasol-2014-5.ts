@@ -364,10 +364,10 @@ export const vasolGrade5 = defineLedger(
       archetypeIds: ["circle.parts"],
       demand:
         "Choose the segment that is a radius of a drawn circle with center S",
-      status: "partial",
+      status: "covered",
       templateIds: ["mcas-circle-radius-distance"],
       limitations:
-        "mcas-circle-radius-distance gives the distance from the center to a circle point from stated lengths; picking the radius among chord and diameter segments of a labeled drawing is not practiced.",
+        "The identify-segment task selects a named radius in an ungridded circle drawing with a marked center, a chord, a diameter and a center-to-interior segment.",
     },
     {
       item: { number: "28", page: "PDF p.34" },

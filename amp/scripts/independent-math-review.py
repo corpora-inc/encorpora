@@ -7,6 +7,7 @@ from geometry_proof_math_oracle import GEOMETRY_PROOF, solve_geometry_proof, rev
 from radical_equation_math_oracle import RADICAL_EQUATION, RADICAL_EQUATION_CHOICE, solve_radical_equation, review_radical_equation_fixtures, review_radical_equation_problem
 import decimal
 import clause_coverage_oracle
+import circle_gap_math_oracle
 import clock_skill_oracle
 import fraction_clause_math_oracle
 import importlib
@@ -103,6 +104,8 @@ import clause_variants_math_oracle
 
 
 def clause_oracle(public):
+    if circle_gap_math_oracle.handles(public):
+        return circle_gap_math_oracle
     if clause_variants_math_oracle.handles_public(public):
         return clause_variants_math_oracle
     if clause_variants_oracle.matches(public):

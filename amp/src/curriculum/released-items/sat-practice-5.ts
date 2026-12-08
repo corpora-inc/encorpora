@@ -310,10 +310,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Use a circle's center and radius to bound the possible x-coordinates of its points",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-equation"],
       limitations:
-        "circle-equation reads center or radius numerically; it never asks the extent of x-values on the circle.",
+        "The possible-coordinate task selects the one horizontal coordinate whose squared offset from the center does not exceed the squared radius, including boundary and interior cases.",
     },
     {
       section: "Math module 1",
@@ -713,10 +713,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["circle.parts", "line.parallel-perpendicular"],
       demand:
         "Use the perpendicular radius at a point of tangency to find the tangent line and test points on it",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-segment-lengths"],
       limitations:
-        "circle-segment-lengths asks only the tangent line's slope; item continues to test which point lies on the tangent line.",
+        "The point-membership task selects another coordinate pair on the tangent from the circle's center and tangent point, including fractional coordinates and axis-aligned radii.",
     },
     {
       section: "Math module 2",

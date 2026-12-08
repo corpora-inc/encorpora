@@ -338,10 +338,10 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Write the equation of a graphed circle after translating it and scaling its radius",
-      status: "partial",
-      templateIds: ["circle-equation", "circle-dilation-scaling"],
+      status: "covered",
+      templateIds: ["circle-equation"],
       limitations:
-        "circle-equation is numeric (center coordinate, radius, r^2) and cannot choose an equation; circle-dilation-scaling chooses scale factors or transformation sequences, never the image circle's equation.",
+        "The translated-resized-equation task shows the original graph and equation, then selects the equation after translating the center and multiplying the radius.",
     },
     {
       section: "Math module 1",

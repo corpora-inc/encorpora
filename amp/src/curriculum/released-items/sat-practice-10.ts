@@ -340,10 +340,10 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Choose the circle equation whose graph meets the y-axis at exactly one point",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-equation"],
       limitations:
-        "Reads center and radius numerically; no relating center and radius to tangency with an axis and no equation choices.",
+        "The axis-tangency-equation task selects the circle whose radius equals its center's distance to the named axis; other options have zero or two intersections.",
     },
     {
       section: "Math module 1",
