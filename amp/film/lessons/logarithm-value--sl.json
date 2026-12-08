@@ -1,0 +1,7764 @@
+{
+  "id": "logarithm-value--sl",
+  "title": "Logarithms: finding the exponent",
+  "skill": "logarithms",
+  "teaches": [
+    "log-exponential-form",
+    "logarithm-integer",
+    "log-base-fraction-graph"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.65,
+          8.8,
+          9.25
+        ],
+        "points": {
+          "B0": [
+            0,
+            4.4
+          ],
+          "B1": [
+            1,
+            4.4
+          ],
+          "B2": [
+            2,
+            4.4
+          ],
+          "B3": [
+            3,
+            4.4
+          ],
+          "B4": [
+            4,
+            4.4
+          ],
+          "B8": [
+            8,
+            4.4
+          ],
+          "T0": [
+            0,
+            5.7
+          ],
+          "T1": [
+            1,
+            5.7
+          ],
+          "T2": [
+            2,
+            5.7
+          ],
+          "T3": [
+            3,
+            5.7
+          ],
+          "T4": [
+            4,
+            5.7
+          ],
+          "a1": [
+            1,
+            5.05
+          ],
+          "z1": [
+            1,
+            9.05
+          ],
+          "a2": [
+            2,
+            5.05
+          ],
+          "z2": [
+            2,
+            9.05
+          ],
+          "a4": [
+            4,
+            5.05
+          ],
+          "z4": [
+            4,
+            9.05
+          ],
+          "p10": [
+            1.0,
+            5.9
+          ],
+          "p11": [
+            1.15,
+            6.22
+          ],
+          "p12": [
+            1.5,
+            6.4
+          ],
+          "p13": [
+            1.85,
+            6.22
+          ],
+          "p14": [
+            2.0,
+            5.9
+          ],
+          "h1": [
+            1.92,
+            6.14
+          ],
+          "p20": [
+            2.0,
+            5.9
+          ],
+          "p21": [
+            2.3,
+            6.5
+          ],
+          "p22": [
+            3.0,
+            6.8
+          ],
+          "p23": [
+            3.7,
+            6.5
+          ],
+          "p24": [
+            4.0,
+            5.9
+          ],
+          "h2": [
+            3.86,
+            6.18
+          ],
+          "p30": [
+            4.0,
+            5.9
+          ],
+          "p31": [
+            4.6,
+            6.9
+          ],
+          "p32": [
+            6.0,
+            7.35
+          ],
+          "p33": [
+            7.4,
+            6.9
+          ],
+          "p34": [
+            8.0,
+            5.9
+          ],
+          "h3": [
+            7.8,
+            6.25
+          ],
+          "capD": [
+            3.55,
+            8.8
+          ],
+          "numD": [
+            5.45,
+            8.8
+          ],
+          "e2": [
+            3.0,
+            1.8
+          ],
+          "ex": [
+            3.38,
+            2.16
+          ],
+          "eeq": [
+            4.1,
+            1.8
+          ],
+          "e8": [
+            4.95,
+            1.8
+          ],
+          "lg": [
+            3.55,
+            0.45
+          ],
+          "lans": [
+            5.5,
+            0.45
+          ],
+          "F": [
+            5.45,
+            8.8
+          ],
+          "G": [
+            5.5,
+            0.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "u",
+            "poly": [
+              "B0",
+              "B1",
+              "T1",
+              "T0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c1a",
+            "group": "c1",
+            "poly": [
+              "B0",
+              "B1",
+              "T1",
+              "T0"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "c2a",
+            "group": "c2",
+            "poly": [
+              "B0",
+              "B1",
+              "T1",
+              "T0"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "c2b",
+            "group": "c2",
+            "poly": [
+              "B1",
+              "B2",
+              "T2",
+              "T1"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "c3a",
+            "group": "c3",
+            "poly": [
+              "B0",
+              "B1",
+              "T1",
+              "T0"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "c3b",
+            "group": "c3",
+            "poly": [
+              "B1",
+              "B2",
+              "T2",
+              "T1"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "c3c",
+            "group": "c3",
+            "poly": [
+              "B2",
+              "B3",
+              "T3",
+              "T2"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "c3d",
+            "group": "c3",
+            "poly": [
+              "B3",
+              "B4",
+              "T4",
+              "T3"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "r0",
+            "label": "0",
+            "at": "B0",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "r1",
+            "label": "1",
+            "at": "B1",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "label": "2",
+            "at": "B2",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "r4",
+            "label": "4",
+            "at": "B4",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "r8",
+            "label": "8",
+            "at": "B8",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "arc1",
+            "group": "st1",
+            "curve": [
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tip1",
+            "group": "st1",
+            "vector": [
+              "h1",
+              "p14"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "x1",
+            "group": "st1",
+            "label": "\\times 2",
+            "at": "p12",
+            "dir": "n",
+            "far": 0.3,
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "arc2",
+            "group": "st2",
+            "curve": [
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tip2",
+            "group": "st2",
+            "vector": [
+              "h2",
+              "p24"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "x2",
+            "group": "st2",
+            "label": "\\times 2",
+            "at": "p22",
+            "dir": "n",
+            "far": 0.3,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "arc3",
+            "group": "st3",
+            "curve": [
+              "p30",
+              "p31",
+              "p32",
+              "p33",
+              "p34"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tip3",
+            "group": "st3",
+            "vector": [
+              "h3",
+              "p34"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "x3",
+            "group": "st3",
+            "label": "\\times 2",
+            "at": "p32",
+            "dir": "n",
+            "far": 0.3,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "capdoub",
+            "label": "\\text{doublings:}",
+            "at": "capD",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "nq",
+            "label": "?",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "eb",
+            "group": "expo",
+            "label": "2",
+            "at": "e2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ee",
+            "group": "expo",
+            "label": "=",
+            "at": "eeq",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "er",
+            "group": "expo",
+            "label": "8",
+            "at": "e8",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ex3",
+            "label": "3",
+            "at": "ex",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "exq",
+            "label": "?",
+            "at": "ex",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "tbase",
+            "label": "\\text{base}",
+            "at": "e2",
+            "dir": "sw",
+            "far": 1.1,
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "texp",
+            "label": "\\text{exponent}",
+            "at": "ex",
+            "dir": "ne",
+            "far": 0.7,
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "tres",
+            "label": "\\text{result}",
+            "at": "e8",
+            "dir": "se",
+            "far": 1.1,
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "logl",
+            "label": "\\log_{2} 8 =",
+            "at": "lg",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "logq",
+            "label": "?",
+            "at": "lans",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "fly",
+            "label": "3",
+            "at": "F",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "back",
+            "label": "3",
+            "at": "G",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about logarithms, which answer a question about multiplying over and over. So first, watch that happen. Here is a strip, one unit long.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "text": "Multiplying over and over"
+            },
+            {
+              "do": "text",
+              "text": "Doubling: multiply by 2.",
+              "at": "multiplying"
+            },
+            {
+              "do": "highlight",
+              "target": "u",
+              "at": "strip"
+            },
+            {
+              "do": "show",
+              "target": [
+                "capdoub",
+                "n0"
+              ],
+              "at": "strip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Double it: a copy of the whole strip unfolds onto its end. One doubling, and it is two long.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "copy",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "c1",
+              "over": [
+                "a1",
+                "z1"
+              ],
+              "at": "unfolds",
+              "dur": 1.3
+            },
+            {
+              "do": "draw",
+              "target": "st1",
+              "at": "doubling"
+            },
+            {
+              "do": "hide",
+              "target": "n0",
+              "at": "doubling",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "doubling"
+            },
+            {
+              "do": "show",
+              "target": "r2",
+              "at": "long"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Double the whole strip again. Two doublings: four long.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "whole",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "c2",
+              "over": [
+                "a2",
+                "z2"
+              ],
+              "at": "again",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "st2",
+              "at": "Two"
+            },
+            {
+              "do": "hide",
+              "target": "n1",
+              "at": "Two",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "r4",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And once more. Three doublings: eight long.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "once",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "c3",
+              "over": [
+                "a4",
+                "z4"
+              ],
+              "at": "more",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "st3",
+              "at": "Three"
+            },
+            {
+              "do": "hide",
+              "target": "n2",
+              "at": "Three",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "r8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We write that as two to the third power equals eight. The two is the base: the number we keep multiplying by.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "expo",
+                "ex3"
+              ],
+              "at": "write"
+            },
+            {
+              "do": "show",
+              "target": "tbase",
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "eb",
+              "at": "base"
+            },
+            {
+              "do": "text",
+              "text": "Base: the number you multiply by.",
+              "at": "base"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The three is the exponent: it counts how many times we multiply by the base, starting from one. And eight is the result.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "texp",
+              "at": "exponent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ex3",
+                "n3"
+              ],
+              "at": "exponent",
+              "until": "starting"
+            },
+            {
+              "do": "text",
+              "text": "Exponent: how many times, starting from 1.",
+              "at": "counts"
+            },
+            {
+              "do": "show",
+              "target": "tres",
+              "at": "result"
+            },
+            {
+              "do": "highlight",
+              "target": "er",
+              "at": "result"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An exponential, like two to the third, takes the exponent and gives the result. Now reverse it. Hide the count. If all you know is the final size, eight, can you recover how many doublings made it?",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ex3",
+              "at": "exponent",
+              "until": "result"
+            },
+            {
+              "do": "highlight",
+              "target": "er",
+              "at": "result",
+              "until": "Hide"
+            },
+            {
+              "do": "clear",
+              "at": "Hide"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "Hide"
+            },
+            {
+              "do": "problem",
+              "text": "How many doublings turn 1 into 8?",
+              "at": "Hide"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "st1",
+                "st2",
+                "st3",
+                "n3",
+                "ex3",
+                "tbase",
+                "texp",
+                "tres"
+              ],
+              "at": "Hide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nq",
+                "exq"
+              ],
+              "at": "count"
+            },
+            {
+              "do": "highlight",
+              "target": "r8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That missing exponent is called the logarithm. We write it like this, and read it: log, base two, of eight. It asks, two to what power gives eight?",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "exq",
+              "at": "exponent",
+              "until": "write"
+            },
+            {
+              "do": "show",
+              "target": [
+                "logl",
+                "logq"
+              ],
+              "at": "write"
+            },
+            {
+              "do": "highlight",
+              "target": "logl",
+              "at": "read"
+            },
+            {
+              "do": "highlight",
+              "target": "exq",
+              "at": "power"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undo the doublings. Fold the last copy back onto the half it came from. Eight becomes four. That's one doubling found.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "nq",
+                "capdoub"
+              ],
+              "at": "undo",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "capdoub",
+              "at": "undo"
+            },
+            {
+              "do": "show",
+              "target": "n0",
+              "at": "undo"
+            },
+            {
+              "do": "flip",
+              "target": "c3",
+              "over": [
+                "a4",
+                "z4"
+              ],
+              "at": "Fold",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "c3",
+              "at": "Eight"
+            },
+            {
+              "do": "hide",
+              "target": "r8",
+              "at": "Eight"
+            },
+            {
+              "do": "highlight",
+              "target": "r4",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "st3",
+              "at": "That's"
+            },
+            {
+              "do": "hide",
+              "target": "n0",
+              "at": "That's",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "That's"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful. Eight divided by two is four, but that is only the first fold. We must go all the way back to one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "watch",
+              "text": "$\\log_{2} 8$ is not $8 \\div 2$.",
+              "at": "Eight"
+            },
+            {
+              "do": "highlight",
+              "target": "r4",
+              "at": "four",
+              "until": "first"
+            },
+            {
+              "do": "highlight",
+              "target": "st3",
+              "at": "first",
+              "until": "all"
+            },
+            {
+              "do": "highlight",
+              "target": "u",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold again. Four becomes two. That's two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "flip",
+              "target": "c2",
+              "over": [
+                "a2",
+                "z2"
+              ],
+              "at": "Fold",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": "c2",
+              "at": "becomes"
+            },
+            {
+              "do": "hide",
+              "target": "r4",
+              "at": "becomes"
+            },
+            {
+              "do": "draw",
+              "target": "st2",
+              "at": "That's"
+            },
+            {
+              "do": "hide",
+              "target": "n1",
+              "at": "That's",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "That's"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And again. Two becomes one, the strip we started with. That's three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "flip",
+              "target": "c1",
+              "over": [
+                "a1",
+                "z1"
+              ],
+              "at": "again",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": "c1",
+              "at": "becomes"
+            },
+            {
+              "do": "hide",
+              "target": "r2",
+              "at": "becomes"
+            },
+            {
+              "do": "highlight",
+              "target": "u",
+              "at": "strip"
+            },
+            {
+              "do": "draw",
+              "target": "st1",
+              "at": "That's"
+            },
+            {
+              "do": "hide",
+              "target": "n2",
+              "at": "That's",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "That's"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three halvings back means three doublings forward. So the logarithm is three: log base two of eight equals three.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "fly",
+              "at": "So",
+              "dur": 0.1
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  5.5,
+                  0.45
+                ]
+              },
+              "at": "logarithm",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "logq",
+              "at": "logarithm"
+            },
+            {
+              "do": "answer",
+              "tex": "\\log_{2} 8 = 3",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run it forward. Two, four, eight. The same three is the exponent.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "Two",
+              "dur": 0.1
+            },
+            {
+              "do": "flip",
+              "target": "c1",
+              "over": [
+                "a1",
+                "z1"
+              ],
+              "at": "Two",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "r2",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "four",
+              "dur": 0.1
+            },
+            {
+              "do": "flip",
+              "target": "c2",
+              "over": [
+                "a2",
+                "z2"
+              ],
+              "at": "four",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "r4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "eight",
+              "dur": 0.1
+            },
+            {
+              "do": "flip",
+              "target": "c3",
+              "over": [
+                "a4",
+                "z4"
+              ],
+              "at": "eight",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": "r8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "back",
+              "at": "The",
+              "dur": 0.1
+            },
+            {
+              "do": "move",
+              "points": {
+                "G": [
+                  3.38,
+                  2.16
+                ]
+              },
+              "at": "same",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "exq",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same three numbers, two different questions. The exponential asks, how big? The logarithm asks, what exponent?",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A logarithm finds the exponent"
+            },
+            {
+              "do": "write",
+              "tex": "2^{3} = 8",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\log_{2} 8 = 3",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "expo",
+                "back"
+              ],
+              "at": "exponential",
+              "until": "logarithm"
+            },
+            {
+              "do": "text",
+              "text": "Exponential: how big?",
+              "at": "exponential"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "logl",
+                "fly"
+              ],
+              "at": "logarithm"
+            },
+            {
+              "do": "text",
+              "text": "Logarithm: what exponent?",
+              "at": "logarithm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "points": {
+          "lg": [
+            2.1,
+            7.6
+          ],
+          "bs": [
+            3.45,
+            7.2
+          ],
+          "in": [
+            4.8,
+            7.6
+          ],
+          "eq": [
+            6.5,
+            7.6
+          ],
+          "an": [
+            7.9,
+            7.6
+          ],
+          "u0": [
+            3.45,
+            6.65
+          ],
+          "u1": [
+            4.1,
+            6.0
+          ],
+          "u2": [
+            5.7,
+            5.65
+          ],
+          "u3": [
+            7.3,
+            6.05
+          ],
+          "u4": [
+            7.9,
+            6.85
+          ],
+          "uh": [
+            7.74,
+            6.6
+          ],
+          "v0": [
+            7.9,
+            8.35
+          ],
+          "v1": [
+            7.35,
+            9.1
+          ],
+          "v2": [
+            6.35,
+            9.4
+          ],
+          "v3": [
+            5.35,
+            9.1
+          ],
+          "v4": [
+            4.8,
+            8.4
+          ],
+          "vh": [
+            4.95,
+            8.66
+          ],
+          "pw": [
+            5,
+            3.9
+          ],
+          "k0": [
+            0.8,
+            1.6
+          ],
+          "k1": [
+            2.9,
+            1.6
+          ],
+          "k2": [
+            5.0,
+            1.6
+          ],
+          "k3": [
+            7.1,
+            1.6
+          ],
+          "k4": [
+            9.2,
+            1.6
+          ],
+          "m1": [
+            1.85,
+            2.0
+          ],
+          "m2": [
+            3.95,
+            2.0
+          ],
+          "m3": [
+            6.05,
+            2.0
+          ],
+          "m4": [
+            8.15,
+            2.0
+          ],
+          "gl": [
+            2.4,
+            1.6
+          ],
+          "gm": [
+            5,
+            1.6
+          ],
+          "gr": [
+            7.6,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "lgl",
+            "label": "\\log",
+            "at": "lg",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "eqs",
+            "label": "=",
+            "at": "eq",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "b2",
+            "label": "2",
+            "at": "bs",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "i8",
+            "label": "8",
+            "at": "in",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "a3",
+            "label": "3",
+            "at": "an",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "b4",
+            "label": "4",
+            "at": "bs",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "i64",
+            "label": "64",
+            "at": "in",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "a3b",
+            "label": "3",
+            "at": "an",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "b5",
+            "label": "5",
+            "at": "bs",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "i625",
+            "label": "625",
+            "at": "in",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "aq",
+            "label": "?",
+            "at": "an",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "a4",
+            "label": "4",
+            "at": "an",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "bb",
+            "label": "b",
+            "at": "bs",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "iN",
+            "label": "N",
+            "at": "in",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "ap",
+            "label": "p",
+            "at": "an",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "lo",
+            "group": "loop1",
+            "curve": [
+              "u0",
+              "u1",
+              "u2",
+              "u3",
+              "u4"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "loh",
+            "group": "loop1",
+            "vector": [
+              "uh",
+              "u4"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "hi",
+            "group": "loop2",
+            "curve": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "hih",
+            "group": "loop2",
+            "vector": [
+              "vh",
+              "v4"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "pw2",
+            "label": "2^{3} = 8",
+            "at": "pw",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "pw4",
+            "label": "4^{3} = 64",
+            "at": "pw",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "pw5",
+            "label": "5^{4} = 625",
+            "at": "pw",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "pwg",
+            "label": "b^{p} = N",
+            "at": "pw",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "c0",
+            "group": "chain",
+            "label": "1",
+            "at": "k0",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "c1",
+            "group": "chain",
+            "label": "5",
+            "at": "k1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "c2",
+            "group": "chain",
+            "label": "25",
+            "at": "k2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "c3",
+            "group": "chain",
+            "label": "125",
+            "at": "k3",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "c4",
+            "group": "chain",
+            "label": "625",
+            "at": "k4",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "t1",
+            "group": "chain",
+            "label": "\\times 5",
+            "at": "m1",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "t2",
+            "group": "chain",
+            "label": "\\times 5",
+            "at": "m2",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "t3",
+            "group": "chain",
+            "label": "\\times 5",
+            "at": "m3",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "t4",
+            "group": "chain",
+            "label": "\\times 5",
+            "at": "m4",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a handy memory trick, often called the loop. Start at the base, two. Swing across to the answer, three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Base, to the answer, gives the inside"
+            },
+            {
+              "do": "text",
+              "text": "The loop: base $\\to$ answer $\\to$ inside",
+              "at": "loop"
+            },
+            {
+              "do": "highlight",
+              "target": "b2",
+              "at": "base"
+            },
+            {
+              "do": "draw",
+              "target": "loop1",
+              "at": "Swing",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "a3",
+              "at": "answer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then come back around to the number inside, eight. Read along the path: two to the third is eight.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "loop2",
+              "at": "around",
+              "dur": 1.1
+            },
+            {
+              "do": "highlight",
+              "target": "i8",
+              "at": "inside"
+            },
+            {
+              "do": "show",
+              "target": "pw2",
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your turn. Which equation means the same as log base four of sixty-four equals three? Try the loop.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "Which equation means the same as $\\log_{4} 64 = 3$?",
+              "choices": [
+                "$3^{4} = 64$",
+                "$64^{3} = 4$",
+                "$4^{3} = 64$",
+                "$4^{64} = 3$"
+              ],
+              "at": "Which"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "b2",
+                "i8",
+                "a3",
+                "pw2",
+                "loop1",
+                "loop2"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b4",
+                "i64",
+                "a3b"
+              ],
+              "at": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "b4",
+              "at": "four",
+              "until": "sixty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "i64",
+              "at": "sixty-four",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "a3b",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Base four. Across to three. Back to sixty-four. Four to the third equals sixty-four.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "b4",
+              "at": "base",
+              "until": "Across"
+            },
+            {
+              "do": "draw",
+              "target": "loop1",
+              "at": "Across",
+              "dur": 1.0
+            },
+            {
+              "do": "highlight",
+              "target": "a3b",
+              "at": "three",
+              "until": "Back"
+            },
+            {
+              "do": "draw",
+              "target": "loop2",
+              "at": "Back",
+              "dur": 1.0
+            },
+            {
+              "do": "highlight",
+              "target": "i64",
+              "at": "sixty-four",
+              "until": "third"
+            },
+            {
+              "do": "answer",
+              "tex": "4^{3} = 64",
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now find one. What is log base five of six hundred twenty-five?",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "What"
+            },
+            {
+              "do": "problem",
+              "text": "What is $\\log_{5} 625$?",
+              "at": "What"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "b4",
+                "i64",
+                "a3b",
+                "pw4"
+              ],
+              "at": "find"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b5",
+                "i625",
+                "aq"
+              ],
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start from one and keep multiplying by five. Five. Twenty-five. One hundred twenty-five. Six hundred twenty-five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "c0",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t1",
+                "c1"
+              ],
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t2",
+                "c2"
+              ],
+              "at": "Twenty-five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t3",
+                "c3"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t4",
+                "c4"
+              ],
+              "at": "Six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count them: four multiplications. So five to the fourth is six hundred twenty-five, and the logarithm is four.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4"
+              ],
+              "at": "Count",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "5^{4} = 625",
+              "at": "fourth"
+            },
+            {
+              "do": "hide",
+              "target": "aq",
+              "at": "logarithm",
+              "nth": 1,
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "a4",
+              "at": "logarithm"
+            },
+            {
+              "do": "answer",
+              "tex": "\\log_{5} 625 = 4",
+              "at": "logarithm"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the whole idea, for any base *b*. Log base *b* of *N* equals *p* means exactly the same thing as *b* to the *p* equals *N*.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One fact, written two ways",
+              "keep": true
+            },
+            {
+              "do": "write",
+              "tex": "\\log_{b} N = p",
+              "fresh": true,
+              "at": "Log"
+            },
+            {
+              "do": "write",
+              "tex": "b^{p} = N",
+              "fresh": true,
+              "note": "\\text{same statement}",
+              "at": "means"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "b5",
+                "i625",
+                "a4",
+                "pw5",
+                "chain"
+              ],
+              "at": "idea"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bb",
+                "iN",
+                "ap"
+              ],
+              "at": "base"
+            },
+            {
+              "do": "show",
+              "target": "pwg",
+              "at": "thing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "points": {
+          "a0": [
+            1.2,
+            7.2
+          ],
+          "a1": [
+            3.2,
+            7.2
+          ],
+          "a2": [
+            3.2,
+            8.4
+          ],
+          "a3": [
+            1.2,
+            8.4
+          ],
+          "b0": [
+            1.2,
+            5.0
+          ],
+          "b1": [
+            3.2,
+            5.0
+          ],
+          "b2": [
+            3.2,
+            6.2
+          ],
+          "b3": [
+            1.2,
+            6.2
+          ],
+          "c0": [
+            1.2,
+            2.8
+          ],
+          "c1": [
+            3.2,
+            2.8
+          ],
+          "c2": [
+            3.2,
+            4.0
+          ],
+          "c3": [
+            1.2,
+            4.0
+          ],
+          "l1": [
+            6.6,
+            7.8
+          ],
+          "l2": [
+            6.6,
+            5.6
+          ],
+          "l3": [
+            6.6,
+            3.4
+          ],
+          "q": [
+            5,
+            1.2
+          ],
+          "g1": [
+            5,
+            8.2
+          ],
+          "g2": [
+            5,
+            6.2
+          ],
+          "g3": [
+            5,
+            4.2
+          ],
+          "g4": [
+            5,
+            2.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "r1",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "r2",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "r3",
+            "poly": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "p1",
+            "label": "1^{1} = 1",
+            "at": "l1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "p2",
+            "label": "1^{2} = 1",
+            "at": "l2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "p3",
+            "label": "1^{3} = 1",
+            "at": "l3",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ng1",
+            "group": "negb",
+            "label": "(-2)^{1} = -2",
+            "at": "g1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ng2",
+            "group": "negb",
+            "label": "(-2)^{2} = 4",
+            "at": "g2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ng3",
+            "group": "negb",
+            "label": "(-2)^{3} = -8",
+            "at": "g3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "zb",
+            "group": "negb",
+            "label": "0^{1} = 0^{2} = 0^{3} = 0",
+            "at": "g4",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "qq",
+            "label": "1^{\\,?} = 1",
+            "at": "q",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The base must be positive, and not one. A negative base flips the sign at every step: negative two, four, negative eight. A zero base gives only zero.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Base: $b > 0$ and $b \\ne 1$",
+              "at": "positive"
+            },
+            {
+              "do": "show",
+              "target": "ng1",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "ng2",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "ng3",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "zb",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And base one goes nowhere. Look: times one, times one, times one. The strip never changes.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "negb",
+              "at": "And"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "p1"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r2",
+                "p2"
+              ],
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "r3",
+                "p3"
+              ],
+              "at": "times",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So its length can't tell you which exponent made it. And a positive base only gives positive results, so the number inside, *N*, is positive too.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "qq",
+              "at": "exponent"
+            },
+            {
+              "do": "text",
+              "text": "Inside: $N > 0$",
+              "at": "inside"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -0.3,
+          9.4,
+          10.0
+        ],
+        "points": {
+          "hL": [
+            -1.2,
+            9.45
+          ],
+          "hR": [
+            3.2,
+            9.45
+          ],
+          "a30": [
+            0,
+            7.8
+          ],
+          "a31": [
+            1,
+            7.8
+          ],
+          "a32": [
+            2,
+            7.8
+          ],
+          "a34": [
+            4,
+            7.8
+          ],
+          "a38": [
+            8,
+            7.8
+          ],
+          "b30": [
+            0,
+            8.6
+          ],
+          "b31": [
+            1,
+            8.6
+          ],
+          "b32": [
+            2,
+            8.6
+          ],
+          "b34": [
+            4,
+            8.6
+          ],
+          "b38": [
+            8,
+            8.6
+          ],
+          "a20": [
+            0,
+            6.5
+          ],
+          "a21": [
+            1,
+            6.5
+          ],
+          "a22": [
+            2,
+            6.5
+          ],
+          "a24": [
+            4,
+            6.5
+          ],
+          "b20": [
+            0,
+            7.3
+          ],
+          "b21": [
+            1,
+            7.3
+          ],
+          "b22": [
+            2,
+            7.3
+          ],
+          "b24": [
+            4,
+            7.3
+          ],
+          "a10": [
+            0,
+            5.2
+          ],
+          "a11": [
+            1,
+            5.2
+          ],
+          "a12": [
+            2,
+            5.2
+          ],
+          "b10": [
+            0,
+            6.0
+          ],
+          "b11": [
+            1,
+            6.0
+          ],
+          "b12": [
+            2,
+            6.0
+          ],
+          "a00": [
+            0,
+            3.9
+          ],
+          "ah": [
+            0.5,
+            3.9
+          ],
+          "a01": [
+            1,
+            3.9
+          ],
+          "b00": [
+            0,
+            4.7
+          ],
+          "bh": [
+            0.5,
+            4.7
+          ],
+          "b01": [
+            1,
+            4.7
+          ],
+          "m00": [
+            0,
+            2.6
+          ],
+          "mq": [
+            0.25,
+            2.6
+          ],
+          "mh": [
+            0.5,
+            2.6
+          ],
+          "n00": [
+            0,
+            3.4
+          ],
+          "nq": [
+            0.25,
+            3.4
+          ],
+          "nh": [
+            0.5,
+            3.4
+          ],
+          "k00": [
+            0,
+            1.3
+          ],
+          "ke": [
+            0.125,
+            1.3
+          ],
+          "kq": [
+            0.25,
+            1.3
+          ],
+          "j00": [
+            0,
+            2.1
+          ],
+          "je": [
+            0.125,
+            2.1
+          ],
+          "jq": [
+            0.25,
+            2.1
+          ],
+          "x1a": [
+            0.5,
+            3.0
+          ],
+          "x1b": [
+            0.5,
+            7.0
+          ],
+          "x2a": [
+            0.25,
+            1.7
+          ],
+          "x2b": [
+            0.25,
+            5.7
+          ],
+          "x3a": [
+            0.125,
+            0.4
+          ],
+          "x3b": [
+            0.125,
+            4.4
+          ],
+          "e3": [
+            -1.2,
+            8.2
+          ],
+          "e2": [
+            -1.2,
+            6.9
+          ],
+          "e1": [
+            -1.2,
+            5.6
+          ],
+          "e0": [
+            -1.2,
+            4.3
+          ],
+          "em1": [
+            -1.2,
+            3.0
+          ],
+          "em2": [
+            -1.2,
+            1.7
+          ],
+          "em3": [
+            -1.2,
+            0.416
+          ],
+          "v3": [
+            8,
+            8.2
+          ],
+          "v2": [
+            4,
+            6.9
+          ],
+          "v1": [
+            2,
+            5.6
+          ],
+          "v0": [
+            1,
+            4.3
+          ],
+          "vm1": [
+            0.5,
+            3.0
+          ],
+          "vm2": [
+            0.25,
+            1.7
+          ],
+          "vm3": [
+            0.125,
+            0.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "hp",
+            "label": "\\text{power}",
+            "at": "hL",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hl",
+            "label": "\\text{length of the strip}",
+            "at": "hR",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "s3a",
+            "group": "row3",
+            "poly": [
+              "a30",
+              "a31",
+              "b31",
+              "b30"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s3b",
+            "group": "row3",
+            "poly": [
+              "a31",
+              "a32",
+              "b32",
+              "b31"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s3c",
+            "group": "row3",
+            "poly": [
+              "a32",
+              "a34",
+              "b34",
+              "b32"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s3d",
+            "group": "row3",
+            "poly": [
+              "a34",
+              "a38",
+              "b38",
+              "b34"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s2a",
+            "group": "row2",
+            "poly": [
+              "a20",
+              "a21",
+              "b21",
+              "b20"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s2b",
+            "group": "row2",
+            "poly": [
+              "a21",
+              "a22",
+              "b22",
+              "b21"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s2c",
+            "group": "row2",
+            "poly": [
+              "a22",
+              "a24",
+              "b24",
+              "b22"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s1a",
+            "group": "row1",
+            "poly": [
+              "a10",
+              "a11",
+              "b11",
+              "b10"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s1b",
+            "group": "row1",
+            "poly": [
+              "a11",
+              "a12",
+              "b12",
+              "b11"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "s0a",
+            "group": "row0",
+            "poly": [
+              "a00",
+              "a01",
+              "b01",
+              "b00"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "h1l",
+            "group": "m1",
+            "poly": [
+              "a00",
+              "ah",
+              "bh",
+              "b00"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "h1r",
+            "group": "m1",
+            "poly": [
+              "ah",
+              "a01",
+              "b01",
+              "bh"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "h2l",
+            "group": "m2",
+            "poly": [
+              "m00",
+              "mq",
+              "nq",
+              "n00"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "h2r",
+            "group": "m2",
+            "poly": [
+              "mq",
+              "mh",
+              "nh",
+              "nq"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "h3l",
+            "group": "m3",
+            "poly": [
+              "k00",
+              "ke",
+              "je",
+              "j00"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "h3r",
+            "group": "m3",
+            "poly": [
+              "ke",
+              "kq",
+              "jq",
+              "je"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2
+          },
+          {
+            "id": "L3",
+            "label": "2^{3}",
+            "at": "e3",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "L2",
+            "label": "2^{2}",
+            "at": "e2",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "L1",
+            "label": "2^{1}",
+            "at": "e1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "L0",
+            "label": "2^{0}",
+            "at": "e0",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "Lm1",
+            "label": "2^{-1}",
+            "at": "em1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "Lm2",
+            "label": "2^{-2}",
+            "at": "em2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "Lm3",
+            "label": "2^{-3}",
+            "at": "em3",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "V3",
+            "label": "8",
+            "at": "v3",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "V2",
+            "label": "4",
+            "at": "v2",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "V1",
+            "label": "2",
+            "at": "v1",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "V0",
+            "label": "1",
+            "at": "v0",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "Vm1",
+            "label": "\\frac{1}{2}",
+            "at": "vm1",
+            "dir": "e",
+            "size": "s"
+          },
+          {
+            "id": "Vm2",
+            "label": "\\frac{1}{4}",
+            "at": "vm2",
+            "dir": "e",
+            "size": "s"
+          },
+          {
+            "id": "Vm3",
+            "label": "\\frac{1}{8}",
+            "at": "vm3",
+            "dir": "e",
+            "size": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An exponent can be more than a count. Here is each power of two as its own strip, starting with two to the third.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One step down halves the length"
+            },
+            {
+              "do": "text",
+              "text": "Exponents can be zero or negative.",
+              "at": "more"
+            },
+            {
+              "do": "show",
+              "target": [
+                "row3",
+                "V3"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": "L3",
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lower the exponent by one and you undo a doubling: the strip is cut in half. Four. Two. And at exponent zero, one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "row2",
+                "L2",
+                "V2"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "row1",
+                "L1",
+                "V1"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "row0",
+                "L0",
+                "V0"
+              ],
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero doublings leaves the strip we started with. Two to the zero is one, so log base two of one is zero.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "row0",
+                "L0",
+                "V0"
+              ],
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "2^{0} = 1",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_{2} 1 = 0",
+              "fresh": true,
+              "at": "log"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep lowering the exponent, and keep halving. Exponent negative one: one half.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "m1",
+              "at": "halving",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "m1",
+              "by": [
+                0,
+                -1.3
+              ],
+              "at": "halving",
+              "dur": 1.0
+            },
+            {
+              "do": "flip",
+              "target": "h1r",
+              "over": [
+                "x1a",
+                "x1b"
+              ],
+              "at": "negative",
+              "dur": 1.1
+            },
+            {
+              "do": "hide",
+              "target": "h1r",
+              "at": "half",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "Lm1",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "Vm1",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative two: one quarter. Negative three: one eighth.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "m2",
+              "at": "Negative",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "m2",
+              "by": [
+                0,
+                -1.3
+              ],
+              "at": "two",
+              "dur": 0.7
+            },
+            {
+              "do": "flip",
+              "target": "h2r",
+              "over": [
+                "x2a",
+                "x2b"
+              ],
+              "at": "quarter",
+              "dur": 0.7
+            },
+            {
+              "do": "hide",
+              "target": "h2r",
+              "at": "Negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "Lm2",
+                "Vm2"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": "m3",
+              "at": "Negative",
+              "nth": 2,
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "m3",
+              "by": [
+                0,
+                -1.3
+              ],
+              "at": "three",
+              "dur": 0.7
+            },
+            {
+              "do": "flip",
+              "target": "h3r",
+              "over": [
+                "x3a",
+                "x3b"
+              ],
+              "at": "eighth",
+              "dur": 0.7
+            },
+            {
+              "do": "show",
+              "target": [
+                "Lm3",
+                "Vm3"
+              ],
+              "at": "eighth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So what is log base two of one eighth? Find one eighth among the lengths, and read its exponent: negative three.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "h3r",
+              "dur": 0.2
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "What is $\\log_{2} \\tfrac{1}{8}$?",
+              "at": "what"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Vm3",
+                "m3"
+              ],
+              "at": "Find",
+              "until": "read"
+            },
+            {
+              "do": "highlight",
+              "target": "Lm3",
+              "at": "read"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{1}{8} = 2^{-3}",
+              "fresh": true,
+              "at": "exponent"
+            },
+            {
+              "do": "answer",
+              "tex": "\\log_{2} \\tfrac{1}{8} = -3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative three, not one third. And notice: the exponent went negative, but the length never did. Half of something positive is still positive.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "It is $-3$, not $\\tfrac{1}{3}$.",
+              "at": "third"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Lm1",
+                "Lm2",
+                "Lm3"
+              ],
+              "at": "exponent",
+              "until": "length"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Vm1",
+                "Vm2",
+                "Vm3"
+              ],
+              "at": "length"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          0.4,
+          10.2,
+          9.8
+        ],
+        "points": {
+          "x0": [
+            0,
+            7.4
+          ],
+          "x1": [
+            1,
+            7.4
+          ],
+          "x2": [
+            2,
+            7.4
+          ],
+          "x3": [
+            3,
+            7.4
+          ],
+          "y0": [
+            0,
+            8.6
+          ],
+          "y1": [
+            1,
+            8.6
+          ],
+          "y2": [
+            2,
+            8.6
+          ],
+          "y3": [
+            3,
+            8.6
+          ],
+          "m0": [
+            0,
+            4.4
+          ],
+          "m1": [
+            1,
+            4.4
+          ],
+          "m2": [
+            2,
+            4.4
+          ],
+          "m3": [
+            3,
+            4.4
+          ],
+          "n0": [
+            0,
+            5.6
+          ],
+          "n1": [
+            1,
+            5.6
+          ],
+          "n2": [
+            2,
+            5.6
+          ],
+          "n3": [
+            3,
+            5.6
+          ],
+          "p0": [
+            0,
+            1.4
+          ],
+          "p1": [
+            1,
+            1.4
+          ],
+          "p2": [
+            2,
+            1.4
+          ],
+          "p3": [
+            3,
+            1.4
+          ],
+          "p4": [
+            4,
+            1.4
+          ],
+          "p5": [
+            5,
+            1.4
+          ],
+          "p6": [
+            6,
+            1.4
+          ],
+          "p7": [
+            7,
+            1.4
+          ],
+          "p8": [
+            8,
+            1.4
+          ],
+          "p9": [
+            9,
+            1.4
+          ],
+          "q0": [
+            0,
+            2.6
+          ],
+          "q1": [
+            1,
+            2.6
+          ],
+          "q2": [
+            2,
+            2.6
+          ],
+          "q3": [
+            3,
+            2.6
+          ],
+          "q4": [
+            4,
+            2.6
+          ],
+          "q5": [
+            5,
+            2.6
+          ],
+          "q6": [
+            6,
+            2.6
+          ],
+          "q7": [
+            7,
+            2.6
+          ],
+          "q8": [
+            8,
+            2.6
+          ],
+          "q9": [
+            9,
+            2.6
+          ],
+          "E0": [
+            -1.45,
+            8.0
+          ],
+          "E1": [
+            -1.45,
+            5.0
+          ],
+          "E2": [
+            -1.45,
+            2.0
+          ],
+          "L0": [
+            1,
+            8.0
+          ],
+          "L1": [
+            3,
+            5.0
+          ],
+          "L2": [
+            9,
+            2.0
+          ],
+          "s0": [
+            -3.1,
+            8.0
+          ],
+          "s2": [
+            -3.1,
+            2.0
+          ],
+          "s1a": [
+            -3.1,
+            5.08
+          ],
+          "s1b": [
+            -3.1,
+            4.92
+          ],
+          "sm": [
+            -3.1,
+            5.0
+          ],
+          "sA": [
+            -3.1,
+            6.5
+          ],
+          "sB": [
+            -3.1,
+            3.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "top",
+            "poly": [
+              "x0",
+              "x1",
+              "y1",
+              "y0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "g0",
+            "group": "nine",
+            "poly": [
+              "p0",
+              "p1",
+              "q1",
+              "q0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g1",
+            "group": "nine",
+            "poly": [
+              "p1",
+              "p2",
+              "q2",
+              "q1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g2",
+            "group": "nine",
+            "poly": [
+              "p2",
+              "p3",
+              "q3",
+              "q2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g3",
+            "group": "nine",
+            "poly": [
+              "p3",
+              "p4",
+              "q4",
+              "q3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g4",
+            "group": "nine",
+            "poly": [
+              "p4",
+              "p5",
+              "q5",
+              "q4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g5",
+            "group": "nine",
+            "poly": [
+              "p5",
+              "p6",
+              "q6",
+              "q5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g6",
+            "group": "nine",
+            "poly": [
+              "p6",
+              "p7",
+              "q7",
+              "q6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g7",
+            "group": "nine",
+            "poly": [
+              "p7",
+              "p8",
+              "q8",
+              "q7"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "g8",
+            "group": "nine",
+            "poly": [
+              "p8",
+              "p9",
+              "q9",
+              "q8"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "md0",
+            "group": "mid",
+            "poly": [
+              "m0",
+              "m1",
+              "n1",
+              "n0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "md1",
+            "group": "mid",
+            "poly": [
+              "m1",
+              "m2",
+              "n2",
+              "n1"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "md2",
+            "group": "mid",
+            "poly": [
+              "m2",
+              "m3",
+              "n3",
+              "n2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "k1a",
+            "group": "k1",
+            "poly": [
+              "m0",
+              "m1",
+              "n1",
+              "n0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k1b",
+            "group": "k1",
+            "poly": [
+              "m1",
+              "m2",
+              "n2",
+              "n1"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k1c",
+            "group": "k1",
+            "poly": [
+              "m2",
+              "m3",
+              "n3",
+              "n2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k2a",
+            "group": "k2",
+            "poly": [
+              "m0",
+              "m1",
+              "n1",
+              "n0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k2b",
+            "group": "k2",
+            "poly": [
+              "m1",
+              "m2",
+              "n2",
+              "n1"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k2c",
+            "group": "k2",
+            "poly": [
+              "m2",
+              "m3",
+              "n3",
+              "n2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k3a",
+            "group": "k3",
+            "poly": [
+              "m0",
+              "m1",
+              "n1",
+              "n0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k3b",
+            "group": "k3",
+            "poly": [
+              "m1",
+              "m2",
+              "n2",
+              "n1"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "k3c",
+            "group": "k3",
+            "poly": [
+              "m2",
+              "m3",
+              "n3",
+              "n2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "P0",
+            "label": "9^{0}",
+            "at": "E0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "Ph",
+            "label": "9^{1/2}",
+            "at": "E1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "P1",
+            "label": "9^{1}",
+            "at": "E2",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "W0",
+            "label": "1",
+            "at": "L0",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "Wq",
+            "label": "?",
+            "at": "L0",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "Wm",
+            "label": "3",
+            "at": "L1",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "W9",
+            "label": "9",
+            "at": "L2",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "Qm",
+            "label": "\\text{length ?}",
+            "at": "E1",
+            "dir": "e",
+            "far": 3,
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "full",
+            "vector": [
+              "s0",
+              "s2"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "fullt",
+            "label": "\\times 9",
+            "at": "sm",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "hf1",
+            "group": "halves",
+            "vector": [
+              "s0",
+              "s1a"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "hf2",
+            "group": "halves",
+            "vector": [
+              "s1b",
+              "s2"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "qa",
+            "group": "qs",
+            "label": "\\times ?",
+            "at": "sA",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "qb",
+            "group": "qs",
+            "label": "\\times ?",
+            "at": "sB",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ta",
+            "group": "threes",
+            "label": "\\times 3",
+            "at": "sA",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "tb",
+            "group": "threes",
+            "label": "\\times 3",
+            "at": "sB",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An exponent can even be a fraction. Switch to base nine. One whole step in the exponent, from zero to one, multiplies the length by nine.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two half steps make one whole step"
+            },
+            {
+              "do": "text",
+              "text": "Base 9: one whole step multiplies by 9.",
+              "at": "step"
+            },
+            {
+              "do": "draw",
+              "target": "full",
+              "at": "step"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nine",
+                "P1",
+                "W9"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "fullt",
+              "at": "nine",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What about half a step? Split the whole step into two equal half steps. Equal steps multiply by the same number.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Ph",
+                "Qm"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "full",
+                "fullt"
+              ],
+              "at": "Split"
+            },
+            {
+              "do": "draw",
+              "target": "halves",
+              "at": "Split"
+            },
+            {
+              "do": "show",
+              "target": "qs",
+              "at": "equal"
+            },
+            {
+              "do": "highlight",
+              "target": "qs",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So we need a number that, times itself, makes nine. Not four and a half. What is it?",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "? \\times ? = 9",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nine",
+                "W9"
+              ],
+              "at": "nine",
+              "until": "Not"
+            },
+            {
+              "do": "highlight",
+              "target": "Qm",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three. Three copies of one make three. Then three copies of that make nine.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "qs",
+                "Qm"
+              ],
+              "at": "Three",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "threes",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mid",
+                "Wm"
+              ],
+              "at": "copies"
+            },
+            {
+              "do": "write",
+              "tex": "3 \\times 3 = 9",
+              "fresh": true,
+              "at": "copies"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k2",
+                "k3"
+              ],
+              "at": "Then",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                0,
+                -3
+              ],
+              "at": "Then",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                3,
+                -3
+              ],
+              "at": "Then",
+              "dur": 1.5
+            },
+            {
+              "do": "slide",
+              "target": "k3",
+              "by": [
+                6,
+                -3
+              ],
+              "at": "Then",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So nine to the one half is three. That is the square root of nine, the positive number that times itself gives nine.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "9^{1/2} = \\sqrt{9} = 3",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ph",
+                "mid",
+                "Wm"
+              ],
+              "at": "half",
+              "until": "square"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nine",
+                "W9"
+              ],
+              "at": "square",
+              "until": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": "threes",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read backward: log base nine of three is one half.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\log_{9} 3 = \\tfrac{1}{2}",
+              "fresh": true,
+              "at": "log"
+            },
+            {
+              "do": "highlight",
+              "target": "Wm",
+              "at": "three",
+              "until": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "Ph",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every square root works this way. Root three times root three is three, so root three is three to the one half. That makes log base three of root three equal to one half.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{3} \\cdot \\sqrt{3} = 3",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{3} = 3^{1/2}",
+              "fresh": true,
+              "at": "so"
+            },
+            {
+              "do": "answer",
+              "tex": "\\log_{3} \\sqrt{3} = \\tfrac{1}{2}",
+              "at": "makes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -2.4,
+          3.7,
+          2.4
+        ],
+        "points": {
+          "O": [
+            0.5,
+            0
+          ],
+          "WL": [
+            -2.55,
+            0
+          ],
+          "ER": [
+            3.55,
+            0
+          ],
+          "m2": [
+            -2,
+            0
+          ],
+          "m1": [
+            -1,
+            0
+          ],
+          "z": [
+            0,
+            0
+          ],
+          "p1": [
+            1,
+            0
+          ],
+          "p2": [
+            2,
+            0
+          ],
+          "p3": [
+            3,
+            0
+          ],
+          "tm2a": [
+            -2,
+            -0.1
+          ],
+          "tm2b": [
+            -2,
+            0.1
+          ],
+          "tm1a": [
+            -1,
+            -0.1
+          ],
+          "tm1b": [
+            -1,
+            0.1
+          ],
+          "t0a": [
+            0,
+            -0.1
+          ],
+          "t0b": [
+            0,
+            0.1
+          ],
+          "t1a": [
+            1,
+            -0.1
+          ],
+          "t1b": [
+            1,
+            0.1
+          ],
+          "t2a": [
+            2,
+            -0.1
+          ],
+          "t2b": [
+            2,
+            0.1
+          ],
+          "t3a": [
+            3,
+            -0.1
+          ],
+          "t3b": [
+            3,
+            0.1
+          ],
+          "capE": [
+            0.5,
+            1.15
+          ],
+          "capN": [
+            0.1,
+            -1.15
+          ],
+          "L": [
+            2.086,
+            0
+          ],
+          "Ld": [
+            2.6,
+            -1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "lineR",
+            "vector": [
+              "O",
+              "ER"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "O",
+              "WL"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "tm2a",
+              "tm2b"
+            ],
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "tm1a",
+              "tm1b"
+            ],
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "t0a",
+              "t0b"
+            ],
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "t1a",
+              "t1b"
+            ],
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "t2a",
+              "t2b"
+            ],
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "t3a",
+              "t3b"
+            ],
+            "start": true
+          },
+          {
+            "id": "cape",
+            "label": "\\text{exponent of 10}",
+            "at": "capE",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "capn",
+            "label": "\\text{the number}",
+            "at": "capN",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "em2",
+            "label": "-2",
+            "at": "m2",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "em1",
+            "label": "-1",
+            "at": "m1",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "e0",
+            "label": "0",
+            "at": "z",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "e1",
+            "label": "1",
+            "at": "p1",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "e2",
+            "label": "2",
+            "at": "p2",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "e3",
+            "label": "3",
+            "at": "p3",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nm2",
+            "label": "0.01",
+            "at": "m2",
+            "dir": "s",
+            "size": "s"
+          },
+          {
+            "id": "nm1",
+            "label": "0.1",
+            "at": "m1",
+            "dir": "s",
+            "size": "s"
+          },
+          {
+            "id": "n0",
+            "label": "1",
+            "at": "z",
+            "dir": "s",
+            "size": "s"
+          },
+          {
+            "id": "n1",
+            "label": "10",
+            "at": "p1",
+            "dir": "s",
+            "size": "s"
+          },
+          {
+            "id": "n2",
+            "label": "100",
+            "at": "p2",
+            "dir": "s",
+            "size": "s"
+          },
+          {
+            "id": "n3",
+            "label": "1000",
+            "at": "p3",
+            "dir": "s",
+            "size": "s"
+          },
+          {
+            "id": "band",
+            "group": "between",
+            "seg": [
+              "p2",
+              "p3"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "o2",
+            "group": "between",
+            "circle": "p2",
+            "r": 0.07,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "o3",
+            "group": "between",
+            "circle": "p3",
+            "r": 0.07,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "lead",
+            "seg": [
+              "L",
+              "Ld"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "dot122",
+            "dot": "L",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lab122",
+            "label": "122",
+            "at": "Ld",
+            "dir": "s",
+            "far": 0.15,
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One base is so common that we don't write it. Log with no base means base ten. On this line, each step to the right multiplies the number by ten.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "\\log N = \\log_{10} N",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e0",
+                "n0"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e1",
+                "n1"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e2",
+                "n2"
+              ],
+              "at": "step"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e3",
+                "n3"
+              ],
+              "at": "multiplies"
+            },
+            {
+              "do": "show",
+              "target": [
+                "em1",
+                "nm1",
+                "em2",
+                "nm2"
+              ],
+              "at": "number"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So log one hundred is two, because ten squared is a hundred. And log of one hundredth is negative two.",
+          "pause": 1.63,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\log 100 = 2",
+              "fresh": true,
+              "at": "log"
+            },
+            {
+              "do": "write",
+              "tex": "10^{2} = 100",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n2",
+                "e2"
+              ],
+              "at": "hundred",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nm2",
+                "em2"
+              ],
+              "at": "hundredth"
+            },
+            {
+              "do": "write",
+              "tex": "\\log 0.01 = -2",
+              "fresh": true,
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now, between which two consecutive whole numbers, meaning next-door neighbors, is log of one hundred twenty-two?",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Between which two consecutive whole numbers is $\\log 122$?",
+              "at": "Between"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "em2",
+                "em1",
+                "e0",
+                "e1",
+                "e2",
+                "e3"
+              ],
+              "at": "whole",
+              "until": "log"
+            },
+            {
+              "do": "highlight",
+              "target": "cape",
+              "at": "log"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A hundred twenty-two sits between a hundred and a thousand. Bigger exponents give bigger results here, so its exponent sits between two and three.",
+          "pause": 2.25,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "lead",
+                "dot122",
+                "lab122"
+              ],
+              "at": "sits"
+            },
+            {
+              "do": "write",
+              "tex": "100 < 122 < 1000",
+              "fresh": true,
+              "at": "thousand"
+            },
+            {
+              "do": "show",
+              "target": "between",
+              "at": "exponent",
+              "nth": 1
+            },
+            {
+              "do": "write",
+              "tex": "10^{2} < 122 < 10^{3}",
+              "fresh": true,
+              "at": "exponent",
+              "nth": 1
+            },
+            {
+              "do": "answer",
+              "tex": "2 < \\log 122 < 3",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.8,
+          -3.8,
+          9.8,
+          9.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "a": [
+            0,
+            1
+          ],
+          "b": [
+            1,
+            2
+          ],
+          "c": [
+            2,
+            4
+          ],
+          "d": [
+            3,
+            8
+          ],
+          "qa": [
+            1,
+            0
+          ],
+          "qb": [
+            2,
+            1
+          ],
+          "qc": [
+            4,
+            2
+          ],
+          "qd": [
+            8,
+            3
+          ],
+          "eT": [
+            3.27,
+            9.65
+          ],
+          "eTt": [
+            3.19,
+            9.12
+          ],
+          "eL": [
+            -3.0,
+            0.125
+          ],
+          "eLt": [
+            -2.55,
+            0.171
+          ],
+          "xh1": [
+            9.2,
+            0
+          ],
+          "xh2": [
+            9.75,
+            0
+          ],
+          "xh3": [
+            -3.2,
+            0
+          ],
+          "xh4": [
+            -3.75,
+            0
+          ],
+          "yh1": [
+            0,
+            9.2
+          ],
+          "yh2": [
+            0,
+            9.75
+          ],
+          "yh3": [
+            0,
+            -3.2
+          ],
+          "yh4": [
+            0,
+            -3.75
+          ],
+          "xt": [
+            9.6,
+            0.1
+          ],
+          "yt": [
+            -0.1,
+            9.6
+          ],
+          "m1": [
+            2,
+            2
+          ],
+          "m2": [
+            9.5,
+            9.5
+          ],
+          "dNE": [
+            9.4,
+            9.4
+          ],
+          "dSW": [
+            -3.5,
+            -3.5
+          ],
+          "dlab": [
+            7.4,
+            7.4
+          ],
+          "aE": [
+            9.7,
+            0
+          ],
+          "aW": [
+            -3.7,
+            0
+          ],
+          "x8": [
+            8,
+            0
+          ],
+          "y3": [
+            0,
+            3
+          ],
+          "yT": [
+            0,
+            9.6
+          ],
+          "yB": [
+            0,
+            -3.65
+          ],
+          "xR": [
+            9.65,
+            0
+          ],
+          "elab": [
+            3.0,
+            8.9
+          ],
+          "llab": [
+            8.2,
+            4.2
+          ],
+          "domlab": [
+            5.4,
+            -1.9
+          ],
+          "ranlab": [
+            -1.95,
+            5.6
+          ],
+          "Z": {
+            "on": "logt",
+            "x": 4
+          },
+          "asl": [
+            -0.1,
+            6.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xa1",
+            "group": "axh",
+            "vector": [
+              "xh1",
+              "xh2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xa2",
+            "group": "axh",
+            "vector": [
+              "xh3",
+              "xh4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ya1",
+            "group": "axh",
+            "vector": [
+              "yh1",
+              "yh2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ya2",
+            "group": "axh",
+            "vector": [
+              "yh3",
+              "yh4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axx",
+            "label": "x",
+            "at": "xt",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axy",
+            "label": "y",
+            "at": "yt",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "group": "diag",
+            "vector": [
+              "O",
+              "dNE"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "d2",
+            "group": "diag",
+            "vector": [
+              "O",
+              "dSW"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "dl",
+            "group": "diag",
+            "label": "y = x",
+            "at": "dlab",
+            "dir": "se",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "ha1",
+            "group": "hasym",
+            "vector": [
+              "O",
+              "aE"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "ha2",
+            "group": "hasym",
+            "vector": [
+              "O",
+              "aW"
+            ],
+            "ink": "blue",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "va1",
+            "group": "vasym",
+            "vector": [
+              "O",
+              "aE"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "va2",
+            "group": "vasym",
+            "vector": [
+              "O",
+              "aW"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "dash": true
+          },
+          {
+            "id": "expc",
+            "group": "expg",
+            "plot": "2^x",
+            "from": -3.0,
+            "to": 3.24,
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "ex1",
+            "group": "expg",
+            "vector": [
+              "eTt",
+              "eT"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "ex2",
+            "group": "expg",
+            "vector": [
+              "eLt",
+              "eL"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "mirc",
+            "group": "mir",
+            "plot": "2^x",
+            "from": -3.0,
+            "to": 3.24,
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "mir1",
+            "group": "mir",
+            "vector": [
+              "eTt",
+              "eT"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "mir2",
+            "group": "mir",
+            "vector": [
+              "eLt",
+              "eL"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "logt",
+            "plot": "ln(x)/ln(2)",
+            "from": 0.125,
+            "to": 9.45,
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "pa",
+            "group": "epts",
+            "dot": "a",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "pb",
+            "group": "epts",
+            "dot": "b",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "pc",
+            "group": "epts",
+            "dot": "c",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "pd",
+            "group": "epts",
+            "dot": "d",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "ra",
+            "group": "mpts",
+            "dot": "a",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "rb",
+            "group": "mpts",
+            "dot": "b",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "rc",
+            "group": "mpts",
+            "dot": "c",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "rd",
+            "group": "mpts",
+            "dot": "d",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "la",
+            "group": "elabs",
+            "label": "(0,1)",
+            "at": "a",
+            "dir": "nw",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "lb",
+            "group": "elabs",
+            "label": "(1,2)",
+            "at": "b",
+            "dir": "se",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "lc",
+            "group": "elabs",
+            "label": "(2,4)",
+            "at": "c",
+            "dir": "se",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "ld",
+            "group": "elabs",
+            "label": "(3,8)",
+            "at": "d",
+            "dir": "w",
+            "size": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "ma",
+            "group": "mlabs",
+            "label": "(1,0)",
+            "at": "qa",
+            "dir": "se",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "mb",
+            "group": "mlabs",
+            "label": "(2,1)",
+            "at": "qb",
+            "dir": "e",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "mc",
+            "group": "mlabs",
+            "label": "(4,2)",
+            "at": "qc",
+            "dir": "n",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "md",
+            "group": "mlabs",
+            "label": "(8,3)",
+            "at": "qd",
+            "dir": "s",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "ne",
+            "label": "y = 2^{x}",
+            "at": "elab",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "nl",
+            "label": "y = \\log_{2} x",
+            "at": "llab",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "up8",
+            "seg": [
+              "x8",
+              "qd"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "ov3",
+            "seg": [
+              "qd",
+              "y3"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "n8",
+            "dot": "x8",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "y3",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "dom",
+            "group": "domain",
+            "vector": [
+              "O",
+              "xR"
+            ],
+            "ink": "accent",
+            "w": 12
+          },
+          {
+            "id": "domo",
+            "group": "domain",
+            "circle": "O",
+            "r": 0.2,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "doml",
+            "group": "domain",
+            "label": "\\text{domain: } x > 0",
+            "at": "domlab",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ran1",
+            "group": "range",
+            "vector": [
+              "O",
+              "yT"
+            ],
+            "ink": "violet",
+            "w": 12
+          },
+          {
+            "id": "ran2",
+            "group": "range",
+            "vector": [
+              "O",
+              "yB"
+            ],
+            "ink": "violet",
+            "w": 12
+          },
+          {
+            "id": "ranl",
+            "group": "range",
+            "label": "\\text{range: all } y",
+            "at": "ranlab",
+            "dir": "c",
+            "size": "s",
+            "ink": "violet"
+          },
+          {
+            "id": "one",
+            "dot": "qa",
+            "ink": "accent",
+            "r": 19
+          },
+          {
+            "id": "onel",
+            "label": "(1,0)",
+            "at": "qa",
+            "dir": "se",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "zd",
+            "dot": "Z",
+            "ink": "ink",
+            "r": 17
+          },
+          {
+            "id": "vl",
+            "label": "x = 0",
+            "at": "asl",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now see it all at once, on a graph. First the exponential, *y* equals two to the *x*: the exponent goes in, the result comes out.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A logarithm undoes an exponential"
+            },
+            {
+              "do": "write",
+              "tex": "y = 2^{x}",
+              "fresh": true,
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": "ne",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero, one. One, two. Two, four. Three, eight. Join them smoothly, since the exponent can be any number.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pa",
+                "la"
+              ],
+              "at": "Zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pb",
+                "lb"
+              ],
+              "at": "One",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "pc",
+                "lc"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pd",
+                "ld"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "draw",
+              "target": "expg",
+              "at": "Join",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A logarithm works the other way: result in, exponent out. So every point trades its two numbers. Three, eight becomes eight, three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y = \\log_{2} x",
+              "fresh": true,
+              "at": "logarithm"
+            },
+            {
+              "do": "highlight",
+              "target": "expg",
+              "at": "result",
+              "until": "exponent"
+            },
+            {
+              "do": "highlight",
+              "target": "epts",
+              "at": "exponent",
+              "until": "Three"
+            },
+            {
+              "do": "text",
+              "text": "Swap input and output: $(3,8) \\to (8,3)$",
+              "at": "trades"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pd",
+                "ld"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Trading *x* and *y* is a flip across the diagonal line, *y* equals *x*. Watch the whole curve turn over.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "diag",
+              "at": "diagonal"
+            },
+            {
+              "do": "hide",
+              "target": "elabs",
+              "at": "Watch"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mir",
+                "mpts"
+              ],
+              "at": "Watch",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": [
+                "mir",
+                "mpts"
+              ],
+              "over": [
+                "m1",
+                "m2"
+              ],
+              "at": "whole",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is our logarithm: one, zero. Two, one. Four, two. Eight, three. Functions that undo each other like this are called inverses.",
+          "pause": 1.75,
+          "do": [
+            {
+              "do": "show",
+              "target": "nl",
+              "at": "logarithm"
+            },
+            {
+              "do": "show",
+              "target": "ma",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "mb",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "mc",
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "md",
+              "at": "Eight"
+            },
+            {
+              "do": "text",
+              "text": "Inverses: functions that undo each other.",
+              "at": "inverses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To read a logarithm from this graph, go up from *x* equals eight to the curve, then straight across. The height is three.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "logt",
+              "dur": 0.1
+            },
+            {
+              "do": "hide",
+              "target": [
+                "mirc",
+                "mlabs",
+                "expg",
+                "epts",
+                "diag",
+                "ne"
+              ],
+              "at": "read"
+            },
+            {
+              "do": "text",
+              "text": "Read $\\log_{2} 8$ from the graph.",
+              "at": "read"
+            },
+            {
+              "do": "show",
+              "target": "n8",
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "up8",
+              "at": "eight",
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "ov3",
+              "at": "across",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{at } x = 8:\\; y = \\log_{2} 8 = 3",
+              "fresh": true,
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The domain is every input a function allows. Here that is every positive *x*, but not zero, and nothing negative.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "positive"
+            },
+            {
+              "do": "header",
+              "tex": "y = \\log_{2} x",
+              "at": "positive"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "up8",
+                "ov3",
+                "n8",
+                "n3",
+                "mpts"
+              ],
+              "at": "domain"
+            },
+            {
+              "do": "draw",
+              "target": "domain",
+              "at": "domain"
+            },
+            {
+              "do": "text",
+              "text": "Domain (inputs allowed): $x > 0$",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The range is every output it produces. Here, every number: an exponent can be negative, zero, or as large as you like.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": "domain",
+              "at": "range"
+            },
+            {
+              "do": "draw",
+              "target": "range",
+              "at": "range"
+            },
+            {
+              "do": "text",
+              "text": "Range (outputs): every real number",
+              "at": "number"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It crosses the *x* axis at one, zero, because in any base, the logarithm of one is zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "range",
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": [
+                "one",
+                "onel"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "Crosses the $x$-axis at $(1, 0)$",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide a point along the curve toward zero, and the curve plunges downward without end. Now slide it far to the right. Each doubling of *x* adds one to the height, so it keeps climbing without end, but slowly.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "onel",
+                "nl"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "zd",
+              "at": "Slide"
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": 0.13,
+              "at": "toward",
+              "dur": 2.6
+            },
+            {
+              "do": "clear",
+              "at": "plunges"
+            },
+            {
+              "do": "text",
+              "text": "As $x \\to 0^{+}$, $y$ falls without bound.",
+              "at": "plunges"
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": 8.6,
+              "at": "far",
+              "dur": 3.0
+            },
+            {
+              "do": "text",
+              "text": "Each doubling of $x$ adds 1 to $y$.",
+              "at": "Each"
+            },
+            {
+              "do": "text",
+              "text": "As $x$ grows, $y$ rises without bound.",
+              "at": "climbing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How slowly? Two to the twentieth is just over a million. So even at *x* equals one million, the height is less than twenty.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "zd",
+              "at": "slowly"
+            },
+            {
+              "do": "clear",
+              "at": "twentieth"
+            },
+            {
+              "do": "write",
+              "tex": "2^{20} = 1{,}048{,}576",
+              "fresh": true,
+              "at": "twentieth"
+            },
+            {
+              "do": "text",
+              "text": "$\\log_{2} 1{,}000{,}000 < 20$",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The exponential gets closer and closer to the line *y* equals zero, but never reaches it. A line that a curve gets closer and closer to is called an asymptote.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "zd",
+                "one"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "expg",
+                "diag"
+              ],
+              "at": "exponential"
+            },
+            {
+              "do": "draw",
+              "target": "hasym",
+              "at": "closer"
+            },
+            {
+              "do": "highlight",
+              "target": "hasym",
+              "at": "line",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "asymptote"
+            },
+            {
+              "do": "text",
+              "text": "Exponential: asymptote $y = 0$",
+              "at": "asymptote"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip that line too, and it lands on the logarithm's vertical asymptote, *x* equals zero.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "vasym",
+              "at": "Flip",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "vasym",
+              "over": [
+                "m1",
+                "m2"
+              ],
+              "at": "line",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "vl",
+              "at": "lands"
+            },
+            {
+              "do": "text",
+              "text": "Logarithm: asymptote $x = 0$",
+              "at": "vertical"
+            },
+            {
+              "do": "highlight",
+              "target": "vasym",
+              "at": "vertical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -4.4,
+          6.6,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            0.25,
+            2
+          ],
+          "B": [
+            1,
+            0
+          ],
+          "C": [
+            4,
+            -2
+          ],
+          "D": [
+            0,
+            1
+          ],
+          "lt": [
+            0.06,
+            4.059
+          ],
+          "ltt": [
+            0.075,
+            3.737
+          ],
+          "lr": [
+            6.45,
+            -2.69
+          ],
+          "lrt": [
+            6.0,
+            -2.585
+          ],
+          "dt": [
+            -2.25,
+            4.757
+          ],
+          "dtt": [
+            -2.1,
+            4.287
+          ],
+          "dr": [
+            5.0,
+            0.031
+          ],
+          "drt": [
+            4.55,
+            0.043
+          ],
+          "xh1": [
+            6.0,
+            0
+          ],
+          "xh2": [
+            6.55,
+            0
+          ],
+          "xh3": [
+            -2.1,
+            0
+          ],
+          "xh4": [
+            -2.55,
+            0
+          ],
+          "yh1": [
+            0,
+            4.25
+          ],
+          "yh2": [
+            0,
+            4.75
+          ],
+          "yh3": [
+            0,
+            -3.9
+          ],
+          "yh4": [
+            0,
+            -4.35
+          ],
+          "xt": [
+            6.45,
+            0.05
+          ],
+          "yt": [
+            -0.05,
+            4.65
+          ],
+          "aa": [
+            0.08,
+            -3.644
+          ],
+          "aat": [
+            0.1,
+            -3.322
+          ],
+          "ab": [
+            6.4,
+            2.678
+          ],
+          "abt": [
+            5.9,
+            2.561
+          ],
+          "ba": [
+            0.02,
+            2.822
+          ],
+          "bat": [
+            0.03,
+            2.529
+          ],
+          "bb": [
+            6.4,
+            -1.339
+          ],
+          "bbt": [
+            5.9,
+            -1.28
+          ],
+          "LA": [
+            5.3,
+            3.15
+          ],
+          "LB": [
+            5.9,
+            -1.95
+          ],
+          "LC": [
+            5.6,
+            -3.15
+          ],
+          "T": [
+            2,
+            -1
+          ],
+          "dNE": [
+            4.6,
+            4.6
+          ],
+          "dSW": [
+            -2.4,
+            -2.4
+          ],
+          "nl": [
+            4.2,
+            -3.1
+          ],
+          "nd": [
+            3.8,
+            1.0
+          ],
+          "yT": [
+            0,
+            4.6
+          ],
+          "yB": [
+            0,
+            -4.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xa1",
+            "group": "axh",
+            "vector": [
+              "xh1",
+              "xh2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xa2",
+            "group": "axh",
+            "vector": [
+              "xh3",
+              "xh4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ya1",
+            "group": "axh",
+            "vector": [
+              "yh1",
+              "yh2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ya2",
+            "group": "axh",
+            "vector": [
+              "yh3",
+              "yh4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axx",
+            "label": "x",
+            "at": "xt",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axy",
+            "label": "y",
+            "at": "yt",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ca1",
+            "group": "candA",
+            "plot": "ln(x)/ln(2)",
+            "from": 0.08,
+            "to": 6.4,
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "ca2",
+            "group": "candA",
+            "vector": [
+              "aat",
+              "aa"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "ca3",
+            "group": "candA",
+            "vector": [
+              "abt",
+              "ab"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "ca4",
+            "group": "candA",
+            "label": "\\text{A}",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "cb1",
+            "group": "candB",
+            "plot": "ln(x)/ln(0.25)",
+            "from": 0.02,
+            "to": 6.4,
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "cb2",
+            "group": "candB",
+            "vector": [
+              "bat",
+              "ba"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "cb3",
+            "group": "candB",
+            "vector": [
+              "bbt",
+              "bb"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "cb4",
+            "group": "candB",
+            "label": "\\text{B}",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "cc4",
+            "label": "\\text{C}",
+            "at": "LC",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "pT",
+            "dot": "T",
+            "ink": "gold",
+            "r": 17
+          },
+          {
+            "id": "lT",
+            "label": "(2, -1)",
+            "at": "T",
+            "dir": "sw",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "d1",
+            "group": "diag",
+            "vector": [
+              "O",
+              "dNE"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "d2",
+            "group": "diag",
+            "vector": [
+              "O",
+              "dSW"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "logc",
+            "group": "logg",
+            "plot": "ln(x)/ln(0.5)",
+            "from": 0.06,
+            "to": 6.4,
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "lg1",
+            "group": "logg",
+            "vector": [
+              "ltt",
+              "lt"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "lg2",
+            "group": "logg",
+            "vector": [
+              "lrt",
+              "lr"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "dec",
+            "group": "decg",
+            "plot": "0.5^x",
+            "from": -2.22,
+            "to": 5.0,
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "de1",
+            "group": "decg",
+            "vector": [
+              "dtt",
+              "dt"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "de2",
+            "group": "decg",
+            "vector": [
+              "drt",
+              "dr"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "dmir",
+            "plot": "0.5^x",
+            "from": -2.22,
+            "to": 4.7,
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "va1",
+            "group": "vasym",
+            "vector": [
+              "O",
+              "yT"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "va2",
+            "group": "vasym",
+            "vector": [
+              "O",
+              "yB"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "dash": true
+          },
+          {
+            "id": "pA",
+            "dot": "A",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "pB",
+            "dot": "B",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "pC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "tA",
+            "group": "pl",
+            "label": "(\\tfrac{1}{4}, 2)",
+            "at": "A",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "tB",
+            "group": "pl",
+            "label": "(1, 0)",
+            "at": "B",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "tC",
+            "group": "pl",
+            "label": "(4, -2)",
+            "at": "C",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "pD",
+            "dot": "D",
+            "ink": "blue",
+            "r": 15
+          },
+          {
+            "id": "tD",
+            "label": "(0, 1)",
+            "at": "D",
+            "dir": "sw",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "nlog",
+            "label": "y = \\log_{1/2} x",
+            "at": "nl",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "ndec",
+            "label": "y = (\\tfrac{1}{2})^{x}",
+            "at": "nd",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if the base is between zero and one, like one half? Each step up in the exponent halves the result: two steps give one quarter.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A base between 0 and 1"
+            },
+            {
+              "do": "text",
+              "text": "Base $\\tfrac{1}{2}$: each step up halves.",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "(\\tfrac{1}{2})^{2} = \\tfrac{1}{4}",
+              "fresh": true,
+              "at": "quarter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero steps leave one. Two steps backward double it twice, to four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(\\tfrac{1}{2})^{0} = 1",
+              "fresh": true,
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "(\\tfrac{1}{2})^{-2} = 4",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The logarithm takes the result in and gives the exponent out. So plot one quarter, two. One, zero. And four, negative two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pA",
+                "tA"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pB",
+                "tB"
+              ],
+              "at": "One",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "pC",
+                "tC"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join them. This curve falls from left to right. Near zero it shoots up without end, and far to the right it keeps sinking without end.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "draw",
+              "target": "logc",
+              "at": "Join",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "nlog",
+              "at": "curve"
+            },
+            {
+              "do": "show",
+              "target": "lg1",
+              "at": "shoots"
+            },
+            {
+              "do": "show",
+              "target": "lg2",
+              "at": "sinking"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The domain, the range and the vertical asymptote are all unchanged.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Domain: $x > 0$. Range: every real number.",
+              "at": "domain"
+            },
+            {
+              "do": "highlight",
+              "target": "logg",
+              "at": "range",
+              "until": "vertical"
+            },
+            {
+              "do": "draw",
+              "target": "vasym",
+              "at": "vertical"
+            },
+            {
+              "do": "text",
+              "text": "Vertical asymptote: $x = 0$",
+              "at": "vertical"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Don't mix it up with exponential decay, *y* equals one half to the *x*. Decay means it keeps shrinking by the same factor: here it halves at every step. It crosses the *y* axis at zero, one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "vasym",
+                "pl"
+              ],
+              "at": "mix"
+            },
+            {
+              "do": "draw",
+              "target": "decg",
+              "at": "decay",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "ndec",
+              "at": "decay"
+            },
+            {
+              "do": "clear",
+              "at": "shrinking"
+            },
+            {
+              "do": "text",
+              "text": "Decay: shrinks by the same factor each step.",
+              "at": "shrinking"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pD",
+                "tD"
+              ],
+              "at": "crosses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip decay across *y* equals *x*, and you get this logarithm.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "diag",
+              "at": "Flip"
+            },
+            {
+              "do": "show",
+              "target": "dmir",
+              "at": "Flip",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "dmir",
+              "over": [
+                "O",
+                "dNE"
+              ],
+              "at": "across",
+              "dur": 2.0
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "logg",
+                "pB"
+              ],
+              "at": "logarithm"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which graph is log base one half of *x*? Every logarithm passes through one, zero and stays right of the *y* axis, so all three pass that check.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Which"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "Which"
+            },
+            {
+              "do": "problem",
+              "text": "Which graph is $y = \\log_{1/2} x$?",
+              "choices": [
+                "A",
+                "B",
+                "C"
+              ],
+              "at": "Which"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "decg",
+                "ndec",
+                "pD",
+                "tD",
+                "diag",
+                "dmir",
+                "nlog"
+              ],
+              "at": "Which"
+            },
+            {
+              "do": "show",
+              "target": [
+                "candA",
+                "candB",
+                "cc4"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "show",
+              "target": "tB",
+              "at": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": "pB",
+              "at": "one",
+              "until": "stays"
+            },
+            {
+              "do": "text",
+              "text": "1. Through $(1,0)$: all three",
+              "at": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "candA",
+                "candB",
+                "logg"
+              ],
+              "at": "all"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, the base is between zero and one, so the graph falls. Graph A rises: it is log base two. Set it aside.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "2. $0 < \\tfrac{1}{2} < 1$, so it falls: not A",
+              "at": "falls"
+            },
+            {
+              "do": "highlight",
+              "target": "candA",
+              "at": "rises"
+            },
+            {
+              "do": "hide",
+              "target": "candA",
+              "at": "aside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, test one point with the base itself. One half to the negative one is two, so the graph passes through two, negative one. Graph C does. Graph B only reaches negative one half there.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "3. $(\\tfrac{1}{2})^{-1} = 2$, so through $(2,-1)$",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pT",
+                "lT"
+              ],
+              "at": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "logg",
+                "cc4"
+              ],
+              "at": "does",
+              "until": "reaches"
+            },
+            {
+              "do": "highlight",
+              "target": "candB",
+              "at": "reaches"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the graph of log base one half of *x* is C.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "candB",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "logg",
+                "cc4"
+              ],
+              "at": "C"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Graph C}",
+              "at": "C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.5,
+          -1.5,
+          10.4,
+          4.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            1,
+            0
+          ],
+          "B": [
+            8,
+            3
+          ],
+          "xa": [
+            1,
+            0
+          ],
+          "xb": [
+            8,
+            0
+          ],
+          "ya": [
+            0,
+            0
+          ],
+          "yb": [
+            0,
+            3
+          ],
+          "Z": {
+            "on": "part",
+            "x": 1
+          },
+          "r1": [
+            5.2,
+            3.8
+          ],
+          "r2": [
+            5.2,
+            3.15
+          ],
+          "xh1": [
+            9.8,
+            0
+          ],
+          "xh2": [
+            10.35,
+            0
+          ],
+          "xh3": [
+            -1.0,
+            0
+          ],
+          "xh4": [
+            -1.45,
+            0
+          ],
+          "yh1": [
+            0,
+            3.85
+          ],
+          "yh2": [
+            0,
+            4.35
+          ],
+          "yh3": [
+            0,
+            -1.0
+          ],
+          "yh4": [
+            0,
+            -1.45
+          ],
+          "xt": [
+            9.6,
+            0.25
+          ],
+          "yt": [
+            0.25,
+            4.15
+          ],
+          "wa": [
+            0.45,
+            -1.152
+          ],
+          "wat": [
+            0.55,
+            -0.862
+          ],
+          "wb": [
+            9.7,
+            3.278
+          ],
+          "wbt": [
+            9.1,
+            3.186
+          ],
+          "dl": [
+            4.5,
+            -0.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "whole",
+            "plot": "ln(x)/ln(2)",
+            "from": 0.45,
+            "to": 9.7,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "wh1",
+            "group": "whole",
+            "vector": [
+              "wat",
+              "wa"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "wh2",
+            "group": "whole",
+            "vector": [
+              "wbt",
+              "wb"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xa1",
+            "group": "axh",
+            "vector": [
+              "xh1",
+              "xh2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xa2",
+            "group": "axh",
+            "vector": [
+              "xh3",
+              "xh4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ya1",
+            "group": "axh",
+            "vector": [
+              "yh1",
+              "yh2"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ya2",
+            "group": "axh",
+            "vector": [
+              "yh3",
+              "yh4"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axx",
+            "label": "\\text{zoom}",
+            "at": "xt",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axy",
+            "label": "\\text{doublings}",
+            "at": "yt",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "part",
+            "plot": "ln(x)/ln(2)",
+            "from": 1,
+            "to": 8,
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "a",
+            "dot": "A",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "b",
+            "dot": "B",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "dom",
+            "group": "domain",
+            "seg": [
+              "xa",
+              "xb"
+            ],
+            "ink": "accent",
+            "w": 13
+          },
+          {
+            "id": "dom1",
+            "group": "domain",
+            "dot": "xa",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "dom2",
+            "group": "domain",
+            "dot": "xb",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "ran",
+            "group": "range",
+            "seg": [
+              "ya",
+              "yb"
+            ],
+            "ink": "violet",
+            "w": 13
+          },
+          {
+            "id": "ran1",
+            "group": "range",
+            "dot": "ya",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "ran2",
+            "group": "range",
+            "dot": "yb",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "z",
+            "dot": "Z",
+            "ink": "ink",
+            "r": 18
+          },
+          {
+            "id": "zx",
+            "label": "\\text{zoom: } @x\\times",
+            "at": "r1",
+            "dir": "c",
+            "size": "m",
+            "of": "Z"
+          },
+          {
+            "id": "zy",
+            "label": "\\text{doublings: } @y",
+            "at": "r2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "of": "Z"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A real situation can narrow the domain. A photo editor zooms smoothly from one times to eight times, and log base two of the zoom counts the doublings.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The situation can narrow the domain"
+            },
+            {
+              "do": "problem",
+              "text": "A photo editor zooms from $1\\times$ to $8\\times$. $y = \\log_{2} x$ counts the doublings.",
+              "at": "editor"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "domain",
+              "until": "editor"
+            },
+            {
+              "do": "show",
+              "target": [
+                "z",
+                "zx",
+                "zy"
+              ],
+              "at": "zooms"
+            },
+            {
+              "do": "highlight",
+              "target": "zx",
+              "at": "eight",
+              "until": "log"
+            },
+            {
+              "do": "highlight",
+              "target": "zy",
+              "at": "doublings"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the zoom from one up to eight, and the doublings run from zero up to three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "a",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "part",
+              "at": "one",
+              "dur": 3.0
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": 8,
+              "at": "one",
+              "dur": 3.0
+            },
+            {
+              "do": "show",
+              "target": "b",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So here the domain is only one through eight, and the range only zero through three. Other positive numbers have logarithms too; this editor just never offers them.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "draw",
+              "target": "domain",
+              "at": "domain"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Domain: } 1 \\le x \\le 8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "range",
+              "at": "range"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Range: } 0 \\le y \\le 3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "Other"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          0.0,
+          8.8,
+          9.1
+        ],
+        "points": {
+          "B0": [
+            0,
+            4.4
+          ],
+          "B1": [
+            1,
+            4.4
+          ],
+          "B2": [
+            2,
+            4.4
+          ],
+          "B3": [
+            3,
+            4.4
+          ],
+          "B4": [
+            4,
+            4.4
+          ],
+          "B5": [
+            5,
+            4.4
+          ],
+          "B6": [
+            6,
+            4.4
+          ],
+          "B7": [
+            7,
+            4.4
+          ],
+          "B8": [
+            8,
+            4.4
+          ],
+          "T0": [
+            0,
+            5.7
+          ],
+          "T1": [
+            1,
+            5.7
+          ],
+          "T2": [
+            2,
+            5.7
+          ],
+          "T3": [
+            3,
+            5.7
+          ],
+          "T4": [
+            4,
+            5.7
+          ],
+          "T5": [
+            5,
+            5.7
+          ],
+          "T6": [
+            6,
+            5.7
+          ],
+          "T7": [
+            7,
+            5.7
+          ],
+          "T8": [
+            8,
+            5.7
+          ],
+          "a1": [
+            1,
+            5.05
+          ],
+          "z1": [
+            1,
+            9.05
+          ],
+          "a2": [
+            2,
+            5.05
+          ],
+          "z2": [
+            2,
+            9.05
+          ],
+          "a4": [
+            4,
+            5.05
+          ],
+          "z4": [
+            4,
+            9.05
+          ],
+          "p10": [
+            1.0,
+            5.9
+          ],
+          "p11": [
+            1.15,
+            6.22
+          ],
+          "p12": [
+            1.5,
+            6.4
+          ],
+          "p13": [
+            1.85,
+            6.22
+          ],
+          "p14": [
+            2.0,
+            5.9
+          ],
+          "h1": [
+            1.92,
+            6.14
+          ],
+          "p20": [
+            2.0,
+            5.9
+          ],
+          "p21": [
+            2.3,
+            6.5
+          ],
+          "p22": [
+            3.0,
+            6.8
+          ],
+          "p23": [
+            3.7,
+            6.5
+          ],
+          "p24": [
+            4.0,
+            5.9
+          ],
+          "h2": [
+            3.86,
+            6.18
+          ],
+          "p30": [
+            4.0,
+            5.9
+          ],
+          "p31": [
+            4.6,
+            6.9
+          ],
+          "p32": [
+            6.0,
+            7.35
+          ],
+          "p33": [
+            7.4,
+            6.9
+          ],
+          "p34": [
+            8.0,
+            5.9
+          ],
+          "h3": [
+            7.8,
+            6.25
+          ],
+          "E": [
+            4,
+            2.3
+          ],
+          "L": [
+            4,
+            0.8
+          ],
+          "capD": [
+            3.55,
+            8.55
+          ],
+          "numD": [
+            5.45,
+            8.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "u",
+            "poly": [
+              "B0",
+              "B1",
+              "T1",
+              "T0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c1a",
+            "group": "c1",
+            "poly": [
+              "B1",
+              "B2",
+              "T2",
+              "T1"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c2a",
+            "group": "c2",
+            "poly": [
+              "B2",
+              "B3",
+              "T3",
+              "T2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c2b",
+            "group": "c2",
+            "poly": [
+              "B3",
+              "B4",
+              "T4",
+              "T3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c3a",
+            "group": "c3",
+            "poly": [
+              "B4",
+              "B5",
+              "T5",
+              "T4"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c3b",
+            "group": "c3",
+            "poly": [
+              "B5",
+              "B6",
+              "T6",
+              "T5"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c3c",
+            "group": "c3",
+            "poly": [
+              "B6",
+              "B7",
+              "T7",
+              "T6"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "c3d",
+            "group": "c3",
+            "poly": [
+              "B7",
+              "B8",
+              "T8",
+              "T7"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 3,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "r0",
+            "label": "0",
+            "at": "B0",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "r1",
+            "label": "1",
+            "at": "B1",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "label": "2",
+            "at": "B2",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "r4",
+            "label": "4",
+            "at": "B4",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "r8",
+            "label": "8",
+            "at": "B8",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "arc1",
+            "group": "st1",
+            "curve": [
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tip1",
+            "group": "st1",
+            "vector": [
+              "h1",
+              "p14"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "x1",
+            "group": "st1",
+            "label": "\\times 2",
+            "at": "p12",
+            "dir": "n",
+            "far": 0.3,
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "arc2",
+            "group": "st2",
+            "curve": [
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tip2",
+            "group": "st2",
+            "vector": [
+              "h2",
+              "p24"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "x2",
+            "group": "st2",
+            "label": "\\times 2",
+            "at": "p22",
+            "dir": "n",
+            "far": 0.3,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "arc3",
+            "group": "st3",
+            "curve": [
+              "p30",
+              "p31",
+              "p32",
+              "p33",
+              "p34"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "tip3",
+            "group": "st3",
+            "vector": [
+              "h3",
+              "p34"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "x3",
+            "group": "st3",
+            "label": "\\times 2",
+            "at": "p32",
+            "dir": "n",
+            "far": 0.3,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "cap",
+            "label": "\\text{doublings:}",
+            "at": "capD",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "numD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "ee",
+            "label": "2^{3} = 8",
+            "at": "E",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "ll",
+            "label": "\\log_{2} 8 = 3",
+            "at": "L",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our strip. Eight folds to four, to two, to one. Three folds, so log base two of eight is three.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A logarithm is an exponent"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_{b} N = p \\iff b^{p} = N",
+              "fresh": true
+            },
+            {
+              "do": "flip",
+              "target": "c3",
+              "over": [
+                "a4",
+                "z4"
+              ],
+              "at": "folds",
+              "dur": 1.0
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c3",
+                "r8"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "st3",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cap",
+                "n1"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "flip",
+              "target": "c2",
+              "over": [
+                "a2",
+                "z2"
+              ],
+              "at": "four",
+              "dur": 0.9
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c2",
+                "r4"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "st2",
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": "n1",
+              "at": "two",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two"
+            },
+            {
+              "do": "flip",
+              "target": "c1",
+              "over": [
+                "a1",
+                "z1"
+              ],
+              "at": "two",
+              "dur": 0.9
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c1",
+                "r2"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "st1",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "n2",
+              "at": "one",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "ll",
+              "at": "log"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An exponential tells you the result. A logarithm tells you the exponent that made it.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "An exponential tells you the result.",
+              "at": "exponential"
+            },
+            {
+              "do": "text",
+              "text": "A logarithm tells you the exponent that made it.",
+              "at": "logarithm"
+            },
+            {
+              "do": "highlight",
+              "target": "ee",
+              "at": "exponential",
+              "until": "logarithm"
+            },
+            {
+              "do": "highlight",
+              "target": "ll",
+              "at": "logarithm"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3166,6 +3166,28 @@
     ],
     "skill": "multistep-whole-stories"
   },
+  "complementary-trig": {
+    "id": "complementary-trig--sc",
+    "version": "a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485",
+    "title": "Sine and cosine of complementary angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/audio.m4a",
+    "duration": 532.79,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/audio.m4a",
+        "version": "a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485",
+        "duration": 532.79
+      }
+    ],
+    "skill": "complementary-trigonometry"
+  },
   "complete-area-model": {
     "id": "area-model-product--sa",
     "version": "63d849e131abce1bbee3b8944bfc88493b5d7b2faf0a856874a4ca7d45523641",
@@ -3922,6 +3944,28 @@
       }
     ],
     "skill": "congruence-criteria"
+  },
+  "congruence-claims-table": {
+    "id": "transformation-invariant-claims--st",
+    "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+    "title": "What does a transformation keep?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+    "duration": 697.2100453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+        "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+        "duration": 697.2100453514739
+      }
+    ],
+    "skill": "transformation-invariants"
   },
   "congruence-definition-reasoning": {
     "id": "triangle-congruence-criteria--st",
@@ -5244,6 +5288,29 @@
       }
     ]
   },
+  "decimal-grid-operation-choice": {
+    "id": "decimal-multiplication--sd",
+    "version": "6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb",
+    "title": "Adding, subtracting, multiplying and dividing decimals",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/audio.m4a",
+    "duration": 511.19997732426305,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/audio.m4a",
+        "version": "6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb",
+        "duration": 511.19997732426305
+      }
+    ],
+    "skill": "decimal-arithmetic"
+  },
   "decimal-grid-read": {
     "id": "decimal-grid-read",
     "version": "6a0b3477e071a2fa862c614a33828260dd75978156d71577df20f756fe9957dd",
@@ -5287,6 +5354,28 @@
     ]
   },
   "decimal-mixed-number-blanks": {
+    "id": "tenths-as-hundredths",
+    "version": "5fbc7a0d9d8d568f7ae328953a50fd6d1920b950efc6d01b13826721196dbcd0",
+    "title": "Tenths as hundredths",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tenths-as-hundredths/5fbc7a0d9d8d568f7ae328953a50fd6d1920b950efc6d01b13826721196dbcd0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tenths-as-hundredths/5fbc7a0d9d8d568f7ae328953a50fd6d1920b950efc6d01b13826721196dbcd0/audio.m4a",
+    "duration": 159.4,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "narrator": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tenths-as-hundredths/5fbc7a0d9d8d568f7ae328953a50fd6d1920b950efc6d01b13826721196dbcd0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tenths-as-hundredths/5fbc7a0d9d8d568f7ae328953a50fd6d1920b950efc6d01b13826721196dbcd0/audio.m4a",
+        "version": "5fbc7a0d9d8d568f7ae328953a50fd6d1920b950efc6d01b13826721196dbcd0",
+        "duration": 159.4
+      }
+    ],
+    "skill": "decimal-fractions"
+  },
+  "decimal-model-choose": {
     "id": "tenths-as-hundredths",
     "version": "5fbc7a0d9d8d568f7ae328953a50fd6d1920b950efc6d01b13826721196dbcd0",
     "title": "Tenths as hundredths",
@@ -5397,6 +5486,29 @@
         "duration": 204.62
       }
     ]
+  },
+  "decimal-product-models-select": {
+    "id": "decimal-multiplication--sd",
+    "version": "6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb",
+    "title": "Adding, subtracting, multiplying and dividing decimals",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/audio.m4a",
+    "duration": 511.19997732426305,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/decimal-multiplication--sd/6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb/audio.m4a",
+        "version": "6c6b84eb045c616dd785f91c9fd2b465957a6e2c848a411feb5b4729cc0bbebb",
+        "duration": 511.19997732426305
+      }
+    ],
+    "skill": "decimal-arithmetic"
   },
   "decimal-rename-chain": {
     "id": "multidigit-decimal-quotient--sm",
@@ -5730,6 +5842,27 @@
         "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-image--sd/f8fd1164400b7ec8b60fd184381aec0e873136d61c7c6394516225e7dbc6c6d5/audio.m4a",
         "version": "f8fd1164400b7ec8b60fd184381aec0e873136d61c7c6394516225e7dbc6c6d5",
         "duration": 181.45
+      }
+    ]
+  },
+  "dilation-measure": {
+    "id": "dilation-measure--sd",
+    "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+    "title": "How a dilation changes a figure",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+    "duration": 436.84,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+        "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+        "duration": 436.84
       }
     ]
   },
@@ -9083,6 +9216,28 @@
     ],
     "skill": "function-evaluation"
   },
+  "function-graph-features": {
+    "id": "logarithm-value--sl",
+    "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+    "title": "Logarithms: finding the exponent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+    "duration": 682.69,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+        "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+        "duration": 682.69
+      }
+    ],
+    "skill": "logarithms"
+  },
   "function-missing-input": {
     "id": "relation-function-choice--sl",
     "version": "3627d5c2b128cb1f535a388a52d22af1118a0f8cddf693fcbcbca0a030ff957b",
@@ -9284,6 +9439,28 @@
     ],
     "skill": "arc-sector-measure"
   },
+  "geo-area-changing-transformation": {
+    "id": "transformation-invariant-claims--st",
+    "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+    "title": "What does a transformation keep?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+    "duration": 697.2100453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+        "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+        "duration": 697.2100453514739
+      }
+    ],
+    "skill": "transformation-invariants"
+  },
   "geo-circle-general-form": {
     "id": "circle-equation--sc",
     "version": "6f2949d22d20dd27cffc4732805e908c3f38befb590710d8606b52b0c609e97c",
@@ -9305,6 +9482,91 @@
       }
     ],
     "skill": "circle-equations"
+  },
+  "geo-complementary-trig-choice": {
+    "id": "complementary-trig--sc",
+    "version": "a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485",
+    "title": "Sine and cosine of complementary angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/audio.m4a",
+    "duration": 532.79,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complementary-trig--sc/a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485/audio.m4a",
+        "version": "a79bd5cd7d811debf28e12d2a6567a7f3ce3bd9b3f07a21f79f627b57fc0e485",
+        "duration": 532.79
+      }
+    ],
+    "skill": "complementary-trigonometry"
+  },
+  "geo-dilation-center": {
+    "id": "dilation-measure--sd",
+    "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+    "title": "How a dilation changes a figure",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+    "duration": 436.84,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+        "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+        "duration": 436.84
+      }
+    ]
+  },
+  "geo-dilation-line-center": {
+    "id": "dilation-measure--sd",
+    "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+    "title": "How a dilation changes a figure",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+    "duration": 436.84,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+        "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+        "duration": 436.84
+      }
+    ]
+  },
+  "geo-dilation-line-image": {
+    "id": "dilation-measure--sd",
+    "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+    "title": "How a dilation changes a figure",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+    "duration": 436.84,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-measure--sd/2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7/audio.m4a",
+        "version": "2c677b222eece108a21aabe6d40865dce8e53827156f889141ef2a4325b68ea7",
+        "duration": 436.84
+      }
+    ]
   },
   "geo-elevation-depression": {
     "id": "trig-ratio--st",
@@ -9438,6 +9700,28 @@
     ],
     "skill": "slope-proofs"
   },
+  "geo-motion-chain": {
+    "id": "transformation-sequence-mapping--st",
+    "version": "efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15",
+    "title": "Moving a figure, one corner at a time",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/audio.m4a",
+    "duration": 519.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/audio.m4a",
+        "version": "efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15",
+        "duration": 519.55
+      }
+    ],
+    "skill": "transformation-constructions"
+  },
   "geo-parallelogram-sufficient": {
     "id": "fl-trapezoid-consequences",
     "version": "b1596728a84e3823ac0c13de627c1249a72db3447926ec0468ef3d1e51b7224b",
@@ -9459,6 +9743,50 @@
       }
     ],
     "skill": "parallelogram-proofs"
+  },
+  "geo-reflection-side": {
+    "id": "transformation-sequence-mapping--st",
+    "version": "efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15",
+    "title": "Moving a figure, one corner at a time",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/audio.m4a",
+    "duration": 519.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/audio.m4a",
+        "version": "efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15",
+        "duration": 519.55
+      }
+    ],
+    "skill": "transformation-constructions"
+  },
+  "geo-rigid-statement": {
+    "id": "transformation-invariant-claims--st",
+    "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+    "title": "What does a transformation keep?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+    "duration": 697.2100453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+        "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+        "duration": 697.2100453514739
+      }
+    ],
+    "skill": "transformation-invariants"
   },
   "geo-ring-area": {
     "id": "composite-face-prism-surface-area--sc",
@@ -9547,6 +9875,27 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "geo-volume-context": {
+    "id": "solid-volume-context--ss",
+    "version": "4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e",
+    "title": "Volume: measure the space, then answer the question",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/audio.m4a",
+    "duration": 654.5200453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/audio.m4a",
+        "version": "4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e",
+        "duration": 654.5200453514739
+      }
+    ]
   },
   "geometric-model-choice": {
     "id": "geometric-model-choice--sg",
@@ -12002,6 +12351,94 @@
     ],
     "skill": "linear-models"
   },
+  "log-base-fraction-graph": {
+    "id": "logarithm-value--sl",
+    "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+    "title": "Logarithms: finding the exponent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+    "duration": 682.69,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+        "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+        "duration": 682.69
+      }
+    ],
+    "skill": "logarithms"
+  },
+  "log-exponential-form": {
+    "id": "logarithm-value--sl",
+    "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+    "title": "Logarithms: finding the exponent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+    "duration": 682.69,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+        "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+        "duration": 682.69
+      }
+    ],
+    "skill": "logarithms"
+  },
+  "logarithm-integer": {
+    "id": "logarithm-value--sl",
+    "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+    "title": "Logarithms: finding the exponent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+    "duration": 682.69,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+        "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+        "duration": 682.69
+      }
+    ],
+    "skill": "logarithms"
+  },
+  "logarithm-value": {
+    "id": "logarithm-value--sl",
+    "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+    "title": "Logarithms: finding the exponent",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+    "duration": 682.69,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/logarithm-value--sl/cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57/audio.m4a",
+        "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
+        "duration": 682.69
+      }
+    ],
+    "skill": "logarithms"
+  },
   "long-division-quotient": {
     "id": "long-division-quotient--sl",
     "version": "8cfbcbeecfd41e434a753753b7e8192e6995332ed1c6443e419e5e69b63c699d",
@@ -12900,6 +13337,29 @@
       }
     ],
     "skill": "compare-attributes"
+  },
+  "measure-fraction-plot": {
+    "id": "fraction-line-plot--sf",
+    "version": "a5e0590e433a849ca43cdecded0329b94a42273057fb7fb36cceead4aa96715d",
+    "title": "A stack of X’s is a count",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/a5e0590e433a849ca43cdecded0329b94a42273057fb7fb36cceead4aa96715d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/a5e0590e433a849ca43cdecded0329b94a42273057fb7fb36cceead4aa96715d/audio.m4a",
+    "duration": 258.8100680272109,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3",
+          "learner": "tapn1QwocNXk3viVSowa"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/a5e0590e433a849ca43cdecded0329b94a42273057fb7fb36cceead4aa96715d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fraction-line-plot--sf/a5e0590e433a849ca43cdecded0329b94a42273057fb7fb36cceead4aa96715d/audio.m4a",
+        "version": "a5e0590e433a849ca43cdecded0329b94a42273057fb7fb36cceead4aa96715d",
+        "duration": 258.8100680272109
+      }
+    ],
+    "skill": "fraction-line-plots"
   },
   "measure-meaning-choice": {
     "id": "measure-meaning-choice--sm",
@@ -19588,6 +20048,72 @@
     ],
     "skill": "congruence-criteria"
   },
+  "rigid-motion-definition-check": {
+    "id": "transformation-invariant-claims--st",
+    "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+    "title": "What does a transformation keep?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+    "duration": 697.2100453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+        "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+        "duration": 697.2100453514739
+      }
+    ],
+    "skill": "transformation-invariants"
+  },
+  "rigid-motion-definition-select": {
+    "id": "transformation-invariant-claims--st",
+    "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+    "title": "What does a transformation keep?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+    "duration": 697.2100453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+        "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+        "duration": 697.2100453514739
+      }
+    ],
+    "skill": "transformation-invariants"
+  },
+  "rigid-motion-definition-slots": {
+    "id": "transformation-invariant-claims--st",
+    "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+    "title": "What does a transformation keep?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+    "duration": 697.2100453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+        "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+        "duration": 697.2100453514739
+      }
+    ],
+    "skill": "transformation-invariants"
+  },
   "rigid-motion-from-six-parts-coordinates": {
     "id": "triangle-congruence-criteria--st",
     "version": "de0fe3ba561a995c08b91df75088499869c925164cd0fb96b3e38d51ff04664f",
@@ -20900,6 +21426,29 @@
     ],
     "skill": "arithmetic-sequences"
   },
+  "shape-positions": {
+    "id": "name-flat-shape--sn",
+    "version": "69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa",
+    "title": "Shapes: names, flat and solid",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/audio.m4a",
+    "duration": 144.59,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
+          "learner": "SYXbTJsLE7zmSjr1DchT"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/audio.m4a",
+        "version": "69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa",
+        "duration": 144.59
+      }
+    ],
+    "skill": "name-shapes"
+  },
   "shape-sides-select": {
     "id": "shape-sides-select--ps",
     "version": "b8a3c845a20cd709857880e3b14a71070ddd86fb7a9a1ce2a717dc1785ad527d",
@@ -21814,6 +22363,27 @@
       }
     ],
     "skill": "polygon-properties"
+  },
+  "solid-volume-context": {
+    "id": "solid-volume-context--ss",
+    "version": "4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e",
+    "title": "Volume: measure the space, then answer the question",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/audio.m4a",
+    "duration": 654.5200453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-volume-context--ss/4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e/audio.m4a",
+        "version": "4265b2f3f8a6cc19907fe848963964675e4b0b98d761843516c3f937ade7a57e",
+        "duration": 654.5200453514739
+      }
+    ]
   },
   "solution-coordinate": {
     "id": "solution-point-choice--sg",
@@ -24462,6 +25032,28 @@
     ],
     "skill": "rigid-motions"
   },
+  "transformation-invariant-claims": {
+    "id": "transformation-invariant-claims--st",
+    "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+    "title": "What does a transformation keep?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+    "duration": 697.2100453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-invariant-claims--st/5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e/audio.m4a",
+        "version": "5613d54624063351942ca4fc1be5e3998a04628f5eeb374eb2255fa763e8e09e",
+        "duration": 697.2100453514739
+      }
+    ],
+    "skill": "transformation-invariants"
+  },
   "transformation-rule-slots": {
     "id": "identify-rigid-motion--si",
     "version": "4e1e75db2ecbe9e55df92318c6360d996486297f677fdd7bf293871dad533e18",
@@ -24483,6 +25075,28 @@
       }
     ],
     "skill": "rigid-motions"
+  },
+  "transformation-sequence-mapping": {
+    "id": "transformation-sequence-mapping--st",
+    "version": "efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15",
+    "title": "Moving a figure, one corner at a time",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/audio.m4a",
+    "duration": 519.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/transformation-sequence-mapping--st/efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15/audio.m4a",
+        "version": "efc3cd83db4efe4ce9ca0c64a91014700af2a0a7c4b4ca1d8fdc555138ebea15",
+        "duration": 519.55
+      }
+    ],
+    "skill": "transformation-constructions"
   },
   "trend-line-best-fit-choice": {
     "id": "trend-line-predict--st",
