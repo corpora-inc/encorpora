@@ -15,6 +15,15 @@ import {
 /** Thousandths is the legacy surface, out of grade-4 scope (TEKS 4.2F,
  * CCSS 4.NF.C.7 stop at hundredths). Versions 1–2 reprint it; from version 3
  * new problems are always hundredths. */
+/** Read a decimal numeral into words. Version 1 keeps expanded form and place counts. */
+export const wordFormAxes = {
+  direction: defineAxis("direction", ["legacy", "numeral-to-words"] as const, {
+    weights: [3, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
+
 export const orderDecimalAxes = {
   places: defineAxis("places", ["thousandths", "hundredths"] as const, {
     legacy: "thousandths",
@@ -75,8 +84,8 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "decimal-place-value",
     "3–5",
     0.1,
-    "Choose the words for a number written in expanded form, or the number named by counts of hundreds, tens and ones, for whole numbers and decimals to thousandths.",
-    choice,
+    "Choose the words for a number written in expanded form, the words for a decimal numeral with one or two places, or the number named by counts of hundreds, tens and ones.",
+    { ...choice, version: 2, reprintsFrom: 1 },
   ),
   meta(
     "staar-rename-percent-fraction-decimal",
@@ -521,7 +530,68 @@ const an = withArticle;
 const groupText = (n: number) => commas(n);
 const groupTex = (n: number) => commas(n).replace(/,/g, "{,}");
 
-function numberWordForm(r: Random): Built {
+function decimalInWords(
+  whole: number,
+  count: number,
+  place: "tenth" | "hundredth" | "thousandth",
+): string {
+  const name = count === 1 ? place : `${place}s`;
+  return `${below100(whole)} and ${below100(count)} ${name}`;
+}
+
+function numeralToWords(r: Random): Built {
+  const places = r(1, 2);
+  const whole = r(0, 99);
+  const tenths = places === 2 && r(0, 2) === 0 ? 0 : r(1, 9);
+  const hundredths = places === 2 ? r(1, 9) : 0;
+  const count = places === 1 ? tenths : tenths * 10 + hundredths;
+  const text =
+    places === 1 ? `${whole}.${tenths}` : `${whole}.${tenths}${hundredths}`;
+  const correctPlace = places === 1 ? "tenth" : "hundredth";
+  const correct = decimalInWords(whole, count, correctPlace);
+  const misread = decimalInWords(
+    whole,
+    count,
+    places === 1 ? "hundredth" : "tenth",
+  );
+  const tooFar = decimalInWords(whole, count, "thousandth");
+  const ignored = numberWords(Number(text.replace(".", "")));
+  return {
+    variant: "numeral-to-words",
+    prompt: `How is ${text} written in words?`,
+    answer: "",
+    hint: "Say the whole-number part, then say and for the decimal point. Then say the digits after the point as one number, with the name of the last place.",
+    explanation: [
+      `${text} has ${places === 1 ? "one digit" : "two digits"} after the decimal point, so the last place is ${places === 1 ? "tenths" : "hundredths"}.`,
+      `The whole part is ${below100(whole)}. The digits after the point are ${below100(count)} ${count === 1 ? correctPlace : `${correctPlace}s`}.`,
+      `In words: ${correct}.`,
+    ],
+    choices: choicesFrom(r, correct, [
+      {
+        label: misread,
+        feedback:
+          places === 1
+            ? "The last digit is in the tenths place. Hundredths is the second place, and this number has one decimal place."
+            : "The last digit is in the hundredths place, not the tenths place.",
+      },
+      {
+        label: tooFar,
+        feedback:
+          places === 1
+            ? "Thousandths is the third place after the point. This number has one decimal place."
+            : "Thousandths is the third place after the point. This number has two decimal places.",
+      },
+      {
+        label: ignored,
+        feedback:
+          "The decimal point was left out, so the digits were read as a whole number.",
+      },
+    ]),
+  };
+}
+
+function numberWordForm(r: Random, axes?: Record<string, string>): Built {
+  if (axes?.direction === "numeral-to-words") return numeralToWords(r);
   const variant = pick(r, ["whole-words", "decimal-words", "place-units"]);
   if (variant === "whole-words") {
     let digits: number[] = [];
@@ -3133,10 +3203,21 @@ export function staarGapCase(templateId: string, seed: string) {
     templateId === "staar-order-decimals"
       ? chooseAxes(templateId, seed, orderDecimalAxes)
       : undefined;
+  const wordForm =
+    templateId === "staar-number-word-form"
+      ? chooseAxes(templateId, seed, wordFormAxes)
+      : undefined;
   for (let attempt = 0; attempt < 80; attempt++) {
     let draft: Built;
     try {
-      draft = build(r, places ?? sweep);
+      draft = build(
+        r,
+        places ??
+          sweep ??
+          (wordForm?.direction === "numeral-to-words"
+            ? { direction: "numeral-to-words" }
+            : undefined),
+      );
     } catch (error) {
       if (error instanceof Error && error.message.startsWith("Need three"))
         continue;
@@ -3148,7 +3229,12 @@ export function staarGapCase(templateId: string, seed: string) {
       ? sweepVariant(draft.variant, sweep)
       : places?.places === "hundredths"
         ? { id: draft.variant, axes: axisRecord(places) }
-        : undefined;
+        : wordForm?.direction === "numeral-to-words"
+          ? {
+              id: "numeral-to-words",
+              axes: axisRecord({ direction: "numeral-to-words" }),
+            }
+          : undefined;
     return {
       variant: draft.variant,
       model: draft.model,

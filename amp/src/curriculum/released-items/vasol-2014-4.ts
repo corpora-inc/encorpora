@@ -260,10 +260,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.3a"],
       archetypeIds: ["number.number-word-form"],
       demand: "Choose how a decimal in hundredths is written in words",
-      status: "partial",
+      status: "covered",
       templateIds: ["staar-number-word-form"],
       limitations:
-        "staar-number-word-form chooses a number named by place-value counts; reading a decimal into words among place-name distractors is not practiced.",
+        "staar-number-word-form chooses the words for a decimal with one or two places, including a zero in the tenths place.",
     },
     {
       item: { number: "21", page: "PDF p.27" },

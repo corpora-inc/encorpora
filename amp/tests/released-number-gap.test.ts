@@ -88,3 +88,113 @@ test("the digit in a named decimal place is that digit", () => {
   }
   assert.deepEqual(seen, new Set(places));
 });
+
+const wordValues: Record<string, number> = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+};
+
+function wordsToInt(text: string): number {
+  let total = 0;
+  let part = 0;
+  for (const raw of text.replace(/,/g, "").split(/[\s-]+/)) {
+    if (raw === "hundred") part *= 100;
+    else if (raw === "thousand") {
+      total += part * 1000;
+      part = 0;
+    } else {
+      if (!(raw in wordValues)) throw new Error(raw);
+      part += wordValues[raw]!;
+    }
+  }
+  return total + part;
+}
+
+function wordsToDecimal(text: string): number {
+  const named = /^(.*?) and (.+) (tenths?|hundredths?|thousandths?)$/.exec(
+    text,
+  );
+  if (!named) return wordsToInt(text);
+  const den =
+    named[3]!.startsWith("tenth")
+      ? 10
+      : named[3]!.startsWith("hundredth")
+        ? 100
+        : 1000;
+  return wordsToInt(named[1]!) + wordsToInt(named[2]!) / den;
+}
+
+test("a decimal numeral is read in words from its last place", () => {
+  const seen = { zeroTenths: 0, onePlace: 0, wholeZero: 0 };
+  for (const problem of draw(
+    "staar-number-word-form",
+    "numeral-to-words",
+    200,
+  )) {
+    const named = /^How is (\d+)\.(\d+) written in words\?$/.exec(
+      problem.public.prompt,
+    );
+    assert.ok(named, problem.public.prompt);
+    const whole = Number(named![1]);
+    const frac = named![2]!;
+    assert.ok(frac.length === 1 || frac.length === 2);
+    assert.notEqual(frac.at(-1), "0");
+    assert.equal(problem.public.response.kind, "choice");
+    if (problem.public.response.kind !== "choice") continue;
+    const labels = problem.public.response.options.map((o) => o.label);
+    assert.equal(new Set(labels).size, 4);
+    const values = labels.map(wordsToDecimal);
+    assert.equal(new Set(values).size, 4);
+    const target = whole + Number(frac) / 10 ** frac.length;
+    const correct = problem.public.response.options.find(
+      (o) => o.id === problem.answer,
+    )!;
+    assert.equal(wordsToDecimal(correct.label), target);
+    assert.equal(
+      problem.public.response.options.filter(
+        (o) => wordsToDecimal(o.label) === target,
+      ).length,
+      1,
+    );
+    for (const option of problem.public.response.options)
+      if (option.id !== problem.answer)
+        assert.ok(problem.choiceFeedback?.[option.id]?.length);
+    assert.equal(problem.hint.includes(correct.label), false);
+    if (frac.length === 2 && frac.startsWith("0")) seen.zeroTenths++;
+    if (frac.length === 1) seen.onePlace++;
+    if (whole === 0) seen.wholeZero++;
+    if (named![0]!.includes("4.06"))
+      assert.equal(correct.label, "four and six hundredths");
+    if (named![0]!.includes("12.4"))
+      assert.equal(correct.label, "twelve and four tenths");
+  }
+  assert.ok(seen.zeroTenths > 0, "a zero in the tenths place");
+  assert.ok(seen.onePlace > 0, "one decimal place");
+  assert.ok(seen.wholeZero > 0, "a whole part of zero");
+});

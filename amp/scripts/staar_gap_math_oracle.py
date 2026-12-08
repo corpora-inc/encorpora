@@ -149,6 +149,14 @@ def words_to_value(text):
 def solve_number_word_form(public):
     prompt = plain(public['prompt'])
     options = options_of(public)
+    named = re.fullmatch(r'How is (\d+\.\d+) written in words\?', prompt)
+    if named:
+        frac = named[1].split('.')[1]
+        require(len(frac) in (1, 2) and frac[-1] != '0', 'One or two places, last digit nonzero')
+        expected = Fraction(named[1])
+        values = [words_to_value(o['label']) for o in options]
+        require(len(set(values)) == 4, 'Duplicate word-form values')
+        return only([dict(o, v=v) for o, v in zip(options, values)], lambda o: o['v'] == expected, 'Decimal in words')
     match = re.fullmatch(r'Which number is (\d+) hundreds?, (\d+) tens? and (\d+) ones?\?', prompt)
     if match:
         expected = int(match[1]) * 100 + int(match[2]) * 10 + int(match[3])
@@ -696,6 +704,10 @@ def self_test():
         (choice_public('staar-number-word-form', 'Which shows $3+0.5+0.006$ written in words?',
                        ['five hundred six thousandths', 'three and fifty-six hundredths', 'three and six hundred five thousandths', 'three and five hundred six thousandths']), 3),
         (choice_public('staar-number-word-form', 'Which number is 77 hundreds, 7 tens and 3 ones?', ['8,403', '7,710', '843', '7,773']), 3),
+        (choice_public('staar-number-word-form', 'How is 4.06 written in words?',
+                       ['four and six hundredths', 'four and six tenths', 'four and six thousandths', 'four hundred six']), 0),
+        (choice_public('staar-number-word-form', 'How is 12.4 written in words?',
+                       ['twelve and four tenths', 'twelve and four hundredths', 'twelve and four thousandths', 'one hundred twenty-four']), 0),
         (choice_public('staar-rename-percent-fraction-decimal', 'Which decimal is equal to 6%?', ['0.6', '0.006', '6', '0.06']), 3),
         (choice_public('staar-rename-percent-fraction-decimal', 'Which fraction in lowest terms is equal to 0.05?', ['$\\frac{5}{100}$', '$\\frac{1}{20}$', '$\\frac{5}{10}$', '$\\frac{1}{100}$']), 1),
         (choice_public('staar-rename-percent-fraction-decimal', 'Which fraction in lowest terms is equal to 0.68?', ['$\\frac{68}{100}$', '$\\frac{17}{100}$', '$\\frac{17}{25}$', '$\\frac{34}{25}$']), 2),
