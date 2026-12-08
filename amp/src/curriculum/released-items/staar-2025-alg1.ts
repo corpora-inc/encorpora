@@ -780,10 +780,9 @@ export const staarAlgebra1 = defineLedger(
       archetypeIds: ["expression.exponent-rules"],
       demand:
         "Simplify an expression with a negative exponent, a power of a product and a product of powers",
-      status: "partial",
-      templateIds: ["power-of-power-exponent", "product-of-powers-exponent"],
-      limitations:
-        "Related families find the exponent of one power rule at a time; combining three rules with coefficients is not practiced.",
+      status: "covered",
+      templateIds: ["rg-exponent-monomial-power"],
+      limitations: "",
     },
     {
       item: {

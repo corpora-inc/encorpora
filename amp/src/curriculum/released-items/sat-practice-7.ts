@@ -597,10 +597,9 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["expression.exponent-rules"],
       demand:
         "Simplify a quotient of two-variable monomials with positive and negative exponent results",
-      status: "partial",
-      templateIds: ["quotient-of-powers-exponent"],
-      limitations:
-        "Template is numeric, one variable, asking only the exponent; item chooses the simplified two-variable expression with a negative exponent rewritten as a denominator.",
+      status: "covered",
+      templateIds: ["rg-exponent-monomial-power"],
+      limitations: "",
     },
     {
       section: "Math module 2",

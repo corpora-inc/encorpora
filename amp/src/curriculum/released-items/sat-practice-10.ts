@@ -185,10 +185,9 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["expression.exponent-rules"],
       demand:
         "Multiply two three-variable monomials with positive and negative exponents and choose the equivalent expression",
-      status: "partial",
-      templateIds: ["product-of-powers-exponent"],
-      limitations:
-        "Numeric entry of one exponent for a single base; the item multiplies multi-variable monomials and selects an equivalent expression.",
+      status: "covered",
+      templateIds: ["rg-exponent-monomial-power"],
+      limitations: "",
     },
     {
       section: "Math module 1",

@@ -20,6 +20,16 @@ const negativePower: ProblemMethod = {
   ],
   watch: "A negative base and a negative exponent mean different things. Parentheses determine whether a minus sign is raised to the power.",
 };
+const monomials: ProblemMethod = {
+  goal: "Combine powers and write an equivalent expression with positive exponents.",
+  intuition: "A monomial is a product of a number and powers of variables. Work with the numerical factors and each variable's powers separately.",
+  method: [
+    "Apply an outside power to every factor inside its parentheses, including the coefficient. Multiply nested exponents.",
+    "Multiply or divide coefficients. Add exponents for a product with matching bases; subtract bottom exponents for a quotient.",
+    "Move negative powers across the fraction bar and change their exponent signs. Omit zero powers because each variable is nonzero.",
+  ],
+  watch: "Keep a trailing factor outside the parentheses when applying a power. A negative outer power inverts the coefficient as well as the variable factors.",
+};
 
 export const advancedAlgebraGapMethods: Record<string, ProblemMethod> = {
   "absolute-output-difference": {
@@ -37,4 +47,8 @@ export const advancedAlgebraGapMethods: Record<string, ProblemMethod> = {
   "clear-square-function": clearSquare,
   "negative-power-products": negativePower,
   "negative-power-reciprocal": negativePower,
+  "monomial-denominator-power": monomials,
+  "monomial-power-product": monomials,
+  "monomial-product": monomials,
+  "monomial-quotient": monomials,
 };

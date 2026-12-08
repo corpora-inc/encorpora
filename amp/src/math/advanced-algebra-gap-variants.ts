@@ -3,12 +3,14 @@ import { chooseAxes, defineAxis } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { clearSquareItem, clearSquareTasks } from "./clear-square-gap";
 import { negativePowerItem } from "./negative-power-gap";
+import { monomialRuleItem, monomialTasks } from "./monomial-rule-gap";
 import { choice, finish, rng, type Item, type Rng } from "./number-geometry-clause-kit";
 import { abs, add, coefficient, div, eq, m, mul, neg, nz, q, signedTerm, sub, tex, type Q } from "./advanced-algebra-gap-kit";
 
 export const advancedAlgebraGapEntries: Record<string, { since: number; tasks: readonly string[] }> = {
   "absolute-value-transformed-equation": { since: 2, tasks: ["absolute-output-difference"] },
   "negative-integer-power": { since: 2, tasks: ["negative-power-reciprocal", "negative-power-products"] },
+  "rg-exponent-monomial-power": { since: 2, tasks: monomialTasks },
   "solve-square-cube-equation": { since: 3, tasks: clearSquareTasks },
 };
 
@@ -86,7 +88,10 @@ export function advancedAlgebraGapProblem(meta: TemplateMetadata, seed: string, 
     }),
   })["advanced-task"];
   if (task === "legacy") return null;
-  const axes: Record<string, string> = task.startsWith("negative-power-") ? {} : task.startsWith("clear-square-") ? chooseAxes(meta.id, seed, {
+  const axes: Record<string, string> = task.startsWith("monomial-") ? chooseAxes(meta.id, seed, {
+    variables: defineAxis("variables", ["two", "three"]),
+    representation: defineAxis("representation", ["power-over-factor", "reciprocal-product"]),
+  }) : task.startsWith("negative-power-") ? {} : task.startsWith("clear-square-") ? chooseAxes(meta.id, seed, {
     "answer-format": defineAxis("answer-format", ["one-input", "all-roots"]),
     "number-domain": defineAxis("number-domain", ["integer", "rational"]),
   }) : chooseAxes(meta.id, seed, {
@@ -94,7 +99,8 @@ export function advancedAlgebraGapProblem(meta: TemplateMetadata, seed: string, 
     "number-domain": defineAxis("number-domain", ["integer", "rational"]),
   });
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = task.startsWith("negative-power-") ? negativePowerItem(r, task)
+  const item = task.startsWith("monomial-") ? monomialRuleItem(r, task, axes.variables!, axes.representation!)
+    : task.startsWith("negative-power-") ? negativePowerItem(r, task)
     : task.startsWith("clear-square-")
     ? clearSquareItem(r, task, axes["answer-format"]!, axes["number-domain"]!)
     : absoluteOutputItem(r, axes.representation!, axes["number-domain"]!);

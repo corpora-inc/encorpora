@@ -11,6 +11,8 @@ def clean(text):
 
 
 def handles(public):
+    if public['templateId'] == 'rg-exponent-monomial-power':
+        return public['prompt'].startswith('For nonzero real ')
     if public['templateId'] == 'negative-integer-power':
         return public['prompt'].startswith('Which expression has the same value')
     if public['templateId'] == 'solve-square-cube-equation':
@@ -29,6 +31,11 @@ def choose(public, values, predicate):
 def solve(public):
     prompt = public['prompt']
     pieces = spans(prompt)
+    if public['templateId'] == 'rg-exponent-monomial-power':
+        expected = monomial(pieces[-1])
+        values = [monomial(o['label']) for o in public['response']['options']]
+        require(all(not re.search(r'\^\{-', o['label']) for o in public['response']['options']), 'Positive final exponents')
+        return choose(public, values, lambda v: v == expected)
     if public['templateId'] == 'negative-integer-power':
         expected = value(clean(pieces[0]))
         values = [value(clean(o['label'])) for o in public['response']['options']]
@@ -66,7 +73,36 @@ def review_problem(problem):
     return expected
 
 
+def monomial(text):
+    """Extract Laurent exponents via exact prime valuations, not generator rules.
+
+    The restricted grammar has products, quotients and integer powers only.
+    At all ones the value is the coefficient; doubling one variable isolates
+    its exponent, including negative exponents. No approximate probes are used.
+    """
+    text = clean(text)
+    stripped = re.sub(r'\^\{-?\d+\}', '', text)
+    require('+' not in stripped and not re.search(r'[xyz0-9}]\s*-', stripped), 'Multiplicative monomial grammar')
+    env = dict(x=F(1), y=F(1), z=F(1))
+    c = value(text, env)
+    require(c != 0, 'Nonzero monomial coefficient')
+    exponents = []
+    for variable in env:
+        ratio = value(text, {**env, variable: F(2)}) / c
+        e = ratio.numerator.bit_length() - ratio.denominator.bit_length()
+        require(ratio == F(2) ** e, 'Exact integer Laurent exponent')
+        exponents.append(e)
+    for point in [(3, -2, 5), (-2, 5, 3)]:
+        result = c
+        for x, e in zip(point, exponents): result *= F(x) ** e
+        require(value(text, dict(zip(env, map(F, point)))) == result, 'Signed-domain check')
+    return c, tuple(exponents)
+
+
 def self_test():
+    require(monomial(r'\frac{12x^{3}y^{-2}}{4x^{5}y}') == (F(3), (-2, -3, 0)), 'Monomial quotient acceptance')
+    require(monomial(r'(2x^{-1}y^{2}z)(-3x^{4}y^{-3}z^{2})') == (F(-6), (3, -1, 3)), 'Monomial product acceptance')
+    require(monomial(r'(2x^{-2})^{-2}(3x^{-1})') == (F(3, 4), (3, 0, 0)), 'Monomial combined acceptance')
     p = {'templateId': 'absolute-value-transformed-equation',
          'prompt': r'Let $f(x)=|2x-(7x)|$. Which listed value of $u$ satisfies $f(3)-f(u)=-20$?',
          'response': {'kind': 'choice', 'options': [{'id': str(i), 'label': s} for i, s in enumerate(['$7$', '$35$', '$-4$', '$3$'])]}}
