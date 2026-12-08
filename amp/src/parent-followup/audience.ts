@@ -5,18 +5,18 @@ export const PURCHASED = (account: string) =>
     OR EXISTS(SELECT 1 FROM amp_payment_records r WHERE r.account_id=${account} AND r.status='verified')
     OR EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.account_id=${account} AND g.activated_at IS NOT NULL))`;
 
-/** Every answer of an account's real learners (SQL, an account id
- * expression; one `at` column): attempts in the app or entered from a
- * printed workbook, and skips. A practice profile's are not the learner's.
- * The quiet reminders are timed from its latest, and stop at a newer one
- * (planner.ts `planReminders`, worker.ts). */
-export const ACCOUNT_ACTIVITY = (account: string) => `(
-  SELECT a.created_at AS at FROM amp_learners al JOIN amp_attempts a ON a.learner_id=al.id
-   WHERE al.account_id=${account} AND al.deleted_at IS NULL AND NOT al.simulation
-  UNION ALL
-  SELECT (i.content->>'skippedAt')::timestamptz FROM amp_learners al JOIN amp_instances i ON i.learner_id=al.id
-   WHERE al.account_id=${account} AND al.deleted_at IS NULL AND NOT al.simulation
-     AND (i.content->>'skipped')::boolean AND i.content->>'skippedAt' IS NOT NULL)`;
+/** When an account's real learners last answered (SQL, an account id
+ * expression; a timestamp or NULL): an attempt in the app or entered from a
+ * printed workbook, or a skip. A practice profile's are not the learner's.
+ * The quiet reminders are timed from it, and stop at a newer one
+ * (planner.ts `planReminders`, worker.ts). Two scalar reads, so no query
+ * reads from a built fragment (tests/adult-grant-readers.test.ts). */
+export const LAST_ACTIVITY = (account: string) => `GREATEST(
+  (SELECT max(a.created_at) FROM amp_learners al JOIN amp_attempts a ON a.learner_id=al.id
+    WHERE al.account_id=${account} AND al.deleted_at IS NULL AND NOT al.simulation),
+  (SELECT max((i.content->>'skippedAt')::timestamptz) FROM amp_learners al JOIN amp_instances i ON i.learner_id=al.id
+    WHERE al.account_id=${account} AND al.deleted_at IS NULL AND NOT al.simulation
+      AND (i.content->>'skipped')::boolean AND i.content->>'skippedAt' IS NOT NULL))`;
 
 /** An education-funds invoice started for the account (SQL, an account id
  * and its address): a request made signed in, or a named invoice made out

@@ -6,7 +6,7 @@ import {
   TEMPLATE_VERSIONS,
   type AutomaticStage,
 } from "./contracts.js";
-import { ACCOUNT_ACTIVITY, PURCHASED } from "./audience.js";
+import { LAST_ACTIVITY, PURCHASED } from "./audience.js";
 import { MAIL_GAP, lastMail } from "./ledger.js";
 
 /*
@@ -234,29 +234,28 @@ export const COME_BACK_HOURS = 72;
 export const QUIET_WORKBOOK_HOURS = 7 * 24;
 export const AFTER_TRIAL_HOURS = 72;
 
-/** One quiet reminder (`come_back`, `quiet_workbook`): due `hours` after the
+/** One quiet reminder (`come_back`, `quiet_workbook`; $4): due $5 hours after the
  * account's last answer (any of its real learners, in the app or entered
  * from a workbook, or a skip), about the most recently active learner who
  * has reached a first result and still has free problems; never an account
  * with paid or granted access. The moment (`moment_at`) is that last
  * answer: one after it stops the row (worker.ts). */
-const quietPlan = (stage: "come_back" | "quiet_workbook", hours: number) =>
-  `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,learner_id,available_at,send_by,moment_at)
-     SELECT gen_random_uuid(),x.user_id,'${stage}',$1,x.learner_id,${AVAILABLE("x.due")},x.due+interval '24 hours',x.last_at
+const QUIET_PLAN = `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,learner_id,available_at,send_by,moment_at)
+     SELECT gen_random_uuid(),x.user_id,$4::text,$1,x.learner_id,${AVAILABLE("x.due")},x.due+interval '24 hours',x.last_at
      FROM (
        SELECT DISTINCT ON (p.user_id) p.user_id,p.email,l.id AS learner_id,q.last_at,
-         q.last_at+interval '${hours} hours' AS due
+         q.last_at+make_interval(hours=>$5::int) AS due
        FROM amp_parent_followups p
        JOIN amp_acquisition_contacts c USING(user_id)
-       CROSS JOIN LATERAL (SELECT max(t.at) AS last_at FROM ${ACCOUNT_ACTIVITY("'amp|'||p.user_id")} t) q
+       CROSS JOIN LATERAL (SELECT ${LAST_ACTIVITY("'amp|'||p.user_id")} AS last_at) q
        JOIN amp_learners l ON l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used<$2
        CROSS JOIN LATERAL (
          SELECT count(*)::int AS answers,max(a.created_at) AS own_last FROM amp_attempts a WHERE a.learner_id=l.id
        ) n
        WHERE p.unsubscribed_at IS NULL AND n.answers>=$3
-         AND q.last_at+interval '${hours} hours'<=now()
-         AND q.last_at+interval '${hours} hours'>now()-interval '24 hours'
-         AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage='${stage}')
+         AND q.last_at+make_interval(hours=>$5::int)<=now()
+         AND q.last_at+make_interval(hours=>$5::int)>now()-interval '24 hours'
+         AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage=$4::text)
          AND NOT ${PURCHASED("'amp|'||p.user_id")}
          AND ${DELIVERABLE("p.user_id")}
        ORDER BY p.user_id,n.own_last DESC
@@ -284,10 +283,12 @@ export async function planReminders(
   const quiet = (stage: "come_back" | "quiet_workbook", hours: number) =>
     !on(stage)
       ? none
-      : pool.query(quietPlan(stage, hours), [
+      : pool.query(QUIET_PLAN, [
           TEMPLATE_VERSIONS[stage],
           FREE_ONLINE_PROBLEMS,
           FIRST_RESULT_MIN_ANSWERS,
+          stage,
+          hours,
         ]);
   const comeBack = await quiet("come_back", COME_BACK_HOURS);
   const quietWorkbook = await quiet("quiet_workbook", QUIET_WORKBOOK_HOURS);

@@ -12,7 +12,7 @@ import {
   type MailPersona,
 } from "./contracts.js";
 import { FREE_ONLINE_PROBLEMS } from "../learning/free-allowance.js";
-import { ACCOUNT_ACTIVITY, INVOICE_STARTED, PURCHASED } from "./audience.js";
+import { INVOICE_STARTED, LAST_ACTIVITY, PURCHASED } from "./audience.js";
 import {
   OffersUnavailable,
   serverOffers,
@@ -147,7 +147,7 @@ async function withReminderFacts(db: Pool | PoolClient, row: Row) {
   const facts = (
     await db.query(
       `SELECT
-         EXISTS(SELECT 1 FROM ${ACCOUNT_ACTIVITY("'amp|'||o.user_id")} t WHERE t.at>o.moment_at) AS answered_since,
+         COALESCE(${LAST_ACTIVITY("'amp|'||o.user_id")}>o.moment_at,false) AS answered_since,
          EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND m.channel<>'app'
            AND m.status='sent' AND m.sent_at>now()-interval '3 days') AS recent_hand,
          EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND m.channel<>'app'
