@@ -455,7 +455,8 @@ test("absolute value evaluation and number-line points are exact", () => {
       return sign * (Number(mixed[2]) + Number(mixed[3]) / Number(mixed[4]));
     }
     const frac = /^(-?)\\frac\{(\d+)\}\{(\d+)\}$/.exec(text);
-    if (frac) return (frac[1] ? -1 : 1) * (Number(frac[2]) / Number(frac[3]));
+    if (frac)
+      return (frac[1] ? -1 : 1) * (Number(frac[2]) / Number(frac[3]));
     return Number(text);
   };
   let evaluated = 0;
@@ -490,7 +491,9 @@ test("absolute value evaluation and number-line points are exact", () => {
       const marks = line.marks ?? [];
       assert.equal(marks.length, 4);
       const askLeast = problem.public.prompt.includes("least");
-      const ranked = [...marks].sort((a, b) => Math.abs(a.at) - Math.abs(b.at));
+      const ranked = [...marks].sort(
+        (a, b) => Math.abs(a.at) - Math.abs(b.at),
+      );
       const target = askLeast ? ranked[0]! : ranked[ranked.length - 1]!;
       assert.equal(correct.label, `Point $${target.label}$`);
       if (!askLeast) {

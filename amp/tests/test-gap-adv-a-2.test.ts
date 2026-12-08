@@ -5,7 +5,10 @@ import test from "node:test";
 import katex from "katex";
 import { clauseProblem } from "../src/math/clause-extensions";
 import { expandPair } from "../src/math/fractional-expression-pair-clauses";
-import { initialValueRules } from "../src/math/structure-test-clauses";
+import {
+  initialValueRules,
+  areaFactorMeaning,
+} from "../src/math/structure-test-clauses";
 import {
   exponentialPeriodRate,
   exponentialPeriodTasks,
@@ -87,10 +90,22 @@ test("initial-value acceptance compares equivalent shifted rules", () => {
   );
 });
 
+test("area acceptance names the other positive dimension", () => {
+  const draws = [1, 3, 4, 1, 6, 1, 1];
+  let index = 0;
+  const s = areaFactorMeaning((lo, hi) => {
+    const n = draws[index++] ?? lo;
+    assert.ok(n >= lo && n <= hi);
+    return n;
+  });
+  assert.equal(keyed(s), "$3t+4$");
+  assert.ok(s.prompt.includes("t\\ge 2"));
+});
+
 const suites = [
   {
     id: "structure-meaning",
-    tasks: ["initial-value-visible"],
+    tasks: ["initial-value-visible", "area-factor-meaning"],
     oracle: "structure_test_oracle",
   },
   {
@@ -126,16 +141,58 @@ for (const { id, tasks, oracle } of suites) {
             assert.equal(gradeAnswer(p, o.id), o.id === p.answer);
             if (o.id !== p.answer) assert.ok(p.choiceFeedback?.[o.id]);
           }
+          const labels = p.public.response.options.map((o) =>
+            o.label.replaceAll("{,}", ""),
+          );
+          const answerLabel = p.public.response.options.find(
+            (o) => o.id === p.answer,
+          )!.label;
+          if (task === "base-period")
+            assert.ok(
+              labels.every((s) => /^\$\d+\$$/.test(s)),
+              "all period choices are whole numbers",
+            );
+          if (task === "area-factor-meaning" && /^\$\d*t\$$/.test(answerLabel))
+            assert.ok(
+              labels.filter((s) => /^\$\d*t\$$/.test(s)).length >= 2,
+              "a monomial key needs a monomial distractor",
+            );
           slots.add(p.answer);
         } else {
           const [n, d = "1"] = p.answer.split("/");
           assert.ok(gradeAnswer(p, `${2 * Number(n)}/${2 * Number(d)}`));
+          let decimalDenominator = Number(d);
+          for (const factor of [2, 5])
+            while (decimalDenominator % factor === 0)
+              decimalDenominator /= factor;
+          if (decimalDenominator === 1)
+            assert.ok(
+              gradeAnswer(p, String(Number(n) / Number(d))),
+              "terminating decimal form",
+            );
           assert.ok(!gradeAnswer(p, String(Number(n) / Number(d) + 1)));
           if (Number(n) !== Number(d))
             assert.ok(
               !gradeAnswer(p, `${d}/${n}`),
               "reciprocal is not the period",
             );
+          if (task === "base-period") {
+            const match = p.public.prompt.match(/\\frac\{(\d+)t\}\{(\d+)\}/);
+            const numerator = Number(
+              match?.[1] ?? p.public.prompt.match(/\^\{(\d+)t\}/)![1],
+            );
+            const denominator = Number(match?.[2] ?? 1);
+            for (const wrong of [
+              `${denominator}/${numerator}`,
+              `${12 * numerator}/${denominator}`,
+              `${denominator}/${12 * numerator}`,
+              String(numerator * denominator),
+            ])
+              assert.ok(
+                !gradeAnswer(p, wrong),
+                `wrong period method: ${wrong}`,
+              );
+          }
         }
         // All learner text, including choices, feedback and the generated lesson.
         const lesson =

@@ -43,7 +43,8 @@ export function exponentialPeriodRate(r: Random, task: string): ClauseSurface {
   if (task === "doubling-period") {
     const fractional = Boolean(r(0, 1));
     let p = fractional ? r(2, 24) : 1;
-    let q = fractional ? r(1, 24) : r(25, 2000);
+    let q = fractional ? r(1, 24) : r(2, 2000);
+    while (q === p) q = fractional ? r(1, 24) : r(2, 2000);
     const g = gcd(p, q);
     p /= g;
     q /= g;
@@ -99,35 +100,41 @@ export function exponentialPeriodRate(r: Random, task: string): ClauseSurface {
     do {
       p = r(1, 24);
       q = r(1, 24);
-    } while (p === q || gcd(p, q) !== 1 || p === 1);
+    } while (p === q || gcd(p, q) !== 1 || p === 1 || p === 12);
     const b = r(101, 250) / 100;
-    return explainedChoice(
-      r,
-      {
-        prompt: `A quantity is modeled by $${model(a, decimal(b), p, q)}$, where $t$ is measured in years. Its value increases by ${decimal(100 * (b - 1))}% every $n$ months. What is $n$?`,
-        hint: `One multiplication by ${decimal(b)} requires the exponent to increase by 1. Find that time in years, then use 12 months per year.`,
-        explanation: [
-          `Multiplying by ${decimal(b)} increases the quantity by ${decimal(100 * (b - 1))}%.`,
-          `Solve $${ratioText(p, q)}h=1$ for the elapsed years: $h=${ratioText(q, p)}$.`,
-          `Convert years to months: $12\\cdot ${ratioText(q, p)}=${ratioText(12 * q, p)}$.`,
-        ],
-      },
-      ratioText(12 * q, p),
-      [
-        [
-          ratioText(q, p),
-          "This is the duration in years. Convert it to months.",
-        ],
-        [
-          ratioText(12 * p, q),
-          "Invert the exponent coefficient to find the time for one factor, then convert to months.",
-        ],
-        [
-          ratioText(q, 12 * p),
-          "Multiplying by 12 converts years to months. Dividing gives the wrong unit conversion.",
-        ],
+    const copy = {
+      prompt: `A quantity is modeled by $${model(a, decimal(b), p, q)}$, where $t$ is measured in years. Its value increases by ${decimal(100 * (b - 1))}% every $n$ months. What is $n$?`,
+      hint: `One multiplication by ${decimal(b)} requires the exponent to increase by 1. Find that time in years, then use 12 months per year.`,
+      explanation: [
+        `Multiplying by ${decimal(b)} increases the quantity by ${decimal(100 * (b - 1))}%.`,
+        `Solve $${ratioText(p, q)}h=1$ for the elapsed years: $h=${ratioText(q, p)}$.`,
+        `Convert years to months: $12\\cdot ${ratioText(q, p)}=${ratioText(12 * q, p)}$.`,
       ],
-    );
+    };
+    if ((12 * q) % p !== 0) {
+      const g = gcd(12 * q, p);
+      return {
+        ...copy,
+        response: { kind: "fraction", label: "Time (months)" },
+        answer: `${(12 * q) / g}/${p / g}`,
+      };
+    }
+    // Whole-month choices keep every option in the same form. Fractions use
+    // exact entry so a unique denominator cannot identify the correct choice.
+    return explainedChoice(r, copy, String((12 * q) / p), [
+      [
+        String(q),
+        "Reading only the denominator ignores the exponent's numerator and the conversion from years to months.",
+      ],
+      [
+        String(p * q),
+        "Multiplying the exponent's numerator and denominator does not find the period. Take its reciprocal and convert years to months.",
+      ],
+      [
+        String(12 * p * q),
+        "Multiplying by the exponent's numerator gives the wrong period. Divide by it, then convert years to months.",
+      ],
+    ]);
   }
   if (task === "approximate-unit-percent") {
     for (;;) {
@@ -151,6 +158,10 @@ export function exponentialPeriodRate(r: Random, task: string): ClauseSurface {
         [
           Math.round(b ** (1 / q) - 1),
           "Convert the decimal rate to a percent by multiplying by 100.",
+        ],
+        [
+          Math.round(100 * b),
+          "This converts the full-period factor to a percent without taking a root or removing the original 100%.",
         ],
       ]).filter(([s]) => Math.abs(Number(s.replace("\\%", "")) - exact) > 0.55);
       if (wrong.length !== 3) continue;

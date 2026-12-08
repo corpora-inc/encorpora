@@ -87,10 +87,77 @@ export function initialValueVisible(r: Random): ClauseSurface {
   );
 }
 
+const linear = (a: number, b: number) =>
+  a === 0
+    ? String(b)
+    : `${a === 1 ? "" : a}t${b === 0 ? "" : b > 0 ? `+${b}` : b}`;
+export function areaFactorMeaning(r: Random): ClauseSurface {
+  const simple = r(0, 3) === 0;
+  let a = simple ? 1 : r(1, 6),
+    b = simple ? r(1, 15) : r(-15, 15);
+  let c = simple ? 1 : r(1, 6),
+    d = simple ? 0 : r(-15, 15);
+  if (a < c || (a === c && b < d)) [a, b, c, d] = [c, d, a, b];
+  // The length stays at least as large as the width on the whole stated domain.
+  const start = Math.max(
+    0,
+    Math.floor(-b / a) + 1,
+    Math.floor(-d / c) + 1,
+    a > c ? Math.floor((d - b) / (a - c)) + 1 : 0,
+  );
+  const length = linear(a, b),
+    width = linear(c, d);
+  const givenWidth = Boolean(r(0, 1));
+  const given = givenWidth ? width : length;
+  const answer = givenWidth ? length : width;
+  const requested = givenWidth ? "length" : "width";
+  const factors = r(0, 1) ? [length, width] : [width, length];
+  const area = `(${factors[0]})(${factors[1]})`;
+  const knownWrong = given === answer ? String(givenWidth ? a : c) : given;
+  const monomial = (givenWidth ? b : d) === 0;
+  return explainedChoice(
+    r,
+    {
+      prompt: `A rectangle has area $A(t)=${area}$ square meters for $t\\ge ${start}$. Its ${givenWidth ? "width" : "length"} is $${given}$ meters. Which expression gives its ${requested}, in meters?`,
+      hint: `Area equals length times width. Locate the given dimension $${given}$ among the two factors of the area.`,
+      explanation: [
+        `The area is the product of the two dimensions: $A(t)=${area}$. Divide by the given dimension $${given}$ to find the other one.`,
+        `Cancel that positive factor. The ${requested} is $${answer}$ meters.`,
+        `At $t=${start}$, the length is ${a * start + b} ${a * start + b === 1 ? "meter" : "meters"} and the width is ${c * start + d} ${c * start + d === 1 ? "meter" : "meters"}. Both increase as $t$ increases, so both stay positive.`,
+        `Their difference is $${linear(a - c, b - d)}$. It is nonnegative on the stated domain, so the dimension names are consistent.`,
+      ],
+    },
+    answer,
+    [
+      [
+        area,
+        "This product gives area in square meters, not a side length in meters.",
+      ],
+      [
+        knownWrong,
+        given === answer
+          ? "A coefficient alone omits the variable part of the side length."
+          : "This is the dimension already given. Divide the area by it to find the other dimension.",
+      ],
+      [
+        linear(a + c, monomial ? 0 : b + d),
+        monomial
+          ? "Adding the variable coefficients and dropping the constants does not isolate a factor of the area."
+          : "Adding the dimensions is part of a perimeter calculation. Area is their product.",
+      ],
+    ],
+  );
+}
+
 export const structureTestExtensions: Record<string, ClauseExtension> = {
   "structure-meaning": {
-    variants: ["initial-value-visible"],
+    variants: ["initial-value-visible", "area-factor-meaning"],
     capability: "single-choice-v1",
-    build: (r) => formatTask(initialValueVisible(r)),
+    build: (r, task) =>
+      formatTask(
+        task === "initial-value-visible"
+          ? initialValueVisible(r)
+          : areaFactorMeaning(r),
+      ),
   },
 };

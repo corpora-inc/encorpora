@@ -43,6 +43,10 @@ def solve(public):
     if 'take to double' in p:
         require(base == 2, 'Doubling model needs base 2')
         return str(1 / slope)
+    if 'every $n$ months' in p and public['response']['kind'] == 'fraction':
+        expected = 12 / slope
+        require(expected not in (1 / slope, 12 * slope, 1 / slope / 12, slope.numerator * slope.denominator), 'Wrong-method collision')
+        return str(expected)
     options = public['response']['options']
     require(len(options) == 4 and len({o['label'] for o in options}) == 4, 'Distinct choices required')
     if 'monthly growth factor' in p:
