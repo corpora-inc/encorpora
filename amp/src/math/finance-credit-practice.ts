@@ -3,7 +3,7 @@ import { count, article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { assemble, random } from "./distribution-practice";
 import { spreadWrongs } from "./spread-wrongs";
-import { chooseAxes, generatingVersion } from "./variation/axes";
+import { chooseAxes, generatingVersion, wordingSince } from "./variation/axes";
 import {
   enhancedInterest,
   interestGapDraft,
@@ -47,7 +47,7 @@ export const interestCompareYearsTemplate = {
     0.05,
     "Compare a simple-interest account with a compound-interest account over several years: the balance gap or the interest gap, which account holds more, a balance table, and the interest earned in one year. Rates are whole percents or half percents, and compound interest is rounded each year or once from A = P(1 + r)^t, in exact cents.",
   ),
-  version: 2,
+  version: 3,
   reprintsFrom: 1,
 };
 export const loanTotalCostTemplate = meta(
@@ -360,7 +360,11 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
       ? { rate: "whole", rounding: "yearly", ask: "balance" }
       : chooseAxes(m.id, seed, interestSurfaceAxes);
   if (version !== 1 && enhancedInterest(axes)) {
-    const draft = interestGapDraft(r, axes);
+    const draft = interestGapDraft(
+      r,
+      axes,
+      wordingSince(3) ? "high-school" : "shared",
+    );
     const problem = finish(m, seed, r, draft);
     return {
       variant: draft.variant,
@@ -1824,7 +1828,11 @@ export function interestGrade8Case(seed: string): FinanceCase {
   const m = interestGrade8Template;
   const r = random(m.id, seed);
   const axes = chooseAxes(m.id, seed, interestGrade8Axes);
-  const draft = interestGapDraft(r, axes);
+  const draft = interestGapDraft(
+    r,
+    axes,
+    wordingSince(2) ? "grade-8" : "shared",
+  );
   // finish() opens a 6–8 explanation with the meanings of simple and compound
   // interest; drop the draft's own two definition lines so they are not said twice.
   const taught = { ...draft, explanation: draft.explanation.slice(2) };

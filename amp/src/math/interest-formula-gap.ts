@@ -200,6 +200,7 @@ const pick = <T>(r: Random, items: readonly T[]) =>
 export function interestGapDraft(
   r: Random,
   axes: InterestAxes,
+  voice: "shared" | "high-school" | "grade-8" = "shared",
 ): InterestGapDraft {
   // How many wrong amounts sit below the gap: 0, 1 or 2, drawn once so the
   // gap is smallest, second or third equally often.
@@ -318,9 +319,15 @@ export function interestGapDraft(
           : `Account C earns compound interest: ${substituted} = ${exact.replaceAll(",", "{,}")}$, which rounds to ${money(C)}.`;
     const oneYearText = choiceMoney(oneYear, oneYear % 100 !== 0);
     const prompt = `Two accounts each start with ${principalText(Pc)} and earn ${rate} interest a year. Account S pays simple interest on the original deposit only. ${compoundSentence} Nothing else is added or withdrawn. After ${t} years, ${question}`;
-    const hint = interestAsk
-      ? `Account S earns the same interest every year: ${rate} of the starting amount, for all ${t} years. Find Account C's interest from its balance, then subtract Account S's interest.`
-      : `Account S adds the same interest every year: ${rate} of the starting amount. Find both balances after ${t} years, then subtract.`;
+    const asked = interestAsk ? "interest gap" : "balance gap";
+    const hint =
+      voice === "shared"
+        ? interestAsk
+          ? `Account S earns the same interest every year: ${rate} of the starting amount, for all ${t} years. Find Account C's interest from its balance, then subtract Account S's interest.`
+          : `Account S adds the same interest every year: ${rate} of the starting amount. Find both balances after ${t} years, then subtract.`
+        : interestAsk
+          ? `Account S earns the same interest every year: ${rate} of the starting amount, for all ${t} years. This ${voice === "grade-8" ? "grade 8" : "high-school"} question asks for the ${asked}. Find Account C's interest from its balance, then subtract Account S's interest.`
+          : `Account S adds the same interest every year: ${rate} of the starting amount. This ${voice === "grade-8" ? "grade 8" : "high-school"} question asks for the ${asked}. Find both balances after ${t} years, then subtract.`;
     if (prompt.includes(money(gap)) || hint.includes(money(gap))) continue;
     const gapLine = interestAsk
       ? `The interest gap is ${money(compoundInterest)} − ${money(simpleInterest)} = ${money(gap)}.`
@@ -357,7 +364,8 @@ export function interestGapDraft(
 
 export const interestGrade8Template: TemplateMetadata = {
   id: "interest-compare-years-grade-8",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "Simple and compound interest in middle school",
   skillId: "percent-change",
   gradeBand: "6–8",
