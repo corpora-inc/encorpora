@@ -1,5 +1,8 @@
 import type { TemplateMetadata } from "./contracts";
-import { advancedAlgebraGapProblem, withAdvancedAlgebraGapMetadata } from "./advanced-algebra-gap-variants";
+import {
+  advancedAlgebraGapProblem,
+  withAdvancedAlgebraGapMetadata,
+} from "./advanced-algebra-gap-variants";
 import {
   beforeCircleGapMetadata,
   circleGapProblem,

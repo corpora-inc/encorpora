@@ -110,6 +110,7 @@ def self_test():
     require(monomial(r'\frac{12x^{3}y^{-2}}{4x^{5}y}') == (F(3), (-2, -3, 0)), 'Monomial quotient acceptance')
     require(monomial(r'(2x^{-1}y^{2}z)(-3x^{4}y^{-3}z^{2})') == (F(-6), (3, -1, 3)), 'Monomial product acceptance')
     require(monomial(r'(2x^{-2})^{-2}(3x^{-1})') == (F(3, 4), (3, 0, 0)), 'Monomial combined acceptance')
+    require(monomial(r'\frac{(4x^2)^{-3}}{x}') == monomial(r'\frac{1}{(4x^2)^3\cdot x}'), 'Trailing denominator factor stays outside the power')
     p = {'templateId': 'absolute-value-transformed-equation',
          'prompt': r'Let $f(x)=|2x-(7x)|$. Which listed value of $u$ satisfies $f(3)-f(u)=-20$?',
          'response': {'kind': 'choice', 'options': [{'id': str(i), 'label': s} for i, s in enumerate(['$7$', '$35$', '$-4$', '$3$'])]}}
@@ -117,6 +118,15 @@ def self_test():
     p.update(templateId='negative-integer-power', prompt=r'Which expression has the same value as $7^{-3}$?')
     p['response']['options'] = [{'id': str(i), 'label': s} for i, s in enumerate([r'$(\frac{1}{7})^3$', '$-7^3$', '$7^3$', r'$(-\frac{1}{7})^3$'])]
     require(solve(p) == '0', 'Negative-power acceptance')
+    p.update(templateId='exponential-model-value', prompt=r'The function is $f(x)=-12\cdot (3)^x+31$. Which ordered pair is the $y$-intercept of its graph?')
+    p['response']['options'] = [{'id': str(i), 'label': s} for i, s in enumerate(['$(0,19)$', '$(0,31)$', '$(0,-12)$', '$(19,0)$'])]
+    require(solve(p) == '0', 'Shifted exponential acceptance')
+    try:
+        review_problem({'public': p, 'answer': '1'})
+    except ValueError:
+        pass
+    else:
+        raise ValueError('Corrupted key accepted')
     for prompt, labels in [
         (r'Which set contains all real solutions of $\frac{x^2}{6}=24$?', [r'$\{-12,12\}$', r'$\{-4,4\}$', r'$\{-2,2\}$', r'$\{12\}$']),
         (r'Let $f(x)=2x^2-11$. Which listed input satisfies $f(x)=39$?', ['$5$', '$25$', '$10$', '$-25$']),
