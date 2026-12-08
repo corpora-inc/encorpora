@@ -38,7 +38,13 @@ import { lessons } from "../src/content/lessons";
 import { methods } from "../src/content/problem-methods";
 import { principles } from "../src/content/problem-principles";
 import { actualFacetMappings } from "../src/content/facet-mappings";
+import { isStandardPracticeMapping } from "../src/content/standard-practice";
 import { templateArchetypes } from "../src/curriculum/template-archetypes";
+
+// The template's own family mapping, without the per-standard practice records.
+const ownFacetMappings = actualFacetMappings.filter(
+  (m) => !isStandardPracticeMapping(m),
+);
 
 const families = [
   "inline-linear-features",
@@ -504,7 +510,7 @@ test("content is registered: lessons, methods, principles, facets and archetypes
     assert.ok(methods[id], `${id} method`);
     assert.ok(principles[id], `${id} principle`);
     const template = templates.find((t) => t.id === id)!;
-    const mapping = actualFacetMappings.filter((m) => m.templateId === id);
+    const mapping = ownFacetMappings.filter((m) => m.templateId === id);
     assert.equal(mapping.length, 1, `${id} facet mapping`);
     assert.ok(mapping[0]!.facetId.startsWith(`${template.skillId}.`));
     assert.ok(templateArchetypes[id]?.length, `${id} archetypes`);

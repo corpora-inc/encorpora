@@ -72,7 +72,7 @@ export const satCompletionFacetMappings: readonly FacetMapping[] = [
   },
   {
     templateId: "quadratic-parameter-root",
-    facetId: "quadratic-formula.HSA.REI.B.4",
+    facetId: "quadratic-formula.core",
     extent: "partial",
   },
   {
