@@ -54,10 +54,10 @@ export const vasolGrade3 = defineLedger(
       archetypeIds: ["fractions.compare", "fractions.model"],
       demand:
         "Compare the fractions of circles shaded in two drawn sets of eleven",
-      status: "partial",
-      templateIds: ["compare-like-denominators", "fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-choice-compare"],
       limitations:
-        "compare-like-denominators picks the larger of two stated like fractions; counting the shaded circles in two drawn sets and choosing the comparison statement with a symbol is not practiced.",
+        "fraction-choice-compare draws two sets of 6, 8, 10, 11 or 12 shapes, with a different count filled in each, and chooses the comparison statement that has the first set on the left.",
     },
     {
       item: { number: "3", page: "PDF p.7" },
@@ -95,10 +95,10 @@ export const vasolGrade3 = defineLedger(
       archetypeIds: ["fractions.compare", "fractions.model"],
       demand:
         "Compare the fractions of eggs in two drawn cartons of twelve places",
-      status: "partial",
-      templateIds: ["compare-like-denominators", "fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-choice-compare"],
       limitations:
-        "compare-like-denominators picks the larger of two stated like fractions; reading each carton as a fraction and choosing the comparison statement with a symbol is not practiced.",
+        "fraction-choice-compare draws two sets of 6, 8, 10, 11 or 12, including a two-row carton when the count is even, and chooses the comparison statement that has the first set on the left.",
     },
     {
       item: { number: "6", page: "PDF p.10" },
@@ -157,10 +157,10 @@ export const vasolGrade3 = defineLedger(
       standards: ["SOL.2009.3.3a"],
       archetypeIds: ["fractions.choose-model", "fractions.model"],
       demand: "Choose the group of shapes in which three eighths are circles",
-      status: "partial",
-      templateIds: ["fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-model-choice"],
       limitations:
-        "fraction-model names the shaded fraction of one whole by entry; choosing among drawn groups for a stated fraction of a set is not practiced.",
+        "fraction-model-choice draws groups of 4 to 10 stars and circles and chooses the group in which a stated fraction of the shapes are stars.",
     },
     {
       item: { number: "11", page: "PDF p.15" },
