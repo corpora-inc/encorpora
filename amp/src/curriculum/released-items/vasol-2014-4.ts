@@ -120,10 +120,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.5c"],
       archetypeIds: ["decimal.read-model", "decimal.add-subtract"],
       demand: "Add the decimals shown by two sets of hundredths grids",
-      status: "partial",
-      templateIds: ["decimal-grid-read", "multidigit-decimal-sum"],
+      status: "covered",
+      templateIds: ["decimal-grid-read"],
       limitations:
-        "decimal-grid-read names the shaded part of one tenths strip or hundredths grid and multidigit-decimal-sum adds stated decimals; reading several grids with partly shaded last grids and then adding is not practiced.",
+        "decimal-grid-read grid-sum reads two sets of hundredths grids, each from 0.01 to 2.99, and adds them, including a regroup of hundredths. Numeric entry serves the plain-number choices.",
     },
     {
       item: { number: "9", page: "PDF p.13" },
@@ -294,10 +294,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.3a"],
       archetypeIds: ["decimal.read-model"],
       demand: "Name the decimal shaded in a circle cut into ten equal parts",
-      status: "partial",
+      status: "covered",
       templateIds: ["decimal-grid-read"],
       limitations:
-        "decimal-grid-read names a shaded tenths strip or hundredths grid; a circle cut in tenths is not practiced.",
+        "decimal-grid-read circle-tenths names the shaded part of a circle cut into 10 equal sectors, from 0.1 to 0.9. Numeric entry serves the plain-number choices.",
     },
     {
       item: { number: "24", page: "PDF p.30" },

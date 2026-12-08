@@ -9,6 +9,11 @@ import type {
 } from "./contracts";
 import { sweepChoose, sweepVariant } from "./number-domain-axes";
 import { axisRecord, chooseAxes, defineAxis } from "./variation/axes";
+import {
+  asScene,
+  circleTenths,
+  gridSet,
+} from "./decimal-grid-scenes";
 import { decimal, fixed } from "./decimal-models";
 
 /** Below one is the legacy surface. Above one reaches 2 3/10 = 2.30. */
@@ -28,7 +33,7 @@ export const tenthsStoryAxes = {
 
 // id | title | skill | grade band | description
 const rows = `
-decimal-grid-read|Name a shaded decimal|decimal-fractions|3–5|Name the shaded part of a tenths strip or hundredths grid as a decimal.
+decimal-grid-read|Name a shaded decimal|decimal-fractions|3–5|Name the shaded part of a tenths strip, a hundredths grid, or a circle cut into tenths, or add two amounts shown by groups of hundredths grids.
 tenths-as-hundredths|Tenths as hundredths|decimal-fractions|3–5|Rename tenths as hundredths, alone or added to hundredths, as a numerator or a decimal.
 decimal-line-point|Read a decimal on a number line|decimal-fractions|3–5|Read a point on a line cut into tenths of a whole or hundredths of a tenth.
 compare-decimals-hundredths|Compare decimals to hundredths|compare-decimals|3–5|Choose the greater or lesser of two decimals with one or two places, including shorter-but-greater pairs.
@@ -90,6 +95,95 @@ const PLACE = ["ones", "tenths", "hundredths", "thousandths"] as const;
 const UNIT = ["1", "1/10", "1/100", "1/1000"] as const;
 /** Decimal places shown in a written decimal. */
 const placesOf = (s: string) => (s.includes(".") ? s.split(".")[1]!.length : 0);
+
+/** New readings stay off every stored version. Version 3 introduces them. */
+const gridReadTask = {
+  task: defineAxis("task", ["grid", "circle-tenths", "grid-sum"] as const, {
+    legacy: "grid",
+    since: 3,
+    silentLegacy: true,
+    weights: [4, 2, 2],
+    needs: {
+      "circle-tenths": "scenes-v1",
+      "grid-sum": "scenes-v1",
+    },
+  }),
+};
+
+function circleTenthsDraft(seed: string): Draft {
+  const r = random("decimal-grid-read:circle-tenths", seed);
+  const k = r(1, 9);
+  return {
+    prompt:
+      "The circle is one whole, cut into 10 equal parts. What decimal names the shaded part?",
+    hint: `The circle has 10 equal parts, and ${k} of them are shaded. Each part is one tenth.`,
+    explanation: [
+      "The circle is cut into 10 equal parts, so each part is one tenth.",
+      `${k} shaded parts are ${k} tenths.`,
+      `${k} tenths is written 0.${k}.`,
+      `Writing 0.0${k} would count hundredths, and writing ${k} would count wholes.`,
+    ],
+    answer: `0.${k}`,
+    label: "Decimal",
+    figure: { kind: "scene", scene: asScene(circleTenths(k), 240, 240) },
+    variant: { id: "circle-tenths", axes: { task: "circle-tenths" } },
+  };
+}
+
+function gridSumDraft(seed: string): Draft {
+  const r = random("decimal-grid-read:grid-sum", seed);
+  const draw = () => {
+    const wholes = r(0, 2);
+    const partial = wholes === 0 ? r(1, 99) : r(0, 99);
+    return { wholes, partial, cents: wholes * 100 + partial };
+  };
+  const wantCarry = r(0, 1) === 1;
+  let left = draw();
+  let right = draw();
+  for (let n = 0; n < 40; n++) {
+    const carry = left.partial + right.partial >= 100;
+    if (carry === wantCarry) break;
+    right = draw();
+    if (n === 39) {
+      right = {
+        wholes: right.wholes,
+        partial: Math.min(99, Math.max(0, 100 - left.partial)),
+        cents: 0,
+      };
+      if (right.wholes === 0 && right.partial === 0) right.partial = 1;
+      right.cents = right.wholes * 100 + right.partial;
+    }
+  }
+  const sum = left.cents + right.cents;
+  const carry = left.partial + right.partial >= 100;
+  const without = sum - (carry ? 100 : 0);
+  return {
+    prompt: "What is the sum of the decimals shown by set A and set B?",
+    hint: `Set A is ${left.wholes === 0 ? "" : `${left.wholes} full grid${left.wholes === 1 ? "" : "s"} and `}${left.partial} hundredths. Set B is ${right.wholes === 0 ? "" : `${right.wholes} full grid${right.wholes === 1 ? "" : "s"} and `}${right.partial} hundredths. Add the hundredths, then the wholes.`,
+    explanation: [
+      `Set A is ${fixed(left.cents, 2)}. Set B is ${fixed(right.cents, 2)}.`,
+      `Add the hundredths: ${left.partial} + ${right.partial} = ${left.partial + right.partial}.`,
+      carry
+        ? `${left.partial + right.partial} hundredths is 1 whole and ${left.partial + right.partial - 100} hundredths. Add that whole to the full grids.`
+        : "The hundredths sum to less than 100, so no extra whole is made.",
+      `The sum is ${fixed(sum, 2)}. Forgetting the new whole would leave ${fixed(without, 2)}.`,
+    ],
+    answer: fixed(sum, 2),
+    label: "Decimal",
+    figure: {
+      kind: "scene",
+      scene: asScene(
+        [
+          ...gridSet("a", left.wholes, left.partial, 14),
+          ...gridSet("b", right.wholes, right.partial, 0),
+        ],
+        560,
+        460,
+      ),
+    },
+    variant: { id: "grid-sum", axes: { task: "grid-sum" } },
+  };
+}
 
 type Draft = {
   prompt: string;
@@ -212,6 +306,9 @@ function compareDraft(r: Random, max: 2 | 3): Draft {
 function draft(templateId: string, r: Random, seed: string): Draft {
   switch (templateId) {
     case "decimal-grid-read": {
+      const task = chooseAxes(templateId, seed, gridReadTask).task;
+      if (task === "circle-tenths") return circleTenthsDraft(seed);
+      if (task === "grid-sum") return gridSumDraft(seed);
       if (r(0, 2) === 0) {
         const k = r(1, 9);
         return {
@@ -735,7 +832,9 @@ export function generateDecimalProblemLegacy(
   return {
     public: {
       id: createHash("sha256")
-        .update(JSON.stringify([templateId, 1, seed]))
+        .update(
+          JSON.stringify([templateId, d.variant?.axes?.task ? 3 : 1, seed]),
+        )
         .digest("hex"),
       templateId,
       templateVersion: 1,

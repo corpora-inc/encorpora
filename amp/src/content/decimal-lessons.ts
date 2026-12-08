@@ -392,6 +392,7 @@ export const decimalMethods: Record<string, ProblemMethod> = {
     method: [
       "Count the full columns or strips. Each one is one tenth.",
       "Count the single small squares left over. Each one is one hundredth.",
+      "A circle cut into 10 equal parts counts tenths. Two sets of grids are read the same way, then added, and 100 hundredths make 1 whole.",
       "Write the tenths in the first place after the point, and the hundredths in the second place.",
     ],
     watch: "4 shaded hundredths is 0.04, not 0.4.",
