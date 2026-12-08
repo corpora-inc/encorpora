@@ -714,10 +714,10 @@ export const satPractice4 = defineLedger(
       standards: ["sat.geo.circles"],
       archetypeIds: ["circle.coordinate"],
       demand: "Choose the equation of a circle translated vertically",
-      status: "partial",
-      templateIds: ["circle-equation", "transform-equation"],
+      status: "covered",
+      templateIds: ["circle-equation"],
       limitations:
-        "circle-equation reads center or radius numerically; transform-equation shifts function graphs. No template translates a circle and chooses its equation.",
+        "The translated-equation task selects the equation after a horizontal or vertical translation, keeping the radius fixed.",
     },
     {
       section: "Math module 2",

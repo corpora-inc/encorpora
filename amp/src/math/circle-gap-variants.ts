@@ -1,0 +1,217 @@
+import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import { chooseAxes, defineAxis } from "./variation/axes";
+import { forcingLegacySurfaces } from "./number-domain-axes";
+import { choice, finish, fraction, pick, rng, type Item, type Rng } from "./number-geometry-clause-kit";
+import { graph } from "./scene/author";
+
+export const circleCoordinateTasks = [
+  "translated-equation", "possible-coordinate", "translated-resized-equation",
+  "symbolic-center-radius", "expanded-radical-radius", "axis-tangency-equation",
+  "concentric-radius-squared",
+] as const;
+export type CircleCoordinateTask = typeof circleCoordinateTasks[number];
+
+/** A separate task axis preserves the earlier clause axis and its hash stream. */
+export const circleGapEntries: Record<string, { since: number; tasks: readonly string[] }> = {
+  "circle-equation": { since: 3, tasks: circleCoordinateTasks },
+};
+
+export function withCircleGapMetadata(meta: TemplateMetadata): TemplateMetadata {
+  const e = circleGapEntries[meta.id];
+  if (!e) return meta;
+  return {
+    ...meta,
+    version: e.since,
+    reprintsFrom: meta.reprintsFrom ?? meta.version,
+    ...(!meta.requiredResponseCapability ? { hasNumericVariants: true as const } : {}),
+    requiredResponseCapabilities: [...new Set([
+      ...(meta.requiredResponseCapabilities ?? []),
+      ...(meta.requiredResponseCapability ? [meta.requiredResponseCapability] : []),
+      "single-choice-v1" as const,
+    ])],
+  };
+}
+
+/** Older extensions gate at their original revision, not the new catalog revision. */
+export function beforeCircleGapMetadata(meta: TemplateMetadata): TemplateMetadata {
+  const e = circleGapEntries[meta.id];
+  return e ? { ...meta, version: e.since - 1 } : meta;
+}
+
+export const circleNumber = (n: number): string =>
+  n.toLocaleString("en-US", { maximumFractionDigits: 8 }).replaceAll(",", "{,}");
+const m = (s: string) => /^-?[\d{,}]+(?:\.\d+)?$/.test(s) ? s.replaceAll("{,}", ",") : `$${s}$`;
+const difference = (v: string, c: number | string): string =>
+  typeof c === "string" ? `${v}-${c}` : c === 0 ? v : `${v}${c < 0 ? "+" : "-"}${circleNumber(Math.abs(c))}`;
+export type CircleModel = { h: number; k: number; R: number };
+export const circleEquation = (c: CircleModel, rhs: number | string = c.R): string =>
+  `(${difference("x", c.h)})^2+(${difference("y", c.k)})^2=${typeof rhs === "number" ? circleNumber(rhs) : rhs}`;
+const sameCircle = (a: CircleModel, b: CircleModel) => a.h === b.h && a.k === b.k && a.R === b.R;
+export function circleRoot(R: number): string {
+  if (Number.isInteger(Math.sqrt(R) * 4)) return circleNumber(Math.sqrt(R));
+  // Every squared radius has denominator dividing four. Simplify the exact root.
+  let n = R * 4, outside = 1;
+  for (let f = 2; f * f <= n; f++) while (n % (f * f) === 0) { n /= f * f; outside *= f; }
+  if (n === 1) return circleNumber(outside / 2);
+  const top = `${outside === 1 ? "" : outside}\\sqrt{${circleNumber(n)}}`;
+  return outside % 2 === 0 ? `${outside === 2 ? "" : outside / 2}\\sqrt{${circleNumber(n)}}` : `\\frac{${top}}{2}`;
+}
+const centerText = (c: CircleModel) => `(${circleNumber(c.h)},${circleNumber(c.k)})`;
+const squaredReading = (c: CircleModel) =>
+  `In $${circleEquation(c)}$, the center is $${centerText(c)}$ and the radius squared is ${circleNumber(c.R).replaceAll("{,}", ",")}.`;
+const circleModel = (r: Rng): CircleModel => {
+  const d = pick(r, [1, 2]);
+  return { h: r(-60, 60) / 2, k: r(-60, 60) / 2,
+    R: r(0, 1) ? r(1, 30) ** 2 : r(2, 900) / d ** 2 };
+};
+type WrongCircle = { circle: CircleModel; feedback: string };
+function equations(r: Rng, correct: CircleModel, wrong: WrongCircle[]) {
+  const distinct = wrong.filter((w, i) => w.circle.R > 0 && !sameCircle(w.circle, correct) &&
+    !wrong.slice(0, i).some((p) => sameCircle(p.circle, w.circle)));
+  if (distinct.length < 3) return null;
+  return choice(r, m(circleEquation(correct)), distinct.map((w) => ({ label: m(circleEquation(w.circle)), feedback: w.feedback })));
+}
+
+export type CircleCoordinateFixture = CircleModel & {
+  u?: number; v?: number; scale?: number; parameterAxis?: "x" | "y";
+  axis?: "x" | "y"; possibleX?: number; expandedMoved?: boolean;
+};
+/** The same exact model supplies all displayed quantities and the private key. */
+export function circleCoordinateItem(r: Rng, task: CircleCoordinateTask, fixed?: CircleCoordinateFixture): Item {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const c = fixed ?? circleModel(r), { h, k, R } = c;
+    const read = squaredReading(c);
+    if (task === "translated-equation" || task === "translated-resized-equation") {
+      const shift = pick(r, [-1, 1]) * r(1, 60) / 2;
+      const horizontal = r(0, 1) === 0;
+      const u = fixed?.u ?? (horizontal ? shift : 0), v = fixed?.v ?? (horizontal ? 0 : shift);
+      const s = task === "translated-equation" ? 1 : fixed?.scale ?? pick(r, [0.5, 1.5, 2, 3, 4, 5]);
+      // Keep the drawn circle legible when the coordinate grid includes zero.
+      if (task === "translated-resized-equation" && Math.sqrt(R) < Math.max(Math.abs(h), Math.abs(k)) / 2) continue;
+      const target = { h: h + u, k: k + v, R: R * s * s };
+      const options = equations(r, target, task === "translated-equation" ? [
+        { circle: { h: h - u, k: k - v, R }, feedback: "Add the stated shift to the center, with its direction, before writing the coordinate differences." },
+        { circle: { h: h + v, k: k + u, R }, feedback: "A horizontal shift changes the first coordinate; a vertical shift changes the second." },
+        { circle: c, feedback: "A nonzero translation moves the center. The old center cannot describe the translated circle." },
+      ] : [
+        { circle: { ...target, R: R * s }, feedback: "The right side is the radius squared. Square the radius multiplier too." },
+        { circle: { h: (h + u) * s, k: (k + v) * s, R: target.R }, feedback: "Resizing about the circle's own center keeps that center fixed." },
+        { circle: { h: h - u, k: k - v, R: target.R }, feedback: "The center moves in the stated direction. Subtract its new coordinates inside the squares." },
+        { circle: { ...c, R: target.R }, feedback: "Resizing does not undo the translation. Use the translated center." },
+      ]);
+      if (!options) continue;
+      const moves = [u ? `${circleNumber(Math.abs(u))} units ${u < 0 ? "left" : "right"}` : "", v ? `${circleNumber(Math.abs(v))} units ${v < 0 ? "down" : "up"}` : ""].filter(Boolean).join(" and ");
+      const radius = Math.sqrt(R), pad = Math.max(1, radius / 5);
+      const low = Math.floor(Math.min(-1, h - radius - pad, k - radius - pad));
+      const high = Math.ceil(Math.max(1, h + radius + pad, k + radius + pad));
+      const tick = [1, 2, 5, 10, 20].find((x) => (high - low) / x <= 12)!;
+      return {
+        prompt: `A circle has equation $${circleEquation(c)}$. Translate it ${moves}.${s === 1 ? "" : ` Then multiply its radius by ${s}, keeping its translated center fixed.`} Which equation describes the resulting circle?`,
+        ...options,
+        ...(task === "translated-resized-equation" ? { figure: { kind: "scene" as const, scene: graph({ x: [low, high], y: [low, high], grid: [tick, tick], tick: [tick, tick] }).circle([h, k], radius, { showCenter: true }).scene({ width: 360, maxHeight: 320 }) } } : {}),
+        hint: `Read the center from $${circleEquation(c)}$. Apply the ${moves} shift to that center first.`,
+        explanation: [read, `The translated center is $(${circleNumber(h)}+(${u}),${circleNumber(k)}+(${v}))=${centerText(target)}$.`,
+          ...(s === 1 ? ["A translation leaves the radius unchanged."] : [`The radius multiplier is ${s}, so the squared radius becomes $${s}^2\\cdot ${circleNumber(R)}=${circleNumber(target.R)}$.`]),
+          `Subtract the new center coordinates: $${circleEquation(target)}$.`],
+      };
+    }
+    if (task === "possible-coordinate") {
+      const radius = Math.sqrt(R);
+      const x = fixed?.possibleX ?? (Number.isInteger(radius * 2) && r(0, 2) === 0 ? h + pick(r, [-1, 1]) * radius : h + r(-Math.floor(radius * 2), Math.floor(radius * 2)) / 2);
+      const candidates = [
+        [h - R, "The right side is the radius squared, not the radius. Take its square root before finding horizontal extremes."],
+        [h + R, "Use the radius, not its square, as the largest horizontal distance from the center."],
+        [k - Math.floor(radius), "Horizontal bounds use the center's first coordinate, not its second."],
+        [k + Math.floor(radius), "Use the horizontal center coordinate when finding possible horizontal coordinates."],
+        [-Math.floor(radius), "A bound measured from zero ignores the circle's horizontal center."],
+        [Math.floor(radius), "Account for the center's horizontal offset before testing a coordinate."],
+      ] as const;
+      const wrong = candidates.filter(([q], i) => (q - h) ** 2 > R && !candidates.slice(0, i).some(([p]) => p === q));
+      if (wrong.length < 3) continue;
+      return { prompt: `A circle has equation $${circleEquation(c)}$. Which value could be the $x$-coordinate of a point on this circle?`,
+        ...choice(r, m(circleNumber(x)), wrong.map(([q, feedback]) => ({ label: m(circleNumber(q)), feedback }))),
+        hint: `In $${circleEquation(c)}$, the squared vertical difference cannot be negative. Bound the squared horizontal difference first.`,
+        explanation: [read, `A possible horizontal coordinate must satisfy $(x-(${h}))^2\\le ${circleNumber(R)}$.`,
+          `For $x=${x}$, the squared horizontal difference is ${circleNumber((x - h) ** 2).replaceAll("{,}", ",")}, at most ${circleNumber(R).replaceAll("{,}", ",")}.`,
+          `The remaining squared vertical difference is $${circleNumber(R)}-${circleNumber((x - h) ** 2)}=${circleNumber(R - (x - h) ** 2)}$, so at least one point on the circle has this horizontal coordinate.`] };
+    }
+    if (task === "symbolic-center-radius") {
+      const axis = fixed?.parameterAxis ?? pick(r, ["x", "y"] as const);
+      const a = axis === "x" ? k : h, radius = fixed ? Math.sqrt(R) : r(2, 30);
+      if (a === 0 || radius === 1 || !Number.isInteger(radius)) continue;
+      const cx = axis === "x" ? "t" : circleNumber(a), cy = axis === "y" ? "t" : circleNumber(a);
+      const eq = `(${difference("x", axis === "x" ? "t" : a)})^2+(${difference("y", axis === "y" ? "t" : a)})^2=${radius ** 2}`;
+      const statement = (x: string, y: string, r: number) => `Center $(${x},${y})$ and radius ${r}`;
+      return { prompt: `A circle has equation $${eq}$, where $t$ is real. Which statement gives its center and radius for every real value of $t$?`,
+        ...choice(r, statement(cx, cy, radius), [
+          { label: statement(axis === "x" ? "t" : circleNumber(-a), axis === "y" ? "t" : circleNumber(-a), radius), feedback: "The center coordinate has the opposite sign from the constant added inside its square." },
+          { label: statement(cy, cx, radius), feedback: "Read the horizontal coordinate from the square containing $x$, then the vertical coordinate from the square containing $y$." },
+          { label: statement(cx, cy, radius ** 2), feedback: "The right side is the square of the radius. Take its positive square root." },
+        ]),
+        hint: `Compare $${eq}$ with $(x-h)^2+(y-k)^2=r^2$. Match the square containing $t$ with its coordinate.`,
+        explanation: [`The center makes both coordinate differences zero, so its coordinates are $(${cx},${cy})$.`,
+          `The radius is the positive square root of ${radius ** 2}: $\\sqrt{${radius ** 2}}=${radius}$.`, "The parameter can be any real number; it changes one center coordinate without changing the radius."] };
+    }
+    if (task === "expanded-radical-radius") {
+      if (Number.isInteger(Math.sqrt(R)) || h === 0 || k === 0) continue;
+      const F = h * h + k * k - R;
+      const term = (n: number, v = "") => n === 0 ? "" : `${n < 0 ? "-" : "+"}${circleNumber(Math.abs(n))}${v}`;
+      const moved = fixed?.expandedMoved ?? r(0, 1) === 0;
+      const eq = moved ? `x^2${term(-2 * h, "x")}+y^2=${circleNumber(-F)}${term(2 * k, "y")}` : `x^2+y^2${term(-2 * h, "x")}${term(-2 * k, "y")}${term(F)}=0`;
+      const candidates = [
+        { square: -F, feedback: "Moving the constant alone does not complete either square. Add both missing squares." },
+        { square: -F + h * h, feedback: "Complete the square for both coordinates, not just the horizontal coordinate." },
+        { square: -F + k * k, feedback: "Complete the square for both coordinates, not just the vertical coordinate." },
+        { square: R * R, feedback: "The completed right side is the radius squared. Take its square root to find the radius." },
+      ].filter((w, i, all) => w.square > 0 && w.square !== R && !all.slice(0, i).some((v) => v.square === w.square));
+      if (candidates.length < 3) continue;
+      return { prompt: `The equation $${eq}$ describes a circle. What is its exact radius?`,
+        ...choice(r, m(circleRoot(R)), candidates.map((w) => ({ label: m(circleRoot(w.square)), feedback: w.feedback }))),
+        hint: `Collect the coordinate terms. Half of the $x$-coefficient ${-2 * h} is ${-h}; its square completes the $x$ part.`,
+        explanation: [`Bring the linear terms together: $x^2${term(-2 * h, "x")}+y^2${term(-2 * k, "y")}=${circleNumber(-F)}$.`,
+          `Add both missing squares, ${circleNumber(h * h).replaceAll("{,}", ",")} and ${circleNumber(k * k).replaceAll("{,}", ",")}, to both sides.`,
+          `This gives $${circleEquation(c)}$. The right side is the radius squared.`, `The radius is $${circleRoot(R)}$. Keep this exact value instead of rounding.`] };
+    }
+    if (task === "axis-tangency-equation") {
+      const axis = fixed?.axis ?? pick(r, ["x", "y"] as const);
+      const distance = Math.abs(axis === "y" ? h : k), other = axis === "y" ? k : h;
+      if (distance === 0 || distance === 1 || other === 0 || Math.abs(other) === distance) continue;
+      const target = { h, k, R: distance ** 2 };
+      const options = equations(r, target, [
+        { circle: { h, k, R: other ** 2 }, feedback: `Use the perpendicular distance to the $${axis}$-axis, not the other coordinate's distance.` },
+        { circle: { ...target, ...(axis === "y" ? { h: 0 } : { k: 0 }) }, feedback: "A circle centered on the axis crosses that axis twice; it is not tangent to it." },
+        { circle: { h, k, R: distance }, feedback: "Compare the center's distance to the radius, not to the radius squared." },
+      ]);
+      if (!options) continue;
+      return { prompt: `Which equation describes a circle that meets the $${axis}$-axis at exactly one point?`, ...options,
+        hint: `Start with ${options.response.kind === "choice" ? options.response.options[0]!.label : "the first equation"}. Find its center's distance to the $${axis}$-axis, then compare it with the radius.`,
+        explanation: ["An axis touches a circle once when its distance from the center equals the radius.",
+          `For $${circleEquation(target)}$, the center is $${centerText(target)}$. Its distance to the $${axis}$-axis is ${distance}.`,
+          `The radius is $\\sqrt{${circleNumber(target.R)}}=${distance}$, so this circle is tangent to the axis. A smaller center-to-axis distance gives two crossings; a larger distance gives none.`] };
+    }
+    const s = fixed?.scale ?? pick(r, [0.5, 1.5, 2, 3, 4, 5]);
+    return { prompt: `A circle has equation $${circleEquation(c)}$. A second circle has the same center and ${s} times the radius. Its equation is $${circleEquation(c, "b")}$. What is the value of $b$?`,
+      response: { kind: "number", label: "Value of b" }, answer: fraction(R * s * s * 16, 16),
+      hint: `The right side ${circleNumber(R).replaceAll("{,}", ",")} is a squared radius. Square the radius multiplier ${s} before applying it.`,
+      explanation: [read, `The new radius is ${s} times as large, so its square is ${s ** 2} times as large.`,
+        `Thus $b=${s}^2\\cdot ${circleNumber(R)}=${circleNumber(s * s * R)}$. The center stays fixed.`] };
+  }
+  throw new Error(`Cannot construct distinct circle choices for ${task}`);
+}
+
+export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: string): GeneratedProblem | null {
+  const e = circleGapEntries[meta.id];
+  if (!e || forcingLegacySurfaces() || (force && !e.tasks.includes(force))) return null;
+  const task = force ?? chooseAxes(meta.id, seed, {
+    task: defineAxis("task", ["legacy", ...e.tasks], {
+      legacy: "legacy", silentLegacy: true, since: e.since,
+      weights: [e.tasks.length, ...e.tasks.map(() => 1)],
+      needs: Object.fromEntries(e.tasks.map((t) => [t, "scenes-v1" as const])),
+    }),
+  }).task;
+  if (task === "legacy") return null;
+  const r = rng(`${meta.id}:${task}`, seed);
+  const item = circleCoordinateItem(r, task as CircleCoordinateTask);
+  const problem = finish({ ...meta, version: e.since }, seed, task, item);
+  return { ...problem, variant: { id: task, axes: { task, clause: task } } };
+}

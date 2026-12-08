@@ -303,10 +303,10 @@ export const satPractice11 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Find the squared radius of a concentric circle whose radius is a multiple of a given circle's",
-      status: "partial",
-      templateIds: ["circle-equation", "circle-dilation-scaling"],
+      status: "covered",
+      templateIds: ["circle-equation"],
       limitations:
-        "Reading r squared and scaling circles appear separately; no numeric r squared after multiplying a radius.",
+        "The concentric-radius-squared task gives the first equation and a radius multiplier, then accepts the second equation's constant as an exact fraction or decimal.",
     },
     {
       section: "Math module 1",

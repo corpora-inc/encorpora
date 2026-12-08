@@ -310,10 +310,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Use a circle's center and radius to bound the possible x-coordinates of its points",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-equation"],
       limitations:
-        "circle-equation reads center or radius numerically; it never asks the extent of x-values on the circle.",
+        "The possible-coordinate task selects the one horizontal coordinate whose squared offset from the center does not exceed the squared radius, including boundary and interior cases.",
     },
     {
       section: "Math module 1",

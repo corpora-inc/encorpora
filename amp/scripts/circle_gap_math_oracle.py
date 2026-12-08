@@ -1,0 +1,141 @@
+"""Exact public-givens checks for circle task extensions, before legacy dispatch.
+
+Circle equations are normalized by evaluating their polynomials, independently
+of the generator's center/radius model. Radicals are compared by exact squares.
+No private key, variant, hint or explanation supplies a mathematical given.
+"""
+import copy
+import json
+import re
+import sys
+from fractions import Fraction as F
+from clause_variants_math_oracle import value, require
+
+
+def clean(text):
+    return text.replace('$', '').replace('−', '-').replace('{,}', '').replace(',', '')
+
+
+def spans(text):
+    return re.findall(r'\$([^$]+)\$', text)
+
+
+def equation(text, parameter=F(0)):
+    left, right = clean(text).split('=')
+    def f(x, y):
+        env = {'x': F(x), 'y': F(y), 't': parameter}
+        return value(left, env) - value(right, env)
+    constant = f(0, 0)
+    ax = (f(1, 0) + f(-1, 0) - 2 * constant) / 2
+    ay = (f(0, 1) + f(0, -1) - 2 * constant) / 2
+    require(ax == ay and ax > 0, 'Circle has equal positive quadratic coefficients')
+    bx, by = (f(1, 0) - f(-1, 0)) / 2, (f(0, 1) - f(0, -1)) / 2
+    h, k = -bx / (2 * ax), -by / (2 * ax)
+    R = h*h + k*k - constant/ax
+    require(R > 0, 'Nondegenerate circle')
+    for x, y in [(-2, 3), (2, -3), (4, 5)]:
+        require(f(x, y) == ax*((x-h)**2 + (y-k)**2 - R), 'Equation is a circle polynomial')
+    return h, k, R
+
+
+def root_square(text):
+    text = clean(text)
+    if re.fullmatch(r'\d+(?:\.\d+)?', text):
+        return F(text)**2
+    denominator = F(1)
+    if text.startswith('\\frac{'):
+        match = re.fullmatch(r'\\frac\{(.*)\}\{(\d+)\}', text)
+        require(match is not None, 'Exact positive radical quotient')
+        text, denominator = match[1], F(match[2])
+    match = re.fullmatch(r'(\d*)\\sqrt\{(\d+(?:\.\d+)?)\}', text)
+    require(match is not None, f'Exact radical: {text}')
+    return F(match[1] or 1)**2 * F(match[2]) / denominator**2
+
+
+def handles(public):
+    return public['templateId'] == 'circle-equation' and any(s in public['prompt'] for s in (
+        'Translate it', 'could be the $x$-coordinate', 'every real value',
+        'What is its exact radius?', '-axis at exactly one point',
+        'A second circle has the same center',
+    ))
+
+
+def choose(public, values, predicate):
+    options = public['response']['options']
+    require(len(options) == 4 and len(set(values)) == 4, 'Four mathematically distinct choices')
+    hits = [o['id'] for o, v in zip(options, values) if predicate(v)]
+    require(len(hits) == 1, f'Exactly one true answer: {hits}')
+    return hits[0]
+
+
+def solve(public):
+    prompt = public['prompt']
+    eqs = [s for s in spans(prompt) if '=' in s]
+    options = public['response'].get('options', [])
+    if 'every real value' in prompt:
+        samples = (F(-2), F(0), F(3))
+        target = tuple(equation(eqs[0], t) for t in samples)
+        parsed = []
+        for o in options:
+            match = re.fullmatch(r'Center \$\(([^,]+),([^)]*)\)\$ and radius (\d+)', o['label'])
+            require(match is not None, 'Center/radius statement')
+            parsed.append(tuple((value(match[1], {'t': t}), value(match[2], {'t': t}), F(match[3])**2) for t in samples))
+        return choose(public, parsed, lambda v: v == target)
+    if '-axis at exactly one point' in prompt:
+        coord = 0 if '$y$-axis' in prompt else 1
+        return choose(public, [equation(o['label']) for o in options], lambda c: c[coord]**2 == c[2])
+    h, k, R = equation(eqs[0])
+    if 'Translate it' in prompt:
+        u = v = F(0)
+        for amount, direction in re.findall(r'(\d+(?:\.\d+)?) units (left|right|up|down)', prompt):
+            a = F(amount)
+            if direction in ('left', 'right'):
+                u += a * (-1 if direction == 'left' else 1)
+            else:
+                v += a * (-1 if direction == 'down' else 1)
+        scale = re.search(r'multiply its radius by (\d+(?:\.\d+)?)', prompt)
+        s = F(scale[1]) if scale else F(1)
+        figure = public.get('figure')
+        if scale:
+            require(figure is not None and figure['kind'] == 'scene', 'Resized task shows original circle')
+            graph = next(e for e in figure['scene']['elements'] if e['type'] == 'graph')
+            c, = graph['circles']
+            require(tuple(map(F, c['center'])) == (h, k), 'Graph center matches equation')
+            require(abs(c['r']**2-float(R)) < 1e-9, 'Graph radius matches equation')
+            require(graph['x'][0] <= float(h)-c['r'] and graph['x'][1] >= float(h)+c['r'], 'Horizontal circle fits graph')
+            require(graph['y'][0] <= float(k)-c['r'] and graph['y'][1] >= float(k)+c['r'], 'Vertical circle fits graph')
+        return choose(public, [equation(o['label']) for o in options], lambda c: c == (h+u, k+v, R*s*s))
+    if 'could be the $x$-coordinate' in prompt:
+        return choose(public, [F(clean(o['label'])) for o in options], lambda x: (x-h)**2 <= R)
+    if 'exact radius' in prompt:
+        return choose(public, [root_square(o['label']) for o in options], lambda square: square == R)
+    scale = F(re.search(r'same center and (\d+(?:\.\d+)?) times', prompt)[1])
+    # The second equation must retain both center coordinates.
+    require(equation(eqs[1].replace('=b', '=1'))[:2] == (h, k), 'Concentric centers agree')
+    return R*scale**2
+
+
+def review_problem(problem):
+    expected = solve(problem['public'])
+    actual = problem['answer'] if isinstance(expected, str) else F(problem['answer'])
+    require(actual == expected, f'Wrong circle answer: {actual}, expected {expected}')
+    if problem['public']['response']['kind'] == 'choice':
+        wrong = {o['id'] for o in problem['public']['response']['options']} - {expected}
+        require(wrong == set(problem.get('choiceFeedback', {})), 'Each wrong choice has feedback')
+    return expected
+
+
+def self_test():
+    require(equation('(x-4)^2+(y+3)^2=38') == (4, -3, 38), 'Standard equation')
+    require(equation('x^2-8x+y^2=13-6y') == (4, -3, 38), 'Moved terms')
+    require(root_square('\\frac{3\\sqrt{14}}{2}') == F(63, 2), 'Exact radical quotient')
+    require(root_square('5.25') == F(441, 16), 'Exact rational radius')
+
+
+if __name__ == '__main__':
+    self_test()
+    count = 0
+    for line in sys.stdin:
+        if line.strip():
+            review_problem(json.loads(line)); count += 1
+    print(f'Circle task oracle: {count} problems passed')
