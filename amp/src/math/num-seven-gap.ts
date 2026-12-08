@@ -507,7 +507,9 @@ export function equalPartsClaim(
         id: "reason",
         label: "One part",
         correct: `out of ${parts} equal parts`,
-        wrong: [`out of ${parts} parts of any size`],
+        // Within two characters of the correct phrase, and more than one
+        // word apart, so the blank is not answered by the shorter line.
+        wrong: [`of ${parts} parts of any size`],
       },
     ],
     sentence: [

@@ -257,7 +257,7 @@ test("a unit-fraction claim is judged from the part sizes", () => {
       reason.options.map((option) => option.label).sort(),
       [
         `out of ${parts} equal parts`,
-        `out of ${parts} parts of any size`,
+        `of ${parts} parts of any size`,
       ].sort(),
     );
     const key = JSON.parse(problem.answer) as Record<string, string>;

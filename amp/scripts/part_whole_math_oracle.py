@@ -137,7 +137,7 @@ def solve_equal_claim(public):
         'verdict': pick('verdict', verdict),
         'reason': pick('reason', f'out of {n} equal parts'),
     }
-    require(any(option['label'] == f'out of {n} parts of any size' for option in blanks['reason']['options']), 'Size misconception')
+    require(any(option['label'] == f'of {n} parts of any size' for option in blanks['reason']['options']), 'Size misconception')
     return json.dumps(key, separators=(',', ':'))
 
 
