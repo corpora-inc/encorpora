@@ -659,6 +659,31 @@ test("different wholes, decimal location, place value, tenths above one, and hun
     }
 
     const order = generateProblem("staar-order-decimals", seed);
+    if (order.variant?.axes?.kind === "table-statement") {
+      hundredthsOrder++;
+      assert.equal(order.variant.axes.places, "hundredths");
+      const response = order.public.response;
+      assert.equal(response.kind, "choice");
+      if (response.kind === "choice") {
+        const trueLabels = response.options.filter((option) => {
+          const match = /^(\d+\.\d+) ([<>=]) (\d+\.\d+)$/.exec(option.label);
+          assert.ok(match, option.label);
+          const cents = (text: string) => {
+            const [whole, frac] = text.split(".");
+            return Number(whole) * 100 + Number((frac + "00").slice(0, 2));
+          };
+          const left = cents(match![1]!),
+            right = cents(match![3]!);
+          return match![2] === "<"
+            ? left < right
+            : match![2] === ">"
+              ? left > right
+              : left === right;
+        });
+        assert.equal(trueLabels.length, 1);
+        assert.equal(trueLabels[0]!.id, order.answer);
+      }
+    } else {
     const values = [...order.public.prompt.matchAll(/\d+\.\d+/g)].map((m) =>
       Number(m[0]),
     );
@@ -686,6 +711,7 @@ test("different wholes, decimal location, place value, tenths above one, and hun
     } else {
       const word = /which is (second|third)\?/.exec(order.public.prompt)![1]!;
       assert.equal(Number(label), sorted[word === "second" ? 1 : 2]);
+    }
     }
   }
   assert.ok(different >= 80, `different wholes ${different}`);

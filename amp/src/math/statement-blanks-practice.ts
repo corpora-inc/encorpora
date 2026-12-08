@@ -10,7 +10,9 @@ import {
   defineGenerate,
   entry,
   type Generator,
+  type Random,
   frac,
+  gcd,
   inlineSentence,
   multiPartCapability,
   multiPartProblem,
@@ -121,13 +123,14 @@ export const statementBlanksTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "inequality-number-blanks",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Put numbers in two inequalities",
     skillId: "absolute-value",
     gradeBand: "6–8",
     ...multiPartCapability,
     description:
-      "From a bank of four signed decimals and fractions, choose the one number that makes each of two inequalities true; each inequality has exactly one solution in the bank.",
+      "From a bank of four signed decimals and fractions, choose the one number that makes each of two inequalities true, or the one number that lies in each of two chains; each statement has exactly one solution in the bank.",
   },
 ];
 
@@ -351,7 +354,233 @@ export const inequalityNumberAxes = {
     "decimals-and-fractions",
     "mostly-fractions",
   ] as const),
+  // `separate` is the two one-sided inequalities stored before chains.
+  task: defineAxis("task", ["separate", "chain"] as const, {
+    silentLegacy: true,
+    since: 2,
+  }),
 } as const;
+
+/** A signed rational, reduced, with the text a card shows inside math. */
+export type SignedBank = { n: number; d: number; tex: string };
+
+const rat = (n: number, d = 1): { n: number; d: number } => {
+  const g = gcd(Math.abs(n), Math.abs(d));
+  const sign = n === 0 ? 1 : (n < 0 ? -1 : 1) * (d < 0 ? -1 : 1);
+  return { n: (sign * Math.abs(n)) / g, d: Math.abs(d) / g };
+};
+const cmpRat = (a: { n: number; d: number }, b: { n: number; d: number }) =>
+  a.n * b.d - b.n * a.d;
+const inside = (
+  x: { n: number; d: number },
+  lo: { n: number; d: number },
+  hi: { n: number; d: number },
+) => cmpRat(x, lo) > 0 && cmpRat(x, hi) < 0;
+const sameRat = (a: { n: number; d: number }, b: { n: number; d: number }) =>
+  cmpRat(a, b) === 0;
+
+/** Decimal text when the value is an exact tenth or hundredth, else null. */
+function decimalText(n: number, d: number): string | null {
+  if ((n * 100) % d !== 0) return null;
+  const cents = (n * 100) / d;
+  const sign = cents < 0 ? "-" : "";
+  const abs = Math.abs(cents);
+  const whole = Math.floor(abs / 100);
+  const part = abs % 100;
+  if (part === 0) return null;
+  if (part % 10 === 0) return `${sign}${whole}.${part / 10}`;
+  return `${sign}${whole}.${String(part).padStart(2, "0")}`;
+}
+
+export const bankTex = (
+  n: number,
+  d: number,
+  as: "decimal" | "fraction",
+): string => {
+  const value = rat(n, d);
+  if (as === "decimal") {
+    const text = decimalText(value.n, value.d);
+    if (!text)
+      throw new Error(`Need a one- or two-place decimal for ${n}/${d}`);
+    return text;
+  }
+  if (value.d === 1) return String(value.n);
+  return frac(value.n, value.d);
+};
+
+const card = (n: number, d: number, as: "decimal" | "fraction"): SignedBank => {
+  const value = rat(n, d);
+  return { ...value, tex: `$${bankTex(value.n, value.d, as)}$` };
+};
+
+const boundTex = (n: number, d = 1) => {
+  const value = rat(n, d);
+  const decimal = decimalText(value.n, value.d);
+  return decimal ?? (value.d === 1 ? String(value.n) : frac(value.n, value.d));
+};
+
+type Cand = { n: number; d: number; as: "decimal" | "fraction" };
+
+const between = (
+  lo: { n: number; d: number },
+  hi: { n: number; d: number },
+  den: number,
+): { n: number; d: number }[] => {
+  const out: { n: number; d: number }[] = [];
+  const start = Math.floor((lo.n * den) / lo.d) + 1;
+  const end = Math.ceil((hi.n * den) / hi.d) - 1;
+  for (let n = start; n <= end; n++) {
+    const value = rat(n, den);
+    if (inside(value, lo, hi) && value.d !== 1) out.push(value);
+  }
+  return out;
+};
+
+const poolIn = (
+  lo: { n: number; d: number },
+  hi: { n: number; d: number },
+): Cand[] => [
+  ...[2, 4, 5, 8].flatMap((den) =>
+    between(lo, hi, den).map((v) => ({ ...v, as: "fraction" as const })),
+  ),
+  ...[10, 100].flatMap((den) =>
+    between(lo, hi, den)
+      .filter((v) => decimalText(v.n, v.d) !== null)
+      .map((v) => ({ ...v, as: "decimal" as const })),
+  ),
+];
+
+const overlaps = (
+  a: { n: number; d: number },
+  b: { n: number; d: number },
+  c: { n: number; d: number },
+  d: { n: number; d: number },
+) => cmpRat(a, d) < 0 && cmpRat(c, b) < 0;
+
+/**
+ * Two open chains and a bank of four signed numbers. Exactly one bank number
+ * lies in each chain. The other two are the absolute-value slip and the
+ * dropped-sign slip.
+ */
+export function buildInequalityChain(
+  r: Random,
+  mostlyFractions: boolean,
+): {
+  low: SignedBank;
+  high: SignedBank;
+  bank: SignedBank[];
+  left: { lo: string; hi: string };
+  right: { lo: string; hi: string };
+  abs: SignedBank;
+  dropped: SignedBank;
+} {
+  const leftStart = r(-3, -1);
+  const leftLo = rat(leftStart, 1);
+  const leftHi =
+    r(0, 2) === 0 ? rat(2 * leftStart + 1, 2) : rat(leftStart + 1, 1);
+  const rightStart = r(0, 2);
+  const rightLo = rat(rightStart, 1);
+  const rightHi =
+    r(0, 2) === 0 ? rat(2 * rightStart + 1, 2) : rat(rightStart + 1, 1);
+  // The negation of the left chain must not land inside the right chain.
+  need(
+    !overlaps(
+      rat(-leftHi.n, leftHi.d),
+      rat(-leftLo.n, leftLo.d),
+      rightLo,
+      rightHi,
+    ),
+    "chains that are not mirrors",
+  );
+  const leftPool = poolIn(leftLo, leftHi);
+  const rightPool = poolIn(rightLo, rightHi);
+  need(
+    leftPool.length > 1 && rightPool.length > 1,
+    "numbers inside each chain",
+  );
+  const take = (items: readonly Cand[]) => {
+    need(items.length > 0, "a number for this chain");
+    return items[r(0, items.length - 1)]!;
+  };
+  const prefer = (items: readonly Cand[], as: "decimal" | "fraction") => {
+    const wanted = items.filter((v) => v.as === as);
+    return take(wanted.length ? wanted : items);
+  };
+  const lowCand = prefer(leftPool, mostlyFractions ? "fraction" : "decimal");
+  const highCand = prefer(
+    rightPool.filter((v) => !sameRat(v, lowCand)),
+    lowCand.as === "fraction" ? "decimal" : "fraction",
+  );
+  const low = card(lowCand.n, lowCand.d, lowCand.as);
+  const high = card(highCand.n, highCand.d, highCand.as);
+  const absCand = take(
+    rightPool.filter((v) => {
+      const flipped = rat(-v.n, v.d);
+      return (
+        !inside(flipped, leftLo, leftHi) &&
+        !sameRat(flipped, low) &&
+        !sameRat(flipped, high) &&
+        !sameRat(v, high)
+      );
+    }),
+  );
+  const abs = card(-absCand.n, absCand.d, absCand.as);
+  const droppedCand = take(
+    leftPool.filter((v) => {
+      const flipped = rat(-v.n, v.d);
+      return (
+        !inside(flipped, rightLo, rightHi) &&
+        !sameRat(v, low) &&
+        !sameRat(flipped, high) &&
+        !sameRat(flipped, abs) &&
+        !sameRat(flipped, low)
+      );
+    }),
+  );
+  const dropped = card(-droppedCand.n, droppedCand.d, droppedCand.as);
+  const bank = [low, high, abs, dropped];
+  need(new Set(bank.map((v) => v.tex)).size === 4, "four different cards");
+  need(
+    bank.every((a, i) => bank.every((b, j) => i === j || !sameRat(a, b))),
+    "four different values",
+  );
+  need(
+    bank.some((v) => v.tex.includes("frac")) &&
+      bank.some((v) => !v.tex.includes("frac")),
+    "decimals and fractions together",
+  );
+  const inLeft = bank.filter((v) => inside(v, leftLo, leftHi));
+  const inRight = bank.filter((v) => inside(v, rightLo, rightHi));
+  need(inLeft.length === 1 && inRight.length === 1, "one number in each chain");
+  need(
+    sameRat(inLeft[0]!, low) && sameRat(inRight[0]!, high),
+    "the fitted cards",
+  );
+  // The absolute-value slip fits a chain only after the sign is dropped.
+  need(
+    inside(rat(-abs.n, abs.d), rightLo, rightHi),
+    "absolute value fits the right chain",
+  );
+  need(
+    inside(rat(-dropped.n, dropped.d), leftLo, leftHi),
+    "dropped sign fits the left chain",
+  );
+  return {
+    low,
+    high,
+    bank,
+    abs,
+    dropped,
+    left: {
+      lo: boundTex(leftLo.n, leftLo.d),
+      hi: boundTex(leftHi.n, leftHi.d),
+    },
+    right: {
+      lo: boundTex(rightLo.n, rightLo.d),
+      hi: boundTex(rightHi.n, rightHi.d),
+    },
+  };
+}
 
 export const statementBlanksAxes = {
   "fixed-variable-expense-table": expenseAxes,
@@ -1250,6 +1479,50 @@ export const statementBlanksGenerate = defineGenerate(
     "inequality-number-blanks": entry(
       inequalityNumberAxes,
       ({ meta, seed, r, axes }) => {
+        if (axes.task === "chain") {
+          const chain = buildInequalityChain(
+            r,
+            axes.forms === "mostly-fractions",
+          );
+          const tray = shuffle(
+            r,
+            chain.bank.map((x) => x.tex),
+          );
+          const built = inlineSentence([
+            `$${chain.left.lo}$ < `,
+            {
+              id: "less",
+              label: "The number for the first statement",
+              correct: chain.low.tex,
+              fixed: tray,
+            } as Slot,
+            ` < $${chain.left.hi}$\n`,
+            `$${chain.right.lo}$ < `,
+            {
+              id: "more",
+              label: "The number for the second statement",
+              correct: chain.high.tex,
+              fixed: tray,
+            } as Slot,
+            ` < $${chain.right.hi}$`,
+          ]);
+          return multiPartProblem(meta, seed, r, {
+            prompt:
+              "Choose a number from the bank for each statement. Exactly one of the four numbers lies in each chain.",
+            layout: "cards",
+            label: "Put a card in each box",
+            slots: built.slots,
+            sentence: built.sentence,
+            hint: `A chain means the number is greater than the left end and less than the right end. For the first statement, keep only a bank number between $${chain.left.lo}$ and $${chain.left.hi}$.`,
+            explanation: [
+              `A chain $a < x < b$ means $x$ is greater than $a$ and less than $b$: it lies between them on the number line.`,
+              `$${chain.low.tex.slice(1, -1)}$ is between $${chain.left.lo}$ and $${chain.left.hi}$, and no other bank number is.`,
+              `$${chain.high.tex.slice(1, -1)}$ is between $${chain.right.lo}$ and $${chain.right.hi}$.`,
+              `$${chain.abs.tex.slice(1, -1)}$ is not between $${chain.right.lo}$ and $${chain.right.hi}$. Its distance from 0 is between them, because absolute value ignores the sign.`,
+              `$${chain.dropped.tex.slice(1, -1)}$ is not between $${chain.left.lo}$ and $${chain.left.hi}$. Ignoring the sign would place it there, but the sign is part of the number.`,
+            ],
+          });
+        }
         type Num = { tex: string; value: number };
         const decimals: Num[] = [
           -1.5, -1.2, -0.8, -0.6, -0.4, -0.25, 0.3, 0.5, 0.75, 1.2,

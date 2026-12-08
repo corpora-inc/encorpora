@@ -37,14 +37,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["whole.add-subtract-1000"],
       demand:
         "Subtract a smaller amount from a three-digit total in a sales story",
-      status: "partial",
-      templateIds: [
-        "story-sentence-match-1000",
-        "story-equation-choice",
-        "subtract-three-digit",
-      ],
+      status: "covered",
+      templateIds: ["subtract-three-digit"],
       limitations:
-        "story-sentence-match-1000 and story-equation-choice choose the sentence or equation for a take-away story within 1,000, and subtract-three-digit computes the regrouped difference as a bare computation; no template asks for the computed answer to the story itself.",
+        "subtract-three-digit (story) asks, by number entry, how many are left after some are sold or how many were sold when the amount not sold is given, within 1,000; the item's two-digit amount is a simpler case. The item's choices are plain numbers.",
     },
     {
       item: { number: "2", page: "rationale PDF p.2" },

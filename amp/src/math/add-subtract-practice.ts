@@ -5,6 +5,7 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { formatWhole } from "./comparison-practice";
+import { chooseAxes, defineAxis, generatingVersion } from "./variation/axes";
 
 type Random = (low: number, high: number) => number;
 const definitions = [
@@ -66,12 +67,13 @@ export const addSubtractTemplates: readonly TemplateMetadata[] =
     gradeBand,
     description,
     version:
-      id === "add-three-digit" ||
-      id === "subtract-three-digit" ||
-      id === "add-multidigit" ||
-      id === "subtract-multidigit"
-        ? 2
-        : 1,
+      id === "subtract-three-digit"
+        ? 3
+        : id === "add-three-digit" ||
+            id === "add-multidigit" ||
+            id === "subtract-multidigit"
+          ? 2
+          : 1,
     ...(id === "add-three-digit" ||
     id === "subtract-three-digit" ||
     id === "add-multidigit" ||
@@ -228,6 +230,99 @@ function additionHint(a: number, b: number): string {
     return `${start} is 10 or more, so regroup 10 ones as 1 ten.`;
   return `${start} is less than 10. The ${places[first]} are the first column to reach 10; regroup there.`;
 }
+/** Smaller digit minus larger digit in each place, which is not the difference. */
+export function digitwiseGap(a: number, b: number): number {
+  const places = Math.max(String(a).length, String(b).length);
+  let out = 0;
+  for (let p = 0; p < places; p++) {
+    const top = Math.floor(a / 10 ** p) % 10;
+    const bottom = Math.floor(b / 10 ** p) % 10;
+    out += Math.abs(top - bottom) * 10 ** p;
+  }
+  return out;
+}
+
+const subtractStoryAxes = {
+  setting: defineAxis("setting", ["bare", "story"] as const, {
+    silentLegacy: true,
+    since: 3,
+  }),
+} as const;
+
+type StoryFrame = {
+  prompt: (a: string, b: string) => string;
+  /** Why the story is a subtraction, without the answer. */
+  why: (a: string, b: string) => string;
+};
+const takeAway = () => "Left means take away";
+const soldPart = (a: string, b: string) =>
+  `Sold and not sold together make ${a}, so take away the ${b} not sold`;
+const STORY_FRAMES: readonly StoryFrame[] = [
+  {
+    prompt: (a, b) =>
+      `A theater had ${a} tickets and sold ${b}. How many tickets are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A library had ${a} books and lent ${b}. How many books are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A shop had ${a} cans and sold ${b}. How many cans are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A bakery had ${a} rolls and sold ${b}. How many rolls are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A bin held ${a} crayons, and ${b} were taken out. How many crayons are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A school fair had ${a} cups of lemonade. At the end, ${b} cups were not sold. How many cups were sold?`,
+    why: soldPart,
+  },
+  {
+    prompt: (a, b) =>
+      `A farm stand had ${a} apples. When it closed, ${b} apples were not sold. How many apples were sold?`,
+    why: soldPart,
+  },
+];
+
+/** Today's regrouping difference, asked as what is left or what was sold. */
+export function subtractionStory(
+  r: Random,
+  a: number,
+  b: number,
+): { prompt: string; hint: string; explanation: string[] } {
+  const shownA = formatWhole(a);
+  const shownB = formatWhole(b);
+  const frame = STORY_FRAMES[r(0, STORY_FRAMES.length - 1)]!;
+  const gap = digitwiseGap(a, b);
+  const why = frame.why(shownA, shownB);
+  return {
+    prompt: frame.prompt(shownA, shownB),
+    hint: `${why}. ${subtractionHint(a, b)}`,
+    explanation: [
+      `${why}: ${shownA} − ${shownB}.`,
+      ...subtractionSteps(a, b),
+      // With no regrouping the place-by-place slip is the difference itself.
+      ...(gap === a - b
+        ? []
+        : [
+            `Subtracting the smaller digit from the larger in each place gives ${formatWhole(gap)}, which is not the difference.`,
+          ]),
+      `Adding the numbers gives ${formatWhole(a + b)}, which is more than the ${shownA} at the start.`,
+    ],
+  };
+}
+
 /** The first move of column subtraction, naming the first place that regroups. */
 function subtractionHint(a: number, b: number): string {
   const top = digits(a),
@@ -271,11 +366,17 @@ export function generateAddSubtractProblem(
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
   const r = random(templateId, seed);
+  const version = generatingVersion();
+  const storySetting =
+    templateId === "subtract-three-digit" && version != null && version >= 3
+      ? chooseAxes(templateId, seed, subtractStoryAxes).setting
+      : "bare";
   let prompt = "",
     answer = 0,
     hint = "",
     explanation: string[] = [],
-    figure: SemanticFigure | undefined;
+    figure: SemanticFigure | undefined,
+    storyPair: [number, number] | undefined;
   switch (templateId) {
     case "add-two-digit-regroup": {
       const [a, b] = draw(
@@ -410,6 +511,7 @@ export function generateAddSubtractProblem(
       answer = a - b;
       hint = subtractionHint(a, b);
       explanation = subtractionSteps(a, b);
+      storyPair = [a, b];
       break;
     }
     case "add-multidigit": {
@@ -476,6 +578,12 @@ export function generateAddSubtractProblem(
       break;
     }
   }
+  if (storySetting === "story" && storyPair) {
+    const dressed = subtractionStory(r, storyPair[0], storyPair[1]);
+    prompt = dressed.prompt;
+    hint = dressed.hint;
+    explanation = dressed.explanation;
+  }
   return {
     public: {
       id: createHash("sha256")
@@ -492,5 +600,8 @@ export function generateAddSubtractProblem(
     answer: String(answer),
     hint,
     explanation,
+    ...(storySetting === "story" && storyPair
+      ? { variant: { id: "story", axes: { setting: "story" } } }
+      : {}),
   };
 }
