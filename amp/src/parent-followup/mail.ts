@@ -15,6 +15,7 @@ import {
 } from "../web/features/plans/price-words.js";
 import type { MailPersona } from "./contracts.js";
 import type { PlanOffers } from "./offers.js";
+import { levelPicture } from "./level-picture.js";
 import type { FirstSession, LearnerProgress } from "./summary.js";
 export interface FollowupMail {
   from: string;
@@ -657,37 +658,58 @@ const series = (items: readonly string[]) =>
     ? items.join(" and ")
     : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 
-/** The work so far, in the learner's own numbers. */
+/** The work so far, in the learner's own numbers: the counts as a strip of
+ * large numbers, then the level by area as a picture (`levelPicture`).
+ * The plain text keeps both as lists. */
 function work(
   p: LearnerProgress,
   who: ReturnType<typeof learnerWords>,
   title: string,
+  /** The line under the bars, after "That is from N answers." */
+  checks: string,
 ): EmailBlock[] {
   const minutes = Math.max(1, Math.round(p.minutes));
-  const time =
-    p.days > 1
-      ? `${count(minutes, "minute")} over ${count(p.days, "day")}`
-      : count(minutes, "minute");
+  const over = p.days > 1 ? `over ${count(p.days, "day")}` : undefined;
+  const plural = (n: number, one: string) => (n === 1 ? one : `${one}s`);
+  // "41 right" (founder's open choice, 2026-12-07): drop `right` here to
+  // take it out of both parts.
+  const right = `${p.correct.toLocaleString("en-US")} right`;
   return [
     { section: { kicker: "The work so far", title } },
     {
-      list: [
-        `${count(p.answers, "answer")}, ${p.correct.toLocaleString("en-US")} right`,
-        time,
-        `${count(p.skills, "skill")} practiced`,
+      stats: [
+        {
+          value: p.answers.toLocaleString("en-US"),
+          label: plural(p.answers, "answer"),
+          note: right,
+          text: [count(p.answers, "answer"), right].join(", "),
+        },
+        {
+          value: minutes.toLocaleString("en-US"),
+          label: plural(minutes, "minute"),
+          note: over,
+          text: [count(minutes, "minute"), over].filter(Boolean).join(" "),
+        },
+        {
+          value: p.skills.toLocaleString("en-US"),
+          label: plural(p.skills, "skill"),
+          note: "practiced",
+          text: `${count(p.skills, "skill")} practiced`,
+        },
       ],
     },
     ...(p.practiced.length ? [`Practiced most: ${series(p.practiced)}.`] : []),
     ...(p.levels.length
       ? [
-          `${who.own ? "Your" : who.their.replace(/^the/, "The")} level in each part of math:`,
+          `Where ${who.own ? "you are" : `${who.name} is`} working now:`,
           {
-            list: p.levels.map(
+            levels: levelPicture(
+              p,
               (l) =>
-                `${l.area}: ${l.level}${l.from ? `, up from ${l.from} on the first day` : ""}`,
+                `${l.title}: ${l.level}${l.from ? `, up from ${l.from} on the first day` : ""}`,
             ),
           },
-          `From ${count(p.answers, "answer")}. It sharpens with every one.`,
+          `That is from ${count(p.answers, "answer")}. ${checks}`,
         ]
       : []),
   ];
@@ -791,6 +813,9 @@ function progressNote(
             p,
             who,
             who.own ? "What you have done" : `What ${who.name} has done`,
+            who.own
+              ? "AMP checks your level with every one, so the more you do, the better each lesson fits."
+              : `AMP checks ${who.their} level with every one, so the more ${who.name} does, the better each lesson fits.`,
           )
         : []),
       {
@@ -868,6 +893,7 @@ function trialEnd(
             p,
             who,
             who.own ? "What you reached" : `What ${who.name} reached`,
+            `${content.prospect ? "With a plan, AMP" : "AMP"} keeps checking ${who.own ? "your" : who.their} level with every answer.`,
           )
         : []),
       {

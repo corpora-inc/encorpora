@@ -12,6 +12,7 @@
  * no tracking pixel, no redirecting links, no analytics parameters.
  */
 import { brand, brandTitle } from "../brand.js";
+import type { AreaId } from "../curriculum/areas.js";
 
 /** A link the reader acts on: `label` in HTML, the URL itself in plain text. */
 export interface EmailLink {
@@ -38,6 +39,11 @@ export interface EmailLink {
  * - `rows` is a list of named links ("More about AMP"): a bold label, one
  *   line and the link's label. In plain text, "Label: line" and the URL. A
  *   row may have no link.
+ * - `stats` is a strip of large numbers, each with a small label and an
+ *   optional second line. In plain text, a list of each one's `text`.
+ * - `levels` is the level by area as a picture (`EmailLevels`): one bar per
+ *   area on a shared grade axis, drawn with table cells so it shows with
+ *   images off. In plain text, and to a screen reader, each row's `words`.
  */
 export type EmailBlock =
   | string
@@ -47,7 +53,49 @@ export type EmailBlock =
   | { lines: readonly string[] }
   | { list: readonly string[] }
   | { section: { kicker: string; title?: string } }
-  | { rows: readonly EmailRow[] };
+  | { rows: readonly EmailRow[] }
+  | { stats: readonly EmailStat[] }
+  | { levels: EmailLevels };
+
+/** One number in a `stats` strip: "52" over "answers" and "41 right". */
+export interface EmailStat {
+  value: string;
+  label: string;
+  note?: string;
+  /** The stat in plain text: "52 answers, 41 right". */
+  text: string;
+}
+
+/**
+ * The level by area, as the app's level by area draws it
+ * (web features/learners/AreaRows.tsx): each area's likely range as a band
+ * in the area's hue and the best guess as a mark, on one grade axis. Every
+ * position is a fraction of the axis, 0 to 1; the caller fits the scale.
+ */
+export interface EmailLevels {
+  rows: readonly EmailLevelRow[];
+  /** The axis's grade labels, under the bars. */
+  ticks: readonly { at: number; label: string }[];
+}
+export interface EmailLevelRow {
+  area: AreaId;
+  title: string;
+  /** The level in words, at the row's right: "Grade 4". */
+  level: string;
+  /** A small line under it: "up from Grade 3". */
+  note?: string;
+  /** The likely range's band. */
+  range: readonly [from: number, to: number];
+  /** The best guess. */
+  at: number;
+  /** An earlier level, drawn as a quiet mark. */
+  then?: number;
+  /** Too few answers behind it: band and mark drawn hollow, as the app
+   * draws an estimate. */
+  estimated: boolean;
+  /** The row in words: the plain text and the screen reader's label. */
+  words: string;
+}
 
 /** One named link in a `rows` block. */
 export interface EmailRow {
@@ -154,6 +202,67 @@ export const EMAIL_COLORS: Record<"light" | "dark", Record<Role, string>> = {
   },
 };
 
+/**
+ * Each area's hue in the level picture: the app's `[data-strand=<area>]`
+ * colour (web theme.css, `AreaRows`), from `src/web/ui/tokens.css`
+ * (tests/email.test.ts holds them equal). Literal hex: a mail has no CSS
+ * variables.
+ */
+export const EMAIL_AREA_TOKENS: Record<AreaId, string> = {
+  number: "strand-number",
+  algebra: "strand-algebra",
+  geometry: "strand-geometry",
+  measurement: "strand-measurement",
+  data: "strand-data",
+};
+export const EMAIL_AREA_COLORS: Record<
+  "light" | "dark",
+  Record<AreaId, string>
+> = {
+  light: {
+    number: "#3f6fa8",
+    algebra: "#1f5f55",
+    geometry: "#3a8569",
+    measurement: "#5f8228",
+    data: "#2a8080",
+  },
+  dark: {
+    number: "#86ade3",
+    algebra: "#8bd1b5",
+    geometry: "#83cdac",
+    measurement: "#abcb6e",
+    data: "#70cccc",
+  },
+};
+
+/** `a` over `b` at `t` (0 to 1), as CSS `color-mix(in srgb, a t, b)`. */
+function mix(a: string, b: string, t: number) {
+  const channel = (hex: string, i: number) =>
+    parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return `#${[0, 1, 2]
+    .map((i) =>
+      Math.round(channel(a, i) * t + channel(b, i) * (1 - t))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
+/** The level picture's fills in one theme, mixed over the card as the app's
+ * bar mixes over its surface (ui/level-range/LevelRange.module.css): the
+ * rail a whisper of ink, the band the area's hue at 40%, the mark the hue,
+ * an earlier level's mark the muted text at 50%. */
+function chartColors(theme: "light" | "dark") {
+  const c = EMAIL_COLORS[theme];
+  const hues = EMAIL_AREA_COLORS[theme];
+  return {
+    rail: mix(c.ink, c.card, theme === "light" ? 0.08 : 0.12),
+    then: mix(c.muted, c.card, 0.5),
+    band: (area: AreaId) => mix(hues[area], c.card, 0.4),
+    mark: (area: AreaId) => hues[area],
+  };
+}
+
 /** The app's type: system sans for reading, the display serif for headings
  * (`--font-display`), and a monospace for codes. */
 const SANS =
@@ -223,6 +332,10 @@ function textOf(block: EmailBlock): string {
           `${label}: ${line}${link ? `\n${link.url}` : ""}`,
       )
       .join("\n\n");
+  if ("stats" in block)
+    return block.stats.map(({ text }) => `- ${text}`).join("\n\n");
+  if ("levels" in block)
+    return block.levels.rows.map(({ words }) => `- ${words}`).join("\n\n");
   return block.list.map((item) => `- ${item}`).join("\n\n");
 }
 
@@ -306,9 +419,238 @@ function htmlOf(block: EmailBlock, small: boolean, first = false): string {
           `<p class="amp-ink" style="margin:0 0 14px;font-family:${SANS};font-size:15px;line-height:1.55;color:${c.ink};"><strong>${escape(label)}</strong> &middot; ${escape(line)}${link ? ` <a href="${escape(safeUrl(link.url))}" class="amp-link" style="color:${c.link};font-weight:600;text-decoration:underline;white-space:nowrap;">${escape(link.label)}</a>` : ""}</p>`,
       )
       .join("\n");
+  if ("stats" in block) return statsHtml(block.stats);
+  if ("levels" in block) return levelsHtml(block.levels);
   return `<ul class="${ink}" style="margin:0 0 16px;padding:0 0 0 22px;font-family:${SANS};font-size:${small ? 13 : 16}px;line-height:1.6;color:${color};">${block.list
     .map((item) => `<li style="margin:0 0 8px;">${rich(item, c.link)}</li>`)
     .join("")}</ul>`;
+}
+
+/** The stats strip: one cell per number, its label and note under it. */
+function statsHtml(stats: readonly EmailStat[]): string {
+  const c = EMAIL_COLORS.light;
+  const width = `${Math.floor(100 / stats.length)}%`;
+  const cells = stats
+    .map(
+      ({ value, label, note }, i) =>
+        `<td width="${width}" valign="top" style="width:${width};padding:0 ${i === stats.length - 1 ? 0 : 12}px 0 0;vertical-align:top;"><p class="amp-ink" style="margin:0;font-family:${SERIF};font-size:32px;line-height:38px;font-weight:600;color:${c.ink};">${escape(value)}</p><p class="amp-ink" style="margin:2px 0 0;font-family:${SANS};font-size:14px;line-height:19px;color:${c.ink};">${escape(label)}</p>${note ? `<p class="amp-muted" style="margin:0;font-family:${SANS};font-size:13px;line-height:18px;color:${c.muted};">${escape(note)}</p>` : ""}</td>`,
+    )
+    .join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:4px 0 20px;border-collapse:separate;"><tr>${cells}</tr></table>`;
+}
+
+/** The best guess's mark, as a share of the axis: about 8 px at 320 and
+ * 16 px at 600, the app's dot. Never past an end. */
+const MARK = 0.03;
+const markAt = (at: number) => {
+  const from = Math.min(1 - MARK, Math.max(0, at - MARK / 2));
+  return [from, from + MARK] as const;
+};
+const pct = (share: number) => `${(share * 100).toFixed(2)}%`;
+/** A cell exactly `px` tall in every client, Outlook's line box included. */
+const tall = (px: number) =>
+  `height:${px}px;font-size:1px;line-height:${px}px;mso-line-height-rule:exactly;`;
+
+type Fill = "none" | "rail" | "band" | "mark" | "then";
+
+/** One area's bar: three rows of cells over one set of columns. The middle
+ * row is the rail with the band; the marks run through all three, so they
+ * stand above and below the rail as the app's dot does. */
+function levelBar(row: EmailLevelRow): string {
+  const k = chartColors("light");
+  const c = EMAIL_COLORS.light;
+  const a = row.area;
+  const clamp = (x: number) => Math.min(1, Math.max(0, x));
+  const [from, to] = [clamp(row.range[0]), clamp(row.range[1])];
+  const mark = markAt(row.at);
+  const then = row.then === undefined ? null : markAt(row.then);
+  const inside = (x: number, [lo, hi]: readonly [number, number]) =>
+    x > lo && x < hi;
+  const cuts = [
+    ...new Set(
+      [0, 1, from, to, ...mark, ...(then ?? [])].map(
+        (x) => Math.round(clamp(x) * 10_000) / 10_000,
+      ),
+    ),
+  ].sort((x, y) => x - y);
+  const columns: { width: number; fill: Fill }[] = [];
+  for (let i = 1; i < cuts.length; i++) {
+    const width = cuts[i]! - cuts[i - 1]!;
+    if (width < 0.0005) continue;
+    const mid = (cuts[i]! + cuts[i - 1]!) / 2;
+    const fill: Fill = inside(mid, mark)
+      ? "mark"
+      : then && inside(mid, then)
+        ? "then"
+        : inside(mid, [from, to])
+          ? "band"
+          : "rail";
+    const last = columns.at(-1);
+    if (last && last.fill === fill && fill !== "band") last.width += width;
+    else columns.push({ width, fill });
+  }
+  // Whole hundredths of a percent that add up to exactly 100%.
+  let used = 0;
+  const widths = columns.map(({ width }, i) => {
+    const share =
+      i === columns.length - 1 ? 1 - used : Math.round(width * 10_000) / 10_000;
+    used += share;
+    return pct(share);
+  });
+  const hollow = row.estimated;
+  const edge = `2px solid ${k.mark(a)}`;
+  const last = columns.length - 1;
+  const firstBand = columns.findIndex(({ fill }) => fill === "band");
+  const lastBand =
+    columns.length -
+    1 -
+    [...columns].reverse().findIndex(({ fill }) => fill === "band");
+  // The middle row: every column, with its width.
+  const middle = columns
+    .map(({ fill }, i) => {
+      const round =
+        i === 0 && i === last
+          ? "border-radius:5px;"
+          : i === 0
+            ? "border-radius:5px 0 0 5px;"
+            : i === last
+              ? "border-radius:0 5px 5px 0;"
+              : "";
+      const w = `width="${widths[i]}"`;
+      const ws = `width:${widths[i]};`;
+      if (fill === "rail" || fill === "then")
+        return `<td ${w} class="amp-c-${fill}" bgcolor="${k[fill]}" style="${ws}${tall(10)}background-color:${k[fill]};${round}">&nbsp;</td>`;
+      if (fill === "band")
+        return hollow
+          ? `<td ${w} class="amp-c-dash-${a}" bgcolor="${c.card}" style="${ws}${tall(6)}background-color:${c.card};border-top:2px dashed ${k.mark(a)};border-bottom:2px dashed ${k.mark(a)};${i === firstBand ? `border-left:2px solid ${k.mark(a)};` : ""}${i === lastBand ? `border-right:2px solid ${k.mark(a)};` : ""}">&nbsp;</td>`
+          : `<td ${w} class="amp-c-band-${a}" bgcolor="${k.band(a)}" style="${ws}${tall(10)}background-color:${k.band(a)};${round}">&nbsp;</td>`;
+      return hollow
+        ? `<td ${w} class="amp-c-hollow-${a}" bgcolor="${c.card}" style="${ws}${tall(10)}background-color:${c.card};border-left:${edge};border-right:${edge};">&nbsp;</td>`
+        : `<td ${w} class="amp-c-mark-${a}" bgcolor="${k.mark(a)}" style="${ws}${tall(10)}background-color:${k.mark(a)};">&nbsp;</td>`;
+    })
+    .join("");
+  // The rows above and below: the marks' ends, the rest one empty cell.
+  const cap = (top: boolean) => {
+    const cells: string[] = [];
+    let empty = 0;
+    const flush = () => {
+      if (empty)
+        cells.push(
+          `<td${empty > 1 ? ` colspan="${empty}"` : ""} style="${tall(4)}">&nbsp;</td>`,
+        );
+      empty = 0;
+    };
+    for (const { fill } of columns) {
+      if (fill !== "mark" && fill !== "then") {
+        empty += 1;
+        continue;
+      }
+      flush();
+      const round = top
+        ? "border-radius:4px 4px 0 0;"
+        : "border-radius:0 0 4px 4px;";
+      if (fill === "then")
+        cells.push(
+          `<td class="amp-c-then" bgcolor="${k.then}" style="${tall(4)}background-color:${k.then};${round}">&nbsp;</td>`,
+        );
+      else if (hollow)
+        cells.push(
+          `<td class="amp-c-hollow-${a}" bgcolor="${c.card}" style="${tall(2)}background-color:${c.card};border-left:${edge};border-right:${edge};${top ? `border-top:${edge};` : `border-bottom:${edge};`}${round}">&nbsp;</td>`,
+        );
+      else
+        cells.push(
+          `<td class="amp-c-mark-${a}" bgcolor="${k.mark(a)}" style="${tall(4)}background-color:${k.mark(a)};${round}">&nbsp;</td>`,
+        );
+    }
+    flush();
+    return `<tr>${cells.join("")}</tr>`;
+  };
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;">${cap(true)}<tr>${middle}</tr>${cap(false)}</table>`;
+}
+
+/** The grade labels under the bars: each centred on its grade in a cell
+ * of its own, the ends held to the edges, empty cells between. */
+function levelAxis(ticks: EmailLevels["ticks"]): string {
+  const c = EMAIL_COLORS.light;
+  const sorted = [...ticks].sort((x, y) => x.at - y.at);
+  const cells: { from: number; to: number; label?: string; align?: string }[] =
+    [];
+  let at = 0;
+  sorted.forEach(({ at: p, label }, i) => {
+    const gaps = [sorted[i - 1], sorted[i + 1]]
+      .filter((t) => t !== undefined)
+      .map((t) => Math.abs(t.at - p));
+    const half = Math.min(0.12, ...gaps.map((g) => g / 2));
+    const align = p <= 0.001 ? "left" : p >= 0.999 ? "right" : "center";
+    const from = align === "left" ? 0 : align === "right" ? 1 - half : p - half;
+    const to = align === "left" ? half : align === "right" ? 1 : p + half;
+    if (from > at + 0.0005) cells.push({ from: at, to: from });
+    cells.push({ from, to, label, align });
+    at = to;
+  });
+  if (at < 0.9995) cells.push({ from: at, to: 1 });
+  let used = 0;
+  return `<table role="presentation" aria-hidden="true" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 20px;border-collapse:separate;"><tr>${cells
+    .map(({ from, to, label, align }, i) => {
+      const share =
+        i === cells.length - 1
+          ? 1 - used
+          : Math.round((to - from) * 10_000) / 10_000;
+      used += share;
+      const w = pct(share);
+      return label === undefined
+        ? `<td width="${w}" style="width:${w};font-size:1px;line-height:1px;">&nbsp;</td>`
+        : `<td width="${w}" align="${align}" class="amp-muted" style="width:${w};padding:0;font-family:${SANS};font-size:12px;line-height:16px;font-weight:600;color:${c.muted};text-align:${align};white-space:nowrap;">${escape(label)}</td>`;
+    })
+    .join("")}</tr></table>`;
+}
+
+/** The level by area: a row per area (its name, its level in words, its
+ * bar), then the axis. Each row reads to a screen reader as its words. */
+function levelsHtml({ rows, ticks }: EmailLevels): string {
+  const c = EMAIL_COLORS.light;
+  const head = `font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${c.ink};vertical-align:top;`;
+  return `${rows
+    .map(
+      (row) =>
+        `<table role="img" aria-label="${escape(row.words)}" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 12px;border-collapse:separate;"><tr><td class="amp-ink" style="padding:0 12px 4px 0;${head}">${escape(row.title)}</td><td class="amp-ink" align="right" style="padding:0 0 4px;${head}text-align:right;white-space:nowrap;">${escape(row.level)}${row.note ? `<br><span class="amp-muted" style="font-size:12px;line-height:16px;font-weight:400;color:${c.muted};">${escape(row.note)}</span>` : ""}</td></tr><tr><td colspan="2" style="padding:0;">${levelBar(row)}</td></tr></table>`,
+    )
+    .join("\n")}\n${levelAxis(ticks)}`;
+}
+
+/** The level picture's dark fills, for the areas a mail draws, the same
+ * three ways `styleSheet` reaches dark mode. Only a mail with a picture
+ * carries them, so every other mail's bytes are unchanged. */
+function chartSheet(areas: readonly AreaId[]) {
+  const d = EMAIL_COLORS.dark;
+  const k = chartColors("dark");
+  const fills: [string, string][] = [
+    [".amp-c-rail", k.rail],
+    [".amp-c-then", k.then],
+    ...areas.flatMap((a): [string, string][] => [
+      [`.amp-c-band-${a}`, k.band(a)],
+      [`.amp-c-mark-${a}`, k.mark(a)],
+      [`.amp-c-dash-${a}`, d.card],
+      [`.amp-c-hollow-${a}`, d.card],
+    ]),
+  ];
+  const edges = areas.map(
+    (a) =>
+      `.amp-c-dash-${a},.amp-c-hollow-${a}{border-color:${k.mark(a)}!important;}`,
+  );
+  const dark = fills
+    .map(([cls, fill]) => `${cls}{background-color:${fill}!important;}`)
+    .join("");
+  return [
+    `@media (prefers-color-scheme:dark){${dark}${edges.join("")}}`,
+    edges.map((rule) => `[data-ogsc] ${rule}`).join(""),
+    fills
+      .map(
+        ([cls, fill]) =>
+          `[data-ogsb] ${cls}{background-color:${fill}!important;}`,
+      )
+      .join(""),
+  ].join("\n");
 }
 
 /** Dark mode where the client honours it (Apple Mail, iOS Mail, Outlook for
@@ -316,7 +658,7 @@ function htmlOf(block: EmailBlock, small: boolean, first = false): string {
  * that invert colours themselves (the Gmail app) get a layout whose every
  * colour is a solid fill, which inverts cleanly. Phone padding for clients
  * that read media queries. */
-function styleSheet() {
+function styleSheet(extra: string) {
   const d = EMAIL_COLORS.dark;
   const dark = (prefix: string) =>
     [
@@ -343,6 +685,7 @@ function styleSheet() {
     dark("[data-ogsc] ").replace(/background-color:[^!]+!important;/g, ""),
     `[data-ogsb] .amp-page{background-color:${d.page}!important;}[data-ogsb] .amp-card{background-color:${d.card}!important;}[data-ogsb] .amp-button{background-color:${d.button}!important;}[data-ogsb] .amp-code{background-color:${d.code}!important;}[data-ogsb] .amp-hero{background-color:${d.hero}!important;}[data-ogsb] .amp-hero-button{background-color:${d.heroButton}!important;}`,
     "@media (max-width:480px){.amp-gutter{padding:16px 8px!important;}.amp-inner{padding:24px 20px 8px!important;}.amp-hero-pad{padding:28px 20px 24px!important;}}",
+    ...(extra ? [extra] : []),
   ].join("\n");
 }
 
@@ -353,6 +696,13 @@ export function renderEmail(content: EmailContent): Email {
   if (hero && heading) throw new Error("An email has a hero or a heading");
   const c = EMAIL_COLORS.light;
   const mark = new URL(EMAIL_MARK_PATH, safeUrl(origin)).href;
+  // The areas any level picture draws, for its dark fills.
+  const pictures = body.flatMap((block) =>
+    typeof block === "object" && "levels" in block ? [block.levels] : [],
+  );
+  const charted = [
+    ...new Set(pictures.flatMap(({ rows }) => rows.map(({ area }) => area))),
+  ];
   const preheader = (
     content.preheader ??
     hero?.body[0] ??
@@ -378,7 +728,7 @@ export function renderEmail(content: EmailContent): Email {
 <title>${escape(subject)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
 <style>
-${styleSheet()}
+${styleSheet(pictures.length ? chartSheet(charted) : "")}
 </style>
 </head>
 <body class="amp-page" style="margin:0;padding:0;width:100%;background-color:${c.page};-webkit-text-size-adjust:100%;text-size-adjust:100%;">

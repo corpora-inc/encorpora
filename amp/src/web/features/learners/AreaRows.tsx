@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { areaEstimate, FEW_ANSWERS } from "../../../learning/area-levels";
 import {
   fitScale,
   LevelAxis,
@@ -36,15 +37,7 @@ export type AreaRow = {
   checked: AreaChecked | null;
 };
 
-/** Fewer answers than this behind an area's level: drawn as an estimate. */
-const FEW_ANSWERS = 10;
-
-const estimate = (level: AreaLevel): Estimate => ({
-  level: level.level,
-  sd: Math.max(0.1, (level.high - level.low) / 4),
-  low: level.low,
-  high: level.high,
-});
+const estimate = (level: AreaLevel): Estimate => areaEstimate(level);
 /** Whole grades in short words: "Gr 3–4", "K–Gr 1", "Gr 8–Alg 1". */
 export const gradeSpan = (from: number, to: number) => {
   const [a, b] = [Math.round(from), Math.round(to)];

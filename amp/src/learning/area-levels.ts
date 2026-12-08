@@ -29,6 +29,19 @@ export function dashboardLevel(
   return { level: estimate.level, low, high, answered: estimate.answered };
 }
 
+/** Fewer answers than this behind an area's level: drawn as an estimate
+ * (the app's level by area and the automatic mail's picture alike). */
+export const FEW_ANSWERS = 10;
+
+/** An area's level as a bar draws it (web ui/level-range `Estimate`): the
+ * best guess, a width from the likely range, and the range itself. */
+export const areaEstimate = (level: DashboardLevel) => ({
+  level: level.level,
+  sd: Math.max(0.1, (level.high - level.low) / 4),
+  low: level.low,
+  high: level.high,
+});
+
 /** Each area's level from the engine's strands (`strandAreas` through
  * `areaOf`'s table): the answered-weighted mean of the level and of each end
  * of the likely range over the area's strands with answers, and their
@@ -69,4 +82,3 @@ export function areaLevels(
     }),
   ) as Record<AreaId, DashboardLevel | null>;
 }
-

@@ -10,6 +10,8 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
+  EMAIL_AREA_COLORS,
+  EMAIL_AREA_TOKENS,
   EMAIL_COLORS,
   EMAIL_MARK_PATH,
   EMAIL_TOKENS,
@@ -220,6 +222,25 @@ test("the layout's colours are AMP's role tokens", () => {
         `${theme} ${role} is --color-${names[theme]}`,
       );
     }
+  // The level picture's area hues: each area's `[data-strand]` colour.
+  for (const [area, name] of Object.entries(EMAIL_AREA_TOKENS))
+    for (const theme of ["light", "dark"] as const)
+      assert.equal(
+        EMAIL_AREA_COLORS[theme][area as keyof typeof EMAIL_AREA_TOKENS],
+        new RegExp(`--color-${name}:\\s*(#[0-9a-f]+);`).exec(
+          themes[theme],
+        )?.[1],
+        `${theme} ${area} is --color-${name}`,
+      );
+  const strandCss = read("src/web/theme.css");
+  for (const [area, name] of Object.entries(EMAIL_AREA_TOKENS))
+    assert.match(
+      strandCss,
+      new RegExp(
+        `\\[data-strand="${area}"\\][^{]*\\{\\s*--strand: var\\(--color-${name}\\);`,
+      ),
+      `${area} is drawn in --color-${name}`,
+    );
 });
 
 test("the sign-up code email shows the code and needs no link", () => {
@@ -606,9 +627,11 @@ test("automatic mail keeps its copy rules", () => {
     "- 47 minutes over 4 days",
     "- 9 skills practiced",
     "Practiced most: Comparing fractions, Recognizing equivalent fractions and Fractions on a number line.",
-    "Maya’s level in each part of math:",
-    "- Operations: Grade 4, up from Grade 3 on the first day",
-    "- Fractions: Grade 4\n",
+    "Where Maya is working now:",
+    "- Number & operations: Grade 4, up from Grade 3 on the first day",
+    "- Geometry: Grade 3\n",
+    "- Measurement: Grade 4\n",
+    "That is from 52 answers. AMP checks Maya’s level with every one, so the more Maya does, the better each lesson fits.",
     "Every answer tells AMP where Maya really is",
     "Maya has 48 free problems left.",
     "Continuous assessment: every answer updates Maya’s level in each part of math.",
@@ -657,7 +680,9 @@ test("automatic mail keeps its copy rules", () => {
     "Maya has used all 100 free problems.",
     "Choose a plan:\nhttps://amp.corpora.inc/account/plans",
     "- 100 answers, 81 right",
-    "- Fractions: Grade 5, up from Grade 4 on the first day",
+    "- Algebra: Grade 4, up from Grade 3 on the first day",
+    "- Data & probability: Grade 5\n",
+    "That is from 100 answers. With a plan, AMP keeps checking Maya’s level with every answer.",
     "Practice in AMP pauses here. A plan picks up right where Maya stopped.",
     "Infinite, personalized workbooks",
     "$599\u00a0a\u00a0year or $59\u00a0a\u00a0month.",

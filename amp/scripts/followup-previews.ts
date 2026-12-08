@@ -16,7 +16,9 @@ import {
 import type {
   FirstSession,
   LearnerProgress,
+  ProgressArea,
 } from "../src/parent-followup/summary.js";
+import { levelName } from "../src/learning/practice-profiles.js";
 import type { PlanOffers } from "../src/parent-followup/offers.js";
 
 const origin = "https://amp.corpora.inc";
@@ -39,7 +41,27 @@ export const sampleSession: FirstSession = {
   ],
 };
 
-/** A learner halfway through the free start, and at its end. Synthetic. */
+/** An area's level for a fixture: the best guess, the likely range and the
+ * answers behind it, with the first day's level when it rose a grade. */
+const area = (
+  id: ProgressArea["area"],
+  title: string,
+  [level, low, high]: [number, number, number],
+  answered: number,
+  then: number | null = null,
+): ProgressArea => ({
+  area: id,
+  title,
+  level: levelName(level),
+  from: then === null ? null : levelName(then),
+  estimate: { level, low, high, answered },
+  then,
+});
+
+/** A learner halfway through the free start, and at its end; an adult
+ * learning for themself, halfway and at the end. Synthetic. Three areas
+ * (one risen, one with too few answers to be more than an estimate), then
+ * all five (three risen), then an adult's two and five, wider apart. */
 export const sampleProgress: LearnerProgress = {
   answers: 52,
   correct: 41,
@@ -52,10 +74,11 @@ export const sampleProgress: LearnerProgress = {
     "Fractions on a number line",
   ],
   levels: [
-    { area: "Operations", level: "Grade 4", from: "Grade 3" },
-    { area: "Fractions", level: "Grade 4", from: null },
-    { area: "Geometry", level: "Grade 3", from: null },
+    area("number", "Number & operations", [4.2, 3.4, 4.9], 30, 3.1),
+    area("geometry", "Geometry", [3.1, 2.3, 3.9], 14),
+    area("measurement", "Measurement", [3.6, 2.4, 4.7], 8),
   ],
+  overall: { level: 3.8, low: 3.2, high: 4.4, answered: 52 },
 };
 const finished: LearnerProgress = {
   ...sampleProgress,
@@ -65,10 +88,38 @@ const finished: LearnerProgress = {
   days: 9,
   skills: 17,
   levels: [
-    { area: "Operations", level: "Grade 4", from: "Grade 3" },
-    { area: "Fractions", level: "Grade 5", from: "Grade 4" },
-    { area: "Geometry", level: "Grade 4", from: "Grade 3" },
+    area("number", "Number & operations", [4.6, 4.0, 5.2], 38, 3.1),
+    area("algebra", "Algebra", [4.1, 3.3, 4.9], 18, 3.2),
+    area("geometry", "Geometry", [4.0, 3.4, 4.7], 22, 3.3),
+    area("measurement", "Measurement", [3.4, 2.6, 4.3], 14),
+    area("data", "Data & probability", [5.0, 3.7, 6.2], 8),
   ],
+  overall: { level: 4.3, low: 3.8, high: 4.8, answered: 100 },
+};
+const adultHalfway: LearnerProgress = {
+  ...sampleProgress,
+  practiced: [
+    "Solving linear equations",
+    "Slope as a rate of change",
+    "Operations with integers",
+  ],
+  levels: [
+    area("number", "Number & operations", [8.2, 7.4, 9.0], 24),
+    area("algebra", "Algebra", [9.3, 8.4, 10.4], 28, 8.2),
+  ],
+  overall: { level: 8.8, low: 8.1, high: 9.5, answered: 52 },
+};
+const adultFinished: LearnerProgress = {
+  ...finished,
+  practiced: adultHalfway.practiced,
+  levels: [
+    area("number", "Number & operations", [8.4, 7.8, 9.0], 30),
+    area("algebra", "Algebra", [9.6, 8.9, 10.4], 34, 8.2),
+    area("geometry", "Geometry", [8.0, 7.1, 8.9], 16),
+    area("measurement", "Measurement", [7.2, 6.0, 8.4], 12),
+    area("data", "Data & probability", [6.1, 4.6, 7.5], 8),
+  ],
+  overall: { level: 8.5, low: 8.0, high: 9.0, answered: 100 },
 };
 /** Synthetic plans on sale, priced like the code's own example
  * (web features/plans/price-words.ts): never the configured price. */
@@ -280,7 +331,7 @@ export function followupPreviews(): {
     {
       id: "followup-progress-myself",
       title: "Progress · myself, own learner · no program",
-      content: { ...myself, progress: sampleProgress, freeLeft: 48 },
+      content: { ...myself, progress: adultHalfway, freeLeft: 48 },
     },
     {
       id: "followup-progress-parent-paying",
@@ -325,7 +376,7 @@ export function followupPreviews(): {
       id: "followup-trial-end-myself",
       title:
         "Free start finished · myself, own learner · card plans (synthetic price)",
-      content: { ...myself, progress: finished },
+      content: { ...myself, progress: adultFinished },
     },
   ].map(({ id, title, content }) => ({
     id,

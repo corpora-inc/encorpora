@@ -1,6 +1,11 @@
 import type { Pool, PoolClient } from "pg";
 import { skills, skillTitle } from "../curriculum/catalog.js";
-import { strandAreas } from "../curriculum/areas.js";
+import { areas, strandAreas, type AreaId } from "../curriculum/areas.js";
+import {
+  areaLevels,
+  dashboardLevel,
+  type DashboardLevel,
+} from "../learning/area-levels.js";
 import { levelName } from "../learning/practice-profiles.js";
 
 /** The first session's facts for its note: answers, how many right, active
@@ -82,13 +87,31 @@ export async function firstSession(
   };
 }
 
+/** One area of math in a learner's progress: its level in words, the
+ * numbers its bar is drawn from (`areaLevels`, as the app's level by area
+ * reads them), and where it stood after the first day of practice when it has
+ * risen a grade or more since. */
+export interface ProgressArea {
+  area: AreaId;
+  /** "Number & operations" (curriculum/areas.ts). */
+  title: string;
+  /** "Grade 4". */
+  level: string;
+  /** The first day's level in words, when it has risen since; else null. */
+  from: string | null;
+  /** The best guess, the likely range and the answers behind it. */
+  estimate: DashboardLevel;
+  /** The first day's level on the grade axis, when `from` is set. */
+  then: number | null;
+}
+
 /** A learner's work so far, for the progress note and the free-start-finished
  * note: the first session's facts over every answer, the days practiced, the
- * skills practiced, and the level in each strand answered with where it
- * stood after the first day of practice when it has risen since (never a
- * fall: a level settling lower is the estimate learning, as at the
- * checkpoints, server/checkpoint.ts). All read from the learner's own
- * records: attempts, active time, the first and latest level days. */
+ * skills practiced, and the level in each area answered with where it stood
+ * after the first day of practice when it has risen since (never a fall: a
+ * level settling lower is the estimate learning, as at the checkpoints,
+ * server/checkpoint.ts). All read from the learner's own records: attempts,
+ * active time, the first and latest level days. */
 export interface LearnerProgress {
   answers: number;
   correct: number;
@@ -99,13 +122,20 @@ export interface LearnerProgress {
   skills: number;
   /** The three skills answered most, by name. */
   practiced: string[];
-  /** "Fractions: Grade 4", in the five areas' order; `from` the first day's
-   * level when the level has risen a grade or more since. */
-  levels: { area: string; level: string; from: string | null }[];
+  /** The areas with answers, in the five areas' order. */
+  levels: ProgressArea[];
+  /** The overall level, which the app's scale also holds; null before an
+   * answer. */
+  overall: DashboardLevel | null;
 }
 
 const titleOf = (id: string) =>
   skills.find((skill) => skill.id === id)?.title ?? skillTitle(id);
+
+type StoredFrontier = {
+  overall?: Parameters<typeof dashboardLevel>[0];
+  strands?: Parameters<typeof areaLevels>[0];
+};
 
 export async function learnerProgress(
   db: Pool | PoolClient,
@@ -131,8 +161,8 @@ export async function learnerProgress(
     [learnerId],
   );
   const level = await db.query<{
-    first: LevelFrontier | null;
-    latest: LevelFrontier | null;
+    first: StoredFrontier | null;
+    latest: StoredFrontier | null;
     spans: boolean;
   }>(
     `SELECT (SELECT frontier FROM amp_level_days WHERE learner_id=$1 ORDER BY day LIMIT 1) AS first,
@@ -142,21 +172,30 @@ export async function learnerProgress(
   );
   const row = work.rows[0]!;
   const ids = bySkill.rows.map((skill) => skill.id);
-  const latest = level.rows[0]?.latest?.strands ?? {};
-  const first = level.rows[0]?.spans
-    ? (level.rows[0]?.first?.strands ?? {})
-    : {};
-  const levels = answeredStrands(ids, latest).map((strand) => {
-    const now = latest[strand]!.level!;
-    const then = first[strand]?.level;
-    return {
-      area: STRAND_TITLES[strand] ?? strand,
-      level: levelName(now),
-      from:
-        typeof then === "number" && Math.round(now) > Math.round(then)
-          ? levelName(then)
-          : null,
-    };
+  const stored = level.rows[0];
+  // Each area as the app reads it: the answered-weighted mean of its
+  // strands, from the stored estimates (level, likely range, answers).
+  const areaOf = (strand: string) => strandAreas[strand];
+  const latest = areaLevels(stored?.latest?.strands ?? {}, areaOf);
+  const first = stored?.spans
+    ? areaLevels(stored.first?.strands ?? {}, areaOf)
+    : null;
+  const levels = areas.flatMap(({ id, title }): ProgressArea[] => {
+    const now = latest[id];
+    if (!now) return [];
+    const then = first?.[id]?.level;
+    const rose =
+      typeof then === "number" && Math.round(now.level) > Math.round(then);
+    return [
+      {
+        area: id,
+        title,
+        level: levelName(now.level),
+        from: rose ? levelName(then) : null,
+        estimate: now,
+        then: rose ? then : null,
+      },
+    ];
   });
   return {
     answers: row.answers,
@@ -166,5 +205,6 @@ export async function learnerProgress(
     skills: ids.length,
     practiced: ids.slice(0, 3).map(titleOf),
     levels,
+    overall: dashboardLevel(stored?.latest?.overall),
   };
 }
