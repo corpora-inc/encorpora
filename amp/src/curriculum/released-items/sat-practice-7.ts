@@ -273,10 +273,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.adv.equivalent-expressions"],
       archetypeIds: ["nonlinear.literal"],
       demand: "Solve an equation of reciprocals for one variable",
-      status: "partial",
-      templateIds: ["formula-isolate", "nonlinear-formula-isolate"],
+      status: "covered",
+      templateIds: ["nonlinear-formula-isolate"],
       limitations:
-        "Templates isolate variables in linear formulas or squared quantities; no formula with variables in denominators.",
+        "reciprocal solves a difference or a sum of two reciprocals for the variable in the remaining denominator, with positive values and w greater than t when the terms subtract.",
     },
     {
       section: "Math module 1",

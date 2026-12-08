@@ -243,6 +243,38 @@ def solve(public):
         m = match(r'edges measure '+N+r' cm and '+N+r' cm',p); a,b = Q(m[1]),Q(m[2])
         volume = Q(match(r'has volume '+N+r' cubic centimeters',p)[1]); require(0<a<b,'Increasing corresponding lengths required')
         return str(volume*(b/a)**3)
+    if kind == 'nonlinear-formula-isolate' and 'Which expression equals' in p:
+        envs = [{'u': Q(2), 'v': Q(3), 'w': Q(5), 'x': Q(4), 'y': Q(9), 'n': Q(1), 't': Q(2)},
+                {'u': Q(3), 'v': Q(5), 'w': Q(2), 'x': Q(9), 'y': Q(4), 'n': Q(1), 't': Q(3)},
+                {'u': Q(4), 'v': Q(7), 'w': Q(3), 'x': Q(16), 'y': Q(25), 'n': Q(1), 't': Q(4)}]
+        def at(expr, env):
+            return number_expr(expr, env)
+        asked = match(r'Which expression equals ([a-z])\b', p)[1]
+        if asked == 'v':
+            inside = re.search(r'u=(\d+)\\sqrt\{\\frac\{v\}\{w\}\}', p)
+            outside = re.search(r'u=\\frac\{(\d+)\\sqrt\{v\}\}\{w\}', p)
+            coef_in = re.search(r'u=\\frac\{\\sqrt\{(\d+)v\}\}\{w\}', p)
+            if inside:
+                c = Q(inside[1])
+                target = lambda env: env['w'] * env['u']**2 / c**2
+            elif outside:
+                c = Q(outside[1])
+                target = lambda env: env['u']**2 * env['w']**2 / c**2
+            else:
+                require(coef_in, 'Unrecognized radical formula')
+                c = Q(coef_in[1])
+                target = lambda env: env['u']**2 * env['w']**2 / c
+        elif asked == 'w':
+            found = match(r'\\frac\{(\d+)([xy])\}\{(\d+)([xy])\}=(\d+)\\sqrt\{w\+(\d+)\}', p)
+            num, top, den, bot, coef, added = int(found[1]), found[2], int(found[3]), found[4], int(found[5]), int(found[6])
+            require(num == den * coef and top != bot, 'Shifted radical coefficients')
+            target = lambda env: (env[top] / env[bot])**2 - added
+        else:
+            require(asked == 'n', 'Unexpected isolated letter')
+            found = match(r'\\frac\{(\d+)\}\{n\}=\\frac\{(\d+)\}\{t\}([+-])\\frac\{\2\}\{w\}', p)
+            whole, part, sign = Q(found[1]), Q(found[2]), found[3]
+            target = lambda env: (whole / part) * env['t'] * env['w'] / ((env['w'] + env['t']) if sign == '+' else (env['w'] - env['t']))
+        return only(public, lambda s: tuple(at(s, env) for env in envs), tuple(target(env) for env in envs))
     if kind == 'nonlinear-formula-isolate':
         # Positive assignments are deliberately varied, including nonunit height/mass.
         envs = [{'a':Q(12),'v':Q(54),'h':Q(3),'e':Q(18),'m':Q(4),'p':math.pi},

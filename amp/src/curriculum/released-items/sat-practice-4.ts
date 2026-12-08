@@ -280,10 +280,10 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["nonlinear.literal"],
       demand:
         "Solve an equation with a variable inside a square root for that variable in terms of two others",
-      status: "partial",
+      status: "covered",
       templateIds: ["nonlinear-formula-isolate"],
       limitations:
-        "nonlinear-formula-isolate isolates a squared quantity by taking a root; item requires simplifying a ratio, then squaring to remove a radical.",
+        "radical solves a simplified ratio equal to a coefficient times a square root of the target plus a positive constant, with positive variables.",
     },
     {
       section: "Math module 1",
