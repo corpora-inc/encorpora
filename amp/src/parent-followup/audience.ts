@@ -4,3 +4,33 @@ export const PURCHASED = (account: string) =>
   `(EXISTS(SELECT 1 FROM amp_commerce_orders c WHERE c.account_id=${account} AND c.grant_state IS NOT NULL)
     OR EXISTS(SELECT 1 FROM amp_payment_records r WHERE r.account_id=${account} AND r.status='verified')
     OR EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.account_id=${account} AND g.activated_at IS NOT NULL))`;
+
+/** A learner's newest step (SQL, a learner id expression; a timestamp or
+ * NULL): an attempt in the app or entered from a printed workbook, or a
+ * skip. Two index probes, each one row: the newest attempt
+ * (`amp_attempts_recent_idx`) and the newest skipped problem
+ * (`amp_instances_skipped_idx`; problems are served one at a time, so the
+ * newest skipped is the last skip). */
+export const LEARNER_LAST_STEP = (learner: string) => `GREATEST(
+  (SELECT a.created_at FROM amp_attempts a WHERE a.learner_id=${learner}
+    ORDER BY a.created_at DESC LIMIT 1),
+  (SELECT (i.content->>'skippedAt')::timestamptz FROM amp_instances i WHERE i.learner_id=${learner}
+    AND (i.content->>'skipped')::boolean ORDER BY i.created_at DESC LIMIT 1))`;
+
+/** When an account's real learners last answered (SQL, an account id
+ * expression; a timestamp or NULL): the newest step of any of them. A
+ * practice profile's are not the learner's. The quiet reminders are timed
+ * from it, and stop at a newer one (planner.ts `planReminders`, worker.ts).
+ * A few index probes per learner, never a scan of their answers; a scalar,
+ * so no query reads from a built fragment (tests/adult-grant-readers.test.ts). */
+export const LAST_ACTIVITY = (account: string) =>
+  `(SELECT max(${LEARNER_LAST_STEP("al.id")}) FROM amp_learners al
+    WHERE al.account_id=${account} AND al.deleted_at IS NULL AND NOT al.simulation)`;
+
+/** An education-funds invoice started for the account (SQL, an account id
+ * and its address): a request made signed in, or a named invoice made out
+ * to the address or claimed by the account, unless cancelled. */
+export const INVOICE_STARTED = (account: string, address: string) =>
+  `(EXISTS(SELECT 1 FROM amp_funding_requests r WHERE r.account_id=${account} AND r.status<>'cancelled')
+    OR EXISTS(SELECT 1 FROM amp_funding_invoice_intents i WHERE (i.claimed_account_id=${account}
+      OR lower(i.parent_email)=lower(${address})) AND i.state<>'cancelled'))`;

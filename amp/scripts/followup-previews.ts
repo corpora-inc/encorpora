@@ -309,7 +309,12 @@ export function followupPreviews(): {
       id: "followup-progress-parent-named",
       title:
         "Progress · parent, child learner · name and numbers (notice names the provider) · no program",
-      content: { ...note, progress: sampleProgress, freeLeft: 48 },
+      content: {
+        ...note,
+        progress: sampleProgress,
+        freeLeft: 48,
+        next: "Comparing fractions",
+      },
     },
     {
       id: "followup-progress-parent-named-program",
@@ -320,6 +325,7 @@ export function followupPreviews(): {
         fundsProgram: "az-esa",
         progress: sampleProgress,
         freeLeft: 48,
+        next: "Comparing fractions",
       },
     },
     {
@@ -331,7 +337,12 @@ export function followupPreviews(): {
     {
       id: "followup-progress-myself",
       title: "Progress · myself, own learner · no program",
-      content: { ...myself, progress: adultHalfway, freeLeft: 48 },
+      content: {
+        ...myself,
+        progress: adultHalfway,
+        freeLeft: 48,
+        next: "Solving linear equations",
+      },
     },
     {
       id: "followup-progress-parent-paying",
@@ -346,11 +357,11 @@ export function followupPreviews(): {
   ].map(({ id, title, content }) => ({
     id,
     title,
-    // The offers are read when the account has a program (worker.ts).
+    // The offers are read for a prospect (worker.ts).
     email: mail({
       stage: "progress",
       ...content,
-      offers: content.fundsProgram ? sampleOffers : null,
+      offers: content.prospect ? sampleOffers : null,
     }),
   }));
   const trialEnd = [
@@ -383,5 +394,178 @@ export function followupPreviews(): {
     title,
     email: mail({ stage: "trial_end", ...content, offers: sampleOffers }),
   }));
-  return [...welcome, ...nudge, ...firstResult, ...progress, ...trialEnd];
+  // The reminders: the come-back note (3 quiet days), the workbook note (7)
+  // and the note after the free start. A parent whose child's name and
+  // numbers may go, the same parent when they may not, an adult learning for
+  // themself, and an account with a funds program on sale.
+  const quiet: LearnerProgress = {
+    ...sampleProgress,
+    answers: 23,
+    correct: 17,
+    minutes: 21.4,
+    days: 2,
+    skills: 5,
+    levels: [
+      area("number", "Number & operations", [3.9, 3.1, 4.7], 15, 2.8),
+      area("geometry", "Geometry", [3.2, 2.2, 4.2], 8),
+    ],
+    overall: { level: 3.6, low: 2.9, high: 4.3, answered: 23 },
+  };
+  const adultQuiet: LearnerProgress = {
+    ...quiet,
+    levels: [
+      area("number", "Number & operations", [8.1, 7.2, 9.0], 11),
+      area("algebra", "Algebra", [9.0, 8.0, 10.1], 12),
+    ],
+    overall: { level: 8.6, low: 7.8, high: 9.4, answered: 23 },
+  };
+  const comeBack = [
+    {
+      id: "followup-come-back-parent-named",
+      title:
+        "Come-back note (3 quiet days) · parent, child learner · name and numbers",
+      content: {
+        ...note,
+        progress: quiet,
+        next: "Comparing fractions",
+        freeLeft: 77,
+      },
+    },
+    {
+      id: "followup-come-back-parent-no-numbers",
+      title:
+        "Come-back note · parent, child learner · no name or numbers (notice does not name the provider)",
+      content: { ...withheld, next: null, freeLeft: null },
+    },
+    {
+      id: "followup-come-back-myself",
+      title: "Come-back note · myself, own learner",
+      content: {
+        ...myself,
+        progress: adultQuiet,
+        next: "Solving linear equations",
+        freeLeft: 77,
+      },
+    },
+    {
+      id: "followup-come-back-parent-named-no-next",
+      title:
+        "Come-back note · parent, child learner · nothing open in practice (no skill to name)",
+      content: { ...note, progress: quiet, next: null, freeLeft: 77 },
+    },
+    {
+      id: "followup-come-back-parent-name-pending",
+      title:
+        "Come-back note · parent, child learner · numbers, name not yet shown (name pending)",
+      content: {
+        ...note,
+        learnerName: null,
+        progress: quiet,
+        next: "Comparing fractions",
+        freeLeft: 77,
+      },
+    },
+  ].map(({ id, title, content }) => ({
+    id,
+    title,
+    email: mail({ stage: "come_back", ...content }),
+  }));
+  const workbook = {
+    persona: "parent" as MailPersona,
+    firstName: "Jordan",
+    own: false,
+    learnerName: "Maya",
+    workbooksLeft: 4,
+    workbookUrl,
+  };
+  const quietWorkbook = [
+    {
+      id: "followup-quiet-workbook-parent-named",
+      title: "Workbook note (7 quiet days) · parent, child learner · name",
+      content: workbook,
+    },
+    {
+      id: "followup-quiet-workbook-parent-no-numbers",
+      title:
+        "Workbook note · parent, child learner · no name or numbers (notice does not name the provider)",
+      content: { ...workbook, learnerName: null, workbooksLeft: null },
+    },
+    {
+      id: "followup-quiet-workbook-parent-name-pending",
+      title:
+        "Workbook note · parent, child learner · numbers, name not yet shown (name pending)",
+      content: { ...workbook, learnerName: null },
+    },
+    {
+      id: "followup-quiet-workbook-myself",
+      title: "Workbook note · myself, own learner",
+      content: {
+        ...workbook,
+        persona: "myself" as MailPersona,
+        own: true,
+        learnerName: null,
+        workbooksLeft: 3,
+      },
+    },
+  ].map(({ id, title, content }) => ({
+    id,
+    title,
+    email: mail({ stage: "quiet_workbook", ...content }),
+  }));
+  const afterTrial = [
+    {
+      id: "followup-after-trial-parent-named",
+      title:
+        "After the free start (3 days after it) · parent, child learner · name · card plans (synthetic price)",
+      content: { ...note, progress: null },
+    },
+    {
+      id: "followup-after-trial-parent-named-program",
+      title:
+        "After the free start · parent, child learner · name · Arizona ESA on sale (synthetic price)",
+      content: { ...note, fundsProgram: "az-esa", progress: null },
+    },
+    {
+      id: "followup-after-trial-parent-named-program-bridge-used",
+      title:
+        "After the free start · parent · name · Arizona ESA on sale · access while the program pays already used",
+      content: {
+        ...note,
+        fundsProgram: "az-esa",
+        progress: null,
+        bridgeUsed: true,
+      },
+    },
+    {
+      id: "followup-after-trial-parent-no-numbers",
+      title:
+        "After the free start · parent, child learner · no name · card plans (synthetic price)",
+      content: withheld,
+    },
+    {
+      id: "followup-after-trial-myself",
+      title:
+        "After the free start · myself, own learner · card plans (synthetic price)",
+      content: { ...myself, progress: null },
+    },
+  ].map(({ id, title, content }) => ({
+    id,
+    title,
+    email: mail({
+      stage: "after_trial",
+      bridgeUsed: false,
+      ...content,
+      offers: sampleOffers,
+    }),
+  }));
+  return [
+    ...welcome,
+    ...nudge,
+    ...firstResult,
+    ...progress,
+    ...trialEnd,
+    ...comeBack,
+    ...quietWorkbook,
+    ...afterTrial,
+  ];
 }

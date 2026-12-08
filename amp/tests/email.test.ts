@@ -13,7 +13,7 @@ import {
   EMAIL_AREA_COLORS,
   EMAIL_AREA_TOKENS,
   EMAIL_COLORS,
-  EMAIL_MARK_PATH,
+  EMAIL_MARK,
   EMAIL_TOKENS,
   linkedEmail,
   renderEmail,
@@ -128,15 +128,6 @@ test("every email has both parts, in the branded layout", () => {
     assert.match(html, /role="presentation"/, `${id}: table layout`);
     assert.match(html, /max-width:600px/, `${id}: 600 px column`);
     assert.match(html, /prefers-color-scheme:dark/, `${id}: dark mode`);
-    // One image, the AMP mark from the AMP origin, with alt text; nothing
-    // else that loads, so nothing that measures the reader.
-    const images = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-    assert.equal(images.length, 1, `${id}: images`);
-    assert.match(images[0]!, /alt="AMP"/);
-    assert.match(
-      images[0]!,
-      new RegExp(`src="https://amp\\.corpora\\.inc${EMAIL_MARK_PATH}"`),
-    );
     for (const href of hrefs(html))
       assert.match(href, /^(https:|http:|mailto:)/, `${id}: ${href}`);
     // Every link and address in the text is in the HTML, unchanged.
@@ -148,6 +139,76 @@ test("every email has both parts, in the branded layout", () => {
     for (const address of text.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? [])
       assert.ok(html.includes(`>${address}<`), `${id}: ${address} shown`);
   }
+});
+
+/** Every way an HTML part can make the reader's client fetch something. */
+const REMOTE = [
+  ["an image or media tag", /<(?:img|picture|source|svg|image|video|audio)\b/i],
+  ["a frame or object", /<(?:iframe|frame|object|embed|applet|input)\b/i],
+  ["a linked resource", /<link\b|http-equiv/i],
+  [
+    "a source attribute",
+    /\s(?:src|srcset|lowsrc|dynsrc|poster|background|data|xlink:href)\s*=/i,
+  ],
+  ["a href off a link", /<(?!a\s)[a-z][^>]*\shref\s*=/i],
+  ["a CSS resource", /url\s*\(|image-set\s*\(|@import|@font-face/i],
+] as const;
+
+test("no mail loads anything from a server", () => {
+  // Opening a mail fetches nothing: no image (the mark is a table cell), no
+  // stylesheet, no font. Links the reader clicks are the only URLs.
+  for (const { id, email } of emailPreviews())
+    for (const [what, pattern] of REMOTE)
+      assert.doesNotMatch(email.html, pattern, `${id}: ${what}`);
+  // The patterns catch what they are for.
+  const caught = (html: string) =>
+    REMOTE.filter(([, pattern]) => pattern.test(html)).length;
+  for (const html of [
+    '<img src="https://amp.example/icon-192.png">',
+    '<td background="https://amp.example/b.png">',
+    "<td style=\"background-image:url('https://amp.example/b.png')\">",
+    "<style>@font-face{font-family:x}</style>",
+    '<link rel="stylesheet" href="https://amp.example/s.css">',
+    "<svg></svg>",
+  ])
+    assert.ok(caught(html) > 0, html);
+  assert.equal(caught('<a href="https://amp.example/">AMP</a>'), 0);
+});
+
+test("the mail's mark is the site mark, drawn without an image", () => {
+  const { html } = linkedEmail("https://amp.example", sample);
+  const mark = html.match(/<td aria-hidden="true"[^>]*>(.*?)<\/table><\/td>/);
+  assert.ok(mark, "the mark cell is hidden from screen readers");
+  assert.match(mark[1]!, /width:36px;height:32px;padding:0 0 4px;/);
+  assert.match(mark[1]!, />~<\/td>/);
+  // The name beside it stays, and carries the name for a screen reader.
+  assert.match(html, />Adaptive Math Pathways<\/td>/);
+  // The cell's colours are the midpoints of the favicon's two gradients.
+  const svg = read("public/favicon.svg");
+  const gradient = (gid: string) =>
+    [
+      ...svg
+        .match(
+          new RegExp(`<linearGradient id="${gid}"[^]*?</linearGradient>`),
+        )![0]
+        .matchAll(/stop-color="(#[0-9a-f]{6})"/g),
+    ].map((m) => m[1]!);
+  const midpoint = ([a, b]: string[]) =>
+    `#${[1, 3, 5]
+      .map((i) =>
+        Math.round(
+          (parseInt(a!.slice(i, i + 2), 16) +
+            parseInt(b!.slice(i, i + 2), 16)) /
+            2,
+        )
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")}`;
+  assert.equal(EMAIL_MARK.ground, midpoint(gradient("t")));
+  assert.equal(EMAIL_MARK.wave, midpoint(gradient("w")));
+  assert.match(mark[1]!, new RegExp(`bgcolor="${EMAIL_MARK.ground}"`));
+  assert.match(mark[1]!, new RegExp(`color:${EMAIL_MARK.wave};`));
 });
 
 test("both parts come from the same blocks", () => {
@@ -401,12 +462,18 @@ test("automatic mail keeps its copy rules", () => {
     assert.doesNotMatch(unbadged, /partner/i, id);
     assert.doesNotMatch(all, /about 20 answers/i, id);
     assert.doesNotMatch(all, /\b(only|just)\b/i, id);
-    // No price, but the free-start-finished note's, which is the offers'
-    // own (web features/plans/price-words.ts), never written in the mail.
-    if (!id.includes("-trial-end-"))
-      assert.doesNotMatch(all, /\$|price|per month|per year/i, id);
+    // No price, but in the notes that state one (the free-start-finished
+    // note, the note after it, and a prospect's progress note), which is the
+    // offers' own (web features/plans/price-words.ts), never written in the
+    // mail.
+    const priced =
+      /-(trial-end|after-trial)-/.test(id) ||
+      (/-progress-/.test(id) && !id.endsWith("-paying"));
+    if (!priced) assert.doesNotMatch(all, /\$|price|per month|per year/i, id);
     // No contrast lines and no hype in the newer notes.
-    if (/-(progress|trial-end)-/.test(id)) {
+    if (
+      /-(progress|trial-end|come-back|quiet-workbook|after-trial)-/.test(id)
+    ) {
       assert.doesNotMatch(all, /!/, id);
       assert.doesNotMatch(all, /\b(isn’t|doesn’t|don’t|not)\b/i, id);
       assert.doesNotMatch(all, /\bClever\b/, id);

@@ -24,14 +24,26 @@ export const MAIL_RECHECK_MINUTES = 10;
 
 /** When two automatic messages for one person are due at once, the first in
  * this order goes and the others wait. A finished free start goes before
- * the progress note, which it then stops (worker.ts `stopReason`). */
+ * the progress note, which it then stops (worker.ts `stopReason`). The
+ * milestones go before the reminders, and the reminders after the nudge, so
+ * no live stage ever waits for one. */
 export const STAGE_ORDER: readonly AutomaticStage[] = [
   "welcome",
   "first_result",
   "trial_end",
   "progress",
   "nudge",
+  "after_trial",
+  "come_back",
+  "quiet_workbook",
 ];
+
+/** The reminders' cap: a reminder (contracts.ts `REMINDER_STAGES`) stops
+ * `mail-cap` when the person already had this many messages from us in the
+ * last `MAIL_CAP_DAYS` days, whatever sent them. The milestone notes and the
+ * welcome are not held by it. */
+export const MAIL_CAP = 5;
+export const MAIL_CAP_DAYS = 14;
 /** The stages that go before `stage` when both are due. */
 export const stagesBefore = (stage: string): AutomaticStage[] => {
   const at = STAGE_ORDER.indexOf(stage as AutomaticStage);
@@ -65,8 +77,15 @@ export const lastMail = (
   {
     exceptOutbox,
     exceptMessage,
-  }: { exceptOutbox?: string; exceptMessage?: string } = {},
-) => `(SELECT max(t.at) AS last_at,COALESCE(bool_or(t.open),false) AS in_flight FROM (
+    recent,
+  }: {
+    exceptOutbox?: string;
+    exceptMessage?: string;
+    /** Also `recent`: the messages sent to the person in the last
+     * `MAIL_CAP_DAYS` days, for the reminders' cap. */
+    recent?: boolean;
+  } = {},
+) => `(SELECT max(t.at) AS last_at,COALESCE(bool_or(t.open),false) AS in_flight${recent ? `,${sentRecently(user, address)} AS recent` : ""} FROM (
     SELECT CASE WHEN m.status='sent' THEN m.sent_at ELSE m.claimed_at END AS at,m.status='sending' AS open
     FROM amp_acquisition_messages m
     WHERE (m.user_id=${user} OR m.recipient=lower(${address}))
@@ -79,6 +98,18 @@ export const lastMail = (
       AND o.accepted_at>now()-${MAIL_GAP}
       ${exceptOutbox ? `AND o.id<>${exceptOutbox}` : ""}
   ) t)`;
+
+/** How many messages the person was sent in the last `MAIL_CAP_DAYS` days:
+ * every sent record in the ledger, by account or address, and an automatic
+ * send the ledger never recorded (the four early welcomes), counted once. */
+const sentRecently = (user: string, address: string) => `(SELECT
+    (SELECT count(*) FROM amp_acquisition_messages m
+      WHERE (m.user_id=${user} OR m.recipient=lower(${address}))
+        AND m.status='sent' AND m.sent_at>now()-interval '${MAIL_CAP_DAYS} days')
+    +(SELECT count(*) FROM amp_parent_followup_outbox o
+      WHERE (o.user_id=${user} OR lower(o.payload->>'to')=lower(${address}))
+        AND o.accepted_at>now()-interval '${MAIL_CAP_DAYS} days'
+        AND NOT EXISTS(SELECT 1 FROM amp_acquisition_messages r WHERE r.outbox_id=o.id)))::int`;
 
 export type MailWait = {
   reason: "message-in-flight" | "recent-message" | "earlier-stage-due";
