@@ -121,7 +121,12 @@ export function coarsePairProblem(
       },
       figure: {
         kind: "scene",
-        scene: numberLine({ min: 0, max: 1, denominator: d })
+        scene: numberLine({
+          min: 0,
+          max: 1,
+          denominator: d,
+          labels: "ends",
+        })
           .mark(p / d, { label: "P" })
           .scene(),
       },
@@ -321,7 +326,7 @@ function commonFactorProblem(
   const options = choices.map((choice, i) => {
     const id = `option-${"abcd"[i]}`;
     if ("correct" in choice && choice.correct) answer = id;
-    else choiceFeedback[id] = choice.feedback!;
+    else if ("feedback" in choice) choiceFeedback[id] = choice.feedback;
     return { id, label: choice.label };
   });
   const [a, b, c] = shown;

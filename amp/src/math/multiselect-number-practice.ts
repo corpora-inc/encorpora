@@ -353,7 +353,10 @@ export const fractionLineNamesTemplate = {
   }),
   version: 3,
   reprintsFrom: 1,
-  requiredResponseCapabilities: ["multi-select-v1", "single-choice-v1"],
+  requiredResponseCapabilities: [
+    "multi-select-v1",
+    "single-choice-v1",
+  ] as const,
 };
 
 function fractionLineNames(r: Random) {

@@ -161,7 +161,7 @@ test("a common factor of three numbers is the only choice that divides all three
     prompts.add(problem.public.prompt.replace(/\$\d+\$/g, "#"));
     slots["abcd".indexOf(problem.answer.slice(-1))]!++;
     for (const step of problem.explanation)
-      for (const note of Object.values(problem.choiceFeedback))
+      for (const note of Object.values(problem.choiceFeedback ?? {}))
         assert.notEqual(step, note);
     assert.equal(gradeAnswer(problem, problem.answer), true);
     for (const option of response.options)
@@ -288,7 +288,7 @@ test("a unit-fraction claim is judged from the part sizes", () => {
   assert.ok(bentFour, "four equal-area parts");
   assert.ok(shaded.size > 1);
   for (const count of verdicts.values())
-    assert.ok(count > 200 * 0.3, [...verdicts]);
+    assert.ok(count > 200 * 0.3, JSON.stringify([...verdicts]));
   for (const count of [...verdictSlots, ...reasonSlots])
     assert.ok(count > 200 * 0.3, `${verdictSlots} ${reasonSlots}`);
 });
