@@ -47,6 +47,7 @@ test("count conservation acceptance arrangements", () => {
   for (const [n, shape, arrangement, task] of [
     [8, "dot", "rows", "rearranged-total"],
     [5, "square", "line-array", "rearranged-total"],
+    [7, "dot", "scatter", "rearranged-total"],
     [12, "dot", "rows", "recount-order"],
   ] as const) {
     const p = countRearranged(random("fixture", String(n)), task, {
@@ -58,7 +59,7 @@ test("count conservation acceptance arrangements", () => {
     if (p.response.kind !== "choice") throw new Error();
     assert.equal(
       p.response.options.find((o) => o.id === p.answer)!.label,
-      `${n} ${shape === "dot" ? "dots" : "squares"}. Same number.`,
+      `${n} ${shape === "dot" ? "dots" : "squares"}`,
     );
   }
 });

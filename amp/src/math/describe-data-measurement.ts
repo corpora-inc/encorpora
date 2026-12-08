@@ -14,12 +14,12 @@ const contexts = {
       "Waiting time; time from joining to receiving lunch; nearest minute.",
       "Waiting time; read the arrival time on a clock once; nearest hour.",
       "Student count; tally all arrivals at the lunch line; whole students.",
-      "Length of line; measure from its front to its back; nearest centimeter.",
+      "Arrival time; read a clock as each student joins the line; nearest minute.",
     ],
     feedback: [
       "A clock reading at arrival is a time of day, not the elapsed wait. Time the whole wait in minutes.",
       "The number of students is the number of observations. Each observation measures a wait, not a student count.",
-      "A ruler measures a length. These values come from a timer and measure durations.",
+      "A clock reading at joining is a time of day. These values are durations from joining to receiving lunch.",
     ],
     explanation:
       "One observation is one student's waiting time. The timer measures the duration from joining the line until receiving lunch, rounded to the nearest minute.",
@@ -36,12 +36,12 @@ const contexts = {
       "Plant height; use a ruler from soil to the plant top; nearest centimeter.",
       "Plant height; use a ruler from floor surface to pot rim; nearest meter.",
       "Leaf count; tally the separate leaves on each whole plant; whole leaves.",
-      "Plant mass; weigh each plant with its soil and container; nearest kilogram.",
+      "Leaf length; use a ruler along each plant's longest leaf; nearest centimeter.",
     ],
     feedback: [
       "Height here starts at the soil and ends at the plant top. Floor to pot rim measures a different length, in different units.",
       "Counting leaves gives a count, not the soil-to-top distance recorded here.",
-      "A scale measures mass. These values are lengths read from a ruler.",
+      "A leaf length is a different distance. These values run from the soil to the plant's top.",
     ],
     explanation:
       "One observation is one plant's height. Measure from its soil surface to its top with a ruler, rounded to the nearest centimeter.",
@@ -58,12 +58,12 @@ const contexts = {
       "Bag mass; weigh each packed bag on a scale; nearest 0.1 kilogram.",
       "Bag mass; measure each empty bag's strap with a tape; nearest 0.1 centimeter.",
       "Item count; tally all objects inside each packed bag; whole items.",
-      "Bag height; use a ruler from each bag's base to top; nearest centimeter.",
+      "Contents mass; weigh only the items from each bag; nearest 0.1 kilogram.",
     ],
     feedback: [
       "Strap length is not mass. Use a scale on the packed bag and record kilograms, not centimeters.",
       "Counting contents measures the number of items, not their combined mass with the bag.",
-      "A ruler measures height. These observations came from a scale and use kilograms.",
+      "These values include the bag itself. Weighing only the items leaves out the bag's mass.",
     ],
     explanation:
       "One observation is one packed bag's mass, including its contents. The scale gives kilograms, rounded to the nearest tenth of a kilogram.",
@@ -80,12 +80,12 @@ const contexts = {
       "Successful shots; tally successes in each player's ten tries; whole shots.",
       "Successful shots; time each player's first to last attempt; nearest second.",
       "Player count; tally people who take turns at the basket; whole players.",
-      "Shooting distance; measure from each player to the basket; nearest meter.",
+      "Missed shots; tally the misses in each player's ten tries; whole shots.",
     ],
     feedback: [
       "Timing attempts measures duration, not successful shots. Tally each success among the ten tries.",
       "The player count says how many observations were collected. Each value counts one player's successful shots.",
-      "Measuring distance produces a length. This dataset records a count of successes.",
+      "The tally marks successful shots, not misses. A player with 7 successes missed 3.",
     ],
     explanation:
       "One observation is one player's number of successful shots in ten tries. Tally each success once; the unit is one shot, with no rounding needed.",

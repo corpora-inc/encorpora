@@ -17,6 +17,10 @@ const fraction = (v: number, d: number) => {
 };
 const shown = (v: number, d: number, decimal: boolean) =>
   decimal ? signed(v) : fraction(v, d);
+/** "−5/2 = −2.5", or just "3" when the value is whole. */
+const both = (v: number, d: number) =>
+  fraction(v, d) === signed(v) ? signed(v) : `${fraction(v, d)}=${signed(v)}`;
+const spaces = (k: number) => `${k} small ${k === 1 ? "space" : "spaces"}`;
 const distance = (v: number) =>
   `${Math.abs(v)} ${Math.abs(v) === 1 ? "unit" : "units"}`;
 export type LocationModel = {
@@ -138,8 +142,8 @@ export function rationalLocation(
   const point = `(${value}, ${shown(m.target[1], d, !decimal)})`;
   const options = m.candidates.map((p): { label: string; scene: Scene } => ({
     label: pair
-      ? `Point P is ${Math.round((p[0] - lo) * d)} small spaces right of ${signed(lo)} and ${Math.round((p[1] - lo) * d)} small spaces above ${signed(lo)}.`
-      : `Point P is ${Math.round((p[0] - lo) * d)} small spaces ${vertical ? "above" : "right of"} ${signed(lo)}.`,
+      ? `Point P is ${spaces(Math.round((p[0] - lo) * d))} right of ${signed(lo)} and ${spaces(Math.round((p[1] - lo) * d))} above ${signed(lo)}.`
+      : `Point P is ${spaces(Math.round((p[0] - lo) * d))} ${vertical ? "above" : "right of"} ${signed(lo)}.`,
     scene: {
       v: 1,
       width: 280,
@@ -182,11 +186,11 @@ export function rationalLocation(
         ? [
             `Start at the origin, where the axes meet. The first coordinate is horizontal; the second is vertical.`,
             `Move ${distance(m.target[0])} ${m.target[0] < 0 ? "left" : "right"} and ${distance(m.target[1])} ${m.target[1] < 0 ? "down" : "up"}. A zero coordinate means no move on that axis.`,
-            `$P${point}$ has $x=${fraction(m.target[0], d)}=${signed(m.target[0])}$ and $y=${fraction(m.target[1], d)}=${signed(m.target[1])}$.`,
+            `$P${point}$ has $x=${both(m.target[0], d)}$ and $y=${both(m.target[1], d)}$.`,
           ]
         : [
-            `From ${signed(lo)}, count ${Math.round((m.target[0] - lo) * d)} spaces ${vertical ? "up" : "right"}. Negative values are ${vertical ? "below" : "left of"} zero.`,
-            `The marked value is $${fraction(m.target[0], d)}=${signed(m.target[0])}$.`,
+            `From ${signed(lo)}, count ${spaces(Math.round((m.target[0] - lo) * d))} ${vertical ? "up" : "right"}. Negative values are ${vertical ? "below" : "left of"} zero.`,
+            `The marked value is $${both(m.target[0], d)}$.`,
           ]),
     ],
     `To locate ${pair ? `$P${point}$` : `$${value}$`}, first find ${signed(lo)} and ${signed(lo + 1)} on the ${pair ? "axes" : "line"}. Count the equal spaces in that unit. Negative numbers go left or down.`,

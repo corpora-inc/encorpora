@@ -92,6 +92,7 @@ def measurement(public):
     matches = [o['id'] for o, t in zip(options, triples) if t == fields]
     require(len(matches) == 1, 'No unique full measurement plan')
     require(any(t[0] == fields[0] and t[1] != fields[1] and t[2] != fields[2] for t in triples), 'Attribute-only shortcut')
+    require(any(t[2] == fields[2] and t[0] != fields[0] and t[1] != fields[1] for t in triples), 'Unit-only shortcut')
     return matches[0]
 
 
@@ -109,11 +110,15 @@ def count_set(public):
             for other in group[i+1:]:
                 require(sum((a-b)**2 for a,b in zip(e['at'],other['at'])) >= .35, 'Objects too close')
     labels = [e for e in elements if e.get('id', '').startswith('count-')]
-    if public['prompt'].startswith('Count the'):
+    if public['prompt'].startswith('Count this way'):
         require([int(e['text']) for e in labels] == list(range(1, len(before)+1)), 'Invalid first traversal')
         require(len([e for e in elements if e['type'] == 'segment' and e.get('arrow') == 'end']) == 2, 'Missing direction arrows')
     else:
         require(int(re.match(r'\d+', public['prompt'])[0]) == len(before), 'Prompt count differs from figure')
+        # A rearrangement, not the same picture shifted down: some object must
+        # move at least one object-width relative to the others.
+        moves = [(b['at'][0]-a['at'][0], b['at'][1]-a['at'][1]) for a, b in zip(before, after)]
+        require(max(max(abs(m[0]-moves[0][0]), abs(m[1]-moves[0][1])) for m in moves) >= 1, 'Objects not rearranged')
     options = public['response']['options']
     counts = [int(re.match(r'\d+', o['label'])[0]) for o in options]
     n = len(before)

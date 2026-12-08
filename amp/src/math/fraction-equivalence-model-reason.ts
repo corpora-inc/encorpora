@@ -152,7 +152,7 @@ export function fractionModelReason(
           o.label === wrong[0]
             ? `The fractions have different ${line ? "written names and tick counts" : "shaded counts and piece sizes"}. Compare the length they represent.`
             : o.label === wrong[1]
-              ? `The finer model has ${k} times as many equal pieces. Each piece is ${k} times smaller, so counts alone cannot compare the lengths.`
+              ? `The finer model has ${k} times as many equal pieces. Each piece is ${["", "", "half", "a third", "a fourth"][k]} as long, so counts alone cannot compare the lengths.`
               : line
                 ? "Both lines use the same distance from 0 to 1. The points are at the same place, not farther from zero."
                 : "More, smaller pieces fill the same length. The endpoint and the selected amount do not move farther from the start.",
