@@ -120,14 +120,23 @@ export async function registerFundingPurchaseRoutes(
         };
       },
     );
-    scope.get("/api/v1/funding/invoices", async (request) => ({
-      invoices: (await invoices.list(await options.authenticate(request))).map(
-        ({ parentEmail: _email, idempotencyKey: _key, ...intent }) => ({
-          ...intent,
-          offer: presentOffer(intent.offer),
-        }),
-      ),
-    }));
+    scope.get("/api/v1/funding/invoices", async (request) => {
+      const history = await invoices.history(
+        await options.authenticate(request),
+      );
+      return {
+        invoices: history.invoices.map(
+          ({ parentEmail: _email, idempotencyKey: _key, ...intent }) => ({
+            ...intent,
+            offer: presentOffer(intent.offer),
+          }),
+        ),
+        // Where this account is at the limit of unpaid access (a program, or
+        // a program for one learner): the pay sheet promises practice at the
+        // invoice everywhere else.
+        pendingAccessLimits: history.pendingAccessLimits,
+      };
+    });
     scope.post("/api/v1/funding/invoices/:id/discard", async (request) => {
       z.strictObject({ notSubmitted: z.literal(true) }).parse(request.body);
       await invoices.discard(

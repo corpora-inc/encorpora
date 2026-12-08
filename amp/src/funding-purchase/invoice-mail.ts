@@ -11,6 +11,10 @@ import { currentPolicy } from "../parent-consent/policy.js";
 import { disclosesResend } from "../parent-consent/resend.js";
 import { renderEmail, retryPayload } from "../email/email.js";
 import { FundingPurchaseRepository } from "./repository.js";
+import {
+  invoiceAccessWords,
+  type InvoiceAccessWords,
+} from "./pending-access.js";
 
 /** The requested invoice, with how to submit it. */
 export function fundingInvoiceMail(input: {
@@ -22,6 +26,8 @@ export function fundingInvoiceMail(input: {
   submitBy: string;
   billingUrl: string;
   pdfBase64: string;
+  /** What to say about access (pending-access.ts `invoiceAccessWords`). */
+  access: InvoiceAccessWords;
 }): ConsentMail {
   const { invoiceId, billingUrl } = input;
   return {
@@ -32,12 +38,19 @@ export function fundingInvoiceMail(input: {
       subject: "Your AMP invoice and next steps",
       heading: "Your AMP invoice",
       body: [
-        "Your AMP invoice is attached. Your child can start today while you arrange payment through your program.",
+        {
+          now: "Your AMP invoice is attached. Full access can start today, while you arrange payment through your program.",
+          "on-payment":
+            "Your AMP invoice is attached. Your program can take a few days to pay. Full access starts when it does.",
+          unstated: "Your AMP invoice is attached.",
+        }[input.access],
         {
           button: { label: "Submit the invoice", url: input.destinationUrl },
           lead: `Submit the attached PDF through your program: ${input.instructions}`,
         },
-        `Submit by ${input.submitBy} to keep learning while your program processes payment.`,
+        input.access === "now"
+          ? `Submit by ${input.submitBy} to keep learning while your program processes payment.`
+          : `Submit it by ${input.submitBy}.`,
         {
           link: { label: "Open Billing", url: billingUrl },
           lead: "Your invoices, learning access and submission status are in Billing. Create your AMP account with this email, or sign in if you have one:",
@@ -82,7 +95,8 @@ export async function deliverFundingInvoiceMail(
       await currentPolicy(db, policy);
       const row = (
         await db.query(`SELECT o.*,i.parent_email,i.offer_snapshot,i.expires_at,i.state,i.received_payment_at,
-        r.status AS request_status,g.revoked_at AS reservation_revoked_at,g.id AS reservation_id,g.claim_by,
+        r.status AS request_status,r.learner_id,g.revoked_at AS reservation_revoked_at,g.id AS reservation_id,g.claim_by,
+        g.activated_at AS reservation_activated_at,
         o.first_dispatch_at+interval '23 hours'<=clock_timestamp()+interval '15 seconds' AS window_ended
       FROM amp_funding_invoice_outbox o JOIN amp_funding_invoice_intents i ON i.id=o.invoice_id
       LEFT JOIN amp_funding_requests r ON r.id=i.claimed_request_id
@@ -94,23 +108,44 @@ export async function deliverFundingInvoiceMail(
       if (!row) return null;
       const offer = row.offer_snapshot;
       const billingUrl = new URL("/account/billing", accountUrl).href;
-      const composed = fundingInvoiceMail({
-        invoiceId: row.invoice_id,
-        recipient: row.parent_email,
-        instructions: offer.instructions,
-        destinationUrl: offer.destinationUrl,
-        submitBy: new Date(row.claim_by ?? row.expires_at)
-          .toISOString()
-          .slice(0, 10),
-        billingUrl,
-        pdfBase64: row.pdf_base64,
-      });
-      const mail = retryPayload(
-        composed,
-        (payload) =>
-          row.delivery_binding ===
-          digest({ transport: transport.binding, mail: payload }),
-      );
+      const compose = (access: InvoiceAccessWords) =>
+        fundingInvoiceMail({
+          invoiceId: row.invoice_id,
+          recipient: row.parent_email,
+          instructions: offer.instructions,
+          destinationUrl: offer.destinationUrl,
+          submitBy: new Date(row.claim_by ?? row.expires_at)
+            .toISOString()
+            .slice(0, 10),
+          billingUrl,
+          pdfBase64: row.pdf_base64,
+          access,
+        });
+      const bound = (payload: object) =>
+        row.delivery_binding ===
+        digest({ transport: transport.binding, mail: payload });
+      // A retry sends the words its first try sent, whichever they were;
+      // a first try says only what is true for this invoice today: practice
+      // now (its own access started, or, not yet connected, no learner at
+      // this address is at the limit), once the program pays, or nothing
+      // about access (pending-access.ts `invoiceAccessWords`).
+      const mail =
+        (row.delivery_binding
+          ? (["now", "on-payment", "unstated"] as const)
+              .map((access) => retryPayload(compose(access), bound))
+              .find(bound)
+          : undefined) ??
+        retryPayload(
+          compose(
+            await invoiceAccessWords(db, {
+              email: row.parent_email,
+              programId: offer.programId,
+              learnerId: row.learner_id,
+              activated: !!row.reservation_activated_at,
+            }),
+          ),
+          bound,
+        );
       const binding = digest({ transport: transport.binding, mail });
       const reason =
         row.state === "cancelled" ||

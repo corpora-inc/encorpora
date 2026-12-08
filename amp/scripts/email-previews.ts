@@ -32,7 +32,10 @@ import { consentMail } from "../src/parent-consent/mail.js";
 import type { ConsentPolicy } from "../src/parent-consent/contracts.js";
 import { fundedActivationMail } from "../src/funding-purchase/activation-mail.js";
 import { fundingInvoiceMail } from "../src/funding-purchase/invoice-mail.js";
-import { invoiceReminderMail } from "../src/funding-purchase/reminder-mail.js";
+import {
+  invoiceAccessEndedMail,
+  invoiceReminderMail,
+} from "../src/funding-purchase/reminder-mail.js";
 
 /** The production origin, so links in a preview are real. Every address,
  * token and identifier below is synthetic. */
@@ -397,7 +400,31 @@ export function emailPreviews(): EmailPreview[] {
     {
       id: "funding-invoice",
       title: "Program invoice and next steps",
-      email: fundingInvoiceMail({ ...funding, submitBy: "2026-12-01" }),
+      email: fundingInvoiceMail({
+        ...funding,
+        submitBy: "2026-12-01",
+        access: "now",
+      }),
+    },
+    {
+      id: "funding-invoice-at-limit",
+      title:
+        "Program invoice at the unpaid limit: access once the program pays",
+      email: fundingInvoiceMail({
+        ...funding,
+        submitBy: "2026-12-01",
+        access: "on-payment",
+      }),
+    },
+    {
+      id: "funding-invoice-unstated",
+      title:
+        "Program invoice that says nothing about access: not yet connected beside a learner at the limit, or beside other access",
+      email: fundingInvoiceMail({
+        ...funding,
+        submitBy: "2026-12-01",
+        access: "unstated",
+      }),
     },
     {
       id: "invoice-reminder-submit",
@@ -415,6 +442,62 @@ export function emailPreviews(): EmailPreview[] {
         ...funding,
         kind: "processing",
         deadline: "2026-12-15",
+      }),
+    },
+    {
+      id: "invoice-reminder-submit-at-limit",
+      title: "Invoice reminder at the unpaid limit: submit",
+      email: invoiceReminderMail({
+        ...funding,
+        kind: "submission",
+        stage: "submission-day-3",
+        access: "on-payment",
+        deadline: "2026-12-01",
+      }),
+    },
+    {
+      id: "invoice-reminder-payment-at-limit",
+      title: "Invoice reminder at the unpaid limit: awaiting payment",
+      email: invoiceReminderMail({
+        ...funding,
+        kind: "processing",
+        stage: "processing-day-21",
+        access: "on-payment",
+        deadline: "2026-12-15",
+      }),
+    },
+    {
+      id: "invoice-reminder-payment-unstated",
+      title:
+        "Invoice reminder that says nothing about access: the learner has access from another invoice",
+      email: invoiceReminderMail({
+        ...funding,
+        kind: "processing",
+        stage: "processing-day-40",
+        access: "unstated",
+        deadline: "2026-12-15",
+      }),
+    },
+    {
+      id: "invoice-access-ended",
+      title: "Invoice access ended unpaid",
+      email: invoiceAccessEndedMail({
+        ...funding,
+        endedOn: "2026-12-01",
+        payBy: "2026-12-17",
+        reported: false,
+        atLimit: false,
+      }),
+    },
+    {
+      id: "invoice-access-ended-at-limit",
+      title: "Invoice access ended unpaid, at the unpaid limit",
+      email: invoiceAccessEndedMail({
+        ...funding,
+        endedOn: "2026-12-15",
+        payBy: null,
+        reported: true,
+        atLimit: true,
       }),
     },
   ];

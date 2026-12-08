@@ -32,6 +32,10 @@ import { migrate } from "../scripts/migrate.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import { FundingPurchaseRepository } from "../src/funding-purchase/repository.js";
 import { FundingInvoiceRepository } from "../src/funding-purchase/invoice-intents.js";
+import {
+  FUNDED_PENDING_LIMIT,
+  unpaidPendingAccess,
+} from "../src/funding-purchase/pending-access.js";
 import { registerFundingPurchaseRoutes } from "../src/funding-purchase/routes.js";
 import { purgeExpiredFundingRequests } from "../src/funding-purchase/retention.js";
 import {
@@ -80,6 +84,15 @@ const input = () => ({
   studentBillingName: "Test Student",
   idempotencyKey: randomUUID(),
 });
+/** `n` accesses this account and address started for the offer's program
+ * that ended unpaid (pending-access.ts counts them). */
+const endedUnpaid = async (pool: Pool, n: number, account = "amp|owner") => {
+  for (let i = 0; i < n; i++)
+    await pool.query(
+      "INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id,invoice_id) VALUES($1,$2,$3,$4)",
+      [account, input().parentEmail, offer.programId, randomUUID()],
+    );
+};
 
 test(
   "guest invoice atomically reserves funded-pending access and queues its PDF without inventing an account or learner",
@@ -364,15 +377,13 @@ for (const scenario of [
   { days: 61, submitted: true, accepted: false, usedBridge: true },
 ])
   test(
-    `program settlement on day ${scenario.days} of a ${scenario.submitted ? "submitted" : "prepared"} invoice ${"usedBridge" in scenario ? "without a new bridge" : "with a bridge"} respects the processing deadline`,
+    `program settlement on day ${scenario.days} of a ${scenario.submitted ? "submitted" : "prepared"} invoice ${"usedBridge" in scenario ? "at the unpaid limit, with no bridge" : "with a bridge"} respects the processing deadline`,
     enabled,
     () =>
       fixture(async (pool, invoices) => {
         await eligibleParent(pool);
-        if ("usedBridge" in scenario) {
-          const first = await invoices.create(input());
-          await invoices.claim("amp|owner", first.id, "child");
-        }
+        if ("usedBridge" in scenario)
+          await endedUnpaid(pool, FUNDED_PENDING_LIMIT);
         const invoice = await invoices.create(input());
         await invoices.claim("amp|owner", invoice.id, "child");
         if ("usedBridge" in scenario)
@@ -384,7 +395,7 @@ for (const scenario of [
               )
             ).rows[0].grant_id,
             null,
-            "a second invoice has no new temporary grant",
+            "an invoice at the limit has no temporary grant",
           );
         if (scenario.submitted)
           await invoices.funding.update(
@@ -1074,9 +1085,15 @@ test(
         "amp_funding_requests",
       ])
         await pool.query(
-          `UPDATE ${table} SET created_at=now()-interval '58 days',expires_at=now()-interval '28 days' WHERE id=$1`,
+          `UPDATE ${table} SET created_at=now()-interval '1380 hours',expires_at=now()-interval '660 hours' WHERE id=$1`,
           [invoice.id],
         );
+      // The stage already sent moves back with it (46.5 days), so its three-
+      // days-before-day-60 stage came due half a day ago.
+      await pool.query(
+        "UPDATE amp_funding_invoice_reminders SET due_at=due_at-interval '1116 hours',first_dispatch_at=first_dispatch_at-interval '1116 hours',accepted_at=accepted_at-interval '1116 hours' WHERE invoice_id=$1",
+        [invoice.id],
+      );
       await Promise.all(
         Array.from({ length: 3 }, () =>
           deliverFundingReminderMail(pool, transport, invoicePolicy),
@@ -1244,7 +1261,7 @@ test(
       const mail = messages[0]!;
       assert.equal(mail.recipient, data.parentEmail);
       assert.equal(mail.idempotencyKey, `amp-funding-invoice:${intent.id}`);
-      assert.match(mail.text, /child can start today/);
+      assert.match(mail.text, /Full access can start today/);
       assert.ok(mail.text.includes(offer.instructions));
       assert.match(mail.text, /https:\/\/example.com\/account\/billing/);
       assert.ok(
@@ -1550,7 +1567,7 @@ for (const retry of [false, true])
 
 for (const replace of [false, true])
   test(
-    `pending eligibility survives ${replace ? "learner deletion and recreation" : "adding a sibling"}`,
+    `${replace ? "a new learner after deletion" : "a sibling"} starts its own access, and the first one still counts`,
     enabled,
     () =>
       fixture(async (pool, invoices) => {
@@ -1590,9 +1607,19 @@ for (const replace of [false, true])
                 next.id,
               ])
             ).rowCount,
-            0,
+            1,
           );
-          // The sibling can still claim a payable invoice; only unpaid eligibility is consumed.
+          // The first access counts on: running for its learner, or ended
+          // with the deleted one.
+          const unpaid = (
+            await unpaidPendingAccess(pool, {
+              accountId: "amp|owner",
+              email: input().parentEmail,
+            })
+          ).get(offer.programId)!;
+          assert.equal(unpaid.ended, replace ? 1 : 0);
+          assert.equal(unpaid.running.get(first.id), replace ? undefined : 1);
+          assert.equal(unpaid.running.get(next.id), 1);
           assert.equal(
             (
               await pool.query(
@@ -1611,11 +1638,11 @@ for (const replace of [false, true])
 for (const change of [
   "same-account-new-email",
   "same-email-new-account",
-  "concurrent-siblings",
+  "concurrent-claims",
   "different-program",
 ] as const)
   test(
-    `pending eligibility is scoped to account, email and program: ${change}`,
+    `the unpaid limit is counted by account, by email and per program: ${change}`,
     enabled,
     () =>
       fixture(async (pool, invoices) => {
@@ -1623,12 +1650,19 @@ for (const change of [
         await pool.query(
           "INSERT INTO amp_learners(id,account_id,name) VALUES('sibling','amp|owner','Synthetic Sibling')",
         );
+        // One short of the limit for concurrent claims, at it otherwise.
+        await endedUnpaid(
+          pool,
+          FUNDED_PENDING_LIMIT - (change === "concurrent-claims" ? 1 : 0),
+        );
         const first = await invoices.create(input());
-        if (change === "concurrent-siblings") {
+        if (change === "concurrent-claims") {
+          // Two invoices for one learner at once: the last access allowed
+          // starts once.
           const second = await invoices.create(input());
           await Promise.all([
             invoices.claim("amp|owner", first.id, "child"),
-            invoices.claim("amp|owner", second.id, "sibling"),
+            invoices.claim("amp|owner", second.id, "child"),
           ]);
           assert.equal(
             (
@@ -1736,11 +1770,12 @@ for (const condition of ["cancelled-request", "revoked-reservation"] as const)
   );
 
 test(
-  "deleting a reused-email account preserves the original account's consumed eligibility",
+  "deleting a reused-email account preserves the original account's unpaid count",
   enabled,
   () =>
     fixture(async (pool, invoices) => {
       await eligibleParent(pool);
+      await endedUnpaid(pool, FUNDED_PENDING_LIMIT - 1);
       const invoice = await invoices.create(input());
       await invoices.claim("amp|owner", invoice.id, "child");
       await pool.query(
@@ -1777,7 +1812,7 @@ test(
             "SELECT count(*)::int n FROM amp_funded_pending_eligibility",
           )
         ).rows[0].n,
-        1,
+        FUNDED_PENDING_LIMIT,
       );
       await deleteAccount(pool, {
         accountId: "amp|owner",

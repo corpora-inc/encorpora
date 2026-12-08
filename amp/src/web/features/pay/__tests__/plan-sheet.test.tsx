@@ -110,9 +110,13 @@ const me = () => ({
 function seed({
   program = null,
   selling = PROGRAMS.map(([id]) => id),
+  limits = [],
 }: {
   program?: Program | null;
   selling?: readonly string[];
+  /** Where the account is at the limit of unpaid access while a program
+   * pays: a program, or a program for one learner. */
+  limits?: readonly { programId: string; learnerId: string | null }[];
 } = {}) {
   server = { fundedProgram: program };
   queryClient.setQueryData(sessionOptions.queryKey, () => SESSION);
@@ -124,7 +128,7 @@ function seed({
   });
   queryClient.setQueryData(
     qk.account(SESSION.accountId, "funding-invoice-history"),
-    { invoices: [] },
+    { invoices: [], pendingAccessLimits: limits },
   );
 }
 
@@ -448,4 +452,52 @@ test("a known program's change that fails: Program with the error, Education fun
       >
     ).fundedProgram,
   ).toEqual({ id: "az-esa", source: "account" });
+});
+
+test("what creating the invoice gives is the account's: practice at once, or once the program pays", async () => {
+  for (const [limits, reached] of [
+    [[], false],
+    // Another program's limit, or another learner's, changes nothing here.
+    [[{ programId: "nh-efa", learnerId: null }], false],
+    [[{ programId: "az-esa", learnerId: "another" }], false],
+    [[{ programId: "az-esa", learnerId: null }], true],
+    [[{ programId: "az-esa", learnerId: "pip" }], true],
+  ] as const) {
+    seed({ program: { id: "az-esa", source: "arrival" }, limits });
+    open();
+    expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    fireEvent.click(
+      within(funds()).getByRole("button", { name: "Continue", hidden: true }),
+    );
+    await waitFor(() => expect(stepNow()).toBe("Step 3 of 3"));
+    const strip = within(funds())
+      .getAllByRole("listitem", { hidden: true })
+      .filter((item) => item.closest("[data-pay-instant]"))
+      .map((item) => item.textContent?.replace(/\s+/g, " ").trim());
+    const note = funds().querySelector("[data-pay-starts]")?.textContent;
+    if (reached) {
+      expect(strip).toEqual([
+        "Create the invoice",
+        "Your program pays",
+        "Full access starts",
+      ]);
+      expect(note).toBe(
+        "We email the invoice to dana@example.test. Arizona ESA can take a few days to pay. Full access starts when it does.",
+      );
+    } else {
+      expect(strip).toEqual([
+        "Create the invoice",
+        "Start right away",
+        "Your program pays",
+      ]);
+      expect(note).toBe(
+        "Pip gets full access as soon as it’s created. We email the invoice to dana@example.test.",
+      );
+    }
+    cleanup();
+    queryClient.clear();
+    usePayStore.setState({ accounts: {} });
+  }
 });

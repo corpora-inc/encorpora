@@ -189,9 +189,7 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
       </h1>
       {!result && (
         <>
-          <p className={styles.summary}>
-            Your child can start today. No card needed.
-          </p>
+          <p className={styles.summary}>Start today. No card needed.</p>
           <ol className={styles.introSteps} aria-label="How it works">
             <li>
               <strong>Create your invoice.</strong> We email the PDF and these
@@ -371,10 +369,7 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
               Set up learner and start
             </Link>
           )}
-          <p className={styles.notice}>
-            Funded-pending access lasts until{" "}
-            {new Date(result.expiresAt).toLocaleDateString()}. No card charged.
-          </p>
+          <p className={styles.notice}>No card charged.</p>
           <p className={styles.notice}>
             AMP account email: <strong>{email.trim()}</strong>
             <br />

@@ -7,6 +7,7 @@ import {
   purchaseConsentSatisfied,
 } from "../server/account-access.js";
 import { AccessGiftError, issueGiftSchema } from "./contracts.js";
+import { pendingAccessAtLimit } from "../funding-purchase/pending-access.js";
 
 type Database = Pool | PoolClient;
 /** Only the authenticated identity store supplies the recipient, never a request body. */
@@ -377,44 +378,62 @@ export async function activateGiftInTransaction(
     return activateFamilyGift(db, accountId, gift, learnerId);
   if (learnerId === undefined)
     throw new AccessGiftError(400, "invalid_gift_request");
-  // Future paid terms also reserve this learner; gifts neither replace nor stack on subscriptions.
-  const access = await accessGrantsFor(
-    db,
-    learnerId === null ? [] : [learnerId],
-  );
+  const pending = gift.source === "funded-pending";
+  // Future paid terms also reserve this learner; gifts neither replace nor
+  // stack on subscriptions. An invoice's access is the exception: it starts
+  // beside paid access too, so a renewal keeps practice going while the
+  // program pays (founder, 2026-12-07; docs/funded-purchases.md). It is its
+  // own grant, ends on its own date and never moves a paid term.
+  const access = pending
+    ? null
+    : await accessGrantsFor(db, learnerId === null ? [] : [learnerId]);
   const licensed = {
-    rowCount: access.grants.some((g) => grantReserved(g, access.now)),
+    rowCount: !!access?.grants.some((g) => grantReserved(g, access.now)),
   };
-  const stripeLinked = (
-    await db.query("SELECT to_regclass('amp_stripe_checkouts') AS relation")
-  ).rows[0].relation
-    ? await db.query(
-        "SELECT 1 FROM amp_stripe_checkouts WHERE account_id=$1 AND (learner_id=$2 OR assigned_learner_id=$2) AND NOT closed LIMIT 1",
-        [accountId, learnerId],
-      )
-    : null;
+  const stripeLinked =
+    !pending &&
+    (await db.query("SELECT to_regclass('amp_stripe_checkouts') AS relation"))
+      .rows[0].relation
+      ? await db.query(
+          "SELECT 1 FROM amp_stripe_checkouts WHERE account_id=$1 AND (learner_id=$2 OR assigned_learner_id=$2) AND NOT closed LIMIT 1",
+          [accountId, learnerId],
+        )
+      : null;
   if (licensed.rowCount || stripeLinked?.rowCount) {
-    // A renewal invoice must not replace or extend existing paid access.
-    if (options.fundingInvoiceId) return null;
     if (options.giftId)
       throw new AccessGiftError(409, "learner_already_licensed");
     return null;
   }
-  const pending = gift.source === "funded-pending";
   const ends = pending ? new Date(gift.claim_by) : giftEnd(now, gift.months);
-  // Consume the adult's eligibility atomically with the grant. Unique account
-  // and normalized-email keys serialize concurrent claims, including siblings.
-  // This record has no child reference and survives individual learning deletion.
+  // Record the access with its grant, in one transaction, unless the account
+  // and its address are at the limit of unpaid ones for this program
+  // (funding-purchase/pending-access.ts). A lock on the address and program
+  // serializes concurrent claims, siblings included. The record has no child
+  // reference and survives individual learning deletion.
   if (pending) {
-    const consumed = await db.query(
-      `INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id)
-       SELECT $1,$2,offer_snapshot->>'programId' FROM amp_funding_invoice_intents WHERE id=$3
-       ON CONFLICT DO NOTHING RETURNING account_id`,
-      [accountId, email, options.fundingInvoiceId],
+    const programId = (
+      await db.query<{ program: string | null }>(
+        "SELECT offer_snapshot->>'programId' AS program FROM amp_funding_invoice_intents WHERE id=$1",
+        [options.fundingInvoiceId],
+      )
+    ).rows[0]?.program;
+    if (!programId) return null;
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,11))", [
+      `${email}\n${programId}`,
+    ]);
+    if (
+      await pendingAccessAtLimit(db, { accountId, email, programId, learnerId })
+    )
+      return null;
+    const started = await db.query(
+      `INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id,invoice_id)
+       VALUES($1,$2,$3,$4) ON CONFLICT (invoice_id) DO NOTHING RETURNING account_id`,
+      [accountId, email, programId, options.fundingInvoiceId],
     );
-    if (!consumed.rowCount) return null;
+    if (!started.rowCount) return null;
   }
-  // Each invoice owns its bridge; eligibility, not a learner UUID, limits use.
+  // Each invoice owns its bridge; the unpaid count, not a learner UUID,
+  // limits use.
   const grantId = pending
     ? `funded-pending:${gift.id}`
     : `email-gift:${gift.id}`;
