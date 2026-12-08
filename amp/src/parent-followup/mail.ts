@@ -86,7 +86,7 @@ export const PROGRAM_PATH: Readonly<Record<string, string>> = {
  *   pay page or the plans, and the scholarship line when the account has no
  *   program. Prospects only (worker.ts `stopReason`).
  * - `come_back`: three quiet days after a first result. Where the learner is
- *   working now (the counts and the level by area), the skill up next, the
+ *   working now (the counts and the level by area), the skill left off at, the
  *   free problems left, the one button. No sales line.
  * - `quiet_workbook`: seven quiet days. A workbook made for the learner at
  *   today's level, what is in one, entering results back in AMP, the one
@@ -127,7 +127,7 @@ export type MailContent =
       /** Free problems left on the free meter; null with no sales line or
        * no numbers. */
       freeLeft: number | null;
-      /** The skill up next (summary.ts `nextSkill`); null when none is open
+      /** The skill left off at (summary.ts `nextSkill`); null when none is open
        * or the numbers may not go in a mail. */
       next?: string | null;
       /** The plans on sale, read for a prospect: its price line and the way
@@ -138,7 +138,7 @@ export type MailContent =
   | ({ stage: "trial_end"; offers: PlanOffers } & LearnerNote)
   | ({
       stage: "come_back";
-      /** The skill up next (summary.ts `nextSkill`); null when none is open
+      /** The skill left off at (summary.ts `nextSkill`); null when none is open
        * or the numbers may not go in a mail. */
       next: string | null;
       /** Free problems left; null with no numbers. */
@@ -155,7 +155,14 @@ export type MailContent =
       /** The learner's workbooks, where one is made and printed. */
       workbookUrl: string;
     }
-  | ({ stage: "after_trial"; offers: PlanOffers } & LearnerNote);
+  | ({
+      stage: "after_trial";
+      offers: PlanOffers;
+      /** The account (or its address) has had its access while the
+       * program pays (once per program): practice starts when the program
+       * pays, not at the invoice. */
+      bridgeUsed: boolean;
+    } & LearnerNote);
 
 /** What the progress and free-start-finished notes share. */
 interface LearnerNote {
@@ -807,10 +814,10 @@ export function saleOf(offers: PlanOffers | null, programId: string | null) {
  * `/account/plans`, features/pay/legacy.ts `plansHop`). */
 const PLANS_PATH = "/account/plans";
 
-/** The skill practice had up next when the learner stopped (summary.ts
- * `nextSkill`), as the app's first result names it. */
-const upNext = (who: ReturnType<typeof learnerWords>, skill: string) =>
-  `Up next for ${who.name}: ${skill}.`;
+/** The skill the learner left off at (summary.ts `nextSkill`): where they
+ * were, never a promise of the next problem. */
+const leftOff = (who: ReturnType<typeof learnerWords>, skill: string) =>
+  `${who.Name} left off at ${skill}.`;
 
 const NEXT_STEP = (who: ReturnType<typeof learnerWords>) =>
   who.own
@@ -871,7 +878,7 @@ function progressNote(
         section: { kicker: "What comes next", title: "The next step is ready" },
       },
       NEXT_STEP(who),
-      ...(content.next ? [upNext(who, content.next)] : []),
+      ...(content.next ? [leftOff(who, content.next)] : []),
       ...(content.prospect && p && content.freeLeft !== null
         ? [
             `${who.has} ${count(content.freeLeft, "free problem")} left. A plan keeps practice going after them.`,
@@ -1003,7 +1010,7 @@ function comeBack(
       {
         section: { kicker: "What comes next", title: "The next step is ready" },
       },
-      ...(content.next ? [upNext(who, content.next)] : [NEXT_STEP(who)]),
+      ...(content.next ? [leftOff(who, content.next)] : [NEXT_STEP(who)]),
       ...(p && content.freeLeft !== null
         ? [`${who.has} ${count(content.freeLeft, "free problem")} left.`]
         : []),
@@ -1077,6 +1084,18 @@ function quietWorkbook(
   };
 }
 
+/** The plan terms on sale, as a step names them: "a year or a month", or
+ * the one there is. */
+function terms(units: readonly string[]) {
+  const year = units.includes("year");
+  const month = units.includes("month");
+  return year && month
+    ? "a year or a month"
+    : month
+      ? "a month of AMP"
+      : "a year of AMP";
+}
+
 /** A funded program's guide on corpora.inc (web lib/funded-programs.ts
  * `helpUrl`), or null for a program it does not list. */
 function programGuide(programId: string | null) {
@@ -1111,16 +1130,27 @@ function afterTrial(
         : "How to start an AMP plan";
   const opening = `Practice in AMP is paused at the end of the free problems. Here is how to start a plan, step by step.`;
   const learner = who.own ? "You get" : `${who.Name} gets`;
+  // The terms on sale for this route: a year, a month, or either.
+  const term = terms(
+    funds
+      ? content.offers.funding
+          .filter((offer) => offer.programId === content.fundsProgram)
+          .map((offer) => ((offer.termMonths ?? 12) === 1 ? "month" : "year"))
+      : content.offers.card.map((offer) => offer.interval),
+  );
+  const bridge = funds && !content.bridgeUsed;
   const steps = funds
     ? [
         `Open Pay with ${funds.name}.`,
-        `Choose a year or a month, and enter ${who.own ? "your" : who.their} name as it appears in your ${funds.name} account.`,
-        `Create the invoice. ${learner} full access as soon as it’s created, and we email you the invoice.`,
+        `Choose ${term}, and enter ${who.own ? "your" : who.their} name as it appears in your ${funds.name} account.`,
+        bridge
+          ? `Create the invoice. ${learner} full access as soon as it’s created, and we email you the invoice.`
+          : "Create the invoice. We email it to you.",
         `Submit the invoice to ${funds.name} as the invoice page shows. ${funds.name} pays it.`,
       ]
     : [
         "Open Choose a plan.",
-        "Pick a year or a month.",
+        `Pick ${term}.`,
         "Continue to Stripe and pay by card. You return to AMP right after.",
         `Practice picks up right where ${who.name} stopped.`,
       ];
@@ -1141,7 +1171,9 @@ function afterTrial(
       ...steps.map((step, at) => `${at + 1}. ${step}`),
       ...(funds
         ? [
-            `${funds.name} can take a few days to pay. Practice starts again as soon as the invoice is created, so it keeps going meanwhile.`,
+            bridge
+              ? `${funds.name} can take a few days to pay. Practice starts again as soon as the invoice is created, so it keeps going meanwhile.`
+              : `${funds.name} can take a few days to pay. Practice starts again when it does.`,
             ...(guide
               ? [
                   {
@@ -1162,14 +1194,45 @@ function afterTrial(
   };
 }
 
+/** Every sentence of a newer note starts with a capital, whichever words
+ * stand in for the learner ("the learner" opens one with no name). */
+const upper = (text: string) =>
+  text.replace(/^\p{Ll}/u, (first) => first.toUpperCase());
+function capitalised(note: Composed): Composed {
+  const block = (b: EmailBlock): EmailBlock =>
+    typeof b === "string"
+      ? upper(b)
+      : "list" in b
+        ? { list: b.list.map(upper) }
+        : "lines" in b
+          ? { lines: b.lines.map(upper) }
+          : ("button" in b || "link" in b) && b.lead
+            ? { ...b, lead: upper(b.lead) }
+            : b;
+  return {
+    ...note,
+    subject: upper(note.subject),
+    preheader: upper(note.preheader),
+    hero: {
+      ...note.hero,
+      title: upper(note.hero.title),
+      body: note.hero.body.map(upper),
+    },
+    body: note.body.map(block),
+  };
+}
+
 function body(origin: string, content: MailContent): Composed {
   if (content.stage === "welcome") return welcome(origin, content);
   if (content.stage === "nudge") return nudge(origin, content);
   if (content.stage === "progress") return progressNote(origin, content);
   if (content.stage === "trial_end") return trialEnd(origin, content);
-  if (content.stage === "come_back") return comeBack(origin, content);
-  if (content.stage === "quiet_workbook") return quietWorkbook(content);
-  if (content.stage === "after_trial") return afterTrial(origin, content);
+  if (content.stage === "come_back")
+    return capitalised(comeBack(origin, content));
+  if (content.stage === "quiet_workbook")
+    return capitalised(quietWorkbook(content));
+  if (content.stage === "after_trial")
+    return capitalised(afterTrial(origin, content));
   return firstResult(origin, content);
 }
 

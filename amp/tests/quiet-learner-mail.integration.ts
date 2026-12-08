@@ -17,8 +17,11 @@ import {
 } from "../src/parent-followup/contracts.js";
 import { FREE_ONLINE_PROBLEMS } from "../src/learning/free-allowance.js";
 import {
+  QUIET_PLAN,
+  planDue,
   planFollowups,
   planReminders,
+  quietPlanValues,
 } from "../src/parent-followup/planner.js";
 import type { OffersReader } from "../src/parent-followup/offers.js";
 import { deliverDue } from "../src/parent-followup/worker.js";
@@ -114,7 +117,7 @@ const discloseProvider = (pool: Pool) =>
     [randomUUID()],
   );
 /** The problem practice planned after the last answer, still open: what
- * the app has up next (summary.ts `nextSkill`). */
+ * the learner left off at (summary.ts `nextSkill`). */
 const openProblem = (pool: Pool, learnerId: string, skillId: string) =>
   pool.query(
     `INSERT INTO amp_instances(id,learner_id,content)
@@ -308,7 +311,7 @@ test(
         "- 8 answers, 6 right",
         "Where Maya is working now:",
         "- Number & operations: Grade 4, up from Grade 3 on the first day",
-        "Up next for Maya: Recognizing equivalent fractions.",
+        "Maya left off at Recognizing equivalent fractions.",
         "Maya has 92 free problems left.",
         "Continue learning:\nhttps://amp.example.com/",
       ])
@@ -320,7 +323,7 @@ test(
       const adult = sent.get("adult");
       assert.equal(adult.subject, "Where you’re working now, and what’s next");
       // Nothing open in practice: no skill named.
-      assert.doesNotMatch(adult.text, /Up next/);
+      assert.doesNotMatch(adult.text, /left off/);
       assert.ok(adult.text.includes("You have 90 free problems left."));
 
       assert.deepEqual(
@@ -411,6 +414,9 @@ test(
       const accounts: [string, "parent" | "myself", "az-esa" | undefined][] = [
         ["card", "myself", undefined],
         ["esa", "myself", "az-esa"],
+        // Had its access while the program pays, on an invoice since
+        // cancelled: once per program.
+        ["esaused", "myself", "az-esa"],
         ["invoiced", "myself", undefined],
         ["handsince", "myself", undefined],
         ["paid", "myself", undefined],
@@ -428,9 +434,12 @@ test(
         await answer(pool, ids[id]!, 1);
         await meter(pool, ids[id]!, FREE_ONLINE_PROBLEMS);
       }
-      assert.equal((await both(pool)).trialEnd, 6);
+      assert.equal((await both(pool)).trialEnd, 7);
       await drain(pool, { stages: ALL, offers });
-      assert.equal(Object.keys(await reasons(pool, "trial_end")).length, 6);
+      assert.equal(Object.keys(await reasons(pool, "trial_end")).length, 7);
+      await pool.query(
+        "INSERT INTO amp_funded_pending_eligibility(account_id,recipient_email,program_id) VALUES ('amp|esaused','esaused@example.com','az-esa')",
+      );
       // Three days and an hour later.
       await backdateSends(pool, "73 hours");
       assert.equal((await planReminders(pool)).afterTrial, 0, "off by default");
@@ -441,7 +450,7 @@ test(
       );
       assert.equal(
         (await planReminders(pool, { stages: ALL })).afterTrial,
-        5,
+        6,
         "never after a purchase",
       );
       await pool.query(
@@ -469,6 +478,7 @@ test(
         bare: "sent",
         card: "sent",
         esa: "sent",
+        esaused: "sent",
         handsince: "hand-message-since",
         invoiced: "invoice-started",
       });
@@ -491,20 +501,209 @@ test(
         "Pay with Arizona ESA:\nhttps://amp.example.com/purchase/arizona-esa",
         "$456 a year, paid from your Arizona ESA by invoice.",
         "Refunds go back to the program account.",
+        "2. Choose a year of AMP, and enter your name as it appears in your Arizona ESA account.",
         "3. Create the invoice. You get full access as soon as it’s created",
+        "Practice starts again as soon as the invoice is created",
         "https://corpora.inc/esa/arizona-esa/",
       ])
         assert.ok(esa.text.includes(line), `${line}\n${esa.text}`);
-      assert.doesNotMatch(esa.text, /scholarship|account\/plans/);
+      assert.doesNotMatch(esa.text, /scholarship|account\/plans|a month/);
+      // Access while the program pays is spent: none at the invoice.
+      const used = sent.get("esaused@example.com")!.text;
+      for (const line of [
+        "3. Create the invoice. We email it to you.",
+        "Arizona ESA can take a few days to pay. Practice starts again when it does.",
+      ])
+        assert.ok(used.includes(line), `${line}\n${used}`);
+      assert.doesNotMatch(used, /full access|as soon as the invoice/);
       assert.deepEqual(
         (await ledger(pool, "after-trial")).map((r) => [r.user_id, r.status]),
         [
           ["bare", "sent"],
           ["card", "sent"],
           ["esa", "sent"],
+          ["esaused", "sent"],
         ],
       );
       // Once per account.
       assert.equal((await planReminders(pool, { stages: ALL })).afterTrial, 0);
+    }),
+);
+
+test(
+  "a failing reminder plan never holds back the rest: the welcome is planned and sent, and the failure is logged and reported",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await signup(pool, "fresh");
+      await persona(pool, "fresh", "parent");
+      const lines: string[] = [];
+      const { planned, remindersFailed } = await planDue(pool, {
+        stages: ALL,
+        log: (line) => lines.push(line),
+        reminders: async () => {
+          throw new Error("canceling statement due to statement timeout");
+        },
+      });
+      assert.equal(planned.welcome, 1);
+      assert.equal(remindersFailed, "Error");
+      assert.deepEqual(
+        lines.map((line) => JSON.parse(line)),
+        [
+          {
+            event: "parent-followup-reminders-failed",
+            severity: "ERROR",
+            error: "Error",
+            message: "canceling statement due to statement timeout",
+          },
+        ],
+      );
+      const byStage = {};
+      const run = await deliverDue(
+        pool,
+        config,
+        async () => ({ accepted: `re_${randomUUID()}` }),
+        { stages: ALL, offers, byStage },
+      );
+      assert.equal(run.sent, 1);
+      assert.deepEqual(await reasons(pool, "welcome"), { fresh: "sent" });
+      assert.deepEqual(byStage, {
+        welcome: { sent: 1, unclear: 0, stopped: {}, deferred: {} },
+      });
+    }),
+);
+
+test(
+  "a run halted by the provider's setup counts its row unclear by stage too, so the counts add up",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      await signup(pool, "halted");
+      await persona(pool, "halted", "parent");
+      await planFollowups(pool);
+      const byStage = {};
+      const run = await deliverDue(pool, config, async () => ({ setup: 401 }), {
+        stages: ALL,
+        offers,
+        byStage,
+        log: () => {},
+      });
+      assert.equal(run.halted, 401);
+      assert.equal(run.unclear, 1);
+      assert.deepEqual(byStage, {
+        welcome: {
+          sent: 0,
+          unclear: 1,
+          stopped: {},
+          deferred: {},
+        },
+      });
+    }),
+);
+
+test(
+  "planning the quiet reminders reads a few index entries per learner, never every answer",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await approveAll(pool);
+      // 200 accounts, each with a learner of 1,500 answers and 50 skips:
+      // 300,000 answers in all. One of them went quiet 73 hours ago.
+      const learners: string[] = [];
+      for (let n = 0; n < 200; n++) {
+        await signup(pool, `busy${n}`);
+        await persona(pool, `busy${n}`, "myself");
+        learners.push(await learner(pool, `busy${n}`, { adult: true }));
+      }
+      // Seeded in bulk: the per-answer evidence triggers (skill days and
+      // evidence rows) play no part in planning and would take minutes.
+      for (const trigger of [
+        "amp_attempt_skill_evidence",
+        "amp_attempt_skill_days",
+      ])
+        await pool.query(`ALTER TABLE amp_attempts DISABLE TRIGGER ${trigger}`);
+      await pool.query(
+        `WITH made AS (
+           SELECT l.id AS learner_id,g,gen_random_uuid()::text AS problem,
+             now()-interval '73 hours'-make_interval(mins=>g)
+               -CASE WHEN l.id=$2 THEN interval '0' ELSE interval '-72 hours' END AS at
+           FROM unnest($1::uuid[]) l(id) CROSS JOIN generate_series(1,1500) g),
+         i AS (INSERT INTO amp_instances(id,learner_id,content) SELECT problem,learner_id,'{}' FROM made)
+         INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome,created_at)
+         SELECT problem,learner_id,problem,problem,
+           jsonb_build_object('correct',true,'skillId','equivalent-fractions','createdAt',at),at FROM made`,
+        [learners, learners[0]],
+      );
+      await pool.query(
+        `INSERT INTO amp_instances(id,learner_id,content,created_at)
+         SELECT gen_random_uuid()::text,l.id,jsonb_build_object('skipped',true,'skippedAt',now()-interval '100 hours'),
+           now()-interval '100 hours'
+         FROM unnest($1::uuid[]) l(id) CROSS JOIN generate_series(1,50)`,
+        [learners],
+      );
+      for (const trigger of [
+        "amp_attempt_skill_evidence",
+        "amp_attempt_skill_days",
+      ])
+        await pool.query(`ALTER TABLE amp_attempts ENABLE TRIGGER ${trigger}`);
+      await pool.query("ANALYZE");
+      const db = await pool.connect();
+      try {
+        const runs: {
+          Plan: Record<string, unknown>;
+          "Execution Time": number;
+        }[] = [];
+        for (let run = 0; run < 3; run++) {
+          await db.query("BEGIN");
+          runs.push(
+            (
+              await db.query(
+                `EXPLAIN (ANALYZE, FORMAT JSON) ${QUIET_PLAN}`,
+                quietPlanValues(["come_back", "quiet_workbook"]),
+              )
+            ).rows[0]["QUERY PLAN"][0],
+          );
+          await db.query("ROLLBACK");
+        }
+        const ms = runs
+          .map((r) => r["Execution Time"])
+          .sort((a, b) => a - b)[1]!;
+        const rows = new Map<string, number>();
+        const walk = (node: Record<string, unknown>) => {
+          const relation = node["Relation Name"] as string | undefined;
+          if (relation)
+            rows.set(
+              relation,
+              (rows.get(relation) ?? 0) +
+                ((node["Actual Rows"] as number) +
+                  ((node["Rows Removed by Filter"] as number) ?? 0)) *
+                  ((node["Actual Loops"] as number) ?? 1),
+            );
+          for (const child of (node.Plans as Record<string, unknown>[]) ?? [])
+            walk(child);
+        };
+        walk(runs[1]!.Plan);
+        // The one quiet account is queued for the come-back note.
+        assert.equal(
+          (runs[1]!.Plan as { "Actual Rows": number })["Actual Rows"],
+          1,
+        );
+        // Answers and skips: a few entries per learner (the newest of each,
+        // and the 5th newest answer for the one chosen), never 300,000.
+        for (const relation of ["amp_attempts", "amp_instances"])
+          assert.ok(
+            (rows.get(relation) ?? 0) <= 4 * learners.length + 20,
+            `${relation}: ${rows.get(relation)} rows read (${JSON.stringify([...rows])})`,
+          );
+        assert.ok(ms < 500, `${ms} ms`);
+        console.log(
+          `  quiet plan over 300,000 answers: ${ms.toFixed(1)} ms, rows read ${JSON.stringify([...rows])}`,
+        );
+      } finally {
+        await db.query("ROLLBACK").catch(() => {});
+        db.release();
+      }
     }),
 );

@@ -261,7 +261,7 @@ test("the reminders' words: they report and invite, one button, the learner's na
   const reminders = previews.filter(({ id }) =>
     /-(come-back|quiet-workbook|after-trial)-/.test(id),
   );
-  assert.equal(reminders.length, 11);
+  assert.equal(reminders.length, 14);
   for (const { id, email } of reminders) {
     const all = `${email.subject}\n${email.text}`;
     // No loss framing, guilt, streak talk or judging the learner.
@@ -274,14 +274,32 @@ test("the reminders' words: they report and invite, one button, the learner's na
       assert.doesNotMatch(
         all,
         // (A workbook's 30, 45 or 60 minutes is no learner's number.)
-        /Maya|\d+ answers?|\d+ minutes? over|Grade \d|\d+ right|\d+ free (problems?|workbooks?)|Up next|skills? practiced/,
+        /Maya|\d+ answers?|\d+ minutes? over|Grade \d|\d+ right|\d+ free (problems?|workbooks?)|left off|skills? practiced/,
         id,
       );
     // Only the note after the free start talks of plans.
     if (!id.includes("-after-trial-"))
       assert.doesNotMatch(all, /plan|price|\$|scholarship|funds/i, id);
     assert.ok(Buffer.byteLength(email.html) < 80_000, `${id} size`);
+    // Every paragraph starts with a capital, whatever stands in for the
+    // learner (a link's own line aside).
+    for (const paragraph of email.text.split(/\n\s*\n/))
+      if (!paragraph.startsWith("http"))
+        assert.doesNotMatch(
+          paragraph.trimStart(),
+          /^\p{Ll}/u,
+          `${id}: ${paragraph}`,
+        );
   }
+  // With the numbers but no name yet: "The learner", capitalised.
+  assert.match(
+    byId.get("followup-quiet-workbook-parent-name-pending")!.text,
+    /\nThe learner has 4 free workbooks to print\./,
+  );
+  assert.match(
+    byId.get("followup-come-back-parent-name-pending")!.text,
+    /\nThe learner left off at Comparing fractions\./,
+  );
   const text = (id: string) => byId.get(id)!.text;
   const subject = (id: string) => byId.get(id)!.subject;
   const inOrder = (body: string, lines: string[]) => {
@@ -311,7 +329,7 @@ test("the reminders' words: they report and invite, one button, the learner's na
     "- 23 answers, 17 right",
     "Where Maya is working now:",
     "- Number & operations: Grade 4, up from Grade 3 on the first day",
-    "Up next for Maya: Comparing fractions.",
+    "Maya left off at Comparing fractions.",
     "Maya has 77 free problems left.",
     "Continue learning:\nhttps://amp.corpora.inc/",
     "I read every reply.",
@@ -369,19 +387,34 @@ test("the reminders' words: they report and invite, one button, the learner's na
   inOrder(program, [
     "Pay with Arizona ESA:\nhttps://amp.corpora.inc/purchase/arizona-esa",
     "$599 a year, paid from your Arizona ESA by invoice.",
-    "2. Choose a year or a month, and enter Maya’s name as it appears in your Arizona ESA account.",
+    // The program sells a year only: the step names that, never a month.
+    "2. Choose a year of AMP, and enter Maya’s name as it appears in your Arizona ESA account.",
     "3. Create the invoice. Maya gets full access as soon as it’s created",
     "Arizona ESA can take a few days to pay.",
     "https://corpora.inc/esa/arizona-esa/",
   ]);
-  assert.doesNotMatch(program, /scholarship|account\/plans|Stripe/);
+  assert.doesNotMatch(program, /scholarship|account\/plans|Stripe|a month/);
+  // The card route sells both.
+  assert.match(
+    text("followup-after-trial-parent-named"),
+    /2\. Pick a year or a month\./,
+  );
+  // Access while the program pays, already had: no access at the invoice;
+  // practice starts when the program pays.
+  const used = text("followup-after-trial-parent-named-program-bridge-used");
+  inOrder(used, [
+    "3. Create the invoice. We email it to you.",
+    "4. Submit the invoice to Arizona ESA as the invoice page shows.",
+    "Arizona ESA can take a few days to pay. Practice starts again when it does.",
+  ]);
+  assert.doesNotMatch(used, /full access|as soon as the invoice|meanwhile/);
 });
 
-test("the progress note states the price once and names the skill up next", () => {
+test("the progress note states the price once and names the skill left off at", () => {
   const byId = new Map(followupPreviews().map((p) => [p.id, p.email]));
   const text = (id: string) => byId.get(id)!.text;
   const named = text("followup-progress-parent-named");
-  assert.match(named, /Up next for Maya: Comparing fractions\./);
+  assert.match(named, /Maya left off at Comparing fractions\./);
   assert.equal(
     [...named.matchAll(/A plan is \$599 a year or \$59 a month\./g)].length,
     1,
@@ -392,11 +425,11 @@ test("the progress note states the price once and names the skill up next", () =
   );
   assert.match(
     text("followup-progress-myself"),
-    /Up next for you: Solving linear equations\./,
+    /You left off at Solving linear equations\./,
   );
   // No numbers: the price, never the learner's skill.
   assert.match(text("followup-progress-parent-no-numbers"), /A plan is \$599/);
-  assert.doesNotMatch(text("followup-progress-parent-no-numbers"), /Up next/);
+  assert.doesNotMatch(text("followup-progress-parent-no-numbers"), /left off/);
   // Paying: no price.
   assert.doesNotMatch(text("followup-progress-parent-paying"), /\$|A plan is/);
 });

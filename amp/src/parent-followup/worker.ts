@@ -372,7 +372,24 @@ async function compose(
       if (read instanceof OffersUnavailable) throw read;
       if (!saleOf(read, fundsProgram).price)
         throw new OffersUnavailable("nothing-on-sale");
-      content = { stage, ...note, progress: null, offers: read };
+      // Access while the program pays is once per account (or address) and
+      // program (docs/funded-purchases.md, "Access while payment is
+      // pending"): an account that has had it is told practice starts when
+      // the program pays, never at the invoice.
+      const bridgeUsed = fundsProgram
+        ? (
+            await db.query<{ used: boolean }>(
+              `SELECT EXISTS(SELECT 1 FROM amp_funded_pending_eligibility e
+                 WHERE e.program_id=$3 AND (e.account_id=$1 OR e.recipient_email=lower(btrim($2)))) AS used`,
+              [
+                `amp|${row.user_id}`,
+                row.current_email ?? row.email,
+                fundsProgram,
+              ],
+            )
+          ).rows[0]!.used
+        : false;
+      content = { stage, ...note, progress: null, offers: read, bridgeUsed };
     }
   } else if (stage === "quiet_workbook") {
     const own = row.learner_adult === true;
@@ -519,9 +536,19 @@ export async function deliverParentFollowup(
   options: DeliveryOptions = {},
 ): Promise<Delivery | false> {
   let stage: string | null = null;
-  const delivery = await deliverOne(pool, config, send, options, (claimed) => {
-    stage = claimed;
-  });
+  const claimed = (at: string) => {
+    stage = at;
+  };
+  let delivery: Delivery | false;
+  try {
+    delivery = await deliverOne(pool, config, send, options, claimed);
+  } catch (error) {
+    // A provider setup fault halts the run, which counts the row unclear
+    // (`deliverDue`): the stage's count says the same, so they add up.
+    if (error instanceof ProviderSetupError && stage && options.tally)
+      options.tally(stage, { unclear: "provider-setup" });
+    throw error;
+  }
   if (delivery && stage && options.tally) options.tally(stage, delivery);
   return delivery;
 }

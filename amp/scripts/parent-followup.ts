@@ -2,10 +2,7 @@ import { createDatabasePool } from "../src/server/database.js";
 import { followupConfiguration } from "../src/parent-followup/mail.js";
 import { followupStages } from "../src/parent-followup/contracts.js";
 import { deliverDue, resendTransport } from "../src/parent-followup/worker.js";
-import {
-  planFollowups,
-  planReminders,
-} from "../src/parent-followup/planner.js";
+import { planDue } from "../src/parent-followup/planner.js";
 import { readBack, resendLookup } from "../src/parent-followup/readback.js";
 const config = followupConfiguration(process.env);
 // The stages switched on: the three that went live unless
@@ -24,11 +21,10 @@ try {
     "DELETE FROM amp_parent_signup_intents WHERE expires_at<now()",
   );
   // Queue what is due, then deliver. A row that may not go stops unsent
-  // with its reason (worker.ts `stopReason`).
-  const planned = {
-    ...(await planFollowups(pool, { stages })),
-    ...(await planReminders(pool, { stages })),
-  };
+  // with its reason (worker.ts `stopReason`). A failure planning the
+  // reminders is logged by `planDue` and never holds back the rest; the job
+  // still fails below so it shows.
+  const { planned, remindersFailed } = await planDue(pool, { stages });
   // What became of each stage's rows, for the line below.
   const byStage = {};
   const run = await deliverDue(pool, config, resendTransport(config), {
@@ -55,13 +51,14 @@ try {
       event: "parent-followup-delivery",
       stages,
       planned,
+      remindersFailed,
       ...run,
       byStage,
       readback,
     }),
   );
   // A setup fault (401, 403) was logged as an error by the run; fail the job.
-  if (run.halted) process.exitCode = 1;
+  if (run.halted || remindersFailed) process.exitCode = 1;
 } catch {
   console.error(
     "Parent follow-up delivery failed. Check private delivery configuration and queue status.",

@@ -453,6 +453,18 @@ export function followupPreviews(): {
         "Come-back note · parent, child learner · nothing open in practice (no skill to name)",
       content: { ...note, progress: quiet, next: null, freeLeft: 77 },
     },
+    {
+      id: "followup-come-back-parent-name-pending",
+      title:
+        "Come-back note · parent, child learner · numbers, name not yet shown (name pending)",
+      content: {
+        ...note,
+        learnerName: null,
+        progress: quiet,
+        next: "Comparing fractions",
+        freeLeft: 77,
+      },
+    },
   ].map(({ id, title, content }) => ({
     id,
     title,
@@ -477,6 +489,12 @@ export function followupPreviews(): {
       title:
         "Workbook note · parent, child learner · no name or numbers (notice does not name the provider)",
       content: { ...workbook, learnerName: null, workbooksLeft: null },
+    },
+    {
+      id: "followup-quiet-workbook-parent-name-pending",
+      title:
+        "Workbook note · parent, child learner · numbers, name not yet shown (name pending)",
+      content: { ...workbook, learnerName: null },
     },
     {
       id: "followup-quiet-workbook-myself",
@@ -508,6 +526,17 @@ export function followupPreviews(): {
       content: { ...note, fundsProgram: "az-esa", progress: null },
     },
     {
+      id: "followup-after-trial-parent-named-program-bridge-used",
+      title:
+        "After the free start · parent · name · Arizona ESA on sale · access while the program pays already used",
+      content: {
+        ...note,
+        fundsProgram: "az-esa",
+        progress: null,
+        bridgeUsed: true,
+      },
+    },
+    {
       id: "followup-after-trial-parent-no-numbers",
       title:
         "After the free start · parent, child learner · no name · card plans (synthetic price)",
@@ -522,7 +551,12 @@ export function followupPreviews(): {
   ].map(({ id, title, content }) => ({
     id,
     title,
-    email: mail({ stage: "after_trial", ...content, offers: sampleOffers }),
+    email: mail({
+      stage: "after_trial",
+      bridgeUsed: false,
+      ...content,
+      offers: sampleOffers,
+    }),
   }));
   return [
     ...welcome,

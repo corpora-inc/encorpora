@@ -6,7 +6,7 @@ import {
   TEMPLATE_VERSIONS,
   type AutomaticStage,
 } from "./contracts.js";
-import { LAST_ACTIVITY, PURCHASED } from "./audience.js";
+import { LAST_ACTIVITY, LEARNER_LAST_STEP, PURCHASED } from "./audience.js";
 import { MAIL_GAP, lastMail } from "./ledger.js";
 
 /*
@@ -234,34 +234,68 @@ export const COME_BACK_HOURS = 72;
 export const QUIET_WORKBOOK_HOURS = 7 * 24;
 export const AFTER_TRIAL_HOURS = 72;
 
-/** One quiet reminder (`come_back`, `quiet_workbook`; $4): due $5 hours after the
- * account's last answer (any of its real learners, in the app or entered
- * from a workbook, or a skip), about the most recently active learner who
- * has reached a first result and still has free problems; never an account
- * with paid or granted access. The moment (`moment_at`) is that last
- * answer: one after it stops the row (worker.ts). */
-const QUIET_PLAN = `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,learner_id,available_at,send_by,moment_at)
-     SELECT gen_random_uuid(),x.user_id,$4::text,$1,x.learner_id,${AVAILABLE("x.due")},x.due+interval '24 hours',x.last_at
-     FROM (
-       SELECT DISTINCT ON (p.user_id) p.user_id,p.email,l.id AS learner_id,q.last_at,
-         q.last_at+make_interval(hours=>$5::int) AS due
+/** The quiet reminders (`come_back`, `quiet_workbook`), in one statement
+ * for both: each due its hours ($3, by stage $1) after the account's last
+ * answer (any of its real learners, in the app or entered from a workbook,
+ * or a skip), about the most recently active learner who has reached a
+ * first result and still has free problems; never an account with paid or
+ * granted access. The moment (`moment_at`) is that last answer: one after
+ * it stops the row (worker.ts).
+ *
+ * The account's last answer is read once per run, and only for accounts
+ * that could still get one of the stages: subscribed, reachable, never
+ * paid, with a learner who has free problems left and a row still to come.
+ * Each read is a few index probes per learner (audience.ts
+ * `LAST_ACTIVITY`), so the statement never scans answers. */
+export const QUIET_PLAN = `WITH acct AS MATERIALIZED (
+       SELECT p.user_id,p.email,${LAST_ACTIVITY("'amp|'||p.user_id")} AS last_at
        FROM amp_parent_followups p
        JOIN amp_acquisition_contacts c USING(user_id)
-       CROSS JOIN LATERAL (SELECT ${LAST_ACTIVITY("'amp|'||p.user_id")} AS last_at) q
-       JOIN amp_learners l ON l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used<$2
-       CROSS JOIN LATERAL (
-         SELECT count(*)::int AS answers,max(a.created_at) AS own_last FROM amp_attempts a WHERE a.learner_id=l.id
-       ) n
-       WHERE p.unsubscribed_at IS NULL AND n.answers>=$3
-         AND q.last_at+make_interval(hours=>$5::int)<=now()
-         AND q.last_at+make_interval(hours=>$5::int)>now()-interval '24 hours'
-         AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage=$4::text)
+       WHERE p.unsubscribed_at IS NULL
+         AND EXISTS(SELECT 1 FROM unnest($1::text[]) s(stage)
+           WHERE NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage=s.stage))
+         AND EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used<$4)
          AND NOT ${PURCHASED("'amp|'||p.user_id")}
          AND ${DELIVERABLE("p.user_id")}
-       ORDER BY p.user_id,n.own_last DESC
+     ), due AS (
+       SELECT acct.user_id,acct.email,acct.last_at,s.stage,s.version,
+         acct.last_at+make_interval(hours=>s.hours) AS due
+       FROM acct CROSS JOIN unnest($1::text[],$2::text[],$3::int[]) AS s(stage,version,hours)
+       WHERE acct.last_at+make_interval(hours=>s.hours)<=now()
+         AND acct.last_at+make_interval(hours=>s.hours)>now()-interval '24 hours'
+         AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=acct.user_id AND o.stage=s.stage)
+     )
+     INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,learner_id,available_at,send_by,moment_at)
+     SELECT gen_random_uuid(),d.user_id,d.stage,d.version,x.learner_id,${AVAILABLE("d.due")},d.due+interval '24 hours',d.last_at
+     FROM due d
+     CROSS JOIN LATERAL (
+       SELECT l.id AS learner_id FROM amp_learners l
+       WHERE l.account_id='amp|'||d.user_id AND ${REAL_LEARNER} AND l.free_online_used<$4
+         AND EXISTS(SELECT 1 FROM amp_attempts a WHERE a.learner_id=l.id
+           ORDER BY a.created_at DESC OFFSET ($5::int-1) LIMIT 1)
+       ORDER BY ${LEARNER_LAST_STEP("l.id")} DESC NULLS LAST LIMIT 1
      ) x
-     CROSS JOIN LATERAL ${lastMail("x.user_id", "x.email")} mail
-     ON CONFLICT (user_id,stage) DO NOTHING`;
+     CROSS JOIN LATERAL ${lastMail("d.user_id", "d.email")} mail
+     ON CONFLICT (user_id,stage) DO NOTHING
+     RETURNING stage`;
+
+const QUIET_STAGES = [
+  ["come_back", COME_BACK_HOURS],
+  ["quiet_workbook", QUIET_WORKBOOK_HOURS],
+] as const;
+/** `QUIET_PLAN`'s values for the quiet stages switched on. */
+export const quietPlanValues = (
+  stages: readonly (typeof QUIET_STAGES)[number][0][],
+) => {
+  const on = QUIET_STAGES.filter(([stage]) => stages.includes(stage));
+  return [
+    on.map(([stage]) => stage),
+    on.map(([stage]) => TEMPLATE_VERSIONS[stage]),
+    on.map(([, hours]) => hours),
+    FREE_ONLINE_PROBLEMS,
+    FIRST_RESULT_MIN_ANSWERS,
+  ];
+};
 
 /**
  * Queues the reminders that are due, each only while switched on: the
@@ -280,18 +314,17 @@ export async function planReminders(
   } = {},
 ) {
   const on = (stage: AutomaticStage) => stages.includes(stage);
-  const quiet = (stage: "come_back" | "quiet_workbook", hours: number) =>
-    !on(stage)
-      ? none
-      : pool.query(QUIET_PLAN, [
-          TEMPLATE_VERSIONS[stage],
-          FREE_ONLINE_PROBLEMS,
-          FIRST_RESULT_MIN_ANSWERS,
-          stage,
-          hours,
-        ]);
-  const comeBack = await quiet("come_back", COME_BACK_HOURS);
-  const quietWorkbook = await quiet("quiet_workbook", QUIET_WORKBOOK_HOURS);
+  const quiet = QUIET_STAGES.filter(([stage]) => on(stage));
+  const queued = quiet.length
+    ? (
+        await pool.query<{ stage: string }>(
+          QUIET_PLAN,
+          quietPlanValues(quiet.map(([stage]) => stage)),
+        )
+      ).rows
+    : [];
+  const queuedFor = (stage: string) =>
+    queued.filter((row) => row.stage === stage).length;
   // After the free start: 3 days after the free-start-finished note was
   // accepted, about its learner; never an account with paid or granted
   // access. The moment is that send: a hand message after it stops the row.
@@ -306,6 +339,8 @@ export async function planReminders(
        FROM amp_parent_followup_outbox t
        JOIN amp_parent_followups p ON p.user_id=t.user_id
        WHERE t.stage='trial_end' AND t.accepted_at IS NOT NULL AND t.template_version IS NOT NULL
+         AND t.accepted_at<=now()-interval '${AFTER_TRIAL_HOURS} hours'
+         AND t.accepted_at>now()-interval '${AFTER_TRIAL_HOURS + 24} hours'
          AND p.unsubscribed_at IS NULL
          AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=t.user_id AND o.stage='after_trial')
          AND NOT ${PURCHASED("'amp|'||t.user_id")}
@@ -317,8 +352,48 @@ export async function planReminders(
         [TEMPLATE_VERSIONS.after_trial],
       );
   return {
-    comeBack: comeBack.rowCount ?? 0,
-    quietWorkbook: quietWorkbook.rowCount ?? 0,
+    comeBack: queuedFor("come_back"),
+    quietWorkbook: queuedFor("quiet_workbook"),
     afterTrial: afterTrial.rowCount ?? 0,
   };
+}
+
+/**
+ * The job's planning (scripts/parent-followup.ts): every switched-on
+ * stage's due rows. The reminders are planned last and apart: a failure
+ * there is logged with its error and reported in `remindersFailed`, and
+ * never stops the other stages' planning or the delivery after it. The
+ * job still ends non-zero so the failure shows.
+ */
+export async function planDue(
+  pool: Pool,
+  {
+    stages = DEFAULT_STAGES,
+    log = (line: string) => console.error(line),
+    reminders = planReminders,
+  }: {
+    stages?: readonly AutomaticStage[];
+    log?: (line: string) => void;
+    /** The reminders' planning; a test may replace it. */
+    reminders?: typeof planReminders;
+  } = {},
+) {
+  const planned = await planFollowups(pool, { stages });
+  try {
+    return {
+      planned: { ...planned, ...(await reminders(pool, { stages })) },
+      remindersFailed: null,
+    };
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "unknown";
+    log(
+      JSON.stringify({
+        event: "parent-followup-reminders-failed",
+        severity: "ERROR",
+        error: name,
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+    return { planned, remindersFailed: name };
+  }
 }
