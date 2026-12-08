@@ -164,11 +164,6 @@ export const twoColumnProofFacetMappings: FacetMapping[] = [
     extent: "partial",
   },
   {
-    templateId: "two-column-congruence-proof",
-    facetId: "congruence-criteria.HSG.CO.B.8",
-    extent: "partial",
-  },
-  {
     templateId: "two-column-angle-proof",
     facetId: "line-angle-proofs.HSG.CO.C.9",
     extent: "partial",

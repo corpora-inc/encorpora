@@ -181,6 +181,9 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
   }));
   const mappings = manifest.facetMappings;
   const nodeById = new Map(nodes.map((s) => [s.id, s]));
+  const numbered = new Set(
+    refs.filter((ref) => ref.scope === "standard").map((ref) => ref.id),
+  );
   const rows = manifest.skills.map((row) => {
     const node = nodeById.get(row.id)!;
     return {
@@ -193,6 +196,15 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
         ? ("present" as const)
         : ("missing" as const),
       templateIds: row.templateIds,
+      // Each link to a numbered standard is the facet `<skill>.<standard>`.
+      standardLinks: row.standardIds
+        .filter((standardId) => numbered.has(standardId))
+        .map((standardId) => ({
+          standardId,
+          templateIds:
+            row.facets.find((f) => f.id === `${row.id}.${standardId}`)
+              ?.templateIds ?? [],
+        })),
       instruction: {
         lessonIds: row.lessonIds,
         bookPageBindings: row.bookPageBindings,
@@ -224,6 +236,12 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
     };
   });
   const facets = rows.flatMap((row) => row.facets);
+  const standardLinks = rows.flatMap((row) =>
+    row.standardLinks.map((link) => ({ skillId: row.id, ...link })),
+  );
+  const linksWithoutPractice = standardLinks
+    .filter((link) => !link.templateIds.length)
+    .map(({ skillId, standardId }) => ({ skillId, standardId }));
   const grades = [...new Set(nodes.map((s) => s.gradeBand))].map(
     (gradeBand) => {
       const group = rows.filter((s) => s.gradeBand === gradeBand);
@@ -283,6 +301,9 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
         ]),
       ),
       templatesWithoutFacetMapping: unmappedTemplates.length,
+      standardLinks: standardLinks.length,
+      standardLinksWithPractice:
+        standardLinks.length - linksWithoutPractice.length,
       pendingTargetInventories: targets.filter(
         (t) => t.sourceInventory === "pending",
       ).length,
@@ -300,6 +321,8 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
     })),
     skills: rows,
     templatesWithoutFacetMapping: unmappedTemplates,
+    // Links to a numbered standard that no problem type practises.
+    linksWithoutPractice,
     // Narrow gap tasks are intentionally separate from the broad facet statuses.
     // Never mark them complete merely because a related skill has a template.
     initialTasks: initialGapTasks,
@@ -318,7 +341,7 @@ export function renderGapLedger(
     "",
     "Runtime presence and declared facet coverage are reported separately. This is not certification of complete standards coverage.",
     "",
-    `Audit valid: ${report.valid}. Skills with practice: ${report.summary.skillsWithPractice}/${report.summary.skills}. Pending target inventories: ${report.summary.pendingTargetInventories}.`,
+    `Audit valid: ${report.valid}. Skills with practice: ${report.summary.skillsWithPractice}/${report.summary.skills}. Skill-to-standard links with practice: ${report.summary.standardLinksWithPractice}/${report.summary.standardLinks}. Pending target inventories: ${report.summary.pendingTargetInventories}.`,
     "",
     ...report.errors.map((error) => `ERROR: ${error}`),
     "## Source inventory blockers",
@@ -380,6 +403,12 @@ export function renderGapLedger(
     ...report.skills
       .filter((s) => s.practice === "missing")
       .map((s) => `- [ ] ${s.id} (${s.gradeBand}): ${s.objective}`),
+    "",
+    "## Skill-to-standard links without practice",
+    "",
+    ...report.linksWithoutPractice.map(
+      (l) => `- [ ] ${l.skillId}: ${l.standardId}`,
+    ),
     "",
     "## Declared facets",
     "",
