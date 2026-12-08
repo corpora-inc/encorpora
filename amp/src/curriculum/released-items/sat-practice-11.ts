@@ -153,10 +153,10 @@ export const satPractice11 = defineLedger(
       standards: ["sat.adv.nonlinear-functions"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a square-root function at a perfect-square input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "Evaluates quadratics only; the item evaluates a radical function.",
+        "radical evaluates a square root plus a constant at a perfect-square radicand, including an unscaled root and a large constant. The value is a plain number.",
     },
     {
       section: "Math module 1",

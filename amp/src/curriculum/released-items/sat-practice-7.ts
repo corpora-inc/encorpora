@@ -468,10 +468,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.adv.nonlinear-functions"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a vertex-form quadratic at a fractional input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "Template evaluates standard-form quadratics at integer inputs only.",
+        "vertex evaluates a squared binomial, written (x-h)^2 or (h-x)^2, at an integer or a fraction with denominator 2 or 4. The input is kept off the vertex so the answer is not the printed constant.",
     },
     {
       section: "Math module 2",

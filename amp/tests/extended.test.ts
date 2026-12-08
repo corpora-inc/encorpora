@@ -9,6 +9,48 @@ const value = (s: string) => {
   const [a, b] = s.split("/").map(Number);
   return a! / (b ?? 1);
 };
+/** Independent value of a displayed nonlinear rule. */
+function nonlinearValue(prompt: string): number {
+  const found = prompt.match(
+    /\$f\(x\)=(.+?)\$\. What is \$f(?:\\left)?\((.+?)(?:\\right)?\)\$\?$/,
+  );
+  if (!found) throw new Error(prompt);
+  const at = (tex: string, x: number) => {
+    let js = tex.replaceAll(" ", "").replace(/\\left/g, "").replace(/\\right/g, "");
+    js = js.replace(/\^\{(\d+)\}/g, "**$1");
+    for (let i = 0; i < 6; i++)
+      js = js.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
+    js = js
+      .replace(/(\d)\\sqrt\{([^{}]+)\}/g, "$1*Math.sqrt($2)")
+      .replace(/\\sqrt\{([^{}]+)\}/g, "Math.sqrt($1)")
+      .replace(/\{,\}/g, "")
+      .replace(/(\d)\(/g, "$1*(")
+      .replace(/\)\(/g, ")*(")
+      .replace(/(\d)x/g, "$1*x");
+    while (js.includes("**")) {
+      const atPow = js.lastIndexOf("**");
+      const exp = /^\d+/.exec(js.slice(atPow + 2))![0];
+      let i = atPow - 1;
+      if (js[i] === ")") {
+        let depth = 1;
+        i--;
+        while (depth) {
+          if (js[i] === ")") depth++;
+          else if (js[i] === "(") depth--;
+          i--;
+        }
+        i++;
+      } else {
+        while (i >= 0 && /[a-z0-9.]/.test(js[i]!)) i--;
+        i++;
+      }
+      const base = js.slice(i, atPow);
+      js = `${js.slice(0, i)}Math.pow(${base},${exp})${js.slice(atPow + 2 + exp.length)}`;
+    }
+    return Function("x", `return ${js};`)(x) as number;
+  };
+  return at(found[1]!, at(found[2]!, 0));
+}
 test("extended families solve independently from their displayed givens across 150 seeds each", () => {
   for (const t of extendedTemplates)
     for (let i = 0; i < 150; i++) {
@@ -122,9 +164,18 @@ test("extended families solve independently from their displayed givens across 1
           for (let j = 1; j < n[2]!; j++) expected += n[1]!;
           break;
         }
-        case "function-evaluation":
-          expected = n[0]! * n[3]! * n[3]! + n[1]! * n[3]! + n[2]!;
+        case "function-evaluation": {
+          if (q.startsWith("If f(x) =")) {
+            expected = n[0]! * n[3]! * n[3]! + n[1]! * n[3]! + n[2]!;
+            assert.equal(p.public.response.kind, "number");
+            assert.equal(p.variant, undefined);
+            break;
+          }
+          expected = nonlinearValue(q);
+          assert.equal(p.public.response.kind, "fraction");
+          assert.ok(p.variant?.axes?.task);
           break;
+        }
         case "unit-price":
           expected = (n[1]! / n[0]!) * n[2]!;
           break;
