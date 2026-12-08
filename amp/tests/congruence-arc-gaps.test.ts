@@ -3,14 +3,28 @@ import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, figureCapabilities, responseCapabilities } from "../src/math/contracts";
-import { compassPolygonItem, congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, parallelogramPartsItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
-import { finish, rng } from "../src/math/number-geometry-clause-kit";
+import { compassPolygonItem, congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, diameterArcCoefficients, parallelogramPartsItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
+import { finish, fraction, rng } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { typographyIssues } from "./fixtures/math-typography";
 
 const meta = (id: string) => templates.find(t => t.id === id)!;
 const forced = (id: string, seed: string) => congruenceArcProblem(meta(id), seed, congruenceArcEntries[id]!.task)!;
 const records = Object.keys(congruenceArcEntries).flatMap(id => Array.from({ length: 200 }, (_, i) => forced(id, `geometry-gap-${i}`)));
+
+test("arc-ratio acceptance arithmetic and production choice formats", () => {
+  assert.deepEqual(diameterArcCoefficients(48,2,3).map(([n,d])=>fraction(n,d)), ["24/5","48/5","36/5","8"]);
+  const samples = records.filter(p=>p.variant?.id === "diameter-ratio");
+  assert.ok(samples.some(p=>p.public.prompt.includes("circumference")));
+  assert.ok(samples.some(p=>p.public.prompt.includes("radius")));
+  assert.ok(samples.some(p=>p.public.prompt.includes("=1:2$") || p.public.prompt.includes("=2:1$")));
+  for (const p of samples) {
+    if (p.public.response.kind !== "choice") throw Error("Expected choices");
+    // The arithmetic fixture mixes integer and fraction forms; production resamples
+    // those parameters so no option is singled out by its notation.
+    assert.equal(new Set(p.public.response.options.map(o=>o.label.includes("\\frac"))).size, 1);
+  }
+});
 
 test("200 seeds per geometry task have one independently computed answer and distinct choices", () => {
   for (const p of records) {

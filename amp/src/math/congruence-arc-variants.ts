@@ -11,6 +11,7 @@ export const congruenceArcEntries: Record<string, {
   task: string;
   capability: NonNullable<TemplateMetadata["requiredResponseCapability"]>;
 }> = {
+  "arc-length-coefficient": { since: 2, task: "diameter-ratio", capability: "single-choice-v1" },
   "compass-straightedge-reasoning": { since: 3, task: "identify-finished-polygon", capability: "single-choice-v1" },
   "parallelogram-property-consequences": { since: 2, task: "claims-and-transversal", capability: "multi-part-choice-v1" },
   "similar-triangles-side": { since: 2, task: "consistent-length-set", capability: "single-choice-v1" },
@@ -65,6 +66,58 @@ const polar = (radius: number, degrees: number): Point => [radius * Math.cos(deg
 const pointLabels = (names: string[], points: Point[]): Element[] => names.map((text, i) => ({
   type: "text", id: `name-${text}`, at: points[i]!, text, font: "math", place: around(10, 18), halo: true,
 }));
+
+const piMultiple = (n: number, d = 1): string => {
+  const g = gcd(n,d); n /= g; d /= g;
+  const top = `${n === 1 ? "" : n}\\pi`;
+  return d === 1 ? top : `\\frac{${top}}{${d}}`;
+};
+
+/** Exact numerator/denominator pairs, including the three specified wrong methods. */
+export function diameterArcCoefficients(radiusQuarters: number, part: number, other: number): [number,number][] {
+  return [[radiusQuarters*part,4*(part+other)], [radiusQuarters*part,2*(part+other)],
+    [radiusQuarters*other,4*(part+other)], [radiusQuarters*part,4*other]];
+}
+
+export function diameterArcItem(r: Rng): Item {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const a = r(1,9), b = r(1,9);
+    if (a === b || gcd(a,b) !== 1) continue;
+    const circumference = r(0,1) === 1;
+    // Circumference givens include larger circles and exact rational coefficients.
+    const radiusQuarters = circumference ? r(8,400) : 2*r(4,80);
+    const radius = radiusQuarters/4;
+    const askFirst = r(0,1) === 0, part = askFirst ? a : b, other = askFirst ? b : a;
+    const values = diameterArcCoefficients(radiusQuarters,part,other);
+    if (new Set(values.map(([n,d]) => fraction(n,d))).size !== 4) continue;
+    const denominators = values.map(([n,d])=>d/gcd(n,d));
+    // All choices use the same integer/fraction form; the key shares its denominator.
+    if (denominators.some(d=>(d===1) !== (denominators[0]===1)) || !denominators.slice(1).includes(denominators[0]!)) continue;
+    const [A,B,C,D] = shuffled(r,["J","K","L","M"]) as [string,string,string,string];
+    const rotation = r(0,23)*15, theta = 180*a/(a+b);
+    const target = askFirst ? C+D : D+A, source = askFirst ? A+B : B+C;
+    const given = circumference ? `circumference $${piMultiple(radiusQuarters,2)}$ units` : `radius ${radius} units`;
+    return {
+      prompt: `Circle $O$ has ${given}. Segments $${A}${C}$ and $${B}${D}$ are diameters. The adjacent minor arc lengths satisfy $${A}${B}:${B}${C}=${a}:${b}$. What is the exact length, in units, of minor arc $${target}$?`,
+      ...choice(r, `$${piMultiple(...values[0]!)}$`, values.slice(1).map(([n,d],i)=>({label:`$${piMultiple(n,d)}$`,feedback:[
+        "The two adjacent arcs fill a semicircle. Splitting the full circumference doubles the requested length.",
+        `Arc $${target}$ matches opposite arc $${source}$. Use its share of the ratio, not the other share.`,
+        `The semicircle contains ${a+b} total ratio parts. Divide by that sum, not by the other ratio part.`,
+      ][i]!}))),
+      figure: {kind:"scene",scene:circleDiagram({id:"diameters",center:true,
+        points:[{name:A,at:rotation},{name:B,at:rotation+theta},{name:C,at:rotation+180},{name:D,at:rotation+180+theta}],
+        segments:[{from:A,to:C},{from:B,to:D}],
+      }).scene({width:320,maxHeight:320})},
+      hint: `Arcs $${A}${B}$ and $${B}${C}$ share the ${a}:${b} ratio and together run from one end of diameter $${A}${C}$ to the other. Find their total length first.`,
+      explanation: [
+        `A diameter divides a circle into two semicircles. The two given adjacent arcs total $${piMultiple(radiusQuarters,4)}$ units, half the circumference.`,
+        `The ratio has $${a}+${b}=${a+b}$ equal parts. Arc $${source}$ gets ${part} of those parts, so its length is $\\frac{${part}}{${a+b}}\\times ${piMultiple(radiusQuarters,4)}=${piMultiple(...values[0]!)}$.`,
+        `The diameters form equal opposite angles at $O$. Equal central angles intercept equal arcs, so opposite arc $${target}$ has the same length.`,
+      ],
+    };
+  }
+  throw new Error("Could not construct distinct arc-ratio choices");
+}
 
 export function compassPolygonItem(r: Rng, fixed?: { radius: number; rotation: number; direction: number }): Item {
   const radius = fixed?.radius ?? r(2,12), rotation = fixed?.rotation ?? r(0,23)*15;
@@ -196,7 +249,8 @@ export function congruenceArcProblem(meta: TemplateMetadata, seed: string, force
   }).task;
   if (task === "legacy") return null;
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = task === "identify-finished-polygon" ? compassPolygonItem(r)
+  const item = task === "diameter-ratio" ? diameterArcItem(r)
+    : task === "identify-finished-polygon" ? compassPolygonItem(r)
     : task === "claims-and-transversal" ? parallelogramPartsItem(r)
     : task === "consistent-length-set" ? similarLengthsItem(r) : congruenceInformationItem(r);
   return { ...finish({ ...meta, version: entry.since }, seed, task, item),

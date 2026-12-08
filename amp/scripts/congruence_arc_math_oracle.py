@@ -20,7 +20,9 @@ def handles(public):
             or (public['templateId'] == 'parallelogram-property-consequences'
                 and 'Answer both parts' in public['prompt'])
             or (public['templateId'] == 'compass-straightedge-reasoning'
-                and 'What single outline' in public['prompt']))
+                and 'What single outline' in public['prompt'])
+            or (public['templateId'] == 'arc-length-coefficient'
+                and 'adjacent minor arc lengths' in public['prompt']))
 
 
 def unique(options, predicate):
@@ -34,6 +36,27 @@ def unique(options, predicate):
 
 def solve(public):
     p = public['prompt']
+    if public['templateId'] == 'arc-length-coefficient':
+        radius = re.search(r'radius ([\d.]+) units',p)
+        circumference = re.search(r'circumference \$([^$]+)\$ units',p)
+        r = F(radius[1]) if radius else value(circumference[1].replace('\\pi',''))/2
+        match = re.search(r'\$([A-Z]{2}):([A-Z]{2})=(\d+):(\d+)\$',p)
+        A,B = match[1]; B2,C = match[2]; a,b = int(match[3]),int(match[4])
+        require(B == B2 and a != b, 'Adjacent distinct ratio parts')
+        target = re.search(r'of minor arc \$([A-Z]{2})\$',p)[1]
+        circle = next(e for e in public['figure']['scene']['elements'] if e['type']=='circleDiagram')
+        degrees = {v['name']: v['at'] % 360 for v in circle['points']}
+        for diameter in circle['segments']:
+            require(math.isclose((degrees[diameter['to']]-degrees[diameter['from']])%360,180), 'Diameter endpoints opposite')
+        ab = (degrees[B]-degrees[A])%360; bc = (degrees[C]-degrees[B])%360
+        require(math.isclose(ab+bc,180) and math.isclose(ab/bc,a/b), 'Arc ratio matches drawing')
+        target_angle = (degrees[target[1]]-degrees[target[0]])%360
+        share = F(a,a+b) if math.isclose(target_angle,ab) else F(b,a+b)
+        require(math.isclose(target_angle,ab) or math.isclose(target_angle,bc), 'Opposite arc match')
+        expected = r*share
+        vals = [value(o['label'].replace('$','').replace('\\pi','')) for o in public['response']['options']]
+        require(len(set(vals)) == 4, 'Inequivalent pi multiples')
+        return unique(public['response']['options'], lambda s: value(s.replace('$','').replace('\\pi','')) == expected)
     if public['templateId'] == 'compass-straightedge-reasoning':
         elements = public['figure']['scene']['elements']
         circle = next(e for e in elements if e['type'] == 'circleDiagram')

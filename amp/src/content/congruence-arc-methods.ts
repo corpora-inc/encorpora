@@ -1,6 +1,16 @@
 import type { ProblemMethod } from "./problem-lessons";
 
 export const congruenceArcMethods: Record<string, ProblemMethod> = {
+  "diameter-ratio": {
+    goal: "Use two diameters and an arc ratio to find an exact arc length.",
+    intuition: "An arc is part of a circle's boundary. Two adjacent arcs between the ends of a diameter fill half the circle.",
+    method: [
+      "Find the semicircle's length: halve the circumference, or multiply the radius by $\\pi$.",
+      "Add the two ratio numbers to count all equal parts. Multiply the semicircle length by the requested share of those parts.",
+      "Crossing diameters make equal opposite central angles. Their opposite arcs therefore have equal lengths.",
+    ],
+    watch: "The total being split is half the circumference. A ratio such as two to three means two of five parts, not two thirds of the total.",
+  },
   "identify-finished-polygon": {
     goal: "Identify the polygon formed by connecting the compass marks.",
     intuition: "A compass keeps a fixed opening, so it transfers one length. A chord is a segment joining two points on a circle.",
