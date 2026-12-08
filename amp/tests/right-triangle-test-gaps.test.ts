@@ -5,10 +5,15 @@ import { spawnSync } from "node:child_process";
 import { clauseProblem } from "../src/math/clause-extensions";
 import { rightTriangleTestExtensions, ratioTransfer } from "../src/math/right-triangle-test-clauses";
 import { specialTriangleTestExtensions, specialConfigurations } from "../src/math/special-triangle-test-clauses";
+import { cofunctionExpressions, cofunctionProblem, cofunctionTasks } from "../src/math/cofunction-test-clauses";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
 import { layoutScene } from "../src/math/scene";
-const extensions = { ...rightTriangleTestExtensions, ...specialTriangleTestExtensions };
+const extensions = { ...rightTriangleTestExtensions, ...specialTriangleTestExtensions, "complementary-trig": { variants: cofunctionTasks } };
+const forced = (id: string, seed: string, task: string) => {
+  const meta = templates.find(t => t.id === id)!;
+  return (id === "complementary-trig" ? cofunctionProblem(meta, seed, task) : clauseProblem(meta, seed, task))!;
+};
 
 const before: [string, number, string][] = [
   ["trig-ratio", 1, "93126131874af8a8ee9971d1d63117fd3e2b48fcfd8c71f8461127ab01b385b6"],
@@ -67,15 +72,27 @@ test("special configurations retain complete radical answers and numeric diamete
   }
 });
 
+test("cofunction acceptance cases rewrite both products and retain exact radicals", () => {
+  for (const [task, draws, expected] of [
+    ["product-sum-rewrite", [32], "$\\cos^2 58^\\circ+\\cos^2 32^\\circ$"],
+    ["radical-transfer", [1, 4, 4, 0], "$\\frac{\\sqrt{7}}{4}$"],
+  ] as const) {
+    let i = 0;
+    const p = cofunctionExpressions((lo, hi) => { const v = draws[i++] ?? lo; assert.ok(v >= lo && v <= hi); return v; }, task);
+    assert.equal(p.response.kind, "choice");
+    if (p.response.kind === "choice") assert.equal(p.response.options.find(o => o.id === p.answer)!.label, expected);
+  }
+});
+
 test("each task survives 200 seeds, exact independent math, grading, and scene layout", () => {
   const records = [];
   for (const [id, extension] of Object.entries(extensions)) {
     const meta = templates.find(t => t.id === id)!;
     for (const task of extension.variants) for (let i = 0; i < 200; i++) {
       const seed = `hs-transfer-${i}`;
-      const p = clauseProblem(meta, seed, task)!;
+      const p = forced(id, seed, task);
       generatedProblemSchema.parse(p);
-      assert.deepEqual(p, clauseProblem(meta, seed, task));
+      assert.deepEqual(p, forced(id, seed, task));
       assert.ok(gradeAnswer(p, p.answer));
       if (p.public.response.kind === "choice") {
         assert.equal(p.public.response.options.length, 4);

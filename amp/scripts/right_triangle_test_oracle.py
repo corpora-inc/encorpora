@@ -30,6 +30,8 @@ def exact(text):
 
 def recognizes(public):
     p = clean(public['prompt'])
+    if public['templateId'] == 'complementary-trig':
+        return 'Which expression is equivalent to' in p or 'Choose the exact value.' in p
     if public['templateId'] == 'special-triangle-in-figure':
         return any(s in p for s in ('center O=(h', 'vertices of square ABCD', 'An isosceles right triangle ABC', 'vertices of rectangle ABCD'))
     return public['templateId'] == 'trig-ratio' and any(s in p for s in (
@@ -50,6 +52,27 @@ def choose(public, expected, reader=exact):
 def solve(public):
     require(recognizes(public), 'Unknown right-triangle extension')
     p = clean(public['prompt'])
+    if public['templateId'] == 'complementary-trig':
+        if 'Which expression is equivalent to' in p:
+            a, b = map(int, re.search(r'\\sin (\d+)\^\\circ\\cos (\d+)\^\\circ', p).groups())
+            require(a+b == 90 and a != 45 and 10 <= a <= 80, 'Complementary angle domain')
+            def trig_value(text):
+                s = clean(text)
+                s = re.sub(r'\\(sin|cos)(\^2)? (\d+)\^\\circ', lambda m: '('+str(getattr(math, m[1])(math.radians(int(m[3])))) + (')^2' if m[2] else ')'), s)
+                return float(evaluate(s))
+            # sin(a)cos(b)+cos(a)sin(b) is sin(a+b)=sin(90°)=1.
+            opts = public['response']['options']; values = [trig_value(o['label']) for o in opts]
+            require(all(abs(values[i]-values[j]) > 1e-8 for i in range(4) for j in range(i)), 'Equivalent product-sum choices')
+            matches = [o['id'] for o, value in zip(opts, values) if abs(value-1) < 1e-10]
+            require(len(matches) == 1, 'Incorrect cofunction expression')
+            return matches[0]
+        given = re.search(r'\\(?:sin A|cos B)=(.+?)\. What', p)[1]
+        q = exact(given)
+        q2 = multiply(q, q)[1]
+        require(0 < q2 < 1 and q2 != F(1, 2), 'Radical cofunction domain')
+        # A unit-hypotenuse triangle has one leg q and the other sqrt(1-q²).
+        # Viewing it from the other acute vertex makes the same leg adjacent.
+        return choose(public, q)
     if 'Enter a fraction or decimal.' in p:
         a, h = map(int, re.search(r'\\cos A=\\frac\{(\d+)\}\{(\d+)\}', p).groups())
         leg = math.isqrt(h*h-a*a)

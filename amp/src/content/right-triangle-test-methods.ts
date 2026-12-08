@@ -1,21 +1,33 @@
 import type { ProblemMethod } from "./problem-lessons";
 
 export const rightTriangleTestMethods: Record<string, ProblemMethod> = {
+  "product-sum-rewrite": {
+    goal: "Rewrite a sum of trigonometric products using complementary angles.",
+    intuition: "Complementary angles add to 90°. The sine of one equals the cosine of the other because both compare the same leg with the hypotenuse.",
+    method: ["Check that the two given angles add to 90°.", "Replace each sine factor with cosine of the other angle, keeping multiplication and addition in place.", "A product of two equal factors becomes a square. Compare the complete resulting expression with the options."],
+    watch: "The two products need not equal each other. Squaring a factor is different from doubling it.",
+  },
+  "radical-transfer": {
+    goal: "Transfer an exact sine or cosine value to the complementary angle.",
+    intuition: "In a right triangle, the hypotenuse is across from the square corner; the other sides are legs. The leg opposite one acute angle touches the other.",
+    method: ["Subtract the right angle from 180° to see that the two acute angles add to 90°.", "Identify the leg compared with the hypotenuse in the given ratio.", "The other angle uses the same leg and hypotenuse, so the complementary sine or cosine has the same value."],
+    watch: "Do not take a reciprocal or find the other leg when both ratios use the same leg.",
+  },
   "coordinate-radius-chord": {
     goal: "Find a chord from symbolic coordinates and a right central angle.",
-    intuition: "Subtracting center coordinates gives a radius's horizontal and vertical offsets. Two equal radii meeting at a right angle form equal legs of a right triangle.",
+    intuition: "A chord joins two points on a circle; a radius joins the center to a point on the circle. Subtracting center coordinates gives the radius's horizontal and vertical offsets.",
     method: ["Subtract the center coordinates from the circle point and square both offsets.", "Add those squares to find the radius squared.", "The chord squared is twice the radius squared. Take the positive square root."],
     watch: "Squaring a square root removes the root sign; it does not square the number under the sign again.",
   },
   "square-side-choice": {
     goal: "Choose an exact square side length from its circumscribed circle.",
-    intuition: "A diagonal joins opposite vertices of a square. When every vertex lies on a circle, that diagonal is the circle's diameter.",
+    intuition: "A diagonal joins opposite corners of a square. When every corner lies on a circle, the diagonal is a diameter: a segment through the center with both ends on the circle.",
     method: ["Double the radius to find the diameter, or use the given diameter.", "The diagonal forms a right triangle with two equal legs. Divide the diagonal by $\\sqrt{2}$ to find a side."],
     watch: "The diameter is the diagonal, not a side. Keep the complete radical expression in the answer.",
   },
   "isosceles-perimeter": {
     goal: "Find the full perimeter of an isosceles right triangle.",
-    intuition: "Isosceles means two sides are equal. In a right triangle those equal sides are the legs, and their squares add to the hypotenuse squared.",
+    intuition: "Isosceles means two sides are equal. In a right triangle these equal sides are the legs, touching the square corner. The hypotenuse is the longest side, across from that corner.",
     method: ["Divide the hypotenuse by $\\sqrt{2}$ to find each equal leg.", "Add both legs and the hypotenuse to get the perimeter, the distance around the triangle."],
     watch: "The two legs alone do not give the perimeter. Include all three sides.",
   },
@@ -51,7 +63,7 @@ export const rightTriangleTestMethods: Record<string, ProblemMethod> = {
   },
   "altitude-tangent": {
     goal: "Find tangent using an altitude to the hypotenuse.",
-    intuition: "An altitude meets the opposite side at a right angle. In a right triangle it forms two smaller triangles similar to the whole triangle.",
+    intuition: "An altitude meets the opposite side at a right angle. The altitude from a right-angle vertex to the hypotenuse, the longest side, forms two smaller triangles similar to the whole triangle.",
     method: ["Name the two segments of the hypotenuse and the altitude between them.", "Use $CD^2=AD\\cdot DB$ to calculate the missing segment.", "In the smaller triangle containing the target angle, divide the opposite leg by the adjacent leg."],
     watch: "A segment adjacent to one angle may be opposite its complementary angle. Locate the requested angle first.",
   },
