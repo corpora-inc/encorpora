@@ -198,3 +198,47 @@ test("a decimal numeral is read in words from its last place", () => {
   assert.ok(seen.onePlace > 0, "one decimal place");
   assert.ok(seen.wholeZero > 0, "a whole part of zero");
 });
+
+test("two-digit groups fill a total of at most 100", () => {
+  let shelves = 0;
+  let ribbons = 0;
+  let showcase = false;
+  for (const problem of draw("measure-whole-pieces", "two-digit", 200)) {
+    const shelf =
+      /^(\d+) shirts are put on shelves, (\d+) on each shelf\. How many shelves are filled\?$/.exec(
+        problem.public.prompt,
+      );
+    const ribbon =
+      /^A ribbon is (\d+) cm long\. Cut it into pieces exactly (\d+) cm long\. How many pieces will you have\?$/.exec(
+        problem.public.prompt,
+      );
+    const match = shelf ?? ribbon;
+    assert.ok(match, problem.public.prompt);
+    const total = Number(match![1]);
+    const size = Number(match![2]);
+    assert.ok(size >= 11 && size <= 25);
+    assert.ok(total <= 100 && total % size === 0);
+    const pieces = total / size;
+    assert.ok(pieces >= 2 && pieces <= 9);
+    assert.equal(problem.public.response.kind, "number");
+    assert.equal(Number(problem.answer), pieces);
+    assert.equal(gradeAnswer(problem, problem.answer), true);
+    assert.equal(gradeAnswer(problem, String(total - size)), false);
+    assert.equal(gradeAnswer(problem, String(total * size)), false);
+    if (shelf) shelves++;
+    else ribbons++;
+    if (total === 84 && size === 14) {
+      showcase = true;
+      assert.equal(problem.answer, "6");
+    }
+  }
+  for (let i = 0; !showcase && i < 8000; i++) {
+    const problem = generateProblem("measure-whole-pieces", `gap3-shelf-${i}`);
+    if (!/84/.test(problem.public.prompt) || !/, 14 |exactly 14 /.test(problem.public.prompt))
+      continue;
+    showcase = true;
+    assert.equal(problem.answer, "6");
+  }
+  assert.ok(shelves > 0 && ribbons > 0, `${shelves} shelves, ${ribbons} ribbons`);
+  assert.equal(showcase, true, "84 divided by 14");
+});

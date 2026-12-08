@@ -521,9 +521,10 @@ const legacyMethods: Record<string, ProblemMethod> = {
     method: [
       "Divide the full length by the length of one piece.",
       "Check: pieces × piece length = full length.",
+      "Shirts on shelves use the same division. Divide the shirts by the number on one shelf.",
     ],
     watch:
-      "Divide by the piece length; the answer counts pieces, not centimeters.",
+      "Divide by the piece length; the answer counts pieces, not centimeters. Subtracting once or multiplying does not count the groups.",
   },
   "unknown-group-size": {
     intuition:

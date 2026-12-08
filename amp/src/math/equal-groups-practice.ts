@@ -43,10 +43,20 @@ import {
   groupQuestion,
   realisticGroup,
 } from "./story-kit/operations.js";
+/** Two-digit piece lengths. Version 1 keeps pieces of length 2 through 9. */
+export const measureSizeAxes = {
+  size: defineAxis("size", ["one-digit", "two-digit"] as const, {
+    legacy: "one-digit",
+    weights: [3, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
 const reprintsFromV1 = new Set([
   "comparison-amount",
   "full-kits",
   "kit-leftovers",
+  "measure-whole-pieces",
   "pairing-leftover",
   "seats-needed",
 ]);
@@ -229,6 +239,44 @@ export function generateEqualGroupsProblem(
       break;
     }
     case "measure-whole-pieces": {
+      if (chooseAxes(templateId, seed, measureSizeAxes).size === "two-digit") {
+        const s = surfaceStream(templateId, `${seed}:two-digit`);
+        const pairs: [number, number][] = [];
+        for (let group = 11; group <= 25; group++)
+          for (let count = 2; count <= 9; count++)
+            if (group * count <= 100) pairs.push([group, count]);
+        const [size, pieces] = pairs[s(0, pairs.length - 1)]!;
+        const total = size * pieces;
+        const shelves = s(0, 1) === 1;
+        answer = pieces;
+        if (shelves) {
+          prompt = `${total} shirts are put on shelves, ${size} on each shelf. How many shelves are filled?`;
+          label = "Shelves";
+          hint = `Each shelf holds ${size} shirts. How many groups of ${size} are in ${total}? Think ${size} × □ = ${total}.`;
+          explanation = [
+            `Each shelf holds ${size} shirts. Find how many groups of ${size} are in ${total}.`,
+            `That is division: ${total} ÷ ${size}. Think ${size} × □ = ${total}.`,
+            `${size} × ${pieces} = ${total}, so the shirts fill ${pieces} shelves and none are left.`,
+            `Subtracting once leaves ${total} - ${size} = ${total - size}. That is the shirts left after one shelf, not the number of shelves.`,
+            `Multiplying gives ${total} × ${size} = ${total * size}, which is much larger than the number of shelves.`,
+            `${pieces} shelves are filled.`,
+          ];
+        } else {
+          prompt = `A ribbon is ${total} cm long. Cut it into pieces exactly ${size} cm long. How many pieces will you have?`;
+          label = "Pieces";
+          hint = `How many ${size} cm lengths fit in ${total} cm? Think ${size} × □ = ${total}.`;
+          explanation = [
+            `Each piece uses ${size} cm of ribbon. Find how many ${size} cm lengths fit in ${total} cm.`,
+            `That is division: ${total} ÷ ${size}. Think ${size} × □ = ${total}.`,
+            `${size} × ${pieces} = ${total}, so ${pieces} pieces fit with no ribbon left.`,
+            `Subtracting once leaves ${total} - ${size} = ${total - size} cm. That is ribbon left after one piece, not the number of pieces.`,
+            `Multiplying gives ${total} × ${size} = ${total * size}, which is not the number of pieces.`,
+            `You will have ${pieces} pieces.`,
+          ];
+        }
+        pairingVariant = { id: "two-digit", axes: { size: "two-digit" } };
+        break;
+      }
       const size = r(2, 9),
         pieces = r(2, 9),
         total = size * pieces;
