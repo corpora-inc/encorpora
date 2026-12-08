@@ -7,21 +7,20 @@ import {
   type FilmPage,
 } from "./catalog";
 import {
-  AskSlot,
   LibraryDocument,
-  TryLink,
   breadcrumbData,
-  visitAnswersWord,
   type LibraryAssets,
   type ShareImage,
 } from "./shell";
+import { Pitch } from "./pitch";
 import { FilmPlayer } from "./film-player";
 import { ORGANIZATION_ID } from "./structured-data";
 
 /*
  * A film's watch page, `/films/<slug>` (design §2.1): the film is the
  * page's main content, near the top at every width, with its transcript as
- * text, the skills it teaches, the hand-off to `/try-it` and the ask slot.
+ * text, the skills it teaches, and the pitch (what AMP adds, and the
+ * hand-off to `/try-it`).
  * The film plays in the app's own live player, drawn in the browser from
  * its published data (library/film-player.tsx): there is no video file, so
  * the page names none. Everything else is in the HTML and reads without
@@ -137,14 +136,7 @@ export function WatchPageView({
           ))}
         </ul>
       </section>
-      <div className="library-handoff">
-        <p>
-          AMP grades each answer and picks the next one. Answer{" "}
-          {visitAnswersWord()}, with no account.
-        </p>
-        <TryLink place="page" />
-      </div>
-      <AskSlot heading="Practice this with AMP." />
+      <Pitch kind="film" skillId={page.skillId} />
     </>
   );
 }

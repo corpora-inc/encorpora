@@ -18,8 +18,7 @@ import { WaveMark } from "../web/ui/WaveMark";
 
 /*
  * The library's page shell: one document frame for every library page type
- * (head, header, breadcrumbs, footer, the ask slot and the hand-off to
- * `/try-it`). A page type renders its own `<main>` content and passes it in.
+ * (head, header, breadcrumbs, footer, and the hand-off to `/try-it`). A page type renders its own `<main>` content and passes it in.
  * Static markup only: the document reads in full with JavaScript off.
  */
 
@@ -65,7 +64,7 @@ export const jsonLdText = (data: object) =>
 /** The words of the hand-off to `/try-it`, one per visitor, chosen by
  * `html[data-ask="member"]` (the gate, before first paint) and
  * `html[data-visit]` (the library script; the hand-offs sit below the first
- * screen). Without JavaScript, "Try it free". */
+ * screen). Without JavaScript, the fresh words. */
 const tryLabels: readonly [VisitLabel | "member", string][] = [
   ["fresh", "Try it free"],
   ["resume", "Pick up where you left off"],
@@ -73,54 +72,26 @@ const tryLabels: readonly [VisitLabel | "member", string][] = [
   ["member", "Practice in AMP"],
 ];
 
-/** A plain link to `/try-it`: the whole hand-off without JavaScript. */
+/** A plain link to `/try-it`: the whole hand-off without JavaScript.
+ * `fresh` words a new reader's label for its place (the pitch's "Start with
+ * a free assessment"); a held visit and a signed-in browser keep theirs. */
 export function TryLink({
   place,
+  fresh,
   className = "library-button",
 }: {
-  place: "ask" | "page";
+  place: "pitch" | "page";
+  fresh?: string;
   className?: string;
 }) {
   return (
     <a className={className} href={TRY_PATH} {...{ [DATA.tryLink]: place }}>
       {tryLabels.map(([label, words]) => (
         <span key={label} {...{ [DATA.tryLabel]: label }}>
-          {words}
+          {label === "fresh" && fresh ? fresh : words}
         </span>
       ))}
     </a>
-  );
-}
-
-/** The one ask of a library page (design §4), in the flow, in the HTML:
- * the gate hides it before first paint, so nothing moves. It asks for
- * answering, never paying, and shows no price. A signed-in browser gets a
- * plain link instead; a student's device gets nothing. */
-export function AskSlot({ heading }: { heading: string }) {
-  return (
-    <aside
-      className="library-ask"
-      aria-labelledby="library-ask-heading"
-      {...{ [DATA.askSlot]: "" }}
-    >
-      <div className="library-ask-card">
-        <h2 id="library-ask-heading">{heading}</h2>
-        <p>
-          Answer {visitAnswersWord()} problems. No account needed. AMP finds a
-          level in each part of math and picks what comes next.
-        </p>
-        <div className="library-ask-actions">
-          <TryLink place="ask" />
-          <button
-            type="button"
-            className="library-button library-button--quiet"
-            {...{ [DATA.askDismiss]: "" }}
-          >
-            Not now
-          </button>
-        </div>
-      </div>
-    </aside>
   );
 }
 

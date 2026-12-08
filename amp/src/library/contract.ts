@@ -13,16 +13,16 @@
 export const LIBRARY_CLASS = "library";
 
 /* On `<html>`. Separate constants, not an object: the gate is tiny. */
-/** The ask slot's state, set by the gate before first paint: `card` (the
- * ask), `member` (signed in on this device: no ask, and the hand-off says
- * "Practice in AMP") or `off` (nothing). Absent without JavaScript: the
- * card shows, as a plain link. */
+/** Who the page asks, set by the gate before first paint: `reader` (the
+ * pitch, "What AMP adds"), `member` (signed in on this device: no pitch, a
+ * plain "Practice in AMP") or `off` (a student's device: no pitch, no ask).
+ * Absent without JavaScript: the pitch shows, its action a plain link. */
 export const ASK_ATTR = "data-ask";
 /** What "Try it free" says, from the visit this browser holds: `fresh`,
  * `resume` or `result` (web/library-entry.ts). Absent: `fresh`. */
 export const VISIT_ATTR = "data-visit";
 
-export type AskState = "card" | "member" | "off";
+export type AskState = "reader" | "member" | "off";
 export type VisitLabel = "fresh" | "resume" | "result";
 
 /** Data attributes inside a page. */
@@ -31,12 +31,15 @@ export const DATA = {
   kind: "data-library-kind",
   band: "data-library-band",
   skill: "data-library-skill",
-  /** The one ask slot of a page. */
-  askSlot: "data-ask-slot",
-  /** "Not now" in the ask card. */
-  askDismiss: "data-ask-dismiss",
+  /** The pitch (library/pitch.tsx): what AMP adds to the free page, with
+   * its terms and the hand-off to `/try-it`. A reader's alone. */
+  pitch: "data-library-pitch",
+  /** A link in the pitch's terms: its value names it for the events
+   * (`funds`, `refund`). */
+  pitchLink: "data-pitch-link",
   /** A hand-off to `/try-it` (`href="/try-it"`). Its value is where it sits:
-   * `ask` (the card) or `page` (in the page). */
+   * `pitch` (the pitch's action) or `page` (a signed-in browser's plain
+   * "Practice in AMP"). */
   tryLink: "data-try",
   /** One label of a hand-off, shown when `html[data-visit]` matches. */
   tryLabel: "data-try-label",
@@ -73,16 +76,12 @@ export const DATA = {
   mapLink: "data-map-link",
 } as const;
 
-/** The library's own memory in this browser (`localStorage`). Never sent. */
-export const LIBRARY_STORAGE_KEY = "amp.library";
 /** "See it on the map", handed to the map in this tab (`sessionStorage`):
  * `{ "skill": <id>, "at": <ms> }`, written on the press and read once by
  * the app as the map loads (web/nav/map-arrival.ts), which opens that
  * skill's sheet over the map. Never in the address: a library page's
  * address is its page, and the map's is the map. */
 export const MAP_ARRIVAL_KEY = "amp.map-arrival";
-/** Days "Not now" quiets the ask card. */
-export const ASK_QUIET_DAYS = 14;
 
 /** Page kinds, as `library_view` reports them. */
 export const LIBRARY_KINDS = [

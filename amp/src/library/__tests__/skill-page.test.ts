@@ -94,17 +94,27 @@ describe.each(fixtures)("the skill page for %s", (id) => {
     });
   });
 
-  it("hands off with plain links to /try-it and one ask slot", () => {
+  it("hands off with plain links to /try-it: the pitch's, and a signed-in browser's", () => {
     const tries = [...doc.querySelectorAll("a[data-try]")];
-    expect(tries.length).toBeGreaterThanOrEqual(2);
+    expect(tries.map((link) => link.getAttribute("data-try"))).toEqual([
+      "pitch",
+      "page",
+    ]);
     for (const link of tries) expect(link.getAttribute("href")).toBe("/try-it");
-    expect(doc.querySelectorAll("[data-ask-slot]")).toHaveLength(1);
-    expect(doc.querySelector("[data-ask-slot] [data-ask-dismiss]")?.textContent).toBe(
-      "Not now",
+    expect(doc.querySelectorAll("[data-library-pitch]")).toHaveLength(1);
+    // Nothing to dismiss: the pitch is part of the page.
+    expect(doc.querySelector("[data-ask-slot],[data-ask-dismiss]")).toBeNull();
+    // After the problems, before the neighbors.
+    const main = [...doc.querySelector("main")!.children];
+    const at = (selector: string) =>
+      main.findIndex((el) => el.matches(selector));
+    expect(at("[data-library-pitch]")).toBeGreaterThan(
+      main.findIndex((el) => el.querySelector("#library-try")),
     );
+    expect(at("[data-library-pitch]")).toBeLessThan(at(".library-neighbors"));
   });
 
-  it("carries no query string, no embedded picture, no price and no assumed reader", () => {
+  it("carries no query string, no embedded picture, no price outside the pitch's terms, and no assumed reader", () => {
     for (const el of doc.querySelectorAll("[href],[src],[poster]"))
       for (const name of ["href", "src", "poster"]) {
         const value = el.getAttribute(name);
@@ -112,7 +122,9 @@ describe.each(fixtures)("the skill page for %s", (id) => {
       }
     expect(html).not.toMatch(/data:image\/[a-z+]+;base64,[\w+/=]{1024}/);
     const text = doc.body.textContent!;
-    expect(text).not.toMatch(/your child|\bprice\b|per month|\/mo\b/i);
+    expect(text).not.toMatch(/your (?:child|kid)|\bprice\b|per month|\/mo\b/i);
+    const terms = doc.querySelector(".library-pitch-terms")!.textContent!;
+    expect(text.replace(terms, "")).not.toMatch(/\$\d/);
     expect(doc.querySelector("form,input,textarea")).toBeNull();
   });
 

@@ -316,6 +316,9 @@ test("the collector takes the open library's events, with public ids only", asyn
       { event: "library_ask_view", at: 4, props: { kind: "skill" } },
       { event: "library_ask_click", at: 5, props: { kind: "skill" } },
       { event: "library_ask_dismiss", at: 6, props: { kind: "skill" } },
+      { event: "library_pitch_view", at: 6, props: { kind: "film", skill: "fraction-addition" } },
+      { event: "library_pitch_click", at: 6, props: { kind: "skill", skill: "fraction-addition", target: "funds" } },
+      { event: "library_pitch_click", at: 6, props: { kind: "skill", target: "try" } },
       { event: "try_click", at: 7, props: { place: "library", skill: "fraction-addition" } },
       // The pitch's, as before.
       { event: "try_click", at: 8 },
@@ -330,4 +333,10 @@ test("the collector takes the open library's events, with public ids only", asyn
     assert.equal(parse([{ event: "library_view", at: 1, props }]), false, JSON.stringify(props));
   assert.equal(parse([{ event: "library_check", at: 1, props: { skill: "fraction-addition", index: 4 } }]), false);
   assert.equal(parse([{ event: "try_click", at: 1, props: { place: "pitch" } }]), false);
+  for (const props of [
+    { kind: "hub" },
+    { kind: "skill", target: "plans" },
+    { kind: "skill", target: "try", href: "/x" },
+  ])
+    assert.equal(parse([{ event: "library_pitch_click", at: 1, props }]), false, JSON.stringify(props));
 });
