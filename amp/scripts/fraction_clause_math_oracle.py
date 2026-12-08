@@ -131,9 +131,9 @@ def solve_clause(public):
         if prompt == "Which equation is true?":
 
             def true_equation(label):
-                parts = re.fullmatch(r"(\d+) = (\d+)/(\d+)", label.strip())
+                parts = re.fullmatch(r"(\d+)/(\d+) = (\d+)", label.strip())
                 require(parts is not None, "Equation choice")
-                return int(parts[1]) * int(parts[3]) == int(parts[2])
+                return int(parts[3]) * int(parts[2]) == int(parts[1])
 
             return choose_where(public, true_equation)
         return None

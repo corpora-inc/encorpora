@@ -2343,43 +2343,73 @@ function whichEquals(
   const w = pick(r, [2, 3, 4, 5]);
   const d = pick(r, [1, 2, 3, 4]);
   const equation = r(0, 1) === 1;
+  // Written as tests print it: the fraction, then "= 2".
   const show = (top: number, bottom: number) =>
-    equation ? `${w} = ${top}/${bottom}` : `${top}/${bottom}`;
-  const doubled = w > 2;
-  const wrongTop = doubled ? 2 * w : w + 1;
+    equation ? `${top}/${bottom} = ${w}` : `${top}/${bottom}`;
+  type Wrong = { top: number; bottom: number; feedback: string };
+  const reversed: Wrong = {
+    top: 1,
+    bottom: w,
+    feedback: `The numbers are reversed. 1/${w} is one piece of a whole cut into ${w} parts, not ${w} wholes.`,
+  };
+  const oneWhole: Wrong = {
+    top: w,
+    bottom: w,
+    feedback: `${w}/${w} is one whole, because every part is taken. It is not ${w} wholes.`,
+  };
+  const unmultiplied = (bottom: number): Wrong => ({
+    top: w,
+    bottom,
+    feedback: `${w}/${bottom} is ${w} pieces, each 1/${bottom} of a whole. ${w} wholes would be ${w * bottom}/${bottom}.`,
+  });
+  // Each set has a wrong choice with the answer's top or the answer's bottom,
+  // so neither the biggest top nor the odd bottom picks the answer.
+  const wrong: Wrong[] =
+    d === 1
+      ? [reversed, oneWhole, unmultiplied(w === 2 ? 3 : 2)]
+      : d === w
+        ? [
+            reversed,
+            oneWhole,
+            {
+              top: w * d,
+              bottom: 1,
+              feedback: `${w * d}/1 is ${w * d} wholes, not ${w}. A bottom of 1 means each piece is one whole.`,
+            },
+          ]
+        : [
+            unmultiplied(d),
+            {
+              top: w * d,
+              bottom: w,
+              feedback: `${w * d}/${w} is ${d}, because ${w} × ${d} = ${w * d}. That is not ${w}.`,
+            },
+            pick(r, [reversed, oneWhole]),
+          ];
+  const value = (c: { top: number; bottom: number }) => c.top / c.bottom;
+  need(
+    wrong.every((c) => value(c) !== w),
+    "every wrong choice differs from the whole",
+  );
   return choiceProblem(meta, seed, "which-equals", {
     prompt: equation
       ? "Which equation is true?"
       : `Which fraction is equal to ${w}?`,
-    hint: equation
-      ? "A fraction equals the whole number when the top is that many times the bottom. Check each equation."
-      : "A fraction with 1 on the bottom counts wholes. The same number on the top and the bottom is one whole.",
+    hint: `A fraction equals ${equation ? "a whole number" : w} when the top is ${equation ? "that number" : w} times the bottom. Check each one.`,
     explanation: [
       d === 1
-        ? `${w}/1 is ${w} wholes. A denominator of 1 means each piece is one whole.`
-        : `${w * d}/${d} is ${w}, because ${d} × ${w} = ${w * d}. Each whole holds ${d} pieces.`,
-      `1/${w} turns the numbers around. It is one piece, not ${w} wholes.`,
-      `${w}/${w} is one whole, because every piece is taken.`,
-      doubled
-        ? `${2 * w}/${w} is 2, not ${w}.`
-        : `${w + 1}/${w} is one whole and a half, not ${w} wholes.`,
+        ? `${w}/1 is ${w} wholes. A bottom of 1 means each piece is one whole.`
+        : `${w * d}/${d} is ${w}, because ${w} × ${d} = ${w * d}. Each whole holds ${d} pieces.`,
+      ...wrong.map((c) =>
+        c.feedback.replace(/^The numbers are reversed\. /, ""),
+      ),
     ],
     choices: [
       { label: show(w * d, d), correct: true, feedback: "" },
-      {
-        label: show(1, w),
-        feedback: `The numbers are reversed. 1/${w} is one piece of a whole cut into ${w} parts, not ${w} wholes.`,
-      },
-      {
-        label: show(w, w),
-        feedback: `${w}/${w} is one whole, because every part is taken. It is not ${w} wholes.`,
-      },
-      {
-        label: show(wrongTop, w),
-        feedback: doubled
-          ? `${wrongTop}/${w} is 2, because ${w} goes into ${wrongTop} two times. That is not ${w}.`
-          : `${wrongTop}/${w} is one whole and a half, not ${w} wholes.`,
-      },
+      ...wrong.map((c) => ({
+        label: show(c.top, c.bottom),
+        feedback: c.feedback,
+      })),
     ],
     r,
   });
