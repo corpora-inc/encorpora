@@ -279,6 +279,7 @@ fraction-plot-computation|5.MD.B.2|fraction-plot-equal-share
 volume-cubes|5.MD.C.3|cube-layer-count,named-unit-cube-choice,unit-cube-volume
 prism-volume|5.MD.C.4|mcas-prism-range-select
 volume-cubes|5.MD.C.4|unit-cube-volume
+// prism-volume-edges: base-area-volume and base-area-height practise part 5b.
 prism-volume|5.MD.C.5|composite-prism-volume,mcas-prism-range-select,prism-missing-edge,prism-volume-edges
 large-place-value|5.NBT.A.1|place-shift-value
 powers-of-ten|5.NBT.A.1|digit-value-blanks,multiply-power-of-ten
@@ -365,6 +366,7 @@ measurement-conversions|6.RP.A.3|metric-length-reverse
 percent-change|6.RP.A.3|credit-cost-concepts,loan-offer-compare-blanks,mcas-markup-price-select,percent-applications,percent-change-final,percent-change-original,simple-interest-blanks
 percentages|6.RP.A.3|percent-forms-and-parts,percent-of,show-work-percent-count
 proportional-relationships|6.RP.A.3|graph-of-proportional-rate,unit-price,variation-constant
+// ratio-table-missing: plot-table-pairs and compare-two-tables practise part 3a.
 ratio-tables|6.RP.A.3|double-number-line-missing,ratio-table-missing
 ratios|6.RP.A.3|conversion-proportion-blanks,equivalent-ratios-select,staar-ratio-statements
 unit-rates|6.RP.A.3|better-buy,unit-price-sentence-slots,unit-rate,unit-rate-pair-blanks
@@ -378,6 +380,7 @@ fraction-plot-arithmetic|6.SP.B.5|line-plot-center-range
 mean-median|6.SP.B.5|dot-plot-statement-select
 signed-data-summaries|6.SP.B.5|interquartile-range-data
 statistics-mean|6.SP.B.5|mean-data
+// typical-value-choice: center-spread-reason practises part 5d.
 variability|6.SP.B.5|dot-plot-iqr,dot-plot-mad,typical-value-choice
 // Grade 7
 angle-relationships|7.EE.A.1|angle-claim-reasoning
@@ -475,6 +478,7 @@ linear-models|8.F.B.4|graph-equation-choice,graph-of-linear-rule,inline-linear-f
 scatterplots|8.F.B.4|trend-line-predict,trend-slope-meaning
 slope|8.F.B.4|graphed-line-slope,line-slope,mcas-slope-sign-description,slope-triangle-statements,staar-line-from-points,unequal-step-rate
 qualitative-graphs|8.F.B.5|distance-graph-meaning,story-graph-match
+// rigid-motion-measure-verify: nonright-angle-measure practises part 1b.
 rigid-motion-properties|8.G.A.1|rigid-motion-measure-verify,rigid-motion-property-claims
 rigid-motions|8.G.A.1|identify-rigid-motion
 rigid-motions|8.G.A.2|identify-rigid-motion

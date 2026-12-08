@@ -7,6 +7,10 @@ import {
 import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
+import {
+  letteredPartProblem,
+  withLetteredPartMetadata,
+} from "./lettered-part-variants";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
@@ -78,13 +82,15 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         description: `${meta.description} Also practices ${extension.variants.join(", ").replaceAll("-", " ")}.`,
       }
     : meta;
-  return withCircleGapMetadata(extended);
+  return withLetteredPartMetadata(withCircleGapMetadata(extended));
 }
 export function clauseProblem(
   meta: TemplateMetadata,
   seed: string,
   force?: string,
 ) {
+  const lettered = letteredPartProblem(meta, seed, force);
+  if (lettered) return lettered;
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];

@@ -101,9 +101,12 @@ from comparison_math_oracle import COMPARISON, COMPARISON_CHOICE, solve_comparis
 from data_display_math_oracle import DATA_DISPLAY, DATA_DISPLAY_CHOICE, solve_data_display, review_data_display_fixtures
 from rational_content_oracle import check_problem as review_rational_problem, review_rational_content
 import clause_variants_math_oracle
+import lettered_part_oracle
 
 
 def clause_oracle(public):
+    if lettered_part_oracle.handles(public):
+        return lettered_part_oracle
     if circle_gap_math_oracle.handles(public):
         return circle_gap_math_oracle
     if clause_variants_math_oracle.handles_public(public):

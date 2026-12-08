@@ -34,6 +34,8 @@ export const lineTableSchema = z
       .array(z.enum(["left", "center", "right"]))
       .max(10)
       .optional(),
+    /** Pixels to move the table down, so a second table can stack under the first. */
+    below: z.number().int().min(0).max(600).optional(),
   })
   .strict()
   .refine(
@@ -164,6 +166,8 @@ registerComponent("lineTable", {
     );
     const bottom = -heights.reduce((a, b) => a + b, 0);
     const u = (px: number) => px / s;
+    const drop = t.below ?? 0;
+    const py = (px: number) => u(px - drop);
     const prims: Prim[] = [];
     const left = widths.map((_, c) =>
       widths.slice(0, c).reduce((a, b) => a + b, 0),
@@ -191,7 +195,7 @@ registerComponent("lineTable", {
           prims.push({
             type: "rect",
             id: `cell.${dr}.${dc}`,
-            at: [u(left[c]!), u(top - h)],
+            at: [u(left[c]!), py(top - h)],
             size: [u(widths[c]!), u(h)],
             fill,
             ...(grid ? { stroke: "axis" as const, width: 1 } : {}),
@@ -210,7 +214,7 @@ registerComponent("lineTable", {
           prims.push({
             type: "text",
             id: parts.length > 1 ? `text.${dr}.${dc}.${i}` : `text.${dr}.${dc}`,
-            at: [u(x), u(top - h / 2 + shift(i))],
+            at: [u(x), py(top - h / 2 + shift(i))],
             text: part,
             font: lineCellFont(v),
             size: size(v, head),
@@ -225,14 +229,14 @@ registerComponent("lineTable", {
         prims.push({
           type: "segment",
           id: `rule.${r}`,
-          from: [0, u(top)],
-          to: [u(total), u(top)],
+          from: [0, py(top)],
+          to: [u(total), py(top)],
           stroke: "grid",
           width: 1,
         });
     }
     if (t.total !== undefined) {
-      const y = u(tops[t.total] ?? bottom);
+      const y = py(tops[t.total] ?? bottom);
       prims.push({
         type: "segment",
         id: "total",
