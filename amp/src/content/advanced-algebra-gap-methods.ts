@@ -10,6 +10,16 @@ const clearSquare: ProblemMethod = {
   ],
   watch: "Taking a square root before undoing a shift or scaling does not isolate the input.",
 };
+const negativePower: ProblemMethod = {
+  goal: "Recognize an expression equal to a negative power.",
+  intuition: "A negative exponent means take the reciprocal, or 1 divided by the corresponding positive power. It does not change a positive base into a negative number.",
+  method: [
+    "Keep the base's sign separate from the exponent's sign. Rewrite a negative power as 1 divided by a positive power.",
+    "For a product with the same base, add the signed exponents. For a power raised to a power, multiply the exponents.",
+    "Compare the exact values. Equivalent expressions need not look alike.",
+  ],
+  watch: "A negative base and a negative exponent mean different things. Parentheses determine whether a minus sign is raised to the power.",
+};
 
 export const advancedAlgebraGapMethods: Record<string, ProblemMethod> = {
   "absolute-output-difference": {
@@ -25,4 +35,6 @@ export const advancedAlgebraGapMethods: Record<string, ProblemMethod> = {
   "clear-square-coefficient": clearSquare,
   "clear-square-denominator": clearSquare,
   "clear-square-function": clearSquare,
+  "negative-power-products": negativePower,
+  "negative-power-reciprocal": negativePower,
 };

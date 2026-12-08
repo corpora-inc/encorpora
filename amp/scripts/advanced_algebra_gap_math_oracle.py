@@ -11,6 +11,8 @@ def clean(text):
 
 
 def handles(public):
+    if public['templateId'] == 'negative-integer-power':
+        return public['prompt'].startswith('Which expression has the same value')
     if public['templateId'] == 'solve-square-cube-equation':
         return public['prompt'].startswith(('Which set contains all real solutions', 'Which listed value of $x$', 'Let $f(x)='))
     return public['templateId'] == 'absolute-value-transformed-equation' and 'Which listed value of $u$' in public['prompt']
@@ -27,6 +29,10 @@ def choose(public, values, predicate):
 def solve(public):
     prompt = public['prompt']
     pieces = spans(prompt)
+    if public['templateId'] == 'negative-integer-power':
+        expected = value(clean(pieces[0]))
+        values = [value(clean(o['label'])) for o in public['response']['options']]
+        return choose(public, values, lambda v: v == expected)
     if public['templateId'] == 'solve-square-cube-equation':
         if prompt.startswith('Let '):
             rule = clean(pieces[0]).split('=', 1)[1]
@@ -65,6 +71,9 @@ def self_test():
          'prompt': r'Let $f(x)=|2x-(7x)|$. Which listed value of $u$ satisfies $f(3)-f(u)=-20$?',
          'response': {'kind': 'choice', 'options': [{'id': str(i), 'label': s} for i, s in enumerate(['$7$', '$35$', '$-4$', '$3$'])]}}
     require(solve(p) == '0', 'Output-difference acceptance')
+    p.update(templateId='negative-integer-power', prompt=r'Which expression has the same value as $7^{-3}$?')
+    p['response']['options'] = [{'id': str(i), 'label': s} for i, s in enumerate([r'$(\frac{1}{7})^3$', '$-7^3$', '$7^3$', r'$(-\frac{1}{7})^3$'])]
+    require(solve(p) == '0', 'Negative-power acceptance')
     for prompt, labels in [
         (r'Which set contains all real solutions of $\frac{x^2}{6}=24$?', [r'$\{-12,12\}$', r'$\{-4,4\}$', r'$\{-2,2\}$', r'$\{12\}$']),
         (r'Let $f(x)=2x^2-11$. Which listed input satisfies $f(x)=39$?', ['$5$', '$25$', '$10$', '$-25$']),
