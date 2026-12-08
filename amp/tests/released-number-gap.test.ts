@@ -21,63 +21,69 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
 test("a two-place decimal is that many hundredths", () => {
   const seen = new Set<string>();
+  const positions = new Set<string>();
   for (const problem of draw(
     "tenths-as-hundredths",
     "hundredths-to-fraction",
     200,
   )) {
-    const written = /^Write (0\.(\d)(\d)) as a fraction\.$/.exec(
+    const written = /^Which fraction is equal to (0\.(\d)(\d))\?$/.exec(
       problem.public.prompt,
     );
     assert.ok(written, problem.public.prompt);
     const a = Number(written![2]);
     const b = Number(written![3]);
-    const hundredths = a * 10 + b;
+    const n = a * 10 + b;
     assert.notEqual(b, 0);
-    assert.equal(problem.public.response.kind, "fraction");
-    assert.equal(problem.answer, `${hundredths}/100`);
-    assert.equal(gradeAnswer(problem, problem.answer), true);
-    assert.equal(gradeAnswer(problem, `0.${a}${b}`), true);
-    const g = gcd(hundredths, 100);
-    assert.equal(
-      gradeAnswer(problem, `${hundredths / g}/${100 / g}`),
-      true,
-    );
-    assert.equal(gradeAnswer(problem, `${hundredths}/10`), false);
-    assert.equal(gradeAnswer(problem, `${a}/${b}`), false);
-    assert.notEqual(hundredths / 100, a / b);
+    assert.equal(problem.public.response.kind, "choice");
+    if (problem.public.response.kind !== "choice") continue;
+    const options = problem.public.response.options;
+    assert.equal(options.length, 4);
+    assert.equal(new Set(options.map((o) => o.label)).size, 4);
+    const equal = options.filter((o) => {
+      const [top, bottom] = o.label.split("/").map(Number);
+      return top! * 100 === n * bottom!;
+    });
+    assert.equal(equal.length, 1);
+    assert.equal(equal[0]!.id, problem.answer);
+    assert.equal(equal[0]!.label, `${n}/100`);
+    // Typing the decimal back is not an answer to a choice.
+    assert.equal(gradeAnswer(problem, written![1]!), false);
+    const labels = new Set(options.map((o) => o.label));
+    assert.ok(labels.has(`${n}/10`) && labels.has(`${n}/1`));
+    assert.ok(labels.has(a === 0 ? `${n}/1000` : `${a}/${b}`));
+    for (const option of options)
+      if (option.id !== problem.answer)
+        assert.ok(problem.choiceFeedback?.[option.id]?.length);
+    assert.equal(problem.hint.includes(`${n}/100`), false);
+    positions.add(problem.answer);
     seen.add(`${a}${b}`);
   }
-  for (let i = 0; (!seen.has("37") || !seen.has("07")) && i < 8000; i++) {
-    const problem = generateProblem(
-      "tenths-as-hundredths",
-      `gap3-hundredths-extra-${i}`,
-    );
-    const written = /^Write 0\.(\d)(\d) as a fraction\.$/.exec(
-      problem.public.prompt,
-    );
-    if (written) seen.add(`${written[1]}${written[2]}`);
-  }
-  assert.ok(seen.has("37"), "0.37");
-  assert.ok(seen.has("07"), "0.07");
+  assert.equal(positions.size, 4, "the answer moves");
+  assert.ok(
+    [...seen].some((ab) => ab.startsWith("0")),
+    "a zero tenths digit",
+  );
 });
 
 test("the digit in a named decimal place is that digit", () => {
   const places = ["tenths", "hundredths", "thousandths"];
   const seen = new Set<string>();
+  let tens = 0;
   for (const problem of draw("decimal-digit-value", "place-to-digit", 200)) {
     const named =
-      /^Which digit is in the (tenths|hundredths|thousandths) place of (\d\.\d{3})\?$/.exec(
+      /^Which digit is in the (tenths|hundredths|thousandths) place of (\d{1,2}\.\d{3})\?$/.exec(
         problem.public.prompt,
       );
     assert.ok(named, problem.public.prompt);
     const place = named![1]!;
     const number = named![2]!;
     const digits = number.replace(".", "");
-    assert.equal(new Set(digits).size, 4);
+    assert.equal(new Set(digits).size, digits.length);
     assert.equal(problem.public.response.kind, "number");
-    const index = places.indexOf(place) + 1;
-    const digit = digits[index]!;
+    const decimals = number.split(".")[1]!;
+    const digit = decimals[places.indexOf(place)]!;
+    if (number.indexOf(".") === 2) tens++;
     assert.equal(problem.answer, digit);
     assert.equal(gradeAnswer(problem, digit), true);
     for (const other of new Set(digits))
@@ -87,6 +93,7 @@ test("the digit in a named decimal place is that digit", () => {
       assert.equal(problem.answer, "3");
   }
   assert.deepEqual(seen, new Set(places));
+  assert.ok(tens > 0 && tens < 200, `${tens} numbers with a tens digit`);
 });
 
 const wordValues: Record<string, number> = {
@@ -137,17 +144,16 @@ function wordsToInt(text: string): number {
 }
 
 function wordsToDecimal(text: string): number {
-  const named = /^(.*?) and (.+) (tenths?|hundredths?|thousandths?)$/.exec(
+  const named = /^(?:(.*?) and )?(.+) (tenths?|hundredths?|thousandths?)$/.exec(
     text,
   );
   if (!named) return wordsToInt(text);
-  const den =
-    named[3]!.startsWith("tenth")
-      ? 10
-      : named[3]!.startsWith("hundredth")
-        ? 100
-        : 1000;
-  return wordsToInt(named[1]!) + wordsToInt(named[2]!) / den;
+  const den = named[3]!.startsWith("tenth")
+    ? 10
+    : named[3]!.startsWith("hundredth")
+      ? 100
+      : 1000;
+  return (named[1] ? wordsToInt(named[1]) : 0) + wordsToInt(named[2]!) / den;
 }
 
 test("a decimal numeral is read in words from its last place", () => {
@@ -188,7 +194,10 @@ test("a decimal numeral is read in words from its last place", () => {
     assert.equal(problem.hint.includes(correct.label), false);
     if (frac.length === 2 && frac.startsWith("0")) seen.zeroTenths++;
     if (frac.length === 1) seen.onePlace++;
-    if (whole === 0) seen.wholeZero++;
+    if (whole === 0) {
+      seen.wholeZero++;
+      assert.equal(correct.label.startsWith("zero"), false, correct.label);
+    }
     if (named![0]!.includes("4.06"))
       assert.equal(correct.label, "four and six hundredths");
     if (named![0]!.includes("12.4"))
@@ -234,23 +243,24 @@ test("two-digit groups fill a total of at most 100", () => {
   }
   for (let i = 0; !showcase && i < 8000; i++) {
     const problem = generateProblem("measure-whole-pieces", `gap3-shelf-${i}`);
-    if (!/84/.test(problem.public.prompt) || !/, 14 |exactly 14 /.test(problem.public.prompt))
+    if (
+      !/84/.test(problem.public.prompt) ||
+      !/, 14 |exactly 14 /.test(problem.public.prompt)
+    )
       continue;
     showcase = true;
     assert.equal(problem.answer, "6");
   }
-  assert.ok(shelves > 0 && ribbons > 0, `${shelves} shelves, ${ribbons} ribbons`);
+  assert.ok(
+    shelves > 0 && ribbons > 0,
+    `${shelves} shelves, ${ribbons} ribbons`,
+  );
   assert.equal(showcase, true, "84 divided by 14");
 });
 
 function fractionValue(label: string): number {
-  const equation = /^(\d+) = (\d+)\/(\d+)$/.exec(label);
-  if (equation) {
-    const left = Number(equation[1]);
-    const value = Number(equation[2]) / Number(equation[3]);
-    assert.equal(value === left, left * Number(equation[3]) === Number(equation[2]));
-    return value;
-  }
+  const equation = /^(\d+)\/(\d+) = (\d+)$/.exec(label);
+  if (equation) return Number(equation[1]) / Number(equation[2]);
   const fraction = /^(\d+)\/(\d+)$/.exec(label);
   assert.ok(fraction, label);
   return Number(fraction![1]) / Number(fraction![2]);
@@ -259,71 +269,53 @@ function fractionValue(label: string): number {
 test("one choice equals a small whole number", () => {
   let equations = 0;
   let fractions = 0;
-  let showcase = false;
+  let loneBottom = 0;
+  const positions = new Set<string>();
   for (const problem of draw("fraction-whole-as-parts", "which-equals", 200)) {
     assert.equal(problem.public.response.kind, "choice");
     if (problem.public.response.kind !== "choice") continue;
     const options = problem.public.response.options;
     assert.equal(options.length, 4);
     assert.equal(new Set(options.map((o) => o.label)).size, 4);
-    const whole = /^Which fraction is equal to (\d+)\?$/.exec(
+    const asked = /^Which fraction is equal to (\d+)\?$/.exec(
       problem.public.prompt,
     );
     const equation = problem.public.prompt === "Which equation is true?";
-    assert.ok(whole || equation, problem.public.prompt);
-    const values = options.map((o) => fractionValue(o.label));
-    const target = whole ? Number(whole[1]) : values.find((v, i) => {
-      const parts = /^(\d+) = /.exec(options[i]!.label);
-      return parts && Number(parts[1]) === v;
-    });
-    assert.equal(typeof target, "number");
-    const hits = values.filter((v) => v === target);
+    assert.ok(asked || equation, problem.public.prompt);
+    const wholes = new Set(
+      options.map((o) => (asked ? asked[1] : /= (\d+)$/.exec(o.label)?.[1])),
+    );
+    assert.equal(wholes.size, 1, "every equation names the same whole");
+    const target = Number([...wholes][0]);
+    assert.ok([2, 3, 4, 5].includes(target));
+    const hits = options.filter((o) => fractionValue(o.label) === target);
     assert.equal(hits.length, 1);
-    const correct = options.find((o) => o.id === problem.answer)!;
-    assert.equal(fractionValue(correct.label), target);
+    assert.equal(hits[0]!.id, problem.answer);
+    const correct = hits[0]!;
+    assert.ok([1, 2, 3, 4].includes(Number(/\/(\d+)/.exec(correct.label)![1])));
     assert.equal(gradeAnswer(problem, problem.answer), true);
     for (const option of options) {
       if (option.id === problem.answer) continue;
-      assert.notEqual(fractionValue(option.label), target);
       assert.equal(gradeAnswer(problem, option.id), false);
       assert.ok(problem.choiceFeedback?.[option.id]?.length);
     }
     assert.equal(problem.hint.includes(correct.label), false);
-    if (whole) {
-      fractions++;
-      assert.ok([2, 3, 4, 5].includes(Number(whole[1])));
-    } else equations++;
-    const labels = options.map((o) => o.label);
+    // The answer is never the only choice whose bottom differs from the rest.
+    const bottoms = options.map((o) => /\/(\d+)/.exec(o.label)![1]);
+    const mine = /\/(\d+)/.exec(correct.label)![1];
     if (
-      labels.includes("3/1") &&
-      labels.includes("1/3") &&
-      labels.includes("3/3") &&
-      labels.includes("6/3")
-    ) {
-      showcase = true;
-      assert.equal(correct.label, "3/1");
-    }
+      bottoms.filter((b) => b === mine).length === 1 &&
+      new Set(bottoms.filter((b) => b !== mine)).size === 1
+    )
+      loneBottom++;
+    positions.add(problem.answer);
+    if (asked) fractions++;
+    else equations++;
   }
-  assert.ok(fractions > 0 && equations > 0, `${fractions} fractions, ${equations} equations`);
-  for (let i = 0; !showcase && i < 8000; i++) {
-    const problem = generateProblem(
-      "fraction-whole-as-parts",
-      `gap3-whole-${i}`,
-    );
-    if (problem.public.response.kind !== "choice") continue;
-    const labels = problem.public.response.options.map((o) => o.label);
-    if (
-      labels.includes("3/1") &&
-      labels.includes("1/3") &&
-      labels.includes("3/3") &&
-      labels.includes("6/3")
-    ) {
-      showcase = true;
-      const correct = problem.public.response.options.find(
-        (o) => o.id === problem.answer,
-      )!;
-      assert.equal(correct.label, "3/1");
-    }
-  }
-  assert.equal(showcase, true, "3 equals 3/1");
+  assert.equal(loneBottom, 0, "an odd bottom gives the answer away");
+  assert.equal(positions.size, 4, "the answer moves");
+  assert.ok(
+    fractions > 0 && equations > 0,
+    `${fractions} fractions, ${equations} equations`,
+  );
 });

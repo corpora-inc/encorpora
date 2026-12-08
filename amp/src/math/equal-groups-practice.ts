@@ -257,7 +257,7 @@ export function generateEqualGroupsProblem(
             `Each shelf holds ${size} shirts. Find how many groups of ${size} are in ${total}.`,
             `That is division: ${total} ÷ ${size}. Think ${size} × □ = ${total}.`,
             `${size} × ${pieces} = ${total}, so the shirts fill ${pieces} shelves and none are left.`,
-            `Subtracting once leaves ${total} - ${size} = ${total - size}. That is the shirts left after one shelf, not the number of shelves.`,
+            `Subtracting once leaves ${total} − ${size} = ${total - size}. That is the shirts left after one shelf, not the number of shelves.`,
             `Multiplying gives ${total} × ${size} = ${total * size}, which is much larger than the number of shelves.`,
             `${pieces} shelves are filled.`,
           ];
@@ -269,7 +269,7 @@ export function generateEqualGroupsProblem(
             `Each piece uses ${size} cm of ribbon. Find how many ${size} cm lengths fit in ${total} cm.`,
             `That is division: ${total} ÷ ${size}. Think ${size} × □ = ${total}.`,
             `${size} × ${pieces} = ${total}, so ${pieces} pieces fit with no ribbon left.`,
-            `Subtracting once leaves ${total} - ${size} = ${total - size} cm. That is ribbon left after one piece, not the number of pieces.`,
+            `Subtracting once leaves ${total} − ${size} = ${total - size} cm. That is ribbon left after one piece, not the number of pieces.`,
             `Multiplying gives ${total} × ${size} = ${total * size}, which is not the number of pieces.`,
             `You will have ${pieces} pieces.`,
           ];

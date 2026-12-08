@@ -536,7 +536,9 @@ function decimalInWords(
   place: "tenth" | "hundredth" | "thousandth",
 ): string {
   const name = count === 1 ? place : `${place}s`;
-  return `${below100(whole)} and ${below100(count)} ${name}`;
+  // 0.32 is read "thirty-two hundredths", with no "zero and".
+  const part = `${below100(count)} ${name}`;
+  return whole === 0 ? part : `${below100(whole)} and ${part}`;
 }
 
 function numeralToWords(r: Random): Built {
@@ -560,10 +562,10 @@ function numeralToWords(r: Random): Built {
     variant: "numeral-to-words",
     prompt: `How is ${text} written in words?`,
     answer: "",
-    hint: "Say the whole-number part, then say and for the decimal point. Then say the digits after the point as one number, with the name of the last place.",
+    hint: "Say the whole-number part, then say “and” for the decimal point. Then say the digits after the point as one number, with the name of the last place.",
     explanation: [
       `${text} has ${places === 1 ? "one digit" : "two digits"} after the decimal point, so the last place is ${places === 1 ? "tenths" : "hundredths"}.`,
-      `The whole part is ${below100(whole)}. The digits after the point are ${below100(count)} ${count === 1 ? correctPlace : `${correctPlace}s`}.`,
+      `${whole === 0 ? "There are no wholes, so the words start after the point." : `The whole part is ${below100(whole)}.`} The digits after the point are ${below100(count)} ${count === 1 ? correctPlace : `${correctPlace}s`}.`,
       `In words: ${correct}.`,
     ],
     choices: choicesFrom(r, correct, [

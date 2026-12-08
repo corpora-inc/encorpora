@@ -190,7 +190,7 @@ export const vasolGrade4 = defineLedger(
       status: "covered",
       templateIds: ["decimal-digit-value"],
       limitations:
-        "decimal-digit-value names the digit in a stated decimal place by entry; the choices are single digits.",
+        "decimal-digit-value names the digit in a stated decimal place of a number with one or two whole digits, by entry; the choices are single digits.",
     },
     {
       item: { number: "15", page: "PDF p.21" },
@@ -263,7 +263,7 @@ export const vasolGrade4 = defineLedger(
       status: "covered",
       templateIds: ["staar-number-word-form"],
       limitations:
-        "staar-number-word-form chooses the words for a decimal with one or two places, including a zero in the tenths place.",
+        "staar-number-word-form chooses the words for a decimal with one or two places against tenths, thousandths and point-left-out readings, including a zero in the tenths place.",
     },
     {
       item: { number: "21", page: "PDF p.27" },
