@@ -4,6 +4,7 @@ import {
   formatTask,
   ratioText,
 } from "./right-triangle-test-clauses";
+import { shuffle } from "./distribution-practice";
 import type { Random } from "./variation/axes";
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
@@ -13,19 +14,34 @@ const exponent = (p: number, q: number) =>
 const model = (a: number, b: string, p: number, q: number) =>
   `F(t)=${a}(${b})^{${exponent(p, q)}}`;
 type Wrong = [string, string];
+/** Wrong rates come from mistakes made on the model, never from transforming
+ * the key (key/100, key/12), so the key is not the option the others derive
+ * from. Every option is a whole percent, so no form marks the key. A random
+ * three of the available mistakes sit above and below the key, so its rank
+ * among the options varies. */
 const rateChoices = (
+  r: Random,
   correct: number,
+  exact: number,
   candidates: [number, string][],
-): Wrong[] => {
-  const seen = new Set([decimal(correct)]);
+  most = 999,
+): Wrong[] | undefined => {
+  const seen = new Set([correct]);
   const wrong: Wrong[] = [];
   for (const [n, why] of candidates) {
-    const value = decimal(n);
-    if (n < 0 || seen.has(value)) continue;
+    const value = Math.round(n);
+    if (
+      !Number.isFinite(n) ||
+      value < 1 ||
+      value > most ||
+      seen.has(value) ||
+      Math.abs(value - exact) <= 0.55
+    )
+      continue;
     seen.add(value);
     wrong.push([`${value}\\%`, why]);
   }
-  return wrong.slice(0, 3);
+  return wrong.length < 3 ? undefined : shuffle(r, wrong).slice(0, 3);
 };
 
 export const exponentialPeriodTasks = [
@@ -142,29 +158,39 @@ export function exponentialPeriodRate(r: Random, task: string): ClauseSurface {
         q = r(2, 12);
       const exact = 100 * (b ** (1 / q) - 1),
         correct = Math.round(exact);
-      const wrong = rateChoices(correct, [
+      // A 0% answer would say the quantity does not grow.
+      if (correct < 1) continue;
+      const wrong = rateChoices(r, correct, exact, [
         [
-          Math.round((100 * (b - 1)) / q),
+          (100 * (b - 1)) / q,
           "Dividing a compounded percentage by the number of years does not undo repeated multiplication.",
         ],
         [
-          Math.round(100 * (b - 1)),
+          100 * (b - 1),
           "This is the full-period percentage, not the yearly percentage.",
         ],
         [
-          Math.round(100 * b ** (1 / q)),
+          (100 * b) / q,
+          "Dividing the factor by the number of years does not undo repeated multiplication. Take the root of the factor.",
+        ],
+        [
+          100 * (b - 1) ** (1 / q),
+          "The root applies to the factor, including the original 1, not to the rate alone.",
+        ],
+        [
+          (100 * (b - 1)) ** (1 / q),
+          "The root applies to the factor, not to the percentage. Take the root, then subtract 1.",
+        ],
+        [
+          100 * b ** (1 / q),
           "The factor includes the original 100%. Subtract 1 before converting to a percent.",
         ],
         [
-          Math.round(b ** (1 / q) - 1),
-          "Convert the decimal rate to a percent by multiplying by 100.",
+          100 * (Number((b ** (1 / q)).toFixed(1)) - 1),
+          "Rounding the root to one decimal place moves the percentage. Round only the final percentage.",
         ],
-        [
-          Math.round(100 * b),
-          "This converts the full-period factor to a percent without taking a root or removing the original 100%.",
-        ],
-      ]).filter(([s]) => Math.abs(Number(s.replace("\\%", "")) - exact) > 0.55);
-      if (wrong.length !== 3) continue;
+      ]);
+      if (!wrong) continue;
       return explainedChoice(
         r,
         {
@@ -188,6 +214,8 @@ export function exponentialPeriodRate(r: Random, task: string): ClauseSurface {
         interval: number,
         factor: number,
         unit: string;
+      const change = (f: number) => 100 * Math.abs(f - 1);
+      const mistakes: [number, string][] = [];
       if (task === "exact-unit-percent") {
         const root = pick(r, [0.8, 0.9, 1.05, 1.2, 1.25]);
         q = r(2, 4);
@@ -196,40 +224,95 @@ export function exponentialPeriodRate(r: Random, task: string): ClauseSurface {
         interval = 1;
         factor = root;
         unit = "years";
+        mistakes.push(
+          [
+            change(b),
+            "This is the change over the model's full period. One year is only part of that period.",
+          ],
+          [
+            change(b) / q,
+            "Dividing a compounded percentage by the number of years does not undo repeated multiplication. Take the root of the factor.",
+          ],
+          [
+            change(b) ** (1 / q),
+            "The root applies to the factor, not to the percentage. Take the root, then subtract 1.",
+          ],
+          [
+            100 * Math.abs(b - 1) ** (1 / q),
+            "The root applies to the factor, including the original 1, not to the rate alone.",
+          ],
+        );
       } else {
-        b = (r(0, 1) ? r(50, 99) : r(101, 250)) / 100;
         const annual = Boolean(r(0, 1));
+        // Two periods keep the base in tenths, so every percent is whole.
+        const repetitions = annual ? 1 : r(1, 2);
+        b =
+          repetitions === 2
+            ? (r(0, 1) ? r(5, 9) : r(11, 25)) / 10
+            : (r(0, 1) ? r(50, 99) : r(101, 250)) / 100;
         p = annual ? 1 : r(1, 24);
         q = annual ? 12 : r(1, 24);
         const g = gcd(p, q);
         p /= g;
         q /= g;
-        const repetitions = annual ? 1 : r(1, 3);
         interval = (q * repetitions) / p;
         factor = b ** repetitions;
         unit = annual ? "months" : "years";
+        if (annual)
+          mistakes.push(
+            [
+              change(b ** (1 / 12)),
+              "This is the change over one month. A year is 12 months, which raises the exponent by 1.",
+            ],
+            [
+              (100 * b) / 12,
+              "Dividing the factor by 12 does not find a yearly change. Over 12 months the exponent increases by 1.",
+            ],
+            [
+              change(b) / 12,
+              "Do not divide by 12. Over one year of 12 months, the exponent increases by exactly 1.",
+            ],
+            [
+              change(b ** 12),
+              "The exponent divides the months by 12. Twelve months add 1 to it, not 12.",
+            ],
+          );
+        else {
+          if (repetitions === 2)
+            mistakes.push(
+              [
+                change(b),
+                "This uses one factor of the base. Over the stated interval the exponent increases by 2.",
+              ],
+              [
+                2 * change(b),
+                "Doubling the percentage does not apply the factor twice. Square the factor instead.",
+              ],
+            );
+          if (q / p !== repetitions && q / p <= 4)
+            mistakes.push([
+              change(b ** ((q * repetitions) / p)),
+              "This uses the number of years as the change in the exponent. Multiply the years by the exponent's coefficient first.",
+            ]);
+          if (p / q !== repetitions)
+            mistakes.push([
+              change(b ** (p / q)),
+              "This is the change over one year, not over the stated interval.",
+            ]);
+        }
       }
       const decrease = factor < 1,
-        correct = Number(decimal(100 * Math.abs(factor - 1)));
-      const wrong = rateChoices(correct, [
+        correct = Number(decimal(change(factor)));
+      const wrong = rateChoices(r, correct, correct, [
         [
           100 * factor,
-          "This is the percentage remaining or accumulated, including the original amount.",
+          decrease
+            ? "This is the percentage that remains, not the percentage lost."
+            : "This includes the original amount. The increase is only the part above 100%.",
         ],
-        [
-          100 * Math.abs(b - 1),
-          "This uses one base factor without checking how much the exponent changes over the requested interval.",
-        ],
-        [
-          Math.abs(factor - 1),
-          "This is a decimal rate. Multiply by 100 to express it as a percentage.",
-        ],
-        [
-          correct / 12,
-          "Do not divide the requested percentage by 12. First express the requested interval in the model's units.",
-        ],
-      ]);
-      if (wrong.length !== 3) continue;
+        ...mistakes,
+      ], decrease ? 99 : 999);
+      if (!wrong) continue;
       // General intervals are exact fractions, not rounded decimals.
       const durationText =
         unit === "months"

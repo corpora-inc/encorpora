@@ -54,7 +54,7 @@ const keyed = (s: ClauseSurface) =>
 
 test("period/rate acceptance cases compute the interval before the percent", () => {
   const fixtures: [string, number[], string][] = [
-    ["interval-percent", [900, 1, 86, 1], "$14\\%$"],
+    ["interval-percent", [900, 1, 1, 86], "$14\\%$"],
     ["base-period", [80, 3, 2, 125], "$8$"],
     ["exact-unit-percent", [120, 3, 2], "$20\\%$"],
     ["doubling-period", [700, 0, 65, 0], "65"],
@@ -100,6 +100,32 @@ test("area acceptance names the other positive dimension", () => {
   });
   assert.equal(keyed(s), "$3t+4$");
   assert.ok(s.prompt.includes("t\\ge 2"));
+});
+
+test("the key's rank among numeric choices varies and percents stay whole", () => {
+  const cases: [string, string, RegExp][] = [
+    ["structure-meaning", "initial-value-visible", /=([\d.]+)\(/],
+    ["exponential-time-scale", "interval-percent", /^\$(\d+)\\%\$$/],
+    ["exponential-time-scale", "exact-unit-percent", /^\$(\d+)\\%\$$/],
+    ["exponential-time-scale", "approximate-unit-percent", /^\$(\d+)\\%\$$/],
+  ];
+  for (const [id, task, pattern] of cases) {
+    const meta = templates.find((t) => t.id === id)!;
+    const ranks = new Map<number, number>();
+    for (let i = 0; i < 200; i++) {
+      const p = clauseProblem(meta, `adv-rank-${i}`, task)!;
+      if (p.public.response.kind !== "choice") throw new Error(task);
+      const options = p.public.response.options;
+      const values = options.map((o) =>
+        Number(o.label.replaceAll("{,}", "").match(pattern)![1]),
+      );
+      const key = values[options.findIndex((o) => o.id === p.answer)]!;
+      const rank = [...values].sort((a, b) => a - b).indexOf(key);
+      ranks.set(rank, (ranks.get(rank) ?? 0) + 1);
+    }
+    assert.ok(ranks.size >= 3, `${task}: key ranks ${[...ranks]}`);
+    assert.ok(Math.max(...ranks.values()) < 130, `${task}: one rank dominates`);
+  }
 });
 
 const suites = [
