@@ -7,9 +7,10 @@
  *
  * The HTML is built for mail clients, not browsers: table layout, inline
  * styles, one `<style>` block that only enhances (dark mode, phone padding),
- * no external CSS, no script, no web fonts. Its one image is the AMP mark,
- * served from the AMP origin with alt text. Nothing in it measures the reader:
- * no tracking pixel, no redirecting links, no analytics parameters.
+ * no external CSS, no script, no web fonts, and no images: the AMP mark is a
+ * table cell with a wave character in it, so opening a mail fetches nothing.
+ * Nothing in it measures the reader: no tracking pixel, no redirecting links,
+ * no analytics parameters.
  */
 import { brand, brandTitle } from "../brand.js";
 import type { AreaId } from "../curriculum/areas.js";
@@ -118,7 +119,7 @@ export interface EmailHero {
 }
 
 export interface EmailContent {
-  /** The AMP origin the mark is served from (`<origin>/icon-192.png`). */
+  /** The AMP origin the mail is sent from. The layout loads nothing from it. */
   origin: string;
   subject: string;
   /** A heading above the body, HTML only (the subject already carries it in
@@ -270,8 +271,19 @@ const SANS =
 const SERIF = "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif";
 const MONO = "ui-monospace,'SF Mono',Menlo,Consolas,'Courier New',monospace";
 
-/** The mark, built from `public/favicon.svg` by scripts/build-site-icons.ts. */
-export const EMAIL_MARK_PATH = "/icon-192.png";
+/**
+ * The AMP mark (`public/favicon.svg`) drawn without an image: Gmail shows no
+ * `data:` image or inline SVG, so it is a 36 px cell in the mark's deep green
+ * with a tilde in its mint. Each colour is the midpoint of the matching
+ * gradient in favicon.svg (tests/email.test.ts holds them equal); they do not
+ * change in dark mode, as the mark does not. The tilde is ASCII, so every font
+ * has it; Verdana's is the round, even wave closest to the mark's.
+ */
+export const EMAIL_MARK = {
+  ground: "#114c49",
+  wave: "#b9f3e0",
+  font: "Verdana,'DejaVu Sans',Tahoma,sans-serif",
+} as const;
 
 const ESCAPES: Record<string, string> = {
   "&": "&amp;",
@@ -691,11 +703,10 @@ function styleSheet(extra: string) {
 
 /** Both parts of an email from one content. */
 export function renderEmail(content: EmailContent): Email {
-  const { origin, subject, heading, hero, body, footer = [] } = content;
+  const { subject, heading, hero, body, footer = [] } = content;
   if (/[\r\n]/.test(subject)) throw new Error("Email subject has a line break");
   if (hero && heading) throw new Error("An email has a hero or a heading");
   const c = EMAIL_COLORS.light;
-  const mark = new URL(EMAIL_MARK_PATH, safeUrl(origin)).href;
   // The areas any level picture draws, for its dark fills.
   const pictures = body.flatMap((block) =>
     typeof block === "object" && "levels" in block ? [block.levels] : [],
@@ -739,7 +750,7 @@ ${styleSheet(pictures.length ? chartSheet(charted) : "")}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td style="padding:0 4px 16px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="padding:0 12px 0 0;vertical-align:middle;"><img src="${escape(mark)}" width="36" height="36" alt="${escape(brand.name)}" style="display:block;width:36px;height:36px;border:0;border-radius:9px;outline:none;text-decoration:none;"></td>
+<td aria-hidden="true" style="padding:0 12px 0 0;vertical-align:middle;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="36" align="center" bgcolor="${EMAIL_MARK.ground}" style="width:36px;height:32px;padding:0 0 4px;background-color:${EMAIL_MARK.ground};border-radius:9px;font-family:${EMAIL_MARK.font};font-size:42px;line-height:32px;mso-line-height-rule:exactly;font-weight:400;color:${EMAIL_MARK.wave};text-align:center;vertical-align:middle;">~</td></tr></table></td>
 <td class="amp-ink" style="vertical-align:middle;font-family:${SERIF};font-size:19px;line-height:24px;color:${c.ink};">${escape(brand.expansion)}</td>
 </tr></table>
 </td></tr>

@@ -34,7 +34,7 @@ import { fundedActivationMail } from "../src/funding-purchase/activation-mail.js
 import { fundingInvoiceMail } from "../src/funding-purchase/invoice-mail.js";
 import { invoiceReminderMail } from "../src/funding-purchase/reminder-mail.js";
 
-/** The production origin, so the mark loads in a preview. Every address,
+/** The production origin, so links in a preview are real. Every address,
  * token and identifier below is synthetic. */
 const origin = "https://amp.corpora.inc";
 const token = "SYNTHETIC-PREVIEW-TOKEN";
