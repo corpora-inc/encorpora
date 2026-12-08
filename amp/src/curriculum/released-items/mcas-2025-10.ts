@@ -435,10 +435,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["triangle.relationships"],
       demand:
         "Choose the side lengths that could belong to two similar triangles that share a vertex",
-      status: "partial",
+      status: "covered",
       templateIds: ["similar-triangles-side"],
       limitations:
-        "similar-triangles-side finds one side by proportion; testing four sets of lengths for proportionality is not practiced.",
+        "The consistent-length-set task uses nested triangles sharing a vertex and four named length sets, including half-unit values and varied correspondence order.",
     },
     {
       section: "Session 2",

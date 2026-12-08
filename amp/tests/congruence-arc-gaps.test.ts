@@ -3,7 +3,7 @@ import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, figureCapabilities, responseCapabilities } from "../src/math/contracts";
-import { congruenceArcEntries, congruenceArcProblem, congruenceInformationItem } from "../src/math/congruence-arc-variants";
+import { congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
 import { finish, rng } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { typographyIssues } from "./fixtures/math-typography";
@@ -76,4 +76,14 @@ test("AA measurements decide either congruence outcome and rotate the measured s
       assert.equal(right / left === 1, congruent);
   }
   assert.equal(measured.size, 3);
+});
+
+test("similar length acceptance case checks all four tuples by cross multiplication", () => {
+  const item = similarLengthsItem(rng("acceptance", "similar"), { a: 4, b: 7, k: 2.5, angle: 57 });
+  const p = finish(meta("similar-triangles-side"), "similar", "consistent-length-set", item);
+  const result = spawnSync("python3", ["scripts/congruence_arc_math_oracle.py"], { input: JSON.stringify(p), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const correct = [4,7,10,17.5], wrong = [[4,7,10,13], [4,7,10,7], [4,7,17.5,10]];
+  assert.equal(correct[0]! * correct[3]!, correct[1]! * correct[2]!);
+  for (const [a,b,c,d] of wrong) assert.notEqual(a!*d!, b!*c!);
 });

@@ -2,6 +2,8 @@
 import json
 import re
 import sys
+import math
+from fractions import Fraction as F
 
 
 def require(ok, message):
@@ -10,8 +12,10 @@ def require(ok, message):
 
 
 def handles(public):
-    return (public['templateId'] == 'triangle-congruence-criteria'
-            and 'Which measurements would decide' in public['prompt'])
+    return ((public['templateId'] == 'triangle-congruence-criteria'
+             and 'Which measurements would decide' in public['prompt'])
+            or (public['templateId'] == 'similar-triangles-side'
+                and 'Which set of lengths' in public['prompt']))
 
 
 def unique(options, predicate):
@@ -25,6 +29,25 @@ def unique(options, predicate):
 
 def solve(public):
     p = public['prompt']
+    if public['templateId'] == 'similar-triangles-side':
+        pairs = dict(re.findall(r'\$([A-Z]) \\leftrightarrow ([A-Z])\$', p))
+        require(len(pairs) == 2, 'Two nonshared vertex matches')
+        A, B = pairs
+        C, D = pairs.values()
+        def consistent(label):
+            lengths = {name: F(n) for name, n in re.findall(r'\$(O[A-Z])=([\d.]+)\$', label)}
+            require(len(lengths) == 4, 'Four named side lengths')
+            a, b, c, d = [lengths['O'+v] for v in (A,B,C,D)]
+            return c > a and d > b and a*d == b*c
+        elements = public['figure']['scene']['elements']
+        pts = {e['text']: e['at'] for e in elements if e['type'] == 'text'}
+        dist = lambda v: math.dist(pts['O'], pts[v])
+        require(math.isclose(dist(C)/dist(A), dist(D)/dist(B)), 'Drawn triangles have the same multiplier')
+        for inner, outer in pairs.items():
+            u = [pts[inner][i] - pts['O'][i] for i in range(2)]
+            v = [pts[outer][i] - pts['O'][i] for i in range(2)]
+            require(abs(u[0]*v[1]-u[1]*v[0]) < 1e-7 and sum(x*y for x,y in zip(u,v)) > 0, 'Nested collinear rays')
+        return unique(public['response']['options'], consistent)
     pairs = dict(re.findall(r'\$([A-Z]) \\leftrightarrow ([A-Z])\$', p))
     require(len(pairs) == 3, 'Three vertex correspondences')
     givens = re.findall(r'Angles \$([A-Z])\$ and \$([A-Z])\$ each measure (\d+)°', p)
