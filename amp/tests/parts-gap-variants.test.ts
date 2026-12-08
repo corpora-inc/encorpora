@@ -34,6 +34,64 @@ import {
 } from "./helpers/scene-geometry";
 import { problemLesson } from "../src/content/problem-lessons";
 import { fractionLineConstruction } from "../src/math/fraction-line-construction";
+import { equalIntervalGrowthProof } from "../src/math/equal-interval-growth-proof";
+import { actualFacetMappings } from "../src/content/facet-mappings";
+import { partsGapMethods } from "../src/content/parts-gap-methods";
+
+test("growth proof acceptance fixtures retain arbitrary starting inputs and exact factors", () => {
+  for (const [model, difference, factor] of [
+    [{ m: 3, c: 4, a: 2, bn: 3, bd: 1, h: 2 }, "6", "9"],
+    [{ m: -2, c: 7, a: 5, bn: 1, bd: 2, h: 3 }, "-6", "\\frac{1}{8}"],
+    [{ m: 0.5, c: -3, a: 4, bn: 3, bd: 2, h: 2 }, "1", "\\frac{9}{4}"],
+  ] as const) {
+    const p = equalIntervalGrowthProof(
+      random("proof-fixture", String(model.m)),
+      "fixed-interval-proof",
+      model,
+    );
+    const index = "abcd".indexOf(p.answer.slice(-1));
+    const argument = p.prompt.split(/\n\nArgument \d\n/)[index + 1]!;
+    assert.ok(argument.includes(`\\\\&=${difference}\\end{aligned}`));
+    assert.ok(argument.includes(`\\\\&=${factor}\\end{aligned}`));
+    assert.ok(p.prompt.includes("starting input $x$ can be any real number"));
+  }
+});
+
+test("each added task has its own teaching and an existing partial standard facet", () => {
+  const facets: Record<string, string> = {
+    "multiply-fractions": "fraction-multiplication.5.NF.B.4",
+    "fraction-line-position": "fractions-number-line.3.NF.A.2",
+    "linear-or-exponential": "growth-comparison.HSF.LE.A.1",
+  };
+  for (const [id, e] of Object.entries(partsGapEntries)) {
+    assert.ok(
+      actualFacetMappings.some(
+        (m) =>
+          m.templateId === id &&
+          m.facetId === facets[id] &&
+          m.extent === "partial",
+      ),
+    );
+    for (const task of e.variants) {
+      const p = forced(id, task, "teaching");
+      const lesson = problemLesson(
+        id,
+        "parts-teaching",
+        p.public.prompt,
+        p.public.response,
+        p,
+      );
+      assert.equal(lesson.goal, partsGapMethods[task]!.goal);
+      for (const text of [
+        partsGapMethods[task]!.goal,
+        partsGapMethods[task]!.intuition!,
+        ...partsGapMethods[task]!.method,
+        partsGapMethods[task]!.watch!,
+      ])
+        assert.deepEqual(typographyIssues(text), [], text);
+    }
+  }
+});
 
 test("fraction construction fixtures include proper and improper lengths", () => {
   for (const b of [4, 3, 8]) {
@@ -108,6 +166,9 @@ test("every new task has 200 exact, deterministic, independently verified seeds"
           : [];
     assert.equal(options.length, 4);
     assert.equal(new Set(options.map((o) => o.id)).size, 4);
+    if (response.kind === "choice" || response.kind === "figure-choice")
+      for (const option of response.options)
+        assert.equal(gradeAnswer(p, option.id), option.id === p.answer);
     const strings = [
       p.public.prompt,
       p.hint,
@@ -178,8 +239,10 @@ test("new tasks are reachable, taught and fall back for clients without their ca
       const seed = `parts-client-${i}`,
         p = generateProblem(id, seed);
       if (p.variant?.axes?.task) reached.add(p.variant.axes.task);
-      const old = generateProblemFor(id, seed, [], 2, []);
-      assert.equal(old.variant?.axes?.task, undefined);
+      if (id !== "linear-or-exponential") {
+        const old = generateProblemFor(id, seed, [], 2, []);
+        assert.equal(old.variant?.axes?.task, undefined);
+      }
       const noResponse = generateProblemFor(
         id,
         seed,
@@ -229,6 +292,7 @@ test("tile fixtures grade equivalent fractions and decimals and reject common wr
   const cases: [TileModel, string[]][] = [
     [{ a: 2, b: 3, c: 3, d: 4 }, ["72", "1/144", "1/2"]],
     [{ a: 3, b: 2, c: 2, d: 3 }, ["36", "1/36", "1"]],
+    [{ a: 2, b: 3, c: 3, d: 2 }, ["36", "1/36", "1"]],
     [{ a: 5, b: 4, c: 3, d: 2 }, ["30", "1/16", "15/8"]],
   ];
   for (const [model, expected] of cases) {
@@ -243,6 +307,23 @@ test("tile fixtures grade equivalent fractions and decimals and reject common wr
     (p) => p.public.templateId === "multiply-fractions",
   )) {
     const answer = JSON.parse(p.answer) as string[][];
+    if (p.public.figure?.kind !== "scene") throw Error("Tile figure missing");
+    const grid = p.public.figure.scene.elements.find((e) => e.type === "path");
+    if (grid?.type !== "path") throw Error("Tile boundaries missing");
+    const columns = Math.max(...grid.d.map((op) => op[1] ?? 0));
+    const rows = Math.max(...grid.d.map((op) => op[2] ?? 0));
+    const D = Number(p.hint.match(/\\frac\{1\}\{(\d+)\}/)![1]);
+    for (const [row, wrong] of [
+      [0, columns + rows],
+      [1, 1 / D],
+      [2, columns * rows],
+      [2, (columns * rows) / D],
+      [2, (2 * (columns + rows)) / D],
+    ]) {
+      const attempt = structuredClone(answer);
+      attempt[row!] = [String(wrong)];
+      assert.equal(gradeAnswer(p, JSON.stringify(attempt)), false);
+    }
     for (let i = 0; i < 3; i++) {
       const equivalent = structuredClone(answer),
         [n, d = 1] = answer[i]![0]!.split("/").map(Number);
@@ -303,4 +384,24 @@ test("production independent oracle dispatch reaches each new task", () => {
     },
   );
   assert.equal(result.status, 0, result.stderr);
+});
+
+test("proof oracle rejects a corrupted intermediate equality even with unchanged final results", () => {
+  const good = forced(
+    "linear-or-exponential",
+    "general-interval-proof",
+    "mutation",
+  );
+  const bad = structuredClone(good);
+  bad.public.prompt = bad.public.prompt.replace(
+    "mx+m\\cdot h+c-mx-c",
+    "mx+m\\cdot h+c-mx-c+1",
+  );
+  assert.notEqual(bad.public.prompt, good.public.prompt);
+  const result = spawnSync("python3", ["scripts/parts_gap_math_oracle.py"], {
+    input: JSON.stringify(bad),
+    encoding: "utf8",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Exactly one complete algebraic identity/);
 });

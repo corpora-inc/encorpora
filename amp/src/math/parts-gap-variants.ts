@@ -3,6 +3,7 @@ import { extendProblem, type ClauseExtension } from "./clause-kit";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { fractionRectangleTiles } from "./fraction-rectangle-tiles";
 import { fractionLineConstruction } from "./fraction-line-construction";
+import { equalIntervalGrowthProof } from "./equal-interval-growth-proof";
 
 /** Fixed introduction versions: later catalog revisions must not move these gates. */
 export const partsGapEntries: Record<
@@ -22,6 +23,13 @@ export const partsGapEntries: Record<
     axisId: "task",
     capability: "structured-work-v1",
     build: fractionRectangleTiles,
+  },
+  "linear-or-exponential": {
+    since: 2,
+    variants: ["general-interval-proof", "fixed-interval-proof"],
+    axisId: "task",
+    capability: "single-choice-v1",
+    build: equalIntervalGrowthProof,
   },
 };
 

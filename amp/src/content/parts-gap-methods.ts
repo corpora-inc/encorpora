@@ -1,6 +1,22 @@
 import type { ProblemMethod } from "./problem-lessons";
 
+const intervalProof: ProblemMethod = {
+  goal: "Prove equal differences and equal factors over equal input intervals.",
+  intuition:
+    "Adding 2 to the input of a line with slope 3 adds 6 to its output. Multiplying by a base at each step instead gives a repeated factor. Algebra proves these patterns for every starting input.",
+  method: [
+    "Write the output at the starting input plus the interval length. Keep the starting input as a variable.",
+    "For a linear rule, subtract the original output. Distribute multiplication and subtract both original terms.",
+    "For an exponential rule, divide by the original nonzero output. Split the power of a sum into a product of powers.",
+    "Cancel common terms or factors. Check that the final difference and factor contain no starting-input variable.",
+  ],
+  watch:
+    "A few table rows are examples, not a proof for every input. Equal factors below 1 describe decay, not growth.",
+};
+
 export const partsGapMethods: Record<string, ProblemMethod> = {
+  "general-interval-proof": intervalProof,
+  "fixed-interval-proof": intervalProof,
   "unit-partition-choice": {
     goal: "Choose a number line divided into equal fractional parts.",
     intuition:

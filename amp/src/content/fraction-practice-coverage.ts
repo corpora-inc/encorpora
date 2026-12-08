@@ -10,7 +10,8 @@ export interface FractionPracticeBinding {
   pageIds: string[];
   skillId: string;
   instructionalGrade: "3" | "4" | "5" | "6";
-  assessedResponse: "numeric-result-only" | "single-choice-selection";
+  assessedResponse:
+    "numeric-result-only" | "single-choice-selection" | "mixed-response";
   unassessedRequirements: string[];
 }
 export const fractionPracticeBindings: readonly FractionPracticeBinding[] = [
@@ -20,9 +21,14 @@ export const fractionPracticeBindings: readonly FractionPracticeBinding[] = [
     pageIds: [definition.pageId],
     skillId: definition.skillId,
     instructionalGrade: definition.grade,
-    assessedResponse: "numeric-result-only" as const,
+    assessedResponse:
+      definition.id === "fraction-line-position"
+        ? ("mixed-response" as const)
+        : ("numeric-result-only" as const),
     unassessedRequirements: [
-      "Independent explanation, construction, and representation choice.",
+      definition.id === "fraction-line-position"
+        ? "Learner-drawn partitions and fractional hops, and independent written explanations."
+        : "Independent explanation, construction, and representation choice.",
       "Delayed retention, fluent recall, and transfer beyond this bounded family.",
     ],
   })),
@@ -70,9 +76,11 @@ export function validateFractionPracticeCoverage(
     )
       throw new Error(`Unknown book/page: ${binding.templateId}`);
     const expectedResponse =
-      binding.templateId === fractionDivisionExpressionTemplate.id
-        ? "single-choice-selection"
-        : "numeric-result-only";
+      binding.templateId === "fraction-line-position"
+        ? "mixed-response"
+        : binding.templateId === fractionDivisionExpressionTemplate.id
+          ? "single-choice-selection"
+          : "numeric-result-only";
     if (
       binding.assessedResponse !== expectedResponse ||
       !binding.unassessedRequirements.length

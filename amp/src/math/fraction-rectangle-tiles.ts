@@ -117,7 +117,7 @@ export function fractionRectangleTiles(
         a === 1 || c === 1
           ? [a, b + 1, c, d + 1]
           : a * c === b * d
-            ? [b, a, d, d + 1]
+            ? [b, a, d, c + d]
             : [b, a, d, c],
       why:
         a === 1 || c === 1

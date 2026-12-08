@@ -150,7 +150,7 @@ export function fractionLineConstruction(
     ];
     descriptions = [
       `Line from 0 to ${max}. Starting at 0, ${a} jumps each have length 1/${b}. P marks the last landing.`,
-      `Line from 0 to ${max}. Starting at 0, ${a - 1} jumps each have length 1/${b}. P marks the last landing.`,
+      `Line from 0 to ${max}. Starting at 0, ${a - 1} ${a === 2 ? "jump has" : "jumps each have"} length 1/${b}. P marks the last landing.`,
       `Line from 0 to ${max}. Starting at 0, ${a} jumps have first length 1/${2 * b}, then length 1/${b}. P marks the last landing.`,
       `Line from 0 to ${max}. Starting at ${lastStart ? `1/${b}` : "0"}, ${lastCount} ${lastCount === 1 ? "jump has" : "jumps each have"} length 1/${b}. P marks the last landing.`,
     ];

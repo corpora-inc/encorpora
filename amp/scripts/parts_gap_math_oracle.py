@@ -3,6 +3,7 @@ import json
 import re
 import sys
 from fractions import Fraction as F
+from clause_variants_math_oracle import value
 
 
 def require(ok, message):
@@ -11,7 +12,7 @@ def require(ok, message):
 
 
 def handles(public):
-    return (public['templateId'] == 'multiply-fractions' and public['response']['kind'] == 'structured-work') or (public['templateId'] == 'fraction-line-position' and public['response']['kind'] == 'figure-choice')
+    return (public['templateId'] == 'multiply-fractions' and public['response']['kind'] == 'structured-work') or (public['templateId'] == 'fraction-line-position' and public['response']['kind'] == 'figure-choice') or (public['templateId'] == 'linear-or-exponential' and 'Write $D=' in public['prompt'])
 
 
 def fractions(text):
@@ -25,6 +26,8 @@ def measure(text):
 
 
 def solve(public):
+    if public['templateId'] == 'linear-or-exponential':
+        return solve_proof(public)
     if public['templateId'] == 'fraction-line-position':
         return solve_line(public)
     spans = re.findall(r'\$([^$]+)\$', public['prompt'])
@@ -79,6 +82,146 @@ def solve_line(public):
     require(len(set(signatures)) == 4, 'Four distinct drawable constructions')
     require(len(hits) == 1, 'Exactly one valid construction')
     return hits[0]
+
+
+def p_add(a, b):
+    out = dict(a)
+    for monomial, coefficient in b.items():
+        out[monomial] = out.get(monomial, F(0)) + coefficient
+    return {m: c for m, c in out.items() if c}
+
+
+def p_mul(a, b):
+    out = {}
+    for ma, ca in a.items():
+        for mb, cb in b.items():
+            m = ''.join(sorted(ma + mb))
+            out[m] = out.get(m, F(0)) + ca * cb
+    return {m: c for m, c in out.items() if c}
+
+
+class Formal:
+    """Exact rational functions of independent symbols; equality is cross multiplication."""
+    def __init__(self, number=0, numerator=None, denominator=None):
+        self.n = ({'': F(number)} if number else {}) if numerator is None else numerator
+        self.d = {'': F(1)} if denominator is None else denominator
+
+    @staticmethod
+    def symbol(name):
+        return Formal(numerator={name: F(1)})
+
+    def __add__(self, other):
+        return Formal(numerator=p_add(p_mul(self.n, other.d), p_mul(other.n, self.d)), denominator=p_mul(self.d, other.d))
+
+    def __neg__(self):
+        return Formal(numerator={m: -c for m, c in self.n.items()}, denominator=self.d)
+
+    def __sub__(self, other):
+        return self + (-other)
+
+    def __mul__(self, other):
+        return Formal(numerator=p_mul(self.n, other.n), denominator=p_mul(self.d, other.d))
+
+    def __truediv__(self, other):
+        require(bool(other.n), 'Nonzero formal divisor')
+        return Formal(numerator=p_mul(self.n, other.d), denominator=p_mul(self.d, other.n))
+
+    def __eq__(self, other):
+        return p_mul(self.n, other.d) == p_mul(other.n, self.d)
+
+
+def formal(text):
+    text = text.replace(' ', '')
+    tokens = re.findall(r'\\frac|\\cdot|\\times|\d+|[a-z]|[-+(){}]', text)
+    require(''.join(tokens) == text, f'Formal arithmetic tokenization: {text}')
+    at = 0
+    def peek():
+        return tokens[at] if at < len(tokens) else None
+    def take():
+        nonlocal at
+        t = tokens[at]; at += 1
+        return t
+    def atom():
+        t = take()
+        if t in ('(', '{'):
+            result = expression()
+            require(take() == (')' if t == '(' else '}'), 'Matching algebra group')
+            return result
+        if t == '\\frac':
+            return atom() / atom()
+        if t == '-':
+            return -atom()
+        return Formal(int(t)) if t.isdigit() else Formal.symbol(t)
+    def term():
+        result = atom()
+        while peek() and peek() not in ('+', '-', ')', '}'):
+            if peek() in ('\\cdot', '\\times'):
+                take()
+            result = result * atom()
+        return result
+    def expression():
+        result = term()
+        while peek() in ('+', '-'):
+            op = take(); rhs = term()
+            result = result + rhs if op == '+' else result - rhs
+        return result
+    out = expression()
+    require(at == len(tokens), 'All algebra consumed')
+    return out
+
+
+def solve_proof(public):
+    prompt = public['prompt']
+    general = '$f(x)=mx+c$' in prompt
+    h = None if general else int(re.search(r'interval of length (\d+)', prompt)[1])
+    base = 'b' if general else re.search(r'\$g\(x\)=(\d+)\\cdot(.+)\^x\$', prompt)[2]
+    base_value = None if general else value(base)
+    # u=b^x, v=b^h, w=b^(xh). Treating these as formal symbols allows
+    # exact cancellation without testing a finite table of starting inputs.
+    exponent_pattern = re.compile(re.escape(base) + r'\^(?:\{([^}]+)\}|(x|h))')
+    def powers(text):
+        text = text.replace(' ', '')
+        def replace(match):
+            exponent = (match[1] or match[2]).replace('\\cdot', '')
+            if exponent == 'x': return 'u'
+            if exponent == ('x+h' if general else f'x+{h}'): return '(uv)' if general else f'(u{as_tex(base_value ** h)})'
+            if exponent == ('h' if general else str(h)): return 'v' if general else as_tex(base_value ** h)
+            if exponent == ('xh' if general else f'x{h}'): return 'w' if general or h != 1 else 'u'
+            if exponent == ('x+xh' if general else f'x+x{h}'): return '(uw)' if general or h != 1 else '(uu)'
+            raise AssertionError(f'Unexpected exponent: {exponent}')
+        return exponent_pattern.sub(replace, text)
+    if general:
+        expected_d, expected_r = formal('mh'), formal('v')
+        require('$a\\ne0$' in prompt and '$b>0$' in prompt, 'Nonzero exponential divisor')
+    else:
+        f = re.search(r'\$f\(x\)=(.*?)\$', prompt)[1]
+        c = value(f, {'x': F(0)})
+        slope = value(f, {'x': F(1)}) - c
+        require(1 <= h <= 3 and base_value > 0 and base_value != 1, 'Allowed interval and base')
+        expected_d, expected_r = Formal(slope * h), Formal(base_value ** h)
+    arguments = re.split(r'\n\nArgument \d\n', prompt)[1:]
+    require(len(arguments) == 4 and len(set(arguments)) == 4, 'Four distinct full arguments')
+    hits = []
+    for i, argument in enumerate(arguments):
+        require(public['response']['options'][i]['label'] == f'Argument {i + 1}', 'Choice names its full argument')
+        blocks = re.findall(r'\\begin\{aligned\}([DR])&=(.*?)\\end\{aligned\}', argument, flags=re.S)
+        require([name for name, _ in blocks] == ['D', 'R'], 'Difference and factor derivations')
+        truths = []
+        for (name, chain), expected in zip(blocks, [expected_d, expected_r]):
+            parts = chain.split('\\\\&=')
+            require(len(parts) == 3, 'Every derivation includes its intermediate expansion')
+            values = [formal(powers(p)) for p in parts]
+            require(values[0] == expected, f'{name} starts from the given difference or ratio')
+            truths.append(all(v == expected for v in values))
+        conclusion = 'neither result depends on the starting input' in argument
+        if all(truths) and conclusion:
+            hits.append(public['response']['options'][i]['id'])
+    require(len(hits) == 1, 'Exactly one complete algebraic identity and valid conclusion')
+    return hits[0]
+
+
+def as_tex(q):
+    return str(q.numerator) if q.denominator == 1 else f'\\frac{{{q.numerator}}}{{{q.denominator}}}'
 
 
 def review_problem(problem):
