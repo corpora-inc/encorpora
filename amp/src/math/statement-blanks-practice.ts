@@ -369,19 +369,15 @@ const rat = (n: number, d = 1): { n: number; d: number } => {
   const sign = n === 0 ? 1 : (n < 0 ? -1 : 1) * (d < 0 ? -1 : 1);
   return { n: (sign * Math.abs(n)) / g, d: Math.abs(d) / g };
 };
-const cmpRat = (
-  a: { n: number; d: number },
-  b: { n: number; d: number },
-) => a.n * b.d - b.n * a.d;
+const cmpRat = (a: { n: number; d: number }, b: { n: number; d: number }) =>
+  a.n * b.d - b.n * a.d;
 const inside = (
   x: { n: number; d: number },
   lo: { n: number; d: number },
   hi: { n: number; d: number },
 ) => cmpRat(x, lo) > 0 && cmpRat(x, hi) < 0;
-const sameRat = (
-  a: { n: number; d: number },
-  b: { n: number; d: number },
-) => cmpRat(a, b) === 0;
+const sameRat = (a: { n: number; d: number }, b: { n: number; d: number }) =>
+  cmpRat(a, b) === 0;
 
 /** Decimal text when the value is an exact tenth or hundredth, else null. */
 function decimalText(n: number, d: number): string | null {
@@ -404,7 +400,8 @@ export const bankTex = (
   const value = rat(n, d);
   if (as === "decimal") {
     const text = decimalText(value.n, value.d);
-    if (!text) throw new Error(`Need a one- or two-place decimal for ${n}/${d}`);
+    if (!text)
+      throw new Error(`Need a one- or two-place decimal for ${n}/${d}`);
     return text;
   }
   if (value.d === 1) return String(value.n);
@@ -497,7 +494,10 @@ export function buildInequalityChain(
   );
   const leftPool = poolIn(leftLo, leftHi);
   const rightPool = poolIn(rightLo, rightHi);
-  need(leftPool.length > 1 && rightPool.length > 1, "numbers inside each chain");
+  need(
+    leftPool.length > 1 && rightPool.length > 1,
+    "numbers inside each chain",
+  );
   const take = (items: readonly Cand[]) => {
     need(items.length > 0, "a number for this chain");
     return items[r(0, items.length - 1)]!;
@@ -552,17 +552,29 @@ export function buildInequalityChain(
   const inLeft = bank.filter((v) => inside(v, leftLo, leftHi));
   const inRight = bank.filter((v) => inside(v, rightLo, rightHi));
   need(inLeft.length === 1 && inRight.length === 1, "one number in each chain");
-  need(sameRat(inLeft[0]!, low) && sameRat(inRight[0]!, high), "the fitted cards");
+  need(
+    sameRat(inLeft[0]!, low) && sameRat(inRight[0]!, high),
+    "the fitted cards",
+  );
   // The absolute-value slip fits a chain only after the sign is dropped.
-  need(inside(rat(-abs.n, abs.d), rightLo, rightHi), "absolute value fits the right chain");
-  need(inside(rat(-dropped.n, dropped.d), leftLo, leftHi), "dropped sign fits the left chain");
+  need(
+    inside(rat(-abs.n, abs.d), rightLo, rightHi),
+    "absolute value fits the right chain",
+  );
+  need(
+    inside(rat(-dropped.n, dropped.d), leftLo, leftHi),
+    "dropped sign fits the left chain",
+  );
   return {
     low,
     high,
     bank,
     abs,
     dropped,
-    left: { lo: boundTex(leftLo.n, leftLo.d), hi: boundTex(leftHi.n, leftHi.d) },
+    left: {
+      lo: boundTex(leftLo.n, leftLo.d),
+      hi: boundTex(leftHi.n, leftHi.d),
+    },
     right: {
       lo: boundTex(rightLo.n, rightLo.d),
       hi: boundTex(rightHi.n, rightHi.d),
