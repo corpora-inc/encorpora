@@ -17,7 +17,7 @@ import {
 } from "./quartic-equivalent-subsets";
 
 type R = (lo: number, hi: number) => number;
-const fail = () => {
+const fail = (): never => {
   throw new Error("Need three retries");
 };
 const meta = (
@@ -187,7 +187,7 @@ export const quarticFactoredForm = chainFamily({
   model: (r: R, ax) => {
     if (ax.task === "subset") {
       const drawn = drawQuarticSubset(r);
-      if (!drawn) fail();
+      if (drawn === null) throw new Error("Need three retries");
       return { mode: "subset" as const, drawn };
     }
     return {

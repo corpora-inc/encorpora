@@ -93,7 +93,7 @@ test("radical and reciprocal formulas have one correct expression over 200 draws
       assert.equal(new Set(options.map((o) => o.label)).size, 4);
       const prompt = problem.public.prompt;
       const asksW = prompt.includes("equals $w$");
-      const env = task === "reciprocal"
+      const env: Record<string, number> = task === "reciprocal"
         ? prompt.includes("w>t")
           ? { n: 1, t: 2, w: 7 }
           : { n: 1, t: 3, w: 4 }
