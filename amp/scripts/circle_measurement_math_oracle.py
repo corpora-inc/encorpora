@@ -230,7 +230,7 @@ def check_problem(problem):
     require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'},
             'Unexpected public circle data or answer leakage')
     expected_skill = 'circle-measurement' if public['templateId'].startswith('circle-') else 'arc-sector-measure'
-    versions = {1, 2} if public['templateId'] == 'arc-length-coefficient' else {1}
+    versions = {1, 2} if public['templateId'] in {'arc-length-coefficient', 'sector-area-coefficient'} else {1}
     require(public['templateVersion'] in versions and public['skillId'] == expected_skill,
             'Wrong circle version or skill')
     answer = solve_circle(public)
@@ -381,7 +381,7 @@ def check_manifest(record):
             'Missing circle template registration')
     for template in record['templates']:
         circle = template['id'].startswith('circle-')
-        expected_version = 2 if template['id'] == 'arc-length-coefficient' else 1
+        expected_version = 2 if not circle else 1
         require(template['version'] == expected_version and template['skillId'] == ('circle-measurement' if circle else 'arc-sector-measure') and
                 template['gradeBand'] == ('6–8' if circle else '9–12'), 'Wrong circle template placement')
     # Each template may assess several facets; every circle template needs at least one partial mapping.

@@ -1,6 +1,16 @@
 import type { ProblemMethod } from "./problem-lessons";
 
 export const congruenceArcMethods: Record<string, ProblemMethod> = {
+  "remaining-sector-expression": {
+    goal: "Choose an area expression for the region outside the given sector.",
+    intuition: "A sector is the part of a circle between two radii and their arc. It occupies the same fraction of the area as its angle occupies of a full turn.",
+    method: [
+      "Subtract the unshaded angle from 360° to find the shaded angle. Divide it by 360 to find the shaded fraction.",
+      "Find the radius. If a diameter is given, halve it. The whole circle's area is the radius squared times $\\pi$.",
+      "Multiply the shaded fraction by the whole area. Match the entire expression, including the squared radius and the denominator.",
+    ],
+    watch: "Use the shaded region's angle and the area formula. Circumference measures a boundary length, not an area.",
+  },
   "diameter-ratio": {
     goal: "Use two diameters and an arc ratio to find an exact arc length.",
     intuition: "An arc is part of a circle's boundary. Two adjacent arcs between the ends of a diameter fill half the circle.",

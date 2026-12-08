@@ -38,10 +38,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["circle.arc-sector"],
       demand:
         "Choose the expression for a sector's area from the radius and the unshaded central angle",
-      status: "partial",
+      status: "covered",
       templateIds: ["sector-area-coefficient"],
       limitations:
-        "Numeric coefficient exists; expression selection and complementary-angle reasoning need explicit cases.",
+        "The remaining-sector-expression task shades the complement of the stated angle and asks for the full unevaluated area expression, using radius or diameter givens.",
     },
     {
       section: "Session 1",

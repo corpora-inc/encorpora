@@ -14,6 +14,7 @@ export const congruenceArcEntries: Record<string, {
   "arc-length-coefficient": { since: 2, task: "diameter-ratio", capability: "single-choice-v1" },
   "compass-straightedge-reasoning": { since: 3, task: "identify-finished-polygon", capability: "single-choice-v1" },
   "parallelogram-property-consequences": { since: 2, task: "claims-and-transversal", capability: "multi-part-choice-v1" },
+  "sector-area-coefficient": { since: 2, task: "remaining-sector-expression", capability: "single-choice-v1" },
   "similar-triangles-side": { since: 2, task: "consistent-length-set", capability: "single-choice-v1" },
   "triangle-congruence-criteria": { since: 2, task: "decide-after-aa", capability: "single-choice-v1" },
 };
@@ -67,10 +68,51 @@ const pointLabels = (names: string[], points: Point[]): Element[] => names.map((
   type: "text", id: `name-${text}`, at: points[i]!, text, font: "math", place: around(10, 18), halo: true,
 }));
 
+export const unshadedAngles = [35,50,65,80,110,140,200,230,260,305] as const;
+export function remainingSectorItem(r: Rng, fixed?: { radius: number; alpha: number; diameter: boolean; rotation?: number }): Item {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const radius = fixed?.radius ?? r(5,40)/2, alpha = fixed?.alpha ?? pick(r,unshadedAngles);
+    const diameter = fixed?.diameter ?? r(0,1) === 1, rotation = fixed?.rotation ?? r(0,23)*15;
+    const beta = 360-alpha, twiceRadius = radius*2;
+    const coefficients = [[beta*twiceRadius**2,1440], [alpha*twiceRadius**2,1440], [beta*twiceRadius,360], [beta*twiceRadius**2,720]];
+    if (radius === 2 || alpha === 180 || new Set(coefficients.map(([n,d])=>fraction(n!,d!))).size !== 4) {
+      if (fixed) throw new Error("Sector parameters collide under a wrong method");
+      continue;
+    }
+    const [A,B] = shuffled(r,["P","Q"]) as [string,string];
+    const term = (angle: number, whole: number, circumference = false) => `$\\frac{${angle}}{${whole}}\\cdot ${circumference ? `2\\pi\\cdot ${radius}` : `\\pi\\cdot (${radius})^2`}$`;
+    const labelPoint = polar(0.62,rotation+alpha/2);
+    return {
+      prompt: `Circle $O$ has ${diameter ? `diameter ${2*radius}` : `radius ${radius}`} centimeters. Its unshaded sector has central angle ${alpha}°. Which expression gives the shaded area in square centimeters?`,
+      ...choice(r,term(beta,360),[
+        {label:term(alpha,360),feedback:`The ${alpha}° angle names the unshaded sector. Subtract it from a full turn before finding the shaded fraction.`},
+        {label:term(beta,360,true),feedback:"A fraction of the circumference gives a boundary length. For area, use the radius squared times $\\pi$."},
+        {label:term(beta,180),feedback:"The whole circle contains 360°, not 180°. Dividing by a semicircle doubles this area."},
+      ]),
+      figure: {kind:"scene",scene:scene(
+        {type:"arc",id:"shaded-sector",center:[0,0],r:1,from:rotation+alpha,to:rotation+360,fill:"accent-fill",stroke:"ink",width:1},
+        circleDiagram({id:"sector-circle",center:true,points:[{name:A,at:rotation},{name:B,at:rotation+alpha}],segments:[{from:"O",to:A},{from:"O",to:B}]}),
+        {type:"arc",id:"unshaded-angle",center:[0,0],r:0.25,from:rotation,to:rotation+alpha,stroke:"accent",width:1.5},
+        {type:"text",id:"unshaded-angle-label",at:labelPoint,text:`${alpha}°`,font:"math",halo:true},
+      ).build({width:320,maxHeight:320})},
+      hint: `The ${alpha}° angle belongs to the unshaded region. Find the fraction of a full 360° turn that is shaded, then use the circle's area.`,
+      explanation: [
+        `The shaded angle is $360^\\circ-${alpha}^\\circ=${beta}^\\circ$. It occupies $\\frac{${beta}}{360}$ of the circle.`,
+        diameter ? `Half the ${2*radius}-centimeter diameter gives radius ${radius} centimeters. The whole circle has area $\\pi\\cdot (${radius})^2$ square centimeters.`
+          : `The radius is ${radius} centimeters. The whole circle has area $\\pi\\cdot (${radius})^2$ square centimeters.`,
+        `Multiply that area by the shaded fraction: ${term(beta,360)}. This is $${piMultiple(coefficients[0]![0]!,coefficients[0]![1]!)}$ square centimeters.`,
+        "A sector is a portion of the circle between two radii and their arc. Its area has the same fraction of the circle as its central angle has of a full turn.",
+      ],
+    };
+  }
+  throw new Error("Could not construct distinct remaining-sector choices");
+}
+
+const grouped = (n: number) => n.toLocaleString("en-US", {maximumFractionDigits:8}).replaceAll(",","{,}");
 const piMultiple = (n: number, d = 1): string => {
   const g = gcd(n,d); n /= g; d /= g;
-  const top = `${n === 1 ? "" : n}\\pi`;
-  return d === 1 ? top : `\\frac{${top}}{${d}}`;
+  const top = `${n === 1 ? "" : grouped(n)}\\pi`;
+  return d === 1 ? top : `\\frac{${top}}{${grouped(d)}}`;
 };
 
 /** Exact numerator/denominator pairs, including the three specified wrong methods. */
@@ -232,7 +274,7 @@ export function similarLengthsItem(r: Rng, fixed?: { a: number; b: number; k: nu
     explanation: [
       `Matching sides are $O${A}$ with $O${C}$ and $O${B}$ with $O${D}$. Similar triangles have the same multiplier between each matching pair.`,
       `For the consistent set, $${k*a}/${a}=${k}$ and $${k*b}/${b}=${k}$. Both outer lengths exceed their matching inner lengths.`,
-      `Cross multiplication checks the equality exactly: $${k*a}\\times ${b}=${k*b}\\times ${a}=${k*a*b}$.`,
+      `Cross multiplication checks the equality exactly: $${k*a}\\times ${b}=${k*b}\\times ${a}=${grouped(k*a*b)}$.`,
       "Adding a fixed amount, changing just one side, or swapping the corresponding sides fails this equality.",
     ],
   };
@@ -249,7 +291,8 @@ export function congruenceArcProblem(meta: TemplateMetadata, seed: string, force
   }).task;
   if (task === "legacy") return null;
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = task === "diameter-ratio" ? diameterArcItem(r)
+  const item = task === "remaining-sector-expression" ? remainingSectorItem(r)
+    : task === "diameter-ratio" ? diameterArcItem(r)
     : task === "identify-finished-polygon" ? compassPolygonItem(r)
     : task === "claims-and-transversal" ? parallelogramPartsItem(r)
     : task === "consistent-length-set" ? similarLengthsItem(r) : congruenceInformationItem(r);

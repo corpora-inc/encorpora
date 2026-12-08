@@ -3,7 +3,7 @@ import test from "node:test";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, figureCapabilities, responseCapabilities } from "../src/math/contracts";
-import { compassPolygonItem, congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, diameterArcCoefficients, parallelogramPartsItem, similarLengthsItem } from "../src/math/congruence-arc-variants";
+import { compassPolygonItem, congruenceArcEntries, congruenceArcProblem, congruenceInformationItem, diameterArcCoefficients, parallelogramPartsItem, remainingSectorItem, similarLengthsItem, unshadedAngles } from "../src/math/congruence-arc-variants";
 import { finish, fraction, rng } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { typographyIssues } from "./fixtures/math-typography";
@@ -11,6 +11,19 @@ import { typographyIssues } from "./fixtures/math-typography";
 const meta = (id: string) => templates.find(t => t.id === id)!;
 const forced = (id: string, seed: string) => congruenceArcProblem(meta(id), seed, congruenceArcEntries[id]!.task)!;
 const records = Object.keys(congruenceArcEntries).flatMap(id => Array.from({ length: 200 }, (_, i) => forced(id, `geometry-gap-${i}`)));
+
+test("remaining-sector acceptance and wrong-method coincidences", () => {
+  const item = remainingSectorItem(rng("acceptance", "sector"), {radius:7,alpha:110,diameter:false,rotation:30});
+  const p = finish(meta("sector-area-coefficient"), "sector", "remaining-sector-expression", item);
+  const result = spawnSync("python3", ["scripts/congruence_arc_math_oracle.py"], { input: JSON.stringify(p), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  if (item.response.kind !== "choice") throw Error("Expected choices");
+  assert.equal(item.response.options.find(o=>o.id === item.answer)!.label, "$\\frac{250}{360}\\cdot \\pi\\cdot (7)^2$");
+  assert.match(item.explanation.join(" "), /1\{,\}225/);
+  for (const [radius,alpha] of [[2,110],[7,80],[7,180]]) assert.throws(()=>remainingSectorItem(rng("reject", "sector"),{radius:radius!,alpha:alpha!,diameter:false}));
+  const samples = records.filter(p=>p.variant?.id === "remaining-sector-expression");
+  for (const alpha of unshadedAngles) assert.ok(samples.some(p=>p.public.prompt.includes(`angle ${alpha}°`)), String(alpha));
+});
 
 test("arc-ratio acceptance arithmetic and production choice formats", () => {
   assert.deepEqual(diameterArcCoefficients(48,2,3).map(([n,d])=>fraction(n,d)), ["24/5","48/5","36/5","8"]);

@@ -4,7 +4,11 @@ import re
 import sys
 import math
 from fractions import Fraction as F
-from clause_variants_math_oracle import value
+from clause_variants_math_oracle import value as expression_value
+
+
+def value(text, env=None):
+    return expression_value(text.replace('{,}', ''), env)
 
 
 def require(ok, message):
@@ -22,7 +26,9 @@ def handles(public):
             or (public['templateId'] == 'compass-straightedge-reasoning'
                 and 'What single outline' in public['prompt'])
             or (public['templateId'] == 'arc-length-coefficient'
-                and 'adjacent minor arc lengths' in public['prompt']))
+                and 'adjacent minor arc lengths' in public['prompt'])
+            or (public['templateId'] == 'sector-area-coefficient'
+                and 'Which expression gives the shaded area' in public['prompt']))
 
 
 def unique(options, predicate):
@@ -36,10 +42,24 @@ def unique(options, predicate):
 
 def solve(public):
     p = public['prompt']
+    if public['templateId'] == 'sector-area-coefficient':
+        dimension = re.search(r'(radius|diameter) ([\d.]+) centimeters',p)
+        radius = F(dimension[2]) / (2 if dimension[1] == 'diameter' else 1)
+        alpha = F(re.search(r'central angle (\d+)°',p)[1])
+        expected = radius**2 * (1-alpha/360)
+        elements = public['figure']['scene']['elements']
+        shade = next(e for e in elements if e.get('id') == 'shaded-sector')
+        angle = next(e for e in elements if e.get('id') == 'unshaded-angle')
+        require(shade['to']-shade['from'] == 360-alpha, 'Shading is complementary sweep')
+        require(angle['to']-angle['from'] == alpha and shade['from'] == angle['to'], 'Unshaded angle and shaded edge agree')
+        require(shade['fill'] != 'none' and shade['r'] == 1, 'Whole sector is shaded')
+        coefficients = [value(o['label'].replace('$','').replace('\\pi','(1)')) for o in public['response']['options']]
+        require(len(set(coefficients)) == 4, 'Inequivalent area expressions')
+        return unique(public['response']['options'],lambda s: value(s.replace('$','').replace('\\pi','(1)')) == expected)
     if public['templateId'] == 'arc-length-coefficient':
         radius = re.search(r'radius ([\d.]+) units',p)
         circumference = re.search(r'circumference \$([^$]+)\$ units',p)
-        r = F(radius[1]) if radius else value(circumference[1].replace('\\pi',''))/2
+        r = F(radius[1]) if radius else value(circumference[1].replace('\\pi','(1)'))/2
         match = re.search(r'\$([A-Z]{2}):([A-Z]{2})=(\d+):(\d+)\$',p)
         A,B = match[1]; B2,C = match[2]; a,b = int(match[3]),int(match[4])
         require(B == B2 and a != b, 'Adjacent distinct ratio parts')
@@ -54,9 +74,9 @@ def solve(public):
         share = F(a,a+b) if math.isclose(target_angle,ab) else F(b,a+b)
         require(math.isclose(target_angle,ab) or math.isclose(target_angle,bc), 'Opposite arc match')
         expected = r*share
-        vals = [value(o['label'].replace('$','').replace('\\pi','')) for o in public['response']['options']]
+        vals = [value(o['label'].replace('$','').replace('\\pi','(1)')) for o in public['response']['options']]
         require(len(set(vals)) == 4, 'Inequivalent pi multiples')
-        return unique(public['response']['options'], lambda s: value(s.replace('$','').replace('\\pi','')) == expected)
+        return unique(public['response']['options'], lambda s: value(s.replace('$','').replace('\\pi','(1)')) == expected)
     if public['templateId'] == 'compass-straightedge-reasoning':
         elements = public['figure']['scene']['elements']
         circle = next(e for e in elements if e['type'] == 'circleDiagram')
