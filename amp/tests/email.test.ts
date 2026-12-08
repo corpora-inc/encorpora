@@ -462,12 +462,18 @@ test("automatic mail keeps its copy rules", () => {
     assert.doesNotMatch(unbadged, /partner/i, id);
     assert.doesNotMatch(all, /about 20 answers/i, id);
     assert.doesNotMatch(all, /\b(only|just)\b/i, id);
-    // No price, but the free-start-finished note's, which is the offers'
-    // own (web features/plans/price-words.ts), never written in the mail.
-    if (!id.includes("-trial-end-"))
-      assert.doesNotMatch(all, /\$|price|per month|per year/i, id);
+    // No price, but in the notes that state one (the free-start-finished
+    // note, the note after it, and a prospect's progress note), which is the
+    // offers' own (web features/plans/price-words.ts), never written in the
+    // mail.
+    const priced =
+      /-(trial-end|after-trial)-/.test(id) ||
+      (/-progress-/.test(id) && !id.endsWith("-paying"));
+    if (!priced) assert.doesNotMatch(all, /\$|price|per month|per year/i, id);
     // No contrast lines and no hype in the newer notes.
-    if (/-(progress|trial-end)-/.test(id)) {
+    if (
+      /-(progress|trial-end|come-back|quiet-workbook|after-trial)-/.test(id)
+    ) {
       assert.doesNotMatch(all, /!/, id);
       assert.doesNotMatch(all, /\b(isn’t|doesn’t|don’t|not)\b/i, id);
       assert.doesNotMatch(all, /\bClever\b/, id);
