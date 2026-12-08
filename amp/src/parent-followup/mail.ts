@@ -158,9 +158,9 @@ export type MailContent =
   | ({
       stage: "after_trial";
       offers: PlanOffers;
-      /** The account (or its address) has had its access while the
-       * program pays (once per program): practice starts when the program
-       * pays, not at the invoice. */
+      /** The account (or its address) is at the limit of unpaid access
+       * while the program pays (funding-purchase/pending-access.ts):
+       * practice starts when the program pays, not at the invoice. */
       bridgeUsed: boolean;
     } & LearnerNote);
 

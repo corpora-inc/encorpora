@@ -28,6 +28,7 @@ import {
   type MailContent,
 } from "./mail.js";
 import { accountProgram } from "./program.js";
+import { pendingAccessAtLimit } from "../funding-purchase/pending-access.js";
 import { firstSession, learnerProgress, nextSkill } from "./summary.js";
 import { FIRST_RESULT_MIN_ANSWERS } from "./planner.js";
 import {
@@ -372,22 +373,18 @@ async function compose(
       if (read instanceof OffersUnavailable) throw read;
       if (!saleOf(read, fundsProgram).price)
         throw new OffersUnavailable("nothing-on-sale");
-      // Access while the program pays is once per account (or address) and
-      // program (docs/funded-purchases.md, "Access while payment is
-      // pending"): an account that has had it is told practice starts when
-      // the program pays, never at the invoice.
+      // An invoice starts access while the program pays, unless the account
+      // (or its address) is at the limit of unpaid access for that program
+      // and this learner (docs/funded-purchases.md, "Access while payment is
+      // pending"; pending-access.ts): then practice starts when the program
+      // pays, never at the invoice.
       const bridgeUsed = fundsProgram
-        ? (
-            await db.query<{ used: boolean }>(
-              `SELECT EXISTS(SELECT 1 FROM amp_funded_pending_eligibility e
-                 WHERE e.program_id=$3 AND (e.account_id=$1 OR e.recipient_email=lower(btrim($2)))) AS used`,
-              [
-                `amp|${row.user_id}`,
-                row.current_email ?? row.email,
-                fundsProgram,
-              ],
-            )
-          ).rows[0]!.used
+        ? await pendingAccessAtLimit(db, {
+            accountId: `amp|${row.user_id}`,
+            email: row.current_email ?? row.email,
+            programId: fundsProgram,
+            learnerId: row.learner,
+          })
         : false;
       content = { stage, ...note, progress: null, offers: read, bridgeUsed };
     }
