@@ -23,7 +23,7 @@ const scenes = { requiredFigureCapability: "scenes-v1" } as const;
 export const financeIncomeTemplates: readonly TemplateMetadata[] = [
   {
     id: "profit-cost-breakeven",
-    version: 2,
+    version: 3,
     reprintsFrom: 1,
     ...choice,
     title: "Profit, cost and break-even",

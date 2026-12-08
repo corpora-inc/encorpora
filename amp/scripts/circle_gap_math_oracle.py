@@ -171,7 +171,7 @@ def solve(public):
     h, k, R = equation(eqs[0])
     if 'Translate it' in prompt:
         u = v = F(0)
-        for amount, direction in re.findall(r'(\d+(?:\.\d+)?) units (left|right|up|down)', prompt):
+        for amount, direction in re.findall(r'(\d+(?:\.\d+)?) units? (left|right|up|down)', prompt):
             a = F(amount)
             if direction in ('left', 'right'):
                 u += a * (-1 if direction == 'left' else 1)

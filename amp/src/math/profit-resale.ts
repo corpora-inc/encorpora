@@ -1,6 +1,6 @@
 import type { Random } from "./distribution-practice";
 import { spreadWrongs } from "./spread-wrongs";
-import { defineAxis, type AxisSet } from "./variation/axes";
+import { defineAxis, wordingSince, type AxisSet } from "./variation/axes";
 
 /** Resale profit on the existing profit template. Version 1 never draws it. */
 export const profitResaleAxes = {
@@ -86,7 +86,9 @@ export function resalePrompt(
       ? `${job.costs[0]} ${verb(job.costs[0]!)} ${money(model.costs[0]!)}.`
       : `${job.costs[0]} ${verb(job.costs[0]!)} ${money(model.costs[0]!)}. ${job.costs[1]} ${verb(job.costs[1]!)} ${money(model.costs[1]!)}.`;
   const prompt = `A ${job.item} is bought for ${money(model.buy)}. ${costSentences} The ${job.done} sells for ${money(model.sale)}. What is the profit?`;
-  const hint = `Add the purchase price and every extra cost. Profit is the selling price minus that total.`;
+  const hint = wordingSince(3)
+    ? `Add the purchase price ${money(model.buy)} and every extra cost. Subtract that total from the selling price ${money(model.sale)}.`
+    : `Add the purchase price and every extra cost. Profit is the selling price minus that total.`;
   const spentText = model.costs
     .map(
       (c, i) =>

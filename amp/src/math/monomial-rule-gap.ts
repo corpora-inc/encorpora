@@ -1,9 +1,11 @@
+import { term } from "./agreement";
 import {
   choice,
   pick,
   type Item,
   type Rng,
 } from "./number-geometry-clause-kit";
+import { wordingSince } from "./variation/axes";
 import {
   add,
   coefficient,
@@ -97,7 +99,13 @@ export function monomialRuleItem(
       coefficientError: string,
       exponentError: string;
     const operation = (op: string, a: number, b: number) =>
-      b === 0 ? `${a}` : a === 0 ? `${op === "-" ? -b : b}` : `${a}${op}(${b})`;
+      b === 0
+        ? `${a}`
+        : a === 0
+          ? `${op === "-" ? -b : b}`
+          : wordingSince(3)
+            ? `${a}${op}${term(b)}`
+            : `${a}${op}(${b})`;
     if (task === "monomial-product") {
       correct = {
         c: mul(left.c, right.c),
@@ -106,7 +114,9 @@ export function monomialRuleItem(
       badCoefficient = add(left.c, right.c);
       badExponents = left.e.map((e, i) => e * right.e[i]!);
       expression = `(${signed(left)})(${signed(right)})`;
-      coefficientStep = `Multiply the coefficients: $(${tex(left.c)})(${tex(right.c)})=${tex(correct.c)}$.`;
+      coefficientStep = wordingSince(3)
+        ? `Multiply the coefficients: $${term(tex(left.c))}\\cdot ${term(tex(right.c))}=${tex(correct.c)}$.`
+        : `Multiply the coefficients: $(${tex(left.c)})(${tex(right.c)})=${tex(correct.c)}$.`;
       exponentStep = left.e
         .slice(0, count)
         .map(
@@ -164,8 +174,10 @@ export function monomialRuleItem(
         representation === "power-over-factor"
           ? `\\frac{(${signed(left)})^{${n}}}{${signed(right)}}`
           : `\\frac{1}{(${signed(left)})^{${n}}\\cdot ${signed(right)}}`;
-      exponentStep = `$x: (${left.e[0]})(${signedPower})-(${right.e[0]})=${correct.e[0]}$`;
-      coefficientStep = `${representation === "power-over-factor" ? "The outer power applies to the coefficient" : "Moving the powered group to the numerator makes its power " + `$${signedPower}$`}: $(${tex(left.c)})^{${signedPower}}=${tex(correct.c)}$.`;
+      exponentStep = wordingSince(3)
+        ? `$x: ${term(left.e[0]!)}\\cdot ${term(signedPower)}-${term(right.e[0]!)}=${correct.e[0]}$`
+        : `$x: (${left.e[0]})(${signedPower})-(${right.e[0]})=${correct.e[0]}$`;
+      coefficientStep = `${representation === "power-over-factor" ? "The outer power applies to the coefficient" : "Moving the powered group to the numerator makes its power " + `$${signedPower}$`}: $${wordingSince(3) && /^[\d{,}.]+$/.test(tex(left.c)) ? `${tex(left.c)}^{${signedPower}}` : `(${tex(left.c)})^{${signedPower}}`}=${tex(correct.c)}$.`;
       coefficientError =
         "Raise the entire coefficient to the power, then take the reciprocal for a negative effective power. Multiplying the coefficient by the exponent is different.";
       exponentError =
@@ -181,12 +193,12 @@ export function monomialRuleItem(
         i < count ? e + outer + right.e[i]! : 0,
       );
       expression = `(${signed(left)})^{${outer}}(${signed(right)})`;
-      coefficientStep = `The outer power applies to the coefficient too: $(${tex(left.c)})^{${outer}}(${tex(right.c)})=${tex(correct.c)}$.`;
+      coefficientStep = `The outer power applies to the coefficient too: $${wordingSince(3) && /^[\d{,}.]+$/.test(tex(left.c)) ? tex(left.c) : `(${tex(left.c)})`}^{${outer}}(${tex(right.c)})=${tex(correct.c)}$.`;
       exponentStep = left.e
         .slice(0, count)
         .map(
           (e, i) =>
-            `$${variables[i]}: (${e})(${outer})${right.e[i] === 0 ? "" : `+(${right.e[i]})`}=${correct.e[i]}$`,
+            `$${variables[i]}: ${wordingSince(3) ? `${term(e)}\\cdot ${term(outer)}${right.e[i] === 0 ? "" : `+${term(right.e[i]!)}`}` : `(${e})(${outer})${right.e[i] === 0 ? "" : `+(${right.e[i]})`}`}=${correct.e[i]}$`,
         )
         .join("; ");
       coefficientError =

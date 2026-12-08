@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { decimal, fixed } from "./decimal-models";
 import { count } from "./agreement";
+import { wordingSince } from "./variation/axes";
 import { figureOptionIds } from "./figure-choice";
 import {
   asScene,
@@ -21,7 +22,8 @@ export const decimalGridOperationChoiceTemplates: readonly TemplateMetadata[] =
   [
     {
       id: "decimal-grid-operation-choice",
-      version: 1,
+      version: 2,
+      reprintsFrom: 1,
       title: "Choose the model of a decimal product or quotient",
       skillId: "decimal-arithmetic",
       gradeBand: "3–5",
@@ -86,8 +88,8 @@ export function productModels(a: number, b: number): ProductModel[] {
               full === 0
                 ? `${count(overlap, "column")} ${overlap === 1 ? "is" : "are"} shaded, ${overlap * 10} hundredths.`
                 : overlap % 10 === 0
-                  ? `${count(full, "full hundredths grid")} ${full === 1 ? "is" : "are"} shaded, ${overlap * 10} hundredths.`
-                  : `${count(full, "full hundredths grid")} and ${count(overlap % 10, "column")} are shaded, ${overlap * 10} hundredths.`,
+                  ? `${wordingSince(2) ? `${full} ${full === 1 ? "grid" : "grids"} of hundredths` : count(full, "full hundredths grid")} ${full === 1 ? "is" : "are"} shaded, ${overlap * 10} hundredths.`
+                  : `${wordingSince(2) ? `${full} ${full === 1 ? "grid" : "grids"} of hundredths` : count(full, "full hundredths grid")} and ${count(overlap % 10, "column")} are shaded, ${overlap * 10} hundredths.`,
             feedback: `Tenths times tenths make hundredths. ${tenths(a)} times ${tenths(b)} is ${hundredths(overlap)}, not ${tenths(overlap)}.`,
           },
         ]
@@ -245,11 +247,11 @@ function productProblem(
       },
     },
     answer,
-    hint: `${tenths(a)} is ${a} columns of a hundredths grid. Take ${tenths(b)} of those columns. The overlap is the product.`,
+    hint: `${tenths(a)} is ${wordingSince(2) ? count(a, "column") : `${a} columns`} of a hundredths grid. Take ${tenths(b)} of those columns. The overlap is the product.`,
     explanation: [
       `Tenths times tenths make hundredths. ${tenths(a)} is ${a} of 10 columns.`,
       `Taking ${tenths(b)} of those columns leaves a block ${a} across and ${b} down.`,
-      `That block has ${a} × ${b} = ${a * b} hundredths, which is ${hundredths(a * b)}.`,
+      `That block has ${a} × ${b} = ${wordingSince(2) ? count(a * b, "hundredth") : `${a * b} hundredths`}, which is ${hundredths(a * b)}.`,
       `Shading every column square and every row square adds the factors. It is not the overlap.`,
     ],
     choiceFeedback: Object.fromEntries(
@@ -313,11 +315,11 @@ function quotientProblem(
       },
     },
     answer,
-    hint: `Shade ${fixed(D, 2)}, which is ${D} hundredths. Then split that shading into ${k} equal groups. One group is the quotient.`,
+    hint: `Shade ${fixed(D, 2)}, which is ${wordingSince(2) ? count(D, "hundredth") : `${D} hundredths`}. Then split that shading into ${k} equal groups. One group is the quotient.`,
     explanation: [
-      `${fixed(D, 2)} is ${D} hundredths. The model shades all ${D} of them.`,
+      `${fixed(D, 2)} is ${wordingSince(2) ? count(D, "hundredth") : `${D} hundredths`}. The model shades all ${D} of them.`,
       `Those squares are dealt into ${k} equal groups, so each group has ${D} ÷ ${k} = ${g} squares.`,
-      `${g} hundredths is ${hundredths(g)}. One group is the quotient, so ${fixed(D, 2)} ÷ ${k} = ${hundredths(g)}.`,
+      `${wordingSince(2) ? count(g, "hundredth") : `${g} hundredths`} is ${hundredths(g)}. One group is the quotient, so ${fixed(D, 2)} ÷ ${k} = ${hundredths(g)}.`,
       `A group of ${k} squares answers a different question: how many groups of ${k} fit in ${D}.`,
     ],
     choiceFeedback: Object.fromEntries(

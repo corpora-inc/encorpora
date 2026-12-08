@@ -1,6 +1,7 @@
+import { term as bare } from "./agreement";
 import { pick, type ClauseExtension, type ClauseSurface } from "./clause-kit";
 import { explainedChoice } from "./right-triangle-test-clauses";
-import type { Random } from "./variation/axes";
+import { wordingSince, type Random } from "./variation/axes";
 import { shuffle } from "./distribution-practice";
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
@@ -147,7 +148,7 @@ export function fractionalExpressionPairs(r: Random): ClauseSurface {
       explanation: [
         "Equivalent expressions have the same value for every input. Distribute the fraction to both terms, then add the coefficients of like terms.",
         `For $${correct.expression}$, the variable coefficient is $${fraction(correct.numerator, correct.denominator)}\\cdot ${correct.xCoefficient}${correct.likeTerms.map((t) => signed(t)).join("")}=${correct.coefficient}$.`,
-        `The constant is $${fraction(correct.numerator, correct.denominator)}\\cdot (${correct.innerConstant})${signed(correct.extraConstant!)}=${correct.constant}$. Thus the expression equals $${correct.simplified}$.`,
+        `The constant is $${fraction(correct.numerator, correct.denominator)}\\cdot ${wordingSince(3) ? bare(correct.innerConstant) : `(${correct.innerConstant})`}${signed(correct.extraConstant!)}=${correct.constant}$. Thus the expression equals $${correct.simplified}$.`,
         "Compare both coefficients in every pair. Matching at just one input does not prove that two expressions are equivalent.",
       ],
     },
@@ -163,6 +164,9 @@ export const fractionalExpressionPairExtensions: Record<
   "equivalent-expressions-check": {
     variants: ["fractional-expression-pairs"],
     capability: "single-choice-v1",
+    // Version 3 prints a positive factor bare. The variants arrived at 2.
+    since: 2,
+    wording: 1,
     build: fractionalExpressionPairs,
   },
 };

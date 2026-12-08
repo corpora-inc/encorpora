@@ -454,7 +454,19 @@ export const clauseRevisions: Readonly<Record<string, number>> = {
   "multidigit-decimal-sum": 1,
   "complementary-trig": 1,
   // 3: a circle in tenths, and the sum of two grid sets.
-  "decimal-grid-read": 1,
+  // 4: those tasks agree with a count of 1.
+  "decimal-grid-read": 2,
+  // 4: coordinate labels are typeset. The clause family itself arrived earlier.
+  "transformation-image": 1,
+};
+
+/** Problem-id version when clauseRevisions must not change a stored clause.
+ * The catalog version still includes those revisions. An id absent here
+ * stores clauseMetadata's version. */
+const clauseIdVersion: Readonly<Record<string, number>> = {
+  // Saved transformation-image problems, including the translation-image
+  // clause, keep the version-2 id.
+  "transformation-image": 2,
 };
 
 /** Catalog revision only. Original generator metadata stays untouched so
@@ -544,8 +556,10 @@ export function withClauseVariants(
     if (selected === "legacy" && !hardened) {
       return legacy(id, seed);
     }
+    const pinned = clauseIdVersion[id];
+    const stamped = pinned == null ? meta : { ...meta, version: pinned };
     return buildClause(
-      meta,
+      stamped,
       seed,
       hardened ? families[0]! : families[values.indexOf(selected) - 1]!,
     );

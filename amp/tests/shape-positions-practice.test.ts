@@ -70,7 +70,7 @@ test("200 seeds per position task: geometry oracle, unique choices, grading and 
       assert.ok(!(labels.includes("beside") && labels.includes("next to")));
       // Letter choices follow the lettered pictures, never "A. D".
       if (p.variant?.axes?.task === "object-shape")
-        assert.equal(labels, "A B C D");
+        assert.equal(labels, "$A$ $B$ $C$ $D$");
       return p;
     }),
   );
@@ -141,7 +141,7 @@ test("position acceptance cases and both directions are reachable", () => {
         gap: 0,
         object: "a soup can",
       },
-      "A",
+      "$A$",
     ],
   ];
   for (const [m, answer] of cases) {

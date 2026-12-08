@@ -423,7 +423,7 @@ const parallelogramFamily: Family = {
     skillId: "parallelogram-proofs",
     difficultyOffset: 0.1,
     description:
-      "Choose the reason for a parallelogram or rectangle proof step, or the numeric consequence of its diagonal and angle properties. Judge which segment claim about a parallelogram's diagonals is false, and solve for x from its marked angles.",
+      "Choose the reason for a parallelogram or rectangle proof step, or the numeric consequence of its diagonal and angle properties. Judge which segment claim about a parallelogram's diagonals is false, and solve for $x$ from its marked angles.",
   },
   variants: [
     (r) => {

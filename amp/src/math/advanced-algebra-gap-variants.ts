@@ -1,5 +1,6 @@
+import { term } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { clearSquareItem, clearSquareTasks } from "./clear-square-gap";
 import { exponentialInterceptItem } from "./exponential-intercept-gap";
@@ -30,24 +31,39 @@ import {
   type Q,
 } from "./advanced-algebra-gap-kit";
 
+/** `since` is the task-axis version and the stored problem id. `wording`
+ * counts later catalog revisions that only change learner text. Absent
+ * means the catalog stays at `since`. */
 export const advancedAlgebraGapEntries: Record<
   string,
-  { since: number; tasks: readonly string[] }
+  { since: number; tasks: readonly string[]; wording?: number }
 > = {
+  // Positive factors print bare.
   "absolute-value-transformed-equation": {
     since: 2,
     tasks: ["absolute-output-difference"],
+    wording: 1,
   },
   "exponential-model-value": {
     since: 2,
     tasks: ["exponential-symbolic-intercept"],
+    wording: 1,
   },
   "negative-integer-power": {
     since: 2,
     tasks: ["negative-power-reciprocal", "negative-power-products"],
+    wording: 1,
   },
-  "rg-exponent-monomial-power": { since: 2, tasks: monomialTasks },
-  "solve-square-cube-equation": { since: 3, tasks: clearSquareTasks },
+  "rg-exponent-monomial-power": {
+    since: 2,
+    tasks: monomialTasks,
+    wording: 1,
+  },
+  "solve-square-cube-equation": {
+    since: 3,
+    tasks: clearSquareTasks,
+    wording: 1,
+  },
 };
 
 export function withAdvancedAlgebraGapMetadata(
@@ -57,7 +73,7 @@ export function withAdvancedAlgebraGapMetadata(
   if (!e) return meta;
   return {
     ...meta,
-    version: e.since,
+    version: e.since + (e.wording ?? 0),
     reprintsFrom: meta.reprintsFrom ?? meta.version,
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }
@@ -189,12 +205,12 @@ export function absoluteOutputItem(
           ? [`Combine the like terms: $${inner}=${coefficient(q(b))}x$.`]
           : []),
         `The known output is $f(${tex(t)})=${tex(known)}$.`,
-        `Isolate the unknown output: $f(u)=${tex(known)}-(${tex(difference)})=${tex(target)}$.`,
+        `Isolate the unknown output: $f(u)=${tex(known)}-${wordingSince(3) ? term(tex(difference)) : `(${tex(difference)})`}=${tex(target)}$.`,
         a === 1 && d === 0
           ? `So $|${coefficient(q(b))}u${signedTerm(q(c))}|=${tex(distance)}$.`
           : `Undo the outside operations: $|${coefficient(q(b))}u${signedTerm(q(c))}|=${tex(distance)}$.`,
         `The expression inside the bars can be $${tex(distance)}$ or $${tex(neg(distance))}$. The inputs are $u=${tex(roots[0]!)}$ or $u=${tex(roots[1]!)}$.`,
-        `Only ${m(tex(u))} is listed. Substitution gives $f(${tex(t)})-f(${tex(u)})=${tex(known)}-(${tex(target)})=${tex(difference)}$.`,
+        `Only ${m(tex(u))} is listed. Substitution gives $f(${tex(t)})-f(${tex(u)})=${tex(known)}-${wordingSince(3) ? term(tex(target)) : `(${tex(target)})`}=${tex(difference)}$.`,
       ],
     };
   }
