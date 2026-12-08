@@ -8,6 +8,7 @@ import ast
 import json
 import re
 from fractions import Fraction
+import transformation_gap_math_oracle as transformation_gap
 
 NUMBER = r'-?\d+(?:\.\d+)?'
 POINT = r'\((' + NUMBER + r'),\s*(' + NUMBER + r')\)'
@@ -124,6 +125,8 @@ def check_named_figure(public, expected):
 
 
 def handles(public):
+    if transformation_gap.handles(public):
+        return True
     ident, prompt, kind = public['templateId'], plain(public['prompt']), public['response']['kind']
     if ident == 'identify-rigid-motion':
         return 'Which sequence maps every vertex' in prompt or 'Which rigid motion maps ABC onto DEF' in prompt
@@ -189,6 +192,8 @@ def expression(expr, x, y):
 
 
 def solve(public):
+    if transformation_gap.handles(public):
+        return transformation_gap.solve(public)
     require(handles(public), 'Not a transformation clause surface')
     ident, prompt, response = public['templateId'], plain(public['prompt']), public['response']
     points = named_points(prompt)
@@ -403,6 +408,8 @@ def equivalent(public, actual, expected):
 
 
 def review_problem(problem):
+    if transformation_gap.handles(problem['public']):
+        return transformation_gap.review_problem(problem)
     answer = solve(problem['public'])
     require(equivalent(problem['public'], problem['answer'], answer), 'Generated answer differs from independent transformation solution')
     return answer

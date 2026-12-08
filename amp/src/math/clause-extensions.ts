@@ -11,6 +11,8 @@ import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
 import { radianTestExtensions } from "./radian-test-clauses";
+import { transformationGapExtensions } from "./transformation-gap-clauses";
+import { forcingLegacySurfaces } from "./number-domain-axes";
 
 /** Extensions retain their existing type and skill, hence their selection budget.
  * Their own axis leaves the previous generator and its random stream untouched. */
@@ -21,6 +23,7 @@ export const clauseExtensions = {
   ...rightTriangleTestExtensions,
   ...specialTriangleTestExtensions,
   ...radianTestExtensions,
+  ...transformationGapExtensions,
 };
 export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
   const extension = clauseExtensions[meta.id];
@@ -29,6 +32,20 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         ...meta,
         version: meta.version + 1,
         reprintsFrom: meta.reprintsFrom ?? meta.version,
+        ...(transformationGapExtensions[meta.id]?.capability
+          ? {
+              fallbackCapabilities: meta.fallbackCapabilities ?? {
+                response:
+                  meta.id === "dilation-measure"
+                    ? ("structured-work-v1" as const)
+                    : (meta.requiredResponseCapability ??
+                      ("single-choice-v1" as const)),
+                ...(meta.requiredFigureCapability
+                  ? { figure: meta.requiredFigureCapability }
+                  : {}),
+              },
+            }
+          : {}),
         requiredResponseCapabilities: [
           ...new Set([
             ...(meta.requiredResponseCapabilities ?? []),
@@ -36,6 +53,9 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
               ? [meta.requiredResponseCapability]
               : []),
             ...(extension.capability ? [extension.capability] : []),
+            ...(meta.id === "transformation-image"
+              ? ["figure-choice-v1" as const]
+              : []),
             ...([
               "times-table-pattern",
               "story-graph-match",
@@ -68,6 +88,8 @@ export function clauseProblem(
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];
+  if (transformationGapExtensions[meta.id] && forcingLegacySurfaces())
+    return null;
   return extension
     ? extendProblem(beforeCircleGapMetadata(meta), seed, extension, force)
     : null;
