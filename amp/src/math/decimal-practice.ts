@@ -30,6 +30,15 @@ export const tenthsStoryAxes = {
     since: 2,
   }),
 } as const;
+/** Name the digit in a stated place. Version 1 still asks for the digit's value. */
+export const digitDirectionAxes = {
+  direction: defineAxis("direction", ["value", "place-to-digit"] as const, {
+    legacy: "value",
+    weights: [3, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
 /** Write a two-place decimal as hundredths. Versions 1 and 2 keep the rename. */
 export const hundredthsFormAxes = {
   form: defineAxis("form", ["legacy", "hundredths-to-fraction"] as const, {
@@ -45,7 +54,7 @@ decimal-grid-read|Name a shaded decimal|decimal-fractions|3–5|Name the shaded 
 tenths-as-hundredths|Tenths as hundredths|decimal-fractions|3–5|Rename tenths as hundredths, alone or added to hundredths, as a numerator or a decimal, or write a two-place decimal as a fraction of hundredths.
 decimal-line-point|Read a decimal on a number line|decimal-fractions|3–5|Read a point on a line cut into tenths of a whole or hundredths of a tenth.
 compare-decimals-hundredths|Compare decimals to hundredths|compare-decimals|3–5|Choose the greater or lesser of two decimals with one or two places, including shorter-but-greater pairs.
-decimal-digit-value|Value of a decimal digit|decimal-place-value|3–5|Name the value of one digit of a decimal with up to three places.
+decimal-digit-value|Value of a decimal digit|decimal-place-value|3–5|Name the value of one digit of a decimal with up to three places, or name the digit in a stated place.
 expanded-decimal|Decimal from expanded form|decimal-place-value|3–5|Write a decimal from ones, tenths, hundredths and thousandths, including empty places.
 compare-decimals-thousandths|Compare decimals to thousandths|decimal-place-value|3–5|Choose the greater or lesser of two decimals with up to three places, including shorter-but-greater pairs.
 round-decimal|Round a decimal|decimal-place-value|3–5|Round a decimal with up to three places to the nearest whole number, tenth or hundredth.
@@ -70,8 +79,10 @@ const definitions = rows
 export const decimalTemplates: readonly TemplateMetadata[] = definitions.map(
   ({ id, title, skillId, gradeBand, description }) => ({
     id,
-    version: id === "tenths-as-hundredths" ? 3 : 1,
-    ...(id === "tenths-as-hundredths" ? { reprintsFrom: 1 } : {}),
+    version: id === "tenths-as-hundredths" ? 3 : id === "decimal-digit-value" ? 2 : 1,
+    ...(id === "tenths-as-hundredths" || id === "decimal-digit-value"
+      ? { reprintsFrom: 1 }
+      : {}),
     title,
     skillId,
     gradeBand,
@@ -506,6 +517,43 @@ function draft(templateId: string, r: Random, seed: string): Draft {
     case "compare-decimals-thousandths":
       return compareDraft(r, 3);
     case "decimal-digit-value": {
+      const direction = chooseAxes(
+        templateId,
+        seed,
+        digitDirectionAxes,
+      ).direction;
+      if (direction === "place-to-digit") {
+        const s = surfaceStream(templateId, `${seed}:place-digit`);
+        const digits: number[] = [];
+        while (digits.length < 4) {
+          const digit = s(1, 9);
+          if (!digits.includes(digit)) digits.push(digit);
+        }
+        const number = `${digits[0]}.${digits.slice(1).join("")}`;
+        const place = s(1, 3);
+        const names = ["ones", "tenths", "hundredths", "thousandths"] as const;
+        const asked = names[place]!;
+        const digit = digits[place]!;
+        const ones = digits[0]!;
+        const beside = place === 3 ? 2 : place === 1 ? 2 : 3;
+        return {
+          prompt: `Which digit is in the ${asked} place of ${number}?`,
+          hint: `In ${number}, the first digit after the decimal point is tenths, then hundredths, then thousandths. Read the ${asked} digit.`,
+          explanation: [
+            `In ${number}, the digit in front of the decimal point is the ones digit, ${ones}.`,
+            `After the point, the digits are tenths ${digits[1]}, hundredths ${digits[2]}, and thousandths ${digits[3]}.`,
+            `The ${asked} place holds ${digit}.`,
+            `The ${names[beside]} digit is ${digits[beside]}. That place is not the ${asked} place.`,
+            `The ones digit, ${ones}, sits in front of the point, so it is not the ${asked} digit.`,
+          ],
+          answer: `${digit}`,
+          label: "Digit",
+          variant: {
+            id: "place-to-digit",
+            axes: { direction: "place-to-digit" },
+          },
+        };
+      }
       // Distinct nonzero digits make "the digit d" name one place.
       const digits: number[] = [];
       while (digits.length < 4) {

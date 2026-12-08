@@ -61,3 +61,30 @@ test("a two-place decimal is that many hundredths", () => {
   assert.ok(seen.has("37"), "0.37");
   assert.ok(seen.has("07"), "0.07");
 });
+
+test("the digit in a named decimal place is that digit", () => {
+  const places = ["tenths", "hundredths", "thousandths"];
+  const seen = new Set<string>();
+  for (const problem of draw("decimal-digit-value", "place-to-digit", 200)) {
+    const named =
+      /^Which digit is in the (tenths|hundredths|thousandths) place of (\d\.\d{3})\?$/.exec(
+        problem.public.prompt,
+      );
+    assert.ok(named, problem.public.prompt);
+    const place = named![1]!;
+    const number = named![2]!;
+    const digits = number.replace(".", "");
+    assert.equal(new Set(digits).size, 4);
+    assert.equal(problem.public.response.kind, "number");
+    const index = places.indexOf(place) + 1;
+    const digit = digits[index]!;
+    assert.equal(problem.answer, digit);
+    assert.equal(gradeAnswer(problem, digit), true);
+    for (const other of new Set(digits))
+      if (other !== digit) assert.equal(gradeAnswer(problem, other), false);
+    seen.add(place);
+    if (number === "7.384" && place === "tenths")
+      assert.equal(problem.answer, "3");
+  }
+  assert.deepEqual(seen, new Set(places));
+});

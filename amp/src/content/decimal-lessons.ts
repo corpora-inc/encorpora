@@ -439,8 +439,10 @@ export const decimalMethods: Record<string, ProblemMethod> = {
     method: [
       "Name the digit's place: tenths, hundredths or thousandths.",
       "Multiply the digit by the value of that place: 7 × 0.01 = 0.07.",
+      "To name the digit in a place, count from the decimal point. Tenths is the first digit after the point.",
     ],
-    watch: "The value uses the place, not only the digit.",
+    watch:
+      "The value uses the place, not only the digit. The tenths digit is not the ones digit and not the last digit.",
   },
   "expanded-decimal": {
     goal: "Write a decimal from ones, tenths, hundredths and thousandths.",

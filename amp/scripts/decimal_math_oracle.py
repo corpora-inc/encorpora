@@ -106,6 +106,13 @@ def solve_decimal(public):
     if template == 'compare-decimals-thousandths':
         return compare(public, 3)
     if template == 'decimal-digit-value':
+        named = re.fullmatch(r'Which digit is in the (tenths|hundredths|thousandths) place of (\d\.\d{3})\?', prompt)
+        if named:
+            place, number = named.groups()
+            index = {'tenths': 2, 'hundredths': 3, 'thousandths': 4}[place]
+            digits = number.replace('.', '')
+            require(len(set(digits)) == 4 and '0' not in digits, 'Four distinct nonzero digits')
+            return int(number[index])
         number, digit = match(r'In (\d\.\d{3}), what is the value of the digit (\d)\?', prompt)
         require(number.count(digit) == 1, 'The digit must name one place')
         position = number.index(digit)
@@ -197,6 +204,7 @@ def review_decimal_fixtures():
         ({'templateId': 'compare-decimals-thousandths', 'prompt': 'Which is less: 0.3 or 0.299? Enter that decimal.',
           'figure': chart([{'ones': 0, 'decimals': '3'}, {'ones': 0, 'decimals': '299'}], 3)}, Fraction(299, 1000)),
         ({'templateId': 'decimal-digit-value', 'prompt': 'In 3.615, what is the value of the digit 1?'}, Fraction(1, 100)),
+        ({'templateId': 'decimal-digit-value', 'prompt': 'Which digit is in the tenths place of 7.384?'}, 3),
         ({'templateId': 'expanded-decimal', 'prompt': 'What decimal is 3 × 1 + 6 × 1/10 + 8 × 1/1000?'}, Fraction(3608, 1000)),
         ({'templateId': 'round-decimal', 'prompt': 'Round 2.35 to the nearest tenth.'}, Fraction(24, 10)),
         ({'templateId': 'round-decimal', 'prompt': 'Round 9.6 to the nearest whole number.'}, 10),
@@ -213,6 +221,7 @@ def review_decimal_fixtures():
         {'templateId': 'tenths-as-hundredths', 'prompt': 'Write 0.30 as a fraction.'},
         {'templateId': 'tenths-as-hundredths', 'prompt': 'Write 1.37 as a fraction.'},
         {'templateId': 'decimal-digit-value', 'prompt': 'In 3.313, what is the value of the digit 3?'},
+        {'templateId': 'decimal-digit-value', 'prompt': 'Which digit is in the tenths place of 7.784?'},
         {'templateId': 'compare-decimals-hundredths', 'prompt': 'Which is greater: 0.5 or 0.50? Enter that decimal.',
          'figure': chart([{'ones': 0, 'decimals': '5'}, {'ones': 0, 'decimals': '50'}], 2)},
         {'templateId': 'compare-decimals-hundredths', 'prompt': 'Which is greater: 0.5 or 0.45? Enter that decimal.',

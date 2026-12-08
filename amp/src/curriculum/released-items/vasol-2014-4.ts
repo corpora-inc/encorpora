@@ -187,10 +187,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["place.digit-value"],
       demand:
         "Name the digit in the tenths place of a decimal with thousandths",
-      status: "partial",
+      status: "covered",
       templateIds: ["decimal-digit-value"],
       limitations:
-        "decimal-digit-value names the value of a given digit; naming the digit in a stated place is the reverse direction and is not practiced.",
+        "decimal-digit-value names the digit in a stated decimal place by entry; the choices are single digits.",
     },
     {
       item: { number: "15", page: "PDF p.21" },
