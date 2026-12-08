@@ -38,8 +38,14 @@ const math = (tex: string) => `$${tex}$`;
  * of 2 is an echo of the 2 in 3/2. */
 function echoes(value: Q, shown: Q[]): boolean {
   const key = answerText(value);
+  const absKey = answerText(q(Math.abs(value.n), value.d));
   for (const item of shown) {
-    if (answerText(item) === key) return true;
+    const text = answerText(item);
+    const absText = answerText(q(Math.abs(item.n), item.d));
+    // A minus glued to a letter still shows the digits, and a leading minus
+    // on a fraction still shows the positive fraction.
+    if (text === key || absText === key || text === absKey || absText === absKey)
+      return true;
     if (item.d !== 1 && (key === String(Math.abs(item.n)) || key === String(item.d)))
       return true;
   }
@@ -192,7 +198,7 @@ function cubic(r: Random): Built | null {
     steps.push(`The factor is $-1$, so the cube changes sign: ${math(texInt(-cube))}.`);
   else if (a !== 1)
     steps.push(
-      `Multiply by ${a}: ${math(`${texInt(a)}\\times ${cube < 0 ? `(${cube})` : texInt(cube)}`)} = ${math(texInt(a * cube))}.`,
+      `Multiply by ${a < 0 ? math(texInt(a)) : a}: ${math(`${texInt(a)}\\times ${cube < 0 ? `(${cube})` : texInt(cube)}`)} = ${math(texInt(a * cube))}.`,
     );
   if (b !== 0)
     steps.push(
@@ -246,18 +252,17 @@ function rational(r: Random): Built | null {
     if (constantTerm === 0) return head;
     return `${head}${constantTerm > 0 ? "+" : ""}${texInt(constantTerm)}`;
   };
+  const shownB = b < 0 ? math(texInt(b)) : String(b);
   const hint =
     a === 0
-      ? `The numerator is the constant ${b}. Replace $x$ with ${input} in the denominator, then divide.`
-      : `Replace $x$ with ${input} in the whole numerator and the whole denominator, then divide. Dividing only the first numerator term leaves ${b} out of the division.`;
+      ? `The numerator is the constant ${shownB}. Replace $x$ with ${input} in the denominator, then divide.`
+      : `Replace $x$ with ${input} in the whole numerator and the whole denominator, then divide. Dividing only the first numerator term leaves ${shownB} out of the division.`;
   const steps = [
     a === 0
       ? `The numerator does not use $x$. It is ${math(texInt(b))}.`
       : `Numerator at ${input}: ${math(placed(a, b))} = ${math(texInt(num))}.`,
     `Denominator at ${input}: ${math(placed(c, d))} = ${math(texInt(den))}.`,
-    value.d === 1
-      ? `Divide: ${math(`${texInt(num)}\\div ${texInt(den)}`)} = ${math(texInt(value.n))}.`
-      : `Divide: ${math(`\\frac{${texInt(num)}}{${texInt(den)}}`)} = ${math(texQ(value))}.`,
+    `Divide ${math(texInt(num))} by ${math(texInt(den))}: ${math(texQ(value))}.`,
     `So $f(${x}) = ${texQ(value)}$.`,
   ];
   return {

@@ -130,7 +130,7 @@ export function drawQuarticSubset(r: Random): QuarticSubset | null {
         lead,
         2,
       ),
-      note: `$${a}x - ${b} = ${a}(x - ${fracTex(b, a)})$, and both factors contribute that ${a}.`,
+      note: `$${a === 1 ? "" : a}x - ${b} = ${a === 1 ? "" : a}(x - ${fracTex(b, a)})$, and both factors contribute that ${a}.`,
     },
     {
       tex: `${lead}(x^{2} - ${fracTex(b, a)})(x^{2} + ${fracTex(b, a)})`,
@@ -140,7 +140,7 @@ export function drawQuarticSubset(r: Random): QuarticSubset | null {
         sumP(xPow(2), xPow(0, rat(b, a))),
         lead,
       ),
-      note: `Multiplying gives $${lead}x^{4} - ${rest}$. The original second term is $${rest}x^{2}$, not a constant.`,
+      note: `Multiplying gives $${lead}x^{4} - ${rest}$. The original second term is $${rest === 1 ? "" : rest}x^{2}$, not a constant.`,
     },
     {
       tex: `${coefBody(c, "x^{2}")}${lin(a, b, "-")}${lin(a, b, "-")}`,
