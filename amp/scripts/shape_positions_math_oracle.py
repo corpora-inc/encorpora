@@ -89,6 +89,11 @@ def solve(public):
             pos, ref = match[1], names.index(match[2])
             answers = [names[i] for i in range(len(names)) if i != ref and relation(i, ref) == pos]
             assert len(answers) == 1
+            if pos == "in front of":
+                # A solid standing lower on the page than the rear reference is
+                # also nearer to the viewer: a second answer.
+                assert all(boxes[i][2] >= boxes[ref][2] - 1e-9 for i in range(len(names))
+                           if i != ref and names[i] != answers[0])
             label = answers[0]
     found = [o["id"] for o in options if o["label"] == label]
     assert len(found) == 1

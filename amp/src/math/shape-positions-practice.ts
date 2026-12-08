@@ -199,29 +199,54 @@ export function positionScene(m: PositionModel) {
   }
   if (placed[2]) {
     const edge = Math.max(...placed.slice(0, 2).map((es) => boundsOf(es).x1));
-    placed[2] = shift(placed[2], edge + 0.65, 0);
-    note += ` At the side, on the floor, is ${SEEN[m.shapes[2]!.kind]}.`;
+    // The third solid stands beside the reference solid, in its row. On the
+    // front row beside a rear reference it would also be nearer than that
+    // reference, a second answer to "in front of".
+    const rear = m.layout === "depth" && m.reference === 1;
+    placed[2] = shift(
+      placed[2],
+      edge + 0.65,
+      rear ? boundsOf(placed[1]!).y0 : 0,
+    );
+    note += rear
+      ? ` Farther back, beside the partly hidden one, is ${SEEN[m.shapes[2]!.kind]}.`
+      : ` At the side, on the floor, is ${SEEN[m.shapes[2]!.kind]}.`;
   }
-  const all = placed.flat();
-  const b = boundsOf(all);
-  const mask: Element = {
-    type: "polygon",
-    id: "front-mask",
-    points: silhouette(placed[0]!),
-    fill: "paper",
-    stroke: "paper",
-    width: 0.5,
-  };
+  const b = boundsOf(placed.flat());
+  // Each solid is opaque: a paper silhouette under it hides what is behind.
+  const masked = (i: number, id = `mask-${i}`): Element[] => [
+    {
+      type: "polygon",
+      id,
+      points: silhouette(placed[i]!),
+      fill: "paper",
+      stroke: "paper",
+      width: 0.5,
+    },
+    ...placed[i]!,
+  ];
   const ordered =
     m.layout === "depth"
-      ? [...placed[1]!, mask, ...placed[0]!, ...(placed[2] ?? [])]
-      : all;
+      ? [...masked(1), ...masked(0, "front-mask")]
+      : [...masked(0), ...masked(1)];
+  if (placed[2]) ordered.push(...masked(2));
+  // The floor is a surface, not a line: a solid set farther back stands on
+  // it higher on the page, so it reads as behind rather than floating above.
+  const back =
+    m.layout === "depth" ? boundsOf(placed[1]!).y0 + 0.45 : 0.55;
+  const x0 = b.x0 - 0.25,
+    x1 = b.x1 + 0.25;
   return scene(
     {
-      type: "segment",
+      type: "polygon",
       id: "floor",
-      from: [b.x0 - 0.25, -0.08],
-      to: [b.x1 + 0.25, -0.08],
+      points: [
+        [x0, -0.08],
+        [x1, -0.08],
+        [x1, back],
+        [x0, back],
+      ],
+      fill: "gold-fill",
       stroke: "grid",
       width: 1,
     },
@@ -323,8 +348,36 @@ export function positionSurface(m: PositionModel, r: Random) {
   }
   const s = choiceSurface(r, { prompt, options, hint, explanation });
   return (
-    s && { ...s, figure: { kind: "scene" as const, scene: positionScene(m) } }
+    s && {
+      ...(m.task === "object-shape" ? inLetterOrder(s) : s),
+      figure: { kind: "scene" as const, scene: positionScene(m) },
+    }
   );
+}
+/** Letter choices follow the lettered pictures: A, B, C, D. The pictures are
+ * already shuffled, so a shuffled list would only show "A. D". */
+function inLetterOrder<
+  S extends {
+    response: { options: { id: string; label: string }[] };
+    answer: string;
+    choiceFeedback: Record<string, string>;
+  },
+>(s: S): S {
+  const sorted = [...s.response.options].sort((a, b) =>
+    a.label.localeCompare(b.label),
+  );
+  const ids = new Map(sorted.map((o, i) => [o.id, `option-${"abcd"[i]}`]));
+  return {
+    ...s,
+    response: {
+      ...s.response,
+      options: sorted.map((o) => ({ ...o, id: ids.get(o.id)! })),
+    },
+    answer: ids.get(s.answer)!,
+    choiceFeedback: Object.fromEntries(
+      Object.entries(s.choiceFeedback).map(([id, f]) => [ids.get(id)!, f]),
+    ),
+  };
 }
 export const shapePositions = chainFamily({
   template: shapePositionsTemplate,
