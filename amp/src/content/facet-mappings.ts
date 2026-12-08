@@ -3,7 +3,6 @@ import { reconciledFacetMappings } from "./reconciled-facet-mappings";
 import { satCompletionFacetMappings } from "./sat-completion-coverage";
 import { satGeometryDataFacetMappings } from "./sat-geometry-data-coverage";
 import { satGeometryAdvancedFacetMappings } from "./sat-geometry-advanced-coverage";
-import { congruenceFacetMappings } from "./congruence-coverage";
 import { assessmentGapFacetMappings } from "./assessment-gap-coverage";
 import { areaVolumeFacetMappings } from "./area-volume-coverage";
 import { transformationFacetMappings } from "./transformation-coverage";
@@ -62,6 +61,7 @@ import { linearSystemFacetMappings } from "./linear-system-coverage";
 import { rightTriangleFacetMappings } from "./right-triangle-coverage";
 import { absoluteValueFacetMappings } from "./absolute-value-coverage";
 import { familyRegistry } from "../families/registry";
+import { standardPracticeFacetMappings } from "./standard-practice";
 import { grade4MeasurementMoneyFacetMappings } from "./grade4-measurement-money-lessons";
 
 /** Authored task-domain associations; evidence controls tested, reviewed and published states. */
@@ -493,7 +493,7 @@ export const actualFacetMappings: readonly FacetMapping[] = [
   },
   {
     templateId: "sat-entry-quadratic-context",
-    facetId: "nonlinear-equation-modeling.HSF.BF.A.1",
+    facetId: "nonlinear-equation-modeling.core",
     extent: "partial",
   },
   {
@@ -962,11 +962,6 @@ export const actualFacetMappings: readonly FacetMapping[] = [
     extent: "partial",
   },
   {
-    templateId: "trig-symmetry-value",
-    facetId: "trigonometric-symmetry.HSF.TF.A.4",
-    extent: "partial",
-  },
-  {
     templateId: "sinusoid-parameters",
     facetId: "trigonometric-graphs.HSF.IF.C.7",
     extent: "partial",
@@ -994,11 +989,6 @@ export const actualFacetMappings: readonly FacetMapping[] = [
   {
     templateId: "oblique-triangle-solve",
     facetId: "oblique-triangles.HSG.SRT.D.11",
-    extent: "partial",
-  },
-  {
-    templateId: "trig-triangle-area",
-    facetId: "trigonometric-area.HSG.SRT.D.9",
     extent: "partial",
   },
   {
@@ -1069,11 +1059,6 @@ export const actualFacetMappings: readonly FacetMapping[] = [
   {
     templateId: "similarity-theorem-length",
     facetId: "similarity-theorems.core",
-    extent: "partial",
-  },
-  {
-    templateId: "similarity-theorem-length",
-    facetId: "similarity-theorems.HSG.SRT.B.4",
     extent: "partial",
   },
   {
@@ -1274,7 +1259,6 @@ export const actualFacetMappings: readonly FacetMapping[] = [
   ...exponentialFacetMappings,
   ...probabilityRulesFacetMappings,
   ...similarityTrigFacetMappings,
-  ...congruenceFacetMappings,
   ...coordinateCircleFacetMappings,
   ...algebraStatisticsFacetMappings,
   ...powerFacetMappings,
@@ -1739,7 +1723,7 @@ export const actualFacetMappings: readonly FacetMapping[] = [
   },
   {
     templateId: "aa-similarity",
-    facetId: "similarity-proofs.HSG.SRT.A.3",
+    facetId: "similarity-proofs.core",
     extent: "partial",
   },
   ...grade4MeasurementMoneyFacetMappings,
@@ -1763,6 +1747,8 @@ export const actualFacetMappings: readonly FacetMapping[] = [
     facetId: "surface-area.core",
     extent: "partial",
   },
+  // Which problem types practise each skill-to-standard link.
+  ...standardPracticeFacetMappings,
   // Frozen legacy entries above; families append from src/families/.
   ...familyRegistry.facetMappings,
 ];
