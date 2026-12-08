@@ -25,6 +25,7 @@ import { qk } from "../../lib/keys";
 import { useSession } from "../../lib/session";
 import { fundedFirstRun } from "../../lib/funded-entry";
 import { VerifyEmailStep } from "../onboarding/VerifyEmailStep";
+import { programShortName, waitForProgram } from "../pay/funds-words";
 
 const intent = z.object({
   id: z.string(),
@@ -84,17 +85,30 @@ export const confirmsOnBilling = (
   verified: boolean,
   me: { signedIn: boolean; next?: string } | undefined,
 ) => !verified && !!me?.signedIn && me.next === "start";
-/** The account's invoices not yet tied to a learner: Billing's route loads
- * them ahead. */
+/** The account's invoices not yet tied to a learner, and the programs whose
+ * one access while they pay it has had (`pendingAccessUsed`: an invoice for
+ * one of them starts practice once the program pays, not at once). Billing's
+ * route loads them ahead; the pay sheet waits for them before it says what
+ * its invoice gives. */
 export const invoiceHistoryOptions = (session: AuthSession) =>
   queryOptions({
     queryKey: qk.account(session.accountId, "funding-invoice-history"),
     queryFn: ({ signal }) =>
-      request("/funding/invoices", z.object({ invoices: z.array(intent) }), {
-        token: session.token,
-        signal,
-      }),
+      request(
+        "/funding/invoices",
+        z.object({
+          invoices: z.array(intent),
+          pendingAccessUsed: z.array(z.string()).default([]),
+        }),
+        { token: session.token, signal },
+      ),
   });
+/** Whether an invoice for `programId` starts practice at once: not after the
+ * account's one access while that program pays. */
+export const invoiceStartsPractice = (
+  history: { pendingAccessUsed?: readonly string[] } | undefined,
+  programId: string | undefined,
+) => !programId || !history?.pendingAccessUsed?.includes(programId);
 export function FundingInvoices({
   verified = true,
   exclude,
@@ -150,7 +164,10 @@ export function FundingInvoices({
     ) ?? [];
   const claimedRecords =
     records.data?.requests.filter((r) => r.id !== exclude) ?? [];
-  async function start(id: string, selected: string) {
+  /** Connects the invoice to the learner, then opens their practice when
+   * the invoice starts it (`startsNow`); else Billing shows it waiting for
+   * its program. */
+  async function start(id: string, selected: string, startsNow: boolean) {
     if (!selected) return;
     controller.current = new AbortController();
     const signal = controller.current.signal;
@@ -169,7 +186,7 @@ export function FundingInvoices({
         }),
         invoices.refetch(),
       ]);
-      if (signal.aborted) return;
+      if (signal.aborted || !startsNow) return;
       if (
         me.data?.signedIn &&
         me.data.adultPractice?.learner?.id === selected
@@ -340,6 +357,10 @@ export function FundingInvoices({
       {pending.map((i) => {
         const selected = selectedFor(i);
         const expired = !claimableInvoice(i);
+        const startsNow = invoiceStartsPractice(
+          invoices.data,
+          i.offer.programId,
+        );
         return (
           <article key={i.id} className={styles.invoice}>
             <h3>{i.studentBillingName}</h3>
@@ -351,6 +372,16 @@ export function FundingInvoices({
               <p>
                 This invoice has expired. Create a new invoice to start
                 learning.
+              </p>
+            )}
+            {!expired && !startsNow && (
+              <p>
+                {waitForProgram(
+                  programShortName({
+                    id: i.offer.programId,
+                    name: i.offer.programName,
+                  }),
+                )}
               </p>
             )}
             {!expired && choices.length > 1 && (
@@ -379,9 +410,9 @@ export function FundingInvoices({
                     variant="primary"
                     disabled={!!busy || !selected}
                     aria-busy={busy === i.id || undefined}
-                    onClick={() => void start(i.id, selected)}
+                    onClick={() => void start(i.id, selected, startsNow)}
                   >
-                    Start learning
+                    {startsNow ? "Start learning" : "Use this invoice"}
                   </Button>
                 ) : (
                   <Link

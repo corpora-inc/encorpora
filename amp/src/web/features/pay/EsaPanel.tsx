@@ -5,7 +5,6 @@ import type { AnnualOffer } from "../../../billing/stripe/purchase-contracts";
 import { AppError } from "../../lib/AppError";
 import { track } from "../../lib/analytics";
 import { isProgramChoice } from "../../lib/program-choice";
-import { fundedPrograms } from "../../lib/funded-entry";
 import { recordPurchaseAction } from "../../lib/purchase-analytics";
 import { stateNames } from "../../us-states";
 import { Button, buttonClass } from "../../ui/Button";
@@ -20,7 +19,14 @@ import { InvoicePractice } from "../funding/InvoicePractice";
 import {
   usableInvoices,
   invoiceHistoryOptions,
+  invoiceStartsPractice,
 } from "../funding/FundingInvoices";
+import {
+  createInvoiceNote,
+  howFundsWork,
+  programShortName,
+  waitForProgram,
+} from "./funds-words";
 import { VerifyEmailStep } from "../onboarding/VerifyEmailStep";
 import {
   fundingOffersOptions,
@@ -65,10 +71,7 @@ const asPlan = (offer: FundingOffer): AnnualOffer => ({
   learnerCount: 1,
 });
 
-/** A program's short name ("Arizona ESA"), else its full one. */
-const shortName = (program: { id: string; name: string }) =>
-  Object.values(fundedPrograms).find((entry) => entry.id === program.id)
-    ?.name ?? program.name;
+const shortName = programShortName;
 
 /** The learner's name as the invoice's first guess: never a placeholder
  * ("Child 2") and never "Me". */
@@ -80,9 +83,11 @@ export const billingNameGuess = (learner: PayLearner) =>
 /**
  * The education-funds tab, a little wizard on one screen: the program, the
  * plan (the same control and choice as card), the student's name as the
- * program account has it, then Create invoice. Creating it gives the
- * learner access at once and emails the invoice; the invoice's own page
- * then shows how to submit it.
+ * program account has it, then Create invoice. Creating it emails the
+ * invoice and, the first time an account pays with that program, gives the
+ * learner access at once; after that, practice starts when the program
+ * pays (`invoiceStartsPractice`). The invoice's own page then shows how to
+ * submit it.
  *
  * The program is the account's (features/pay/program.ts), one owner: the
  * Program step saves the choice there, and the wizard opens past it on
@@ -162,6 +167,9 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
   const name = typed ?? billingNameGuess(learner);
   const own = learner.simulation ? null : learner.id;
   const ready = !!program && !!name.trim() && !!email;
+  // Known with the invoices, before anything below is shown: what creating
+  // the invoice gives never changes on screen.
+  const startsNow = invoiceStartsPractice(invoices.data, program?.id);
   // The step shown: the one chosen, never past what is known (a plan needs
   // its program).
   const step: EsaStep = !program ? "program" : (choice.esaStep ?? "plan");
@@ -252,7 +260,7 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
           if (!create.isPending) go(id as EsaStep);
         }}
       />
-      <Instant />
+      <Instant startsNow={startsNow} />
       <StepShown step={step} active={active} />
       {step === "program" && (
         <div className={styles.form}>
@@ -401,9 +409,13 @@ export function EsaPanel({ active = true }: { active?: boolean }) {
               >
                 Create invoice
               </Button>
-              <p className={styles.fine}>
-                {learner.adult ? "You get" : `${learner.name} gets`} full access
-                as soon as it’s created. We email the invoice to {email}.
+              <p className={styles.fine} data-pay-starts={startsNow}>
+                {createInvoiceNote({
+                  who: learner.adult ? null : learner.name,
+                  email,
+                  program: program ? shortName(program) : "Your program",
+                  startsNow,
+                })}
               </p>
               {/* Reserved: a failure appears here without moving anything. */}
               <p className={styles.error} role="alert">
@@ -469,22 +481,17 @@ function StepShown({ step, active }: { step: EsaStep; active: boolean }) {
 }
 
 /** How paying with education funds goes, under its steps: the invoice is
- * made here, access starts with it, the program pays it later. */
+ * made here, then access starts with it and the program pays it later, or,
+ * once the account has had that, the program pays and practice starts. */
 // Each in two lines on a phone, so the three read as one shape.
-const INSTANT = [
-  { id: "create", lines: ["Create the", "invoice"] },
-  { id: "start", lines: ["Start", "right away"] },
-  { id: "pays", lines: ["Your program", "pays"] },
-] as const;
-
-function Instant() {
+function Instant({ startsNow }: { startsNow: boolean }) {
   return (
     <ol
       className={styles.instant}
       aria-label="How it works"
       data-pay-instant=""
     >
-      {INSTANT.map((part) => (
+      {howFundsWork(startsNow).map((part) => (
         <li key={part.id} data-part={part.id}>
           <InstantIcon part={part.id} />
           <span>
@@ -497,7 +504,11 @@ function Instant() {
   );
 }
 
-function InstantIcon({ part }: { part: (typeof INSTANT)[number]["id"] }) {
+function InstantIcon({
+  part,
+}: {
+  part: ReturnType<typeof howFundsWork>[number]["id"];
+}) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {part === "create" ? (
@@ -634,7 +645,14 @@ export function InvoiceDone({ invoiceId }: { invoiceId: string }) {
   );
   const paid = record.paymentStatus === "settled";
   const reported = record.status === "parent-reported-submitted";
-  const deadline = record.fundedPending?.endsAt;
+  // Practice now (this invoice's access, or the learner's own), or once the
+  // program pays: the account had its one access while that program pays.
+  const access = invoiceGivesAccess(record, learner);
+  const deadline = access ? record.fundedPending?.endsAt : undefined;
+  const program = shortName({
+    id: record.offer.programId ?? "",
+    name: record.offer.programName,
+  });
   const address = me.account.email;
   return (
     <>
@@ -647,9 +665,11 @@ export function InvoiceDone({ invoiceId }: { invoiceId: string }) {
               : `We’re emailing the invoice to ${address}.`}
         </p>
         <div className={styles.actions}>
-          <InvoicePractice learnerId={learner.id} adult={!!learner.adult} />
+          {access && (
+            <InvoicePractice learnerId={learner.id} adult={!!learner.adult} />
+          )}
           <Button
-            variant="secondary"
+            variant={access ? "secondary" : "primary"}
             aria-busy={download.isPending || undefined}
             disabled={download.isPending}
             onClick={() => {
@@ -692,8 +712,9 @@ export function InvoiceDone({ invoiceId }: { invoiceId: string }) {
           <p className={styles.text}>
             {record.offer.programName} reviews and pays it.
             {deadline &&
-              ` Access continues through ${day(deadline)} while it does.`}{" "}
-            Billing shows when it’s paid.
+              ` Access continues through ${day(deadline)} while it does.`}
+            {!access && " Practice starts when it does."} Billing shows when
+            it’s paid.
           </p>
         ) : (
           <>
@@ -709,6 +730,9 @@ export function InvoiceDone({ invoiceId }: { invoiceId: string }) {
                 Submit it by <strong>{day(deadline)}</strong> to keep access
                 while your program reviews it.
               </p>
+            )}
+            {!access && (
+              <p className={styles.text}>{waitForProgram(program)}</p>
             )}
             <div className={styles.actions}>
               <a

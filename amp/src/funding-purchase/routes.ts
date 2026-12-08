@@ -120,14 +120,22 @@ export async function registerFundingPurchaseRoutes(
         };
       },
     );
-    scope.get("/api/v1/funding/invoices", async (request) => ({
-      invoices: (await invoices.list(await options.authenticate(request))).map(
-        ({ parentEmail: _email, idempotencyKey: _key, ...intent }) => ({
-          ...intent,
-          offer: presentOffer(intent.offer),
-        }),
-      ),
-    }));
+    scope.get("/api/v1/funding/invoices", async (request) => {
+      const history = await invoices.history(
+        await options.authenticate(request),
+      );
+      return {
+        invoices: history.invoices.map(
+          ({ parentEmail: _email, idempotencyKey: _key, ...intent }) => ({
+            ...intent,
+            offer: presentOffer(intent.offer),
+          }),
+        ),
+        // The programs whose access while they pay this account has had: the
+        // pay sheet promises practice at the invoice only for the others.
+        pendingAccessUsed: history.pendingAccessUsed,
+      };
+    });
     scope.post("/api/v1/funding/invoices/:id/discard", async (request) => {
       z.strictObject({ notSubmitted: z.literal(true) }).parse(request.body);
       await invoices.discard(

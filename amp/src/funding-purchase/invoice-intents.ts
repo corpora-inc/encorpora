@@ -17,6 +17,7 @@ import { z } from "zod";
 import type { PoolClient } from "pg";
 import { fundingOfferMatchesSnapshot } from "./offer-terms.js";
 import { fundedInvoiceTerm } from "./term.js";
+import { pendingAccessUsedPrograms } from "./pending-access.js";
 import { purchaseConsentSatisfied } from "../server/account-access.js";
 import { FundingPurchaseRepository, fundingRequestRow } from "./repository.js";
 import {
@@ -245,45 +246,61 @@ export class FundingInvoiceRepository {
     return z.string().trim().toLowerCase().email().parse(user.rows[0].email);
   }
   async list(account: string) {
+    return (await this.history(account)).invoices;
+  }
+  /** The account's invoices, and the programs whose access while they pay
+   * the account (or its address) has already had: an invoice for one of
+   * those starts practice only once the program pays. One read, so the pay
+   * sheet says what its invoice gives before it shows it. */
+  async history(account: string) {
     return this.funding.transaction(account, async (client) => {
       const email = await this.verifiedEmail(client, account);
-      const rows = await client.query(
-        `SELECT i.*,r.status AS request_status,o.invoice_id AS email_invoice_id,
+      return {
+        invoices: await this.listed(client, account, email),
+        pendingAccessUsed: await pendingAccessUsedPrograms(client, {
+          accountId: account,
+          email,
+        }),
+      };
+    });
+  }
+  private async listed(client: PoolClient, account: string, email: string) {
+    const rows = await client.query(
+      `SELECT i.*,r.status AS request_status,o.invoice_id AS email_invoice_id,
          o.accepted_at AS email_accepted_at,o.stopped_at AS email_stopped_at
          FROM amp_funding_invoice_intents i
          LEFT JOIN amp_funding_requests r ON r.id=i.claimed_request_id
          LEFT JOIN amp_funding_invoice_outbox o ON o.invoice_id=i.id
          WHERE i.parent_email=$1 AND (i.claimed_account_id IS NULL OR i.claimed_account_id=$2)
            AND i.state<>'cancelled' ORDER BY i.created_at DESC LIMIT 100`,
-        [email, account],
-      );
-      const intents = [];
-      for (const row of rows.rows) {
-        const intent = rowIntent(row);
-        const payment =
-          row.received_payment_at && row.request_status !== "cancelled"
-            ? await timelyClassWalletPayment(client, intent)
-            : null;
-        const paymentVerified =
-          !!payment &&
-          this.offers(new Date(payment.settledAt)).some((offer) =>
-            fundingOfferMatchesSnapshot(offer, intent.offer),
-          );
-        const emailStatus: InvoiceIntent["emailStatus"] = row.email_invoice_id
-          ? row.email_accepted_at
-            ? "sent"
-            : row.email_stopped_at
-              ? "failed"
-              : "queued"
-          : undefined;
-        intents.push({
-          ...intent,
-          paymentVerified,
-          ...(emailStatus ? { emailStatus } : {}),
-        });
-      }
-      return intents;
-    });
+      [email, account],
+    );
+    const intents = [];
+    for (const row of rows.rows) {
+      const intent = rowIntent(row);
+      const payment =
+        row.received_payment_at && row.request_status !== "cancelled"
+          ? await timelyClassWalletPayment(client, intent)
+          : null;
+      const paymentVerified =
+        !!payment &&
+        this.offers(new Date(payment.settledAt)).some((offer) =>
+          fundingOfferMatchesSnapshot(offer, intent.offer),
+        );
+      const emailStatus: InvoiceIntent["emailStatus"] = row.email_invoice_id
+        ? row.email_accepted_at
+          ? "sent"
+          : row.email_stopped_at
+            ? "failed"
+            : "queued"
+        : undefined;
+      intents.push({
+        ...intent,
+        paymentVerified,
+        ...(emailStatus ? { emailStatus } : {}),
+      });
+    }
+    return intents;
   }
   async discard(account: string, id: string): Promise<void> {
     await this.funding.transaction(account, async (client) => {

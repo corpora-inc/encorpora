@@ -110,9 +110,12 @@ const me = () => ({
 function seed({
   program = null,
   selling = PROGRAMS.map(([id]) => id),
+  used = [],
 }: {
   program?: Program | null;
   selling?: readonly string[];
+  /** Programs whose one access while they pay the account has had. */
+  used?: readonly string[];
 } = {}) {
   server = { fundedProgram: program };
   queryClient.setQueryData(sessionOptions.queryKey, () => SESSION);
@@ -124,7 +127,7 @@ function seed({
   });
   queryClient.setQueryData(
     qk.account(SESSION.accountId, "funding-invoice-history"),
-    { invoices: [] },
+    { invoices: [], pendingAccessUsed: used },
   );
 }
 
@@ -448,4 +451,45 @@ test("a known program's change that fails: Program with the error, Education fun
       >
     ).fundedProgram,
   ).toEqual({ id: "az-esa", source: "account" });
+});
+
+test("what creating the invoice gives is the account's: practice at once, or once the program pays", async () => {
+  for (const used of [[], ["az-esa"]]) {
+    seed({ program: { id: "az-esa", source: "arrival" }, used });
+    open();
+    expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    fireEvent.click(
+      within(funds()).getByRole("button", { name: "Continue", hidden: true }),
+    );
+    await waitFor(() => expect(stepNow()).toBe("Step 3 of 3"));
+    const strip = within(funds())
+      .getAllByRole("listitem", { hidden: true })
+      .filter((item) => item.closest("[data-pay-instant]"))
+      .map((item) => item.textContent?.replace(/\s+/g, " ").trim());
+    const note = funds().querySelector("[data-pay-starts]")?.textContent;
+    if (used.length) {
+      expect(strip).toEqual([
+        "Create the invoice",
+        "Your program pays",
+        "Practice starts",
+      ]);
+      expect(note).toBe(
+        "We email the invoice to dana@example.test. Arizona ESA can take a few days to pay. Practice starts when it does.",
+      );
+    } else {
+      expect(strip).toEqual([
+        "Create the invoice",
+        "Start right away",
+        "Your program pays",
+      ]);
+      expect(note).toBe(
+        "Pip gets full access as soon as it’s created. We email the invoice to dana@example.test.",
+      );
+    }
+    cleanup();
+    queryClient.clear();
+    usePayStore.setState({ accounts: {} });
+  }
 });

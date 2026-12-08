@@ -397,7 +397,20 @@ export function emailPreviews(): EmailPreview[] {
     {
       id: "funding-invoice",
       title: "Program invoice and next steps",
-      email: fundingInvoiceMail({ ...funding, submitBy: "2026-12-01" }),
+      email: fundingInvoiceMail({
+        ...funding,
+        submitBy: "2026-12-01",
+        bridge: true,
+      }),
+    },
+    {
+      id: "funding-invoice-access-used",
+      title: "Program invoice, access once the program pays",
+      email: fundingInvoiceMail({
+        ...funding,
+        submitBy: "2026-12-01",
+        bridge: false,
+      }),
     },
     {
       id: "invoice-reminder-submit",
