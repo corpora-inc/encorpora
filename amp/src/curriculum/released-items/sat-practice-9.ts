@@ -184,10 +184,10 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["circle.arc-sector"],
       demand:
         "Find an arc length when two diameters split a circle into arcs in a given ratio, using vertical-angle arc equality",
-      status: "partial",
+      status: "covered",
       templateIds: ["arc-length-coefficient"],
       limitations:
-        "arc-length-coefficient gives the central angle in degrees and is numeric; the item derives arc lengths from an arc ratio and vertical-angle congruence, with π-multiple choices.",
+        "The diameter-ratio task uses a drawn pair of diameters, adjacent arc-length ratios, radius or circumference givens, and exact pi-multiple choices for an opposite arc.",
     },
     {
       section: "Math module 1",

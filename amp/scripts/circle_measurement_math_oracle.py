@@ -66,6 +66,9 @@ def solve_approximate_area(public):
 
 
 def solve_circle(public):
+    import congruence_arc_math_oracle
+    if congruence_arc_math_oracle.handles(public):
+        return congruence_arc_math_oracle.solve(public)
     if public.get('prompt', '').find('Use 3.14') >= 0:
         return solve_approximate_area(public)
     template, kind, dimension, angle = parse_circle(public)
@@ -227,7 +230,8 @@ def check_problem(problem):
     require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'},
             'Unexpected public circle data or answer leakage')
     expected_skill = 'circle-measurement' if public['templateId'].startswith('circle-') else 'arc-sector-measure'
-    require(public['templateVersion'] == 1 and public['skillId'] == expected_skill,
+    versions = {1, 2} if public['templateId'] in {'arc-length-coefficient', 'sector-area-coefficient'} else {1}
+    require(public['templateVersion'] in versions and public['skillId'] == expected_skill,
             'Wrong circle version or skill')
     answer = solve_circle(public)
     require(Fraction(problem['answer']) == answer, 'Mismatch in exact circle coefficient')
@@ -377,7 +381,8 @@ def check_manifest(record):
             'Missing circle template registration')
     for template in record['templates']:
         circle = template['id'].startswith('circle-')
-        require(template['version'] == 1 and template['skillId'] == ('circle-measurement' if circle else 'arc-sector-measure') and
+        expected_version = 2 if not circle else 1
+        require(template['version'] == expected_version and template['skillId'] == ('circle-measurement' if circle else 'arc-sector-measure') and
                 template['gradeBand'] == ('6–8' if circle else '9–12'), 'Wrong circle template placement')
     # Each template may assess several facets; every circle template needs at least one partial mapping.
     require(record['coverageValid'] and len(record['mappings']) >= 4 and
@@ -500,6 +505,10 @@ def review_circle_content():
             problem = record['problem']
             require(problem == record['replayed'] and problem['public']['seed'] == f'circle-measurement-review-{record["index"]}' and problem['public']['templateId'] == template,
                     'Circle runtime determinism or identity mismatch')
+            import congruence_arc_math_oracle
+            if congruence_arc_math_oracle.handles(problem['public']):
+                congruence_arc_math_oracle.review_problem(problem)
+                continue
             if 'Use 3.14' in problem['public']['prompt']:
                 # The pi-3-14 surface of the area family: numeric, decimal, not a coefficient.
                 require(template == 'circle-area-coefficient', 'Only the area family uses 3.14')

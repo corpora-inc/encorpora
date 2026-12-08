@@ -14,7 +14,14 @@ import {
 } from "../src/math/engine";
 import { clauseFamilies } from "../src/math/clause-variants";
 import { clauseExtensions, clauseProblem } from "../src/math/clause-extensions";
-import { beforeCircleGapMetadata } from "../src/math/circle-gap-variants";
+import {
+  beforeCircleGapMetadata,
+  circleGapEntries,
+} from "../src/math/circle-gap-variants";
+import {
+  beforeCongruenceArcMetadata,
+  congruenceArcEntries,
+} from "../src/math/congruence-arc-variants";
 import {
   triangleProofProblem,
   triangleProofVariants,
@@ -48,9 +55,10 @@ test("every clause surface validates, has a credited key, and replays determinis
         assert.deepEqual(p, clauseProblem(meta, seed, variant));
         assert.ok(!gradeAnswer(p, "not-an-answer"));
       }
-    // A circle-gap bump sits on top of some clause extensions; the clause
-    // surface begins one version below the circle-gap version.
-    const before = beforeCircleGapMetadata(meta).version - 1;
+    // Circle-gap and congruence-arc bumps sit on top of some clause
+    // extensions; the clause surface begins one version below them.
+    const before =
+      beforeCircleGapMetadata(beforeCongruenceArcMetadata(meta)).version - 1;
     assert.equal(
       withTemplateVersion(before, () => clauseProblem(meta, "old-seed")),
       null,
@@ -108,13 +116,16 @@ test("normal dispatch reaches every clause and mixed-format metadata excludes un
   for (const [id, extension] of Object.entries(clauseExtensions)) {
     const meta = templates.find((t) => t.id === id)!;
     const seen = new Set<string>();
+    const added = congruenceArcEntries[id];
+    const expected = [
+      ...extension.variants,
+      ...(circleGapEntries[id]?.tasks ?? []),
+      ...(added ? [added.task] : []),
+    ];
     assert.ok(clientCanDraw(meta, capabilities), id);
     for (let i = 0; i < 150; i++) {
       const p = generateProblem(id, `dispatch-${i}`);
-      if (
-        p.variant?.axes?.clause &&
-        extension.variants.includes(p.variant.axes.clause)
-      )
+      if (p.variant?.axes?.clause && expected.includes(p.variant.axes.clause))
         seen.add(p.variant.axes.clause);
       const kind = p.public.response.kind;
       if (kind !== "number" && kind !== "fraction") {
@@ -155,7 +166,7 @@ test("normal dispatch reaches every clause and mixed-format metadata excludes un
         );
       }
     }
-    assert.deepEqual([...seen].sort(), [...extension.variants].sort(), id);
+    assert.deepEqual([...seen].sort(), [...expected].sort(), id);
     for (const seed of ["", "x".repeat(129)])
       assert.throws(() => generateProblem(id, seed), /Seed/);
   }

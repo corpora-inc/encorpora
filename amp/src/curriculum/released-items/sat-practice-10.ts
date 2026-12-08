@@ -352,11 +352,11 @@ export const satPractice10 = defineLedger(
       standards: ["sat.geo.lines-angles-triangles"],
       archetypeIds: ["triangle.relationships"],
       demand:
-        "Decide which additional fact makes two triangles with two pairs of equal angles congruent",
-      status: "partial",
+        "Decide which measurements determine whether two triangles with two pairs of equal angles are congruent",
+      status: "covered",
       templateIds: ["triangle-congruence-criteria"],
       limitations:
-        "Template names the criterion to complete or classifies stated givens; the item gives two equal angle pairs and asks which added fact suffices, with a one-triangle-only side and an AAA distractor.",
+        "The decide-after-aa task compares one corresponding side in each triangle, distinguishing information that decides congruence from information that necessarily proves it.",
     },
     {
       section: "Math module 1",

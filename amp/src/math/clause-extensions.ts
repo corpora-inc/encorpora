@@ -6,6 +6,11 @@ import {
 } from "./circle-gap-variants";
 import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
+import {
+  beforeCongruenceArcMetadata,
+  congruenceArcProblem,
+  withCongruenceArcMetadata,
+} from "./congruence-arc-variants";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
@@ -78,13 +83,16 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         description: `${meta.description} Also practices ${extension.variants.join(", ").replaceAll("-", " ")}.`,
       }
     : meta;
-  return withCircleGapMetadata(extended);
+  return withCongruenceArcMetadata(withCircleGapMetadata(extended));
 }
 export function clauseProblem(
   meta: TemplateMetadata,
   seed: string,
   force?: string,
 ) {
+  const congruenceArc = congruenceArcProblem(meta, seed, force);
+  if (congruenceArc) return congruenceArc;
+  meta = beforeCongruenceArcMetadata(meta);
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];

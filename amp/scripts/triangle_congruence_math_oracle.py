@@ -2,6 +2,7 @@
 import copy
 import math
 import re
+import congruence_arc_math_oracle
 from fractions import Fraction as Q
 
 SUPPORTED = frozenset({'triangle-congruence-criteria'})
@@ -51,6 +52,8 @@ def option_rule(label):
     raise ValueError('Unrecognized theorem choice')
 
 def solve(public):
+    if congruence_arc_math_oracle.handles(public):
+        return congruence_arc_math_oracle.solve(public)
     facts, question = givens(public)
     response = public['response']
     require(response['kind'] == 'choice', 'Expected choice response')
@@ -127,6 +130,8 @@ def geometry(public):
     return records
 
 def review_problem(problem):
+    if congruence_arc_math_oracle.handles(problem['public']):
+        return congruence_arc_math_oracle.review_problem(problem)
     expected=solve(problem['public'])
     require(expected==problem['answer'],'Wrong congruence answer')
     geometry(problem['public'])
