@@ -130,6 +130,27 @@ test("budget answers match independent arithmetic on the displayed table", () =>
   }
 });
 
+test("a typed missing budget entry is the income minus the listed amounts", () => {
+  assert.equal(92000 + 41550 + 13275 + 20000, 166825);
+  assert.equal(185000 - 166825, 18175);
+  let typed = 0;
+  for (let s = 0; s < 200; s++) {
+    const g = generateCurrent("budget-category-balance", `miss:${s}`);
+    if (g.public.response.kind !== "number") continue;
+    typed++;
+    const income = cents(/income of (\d+\.\d\d) dollars/.exec(g.public.prompt)![1]!);
+    const rows = rowsOf(g);
+    const total = rows.reduce((p, [, c]) => p + c, 0);
+    assert.equal(Math.round(Number(g.answer) * 100), income - total);
+    assert.ok(income >= 100000 && income <= 400000, g.public.prompt);
+    assert.ok(rows.length >= 3 && rows.length <= 5);
+    assert.ok(income - total > 0);
+    assert.equal(g.hint.includes(g.answer), false);
+    assert.equal(g.public.templateVersion, 2);
+  }
+  assert.ok(typed >= 40, `missing-entry draws ${typed}`);
+});
+
 test("pay answers match independent arithmetic", () => {
   for (let s = 0; s < SEEDS; s++) {
     const { g, correct } = choices("gross-net-pay", `p:${s}`);

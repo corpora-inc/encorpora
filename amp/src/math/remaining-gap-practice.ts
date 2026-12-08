@@ -6,6 +6,7 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { table } from "./scene/author";
+import { chooseAxes, defineAxis, generatingVersion } from "./variation/axes";
 import {
   altitudeFigure,
   obliqueFigure,
@@ -61,7 +62,9 @@ export const remainingGapTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "budget-category-balance",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
+    hasNumericVariants: true,
     ...choice,
     ...scenes,
     title: "Balance a budget",
@@ -69,7 +72,7 @@ export const remainingGapTemplates: readonly TemplateMetadata[] = [
     gradeBand: "3–5",
     difficultyOffset: 0.2,
     description:
-      "Subtract categorized expenses with cents from income to find a missing category, a surplus or deficit, or the change that balances a budget.",
+      "Subtract categorized expenses with cents from income to find a missing category, a surplus or deficit, or the change that balances a budget. One task asks for the missing amount by number entry.",
   },
   {
     id: "gross-net-pay",
@@ -1135,9 +1138,85 @@ const sumOf = (rows: [string, number][]) => rows.reduce((p, [, c]) => p + c, 0);
 const plus = (rows: [string, number][]) =>
   rows.map(([, c]) => dollars(c)).join(" + ");
 
+const budgetEntryAxes = {
+  task: defineAxis("task", ["choice", "missing-entry"] as const, {
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
+
+const BUDGET_NAMES = ["Rent", "Food", "Bus pass", "Savings", "Phone"] as const;
+const MISSING_NAMES = ["Entertainment", "Clothes", "Supplies"] as const;
+
+function splitCents(total: number, count: number, r: Random): number[] {
+  const parts: number[] = [];
+  let left = total;
+  for (let i = 0; i < count - 1; i++) {
+    const min = 100;
+    const max = left - (count - i - 1) * min;
+    const part = r(min, max);
+    parts.push(part);
+    left -= part;
+  }
+  parts.push(left);
+  return parts;
+}
+
+function missingEntry(
+  meta: TemplateMetadata,
+  seed: string,
+): { variant: number; problem: GeneratedProblem } {
+  const r = random(meta.id, seed);
+  const count = r(3, 5);
+  const income = r(1000, 4000) * 100 + [0, 25, 50, 75][r(0, 3)]!;
+  const maxMissing = income - count * 100;
+  let missing = r(10, Math.floor(maxMissing / 100) - 1) * 100;
+  missing += [0, 25, 50, 75][r(0, 3)]!;
+  if (missing < 100 || missing > maxMissing - 100)
+    missing = Math.min(maxMissing - 100, Math.max(100, missing));
+  const names = shuffle(r, [...BUDGET_NAMES]).slice(0, count);
+  const parts = splitCents(income - missing, count, r);
+  const known = names.map(
+    (name, i) => [name, parts[i]!] as [string, number],
+  );
+  const knownTotal = sumOf(known);
+  if (knownTotal + missing !== income || missing <= 0 || parts.some((n) => n < 100))
+    throw new Error(`Need a positive missing amount`);
+  const missingName = MISSING_NAMES[r(0, MISSING_NAMES.length - 1)]!;
+  const oneCategory = income - known[0]![1];
+  const draft: Draft = {
+    prompt: `A monthly budget must equal an income of ${money(income)}. The amounts in the table are planned, and ${missingName} is missing. How many dollars are budgeted for ${missingName}?`,
+    figure: moneyFigure(known),
+    answer: dollars(missing),
+    hint: `Add the ${known.length} listed expenses. ${missingName} is what remains of ${money(income)} after that total.`,
+    explanation: [
+      `The budget must equal the income, so the listed expenses plus ${missingName} add up to ${dollars(income)}.`,
+      `Add the listed expenses, lining up the decimal points: ${plus(known)} = ${dollars(knownTotal)}.`,
+      `Subtract that total from the income: ${dollars(income)} − ${dollars(knownTotal)} = ${dollars(missing)}.`,
+      `The sum of the listed expenses, ${dollars(knownTotal)}, is not ${missingName}. Subtract it from the income.`,
+      `Subtracting only ${known[0]![0]} from the income gives ${dollars(oneCategory)} and leaves the other listed expenses out.`,
+    ],
+  };
+  const problem = assemble(meta, seed, r, draft);
+  return {
+    variant: 3,
+    problem: {
+      ...problem,
+      variant: { id: "missing-entry", axes: { task: "missing-entry" } },
+    },
+  };
+}
+
 export function budgetCase(seed: string) {
   checkSeed(seed);
   const meta = byId("budget-category-balance");
+  const version = generatingVersion();
+  if (
+    version != null &&
+    version >= 2 &&
+    chooseAxes(meta.id, seed, budgetEntryAxes).task === "missing-entry"
+  )
+    return missingEntry(meta, seed);
   const r = random(meta.id, seed);
   const variant = r(0, 2);
   const known: [string, number][] = [
