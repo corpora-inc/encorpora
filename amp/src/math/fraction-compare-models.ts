@@ -260,16 +260,11 @@ function anchor(r: Random): AnchorModel {
   const ask = r(0, 1) === 0 ? "less" : "greater";
   const value = shaded / parts;
   const low = reduced(shaded, parts);
-  const equal =
-    low.n === shaded && low.d === parts
-      ? { n: shaded * 2, d: parts * 2 }
-      : low;
   const pool: { n: number; d: number }[] = [];
   for (const d of [2, 3, 4, 5, 6, 8, 10, 12])
     for (let n = 1; n < d; n++) {
       if (gcd(n, d) !== 1) continue;
-      if (n === equal.n && d === equal.d) continue;
-      if (n === shaded && d === parts) continue;
+      if (n === low.n && d === low.d) continue;
       pool.push({ n, d });
     }
   const side = (f: { n: number; d: number }) => f.n / f.d - value;
@@ -278,13 +273,17 @@ function anchor(r: Random): AnchorModel {
   const trick = bad.filter((f) =>
     ask === "less" ? f.n === shaded && f.d < parts : f.n === shaded && f.d > parts,
   );
-  need(good.length >= 1 && bad.length >= 2);
+  need(good.length >= 1 && bad.length >= 3);
   const right = pick(r, good);
   const decoy = trick.length ? pick(r, trick) : pick(r, bad);
-  const sameDen = bad.filter((f) => f.d === right.d && f !== decoy);
+  const rest = bad.filter((f) => f !== decoy);
+  const sameDen = rest.filter((f) => f.d === right.d);
   need(sameDen.length >= 1);
   const other = pick(r, sameDen);
-  const four = [right, equal, decoy, other];
+  const thirdPool = rest.filter((f) => f !== other);
+  need(thirdPool.length >= 1);
+  const third = pick(r, thirdPool);
+  const four = [right, third, decoy, other];
   need(new Set(four.map((f) => `${f.n}/${f.d}`)).size === 4);
   const onSide = four.filter((f) =>
     ask === "less" ? f.n / f.d < value : f.n / f.d > value,
@@ -551,15 +550,20 @@ export function renderShown(m: ShownModel, r: Random): Surface | null {
     return built ? { ...built, figure: bagScene(m) } : null;
   }
   if (m.shown === "model-anchor") {
+    const low = reduced(m.shaded, m.parts);
+    const shadedTex = tex(low.n, low.d);
+    const shape = m.circle ? "circle" : "bar";
     const built = choiceSurface(r, {
-      prompt: `Which fraction is ${m.ask} than the shaded part of the ${m.circle ? "circle" : "bar"}?`,
+      prompt: `Which fraction is ${m.ask} than the shaded part of the ${shape}?`,
       options: anchorOptions(m),
       hint: `Count the shaded parts and the equal parts in the whole. That fraction is the amount to compare. A common denominator shows which choice is ${m.ask}.`,
       explanation: [
-        `The ${m.circle ? "circle" : "bar"} has ${m.parts} equal parts, and ${m.shaded} of them are shaded.`,
-        `The shaded part is ${tex(m.shaded, m.parts)}.`,
-        `Compare each choice with ${tex(m.shaded, m.parts)} by cross-multiplying, or by a common denominator.`,
-        `${tex(m.choices[m.correct]!.n, m.choices[m.correct]!.d)} is ${m.ask} than ${tex(m.shaded, m.parts)}.`,
+        `The ${shape} has ${m.parts} equal parts, and ${m.shaded} of them are shaded.`,
+        low.n === m.shaded
+          ? `The shaded part is ${shadedTex}.`
+          : `${m.shaded} shaded parts out of ${m.parts} is ${shadedTex}.`,
+        `Compare each choice with ${shadedTex}.`,
+        `${tex(m.choices[m.correct]!.n, m.choices[m.correct]!.d)} is ${m.ask} than ${shadedTex}.`,
       ],
     });
     return built ? { ...built, figure: { kind: "scene", scene: anchorScene(m) } } : null;

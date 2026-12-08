@@ -8,7 +8,9 @@ const fracs = (text: string) =>
     Number(m[2]),
   ]);
 
-test("rectangle area choices share a denominator and match the product", () => {
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+test("rectangle area choices match the product and do not share one form", () => {
   const ranks = [0, 0, 0, 0];
   let seen = 0;
   for (let i = 0; i < 400; i++) {
@@ -23,20 +25,27 @@ test("rectangle area choices share a denominator and match the product", () => {
     assert.equal(prompt.length, 2);
     const [a, b] = prompt[0]!;
     const [c, d] = prompt[1]!;
-    const key = a * c;
-    const den = b * d;
+    assert.equal(gcd(a, b), 1);
+    assert.equal(gcd(c, d), 1);
+    const g = gcd(a * c, b * d);
+    const key = { n: (a * c) / g, d: (b * d) / g };
     const parsed = options.map((o) => {
       const [n, bottom] = fracs(o.label)[0]!;
-      assert.equal(bottom, den);
+      assert.equal(gcd(n, bottom), 1);
       assert.match(o.label, /square inch$/);
-      return n;
+      return { n, d: bottom };
     });
     const answer = parsed[options.findIndex((o) => o.id === problem.answer)]!;
-    assert.equal(answer, key);
+    assert.deepEqual(answer, key);
+    const wrong = parsed.filter((_, k) => options[k]!.id !== problem.answer);
+    assert.ok(wrong.some((f) => f.d === key.d));
+    assert.ok(wrong.some((f) => f.n !== key.n && f.d !== key.d));
     assert.equal(gradeAnswer(problem, problem.answer), true);
     for (const o of options)
       if (o.id !== problem.answer) assert.equal(gradeAnswer(problem, o.id), false);
-    const below = parsed.filter((n) => n < key).length;
+    const below = parsed.filter(
+      (f) => f.n * key.d < key.n * f.d,
+    ).length;
     ranks[below]!++;
   }
   assert.ok(seen > 80, `area draws ${seen}`);

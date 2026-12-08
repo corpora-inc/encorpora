@@ -5,9 +5,11 @@ import { scene } from "./scene/author";
 import { chooseAxes, defineAxis } from "./variation/axes";
 
 /**
- * Area of a rectangle with two fractional sides, as a choice of areas that
- * all use the product of the denominators. The legacy product stays on the
- * fraction-entry surface and does not call this file.
+ * Area of a rectangle with two fractional sides. Choices are in lowest
+ * terms. Two of the wrong areas share a step with the product (the
+ * multiplied numerators, or the multiplied denominators) and one crosses
+ * both, so the product is not the choice the others agree with. The legacy
+ * product stays on the fraction-entry surface and does not call this file.
  */
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
@@ -17,7 +19,7 @@ const need = (ok: boolean) => {
 const pick = <T>(r: Random, items: readonly T[]): T =>
   items[r(0, items.length - 1)]!;
 
-const DENS = [2, 3, 4, 5, 6, 8] as const;
+const DENS = [2, 3, 4, 5, 6] as const;
 
 const taskAxis = defineAxis("task", ["legacy", "area"], {
   legacy: "legacy",
@@ -29,43 +31,59 @@ const taskAxis = defineAxis("task", ["legacy", "area"], {
 
 function side(r: Random): { n: number; d: number } {
   const d = pick(r, DENS);
-  return { n: r(1, d - 1), d };
+  const n = r(1, d - 1);
+  need(gcd(n, d) === 1);
+  return { n, d };
 }
 
-type Slip = { num: number; why: string };
+type Fr = { n: number; d: number };
+type Slip = Fr & { why: string };
 
-function slips(a: number, b: number, c: number, d: number, key: number, den: number): Slip[] {
-  const sideValue = (n: number) => n === a * d || n === b * c;
-  const add = (num: number, why: string, into: Slip[]) => {
-    if (num === key || num < 1 || num > den * 2) return;
-    if (sideValue(num)) return;
-    if (into.some((s) => s.num === num)) return;
-    into.push({ num, why });
-  };
+const reduce = (n: number, d: number): Fr => {
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+};
+const lessThan = (x: Fr, y: Fr) => x.n * y.d < y.n * x.d;
+
+function slips(a: number, b: number, c: number, d: number, key: Fr): Slip[] {
+  const den = b * d;
   const out: Slip[] = [];
-  add(a, `used only the length's numerator, ${a}, instead of ${a} × ${c}`, out);
-  add(c, `used only the width's numerator, ${c}, instead of ${a} × ${c}`, out);
-  add(a + c, `added the numerators ${a} and ${c} instead of multiplying them`, out);
-  add(
-    a * d + b * c,
-    `added the side lengths: ${a}/${b} + ${c}/${d} is ${a * d + b * c}/${den}`,
-    out,
-  );
-  add(a * b, `multiplied the length ${a}/${b} by its own denominator`, out);
-  add(c * d, `multiplied the width ${c}/${d} by its own denominator`, out);
-  if (c > 1) add(a * (c - 1), `multiplied ${a} by ${c - 1} instead of by ${c}`, out);
-  if (a > 1) add(c * (a - 1), `multiplied ${c} by ${a - 1} instead of by ${a}`, out);
+  const add = (n: number, bottom: number, why: string) => {
+    if (n < 1 || bottom < 1) return;
+    const r = reduce(n, bottom);
+    if (r.n === key.n && r.d === key.d) return;
+    if (r.n > r.d * 3) return;
+    if (out.some((s) => s.n === r.n && s.d === r.d)) return;
+    out.push({ ...r, why });
+  };
+  add(a, den, `used only the length's numerator, ${a}, instead of ${a} × ${c}`);
+  add(c, den, `used only the width's numerator, ${c}, instead of ${a} × ${c}`);
+  add(a + c, den, `added the numerators ${a} and ${c} instead of multiplying them`);
+  add(a * d + b * c, den, `added the side lengths instead of multiplying them`);
+  add(a * b, den, `multiplied the length by its own denominator`);
+  add(c * d, den, `multiplied the width by its own denominator`);
+  if (c > 1) add(a * (c - 1), den, `multiplied ${a} by ${c - 1} instead of by ${c}`);
+  if (a > 1) add(c * (a - 1), den, `multiplied ${c} by ${a - 1} instead of by ${a}`);
+  add(a + c, b + d, `added the numerators and added the denominators`);
+  add(a * c, b + d, `multiplied the numerators, then added the denominators`);
+  add(a, b, `used the length as the area and did not multiply by the width`);
+  add(c, d, `used the width as the area and did not multiply by the length`);
   return out;
 }
 
-function chooseSlips(r: Random, pool: Slip[], key: number): Slip[] {
+function chooseSlips(r: Random, pool: Slip[], key: Fr): Slip[] {
   const below = r(0, 3);
   const triples: Slip[][] = [];
   for (let i = 0; i < pool.length; i++)
     for (let j = i + 1; j < pool.length; j++)
       for (let k = j + 1; k < pool.length; k++) {
         const three = [pool[i]!, pool[j]!, pool[k]!];
-        const under = three.filter((s) => s.num < key).length;
+        // One wrong area keeps the product's denominator, so that denominator
+        // is not a signal. One changes both numbers, so the product is not
+        // the choice the other three agree with.
+        if (!three.some((s) => s.d === key.d)) continue;
+        if (!three.some((s) => s.n !== key.n && s.d !== key.d)) continue;
+        const under = three.filter((s) => lessThan(s, key)).length;
         if (under === below) triples.push(three);
       }
   need(triples.length > 0);
@@ -153,15 +171,21 @@ function oneRectangle(
   const b = length.d;
   const c = width.n;
   const d = width.d;
-  const key = a * c;
-  const den = b * d;
-  const pool = slips(a, b, c, d, key, den);
+  const rawN = a * c;
+  const rawD = b * d;
+  const g = gcd(rawN, rawD);
+  const key = reduce(rawN, rawD);
+  const pool = slips(a, b, c, d, key);
   const chosen = chooseSlips(r, pool, key);
-  const label = (num: number) => `$\\frac{${num}}{${den}}$ square inch`;
+  const label = (num: number, bottom: number) =>
+    `$\\frac{${num}}{${bottom}}$ square inch`;
   const options: { label: string; correct?: true; feedback?: string }[] =
     shuffle(r, [
-      { label: label(key), correct: true as const },
-      ...chosen.map((s) => ({ label: label(s.num), feedback: s.why })),
+      { label: label(key.n, key.d), correct: true as const },
+      ...chosen.map((s) => ({
+        label: label(s.n, s.d),
+        feedback: `${s.why}. That amount is ${lessThan(s, key) ? "less" : "greater"} than the area.`,
+      })),
     ]);
   need(new Set(options.map((o) => o.label)).size === 4);
   const letters = ["a", "b", "c", "d"];
@@ -201,8 +225,10 @@ function oneRectangle(
     explanation: [
       `The area of a rectangle is its length times its width.`,
       `${lengthTex} × ${widthTex} multiplies the numerators and the denominators.`,
-      `${a} × ${c} = ${key} and ${b} × ${d} = ${den}.`,
-      `The area is $\\frac{${key}}{${den}}$ square inch.`,
+      g === 1
+        ? `${a} × ${c} = ${rawN} and ${b} × ${d} = ${rawD}.`
+        : `${a} × ${c} = ${rawN} and ${b} × ${d} = ${rawD}. Divide ${rawN} and ${rawD} by ${g}.`,
+      `The area is $\\frac{${key.n}}{${key.d}}$ square inch.`,
     ],
     choiceFeedback,
     variant: { id: "area", axes: { task: "area" } },

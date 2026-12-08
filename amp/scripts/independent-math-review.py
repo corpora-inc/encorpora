@@ -351,12 +351,12 @@ def rename_steps_key(public):
 
 
 def area_rectangle_choice(public):
-    """Both sides are proper fractions. Every choice is an unreduced area over the product of the denominators."""
+    """Both sides are proper fractions. The keyed area is their product, in lowest terms."""
     found = re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', public['prompt'])
     require(len(found) == 2, 'Two side fractions')
     (a, b), (c, d) = ((int(n), int(den)) for n, den in found)
-    den = b * d
-    key = Fraction(a * c, den)
+    require(0 < a < b and 0 < c < d, 'Proper sides')
+    key = Fraction(a * c, b * d)
     options = public['response']['options']
     require(len(options) == 4, 'Four areas')
     hits = []
@@ -364,8 +364,9 @@ def area_rectangle_choice(public):
         body = option['label'].replace('$', '')
         match = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\} square inch', body)
         require(match is not None, 'Area choice form')
-        require(int(match[2]) == den, 'Shared denominator')
-        if Fraction(int(match[1]), den) == key:
+        value = Fraction(int(match[1]), int(match[2]))
+        require(value.numerator == int(match[1]) and value.denominator == int(match[2]), 'Lowest terms')
+        if value == key:
             hits.append(option['id'])
     require(len(hits) == 1, 'One matching area')
     return hits[0]
