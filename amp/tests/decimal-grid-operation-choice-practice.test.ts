@@ -61,8 +61,9 @@ function area(element: Drawn): number {
   return 0;
 }
 
-function namedArea(scene: { elements: Drawn[] }, prefix: string) {
-  return scene.elements
+function namedArea(elements: readonly object[], prefix: string) {
+  return elements
+    .map((element) => element as Drawn)
     .filter((element) => element.id?.startsWith(prefix))
     .reduce((sum, element) => sum + area(element), 0);
 }
@@ -94,18 +95,18 @@ test("operation-choice seeds agree with an independent count", () => {
         /^(\d+) columns tinted one color and (\d+) rows tinted another/,
       );
       if (overlap) {
-        assert.equal(namedArea(option.scene, "outline"), count);
-        assert.equal(namedArea(option.scene, "cols"), Number(overlap[1]) * 10);
-        assert.equal(namedArea(option.scene, "rows"), Number(overlap[2]) * 10);
+        assert.equal(namedArea(option.scene.elements, "outline"), count);
+        assert.equal(namedArea(option.scene.elements, "cols"), Number(overlap[1]) * 10);
+        assert.equal(namedArea(option.scene.elements, "rows"), Number(overlap[2]) * 10);
         return;
       }
       const groups = option.label.match(
         /^(\d+) hundredths are shaded in (\d+) equal groups of (\d+)\.$/,
       );
       if (groups) {
-        const packs = (option.scene.elements as Drawn[]).filter((element) =>
-          element.id?.startsWith("pack"),
-        );
+        const packs = option.scene.elements
+          .map((element) => element as Drawn)
+          .filter((element) => element.id?.startsWith("pack"));
         if (packs.length) {
           assert.ok(packs.every((element) => element.columns === Number(groups[3])));
           assert.equal(
@@ -119,7 +120,7 @@ test("operation-choice seeds agree with an independent count", () => {
           return;
         }
         const totals = new Map<string, number>();
-        for (const element of option.scene.elements as Drawn[]) {
+        for (const element of option.scene.elements.map((item) => item as Drawn)) {
           const id = element.id?.match(/^g(\d+)/);
           if (!id || area(element) === 0) continue;
           totals.set(id[1]!, (totals.get(id[1]!) ?? 0) + area(element));
@@ -132,7 +133,8 @@ test("operation-choice seeds agree with an independent count", () => {
         );
         return;
       }
-      const drawn = (option.scene.elements as Drawn[])
+      const drawn = option.scene.elements
+        .map((element) => element as Drawn)
         .filter((element) => element.type === "rect" || element.type === "array")
         .reduce((sum, element) => sum + area(element), 0);
       assert.equal(drawn, count, option.label);

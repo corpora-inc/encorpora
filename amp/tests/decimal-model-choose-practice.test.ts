@@ -15,22 +15,21 @@ test("0.7 is 7 tenths from 0 on a line cut into 10", () => {
   assert.equal(new Set(lines.map((line) => line.cents)).size, 4);
 });
 
-function shown(scene: {
-  elements: {
+function shown(scene: { elements: readonly object[] }): number {
+  const elements = scene.elements as {
     type: string;
     id?: string;
     fill?: string;
     size?: number[];
     marks?: { at: number }[];
   }[];
-}): number {
-  const line = scene.elements.find((element) => element.type === "numberLine");
+  const line = elements.find((element) => element.type === "numberLine");
   if (line?.marks?.[0]) return line.marks[0].at;
-  const strips = scene.elements.filter(
+  const strips = elements.filter(
     (element) => element.id?.startsWith("t") && element.fill === "accent-fill",
   );
   if (strips.length) return strips.length / 10;
-  const grids = scene.elements.filter((element) => element.id?.startsWith("h"));
+  const grids = elements.filter((element) => element.id?.startsWith("h"));
   if (grids.length)
     return (
       grids.reduce((sum, element) => sum + element.size![0]! * element.size![1]!, 0) /

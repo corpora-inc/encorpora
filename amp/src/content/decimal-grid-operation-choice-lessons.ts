@@ -80,7 +80,5 @@ export const decimalGridOperationChoiceFacetMappings: FacetMapping[] = [
     templateId: "decimal-grid-operation-choice",
     facetId: "decimal-arithmetic.core",
     extent: "partial",
-    rationale:
-      "Choosing a hundredths model of a product of tenths, or of a decimal split into equal groups. Computing the same operation by entering digits is a different response.",
   },
 ];

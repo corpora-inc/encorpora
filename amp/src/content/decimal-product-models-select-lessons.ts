@@ -76,7 +76,5 @@ export const decimalProductModelsSelectFacetMappings: FacetMapping[] = [
     templateId: "decimal-product-models-select",
     facetId: "decimal-arithmetic.core",
     extent: "partial",
-    rationale:
-      "Selecting both orientations of a hundredths model for a product of tenths, and rejecting a same-size product of different factors. Entering the product is a different response.",
   },
 ];

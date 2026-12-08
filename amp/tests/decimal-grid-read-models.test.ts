@@ -4,9 +4,15 @@ import test from "node:test";
 import { gradeAnswer, generateProblem } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
 
-function cells(elements: { type: string; id?: string; size?: number[]; rows?: number; columns?: number; fill?: string }[], prefix: string) {
+function cells(elements: readonly object[], prefix: string) {
   let total = 0;
-  for (const element of elements) {
+  for (const element of elements as {
+    type: string;
+    id?: string;
+    size?: number[];
+    rows?: number;
+    columns?: number;
+  }[]) {
     if (!element.id?.startsWith(prefix)) continue;
     if (element.type === "rect" && element.size)
       total += element.size[0]! * element.size[1]!;

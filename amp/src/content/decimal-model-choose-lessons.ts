@@ -75,7 +75,5 @@ export const decimalModelChooseFacetMappings: FacetMapping[] = [
     templateId: "decimal-model-choose",
     facetId: "decimal-fractions.tenths-hundredths-notation",
     extent: "partial",
-    rationale:
-      "Choosing a number line, tenths strip, or hundredths grid for a stated decimal from 0.01 to 0.99. Naming a shaded model by entry is a different response.",
   },
 ];
