@@ -14,9 +14,11 @@ import type { Random } from "./variation/axes";
 
 export function specialConfigurations(r: Random, task: string): ClauseSurface {
   if (task === "coordinate-radius-chord") {
-    const a = r(1, 12),
-      b = r(2, 250),
-      flip = Boolean(r(0, 1)),
+    const a = r(1, 12);
+    let b = r(2, 250);
+    // A perfect-square radicand would be a whole-number offset, not a radical.
+    while (Number.isInteger(Math.sqrt(b))) b = r(2, 250);
+    const flip = Boolean(r(0, 1)),
       draw = Boolean(r(0, 1));
     const r2 = a * a + b,
       chord = rootText(2 * r2),
@@ -170,7 +172,8 @@ export function specialConfigurations(r: Random, task: string): ClauseSurface {
     );
   }
   if (task === "inscribed-rectangle-area") {
-    const n = r(2, 60),
+    // From 3: at n=2 the area coefficient 4 would equal the diameter.
+    const n = r(3, 60),
       area = n * n;
     return {
       prompt: `All four vertices of rectangle $ABCD$ lie on a circle. The rectangle's diagonal is twice its shorter side, and its area is $${area}\\sqrt{3}$ square units. What is the circle's diameter, in units?`,

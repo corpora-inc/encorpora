@@ -54,7 +54,8 @@ export function cofunctionExpressions(r: Random, task: string): ClauseSurface {
     let n: number, d: number, den: number;
     do {
       n = r(1, 5);
-      d = pick(r, [2, 3, 5, 6, 7]);
+      // Square-free radicands through 15, the range released items use.
+      d = pick(r, [2, 3, 5, 6, 7, 10, 11, 13, 14, 15]);
       den = r(2, 20);
     } while (n * n * d >= den * den || 2 * n * n * d === den * den);
     const q = rootText(n * n * d, den),

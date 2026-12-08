@@ -236,9 +236,20 @@ export function ratioTransfer(r: Random, task: string): ClauseSurface {
       ["P", "Q", "R", "X", "Y", "Z"],
       ["L", "M", "N", "U", "V", "W"],
     ] as const);
-    const [A, B, C, D, E, F] = names,
-      sides = r(0, 1),
-      scale = r(2, 25);
+    const sides = r(0, 1),
+      scale = r(2, 25),
+      // The right angle and the named acute angle sit at any position, so
+      // the asked angle is found by correspondence, not by place in the name.
+      right = r(0, 2),
+      acute = [0, 1, 2].filter((i) => i !== right),
+      at = pick(r, acute),
+      far = acute.find((i) => i !== at)!;
+    const first = names.slice(0, 3),
+      second = names.slice(3);
+    const A = first[at]!,
+      D = second[at]!;
+    const segment = (i: number, j: number) =>
+      `${first[Math.min(i, j)]}${first[Math.max(i, j)]}`;
     const correct = ratioText(opp, h),
       scaled = ratioText(opp * kn, h * kd);
     // A scale can turn one leg ratio into the other; redraw this model instead of padding choices.
@@ -246,7 +257,7 @@ export function ratioTransfer(r: Random, task: string): ClauseSurface {
     return explainedChoice(
       r,
       {
-        prompt: `Triangle $${A}${B}${C}$ is similar to triangle $${D}${E}${F}$. Vertices $${A}, ${B}, ${C}$ correspond to $${D}, ${E}, ${F}$, respectively; $${C}$ and $${F}$ are right angles. The scale factor from the first triangle to the second is $${ratioText(kn, kd)}$. ${sides ? `$${B}${C}=${opp * scale}$ and $${A}${B}=${h * scale}$.` : `$\\sin ${A}=${correct}$.`} What is $\\sin ${D}$?`,
+        prompt: `Triangle $${first.join("")}$ is similar to triangle $${second.join("")}$. Vertices $${first.join(", ")}$ correspond to $${second.join(", ")}$, respectively; angles $${first[right]}$ and $${second[right]}$ are right angles. The scale factor from the first triangle to the second is $${ratioText(kn, kd)}$. ${sides ? `$${segment(right, far)}=${opp * scale}$ and $${segment(at, far)}=${h * scale}$.` : `$\\sin ${A}=${correct}$.`} What is $\\sin ${D}$?`,
         hint: `The corresponding angles $${A}$ and $${D}$ are equal. Consider what the scale factor $${ratioText(kn, kd)}$ does to both lengths in the sine ratio.`,
         explanation: [
           "Similar triangles have equal corresponding angles. Their corresponding lengths share one scale factor.",
