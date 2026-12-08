@@ -26,11 +26,18 @@ def story_operands(prompt):
     if sold:
         return whole(sold[1]), whole(sold[2])
     taken = re.fullmatch(
-        r'A bin held ([\d,]+) crayons\. ([\d,]+) were taken out\. How many crayons are left\?',
+        r'A bin held ([\d,]+) crayons, and ([\d,]+) were taken out\. How many crayons are left\?',
         prompt,
     )
     if taken:
         return whole(taken[1]), whole(taken[2])
+    # The amount sold, given the total and the amount not sold.
+    unsold = re.fullmatch(
+        r'A [\w ]+ had ([\d,]+) ([\w ]+?)\. [\w ,]+, ([\d,]+) (\w+) were not sold\. How many \4 were sold\?',
+        prompt,
+    )
+    if unsold:
+        return whole(unsold[1]), whole(unsold[3])
     return None
 
 

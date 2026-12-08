@@ -249,18 +249,53 @@ const subtractStoryAxes = {
   }),
 } as const;
 
-const STORY_FRAMES: ((a: string, b: string) => string)[] = [
-  (a, b) =>
-    `A theater had ${a} tickets and sold ${b}. How many tickets are left?`,
-  (a, b) =>
-    `A library had ${a} books and lent ${b}. How many books are left?`,
-  (a, b) => `A shop had ${a} cans and sold ${b}. How many cans are left?`,
-  (a, b) => `A bakery had ${a} rolls and sold ${b}. How many rolls are left?`,
-  (a, b) =>
-    `A bin held ${a} crayons. ${b} were taken out. How many crayons are left?`,
+type StoryFrame = {
+  prompt: (a: string, b: string) => string;
+  /** Why the story is a subtraction, without the answer. */
+  why: (a: string, b: string) => string;
+};
+const takeAway = () => "Left means take away";
+const soldPart = (a: string, b: string) =>
+  `Sold and not sold together make ${a}, so take away the ${b} not sold`;
+const STORY_FRAMES: readonly StoryFrame[] = [
+  {
+    prompt: (a, b) =>
+      `A theater had ${a} tickets and sold ${b}. How many tickets are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A library had ${a} books and lent ${b}. How many books are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A shop had ${a} cans and sold ${b}. How many cans are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A bakery had ${a} rolls and sold ${b}. How many rolls are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A bin held ${a} crayons, and ${b} were taken out. How many crayons are left?`,
+    why: takeAway,
+  },
+  {
+    prompt: (a, b) =>
+      `A school fair had ${a} cups of lemonade. At the end, ${b} cups were not sold. How many cups were sold?`,
+    why: soldPart,
+  },
+  {
+    prompt: (a, b) =>
+      `A farm stand had ${a} apples. When it closed, ${b} apples were not sold. How many apples were sold?`,
+    why: soldPart,
+  },
 ];
 
-/** Today's regrouping difference, asked as how many are left. */
+/** Today's regrouping difference, asked as what is left or what was sold. */
 export function subtractionStory(
   r: Random,
   a: number,
@@ -268,16 +303,22 @@ export function subtractionStory(
 ): { prompt: string; hint: string; explanation: string[] } {
   const shownA = formatWhole(a);
   const shownB = formatWhole(b);
-  const prompt = STORY_FRAMES[r(0, STORY_FRAMES.length - 1)]!(shownA, shownB);
+  const frame = STORY_FRAMES[r(0, STORY_FRAMES.length - 1)]!;
   const gap = digitwiseGap(a, b);
+  const why = frame.why(shownA, shownB);
   return {
-    prompt,
-    hint: `Left means take away. ${subtractionHint(a, b)}`,
+    prompt: frame.prompt(shownA, shownB),
+    hint: `${why}. ${subtractionHint(a, b)}`,
     explanation: [
-      `Left means take away: ${shownA} − ${shownB}.`,
+      `${why}: ${shownA} − ${shownB}.`,
       ...subtractionSteps(a, b),
-      `Subtracting the smaller digit from the larger in each place gives ${formatWhole(gap)}, which is not the difference.`,
-      `Adding the numbers gives ${formatWhole(a + b)}, which counts more, not what is left.`,
+      // With no regrouping the place-by-place slip is the difference itself.
+      ...(gap === a - b
+        ? []
+        : [
+            `Subtracting the smaller digit from the larger in each place gives ${formatWhole(gap)}, which is not the difference.`,
+          ]),
+      `Adding the numbers gives ${formatWhole(a + b)}, which is more than the ${shownA} at the start.`,
     ],
   };
 }

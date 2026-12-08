@@ -40,7 +40,7 @@ export const staar2024Grade3 = defineLedger(
       status: "covered",
       templateIds: ["subtract-three-digit"],
       limitations:
-        "subtract-three-digit asks for the difference in a take-away or sold-and-left story within 1,000, by number entry. The choices on a choice form are plain numbers, so that entry takes the same answer.",
+        "subtract-three-digit (story) asks, by number entry, how many are left after some are sold or how many were sold when the amount not sold is given, within 1,000; the item's two-digit amount is a simpler case. The item's choices are plain numbers.",
     },
     {
       item: { number: "2", page: "rationale PDF p.2" },
