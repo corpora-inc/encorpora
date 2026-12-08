@@ -93,7 +93,9 @@ export function absoluteOutputItem(
   for (let attempt = 0; attempt < 200; attempt++) {
     const p = fixed?.p ?? r(-8, 8),
       other = fixed?.q ?? r(-8, 8);
-    if (representation === "like-terms" && p === other) continue;
+    // Like terms print as the tests do (|x-4x|): no zero or bracketed terms.
+    if (representation === "like-terms" && (p === other || !p || !other))
+      continue;
     const a = fixed?.a ?? (representation === "like-terms" ? 1 : r(1, 5)),
       b = fixed?.b ?? (representation === "like-terms" ? p - other : nz(r, 6)),
       c = fixed?.c ?? (representation === "like-terms" ? 0 : r(-20, 20)),
@@ -155,14 +157,23 @@ export function absoluteOutputItem(
         for (let k = j + 1; k < wrong.length; k++) {
           const candidates = [wrong[i]!, wrong[j]!, wrong[k]!];
           const ds = [u.d, ...candidates.map((w) => w.value.d)];
-          if (ds.every((d) => ds.filter((other) => other === d).length >= 2))
+          // Two listed inputs with one output would both have to be right,
+          // so a learner could strike the pair without solving anything.
+          const outputs = candidates.map((w) => f(w.value));
+          const twins = outputs.some((v, x) =>
+            outputs.slice(x + 1).some((other) => eq(v, other)),
+          );
+          if (
+            !twins &&
+            ds.every((d) => ds.filter((other) => other === d).length >= 2)
+          )
             selections.push(candidates);
         }
     if (!selections.length) continue;
     const selected = shuffled(r, selections)[0]!;
     const inner =
       representation === "like-terms"
-        ? `${coefficient(q(p))}x-(${coefficient(q(other))}x)`
+        ? `${coefficient(q(p))}x${other < 0 ? "+" : "-"}${coefficient(q(Math.abs(other)))}x`
         : `${coefficient(q(b))}x${signedTerm(q(c))}`;
     const rule = `${coefficient(q(a))}|${inner}|${signedTerm(q(d))}`;
     return {
@@ -179,7 +190,9 @@ export function absoluteOutputItem(
           : []),
         `The known output is $f(${tex(t)})=${tex(known)}$.`,
         `Isolate the unknown output: $f(u)=${tex(known)}-(${tex(difference)})=${tex(target)}$.`,
-        `Undo the outside operations: $|${coefficient(q(b))}u${signedTerm(q(c))}|=${tex(distance)}$.`,
+        a === 1 && d === 0
+          ? `So $|${coefficient(q(b))}u${signedTerm(q(c))}|=${tex(distance)}$.`
+          : `Undo the outside operations: $|${coefficient(q(b))}u${signedTerm(q(c))}|=${tex(distance)}$.`,
         `The expression inside the bars can be $${tex(distance)}$ or $${tex(neg(distance))}$. The inputs are $u=${tex(roots[0]!)}$ or $u=${tex(roots[1]!)}$.`,
         `Only ${m(tex(u))} is listed. Substitution gives $f(${tex(t)})-f(${tex(u)})=${tex(known)}-(${tex(target)})=${tex(difference)}$.`,
       ],
@@ -226,6 +239,16 @@ export function advancedAlgebraGapProblem(
                 { weights: [4, 1] },
               ),
             })
+          : task === "monomial-product"
+            ? chooseAxes(meta.id, seed, {
+                variables: defineAxis("variables", ["two", "three"]),
+                // Tests also print product choices with negative exponents
+                // left in place (m^4q^20z^-3), not only as fractions.
+                "exponent-form": defineAxis("exponent-form", [
+                  "positive",
+                  "signed",
+                ]),
+              })
           : task.startsWith("monomial-")
             ? chooseAxes(meta.id, seed, {
                 variables: defineAxis("variables", ["two", "three"]),
@@ -262,7 +285,9 @@ export function advancedAlgebraGapProblem(
             r,
             task,
             axes.variables!,
-            axes["target-expression"] ?? axes.representation!,
+            axes["target-expression"] ??
+              axes.representation ??
+              axes["exponent-form"]!,
           )
         : task.startsWith("negative-power-")
           ? negativePowerItem(r, task)

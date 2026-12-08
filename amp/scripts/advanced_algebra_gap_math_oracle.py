@@ -41,7 +41,8 @@ def solve(public):
     if public['templateId'] == 'rg-exponent-monomial-power':
         expected = monomial(pieces[-1])
         values = [monomial(o['label']) for o in public['response']['options']]
-        require(all(not re.search(r'\^\{-', o['label']) for o in public['response']['options']), 'Positive final exponents')
+        if 'positive exponents' in prompt:
+            require(all(not re.search(r'\^\{-', o['label']) for o in public['response']['options']), 'Positive final exponents')
         return choose(public, values, lambda v: v == expected)
     if public['templateId'] == 'negative-integer-power':
         expected = value(clean(pieces[0]))
@@ -112,14 +113,14 @@ def self_test():
     require(monomial(r'(2x^{-2})^{-2}(3x^{-1})') == (F(3, 4), (3, 0, 0)), 'Monomial combined acceptance')
     require(monomial(r'\frac{(4x^2)^{-3}}{x}') == monomial(r'\frac{1}{(4x^2)^3\cdot x}'), 'Trailing denominator factor stays outside the power')
     p = {'templateId': 'absolute-value-transformed-equation',
-         'prompt': r'Let $f(x)=|2x-(7x)|$. Which listed value of $u$ satisfies $f(3)-f(u)=-20$?',
+         'prompt': r'Let $f(x)=|2x-7x|$. Which listed value of $u$ satisfies $f(3)-f(u)=-20$?',
          'response': {'kind': 'choice', 'options': [{'id': str(i), 'label': s} for i, s in enumerate(['$7$', '$35$', '$-4$', '$3$'])]}}
     require(solve(p) == '0', 'Output-difference acceptance')
     p.update(templateId='negative-integer-power', prompt=r'Which expression has the same value as $7^{-3}$?')
     p['response']['options'] = [{'id': str(i), 'label': s} for i, s in enumerate([r'$(\frac{1}{7})^3$', '$-7^3$', '$7^3$', r'$(-\frac{1}{7})^3$'])]
     require(solve(p) == '0', 'Negative-power acceptance')
-    p.update(templateId='exponential-model-value', prompt=r'The function is $f(x)=-12\cdot (3)^x+31$. Which ordered pair is the $y$-intercept of its graph?')
-    p['response']['options'] = [{'id': str(i), 'label': s} for i, s in enumerate(['$(0,19)$', '$(0,31)$', '$(0,-12)$', '$(19,0)$'])]
+    p.update(templateId='exponential-model-value', prompt=r'The function is $f(x)=(-12)(3)^x+31$. Which ordered pair is the $y$-intercept of its graph?')
+    p['response']['options'] = [{'id': str(i), 'label': s} for i, s in enumerate(['$(0,19)$', '$(0,31)$', '$(0,-12)$', '$(0,43)$'])]
     require(solve(p) == '0', 'Shifted exponential acceptance')
     try:
         review_problem({'public': p, 'answer': '1'})

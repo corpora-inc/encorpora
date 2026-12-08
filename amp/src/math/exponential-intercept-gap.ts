@@ -26,8 +26,12 @@ export function exponentialInterceptItem(
       b =
         fixed?.b ??
         pick(r, [q(1, 3), q(1, 2), q(6, 5), q(3, 2), q(2), q(3), q(5)]);
+    // A unit coefficient would print as 1(2)^x or -1(2)^x.
+    if (!fixed && Math.abs(a) === 1) continue;
     const y = q(a + k),
       pair = (x: Q, y: Q) => m(`(${tex(x)},${tex(y)})`);
+    // Every choice lies on the y-axis, as the released items' choices do. A
+    // swapped pair (a+k,0) would repeat the key's number and give it away.
     const candidates = [
       {
         x: q(0),
@@ -47,10 +51,16 @@ export function exponentialInterceptItem(
           "This uses an input of 1. The vertical axis has an input of 0.",
       },
       {
-        x: y,
-        y: q(0),
+        x: q(0),
+        y: b,
         feedback:
-          "Write the horizontal coordinate first. A vertical-axis intercept has first coordinate 0.",
+          "The base is not an output. Evaluate the whole rule at an input of 0.",
+      },
+      {
+        x: q(0),
+        y: q(k - a),
+        feedback:
+          "Keep the coefficient's sign: at an input of 0 the power is 1, so add the coefficient to the shift.",
       },
     ];
     const wrong = candidates.filter(
@@ -62,7 +72,7 @@ export function exponentialInterceptItem(
     );
     if (wrong.length < 3) continue;
     const base = eq(b, q(6, 5)) ? "1.2" : eq(b, q(3, 2)) ? "1.5" : tex(b);
-    const rule = `${a}\\cdot (${base})^x${signedTerm(q(k))}`;
+    const rule = `${a < 0 ? `(${a})` : a}(${base})^x${signedTerm(q(k))}`;
     return {
       prompt: `The function is $f(x)=${rule}$. Which ordered pair is the $y$-intercept of its graph?`,
       ...choice(

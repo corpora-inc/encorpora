@@ -466,6 +466,18 @@ test("new tasks retain the specified ranges and record only applicable axes", ()
     new Set(absolute.map((p) => p.variant!.axes!.representation)),
     new Set(["like-terms", "affine"]),
   );
+  // |px-qx| is even: a listed u and -u would share one output, so neither
+  // could be the single answer. No such pair, and no zero or bracketed term.
+  for (const p of absolute)
+    if (
+      p.variant!.axes!.representation === "like-terms" &&
+      p.public.response.kind === "choice"
+    ) {
+      const labels = p.public.response.options.map((o) => o.label);
+      assert.ok(!labels.some((l) => labels.includes(l.replace("$", "$-"))));
+      const inside = /\|([^|]*)\|/.exec(p.public.prompt)![1]!;
+      assert.ok(!/\(|\b0x/.test(inside), p.public.prompt);
+    }
   for (const task of [
     "clear-square-denominator",
     "clear-square-coefficient",
@@ -480,7 +492,24 @@ test("new tasks retain the specified ranges and record only applicable axes", ()
       new Set(ps.map((p) => p.variant!.axes!["number-domain"])).size,
       2,
     );
-    assert.ok(ps.some((p) => p.public.prompt.includes("-")));
+    // Denominators under x^2 print as whole numbers; the other forms are signed.
+    if (task === "clear-square-denominator")
+      assert.ok(
+        ps.every((p) => /\\frac\{x\^2\}\{\d+\}/.test(p.public.prompt)),
+      );
+    else assert.ok(ps.some((p) => p.public.prompt.includes("-")));
+    // One listed input never offers both x and -x: both or neither would work.
+    for (const p of ps)
+      if (
+        p.variant!.axes!["answer-format"] === "one-input" &&
+        p.public.response.kind === "choice"
+      ) {
+        const labels = p.public.response.options.map((o) => o.label);
+        assert.ok(
+          !labels.some((l) => labels.includes(l.replace("$", "$-"))),
+          p.public.prompt,
+        );
+      }
   }
   const powers = records.filter(
     (p) => p.public.templateId === "negative-integer-power",
@@ -517,12 +546,27 @@ test("new tasks retain the specified ranges and record only applicable axes", ()
     (p) => p.variant!.id === "exponential-symbolic-intercept",
   );
   assert.ok(
-    exp.some((p) => /f\(x\)=-([3-9]|[12]\d|30)\\cdot/.test(p.public.prompt)),
+    exp.some((p) => /f\(x\)=\(-([3-9]|[12]\d|30)\)\(/.test(p.public.prompt)),
   );
   assert.equal(
-    new Set(exp.map((p) => /\\cdot \((.*?)\)\^x/.exec(p.public.prompt)![1]))
+    new Set(exp.map((p) => /\)?\(([^()]*)\)\^x/.exec(p.public.prompt)![1]))
       .size,
     7,
+  );
+  // Every intercept choice sits on the y-axis; no swapped pair repeats the key.
+  for (const p of exp)
+    if (p.public.response.kind === "choice")
+      assert.ok(p.public.response.options.every((o) => o.label.startsWith("$(0,")));
+  const signedProducts = mono.filter(
+    (p) => p.variant!.axes!["exponent-form"] === "signed",
+  );
+  assert.ok(signedProducts.length > 20, "Inline signed-exponent products");
+  assert.ok(
+    signedProducts.some(
+      (p) =>
+        p.public.response.kind === "choice" &&
+        p.public.response.options.some((o) => o.label.includes("^{-")),
+    ),
   );
 });
 

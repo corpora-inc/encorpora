@@ -59,19 +59,41 @@ export function monomialRuleItem(
   for (let attempt = 0; attempt < 200; attempt++) {
     const denominator = task === "monomial-denominator-power";
     const count = denominator ? 1 : variableCount === "two" ? 2 : 3;
-    const vector = () => variables.map((_, i) => (i < count ? r(-12, 30) : 0));
+    // Quotients keep the released range (-12..30). Where a misconception
+    // multiplies two exponents, or a power multiplies one, smaller inputs
+    // keep every option plausible: y^672 would be struck on sight.
+    const [lo, hi] =
+      task === "monomial-quotient"
+        ? [-12, 30]
+        : task === "monomial-product"
+          ? [-8, 9]
+          : [-9, 9];
+    const vector = () => variables.map((_, i) => (i < count ? r(lo, hi) : 0));
+    const signedForm =
+      task === "monomial-product" && representation === "signed";
     const left = fixed?.left ?? { c: q(nz(r, 12)), e: vector() };
     const right =
       fixed?.right ??
       (denominator
         ? { c: q(1), e: [1, 0, 0] }
         : { c: q(nz(r, 12)), e: vector() });
-    const outer = fixed?.power ?? pick(r, [-3, -2, -1, 1, 2, 3, 4]);
+    // A power of 1 is not written; the product task covers that case.
+    const outer = fixed?.power ?? pick(r, [-3, -2, -1, 2, 3, 4]);
+    // A powered coefficient stays a size a learner can check (6^2=36, not
+    // 12^4), and the denominator task always has a coefficient to power.
+    if (
+      !fixed &&
+      (task === "monomial-power-product" || denominator) &&
+      (Math.abs(left.c.n) ** Math.abs(outer) > 1000 ||
+        (denominator && Math.abs(left.c.n) < 2))
+    )
+      continue;
     let correct: Monomial,
       badCoefficient: Q,
       badExponents: number[],
       expression: string,
       exponentStep: string,
+      coefficientStep: string,
       coefficientError: string,
       exponentError: string;
     const operation = (op: string, a: number, b: number) =>
@@ -84,6 +106,7 @@ export function monomialRuleItem(
       badCoefficient = add(left.c, right.c);
       badExponents = left.e.map((e, i) => e * right.e[i]!);
       expression = `(${signed(left)})(${signed(right)})`;
+      coefficientStep = `Multiply the coefficients: $(${tex(left.c)})(${tex(right.c)})=${tex(correct.c)}$.`;
       exponentStep = left.e
         .slice(0, count)
         .map(
@@ -110,6 +133,9 @@ export function monomialRuleItem(
       badCoefficient = mul(left.c, right.c);
       badExponents = left.e.map((e, i) => e + right.e[i]!);
       expression = `\\frac{${signed(left)}}{${signed(right)}}`;
+      coefficientStep = eq(right.c, q(1))
+        ? `The coefficient is $${tex(correct.c)}$.`
+        : `Divide the coefficients: $${tex(left.c)}\\div ${right.c.n < 0 ? `(${tex(right.c)})` : tex(right.c)}=${tex(correct.c)}$.`;
       exponentStep = left.e
         .slice(0, count)
         .map(
@@ -139,6 +165,7 @@ export function monomialRuleItem(
           ? `\\frac{(${signed(left)})^{${n}}}{${signed(right)}}`
           : `\\frac{1}{(${signed(left)})^{${n}}\\cdot ${signed(right)}}`;
       exponentStep = `$x: (${left.e[0]})(${signedPower})-(${right.e[0]})=${correct.e[0]}$`;
+      coefficientStep = `${representation === "power-over-factor" ? "The outer power applies to the coefficient" : "Moving the powered group to the numerator makes its power " + `$${signedPower}$`}: $(${tex(left.c)})^{${signedPower}}=${tex(correct.c)}$.`;
       coefficientError =
         "Raise the entire coefficient to the power, then take the reciprocal for a negative effective power. Multiplying the coefficient by the exponent is different.";
       exponentError =
@@ -154,6 +181,7 @@ export function monomialRuleItem(
         i < count ? e + outer + right.e[i]! : 0,
       );
       expression = `(${signed(left)})^{${outer}}(${signed(right)})`;
+      coefficientStep = `The outer power applies to the coefficient too: $(${tex(left.c)})^{${outer}}(${tex(right.c)})=${tex(correct.c)}$.`;
       exponentStep = left.e
         .slice(0, count)
         .map(
@@ -200,27 +228,36 @@ export function monomialRuleItem(
     if (new Set(models.map(key)).size !== 4) continue;
     // Each coefficient and each exponent pattern appears twice. A correct option
     // cannot be found by voting on the features shared by three other options.
+    const render = (v: Monomial) => m(signedForm ? signed(v) : monomialTex(v));
+    const variableList = variables
+      .slice(0, count)
+      .map((v) => m(v))
+      .join(", ");
     return {
-      prompt: `For nonzero real ${variables
-        .slice(0, count)
-        .map((v) => m(v))
-        .join(
-          ", ",
-        )}, which expression equals $${expression}$ using only positive exponents?`,
-      ...choice(r, m(monomialTex(correct)), [
-        { label: m(monomialTex(models[1]!)), feedback: coefficientError },
-        { label: m(monomialTex(models[2]!)), feedback: exponentError },
+      prompt: signedForm
+        ? `For nonzero real ${variableList}, which expression is equivalent to $${expression}$?`
+        : `For nonzero real ${variableList}, which expression equals $${expression}$ using only positive exponents?`,
+      ...choice(r, render(correct), [
+        { label: render(models[1]!), feedback: coefficientError },
+        { label: render(models[2]!), feedback: exponentError },
         {
-          label: m(monomialTex(models[3]!)),
+          label: render(models[3]!),
           feedback: `${coefficientError} ${exponentError}`,
         },
       ]),
       hint: `In $${expression}$, ${task === "monomial-product" ? "multiply the coefficients and add exponents of matching bases" : task === "monomial-quotient" ? "divide the coefficients and subtract the bottom exponents from the top exponents" : "apply the outer power to every factor inside its parentheses first"}.`,
       explanation: [
-        `The numerical coefficient simplifies to ${m(tex(correct.c))}. ${coefficientError.replace("; a negative power also takes its reciprocal.", ".")}`,
+        coefficientStep,
         `Combine the signed exponents: ${exponentStep}.`,
-        "A negative exponent moves its factor across the fraction bar with a positive exponent. A zero exponent contributes 1 because the variable is nonzero.",
-        `The result is ${m(monomialTex(correct))}.`,
+        ...(!signedForm && correct.e.some((e) => e < 0)
+          ? [
+              "Move each factor with a negative exponent across the fraction bar and make its exponent positive.",
+            ]
+          : []),
+        ...(correct.e.slice(0, count).some((e) => e === 0)
+          ? ["A zero exponent contributes 1 because the variable is nonzero."]
+          : []),
+        `The result is ${render(correct)}.`,
       ],
     };
   }
