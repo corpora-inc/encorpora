@@ -249,7 +249,7 @@ test("each task survives 200 seeds, exact independent math, grading, and scene l
     "python3",
     [
       "-c",
-      "import sys,json,importlib.util; sys.path.insert(0,'scripts'); s=importlib.util.spec_from_file_location('review','scripts/independent-math-review.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); cases=[json.loads(l) for l in sys.stdin]; [m.clause_coverage_oracle.review_problem(p) for p in cases]; assert all(m.solve_family(p['public'])==m.clause_coverage_oracle.solve(p['public']) for p in cases)",
+      "import sys,json,importlib.util; sys.path.insert(0,'scripts'); s=importlib.util.spec_from_file_location('review','scripts/independent-math-review.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); import sat_completion_math_oracle as sat; cases=[json.loads(l) for l in sys.stdin]; [m.clause_coverage_oracle.review_problem(p) for p in cases]; [sat.review_problem(p) for p in cases if p['public']['templateId']=='degree-radian-conversion']; assert all(m.solve_family(p['public'])==m.clause_coverage_oracle.solve(p['public']) for p in cases)",
     ],
     { input, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 },
   );
