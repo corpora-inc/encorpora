@@ -17,6 +17,7 @@ count-to-100|K.CC.A.1|count-sequence-missing,hundred-chart-missing
 count-to-100|K.CC.A.2|count-sequence-missing
 tens-and-ones|K.CC.A.2|continue-count-to-120
 write-numerals|K.CC.A.3|numeral-for-quantity
+// count-objects: rearranged-total and recount-order practice conservation of count in part 4b.
 count-to-20|K.CC.B.4|count-objects,count-out-objects
 count-to-20|K.CC.B.5|count-objects
 write-numerals|K.CC.B.5|numeral-for-quantity

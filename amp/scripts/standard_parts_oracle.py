@@ -17,7 +17,34 @@ def number(text):
 
 
 def handles(public):
-    return public['templateId'] == 'point-on-signed-grid' and public['prompt'].startswith(('Which horizontal number line', 'Which vertical number line', 'Which graph shows $P'))
+    return (public['templateId'] == 'point-on-signed-grid' and public['prompt'].startswith(('Which horizontal number line', 'Which vertical number line', 'Which graph shows $P'))
+            or public['templateId'] == 'count-objects' and public['response']['kind'] == 'choice')
+
+
+def count_set(public):
+    elements = public['figure']['scene']['elements']
+    groups = [[e for e in elements if e.get('id', '').startswith(prefix)] for prefix in ('before-', 'after-')]
+    before, after = groups
+    require(3 <= len(before) == len(after) <= 20, 'Object conservation')
+    for first, second in zip(before, after):
+        require(first['type'] == second['type'] == 'point', 'Objects must be drawn')
+        require(first['shape'] == second['shape'] and first['color'] == second['color'], 'Object identity changed')
+    for group in groups:
+        require(len({tuple(e['at']) for e in group}) == len(group), 'Overlapping objects')
+        for i, e in enumerate(group):
+            for other in group[i+1:]:
+                require(sum((a-b)**2 for a,b in zip(e['at'],other['at'])) >= .35, 'Objects too close')
+    labels = [e for e in elements if e.get('id', '').startswith('count-')]
+    if public['prompt'].startswith('Count the'):
+        require([int(e['text']) for e in labels] == list(range(1, len(before)+1)), 'Invalid first traversal')
+        require(len([e for e in elements if e['type'] == 'segment' and e.get('arrow') == 'end']) == 2, 'Missing direction arrows')
+    else:
+        require(int(re.match(r'\d+', public['prompt'])[0]) == len(before), 'Prompt count differs from figure')
+    options = public['response']['options']
+    counts = [int(re.match(r'\d+', o['label'])[0]) for o in options]
+    n = len(before)
+    require(set(counts) == {n, n-1, n+1, 2*n}, 'Wrong count distractors')
+    return options[counts.index(n)]['id']
 
 
 def location(public):
@@ -61,6 +88,8 @@ def location(public):
 
 def solve(public):
     require(handles(public), 'Unrecognized standard-part task')
+    if public['templateId'] == 'count-objects':
+        return count_set(public)
     return location(public)
 
 

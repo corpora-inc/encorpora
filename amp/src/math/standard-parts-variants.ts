@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import type { ClauseBuilder } from "./clause-kit";
+import { countRearranged } from "./count-rearranged-set";
 import { random } from "./distribution-practice";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { chooseAxes, defineAxis } from "./variation/axes";
@@ -13,6 +14,12 @@ type Entry = {
   build: ClauseBuilder;
 };
 export const standardParts: Record<string, Entry> = {
+  "count-objects": {
+    since: 3,
+    tasks: ["rearranged-total", "recount-order"],
+    response: "single-choice-v1",
+    build: countRearranged,
+  },
   "point-on-signed-grid": {
     since: 2,
     tasks: ["rational-horizontal", "rational-vertical", "rational-pair"],
