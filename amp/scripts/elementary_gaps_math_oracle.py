@@ -403,7 +403,87 @@ def solve_standard_to_expanded(public):
 
 
 # ------------------------------------------------------------------ fraction comparison
+def _fracs(text):
+    return [(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', text)]
+
+
+def _cmp(a, b):
+    return a[0] * b[1] - b[0] * a[1]
+
+
+def _statement(label):
+    found = re.fullmatch(
+        r'\\frac\{(\d+)\}\{(\d+)\} ([<>=]) \\frac\{(\d+)\}\{(\d+)\}',
+        label.replace('$', '').strip(),
+    )
+    require(found is not None, f'Unreadable comparison {label!r}')
+    left, right = (int(found[1]), int(found[2])), (int(found[4]), int(found[5]))
+    op = found[3]
+    gap = _cmp(left, right)
+    return op == '<' and gap < 0 or op == '>' and gap > 0 or op == '=' and gap == 0
+
+
+def _filled(elements, prefix):
+    parts = [e for e in elements if str(e.get('id', '')).startswith(prefix)]
+    require(parts, prefix)
+    shaded = [e for e in parts if e.get('fill') == 'accent-fill']
+    return len(shaded), len(parts)
+
+
+def solve_drawn_compare(public):
+    prompt = public['prompt']
+    options = options_of(public, 4)
+    if prompt.startswith('Which statement compares the fraction of each set'):
+        drawn = elements(public)
+        a, n1 = _filled(drawn, 's1c')
+        c, n2 = _filled(drawn, 's2c')
+        require(n1 == n2 and 0 < a < n1 and 0 < c < n2 and a != c, 'Two partial sets')
+        flags = [_statement(o['label']) for o in options]
+        # The true statement is the filled counts over the set size.
+        true = [o for o, flag in zip(options, flags) if flag]
+        require(len(true) == 1, 'One true set statement')
+        fr = _fracs(true[0]['label'])
+        require(fr[0] == (a, n1) and fr[1] == (c, n2), 'Statement matches the drawing')
+        return true[0]['id']
+    if prompt.startswith('Bag 1 has'):
+        drawn = elements(public)
+        a, d1 = _filled(drawn, 'g1c')
+        c, d2 = _filled(drawn, 'g2c')
+        require(_cmp((a, d1), (c, d2)) != 0, 'Bags differ')
+        winner = 'Bag 1' if _cmp((a, d1), (c, d2)) > 0 else 'Bag 2'
+        flags = []
+        for o in options:
+            body = o['label'].replace('$', '')
+            who = re.match(r'(Bag [12]), because ', body)
+            require(who is not None, 'Bag choice')
+            fr = _fracs(body)
+            require(fr == [(a, d1), (c, d2)], 'Choice uses both bags')
+            true_sign = '>' if _cmp((a, d1), (c, d2)) > 0 else '<'
+            sign = '>' if ' > ' in body else '<' if ' < ' in body else ''
+            flags.append(who[1] == winner and sign == true_sign)
+        return only(options, flags, 'greater bag')
+    if prompt.startswith('Which fraction is less than the shaded') or prompt.startswith('Which fraction is greater than the shaded'):
+        ask = 'less' if ' less ' in prompt else 'greater'
+        parts = [e for e in elements(public) if str(e.get('id', '')).startswith('p') or str(e.get('id', '')).startswith('w')]
+        require(parts, 'Shaded model')
+        shaded = [e for e in parts if e.get('fill') == 'accent-fill']
+        value = Fraction(len(shaded), len(parts))
+        values = [quantity(o['label']) for o in options]
+        flags = [v < value if ask == 'less' else v > value for v in values]
+        return only(options, flags, 'shaded comparison')
+    if prompt.startswith('Four ') and 'Which comparison is true?' in prompt:
+        rows = _fracs(prompt)
+        require(len(rows) == 4, 'Four lengths')
+        require(len({Fraction(*row) for row in rows}) == 4, 'Distinct lengths')
+        flags = [_statement(o['label']) for o in options]
+        return only(options, flags, 'improper comparison')
+    return None
+
+
 def solve_fraction_compare(public):
+    drawn = solve_drawn_compare(public)
+    if drawn is not None:
+        return drawn
     prompt = plain(public['prompt']) if '\\frac' not in public['prompt'] else public['prompt'].replace('$', '')
     options = options_of(public, 4)
     values = [quantity(o['label']) for o in options]

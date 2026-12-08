@@ -955,6 +955,13 @@ test("fraction-choice-compare: exactly one choice meets the stated comparison", 
   ) => a[0] * b[1] < b[0] * a[1];
   for (const p of prompts("fraction-choice-compare")) {
     const text = p.public.prompt;
+    // Drawn sets, bags, shaded models and improper-fraction tables are checked
+    // in fraction-compare-models.test.ts. This loop is the stated-fraction surface.
+    if (
+      !/Which of these fractions is /.test(text) &&
+      !/Which height is the greatest/.test(text)
+    )
+      continue;
     const choices = labels(p).map((o) => ({
       id: o.id,
       v: texValues(o.label)[0]!,

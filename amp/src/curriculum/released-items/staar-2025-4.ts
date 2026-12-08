@@ -237,10 +237,10 @@ export const staarGrade4 = defineLedger(
       archetypeIds: ["fractions.compare"],
       demand:
         "Choose the fraction that is less than the amount a shaded model shows",
-      status: "partial",
-      templateIds: ["fraction-choice-compare", "compare-unlike-fractions"],
+      status: "covered",
+      templateIds: ["fraction-choice-compare"],
       limitations:
-        "fraction-choice-compare compares four choices with a stated fraction; reading the amount from a shaded model and choosing the fraction less than it is not practiced.",
+        "fraction-choice-compare draws a bar or circle cut into 2 to 12 equal parts, with no fraction written on it, and chooses the fraction that is less than or greater than the shaded part. One wrong choice names the same amount.",
     },
     {
       item: {

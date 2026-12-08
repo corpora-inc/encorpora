@@ -291,10 +291,10 @@ export const staar2024Grade4 = defineLedger(
       archetypeIds: ["fractions.compare"],
       demand:
         "Choose the true comparison of improper fractions in a table by changing them to mixed numbers",
-      status: "partial",
-      templateIds: ["fraction-choice-compare", "compare-unlike-fractions"],
+      status: "covered",
+      templateIds: ["fraction-choice-compare"],
       limitations:
-        "fraction-choice-compare compares four fractions with a stated fraction or whole number; changing improper fractions in a table to mixed numbers to compare them is not practiced.",
+        "fraction-choice-compare lists four improper fractions with denominators 2, 3, 4, 6, 8 or 12 that share a whole-number part from 5 to 11, and chooses the one true comparison.",
     },
     {
       item: { number: "23", page: "rationale PDF p.25" },
