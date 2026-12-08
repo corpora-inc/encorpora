@@ -29,9 +29,11 @@ const varied: Record<string, Record<string, Axis>> = {
 const ids = Object.keys(varied).sort();
 const seeds = Array.from({ length: 400 }, (_, i) => `hs:${i}`);
 // This suite exercises the original number-domain axes and frozen fixtures.
-// Version 2's period/rate clauses have a separate independent sweep.
+// Version 2's period/rate clauses and version 2's advanced-algebra task on
+// exponential-model-value have separate independent sweeps.
+const version1 = new Set(["exponential-time-scale", "exponential-model-value"]);
 const generateProblem = (id: string, seed: string) =>
-  generateVersionedProblem(id, seed, id === "exponential-time-scale" ? 1 : undefined);
+  generateVersionedProblem(id, seed, version1.has(id) ? 1 : undefined);
 
 test("every varied family keeps its template, skill and exposure objective", () => {
   for (const id of ids) {
