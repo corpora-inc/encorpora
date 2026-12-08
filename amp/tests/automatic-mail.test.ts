@@ -112,6 +112,9 @@ test("the v2 templates are the ones the approval names", () => {
     first_result: "first-result-v2",
     progress: "progress-v1",
     trial_end: "trial-end-v1",
+    come_back: "come-back-v1",
+    quiet_workbook: "quiet-workbook-v1",
+    after_trial: "after-trial-v1",
   });
   for (const stage of ["nudge", "first_result"] as const)
     assert.equal(

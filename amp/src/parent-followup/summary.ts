@@ -208,3 +208,36 @@ export async function learnerProgress(
     overall: dashboardLevel(stored?.latest?.overall),
   };
 }
+
+/**
+ * The skill a learner left off at, by its title, or null: the problem on
+ * screen when they stopped. Practice serves the next problem as soon as an
+ * answer is recorded (server/practice-serve.ts `serveBatch`), so the newest
+ * problem practice served, still unanswered and unskipped, is that one, and
+ * the app's own "Up next" (features/level/FirstResult) is its skill. Only
+ * under the learner's current practice settings, the epoch and revision the
+ * app's resume checks (`resumeProblemId`): a problem from before a reset or
+ * a change of practice is not where they are now. Null when nothing is
+ * open. It says where the learner was, never what comes next: the app
+ * resumes that problem only in the same tab, and a new tab or the phone
+ * plans a fresh one.
+ */
+export async function nextSkill(
+  db: Pool | PoolClient,
+  learnerId: string,
+): Promise<string | null> {
+  const open = await db.query<{ skill: string | null }>(
+    `SELECT CASE WHEN NOT COALESCE((i.content->>'skipped')::boolean,false)
+         AND NOT EXISTS(SELECT 1 FROM amp_attempts a WHERE a.problem_id=i.id)
+         AND COALESCE((i.content->>'practiceEpoch')::int,0)=COALESCE((s.state->>'epoch')::int,0)
+         AND COALESCE((i.content->>'practiceRevision')::int,0)=COALESCE((s.state->>'revision')::int,0)
+       THEN i.content->'public'->>'skillId' END AS skill
+       FROM amp_instances i
+       LEFT JOIN amp_practice_settings s ON s.learner_id=i.learner_id
+       WHERE i.learner_id=$1 AND i.content ? 'selection'
+       ORDER BY i.created_at DESC LIMIT 1`,
+    [learnerId],
+  );
+  const id = open.rows[0]?.skill;
+  return id ? (skills.find((skill) => skill.id === id)?.title ?? null) : null;
+}

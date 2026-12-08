@@ -46,7 +46,15 @@ export type SignupIntent = z.infer<typeof signupIntentSchema>;
  * mail stop unsent. The planner queues the others, each only while it is
  * switched on (`followupStages`). */
 export type FollowupStage =
-  "welcome" | "reminder" | "nudge" | "first_result" | "progress" | "trial_end";
+  | "welcome"
+  | "reminder"
+  | "nudge"
+  | "first_result"
+  | "progress"
+  | "trial_end"
+  | "come_back"
+  | "quiet_workbook"
+  | "after_trial";
 export type AutomaticStage = Exclude<FollowupStage, "reminder">;
 export const automaticStages = [
   "welcome",
@@ -54,11 +62,27 @@ export const automaticStages = [
   "first_result",
   "progress",
   "trial_end",
+  "come_back",
+  "quiet_workbook",
+  "after_trial",
 ] as const satisfies readonly AutomaticStage[];
 
+/** The reminders: notes a quiet learner's account gets, and the one note
+ * after a finished free start (docs/parent-signup.md, "Reminders"). Each is
+ * held by the cap of `MAIL_CAP` messages in `MAIL_CAP_DAYS` (ledger.ts); the
+ * milestone notes and the welcome are not. */
+export const REMINDER_STAGES = [
+  "come_back",
+  "quiet_workbook",
+  "after_trial",
+] as const satisfies readonly AutomaticStage[];
+export type ReminderStage = (typeof REMINDER_STAGES)[number];
+export const isReminder = (stage: string): stage is ReminderStage =>
+  (REMINDER_STAGES as readonly string[]).includes(stage);
+
 /** The stages on when nothing names them: the three that went live with the
- * founder's go (docs/parent-signup.md, "Going live"). The progress note and
- * the free-start-finished note stay off until the job's
+ * founder's go (docs/parent-signup.md, "Going live"). The progress note, the
+ * free-start-finished note and the reminders stay off until the job's
  * `AMP_PARENT_FOLLOWUP_STAGES` names them. */
 export const DEFAULT_STAGES: readonly AutomaticStage[] = [
   "welcome",
@@ -104,6 +128,9 @@ export const TEMPLATE_VERSIONS = {
   first_result: "first-result-v2",
   progress: "progress-v1",
   trial_end: "trial-end-v1",
+  come_back: "come-back-v1",
+  quiet_workbook: "quiet-workbook-v1",
+  after_trial: "after-trial-v1",
 } as const satisfies Record<AutomaticStage, string>;
 export const templateVersions = Object.values(TEMPLATE_VERSIONS);
 
@@ -115,6 +142,9 @@ export const ACQUISITION_INTENTS = {
   first_result: { purpose: "followup", intentKey: "first-result" },
   progress: { purpose: "followup", intentKey: "progress" },
   trial_end: { purpose: "followup", intentKey: "trial-end" },
+  come_back: { purpose: "followup", intentKey: "come-back" },
+  quiet_workbook: { purpose: "followup", intentKey: "quiet-workbook" },
+  after_trial: { purpose: "followup", intentKey: "after-trial" },
 } as const satisfies Record<
   AutomaticStage,
   { purpose: "welcome" | "followup"; intentKey: string }
