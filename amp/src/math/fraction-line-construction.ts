@@ -192,7 +192,7 @@ export function fractionLineConstruction(
       `The whole from 0 to 1 has length 1. Dividing it into ${b} equal intervals makes each interval $${frac(1, b)}$ long.`,
       unit
         ? `${b - 1} interior ${b === 2 ? "cut makes" : "cuts make"} ${b} intervals. The first interval ends at $${frac(1, b)}$, where $P$ belongs.`
-        : `${a} jumps of $${frac(1, b)}$ reach $${frac(a, b)}${endpoint === `${a}/${b}` ? "" : `=${endpoint.includes("/") ? frac(...(endpoint.split("/").map(Number) as [number, number])) : endpoint}`}$. ${a > b ? `After ${b} jumps, the next jump continues past 1; the count does not restart.` : "Count each jump once, starting at 0."}`,
+        : `${a} jumps of $${frac(1, b)}$ reach $${endpoint.includes("/") ? frac(...(endpoint.split("/").map(Number) as [number, number])) : endpoint}$. ${a > b ? `After ${b} jumps, the next jump continues past 1; the count does not restart.` : "Count each jump once, starting at 0."}`,
       "Tick marks are boundaries. The equal spaces between them measure the fractional lengths.",
     ],
     choiceFeedback: Object.fromEntries(

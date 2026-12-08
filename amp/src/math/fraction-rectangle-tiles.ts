@@ -9,6 +9,10 @@ export const tileFraction = (n: number, d: number) => {
   return d === g ? String(n / g) : `${n / g}/${d / g}`;
 };
 const tex = (n: number, d: number) => `\\frac{${n}}{${d}}`;
+const reducedTex = (n: number, d: number) => {
+  const g = gcd(n, d);
+  return tex(n / g, d / g);
+};
 const mixed = (n: number, d: number) =>
   n < d
     ? tex(n, d)
@@ -167,7 +171,7 @@ export function fractionRectangleTiles(
   ]);
   const options = rows.map(({ factors: [p, q, s, t] }, i) => ({
     id: "abcd"[i]!,
-    label: `$${tex(p!, q!)}\\times${tex(s!, t!)}$`,
+    label: `$${reducedTex(p!, q!)}\\times${reducedTex(s!, t!)}$`,
   }));
   const key = options[rows.findIndex((x) => x.right)]!.id;
   const answers = [
@@ -214,7 +218,7 @@ export function fractionRectangleTiles(
       `There are ${m} columns and ${n} rows: $${m}\\times${n}=${m * n}$ tiles. Adding the edge counts would not count every tile.`,
       `Each tile has area $${tex(1, D)}\\times${tex(1, D)}=${tex(1, D * D)}$ square meter. A square meter measures area, not a length or a count of tiles.`,
       `Multiply the tile count by the area of one tile: $${m * n}\\times${tex(1, D * D)}=${mixed((m * n) / gcd(m * n, D * D), (D * D) / gcd(m * n, D * D))}$ ${m * n === D * D ? "square meter" : "square meters"}.`,
-      `Multiplying the rectangle's sides gives the same area: $${tex(a, b)}\\times${tex(c, d)}=${tex(a * c, b * d)}=${answers[2]!.includes("/") ? tex(...(answers[2]!.split("/").map(Number) as [number, number])) : answers[2]}$.`,
+      `Multiplying the rectangle's sides gives the same area: $${tex(a, b)}\\times${tex(c, d)}=${answers[2]!.includes("/") ? tex(...(answers[2]!.split("/").map(Number) as [number, number])) : answers[2]}$.`,
       `The count ${m * n} is not square meters. Multiplying it by $${tex(1, D)}$ uses a length, not a tile's area. Twice the sum of the sides gives perimeter, the distance around the edge.`,
       ...wrong.map((w) => w.why),
     ],
