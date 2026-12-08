@@ -46,7 +46,13 @@ const ids = [
   ...clauseTemplates.map((t) => t.id),
 ];
 const sample = (id: string, n = 200) =>
-  Array.from({ length: n }, (_, i) => generateProblem(id, `clause-test-${i}`));
+  Array.from({ length: n }, (_, i) =>
+    generateProblem(
+      id,
+      `clause-test-${i}`,
+      clauseEntries[id]?.introducedVersion,
+    ),
+  );
 
 test("clause registration preserves a valid coverage manifest", () => {
   assert.deepEqual(buildCoverageManifest().errors, []);
@@ -75,7 +81,10 @@ test("clause surfaces are deterministic, valid, gradeable and reachable", () => 
     for (const p of sample(id)) {
       generatedProblemSchema.parse(p);
       assert.equal(gradeAnswer(p, p.answer), true, `${id}: ${p.public.prompt}`);
-      assert.deepEqual(p, generateProblem(id, p.public.seed));
+      assert.deepEqual(
+        p,
+        generateProblem(id, p.public.seed, p.public.templateVersion),
+      );
       if (p.variant?.axes?.clause) seen.add(p.variant.axes.clause);
       if (p.public.response.kind === "choice")
         for (const o of p.public.response.options)

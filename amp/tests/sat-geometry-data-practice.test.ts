@@ -78,9 +78,11 @@ test("each family is deterministic, reaches every variant, and has one correct d
   for (const id of ids) {
     const seen = new Set<string>();
     for (const seed of seeds) {
-      const generated = generateProblem(id, seed);
-      assert.deepEqual(generateProblem(id, seed), generated);
       const direct = satGeometryDataCase(id, seed);
+      // The direct case is the published base surface; added tasks have their own revision.
+      const version = metadata.get(id)!.version;
+      const generated = generateProblem(id, seed, version);
+      assert.deepEqual(generateProblem(id, seed, version), generated);
       assert.equal(direct.problem.answer, generated.answer);
       const response = generated.public.response;
       assert.equal(response.kind, "choice");
@@ -371,7 +373,10 @@ test("expected-count surveys state whole numbers of people", () => {
 
 test("both directions: the two equalities agree, and version 1 keeps the old prompt", () => {
   let seen = 0;
-  const seeds = ["audit:54", ...Array.from({ length: 200 }, (_, i) => `both:${i}`)];
+  const seeds = [
+    "audit:54",
+    ...Array.from({ length: 200 }, (_, i) => `both:${i}`),
+  ];
   for (const seed of seeds) {
     const old = generateProblem("independence-test", seed, 1);
     assert.equal(old.public.prompt.includes("Check both directions"), false);

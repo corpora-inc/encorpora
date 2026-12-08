@@ -222,10 +222,10 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Read the center and radius from a standard-form circle equation with a symbolic coordinate",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-equation"],
       limitations:
-        "Template reads centers and radii numerically; item's choices are center-and-radius statements, including a radius-squared trap and a symbolic coordinate.",
+        "The symbolic-center-radius task selects a center-and-radius statement with one real parameter as a center coordinate.",
     },
     {
       section: "Math module 1",
@@ -701,10 +701,10 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Complete the square in a general circle equation to find a non-integer radius",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-equation"],
       limitations:
-        "Same complete-the-square task, but template radii are whole numbers entered numerically; item's radius is a square root chosen from radical choices.",
+        "The expanded-radical-radius task completes both squares, including equations with linear terms on either side, and selects an exact radical radius.",
     },
     {
       section: "Math module 2",
