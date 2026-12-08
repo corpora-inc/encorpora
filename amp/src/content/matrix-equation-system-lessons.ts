@@ -135,28 +135,20 @@ export const matrixEquationSystemFacetMappings: FacetMapping[] = [
     templateId: "system-to-matrix-equation",
     facetId: "matrix-systems.HSA.REI.C.8",
     extent: "partial",
-    rationale:
-      "Enter the coefficient matrix and constant column of a 2×2 system given X and the row order, from aligned systems and systems with one equation rearranged (a term or constant on the other side, terms out of order, a missing unknown), or the sizes of A, X and B for 2 or 3 equations in 2 or 3 unknowns. Does not assess entering a 3×3 system or choosing the order of the unknowns.",
   },
   {
     templateId: "system-to-matrix-equation",
     facetId: "matrix-systems.core",
     extent: "partial",
-    rationale:
-      "Write a 2×2 system as AX = B by entering A and B, and size A, X and B. Does not assess solving with an inverse.",
   },
   {
     templateId: "matrix-equation-reading",
     facetId: "matrix-systems.HSA.REI.C.8",
     extent: "partial",
-    rationale:
-      "Read a 2×2 or 3×3 matrix equation back as its system, one equation or one coefficient (including a 0), name the slip in a student's A and B (transposed rows, constants in A, a moved term's or constant's sign, coefficients out of order, a missing 0), and test a vector X by multiplying out AX. Choices, not written work.",
   },
   {
     templateId: "matrix-equation-reading",
     facetId: "matrix-systems.core",
     extent: "partial",
-    rationale:
-      "Interpret AX = B as a system and test a candidate solution vector by matrix multiplication. Does not assess solving with an inverse.",
   },
 ];

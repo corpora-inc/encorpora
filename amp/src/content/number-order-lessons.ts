@@ -146,14 +146,10 @@ export const numberOrderFacetMappings: FacetMapping[] = [
     templateId: "number-between-bounds",
     facetId: "large-place-value.core",
     extent: "partial",
-    rationale:
-      "Single choice of the value that fits a lower and an upper bound for five-digit and seven-digit numbers, against values below, above and equal to a bound. Does not assess inline-choice sentences, ordering by dragging, or number clues that combine digit conditions.",
   },
   {
     templateId: "true-comparison-statement",
     facetId: "large-place-value.core",
     extent: "partial",
-    rationale:
-      "Single choice of the true statement among four pair comparisons of five to nine digit numbers, or of the correct order of three numbers of seven to nine digits. Does not assess words for numbers, number clues, or comparing a number with an expanded form.",
   },
 ];

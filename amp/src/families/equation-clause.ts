@@ -201,7 +201,8 @@ const pack = formatLessons([
     principle:
       "For $px + q = ax + b$: $a = p$ and $b ≠ q$ gives no solution; $a = p$ and $b = q$ gives infinitely many; $a ≠ p$ gives exactly one. Equivalent expressions have the same $a$ and $b$.",
     example: {
-      prompt: "Complete $4x + 3 =$ ____ for no solution, every solution, and one solution.",
+      prompt:
+        "Complete $4x + 3 =$ ____ for no solution, every solution, and one solution.",
       steps: [
         "$4x + 5$ has the same $x$-count and a different plain number: no solution.",
         "$4x + 3$, or $2(2x + 1) + 1$, matches the left side: every solution.",
@@ -240,11 +241,13 @@ const pack = formatLessons([
       "Reject a point that sits on only one.",
       "Substitute the crossing into both equations.",
     ],
-    watch: "One equation is not the system. Equal coordinates are not what a crossing means.",
+    watch:
+      "One equation is not the system. Equal coordinates are not what a crossing means.",
     principle:
       "A solution of a system is a pair that satisfies every equation. On the graph, that pair is the intersection and no other labeled point.",
     example: {
-      prompt: "$P$ is on line 1 only, $Q$ is the crossing, and $R$ is on line 2 only. Which point solves the system?",
+      prompt:
+        "$P$ is on line 1 only, $Q$ is the crossing, and $R$ is on line 2 only. Which point solves the system?",
       steps: [
         "$Q$ is on both lines.",
         "$P$ makes only the first equation true, and $R$ makes only the second true.",
@@ -324,11 +327,13 @@ const pack = formatLessons([
       "Read $x$ and $y$ to the nearest half unit.",
       "Check you did not swap the coordinates.",
     ],
-    watch: "The $y$-intercept of one line is where that line starts, not where the lines meet.",
+    watch:
+      "The $y$-intercept of one line is where that line starts, not where the lines meet.",
     principle:
       "The estimate is a half-unit pair within 0.25 of the exact intersection, and no other choice is within 0.5 of it.",
     example: {
-      prompt: "Two lines cross near (2.5, 2.5). Which pair is the best estimate?",
+      prompt:
+        "Two lines cross near (2.5, 2.5). Which pair is the best estimate?",
       steps: [
         "The crossing is between the grid lines, closer to (2.5, 2.5) than to a corner.",
         "(0, 1) is an intercept, not the crossing.",
@@ -371,7 +376,8 @@ const pack = formatLessons([
     principle:
       "If a solution exists, it equals the number the reversible steps reach. Substituting that number into the original equation shows it works. A false number statement means no solution exists.",
     example: {
-      prompt: "Suppose $3(x − 2) = 2x + 1$, and the chain reaches $x = 7$. What finishes the argument?",
+      prompt:
+        "Suppose $3(x − 2) = 2x + 1$, and the chain reaches $x = 7$. What finishes the argument?",
       steps: [
         "The opening line assumes a solution exists.",
         "Substitute 7: 3(5) = 15 and 2(7) + 1 = 15, so 7 works.",
@@ -409,7 +415,8 @@ const pack = formatLessons([
       "Add those terms to $E2$, including the right side.",
       "Check that one variable cancelled and that subtracting $k\\cdot E1$ returns $E2$.",
     ],
-    watch: "Forgetting to multiply the right side by $k$ makes a different equation.",
+    watch:
+      "Forgetting to multiply the right side by $k$ makes a different equation.",
     principle:
       "If a pair satisfies $E1$ and $E2$, it satisfies $k\\cdot E1$ and therefore $E2 + k\\cdot E1$. Subtracting $k\\cdot E1$ recovers $E2$, so the systems have the same solutions. At a solution, the new left side equals $f + kc$.",
     example: {
@@ -422,10 +429,7 @@ const pack = formatLessons([
       answer: "$9x = 18$",
     },
     methodTitle: "Scale, then add",
-    methodText: [
-      "Scale both sides of $E1$.",
-      "Add to both sides of $E2$.",
-    ],
+    methodText: ["Scale both sides of $E1$.", "Add to both sides of $E2$."],
     formal:
       "$E2 + k\\cdot E1$ has left side $(d + ka)x + (e + kb)y$ and right side $f + kc$. Choosing $k$ so one coefficient is zero eliminates that variable. The step reverses by subtracting $k\\cdot E1$.",
     pitfalls: [
@@ -452,71 +456,51 @@ export const family = {
       templateId: "variable-role-pair",
       facetId: "simple-inequalities.context-inequality",
       extent: "partial",
-      rationale:
-        "Tell a letter fixed by one fact from a letter that names every number allowed by at least, at most, more than, or fewer than. Does not assess solving a two-step inequality.",
     },
     {
       templateId: "arithmetic-algebra-compare",
       facetId: "two-step-equations.story-solve",
       extent: "partial",
-      rationale:
-        "Undo a two-step fee-and-rate story, then match those operations to both sides of its equation. Does not assess a balance model.",
     },
     {
       templateId: "fee-budget-number-line",
       facetId: "linear-inequalities.core",
       extent: "partial",
-      rationale:
-        "Choose the number line for a fee plus a rate compared with a budget: boundary, open or filled circle, and ray. Does not assess an exact algebraic solution set.",
     },
     {
       templateId: "fee-budget-meaning",
       facetId: "linear-inequalities.affine-solution-set",
       extent: "partial",
-      rationale:
-        "Read a fee-plus-rate inequality as a whole-number count, moving a non-whole boundary into the ray. Does not assess graphing the ray.",
     },
     {
       templateId: "equation-make-example",
       facetId: "linear-equations.core",
       extent: "partial",
-      rationale:
-        "Complete a right side so a linear equation has no solution, infinitely many solutions, or exactly one. Does not assess solving for x.",
     },
     {
       templateId: "system-intersection-reason",
       facetId: "linear-systems.ordered-pair-solutions",
       extent: "partial",
-      rationale:
-        "Choose the intersection as the pair that satisfies both equations, and reject a point on only one line. Does not assess solving the system algebraically.",
     },
     {
       templateId: "system-line-points",
       facetId: "linear-systems.core",
       extent: "partial",
-      rationale:
-        "Plot two lattice points on the first line of a system. Does not assess the intersection or the second line.",
     },
     {
       templateId: "system-crossing-estimate",
       facetId: "linear-systems.ordered-pair-solutions",
       extent: "partial",
-      rationale:
-        "Estimate the intersection of two graphed lines to the nearest half unit. Does not assess an exact algebraic solution.",
     },
     {
       templateId: "assume-solution-check",
       facetId: "equation-reasoning.justify-steps",
       extent: "partial",
-      rationale:
-        "Name the opening assumption of a linear solution, what the chain forces, and the substitution check that finishes it. Does not assess naming each equality property.",
     },
     {
       templateId: "scaled-elimination",
       facetId: "elimination-proof.HSA.REI.C.5",
       extent: "partial",
-      rationale:
-        "Add a chosen multiple of one equation to the other and explain why the new system has the same solutions. Does not assess solving for both variables.",
     },
   ],
   archetypeLinks: {

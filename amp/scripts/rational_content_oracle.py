@@ -70,7 +70,7 @@ def check_manifest(record):
             'Complex fractions must align to 7.NS.A.3')
     expected = set(FACETS.items())
     require(record['coverageValid'] and own_pairs(record['mappings'], expected), 'Missing rational facet mappings')
-    require(all(m['extent'] == 'partial' and m['rationale'].strip() for m in record['mappings']),
+    require(all(m['extent'] == 'partial' for m in record['mappings']),
             'Unsupported complete rational coverage claim')
     require(own_pairs(record['bindings'], expected)
             and all(m['skillId'] == SKILLS[m['templateId']] and not m['independentlyReviewed'] for m in record['bindings']),

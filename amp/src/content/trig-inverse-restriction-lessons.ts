@@ -192,42 +192,30 @@ export const trigInverseRestrictionFacetMappings: FacetMapping[] = [
     templateId: "trig-restriction-domain",
     facetId: "inverse-trigonometry.HSF.TF.B.6",
     extent: "partial",
-    rationale:
-      "Choose a non-conventional interval on which sine, cosine or tangent is monotonic and onto its range, rejecting half a piece, a piece that turns or crosses an asymptote and a full period, or name the conventional restriction behind arcsin, arccos or arctan. Does not assess proving monotonicity.",
   },
   {
     templateId: "trig-restriction-domain-graph",
     facetId: "inverse-trigonometry.HSF.TF.B.6",
     extent: "partial",
-    rationale:
-      "Choose, from four graphs of sine, cosine or tangent each highlighting an interval, the piece that is monotonic and reaches the whole range. Does not assess drawing the restriction.",
   },
   {
     templateId: "trig-one-to-one-intervals",
     facetId: "inverse-trigonometry.HSF.TF.B.6",
     extent: "partial",
-    rationale:
-      "Select every interval on which sine or cosine is one-to-one, rejecting intervals of length π that contain a turning point, a full period and intervals that turn inside. Tangent is left out because every interval in its domain is one-to-one.",
   },
   {
     templateId: "restricted-trig-inverse",
     facetId: "inverse-trigonometry.HSF.TF.B.6",
     extent: "partial",
-    rationale:
-      "Construct the inverse of sine, cosine or tangent restricted to a conventional or non-conventional interval: its direction, the inverse's domain and range, and an exact inverse value at a special value, among the conventional value, other solutions, coterminal values and the opposite. Does not assess graphing the inverse.",
   },
   {
     templateId: "restricted-trig-inverse",
     facetId: "inverse-trigonometry.core",
     extent: "partial",
-    rationale:
-      "Interpret an inverse trigonometric function as the inverse of a restriction and evaluate it on that restricted range. Does not assess compositions.",
   },
   {
     templateId: "trig-inverse-why-restrict",
     facetId: "inverse-trigonometry.HSF.TF.B.6",
     extent: "partial",
-    rationale:
-      "Choose why a trigonometric function on its whole domain has no inverse, find the flaw in a claim that an inverse trigonometric value has two values, and choose the fact (monotonic versus onto) that justifies a step in building the inverse. Does not assess an explanation written freely.",
   },
 ];

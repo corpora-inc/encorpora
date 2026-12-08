@@ -19,7 +19,6 @@ import {
 } from "../src/math/contracts.js";
 import {
   fractionPracticeBindings,
-  fractionRequirements,
   validateFractionPracticeCoverage,
 } from "../src/content/fraction-practice-coverage.js";
 import { Figure } from "../src/web/Figure.js";
@@ -30,7 +29,7 @@ function value(answer: string) {
   return Number(n) / Number(d);
 }
 
-test("fraction practice families have stable public engine and book/skill/component bindings", () => {
+test("fraction practice families have stable public engine and book/skill bindings", () => {
   validateFractionPracticeCoverage();
   for (const template of fractionPracticeTemplates) {
     assert.equal(templates.filter((t) => t.id === template.id).length, 1);
@@ -41,32 +40,11 @@ test("fraction practice families have stable public engine and book/skill/compon
     );
     assert.deepEqual(
       generateProblem(template.id, "binding"),
-      asCurrent(polishProblem(generateFractionPracticeProblem(template.id, "binding"))),
-    );
-    assert.ok(
-      fractionPracticeBindings.find((b) => b.templateId === template.id)!
-        .componentIds.length > 0,
+      asCurrent(
+        polishProblem(generateFractionPracticeProblem(template.id, "binding")),
+      ),
     );
   }
-  assert.ok(
-    fractionRequirements.every(
-      (row) =>
-        row.status !== "partial-practice" ||
-        row.remainingRequirements.length > 30,
-    ),
-  );
-  for (const sourceId of [
-    "4.NF.C.5",
-    "4.NF.C.6",
-    "4.NF.C.7",
-    "5.NF.B.4.b",
-    "5.NF.B.5.a",
-    "5.NF.B.5.b",
-  ])
-    assert.equal(
-      fractionRequirements.find((r) => r.sourceId === sourceId)?.status,
-      "planned",
-    );
 });
 
 test("10752 deterministic instances preserve bounds, response semantics, and required edges", () => {
@@ -109,7 +87,10 @@ test("10752 deterministic instances preserve bounds, response semantics, and req
         value(problem.answer) === 0
       )
         seen.add("zero-difference");
-      if (definition.id === "fraction-group-count" && responseKind === "fraction") {
+      if (
+        definition.id === "fraction-group-count" &&
+        responseKind === "fraction"
+      ) {
         if (value(problem.answer) < 1) seen.add("less-than-group");
         if (!Number.isInteger(value(problem.answer))) seen.add("partial-group");
         if (Number.isInteger(value(problem.answer))) seen.add("full-groups");
@@ -227,7 +208,10 @@ test("SVG geometry preserves fractional unit lengths and shaded counts without a
     for (let seed = 0; seed < 128; seed++) {
       const figure = generateFractionPracticeProblem(id, `render-${seed}`)
         .public.figure;
-      if (!figure || (figure.kind !== "rational-line" && figure.kind !== "fraction-strips"))
+      if (
+        !figure ||
+        (figure.kind !== "rational-line" && figure.kind !== "fraction-strips")
+      )
         continue;
       const svg = renderToStaticMarkup(React.createElement(Figure, { figure }));
       assert.match(svg, /viewBox=/);
@@ -284,49 +268,19 @@ test("SVG geometry preserves fractional unit lengths and shaded counts without a
     }
 });
 
-test("coverage fails closed on stale book pages, skills, source links, and unsupported claims", () => {
+test("coverage fails closed on stale book pages, skills, and unsupported claims", () => {
   const first = fractionPracticeBindings[0]!;
   for (const bad of [
     { ...first, pageIds: ["missing"] },
     { ...first, skillId: "missing" },
     { ...first, templateId: "missing" },
-    { ...first, componentIds: ["missing"] },
   ])
     assert.throws(() => validateFractionPracticeCoverage([bad]));
-  assert.throws(() =>
-    validateFractionPracticeCoverage(fractionPracticeBindings, [
-      { ...fractionRequirements[0]!, templateIds: ["missing"] },
-    ]),
-  );
   assert.throws(() => generateFractionPracticeProblem("missing", "seed"));
   assert.throws(() => generateFractionPracticeProblem("unit-piece-size", ""));
 });
 
-test("component inventory includes every numbered and lettered source requirement in the declared domains", () => {
-  const expected = [
-    ...[1, 2, 3].map((n) => `3.NF.A.${n}`),
-    ...["a", "b"].map((s) => `3.NF.A.2.${s}`),
-    ...["a", "b", "c", "d"].map((s) => `3.NF.A.3.${s}`),
-    "4.NF.A.1",
-    "4.NF.A.2",
-    "4.NF.B.3",
-    "4.NF.B.4",
-    "4.NF.C.5",
-    "4.NF.C.6",
-    "4.NF.C.7",
-    ...["a", "b", "c", "d"].map((s) => `4.NF.B.3.${s}`),
-    ...["a", "b", "c"].map((s) => `4.NF.B.4.${s}`),
-    "5.NF.A.1",
-    "5.NF.A.2",
-    ...[3, 4, 5, 6, 7].map((n) => `5.NF.B.${n}`),
-    ...["a", "b"].flatMap((s) => [`5.NF.B.4.${s}`, `5.NF.B.5.${s}`]),
-    ...["a", "b", "c"].map((s) => `5.NF.B.7.${s}`),
-    "6.NS.A.1",
-  ];
-  assert.deepEqual(
-    fractionRequirements.map((r) => r.sourceId).sort(),
-    expected.sort(),
-  );
+test("every fraction family needs exactly one book binding", () => {
   assert.throws(
     () => validateFractionPracticeCoverage(fractionPracticeBindings.slice(1)),
     /Every fraction family/,

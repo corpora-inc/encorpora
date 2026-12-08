@@ -47,7 +47,6 @@ export interface FacetMapping {
   templateId: string;
   facetId: string;
   extent: "partial" | "complete";
-  rationale: string;
 }
 export interface CoverageBook {
   id: string;
@@ -269,7 +268,6 @@ export function buildCoverageManifest(input: CoverageInput = {}) {
     if (
       !template ||
       facetOwner.get(mapping.facetId) !== template.skillId ||
-      !mapping.rationale.trim() ||
       !["partial", "complete"].includes(mapping.extent)
     ) {
       errors.push(`Invalid facet mapping: ${key}`);

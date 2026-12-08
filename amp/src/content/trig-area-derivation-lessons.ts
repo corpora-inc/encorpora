@@ -142,21 +142,15 @@ export const trigAreaDerivationFacetMappings: FacetMapping[] = [
     templateId: "trig-area-auxiliary-line",
     facetId: area,
     extent: "partial",
-    rationale:
-      "Places the foot of the perpendicular from a vertex to the line of the opposite side on a lattice grid, inside the base for an acute given angle and on its extension for an obtuse one, and connects that height to b sin C. The base line is horizontal or vertical; the learner does not draw the segment freehand or choose the vertex.",
   },
   {
     templateId: "trig-area-derivation-fill",
     facetId: area,
     extent: "partial",
-    rationale:
-      "Completes every line of the derivation of A = ½ab sin C from a drawn height: the base, the sine ratio in the right triangle, the height and the area, and for an obtuse angle where the foot lies, the supplement and why its sine is sin C. Symbolic and numeric givens, varied letters and vertex. Lines are chosen from options, not written from a blank page.",
   },
   {
     templateId: "trig-area-derivation-reasoning",
     facetId: area,
     extent: "partial",
-    rationale:
-      "Chooses the auxiliary line that makes the derivation work (acute and obtuse), finds the first wrong line among eight flawed derivations, chooses the justification of h = b sin C, judges which obtuse-case argument is complete, and explains why the height from the given angle's vertex does not use that angle. Recognition and judgment, not free writing.",
   },
 ];

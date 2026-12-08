@@ -156,7 +156,6 @@ test("templates, lessons, methods, principles and facet mappings are registered"
     assert.ok(mapping.length >= 1, `${id} facet mapping`);
     for (const m of mapping) {
       assert.equal(m.extent, "partial", `${id} ${m.facetId} extent`);
-      assert.match(m.rationale, /Does not assess/, `${id} ${m.facetId}`);
     }
   }
 });
@@ -626,7 +625,11 @@ test("grade 7 compound variants list the space, the event, and a simulation rule
     assert.equal(old.public.templateVersion, 1);
     assert.equal(old.variant, undefined);
     for (const marker of markers)
-      assert.equal(old.public.prompt.includes(marker), false, old.public.prompt);
+      assert.equal(
+        old.public.prompt.includes(marker),
+        false,
+        old.public.prompt,
+      );
   }
   const closed: Record<string, number> = {
     "tails or a 6": 7,
@@ -724,7 +727,10 @@ test("grade 7 compound variants list the space, the event, and a simulation rule
           digits,
           Array.from({ length: width }, (_, i) => i),
         );
-        assert.match(correct, new RegExp(`The estimate is ${hits}/${trialCount}\\.`));
+        assert.match(
+          correct,
+          new RegExp(`The estimate is ${hits}/${trialCount}\\.`),
+        );
       } else if (prompt.includes("all 3 children")) {
         const hits = trials.filter((row) =>
           [...row].every((digit) => Number(digit) % 2 === 0),
@@ -755,7 +761,10 @@ test("pattern pairs always have three distinct wrong options, even when matching
   for (let i = 0; i < 4000; i++) {
     const seed = i < 200 ? `gate-legacy:${i}` : `pair:${i}`;
     const problem = generateProblem("pattern-pair-relationship", seed);
-    const labels = (problem.public.response as { options?: { label: string }[] }).options?.map((o) => o.label) ?? [];
+    const labels =
+      (
+        problem.public.response as { options?: { label: string }[] }
+      ).options?.map((o) => o.label) ?? [];
     if (labels.length) assert.equal(new Set(labels).size, labels.length, seed);
   }
 });

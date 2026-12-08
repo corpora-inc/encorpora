@@ -437,10 +437,7 @@ test("quadratic form conversion keeps the function equal and reveals the stated 
       };
       assert.equal(model.a * model.r1 * model.r2, model.start);
       assert.equal((model.r1 + model.r2) / 2, model.time);
-      assert.equal(
-        -model.a * ((model.r2 - model.r1) / 2) ** 2,
-        model.extreme,
-      );
+      assert.equal(-model.a * ((model.r2 - model.r1) / 2) ** 2, model.extreme);
       assert.equal(2 * model.time, model.mirror);
       assert.ok(!prompt.includes(correct), prompt);
       const shown = [
@@ -573,7 +570,6 @@ test("each requirement-gap template has a bound lesson, a facet mapping in its o
         m.facetId.startsWith(`${template.skillId}.`),
         `${id} ${m.facetId}`,
       );
-      assert.match(m.rationale, /does not assess/i);
     }
   }
 });

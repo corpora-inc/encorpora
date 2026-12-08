@@ -30,15 +30,11 @@ export const family = {
       templateId: "exhibit-same-perimeter",
       facetId: "area-perimeter-models.composite-formulas",
       extent: "partial",
-      rationale:
-        "Give a different whole-number rectangle with the same perimeter as the one shown, and give its area. Does not assess composite figures or a missing side of an L.",
     },
     {
       templateId: "exhibit-same-area",
       facetId: "area-perimeter-models.composite-formulas",
       extent: "partial",
-      rationale:
-        "Give a different whole-number rectangle with the same area as the one shown, and give its perimeter. Does not assess fractional side lengths.",
     },
   ],
 } satisfies ContentFamily;

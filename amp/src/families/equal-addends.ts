@@ -24,8 +24,6 @@ export const family = {
       templateId: "array-equal-addends-equation",
       facetId: "arrays.core",
       extent: "complete",
-      rationale:
-        "Builds arrays up to 5 by 5 and writes equal-addend sums for rows or columns, with exact totals.",
     },
   ],
 } satisfies ContentFamily;

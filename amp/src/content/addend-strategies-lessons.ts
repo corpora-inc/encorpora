@@ -241,56 +241,40 @@ export const addendStrategiesFacetMappings: FacetMapping[] = [
     templateId: "turn-around-fact",
     facetId: "turn-around-facts.core",
     extent: "partial",
-    rationale:
-      "Choosing the turnaround of a known addition fact, written sum-last or sum-first, against whole-as-part and sign-swap sentences, and choosing the true sentence when a take-away turnaround is offered. It does not ask the learner to subtract by a property.",
   },
   {
     templateId: "turn-around-sum",
     facetId: "turn-around-facts.core",
     extent: "partial",
-    rationale:
-      "Entering the sum of a known fact's addends in the other order, with both orders drawn as counters. Addends 1 to 9 with sums to 17; doubles are excluded because they have no turnaround.",
   },
   {
     templateId: "make-ten-grouping",
     facetId: "three-addends.core",
     extent: "partial",
-    rationale:
-      "Choosing the pair of three addends that makes ten, with the pair in any of the three positions, or choosing the three-addend sum that contains a pair to ten among near-miss, double and no-pair sums. It does not assess the total.",
   },
   {
     templateId: "make-ten-step",
     facetId: "three-addends.core",
     extent: "partial",
-    rationale:
-      "Entering the box in a three-addend sum rewritten with its ten: the addend left over when 10 is written, or 10 when the left-over addend is written. Totals 11 to 19.",
   },
   {
     templateId: "array-add-rows-total",
     facetId: "arrays.core",
     extent: "partial",
-    rationale:
-      "Entering the number of dots in an array of up to 5 rows and 5 columns by adding equal rows, finishing a shown sum of equal rows or columns, or adding rows hidden under a card. It does not ask for an equation.",
   },
   {
     templateId: "equal-addends-match",
     facetId: "arrays.core",
     extent: "partial",
-    rationale:
-      "Choosing the equal-addends equation for an array's rows against adding the two dimensions, the wrong number of addends and a wrong sum. Choosing stands in for writing the equation, which it does not assess.",
   },
   {
     templateId: "equal-addends-array",
     facetId: "arrays.core",
     extent: "partial",
-    rationale:
-      "Choosing the array whose rows match a shown sum of equal addends against arrays with a row too many or too few, rows of the wrong length, or the same number for rows and row length.",
   },
   {
     templateId: "equal-addends-select",
     facetId: "arrays.core",
     extent: "partial",
-    rationale:
-      "Selecting both equal-addends equations for an array, by rows and by columns, against adding the two dimensions and a square of the row length. The response shows that two are to be chosen.",
   },
 ];

@@ -18,6 +18,4 @@ export const exponentialFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale:
-    "Items give exact tables, graphs, stories or symbolic expressions and ask for an exact value or a choice. Building models from data, interpreting parameters in writing and modeling with technology require separate assessment.",
 }));

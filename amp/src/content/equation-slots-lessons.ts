@@ -739,105 +739,75 @@ export const equationSlotsFacetMappings: readonly FacetMapping[] = [
     templateId: "booth-equation-slots",
     facetId: "two-step-equations.story-equation",
     extent: "partial",
-    rationale:
-      "Complete $an+c=t$ or $an-c=t$ for a story with a rate and a one-time fee or discount by choosing the rate, the operation, the one-time amount and the total, in either order. Does not assess solving the equation, equations with parentheses, or building the equation by dragging.",
   },
   {
     templateId: "budget-inequality-slots",
     facetId: "simple-inequalities.context-inequality",
     extent: "partial",
-    rationale:
-      "Complete $k+s \; \\square \; L$ for spending within a budget or saving toward a goal by choosing the known amount, one of the four symbols from at-most, less-than, at-least or more-than wording, and the limit. Does not assess solving or graphing the inequality, or negative coefficients.",
   },
   {
     templateId: "unit-fraction-division-slots",
     facetId: "unit-fraction-division.core",
     extent: "partial",
-    rationale:
-      "Complete the division of a unit fraction by a whole number, of a whole number by a unit fraction, or the denominator of a shared unit fraction, by choosing numbers of the equation. Does not assess non-unit fractions, mixed numbers, or drawing a model.",
   },
   {
     templateId: "array-division-slots",
     facetId: "division-facts.related-facts",
     extent: "partial",
-    rationale:
-      "Complete a division equation for an array of at most 12 rows and 9 columns, finding either the number of rows or the number in a row. Does not assess arrays shown as drawings, remainders, or division beyond 100.",
   },
   {
     templateId: "story-operations-slots",
     facetId: "multiplicative-stories.operation-model",
     extent: "partial",
-    rationale:
-      "Choose the two operations of an equation for equal groups plus extras, equal groups with some removed, or three factors, with one choice of operations giving the total. Does not assess division stories with remainders, solving unknown-factor equations, or building the equation by dragging.",
   },
   {
     templateId: "delivery-operations-slots",
     facetId: "multi-operation-stories.core",
     extent: "partial",
-    rationale:
-      "Choose three operations for a start amount with two additions and a removal, or one addition and two removals, or a removal followed by two additions, with a unique choice giving the total. Does not assess writing the equation without a given order of numbers, or reasonableness checks.",
   },
   {
     templateId: "table-equation-slots",
     facetId: "dependent-variables.equation-from-table-graph",
     extent: "partial",
-    rationale:
-      "Complete $y=ax\\pm b$ for a table of four or five pairs by choosing the multiplier, the sign and the constant. Does not assess equations from graphs, tables with fractions, or choosing which variable depends on the other.",
   },
   {
     templateId: "rule-table-fill-slots",
     facetId: "rule-patterns.number-rule-terms",
     extent: "partial",
-    rationale:
-      "Choose two outputs and two inputs of a table for $y=x+k$, $y=x-k$ or $y=kx$ with whole numbers. Does not assess two-operation rules, fractional rules, or describing the pattern in words.",
   },
   {
     templateId: "unit-price-sentence-slots",
     facetId: "unit-rates.whole-quantity-unit-rates",
     extent: "partial",
-    rationale:
-      "Complete the sentence total cost divided by number of pairs equals price per pair by choosing three numbers, in whole dollars or dollars and cents. Does not assess comparing two unit prices, unit rates with fractions, or other units of measure.",
   },
   {
     templateId: "cylinder-volume-slots",
     facetId: "curved-solid-volume.cylinder-volume",
     extent: "partial",
-    rationale:
-      "Complete $V=\\pi\\times r\\times r\\times h$ by choosing the radius twice and the height for a pool given by diameter or radius. Does not assess evaluating the volume, cones and spheres, or unit conversions.",
   },
   {
     templateId: "dilation-rule-slots",
     facetId: "dilations-similarity.origin-dilations",
     extent: "partial",
-    rationale:
-      "Complete $(x,y)\\to(kx,ky)$ from a vertex and its image under a dilation centered at the origin, for scale factors 2 to 5 and $\\frac{1}{2}$ to $\\frac{1}{4}$, by choosing both multipliers. Does not assess dilations with another center, negative scale factors, or drawing the image.",
   },
   {
     templateId: "transformation-rule-slots",
     facetId: "rigid-motions.coordinate-images",
     extent: "partial",
-    rationale:
-      "Match two or three of six transformations about the origin (three reflections, three rotations) to coordinate rules from a bank of five. Does not assess translations, composition of transformations, or finding the image of a given figure.",
   },
   {
     templateId: "exponent-quotient-slots",
     facetId: "exponent-laws.same-base-quotient",
     extent: "partial",
-    rationale:
-      "Choose the coefficient and the exponent of a quotient of two terms with the same base, with a negative or positive result. Does not assess several bases, powers of powers, or writing the result with positive exponents.",
   },
   {
     templateId: "square-root-solutions-slots",
     facetId: "quadratic-equations.core",
     extent: "partial",
-    rationale:
-      "Choose the lesser and the greater solution of $(x\\pm h)^2=k^2$ for a perfect square $k^2$. Does not assess irrational solutions, equations that need expanding first, or complex solutions.",
   },
   {
     templateId: "function-shift-sentence",
     facetId: "quadratic-graphs.translations",
     extent: "partial",
-    rationale:
-      "Complete a sentence that describes $g(x)=f(x\\mp h)\\pm k$ by choosing the horizontal and vertical directions and distances. Does not assess drawing the translated graph, stretches or reflections, or a specific parent function.",
   },
 ];

@@ -783,7 +783,6 @@ test("every family has a method, principle, lesson, one partial facet mapping an
     const mappings = actualFacetMappings.filter((m) => m.templateId === t.id);
     assert.equal(mappings.length, 1, `${t.id} facet mapping`);
     assert.equal(mappings[0]!.extent, "partial");
-    assert.match(mappings[0]!.rationale, /Does not assess/);
     assert.ok(templateArchetypes[t.id]?.length, `${t.id} archetype`);
     const lesson = problemLesson(
       t.id,

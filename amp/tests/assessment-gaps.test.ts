@@ -99,6 +99,9 @@ test("general learning blends editorial importance and assessment emphasis witho
   assert.equal(weights["linear-equations"], 6);
   assert.equal(weights["geometry-constructions"], 1.5);
   assert.equal(weights["complex-numbers"], 1.5);
+  // 2026-12-07.1: emphasis moved toward released-question shares.
+  assert.equal(weights["exponential-logarithmic"], 5);
+  assert.equal(weights["rational-algebra"], 2.5);
   assert.equal(objectiveExposureWeights(0)["geometry-constructions"], 2);
   assert.equal(objectiveExposureWeights(1)["geometry-constructions"], 1);
   assert.throws(() => objectiveExposureWeights(-1));

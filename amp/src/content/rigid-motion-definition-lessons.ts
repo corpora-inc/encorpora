@@ -131,42 +131,30 @@ export const rigidMotionDefinitionFacetMappings: FacetMapping[] = [
     templateId: "rigid-motion-definition-select",
     facetId: "transformation-invariants.HSG.CO.A.4",
     extent: "partial",
-    rationale:
-      "Choose the definition of a reflection, rotation or translation against incomplete or wrong ones, add the condition a drawn counterexample fails, or name the motion a definition describes. Does not assess writing a definition freely.",
   },
   {
     templateId: "rigid-motion-definition-check",
     facetId: "transformation-invariants.HSG.CO.A.4",
     extent: "partial",
-    rationale:
-      "Test a claimed image on a coordinate plane against both conditions in the definition of a reflection, a rotation of 90, 180 or 270 degrees, or a translation, and decide whether it is the image. Does not assess writing a definition.",
   },
   {
     templateId: "rigid-motion-definition-slots",
     facetId: "transformation-invariants.HSG.CO.A.4",
     extent: "partial",
-    rationale:
-      "Complete the definition of a reflection, rotation or translation, choosing each part (fixed points, perpendicular bisector, circle, angle vertex and direction, parallel and equal segments) from the figure's marks. Does not assess writing a definition freely.",
   },
   {
     templateId: "rigid-motion-definition-select",
     facetId: "transformation-invariants.core",
     extent: "partial",
-    rationale:
-      "Recognize and repair definitions of the three rigid motions. Physical or drawn constructions remain unassessed.",
   },
   {
     templateId: "rigid-motion-definition-check",
     facetId: "transformation-invariants.core",
     extent: "partial",
-    rationale:
-      "Verify a claimed image against the definition of a rigid motion with coordinates. Physical or drawn constructions remain unassessed.",
   },
   {
     templateId: "rigid-motion-definition-slots",
     facetId: "transformation-invariants.core",
     extent: "partial",
-    rationale:
-      "Assemble the definitions of the three rigid motions from their parts. Physical or drawn constructions remain unassessed.",
   },
 ];

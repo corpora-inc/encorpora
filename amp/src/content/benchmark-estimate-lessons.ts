@@ -89,7 +89,5 @@ export const benchmarkEstimateFacetMappings: FacetMapping[] = [
     templateId: "benchmark-fraction-estimate",
     facetId: "fraction-addition.core",
     extent: "partial",
-    rationale:
-      "Single choice of an estimate to 0, one half, 1, one and a half or 2 for a sum, a difference or the amount left, from fractions within a tenth of a benchmark with denominators 7 to 12. Does not assess exact sums with unlike denominators, mixed numbers, or explaining why an estimate is reasonable.",
   },
 ];

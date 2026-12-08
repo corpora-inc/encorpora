@@ -243,28 +243,20 @@ export const oneStepResultFacetMappings: FacetMapping[] = [
     templateId: "equation-after-one-step",
     facetId: "two-step-equations.core",
     extent: "partial",
-    rationale:
-      "Choice of the equation after one inverse step on a constant, a grouped factor or a fraction coefficient, with each wrong option a real slip. Does not assess solving to a value, constructing an equation or a typed intermediate equation.",
   },
   {
     templateId: "expression-after-first-step",
     facetId: "numerical-expressions.core",
     extent: "partial",
-    rationale:
-      "Choice of the expression after the first step of the order of operations for a decimal expression with a bracketed product, and of the first line with a mistake in a shown four-line simplification. Does not assess evaluating to a final value, exponents or a typed expression.",
   },
   {
     templateId: "factor-out-choice",
     facetId: "expression-properties.core",
     extent: "partial",
-    rationale:
-      "Choice of the equivalent expression after a stated positive or negative integer is factored out of a two-term or three-term linear expression with integer coefficients. Does not assess finding the greatest common factor, fractional factors or typed factoring.",
   },
   {
     templateId: "step-reason-table",
     facetId: "equation-reasoning.justify-steps",
     extent: "partial",
-    rationale:
-      "Choice of the list of properties justifying each line of a shown linear equation solution (two-step, fraction coefficient, distribute first). Does not assess writing the justification, variables on both sides or any written explanation.",
   },
 ];

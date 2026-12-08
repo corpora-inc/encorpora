@@ -518,117 +518,85 @@ export const grade4FractionsDecimalsFacetMappings: FacetMapping[] = [
     templateId: "fraction-decompositions-select",
     facetId: "like-fraction-addition.decompose-and-story",
     extent: "partial",
-    rationale:
-      "Selects every sum with one denominator that matches a shaded fraction, including a sum of unit fractions and amounts greater than one.",
   },
   {
     templateId: "like-fraction-sum-story",
     facetId: "like-fraction-addition.decompose-and-story",
     extent: "partial",
-    rationale:
-      "Adds two fractions of one whole in a length, volume, or time story, including sums greater than 1.",
   },
   {
     templateId: "like-fraction-missing-part",
     facetId: "like-fraction-addition.decompose-and-story",
     extent: "partial",
-    rationale: "Finds one missing addend in a like-denominator equation.",
   },
   {
     templateId: "like-fraction-difference",
     facetId: "like-fraction-addition.decompose-and-story",
     extent: "partial",
-    rationale:
-      "Subtracts two fractions of one length with the same denominator.",
   },
   {
     templateId: "mixed-fraction-sum",
     facetId: "mixed-numbers.add-subtract",
     extent: "partial",
-    rationale:
-      "Adds mixed numbers that share a denominator, including sums that regroup.",
   },
   {
     templateId: "mixed-fraction-difference",
     facetId: "mixed-numbers.add-subtract",
     extent: "partial",
-    rationale: "Subtracts mixed numbers that share a denominator and regroup.",
   },
   {
     templateId: "unit-fraction-multiple-blanks",
     facetId: "fraction-times-whole.unit-multiple",
     extent: "partial",
-    rationale:
-      "Writes a fraction as copies of a unit fraction and a product as copies of that unit fraction.",
   },
   {
     templateId: "whole-times-fraction",
     facetId: "fraction-times-whole.unit-multiple",
     extent: "partial",
-    rationale:
-      "Finds the product of a whole number and a fraction in a measurement story.",
   },
   {
     templateId: "equivalent-fractions-number-line",
     facetId: "fraction-equivalence.number-line-and-identity",
     extent: "partial",
-    rationale:
-      "Selects at least three denominator names for one point on a number line, including points greater than 1.",
   },
   {
     templateId: "equivalent-numerator",
     facetId: "fraction-equivalence.number-line-and-identity",
     extent: "partial",
-    rationale:
-      "Builds a fraction that names the same amount by multiplying the numerator and the denominator by the same whole number.",
   },
   {
     templateId: "compare-fractions-symbol-blanks",
     facetId: "fraction-comparison.symbols",
     extent: "partial",
-    rationale:
-      "Records fraction comparisons with greater than, equal to, or less than, including pairs that name the same amount.",
   },
   {
     templateId: "compare-fractions-reason-blanks",
     facetId: "fraction-comparison.symbols",
     extent: "partial",
-    rationale:
-      "States why one fraction is greater, or that fractions of different wholes cannot be compared.",
   },
   {
     templateId: "compare-decimals-symbol-blanks",
     facetId: "compare-decimals.symbols",
     extent: "partial",
-    rationale:
-      "Records decimal comparisons to hundredths, including a trailing zero that does not change the value.",
   },
   {
     templateId: "staar-order-decimals",
     facetId: "compare-decimals.symbols",
     extent: "partial",
-    rationale:
-      "Orders decimals. The grade-4 weighting uses hundredths, and the legacy surface uses thousandths.",
   },
   {
     templateId: "decimal-fraction-locate",
     facetId: "decimal-fractions.locate-and-place",
     extent: "partial",
-    rationale:
-      "Chooses the letter of the point at a given tenth or hundredth on a number line.",
   },
   {
     templateId: "decimal-place-value-hundredths",
     facetId: "decimal-fractions.locate-and-place",
     extent: "partial",
-    rationale:
-      "Names the place and the value of one digit in a decimal that stops at hundredths, including a zero placeholder.",
   },
   {
     templateId: "tenths-as-hundredths",
     facetId: "decimal-fractions.locate-and-place",
     extent: "partial",
-    rationale:
-      "Renames tenths as hundredths, including mixed numbers and values above one.",
   },
 ];

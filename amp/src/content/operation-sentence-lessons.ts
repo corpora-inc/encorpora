@@ -278,28 +278,20 @@ export const operationSentenceFacetMappings: FacetMapping[] = [
     templateId: "operation-sentence-choice",
     facetId: "multiplicative-stories.core",
     extent: "partial",
-    rationale:
-      "Choose the multiplication sentence for equal groups told in words, drawn as counters or as equal jumps on a number line (groups of at most 9), choose the sentence that cannot find the total, and choose the story for a multiplication expression. Does not assess writing a sentence, division stories with a quotient to find, or two-step stories.",
   },
   {
     templateId: "related-division-sentence",
     facetId: "division-facts.core",
     extent: "partial",
-    rationale:
-      "Choose the division sentence a multiplication fact within 81 helps solve, or the multiplication sentence that helps solve a division, including a divisor that is a multiple of ten. Does not assess computing the quotient, division with remainders, or fact fluency.",
   },
   {
     templateId: "related-subtraction-sentence",
     facetId: "addition-facts.core",
     extent: "partial",
-    rationale:
-      "Choose the subtraction sentence that an addition fact within 20 helps solve, among subtraction, addition, multiplication and division sentences. Does not assess computing the difference or recalling facts quickly.",
   },
   {
     templateId: "whole-number-equality-choice",
     facetId: "whole-number-equality.core",
     extent: "partial",
-    rationale:
-      "Choose the true equation when a product equals a sum or difference, or when two products of three factors are compared. Does not assess finding a missing factor, writing an equation, or explaining why an equation is true.",
   },
 ];

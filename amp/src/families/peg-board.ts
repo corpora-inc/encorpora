@@ -27,7 +27,5 @@ export const family = {
     templateId: t.id,
     facetId: "build-and-draw-shapes.core",
     extent: "partial" as const,
-    rationale:
-      "Builds and draws closed straight-sided shapes on pegs, including named shapes, given side/corner counts and copies. Freehand drawing and physical models are not assessed.",
   })),
 } satisfies ContentFamily;

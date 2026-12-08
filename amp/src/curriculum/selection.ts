@@ -9,7 +9,9 @@ export interface SelectionObjective {
   basis: "editorial";
   skills: readonly string[];
 }
-export const CURRICULUM_MIX_VERSION = "2026-10-30.1";
+/** 2026-12-07.1: seven emphasis values moved toward the measured share of
+ * released test questions (docs/assessment-coverage.md, "Selection weights"). */
+export const CURRICULUM_MIX_VERSION = "2026-12-07.1";
 // objective | instructional importance | assessment emphasis | member skills
 // 6 = central, 3 = regular, 1 = extension; intermediate values are intentional.
 const rows = `
@@ -22,17 +24,17 @@ fraction-meaning|6|6|halves-and-quarters,thirds-and-partitions,unit-fractions,fr
 fraction-operations|6|6|like-fraction-addition,fraction-times-whole,fraction-addition,fraction-multiplication,unit-fraction-division,fraction-division,complex-fractions
 decimals|6|6|decimal-fractions,compare-decimals,decimal-money-operations,decimal-place-value,decimal-arithmetic,decimal-algorithms
 number-structure|3|3|factors-multiples,gcf-lcm,irrational-numbers,approximate-roots,scientific-notation,number-system-closure
-signed-numbers|5|5|signed-numbers,absolute-value,signed-addition,signed-multiplication
+signed-numbers|5|4|signed-numbers,absolute-value,signed-addition,signed-multiplication
 measurement|4|4|compare-attributes,measure-equal-units,ruler-measurement,mass-volume,unit-conversion,measurement-conversions,units-and-precision
 clock-money|3|3|clock-half-hours,clock-five-minutes,clock-minutes,money-values,elapsed-time
 shape-properties|3|3|name-shapes,compose-shapes,shape-attributes,polygon-properties,quadrilateral-categories,shape-hierarchy,geometric-definitions,build-and-draw-shapes,composite-shapes
-area-volume|5|5|rectangle-area,perimeter,area-perimeter-models,volume-cubes,prism-volume,triangle-area,fractional-prism-volume,surface-area,circle-measurement,composite-measurement,curved-solid-volume,solid-volume-models,coordinate-measurement,area-by-counting-squares
+area-volume|5|6|rectangle-area,perimeter,area-perimeter-models,volume-cubes,prism-volume,triangle-area,fractional-prism-volume,surface-area,circle-measurement,composite-measurement,curved-solid-volume,solid-volume-models,coordinate-measurement,area-by-counting-squares
 angles-lines|4|4|angle-measure,lines-symmetry,angle-relationships,triangle-angle-theorems
 coordinate-geometry|4|4|coordinate-first-quadrant,coordinate-four-quadrants,coordinate-polygons,coordinate-distance,segment-division
-transformations-similarity|4|4|rigid-motions,dilations-similarity,scale-drawings,congruence-criteria,similarity-proofs,dilation-properties,transformation-invariants,polygon-symmetries,rigid-motion-properties
+transformations-similarity|4|6|rigid-motions,dilations-similarity,scale-drawings,congruence-criteria,similarity-proofs,dilation-properties,transformation-invariants,polygon-symmetries,rigid-motion-properties
 geometry-constructions|2|1|triangle-construction,solid-cross-sections,geometric-constructions,triangle-circles,tangent-construction,transformation-constructions,inscribed-polygons,sections-and-revolutions
 geometry-proof|3|2|geometric-proof,coordinate-proofs,circle-similarity,line-angle-proofs,triangle-proofs,parallelogram-proofs,measurement-formula-proofs,cavalieri-principle,slope-proofs,similarity-theorems,triangle-law-proofs
-geometry-modeling|3|3|geometric-modeling,density-modeling,geometric-design
+geometry-modeling|3|2|geometric-modeling,density-modeling,geometric-design
 circles-conics|3|3|circle-theorems,arc-sector-measure,circle-equations,conic-sections,parabola-locus
 right-triangles|5|5|pythagorean-theorem,right-triangle-trigonometry,special-right-triangles,complementary-trigonometry
 ratios-percent|6|6|ratios,unit-rates,ratio-tables,percentages,rational-unit-rates,proportional-relationships,percent-change,financial-literacy-middle
@@ -45,12 +47,12 @@ systems|5|5|linear-systems,systems-modeling,elimination-proof
 absolute-value-equations|2|2|absolute-value-equations
 powers-radicals|4|4|integer-powers,exponent-laws,rational-exponents,square-root-equations,radical-equations
 polynomials-quadratics|6|6|polynomial-arithmetic,factor-quadratics,quadratic-equations,complete-square,quadratic-formula,polynomial-division,polynomial-zeros,polynomial-identities
-rational-algebra|3|3|rational-expression-domain,rational-expressions,rational-equation-one-denominator,rational-equations
+rational-algebra|3|2|rational-expression-domain,rational-expressions,rational-equation-one-denominator,rational-equations
 nonlinear-systems|2|2|nonlinear-intersection-reading,nonlinear-systems,nonlinear-intersection-count,nonlinear-equation-modeling,graphical-equation-solving
 function-meaning|5|5|function-notation,compare-functions,qualitative-graphs,function-domain-range,function-evaluation,piecewise-functions,average-rate-change,cross-representation-comparison
-quadratic-functions|5|5|quadratic-graphs,quadratic-minimum
+quadratic-functions|5|4|quadratic-graphs,quadratic-minimum
 function-operations|3|3|function-transformations,function-composition,inverse-functions,polynomial-behavior,rational-function-behavior
-exponential-logarithmic|4|4|exponential-models,logarithms,logarithm-properties,exponential-equations,growth-comparison
+exponential-logarithmic|4|6|exponential-models,logarithms,logarithm-properties,exponential-equations,growth-comparison
 sequences|3|3|arithmetic-sequences,geometric-sequences,sequence-sums
 trigonometry|3|2|radians-unit-circle,trigonometric-graphs,inverse-trigonometry,trigonometric-identities,trigonometric-equations,oblique-triangles,special-angle-values,trigonometric-symmetry,periodic-modeling,trigonometric-area
 complex-numbers|2|1|complex-numbers,complex-plane,complex-conjugates,complex-distance,complex-factorization,fundamental-theorem-algebra

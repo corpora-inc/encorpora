@@ -86,7 +86,5 @@ export const similarityProofFacetMappings: FacetMapping[] = [
     templateId: "similarity-proof-aa",
     facetId: "similarity-proofs.HSG.SRT.B.5",
     extent: "partial",
-    rationale:
-      "A two-column proof of AA similarity and a proportion of corresponding sides, built from statement and reason banks that include out-of-order and false statements, filled in or ordered; any valid proof is accepted. Configurations include a perpendicular to a right-triangle leg, the altitude to the hypotenuse, a parallel segment, and two perpendiculars to an isosceles triangle's base. Additional reason-selection variants prove the proportional-side converse by SAS similarity and derive the Pythagorean theorem. Does not assess proofs written freely without banks.",
   },
 ];

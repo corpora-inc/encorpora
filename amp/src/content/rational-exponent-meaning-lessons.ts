@@ -202,28 +202,20 @@ export const rationalExponentMeaningFacetMappings: FacetMapping[] = [
     templateId: "rational-exponent-derivation",
     facetId: "rational-exponents.HSN.RN.A.1",
     extent: "partial",
-    rationale:
-      "Choose the reason for a line, a missing line, or the order of the four-line argument that keeping the power of a power law forces b^(1/n) to be the nth root of b, for n from 2 to 5 with perfect and non-perfect bases. Does not assess writing the explanation in the learner's own words.",
   },
   {
     templateId: "rational-exponent-definition-test",
     facetId: "rational-exponents.HSN.RN.A.1",
     extent: "partial",
-    rationale:
-      "Test proposed meanings of b^(1/n) against (b^(1/n))^n = b, and find the first false line of a student's argument about b^(1/n) or b^(m/n), including arguments with no false line. Does not assess writing the explanation freely.",
   },
   {
     templateId: "radical-exponent-notation-reason",
     facetId: "rational-exponents.HSN.RN.A.1",
     extent: "partial",
-    rationale:
-      "Choose the correct and complete explanation of why the nth root of b equals b^(1/n) and why b^(m/n) equals (nth root of b)^m, and the equation that defines b^(m/n) with its value. Does not assess writing the explanation freely.",
   },
   {
     templateId: "radical-exponent-notation-reason",
     facetId: "rational-exponents.core",
     extent: "partial",
-    rationale:
-      "Use (b^(m/n))^n = b^m to find the value of a fraction power of a perfect power and check it as a root raised to a power. Does not assess rewriting expressions with variables or evaluating non-perfect powers.",
   },
 ];

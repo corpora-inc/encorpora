@@ -23,8 +23,6 @@ export const family = {
       templateId: "compose-flat-shape",
       facetId: "composite-shapes.core",
       extent: "partial",
-      rationale:
-        "Exact 2D composition and composition from a joined shape. Solids are covered by the existing recognition problems; 3D placement is not assessed.",
     },
   ],
   archetypeLinks: { "compose-flat-shape": ["shape.compose"] },

@@ -273,56 +273,40 @@ export const algebraFormReasoningFacetMappings: FacetMapping[] = [
     templateId: "percent-change-multiplier-form",
     facetId: "linear-expressions.core",
     extent: "partial",
-    rationale:
-      "Choosing the single-multiplier form ($1.05p$, $0.7j$) of a contextual percent increase or decrease among the change alone, the percent added as dollars, the reversed direction and the decimal slip. Selection only; the learner does not write the expression.",
   },
   {
     templateId: "percent-change-multiplier-entry",
     facetId: "linear-expressions.core",
     extent: "partial",
-    rationale:
-      "Entering the exact multiplier for a percent increase, a percent decrease, or a discount followed by tax on the sale price, and entering the percent change a multiplier shows. It does not ask for the full expression.",
   },
   {
     templateId: "expression-form-insight",
     facetId: "linear-expressions.core",
     extent: "partial",
-    rationale:
-      "Choosing which of two equivalent forms shows a named fact, what one term stands for, or what a coefficient says, across discount, tip, raise, markup, perimeter, ticket-fee and overtime contexts. Interpretation by selection; no rewriting is entered.",
   },
   {
     templateId: "expression-form-two-part",
     facetId: "linear-expressions.core",
     extent: "partial",
-    rationale:
-      "Choosing the single-multiplier form of a percent expression and then the statement that form makes about the quantity. Both parts are selections.",
   },
   {
     templateId: "percent-rewrite-reasoning",
     facetId: "linear-expressions.core",
     extent: "partial",
-    rationale:
-      "Choosing the complete reason that $a + 0.05a = 1.05a$, the true diagnosis of a student's percent expression, or the true verdict on a down-then-up percent claim. The learner does not write the justification.",
   },
   {
     templateId: "slope-constant-similar-triangles",
     facetId: "slope.similar-triangle-reasoning",
     extent: "partial",
-    rationale:
-      "Choosing the angle-angle reason two slope triangles on a line are similar, the proportion that equates their rise-over-run ratios, or the flawed step (congruence, one angle, a flipped ratio, the third sides). Selection stands in for writing the argument.",
   },
   {
     templateId: "slope-argument-order",
     facetId: "slope.similar-triangle-reasoning",
     extent: "partial",
-    rationale:
-      "Ordering five given statements of the similar-triangles argument for constant slope. The statements are supplied; the learner orders them.",
   },
   {
     templateId: "derive-line-equation",
     facetId: "slope.core",
     extent: "partial",
-    rationale:
-      "Supplying the missing reason or algebra step, the slope between $(0, b)$ and a general point, the complete explanation, or the flawed step in derivations of $y = mx$ and $y = mx + b$. The learner does not write the derivation.",
   },
 ];
