@@ -26,7 +26,8 @@ const grade8: TemplateMetadata = {
 };
 const decimalMethod: TemplateMetadata = {
   id: "decimal-model-written-method",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "Connect decimal models to written methods",
   skillId: "decimal-arithmetic",
   gradeBand: "3–5",
@@ -34,7 +35,7 @@ const decimalMethod: TemplateMetadata = {
   requiredResponseCapability: "multi-part-choice-v1",
   requiredFigureCapability: "scenes-v1",
   description:
-    "Choose the equation and place-value reason that match a decimal addition, subtraction, multiplication or division model.",
+    "Choose the equation and place-value reason that match a decimal model, or complete the division equation a shaded hundredths grid shows.",
 };
 const types = [numberNamesTemplate, grade8, decimalMethod];
 const variantOf = (id: string) =>

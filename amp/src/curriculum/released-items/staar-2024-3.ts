@@ -264,10 +264,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["whole.division-meaning"],
       demand:
         "Find the number of shelves when seventy-five shirts go fifteen to a shelf",
-      status: "partial",
-      templateIds: ["multiplication-division-story", "share-whole-items"],
+      status: "covered",
+      templateIds: ["measure-whole-pieces"],
       limitations:
-        "multiplication-division-story and share-whole-items divide by one-digit counts; a two-digit group size is outside their range.",
+        "measure-whole-pieces counts how many equal groups of 11 to 25 fit in a total of at most 100, by entry; the choices are plain numbers.",
     },
     {
       item: { number: "21", page: "rationale PDF p.23" },

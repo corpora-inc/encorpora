@@ -156,6 +156,11 @@ export const clauseSince: Record<string, TaskSpec> = {
     weights: [3, 1],
   },
   "divide-fractions": { since: 2, values: ["area"], weights: [2, 1] },
+  "fraction-whole-as-parts": {
+    since: 3,
+    values: ["which-equals"],
+    weights: [3, 1],
+  },
 };
 
 export function clauseAxis(id: string) {
@@ -2329,6 +2334,87 @@ export function buildReciprocalCheck(r: Random) {
   return reciprocalCheck(r);
 }
 
+/** Choose the one fraction, or the one equation, equal to a small whole. */
+function whichEquals(
+  meta: TemplateMetadata,
+  seed: string,
+  r: Random,
+): GeneratedProblem {
+  const w = pick(r, [2, 3, 4, 5]);
+  const d = pick(r, [1, 2, 3, 4]);
+  const equation = r(0, 1) === 1;
+  // Written as tests print it: the fraction, then "= 2".
+  const show = (top: number, bottom: number) =>
+    equation ? `${top}/${bottom} = ${w}` : `${top}/${bottom}`;
+  type Wrong = { top: number; bottom: number; feedback: string };
+  const reversed: Wrong = {
+    top: 1,
+    bottom: w,
+    feedback: `The numbers are reversed. 1/${w} is one piece of a whole cut into ${w} parts, not ${w} wholes.`,
+  };
+  const oneWhole: Wrong = {
+    top: w,
+    bottom: w,
+    feedback: `${w}/${w} is one whole, because every part is taken. It is not ${w} wholes.`,
+  };
+  const unmultiplied = (bottom: number): Wrong => ({
+    top: w,
+    bottom,
+    feedback: `${w}/${bottom} is ${w} pieces, each 1/${bottom} of a whole. ${w} wholes would be ${w * bottom}/${bottom}.`,
+  });
+  // Each set has a wrong choice with the answer's top or the answer's bottom,
+  // so neither the biggest top nor the odd bottom picks the answer.
+  const wrong: Wrong[] =
+    d === 1
+      ? [reversed, oneWhole, unmultiplied(w === 2 ? 3 : 2)]
+      : d === w
+        ? [
+            reversed,
+            oneWhole,
+            {
+              top: w * d,
+              bottom: 1,
+              feedback: `${w * d}/1 is ${w * d} wholes, not ${w}. A bottom of 1 means each piece is one whole.`,
+            },
+          ]
+        : [
+            unmultiplied(d),
+            {
+              top: w * d,
+              bottom: w,
+              feedback: `${w * d}/${w} is ${d}, because ${w} × ${d} = ${w * d}. That is not ${w}.`,
+            },
+            pick(r, [reversed, oneWhole]),
+          ];
+  const value = (c: { top: number; bottom: number }) => c.top / c.bottom;
+  need(
+    wrong.every((c) => value(c) !== w),
+    "every wrong choice differs from the whole",
+  );
+  return choiceProblem(meta, seed, "which-equals", {
+    prompt: equation
+      ? "Which equation is true?"
+      : `Which fraction is equal to ${w}?`,
+    hint: `A fraction equals ${equation ? "a whole number" : w} when the top is ${equation ? "that number" : w} times the bottom. Check each one.`,
+    explanation: [
+      d === 1
+        ? `${w}/1 is ${w} wholes. A bottom of 1 means each piece is one whole.`
+        : `${w * d}/${d} is ${w}, because ${w} × ${d} = ${w * d}. Each whole holds ${d} pieces.`,
+      ...wrong.map((c) =>
+        c.feedback.replace(/^The numbers are reversed\. /, ""),
+      ),
+    ],
+    choices: [
+      { label: show(w * d, d), correct: true, feedback: "" },
+      ...wrong.map((c) => ({
+        label: show(c.top, c.bottom),
+        feedback: c.feedback,
+      })),
+    ],
+    r,
+  });
+}
+
 type Built = { task: string; problem: GeneratedProblem };
 
 function attempt(
@@ -2402,6 +2488,8 @@ export function clauseProblem(
         return groupEquation(meta, seed, r);
       case "divide-fractions":
         return areaSide(meta, seed, r);
+      case "fraction-whole-as-parts":
+        return whichEquals(meta, seed, r);
       default:
         throw new Error(`No clause builder for ${id}`);
     }
