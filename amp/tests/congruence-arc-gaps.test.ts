@@ -241,6 +241,44 @@ test("old payloads and ids replay against their original generators and frozen b
     });
 });
 
+test("legacy oracle entry points route all added tasks and reject changed keys", () => {
+  const result = spawnSync(
+    "python3",
+    [
+      "-c",
+      String.raw`
+import sys,json,copy
+sys.path.insert(0,'scripts')
+import congruence_arc_math_oracle as added
+import triangle_congruence_math_oracle as triangles
+import transformation_math_oracle as similarity
+import geometry_proof_families_math_oracle as proofs
+import circle_measurement_math_oracle as circles
+triangles.self_test()
+similarity.review_transformation_fixtures()
+proofs.self_test()
+circles.review_circle_fixtures()
+for line in sys.stdin:
+    p=json.loads(line); tid=p['public']['templateId']
+    if tid == 'triangle-congruence-criteria': triangles.review_problem(p)
+    elif tid == 'similar-triangles-side': similarity.review_problem(p)
+    elif tid in ('arc-length-coefficient','sector-area-coefficient'): assert circles.solve_circle(p['public']) == p['answer']
+    else: proofs.review_problem(p)
+    bad=copy.deepcopy(p); bad['answer']='wrong-key'
+    try: added.review_problem(bad)
+    except ValueError: pass
+    else: raise AssertionError('Changed key passed independent review')
+`,
+    ],
+    {
+      input: records.map((p) => JSON.stringify(p)).join("\n"),
+      encoding: "utf8",
+      maxBuffer: 8 * 1024 * 1024,
+    },
+  );
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test("all six covered rows cite their reachable task on the existing archetype", () => {
   const rows = [
     ["sat-practice-10", "Math module 1", "24", "triangle-congruence-criteria"],
