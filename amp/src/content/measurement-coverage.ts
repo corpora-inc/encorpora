@@ -6,19 +6,6 @@ import {
   measurementPracticeBindings,
   validateMeasurementPracticeBindings,
 } from "../../books/measure-border-cover/practice.js";
-export const measurementRequirements = measurementDefinitions.map((d) => ({
-  id: `measurement.${d.id}`,
-  skillId: d.skillId,
-  templateIds: [d.id],
-  objective: d.description,
-  domain: d.domain,
-  status:
-    d.mode === "choice"
-      ? ("partial-selection-practice" as const)
-      : ("partial-numeric-practice" as const),
-  remainingRequirements:
-    "Independent construction, written reasoning, varied contexts and representations, transfer, and durable retrieval require additional assessment. This family does not establish a complete standard or skill.",
-}));
 export function validateMeasurementCoverage() {
   validateMeasurementPracticeBindings(templates);
   for (const d of measurementDefinitions) {

@@ -153,14 +153,10 @@ export const complexClauseItemsFacetMappings: readonly FacetMapping[] = [
     templateId: "complex-modulus-via-conjugate",
     facetId: "complex-conjugates.core",
     extent: "partial",
-    rationale:
-      "Choose the conjugate, the product of a number and its conjugate, and the modulus as the square root of that product, for nonzero real and imaginary parts. Does not assess division or a written proof.",
   },
   {
     templateId: "complex-axis-number-plot",
     facetId: "complex-plane.core",
     extent: "partial",
-    rationale:
-      "Plot a nonzero real number or a nonzero pure imaginary number on the complex plane. Does not assess off-axis points or polar form.",
   },
 ];

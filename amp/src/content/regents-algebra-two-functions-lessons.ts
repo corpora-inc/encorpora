@@ -630,40 +630,16 @@ export const regentsAlgebraTwoFunctionsLessons = [
   },
 ];
 
-const m = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const m = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const regentsAlgebraTwoFunctionsFacetMappings: FacetMapping[] = [
-  m(
-    "normal-probability",
-    "normal-distributions.HSS.ID.A.4",
-    "Single choice for the percent between two values or the expected count above a value in a stated normal model, found with a calculator or table, rounded as stated. Does not assess reading a table, inverse normal values, or explaining the model's fit.",
-  ),
-  m(
-    "tangent-quadrant-cosine",
-    "trigonometric-identities.core",
-    "Single choice for the exact, rationalized cosine from a tangent in Quadrant II, III or IV. Does not assess other functions from a given function, the Pythagorean identity by name, or angles in radians.",
-  ),
-  m(
-    "special-angle-match",
-    "trigonometric-symmetry.core",
-    "Single choice for expressions equal to the sine or cosine of $\\frac{2\\pi}{3}$, $\\frac{3\\pi}{4}$ or $\\frac{5\\pi}{6}$. Does not assess tangent targets, angles beyond Quadrant II, or radian conversion.",
-  ),
-  m(
-    "odd-sine-parameters",
-    "trigonometric-graphs.core",
-    "Single choice for the phase shift and vertical shift that make a sine function odd. Does not assess even or neither classification of other functions, or drawing the graph.",
-  ),
-  m(
-    "parabola-vertex-distance",
-    "parabola-locus.core",
-    "Single choice for the vertex given a horizontal or vertical directrix and the distance to a focus on a stated side and line. Does not assess writing the equation, finding the focus from an equation, or the locus definition proof.",
-  ),
-  m(
-    "event-complement-set",
-    "event-sets.set-operations",
-    "Single choice for $A'$, $(A\\cup B)'$ and $(A\\cap B)'$ in a sample space of 7 to 9 named outcomes. Does not assess probabilities of events, Venn diagrams, or counting.",
-  ),
+  m("normal-probability", "normal-distributions.HSS.ID.A.4"),
+  m("tangent-quadrant-cosine", "trigonometric-identities.core"),
+  m("special-angle-match", "trigonometric-symmetry.core"),
+  m("odd-sine-parameters", "trigonometric-graphs.core"),
+  m("parabola-vertex-distance", "parabola-locus.core"),
+  m("event-complement-set", "event-sets.set-operations"),
 ];

@@ -98,7 +98,5 @@ export const countRelationFacetMappings: FacetMapping[] = [
     templateId: "count-relation-chain",
     facetId: "systems-modeling.two-unknowns",
     extent: "partial",
-    rationale:
-      "Numeric entry for substituting a known count into a given two-variable value equation in context, asking for the other count or the total number of items, and for a 'times as many' and 'more than' pair asking for the smaller count, the larger count or their total. Does not assess writing the value equation unaided, solving by elimination, or more than two unknowns.",
   },
 ];

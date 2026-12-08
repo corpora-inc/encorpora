@@ -372,45 +372,17 @@ export const regentsAlgebraTwoReasoningLessons = [
   ),
 ];
 
-const fm = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const fm = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const regentsAlgebraTwoReasoningFacetMappings: FacetMapping[] = [
-  fm(
-    "study-design-classify",
-    "causal-claims.core",
-    "Distinguish sample surveys, experiments and observational comparisons; select designs for stated goals; identify how random selection supports generalization and random assignment supports causal inference. Does not assess writing a study plan.",
-  ),
-  fm(
-    "study-design-classify",
-    "causal-claims.HSS.IC.B.3",
-    "Classify three study designs by purpose and identify the role of random selection or assignment. Surveys are identified as the most specific design, with their observational nature stated explicitly.",
-  ),
-  fm(
-    "quartic-factored-form",
-    "factor-quadratics.core",
-    "Single choice for the complete factorization of $cx^4-ck^4$ with a common factor and repeated difference of squares. Does not assess other quartics or factoring over the complex numbers.",
-  ),
-  fm(
-    "cubic-quotient-factored",
-    "rational-expressions.core",
-    "Single choice for the factored quotient of a cubic and one of its linear factors with leading coefficient 2, 3 or 5. Does not assess division with a remainder, or simplifying general rational expressions.",
-  ),
-  fm(
-    "complete-square-first-steps",
-    "equation-reasoning.core",
-    "Single choice judging three first steps on a quadratic equation, including a sign slip, a partial division and a zero-product error. Does not assess carrying out the completion or writing a justification.",
-  ),
-  fm(
-    "exponential-points-statement",
-    "exponential-models.core",
-    "Single choice for the doubling time and model through three equally spaced graphed points with ratio 2. Does not assess other bases, fitting data by regression, or points that are not equally spaced.",
-  ),
-  fm(
-    "rational-abs-solution-count",
-    "graphical-equation-solving.core",
-    "Single choice for the number of solutions of a rational expression equal to an absolute-value expression, shown with both graphs. Does not assess finding the solutions or other function pairs.",
-  ),
+  fm("study-design-classify", "causal-claims.core"),
+  fm("study-design-classify", "causal-claims.HSS.IC.B.3"),
+  fm("quartic-factored-form", "factor-quadratics.core"),
+  fm("cubic-quotient-factored", "rational-expressions.core"),
+  fm("complete-square-first-steps", "equation-reasoning.core"),
+  fm("exponential-points-statement", "exponential-models.core"),
+  fm("rational-abs-solution-count", "graphical-equation-solving.core"),
 ];

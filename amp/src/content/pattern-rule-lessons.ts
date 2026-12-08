@@ -176,14 +176,10 @@ export const patternRuleFacetMappings: FacetMapping[] = [
     templateId: "pattern-rule-choice",
     facetId: "rule-patterns.rule-features",
     extent: "partial",
-    rationale:
-      "Single choice of the rule (add, multiply by 2 to 4, or an added amount that grows by one) of a five-term pattern, or of the listed pattern that follows the same rule. Does not assess tables of inputs and outputs, rules written with a letter, or pattern graphs.",
   },
   {
     templateId: "pattern-term-unknown-rule",
     facetId: "rule-patterns.number-rule-terms",
     extent: "partial",
-    rationale:
-      "Numeric entry for the next or seventh term of an increasing or decreasing pattern from four or five terms, where the change is constant or grows or shrinks by one each time. Does not assess multiplicative patterns, tables completed by dragging, or explaining the rule in words.",
   },
 ];

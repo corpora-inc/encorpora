@@ -255,42 +255,30 @@ export const angleArgumentFacetMappings: FacetMapping[] = [
     templateId: "triangle-angle-argument",
     facetId: "triangle-angle-theorems.triangle-sum",
     extent: "partial",
-    rationale:
-      "Find the first wrong step in the parallel-line argument for a triangle's 180° sum or for the exterior angle, or choose why three copies of a triangle line up along a straight edge. The learner judges a given argument and does not write one.",
   },
   {
     templateId: "triangle-angle-reasons",
     facetId: "triangle-angle-theorems.exterior-angle",
     extent: "partial",
-    rationale:
-      "Choose the reason for each step of the argument for a triangle's 180° sum or for the exterior angle as the sum of the two angles not next to it. Reasons are chosen from a list; the argument is not written freely.",
   },
   {
     templateId: "parallel-angle-argument",
     facetId: "triangle-angle-theorems.parallel-transversal",
     extent: "partial",
-    rationale:
-      "Choose the slide or half-turn that shows corresponding or alternate interior angles are equal, find the first wrong step in such an argument, or say why the argument fails when the lines are not parallel. Angle measures are not computed.",
   },
   {
     templateId: "parallel-angle-reasons",
     facetId: "triangle-angle-theorems.parallel-transversal",
     extent: "partial",
-    rationale:
-      "Choose the reasons, corresponding angles then vertical angles or a linear pair, that prove alternate interior angles equal or same-side interior angles supplementary. Reasons are chosen from a list.",
   },
   {
     templateId: "aa-similarity-argument",
     facetId: "triangle-angle-theorems.core",
     extent: "partial",
-    rationale:
-      "Decide from two given angles of each triangle whether two triangles are similar, choosing the complete argument (third angles found, all three compared, dilation and rigid motions) or the first wrong step. Side lengths and scale factors are not computed.",
   },
   {
     templateId: "aa-similarity-select",
     facetId: "triangle-angle-theorems.core",
     extent: "partial",
-    rationale:
-      "Select every triangle, given by two angles, that must be similar to a triangle with two given angles, by finding third angles and comparing all three. The number to select is shown.",
   },
 ];

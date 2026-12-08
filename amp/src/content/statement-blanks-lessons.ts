@@ -492,60 +492,20 @@ export const statementBlanksLessons = built.lessons;
 export const statementBlanksMethods = built.methods;
 export const statementBlanksPrinciples = built.principles;
 
-const partial = (
-  templateId: string,
-  facetId: string,
-  rationale: string,
-): FacetMapping => ({ templateId, facetId, extent: "partial", rationale });
+const partial = (templateId: string, facetId: string): FacetMapping => ({
+  templateId,
+  facetId,
+  extent: "partial",
+});
 export const statementBlanksFacetMappings: readonly FacetMapping[] = [
-  partial(
-    "fixed-variable-expense-table",
-    "money-values.core",
-    "Mark four expenses as varying or staying the same, from three months of amounts or from the kind of expense, in a match table. Does not assess budgets, percent of income, or giving a reason in words.",
-  ),
-  partial(
-    "pythagorean-sort-table",
-    "pythagorean-theorem.integer-converse",
-    "Mark four or five sets of whole-number side lengths as right or not right using the converse of the Pythagorean theorem, with scaled triples and near misses. Does not assess non-integer sides, drawn triangles, or justifying the converse.",
-  ),
-  partial(
-    "congruence-claims-table",
-    "transformation-invariants.core",
-    "Mark four or five coordinate rules (translations, reflections, rotations, dilations, stretches, shears) as preserving congruence or not. Does not assess compositions, rules with a center other than the origin, or proofs.",
-  ),
-  partial(
-    "equivalent-expressions-table",
-    "expression-properties.core",
-    "Mark four or five expressions as equivalent or not to an expression that uses the identity or the associative property, with exactly two equivalent. Does not assess the distributive property, selecting equivalent expressions without a given one, or justifying a claim.",
-  ),
-  partial(
-    "gross-net-sentence",
-    "decimal-arithmetic.core",
-    "Complete the statement relating gross pay, taxes, deductions and take-home pay in words or with whole-dollar amounts. Does not assess percent tax rates, hourly wages, or pay stubs.",
-  ),
-  partial(
-    "coordinate-terms-slots",
-    "coordinate-first-quadrant.core",
-    "Match three or four descriptions to the terms axis, origin, ordered pair and coordinate without a drawn plane. Does not assess labeling a drawn plane, plotting points, or quadrants.",
-  ),
-  partial(
-    "point-on-axis-sentence",
-    "coordinate-first-quadrant.ordered-pairs",
-    "Complete a statement about a first-quadrant point with one coordinate 0: its axis, the zero coordinate, the number of units and the direction. Does not assess points off the axes, negative coordinates, or plotting.",
-  ),
-  partial(
-    "times-as-many-counts",
-    "multiplicative-comparison.core",
-    "From a table of three counts, complete a times-as-many sentence with exactly one whole-number pair. Does not assess additive comparison, probability, comparisons with fractions, or tally marks.",
-  ),
-  partial(
-    "compare-fractions-reason-blanks",
-    "fraction-comparison.core",
-    "Choose the greater of two fractions that share a numerator or a denominator and the reason, or recognize that fractions of different-sized wholes cannot be compared from the fractions alone. Does not assess benchmark reasoning or a free-text explanation.",
-  ),
-  partial(
-    "inequality-number-blanks",
-    "absolute-value.core",
-    "From a bank of four signed decimals and fractions, choose the one number that satisfies each of two inequalities. Does not assess chained inequalities, algebraic inequalities, or number-line graphs.",
-  ),
+  partial("fixed-variable-expense-table", "money-values.core"),
+  partial("pythagorean-sort-table", "pythagorean-theorem.integer-converse"),
+  partial("congruence-claims-table", "transformation-invariants.core"),
+  partial("equivalent-expressions-table", "expression-properties.core"),
+  partial("gross-net-sentence", "decimal-arithmetic.core"),
+  partial("coordinate-terms-slots", "coordinate-first-quadrant.core"),
+  partial("point-on-axis-sentence", "coordinate-first-quadrant.ordered-pairs"),
+  partial("times-as-many-counts", "multiplicative-comparison.core"),
+  partial("compare-fractions-reason-blanks", "fraction-comparison.core"),
+  partial("inequality-number-blanks", "absolute-value.core"),
 ];

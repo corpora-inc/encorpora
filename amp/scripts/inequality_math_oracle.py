@@ -616,8 +616,7 @@ def check_inequality_content(records):
         # Each template keeps its narrow facet; extra mappings must stay within the skill.
         require(set(expected_facets.items()) <= {(m['templateId'], m['facetId']) for m in mappings} and
                 all(m['facetId'].split('.')[0] == 'linear-inequalities' and
-                    m['extent'] == 'partial' and isinstance(m['rationale'], str) and
-                    m['rationale'].strip() for m in mappings),
+                    m['extent'] == 'partial' for m in mappings),
                 f'Expected exactly three partial inequality bindings in {name}')
     require(header['coverageValid'] is True, 'Default coverage manifest is invalid')
     bindings = header['defaultBindings']

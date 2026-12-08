@@ -486,6 +486,5 @@ test("lessons, principles and facet mappings are bound to every template", () =>
     const mapping = actualFacetMappings.find((m) => m.templateId === id);
     assert.equal(mapping?.extent, "partial", id);
     assert.equal(mapping?.facetId, `${template.skillId}.core`);
-    assert.match(mapping?.rationale ?? "", /Does not assess/);
   }
 });

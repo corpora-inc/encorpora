@@ -232,21 +232,15 @@ export const congruenceCriterionProofFacetMappings: FacetMapping[] = [
     templateId: "rigid-motion-criterion-proof",
     facetId: "congruence-criteria.HSG.CO.B.8",
     extent: "partial",
-    rationale:
-      "Two-column rigid-motion proofs of SAS, ASA and SSS from the definition of congruence, in both orientations: order the lines, choose missing statements from a bank with phantom-given, circular and unpinned decoys, or choose missing reasons; every valid order is credited. Does not assess a freely written explanation.",
   },
   {
     templateId: "rigid-motion-criterion-reason",
     facetId: "congruence-criteria.HSG.CO.B.8",
     extent: "partial",
-    rationale:
-      "One step of the rigid-motion proof of SAS, ASA or SSS: the complete justification (property, given and uniqueness fact), the given the step uses, whether a reflection is needed from orientation, and which criterion a finish proves or whether it has a gap. Single choice.",
   },
   {
     templateId: "rigid-motion-criterion-flaw",
     facetId: "congruence-criteria.HSG.CO.B.8",
     extent: "partial",
-    rationale:
-      "Finds the one wrong line, and why, in a rigid-motion proof of SAS, ASA or SSS, and the first failing line when the same argument is tried for SSA and AAA, with figures showing the second meeting point or the scaled copy. Single choice.",
   },
 ];

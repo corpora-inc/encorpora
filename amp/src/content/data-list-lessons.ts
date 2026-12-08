@@ -80,7 +80,5 @@ export const dataListFacetMappings: FacetMapping[] = [
     templateId: "data-list-for-display",
     facetId: "line-plots.core",
     extent: "partial",
-    rationale:
-      "Single choice of the list of 9 to 13 whole numbers that matches a dot plot of values 1 to 9, a table of counts, or a table of counts in ranges of ten from 10 to 49. Does not assess fractional data, choosing the display for a list, or completing a table by dragging.",
   },
 ];

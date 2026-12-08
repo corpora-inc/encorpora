@@ -39,5 +39,4 @@ export const multiplyDivideFacetMappings: readonly FacetMapping[] = [
   templateId: templateId!,
   facetId: facetId!,
   extent: "partial",
-  rationale: `${scope} Only the numeric result is assessed; written algorithms, models, estimates and interpretation of remainders in context require separate assessment.`,
 }));

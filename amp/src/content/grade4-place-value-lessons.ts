@@ -55,22 +55,16 @@ export const grade4PlaceValueFacetMappings: readonly FacetMapping[] = [
     templateId: "place-shift-value",
     facetId: "large-place-value.digit-shift",
     extent: "partial",
-    rationale:
-      "Gives the new place and value of a nonzero digit shifted one place left or right in a whole number up to 1,000,000, and the product of a whole number and 10 or 100. Does not assess decimal shifts or a written explanation.",
   },
   {
     templateId: "number-name-numeral",
     facetId: "large-place-value.number-names",
     extent: "partial",
-    rationale:
-      "Matches a whole number up to 1,000,000 with its number name, in either direction, including numbers with an internal zero. Does not assess expanded form or decimals.",
   },
   {
     templateId: "large-number-line-point",
     facetId: "large-place-value.scaled-line",
     extent: "partial",
-    rationale:
-      "Reads or locates a whole number on a number line whose ticks are 1,000, 10,000 or 100,000 apart, up to 1,000,000. Does not assess drawing the point.",
   },
 ];
 
