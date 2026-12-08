@@ -69,7 +69,7 @@ test("200 seeds per position task: geometry oracle, unique choices, grading and 
       const labels = p.public.response.options.map((o) => o.label).join(" ");
       assert.ok(!(labels.includes("beside") && labels.includes("next to")));
       // Letter choices follow the lettered pictures, never "A. D".
-      if (p.variant?.axes.task === "object-shape")
+      if (p.variant?.axes?.task === "object-shape")
         assert.equal(labels, "A B C D");
       return p;
     }),

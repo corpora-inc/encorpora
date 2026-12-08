@@ -356,13 +356,9 @@ export function positionSurface(m: PositionModel, r: Random) {
 }
 /** Letter choices follow the lettered pictures: A, B, C, D. The pictures are
  * already shuffled, so a shuffled list would only show "A. D". */
-function inLetterOrder<
-  S extends {
-    response: { options: { id: string; label: string }[] };
-    answer: string;
-    choiceFeedback: Record<string, string>;
-  },
->(s: S): S {
+type ChoiceSurface = NonNullable<ReturnType<typeof choiceSurface>>;
+function inLetterOrder(s: ChoiceSurface): ChoiceSurface {
+  if (s.response.kind !== "choice") return s;
   const sorted = [...s.response.options].sort((a, b) =>
     a.label.localeCompare(b.label),
   );
@@ -373,9 +369,12 @@ function inLetterOrder<
       ...s.response,
       options: sorted.map((o) => ({ ...o, id: ids.get(o.id)! })),
     },
-    answer: ids.get(s.answer)!,
+    answer: ids.get(s.answer as string)!,
     choiceFeedback: Object.fromEntries(
-      Object.entries(s.choiceFeedback).map(([id, f]) => [ids.get(id)!, f]),
+      Object.entries(s.choiceFeedback ?? {}).map(([id, f]) => [
+        ids.get(id)!,
+        f,
+      ]),
     ),
   };
 }
