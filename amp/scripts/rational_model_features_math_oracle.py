@@ -105,7 +105,7 @@ def solve(public):
                     require(re.fullmatch(r't > \d+ hours',label) is not None,'Unknown increasing interval')
                     truths.append(False)
             elif 'grows without bound' in prompt:
-                if label=='It gets closer and closer to 0 mg/L but stays above 0 mg/L.':
+                if label=='It falls toward 0 mg/L but stays above 0.':
                     truths.append(a>0 and b>0)  # Degree two denominator outgrows degree one numerator.
                 elif label=='It reaches 0 mg/L at the last time shown.':
                     truths.append(False)  # Positive numerator and denominator for every t > 0.
