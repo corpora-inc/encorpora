@@ -273,6 +273,7 @@
   "decimal-grid-read": ["Name a shaded decimal","decimal-fractions"],
   "decimal-line-point": ["Read a decimal on a number line","decimal-fractions"],
   "decimal-mixed-number-blanks": ["A decimal as a mixed number","decimal-fractions"],
+  "decimal-model-choose": ["Choose the model of a decimal","decimal-fractions"],
   "decimal-model-written-method": ["Connect decimal models to written methods","decimal-arithmetic"],
   "decimal-money-change": ["Change and cost in dollars and cents","money-values"],
   "decimal-multiplication": ["Multiply decimals","decimal-arithmetic"],

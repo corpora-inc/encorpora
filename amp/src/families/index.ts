@@ -27,6 +27,7 @@ export { family as counterBuilder } from "./counter-builder";
 export { family as dataList } from "./data-list";
 export { family as dataMeasure } from "./data-measure";
 export { family as decimalGridOperationChoice } from "./decimal-grid-operation-choice";
+export { family as decimalModelChoose } from "./decimal-model-choose";
 export { family as decimalProductModelsSelect } from "./decimal-product-models-select";
 export { family as distributionShapeFit } from "./distribution-shape-fit";
 export { family as equalAddends } from "./equal-addends";

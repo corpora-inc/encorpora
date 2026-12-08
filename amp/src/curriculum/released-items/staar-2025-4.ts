@@ -271,10 +271,10 @@ export const staarGrade4 = defineLedger(
       archetypeIds: ["decimal.read-model"],
       demand:
         "Choose the number line on which a point shows a distance of four tenths from zero",
-      status: "partial",
-      templateIds: ["decimal-line-point"],
+      status: "covered",
+      templateIds: ["decimal-model-choose"],
       limitations:
-        "decimal-line-point reads a decimal at a point by entry; choosing among several number lines for a stated value is not practiced.",
+        "decimal-model-choose (figure-choice-v1) chooses the number line from 0 to 1 in tenths with the point that many parts from 0, among a point counted from 1, a line cut into 8 parts, and a line from 0 to 10.",
     },
     {
       item: {
