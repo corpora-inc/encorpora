@@ -1,0 +1,8378 @@
+{
+  "id": "quadratic-context-model--sq",
+  "title": "Build the model, then apply the constraints",
+  "skill": "nonlinear-equation-modeling",
+  "teaches": [
+    "sat-entry-quadratic-context",
+    "exponential-context-equation"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6.6,
+          -6,
+          6.6,
+          6.4
+        ],
+        "points": {
+          "BL": [
+            -1.5,
+            -3.5
+          ],
+          "BR": [
+            1.5,
+            -3.5
+          ],
+          "TR": [
+            1.5,
+            3.5
+          ],
+          "TL": [
+            -1.5,
+            3.5
+          ],
+          "Wq": {
+            "on": "wf",
+            "x": 3
+          },
+          "Hq": {
+            "on": "hf",
+            "x": 3
+          },
+          "gTL": [
+            -1,
+            4
+          ],
+          "mid0": [
+            0,
+            0
+          ],
+          "top": [
+            0,
+            5.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "wf",
+            "plot": "x"
+          },
+          {
+            "id": "hf",
+            "plot": "10-x"
+          },
+          {
+            "id": "inside",
+            "poly": [
+              "BL",
+              "BR",
+              "TR",
+              "TL"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "units",
+            "grid": [
+              2,
+              8
+            ],
+            "at": "gTL",
+            "size": 1,
+            "fill": "none",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "bottom",
+            "seg": [
+              "BL",
+              "BR"
+            ],
+            "ink": "warm",
+            "w": 11,
+            "group": "cord",
+            "start": true
+          },
+          {
+            "id": "rightside",
+            "seg": [
+              "BR",
+              "TR"
+            ],
+            "ink": "warm",
+            "w": 11,
+            "group": "cord",
+            "start": true
+          },
+          {
+            "id": "topside",
+            "seg": [
+              "TR",
+              "TL"
+            ],
+            "ink": "warm",
+            "w": 11,
+            "group": "cord",
+            "start": true
+          },
+          {
+            "id": "leftside",
+            "seg": [
+              "TL",
+              "BL"
+            ],
+            "ink": "warm",
+            "w": 11,
+            "group": "cord",
+            "start": true
+          },
+          {
+            "id": "wlive",
+            "label": "@x\\,\\text{m}",
+            "at": "bottom",
+            "dir": "s",
+            "of": "Wq",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "hlive",
+            "label": "@y\\,\\text{m}",
+            "at": "rightside",
+            "dir": "e",
+            "of": "Hq",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "perim",
+            "label": "\\text{perimeter: the 20 m cord}",
+            "at": "top",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "arealab",
+            "label": "\\text{area}",
+            "at": "mid0",
+            "dir": "c",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "xlab",
+            "label": "x",
+            "at": "bottom",
+            "dir": "s",
+            "size": "xl"
+          },
+          {
+            "id": "Llab",
+            "label": "L",
+            "at": "rightside",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "tenx",
+            "label": "10-x",
+            "at": "rightside",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "sixteen",
+            "label": "16\\,\\text{m}^2",
+            "at": "leftside",
+            "dir": "w",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "two",
+            "label": "2\\,\\text{m}",
+            "at": "bottom",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "eight",
+            "label": "8\\,\\text{m}",
+            "at": "rightside",
+            "dir": "e",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a loop of cord, twenty meters long, pulled into a rectangle. Watch the sides as I stretch it wider, and then back.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "text": "A fixed cord, a changing shape"
+            },
+            {
+              "do": "text",
+              "text": "One 20 m loop of cord, pulled into a rectangle.",
+              "at": "loop"
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -3.5,
+                  -1.5
+                ],
+                "BR": [
+                  3.5,
+                  -1.5
+                ],
+                "TR": [
+                  3.5,
+                  1.5
+                ],
+                "TL": [
+                  -3.5,
+                  1.5
+                ]
+              },
+              "at": "stretch",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Wq",
+              "x": 7,
+              "at": "stretch",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Hq",
+              "x": 7,
+              "at": "stretch",
+              "dur": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -1.5,
+                  -3.5
+                ],
+                "BR": [
+                  1.5,
+                  -3.5
+                ],
+                "TR": [
+                  1.5,
+                  3.5
+                ],
+                "TL": [
+                  -1.5,
+                  3.5
+                ]
+              },
+              "at": "back",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Wq",
+              "x": 3,
+              "at": "back",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Hq",
+              "x": 3,
+              "at": "back",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance around is the perimeter. That is the cord, so it stays twenty meters. The space inside is the area, and the area changes with the shape.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "perim",
+              "at": "perimeter"
+            },
+            {
+              "do": "highlight",
+              "target": "cord",
+              "at": "perimeter",
+              "until": "space"
+            },
+            {
+              "do": "show",
+              "target": "arealab",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "space"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So here is a question. Could this loop surround exactly twenty-four square meters? Could it surround twenty-six?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Can a 20 m loop surround exactly $24\\,\\text{m}^2$? What about $26\\,\\text{m}^2$?",
+              "at": "question"
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -3.5,
+                  -1.5
+                ],
+                "BR": [
+                  3.5,
+                  -1.5
+                ],
+                "TR": [
+                  3.5,
+                  1.5
+                ],
+                "TL": [
+                  -3.5,
+                  1.5
+                ]
+              },
+              "at": "Could",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Wq",
+              "x": 7,
+              "at": "Could",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Hq",
+              "x": 7,
+              "at": "Could",
+              "dur": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -1.5,
+                  -3.5
+                ],
+                "BR": [
+                  1.5,
+                  -3.5
+                ],
+                "TR": [
+                  1.5,
+                  3.5
+                ],
+                "TL": [
+                  -1.5,
+                  3.5
+                ]
+              },
+              "at": "Could",
+              "nth": 2,
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "Wq",
+              "x": 3,
+              "at": "Could",
+              "nth": 2,
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "Hq",
+              "x": 3,
+              "at": "Could",
+              "nth": 2,
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rather than guess, build a model: an equation that says how the area depends on the sides.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Model: an equation linking the quantities.",
+              "at": "model"
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "cord",
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call the bottom side *x* meters, and the other side *L* meters. Going all the way around uses two of each, and that is the whole cord.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Build the model"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wlive",
+                "hlive",
+                "perim",
+                "arealab"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "xlab",
+              "at": "*x*"
+            },
+            {
+              "do": "highlight",
+              "target": "bottom",
+              "at": "bottom",
+              "until": "other"
+            },
+            {
+              "do": "highlight",
+              "target": "rightside",
+              "at": "other",
+              "until": "Going"
+            },
+            {
+              "do": "show",
+              "target": "Llab",
+              "at": "*L*"
+            },
+            {
+              "do": "write",
+              "tex": "2x+2L=20",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "cord",
+              "at": "around"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halve everything: *x* plus *L* is ten, so *L* is ten minus *x*. Every meter the rectangle gains in width, it loses in height.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "L=10-x",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "Llab",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "tenx",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -2.5,
+                  -2.5
+                ],
+                "BR": [
+                  2.5,
+                  -2.5
+                ],
+                "TR": [
+                  2.5,
+                  2.5
+                ],
+                "TL": [
+                  -2.5,
+                  2.5
+                ]
+              },
+              "at": "gains",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Area is one side times the other. So the area, written *A* of *x*, is *x* times ten minus *x*. Multiplied out, that is ten *x* minus *x* squared. The highest power of *x* is two, so this model is quadratic.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "A(x)=x(10-x)",
+              "at": "*A*",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "Area",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xlab",
+                "bottom"
+              ],
+              "at": "*x*",
+              "nth": 2,
+              "until": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tenx",
+                "rightside"
+              ],
+              "at": "ten",
+              "until": "Multiplied"
+            },
+            {
+              "do": "write",
+              "tex": "A(x)=10x-x^2",
+              "at": "Multiplied"
+            },
+            {
+              "do": "text",
+              "text": "Quadratic: the highest power of $x$ is 2.",
+              "at": "highest"
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "quadratic"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try it. *A* of two means the area when *x* is two. The sides are two and eight, and sixteen unit squares fit inside.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A(x)=x(10-x)"
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -1,
+                  -4
+                ],
+                "BR": [
+                  1,
+                  -4
+                ],
+                "TR": [
+                  1,
+                  4
+                ],
+                "TL": [
+                  -1,
+                  4
+                ]
+              },
+              "at": "*A*",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "xlab",
+                "tenx"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "show",
+              "target": "two",
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "eight",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "units",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "sixteen",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "A(2)=2\\cdot 8=16",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the domain, the set of inputs that make sense? A side needs a positive length. As *x* shrinks toward zero, or grows toward ten, the rectangle is squeezed flat. So *x* lies between zero and ten.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "units",
+                "sixteen",
+                "two",
+                "eight"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "wlive",
+                "hlive"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "Wq",
+              "x": 2,
+              "dur": 0.05
+            },
+            {
+              "do": "glide",
+              "point": "Hq",
+              "x": 2,
+              "dur": 0.05
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -0.25,
+                  -4.75
+                ],
+                "BR": [
+                  0.25,
+                  -4.75
+                ],
+                "TR": [
+                  0.25,
+                  4.75
+                ],
+                "TL": [
+                  -0.25,
+                  4.75
+                ]
+              },
+              "at": "shrinks",
+              "dur": 1.5
+            },
+            {
+              "do": "glide",
+              "point": "Wq",
+              "x": 0.5,
+              "at": "shrinks",
+              "dur": 1.5
+            },
+            {
+              "do": "glide",
+              "point": "Hq",
+              "x": 0.5,
+              "at": "shrinks",
+              "dur": 1.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "BL": [
+                  -4.75,
+                  -0.25
+                ],
+                "BR": [
+                  4.75,
+                  -0.25
+                ],
+                "TR": [
+                  4.75,
+                  0.25
+                ],
+                "TL": [
+                  -4.75,
+                  0.25
+                ]
+              },
+              "at": "grows",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "Wq",
+              "x": 9.5,
+              "at": "grows",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "Hq",
+              "x": 9.5,
+              "at": "grows",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "\\text{domain: } 0<x<10",
+              "at": "between",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.9,
+          11.4,
+          14
+        ],
+        "points": {
+          "G0": [
+            0,
+            0
+          ],
+          "GX": [
+            11.1,
+            0
+          ],
+          "GY": [
+            0,
+            7.6
+          ],
+          "t2a": [
+            2,
+            -0.14
+          ],
+          "t2b": [
+            2,
+            0.14
+          ],
+          "t4a": [
+            4,
+            -0.14
+          ],
+          "t4b": [
+            4,
+            0.14
+          ],
+          "t6a": [
+            6,
+            -0.14
+          ],
+          "t6b": [
+            6,
+            0.14
+          ],
+          "t8a": [
+            8,
+            -0.14
+          ],
+          "t8b": [
+            8,
+            0.14
+          ],
+          "t10a": [
+            10,
+            -0.14
+          ],
+          "t10b": [
+            10,
+            0.14
+          ],
+          "y10a": [
+            -0.14,
+            2.8
+          ],
+          "y10b": [
+            0.14,
+            2.8
+          ],
+          "y20a": [
+            -0.14,
+            5.6
+          ],
+          "y20b": [
+            0.14,
+            5.6
+          ],
+          "xt": [
+            5.5,
+            -0.95
+          ],
+          "yt": [
+            0.25,
+            8.0
+          ],
+          "RO": [
+            4.5,
+            9
+          ],
+          "RB": [
+            5.5,
+            9
+          ],
+          "RT": [
+            5.5,
+            13
+          ],
+          "RL": [
+            4.5,
+            13
+          ],
+          "P": {
+            "on": "f",
+            "x": 2
+          },
+          "R": {
+            "on": "f",
+            "x": 2
+          },
+          "Qa": {
+            "on": "af",
+            "x": 2
+          },
+          "Qs": {
+            "on": "sf",
+            "x": 2
+          },
+          "S2": [
+            2,
+            4.48
+          ],
+          "S5": [
+            5,
+            7
+          ],
+          "S8": [
+            8,
+            4.48
+          ],
+          "S4": [
+            4,
+            6.72
+          ],
+          "S6": [
+            6,
+            6.72
+          ],
+          "T0": [
+            0,
+            6.72
+          ],
+          "T1": [
+            10.4,
+            6.72
+          ],
+          "g4a": [
+            0.3,
+            9
+          ],
+          "g4b": [
+            2.3,
+            9
+          ],
+          "g4t": [
+            2.3,
+            12
+          ],
+          "g4l": [
+            0.3,
+            12
+          ],
+          "g4m": [
+            1.3,
+            12.1
+          ],
+          "g6m": [
+            7.3,
+            11.1
+          ],
+          "G10": [
+            10,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "af",
+            "plot": "x*(10-x)"
+          },
+          {
+            "id": "sf",
+            "plot": "10-x"
+          },
+          {
+            "id": "f",
+            "plot": "0.28*x*(10-x)"
+          },
+          {
+            "id": "ghost4",
+            "poly": [
+              "g4a",
+              "g4b",
+              "g4t",
+              "g4l"
+            ],
+            "fill": "accent-fill",
+            "ink": "warm",
+            "w": 8,
+            "sheer": true
+          },
+          {
+            "id": "lab46",
+            "label": "4\\times 6",
+            "at": "g4m",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "rect",
+            "poly": [
+              "RO",
+              "RB",
+              "RT",
+              "RL"
+            ],
+            "fill": "accent-fill",
+            "ink": "warm",
+            "w": 8,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "xax",
+            "vector": [
+              "G0",
+              "GX"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "vector": [
+              "G0",
+              "GY"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "t2a",
+              "t2b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "t4a",
+              "t4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "t6a",
+              "t6b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k8",
+            "seg": [
+              "t8a",
+              "t8b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k10",
+            "seg": [
+              "t10a",
+              "t10b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky10",
+            "seg": [
+              "y10a",
+              "y10b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky20",
+            "seg": [
+              "y20a",
+              "y20b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "G0",
+            "dir": "sw",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "t2a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "t4a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "t6a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "t8a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "t10a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ny10",
+            "label": "10",
+            "at": "y10a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ny20",
+            "label": "20",
+            "at": "y20a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "xtitle",
+            "label": "\\text{side length }x\\text{ (m)}",
+            "at": "xt",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ytitle",
+            "label": "A\\ (\\text{m}^2)",
+            "at": "yt",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "target",
+            "seg": [
+              "T0",
+              "T1"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "n24",
+            "label": "24",
+            "at": "T0",
+            "dir": "w",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "curve",
+            "plot": "0.28*x*(10-x)",
+            "from": 2,
+            "to": 8,
+            "upto": "R",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "tailL",
+            "plot": "0.28*x*(10-x)",
+            "from": 0,
+            "to": 2,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "tailR",
+            "plot": "0.28*x*(10-x)",
+            "from": 8,
+            "to": 10,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "open0",
+            "circle": "G0",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "open10",
+            "circle": "G10",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "lab64",
+            "label": "6\\times 4",
+            "at": "g6m",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "l4",
+            "label": "24",
+            "at": "S4",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "l6",
+            "label": "24",
+            "at": "S6",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "s2",
+            "dot": "S2",
+            "ink": "accent",
+            "r": 9
+          },
+          {
+            "id": "s4",
+            "dot": "S4",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "s5",
+            "dot": "S5",
+            "ink": "accent",
+            "r": 9
+          },
+          {
+            "id": "s6",
+            "dot": "S6",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "s8",
+            "dot": "S8",
+            "ink": "accent",
+            "r": 9
+          },
+          {
+            "id": "l2",
+            "label": "16",
+            "at": "S2",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "l5",
+            "label": "25",
+            "at": "S5",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "l8",
+            "label": "16",
+            "at": "S8",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "topedge",
+            "seg": [
+              "RL",
+              "RT"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "leftedge",
+            "seg": [
+              "RO",
+              "RL"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "sidedge",
+            "seg": [
+              "RB",
+              "RT"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "wtop",
+            "label": "@x\\,\\text{m}",
+            "at": "topedge",
+            "dir": "n",
+            "of": "Qs",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hside",
+            "label": "@y\\,\\text{m}",
+            "at": "leftedge",
+            "dir": "w",
+            "of": "Qs",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ain",
+            "label": "@y\\,\\text{m}^2",
+            "at": "sidedge",
+            "dir": "e",
+            "of": "Qa",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now let the rectangle draw its own graph. In the graph below, the distance across is the side length *x*, and the height of the point is the area.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A(x)=x(10-x)"
+            },
+            {
+              "do": "text",
+              "text": "Across: the side $x$. Up: the area.",
+              "at": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "xax",
+              "at": "across",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two by eight holds sixteen square meters. Now widen it. Four by six holds twenty-four. Five by five, twenty-five. Six by four, twenty-four again. And eight by two, back to sixteen.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s2",
+                "l2"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "A(2)=16",
+              "at": "sixteen"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  4,
+                  9
+                ],
+                "RB": [
+                  6,
+                  9
+                ],
+                "RT": [
+                  6,
+                  12
+                ],
+                "RL": [
+                  4,
+                  12
+                ]
+              },
+              "at": "widen",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 4,
+              "at": "widen",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 4,
+              "at": "widen",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 4,
+              "at": "widen",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 4,
+              "at": "widen",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "A(4)=24",
+              "at": "twenty-four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.75,
+                  9
+                ],
+                "RB": [
+                  6.25,
+                  9
+                ],
+                "RT": [
+                  6.25,
+                  11.5
+                ],
+                "RL": [
+                  3.75,
+                  11.5
+                ]
+              },
+              "at": "Five",
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 5,
+              "at": "Five",
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 5,
+              "at": "Five",
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 5,
+              "at": "Five",
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 5,
+              "at": "Five",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "s5",
+                "l5"
+              ],
+              "at": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "A(5)=25",
+              "at": "twenty-five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.5,
+                  9
+                ],
+                "RB": [
+                  6.5,
+                  9
+                ],
+                "RT": [
+                  6.5,
+                  11
+                ],
+                "RL": [
+                  3.5,
+                  11
+                ]
+              },
+              "at": "Six",
+              "nth": 2,
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 6,
+              "at": "Six",
+              "nth": 2,
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 6,
+              "at": "Six",
+              "nth": 2,
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 6,
+              "at": "Six",
+              "nth": 2,
+              "dur": 1.1
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 6,
+              "at": "Six",
+              "nth": 2,
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "l4",
+                "l6"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3,
+                  9
+                ],
+                "RB": [
+                  7,
+                  9
+                ],
+                "RT": [
+                  7,
+                  10
+                ],
+                "RL": [
+                  3,
+                  10
+                ]
+              },
+              "at": "eight",
+              "nth": 2,
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 8,
+              "at": "eight",
+              "nth": 2,
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 8,
+              "at": "eight",
+              "nth": 2,
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 8,
+              "at": "eight",
+              "nth": 2,
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 8,
+              "at": "eight",
+              "nth": 2,
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "s8",
+                "l8"
+              ],
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The point rose, turned, and fell. This curve is called a parabola, and every point on it is a real rectangle.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "tailL",
+                "tailR"
+              ],
+              "at": "curve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "open0",
+                "open10"
+              ],
+              "at": "parabola"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "curve",
+                "tailL",
+                "tailR"
+              ],
+              "at": "parabola"
+            },
+            {
+              "do": "text",
+              "text": "Parabola: each point is one rectangle.",
+              "at": "parabola"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now our first constraint, a requirement the answer must meet: the area must be exactly twenty-four. Draw that as a level line, and look for where the curve meets it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Exactly 24 square meters"
+            },
+            {
+              "do": "text",
+              "text": "Constraint: area $=24$",
+              "at": "constraint"
+            },
+            {
+              "do": "draw",
+              "target": "target",
+              "at": "level"
+            },
+            {
+              "do": "show",
+              "target": "n24",
+              "at": "level"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s5",
+                "l5",
+                "s2",
+                "l2",
+                "s8",
+                "l8",
+                "l4",
+                "l6"
+              ],
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It meets twice. Once with a four meter side: a four by six rectangle. And again with a six meter side: six by four.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  4,
+                  9
+                ],
+                "RB": [
+                  6,
+                  9
+                ],
+                "RT": [
+                  6,
+                  12
+                ],
+                "RL": [
+                  4,
+                  12
+                ]
+              },
+              "at": "Once",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 4,
+              "at": "Once",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 4,
+              "at": "Once",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 4,
+              "at": "Once",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "s4",
+              "at": "rectangle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghost4",
+                "lab46"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wtop",
+                "hside"
+              ],
+              "at": "again",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  5.8,
+                  9
+                ],
+                "RB": [
+                  8.8,
+                  9
+                ],
+                "RT": [
+                  8.8,
+                  11
+                ],
+                "RL": [
+                  5.8,
+                  11
+                ]
+              },
+              "at": "again",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 6,
+              "at": "again",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 6,
+              "at": "again",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 6,
+              "at": "again",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "s6",
+                "lab64"
+              ],
+              "at": "four",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Algebra finds the same two. Set the model equal to twenty-four, then move everything to one side.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s4",
+                "s6"
+              ],
+              "at": "same",
+              "until": "Set"
+            },
+            {
+              "do": "highlight",
+              "target": "target",
+              "at": "twenty-four"
+            },
+            {
+              "do": "clear",
+              "at": "Set"
+            },
+            {
+              "do": "write",
+              "tex": "x(10-x)=24",
+              "at": "Set",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "x^2-10x+24=0",
+              "at": "move"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s4",
+                "s6"
+              ],
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative four and negative six multiply to twenty-four and add to negative ten, so it factors. A product is zero only when one of its factors is zero. So *x* is four, or *x* is six. Both lie in the domain, so both are real rectangles.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x-4)(x-6)=0",
+              "at": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n4",
+                "n6"
+              ],
+              "at": "add",
+              "until": "factors"
+            },
+            {
+              "do": "highlight",
+              "target": "target",
+              "at": "factors",
+              "nth": 2,
+              "until": "So",
+              "untilNth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "x=4\\ \\text{ or }\\ x=6",
+              "at": "So",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s4",
+                "s6"
+              ],
+              "at": "Both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.1,
+          -2,
+          10.1,
+          16.8
+        ],
+        "points": {
+          "O": [
+            -0.3,
+            0
+          ],
+          "XE": [
+            8.9,
+            0
+          ],
+          "YE": [
+            -0.3,
+            9.2
+          ],
+          "k23": [
+            -0.3,
+            2
+          ],
+          "k24": [
+            -0.3,
+            4
+          ],
+          "k25": [
+            -0.3,
+            6
+          ],
+          "k26": [
+            -0.3,
+            8
+          ],
+          "v4": [
+            2,
+            0
+          ],
+          "v5": [
+            4,
+            0
+          ],
+          "v6": [
+            6,
+            0
+          ],
+          "xt": [
+            4.3,
+            -0.85
+          ],
+          "yt": [
+            -0.3,
+            9.45
+          ],
+          "PL": {
+            "on": "mag",
+            "x": 2
+          },
+          "PR": {
+            "on": "mag",
+            "x": 6
+          },
+          "Q1": {
+            "on": "g1",
+            "x": -2.6
+          },
+          "Q2": {
+            "on": "g2",
+            "x": 10.6
+          },
+          "E1": {
+            "mid": [
+              "PL",
+              "Q1"
+            ]
+          },
+          "E2": {
+            "mid": [
+              "PR",
+              "Q2"
+            ]
+          },
+          "F1": [
+            -0.3,
+            6
+          ],
+          "F2": [
+            8.3,
+            6
+          ],
+          "LA": [
+            0.2,
+            11.6
+          ],
+          "LB": [
+            3.4,
+            11.6
+          ],
+          "LC": [
+            3.4,
+            16.4
+          ],
+          "LD": [
+            0.2,
+            16.4
+          ],
+          "MA": [
+            4.4,
+            11.6
+          ],
+          "MB": [
+            9.2,
+            11.6
+          ],
+          "MC": [
+            9.2,
+            14.8
+          ],
+          "MD": [
+            4.4,
+            14.8
+          ],
+          "LM": {
+            "mid": [
+              "LA",
+              "LC"
+            ]
+          },
+          "MM": {
+            "mid": [
+              "MA",
+              "MC"
+            ]
+          },
+          "La": {
+            "on": "af",
+            "x": 4
+          },
+          "Ls": {
+            "on": "sf",
+            "x": 4
+          },
+          "Ma": {
+            "on": "af",
+            "x": 6
+          },
+          "Ms": {
+            "on": "sf",
+            "x": 6
+          }
+        },
+        "parts": [
+          {
+            "id": "af",
+            "plot": "x*(10-x)"
+          },
+          {
+            "id": "sf",
+            "plot": "10-x"
+          },
+          {
+            "id": "f",
+            "plot": "0.28*x*(10-x)"
+          },
+          {
+            "id": "g1",
+            "plot": "6-(x+4.6)^2/2"
+          },
+          {
+            "id": "g2",
+            "plot": "6-(12.6-x)^2/2"
+          },
+          {
+            "id": "lrect",
+            "poly": [
+              "LA",
+              "LB",
+              "LC",
+              "LD"
+            ],
+            "fill": "accent-fill",
+            "ink": "warm",
+            "w": 8,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "mrect",
+            "poly": [
+              "MA",
+              "MB",
+              "MC",
+              "MD"
+            ],
+            "fill": "accent-fill",
+            "ink": "warm",
+            "w": 8,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "xax",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "vector": [
+              "O",
+              "YE"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n22",
+            "label": "22",
+            "at": "O",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n23",
+            "label": "23",
+            "at": "k23",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n24",
+            "label": "24",
+            "at": "k24",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n25",
+            "label": "25",
+            "at": "k25",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n26",
+            "label": "26",
+            "at": "k26",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m4",
+            "label": "4",
+            "at": "v4",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m5",
+            "label": "5",
+            "at": "v5",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m6",
+            "label": "6",
+            "at": "v6",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "xtitle",
+            "label": "\\text{side length }x\\text{ (m)}",
+            "at": "xt",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ytitle",
+            "label": "A\\ (\\text{m}^2)",
+            "at": "yt",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "mag",
+            "plot": "6-(x-4)^2/2",
+            "from": 0.55,
+            "to": 7.45,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "level",
+            "seg": [
+              "E1",
+              "E2"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "above",
+            "seg": [
+              "F1",
+              "F2"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "dl",
+            "dot": "PL",
+            "ink": "gold",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "dr",
+            "dot": "PR",
+            "ink": "gold",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "ldim",
+            "seg": [
+              "LA",
+              "LB"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "mdim",
+            "seg": [
+              "MA",
+              "MB"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "lsz",
+            "label": "@x\\times @y",
+            "at": "ldim",
+            "dir": "s",
+            "of": "Ls",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "msz",
+            "label": "@x\\times @y",
+            "at": "mdim",
+            "dir": "s",
+            "of": "Ms",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lar",
+            "label": "@y\\,\\text{m}^2",
+            "at": "LM",
+            "dir": "c",
+            "of": "La",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "mar",
+            "label": "@y\\,\\text{m}^2",
+            "at": "MM",
+            "dir": "c",
+            "of": "Ma",
+            "size": "m",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can the area go higher? Here is the top of the curve, close up. Raise the line slowly. The two meeting points slide toward each other, and the two rectangles change toward the same shape.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How big can the area be?"
+            },
+            {
+              "do": "text",
+              "text": "A close-up of the top of the graph.",
+              "at": "top"
+            },
+            {
+              "do": "text",
+              "text": "Raise the target above 24.",
+              "at": "Raise"
+            },
+            {
+              "do": "highlight",
+              "target": "mag",
+              "at": "top",
+              "until": "Raise"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "Raise",
+              "until": "slide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lrect",
+                "mrect"
+              ],
+              "at": "rectangles"
+            },
+            {
+              "do": "glide",
+              "point": "PL",
+              "x": 4,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "Q1",
+              "x": -4.6,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "PR",
+              "x": 4,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "Q2",
+              "x": 12.6,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "move",
+              "points": {
+                "LA": [
+                  -0.2,
+                  11.6
+                ],
+                "LB": [
+                  3.8,
+                  11.6
+                ],
+                "LC": [
+                  3.8,
+                  15.6
+                ],
+                "LD": [
+                  -0.2,
+                  15.6
+                ],
+                "MA": [
+                  4.8,
+                  11.6
+                ],
+                "MB": [
+                  8.8,
+                  11.6
+                ],
+                "MC": [
+                  8.8,
+                  15.6
+                ],
+                "MD": [
+                  4.8,
+                  15.6
+                ]
+              },
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "La",
+              "x": 5,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "Ls",
+              "x": 5,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "Ma",
+              "x": 5,
+              "at": "slide",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "Ms",
+              "x": 5,
+              "at": "slide",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At twenty-five they become one point, and one shape: a five by five square.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "msz",
+                "mar"
+              ],
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "LA": [
+                  2.3,
+                  11.6
+                ],
+                "LB": [
+                  6.3,
+                  11.6
+                ],
+                "LC": [
+                  6.3,
+                  15.6
+                ],
+                "LD": [
+                  2.3,
+                  15.6
+                ],
+                "MA": [
+                  2.3,
+                  11.6
+                ],
+                "MB": [
+                  6.3,
+                  11.6
+                ],
+                "MC": [
+                  6.3,
+                  15.6
+                ],
+                "MD": [
+                  2.3,
+                  15.6
+                ]
+              },
+              "at": "one",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "A(5)=5\\cdot 5=25",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lift the line to twenty-six. It floats above the whole curve. There is no point to meet, so there seems to be no rectangle.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "above",
+              "at": "lift",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": "level",
+              "at": "lift",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "F1": [
+                  -0.3,
+                  8
+                ],
+                "F2": [
+                  8.3,
+                  8
+                ]
+              },
+              "at": "lift",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "above",
+              "at": "floats",
+              "until": "There"
+            },
+            {
+              "do": "highlight",
+              "target": "mag",
+              "at": "no",
+              "until": "so"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lrect",
+                "ldim",
+                "lsz",
+                "lar",
+                "mrect",
+                "mdim"
+              ],
+              "at": "so",
+              "dur": 0.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the proof, by completing the square. Ten *x* minus *x* squared is the opposite of *x* squared minus ten *x*. Add twenty-five inside, to make a perfect square, and put twenty-five out front to balance it. Inside is now *x* minus five, squared.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Complete the square"
+            },
+            {
+              "do": "write",
+              "tex": "A=10x-x^2",
+              "at": "Ten"
+            },
+            {
+              "do": "write",
+              "tex": "=-(x^2-10x)",
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "=25-(x^2\\!-\\!10x\\!+\\!25)",
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "mag",
+              "at": "balance",
+              "until": "Inside",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=25-(x-5)^2",
+              "at": "Inside",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the area is twenty-five, minus a square. A square is never negative, so the area is twenty-five with something taken away, or with nothing taken away. Nothing is taken away only when *x* is five. So the area is never more than twenty-five.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mag",
+              "at": "area",
+              "until": "square"
+            },
+            {
+              "do": "write",
+              "tex": "(x-5)^2\\ge 0",
+              "at": "never",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "mag",
+              "at": "something",
+              "until": "Nothing",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dl",
+              "at": "Nothing",
+              "nth": 2,
+              "until": "So",
+              "untilNth": 3
+            },
+            {
+              "do": "write",
+              "tex": "A\\le 25",
+              "at": "more",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That turning point is called the vertex. A side of five meters gives the greatest area, twenty-five square meters. So twenty-six is impossible.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "term",
+              "word": "vertex",
+              "meaning": "the turning point of a parabola",
+              "at": "vertex"
+            },
+            {
+              "do": "highlight",
+              "target": "dl",
+              "at": "turning",
+              "until": "A"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{greatest: }25\\text{ m}^2",
+              "at": "square"
+            },
+            {
+              "do": "text",
+              "text": "26 square meters is impossible.",
+              "at": "impossible"
+            },
+            {
+              "do": "highlight",
+              "target": "above",
+              "at": "twenty-six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.9,
+          11.4,
+          14
+        ],
+        "points": {
+          "G0": [
+            0,
+            0
+          ],
+          "GX": [
+            11.1,
+            0
+          ],
+          "GY": [
+            0,
+            7.6
+          ],
+          "t2a": [
+            2,
+            -0.14
+          ],
+          "t2b": [
+            2,
+            0.14
+          ],
+          "t4a": [
+            4,
+            -0.14
+          ],
+          "t4b": [
+            4,
+            0.14
+          ],
+          "t5a": [
+            5,
+            -0.14
+          ],
+          "t5b": [
+            5,
+            0.14
+          ],
+          "t6a": [
+            6,
+            -0.14
+          ],
+          "t6b": [
+            6,
+            0.14
+          ],
+          "t8a": [
+            8,
+            -0.14
+          ],
+          "t8b": [
+            8,
+            0.14
+          ],
+          "t10a": [
+            10,
+            -0.14
+          ],
+          "t10b": [
+            10,
+            0.14
+          ],
+          "y10a": [
+            -0.14,
+            2.8
+          ],
+          "y10b": [
+            0.14,
+            2.8
+          ],
+          "y20a": [
+            -0.14,
+            5.6
+          ],
+          "y20b": [
+            0.14,
+            5.6
+          ],
+          "xt": [
+            5.5,
+            -0.95
+          ],
+          "yt": [
+            0.25,
+            8.0
+          ],
+          "RO": [
+            4,
+            9
+          ],
+          "RB": [
+            6,
+            9
+          ],
+          "RT": [
+            6,
+            12
+          ],
+          "RL": [
+            4,
+            12
+          ],
+          "P": {
+            "on": "f",
+            "x": 4
+          },
+          "Qa": {
+            "on": "af",
+            "x": 4
+          },
+          "Qs": {
+            "on": "sf",
+            "x": 4
+          },
+          "S4": [
+            4,
+            6.72
+          ],
+          "S5": [
+            5,
+            7
+          ],
+          "S6": [
+            6,
+            6.72
+          ],
+          "T0": [
+            0,
+            6.72
+          ],
+          "T1": [
+            10.4,
+            6.72
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "X5": [
+            5,
+            0
+          ],
+          "X6": [
+            6,
+            0
+          ],
+          "Ie": [
+            6,
+            0
+          ],
+          "B5": [
+            5,
+            0
+          ],
+          "B10": [
+            10.4,
+            0
+          ],
+          "U10": [
+            10.4,
+            7.5
+          ],
+          "U5": [
+            5,
+            7.5
+          ],
+          "nope": [
+            7.25,
+            1.6
+          ],
+          "G10": [
+            10,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "af",
+            "plot": "x*(10-x)"
+          },
+          {
+            "id": "sf",
+            "plot": "10-x"
+          },
+          {
+            "id": "f",
+            "plot": "0.28*x*(10-x)"
+          },
+          {
+            "id": "ruled",
+            "poly": [
+              "B5",
+              "B10",
+              "U10",
+              "U5"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 1,
+            "sheer": true
+          },
+          {
+            "id": "rect",
+            "poly": [
+              "RO",
+              "RB",
+              "RT",
+              "RL"
+            ],
+            "fill": "accent-fill",
+            "ink": "warm",
+            "w": 8,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "xax",
+            "vector": [
+              "G0",
+              "GX"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "vector": [
+              "G0",
+              "GY"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "t2a",
+              "t2b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "t4a",
+              "t4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "t5a",
+              "t5b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "t6a",
+              "t6b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k8",
+            "seg": [
+              "t8a",
+              "t8b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k10",
+            "seg": [
+              "t10a",
+              "t10b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky10",
+            "seg": [
+              "y10a",
+              "y10b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky20",
+            "seg": [
+              "y20a",
+              "y20b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "G0",
+            "dir": "sw",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "t2a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "t4a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "t5a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "t6a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "t8a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "t10a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ny10",
+            "label": "10",
+            "at": "y10a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ny20",
+            "label": "20",
+            "at": "y20a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "xtitle",
+            "label": "\\text{side length }x\\text{ (m)}",
+            "at": "xt",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ytitle",
+            "label": "A\\ (\\text{m}^2)",
+            "at": "yt",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "target",
+            "seg": [
+              "T0",
+              "T1"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "n24",
+            "label": "24",
+            "at": "T0",
+            "dir": "w",
+            "ink": "gold",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "curve",
+            "plot": "0.28*x*(10-x)",
+            "from": 0,
+            "to": 10,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "open0",
+            "circle": "G0",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "open10",
+            "circle": "G10",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "hi45",
+            "plot": "0.28*x*(10-x)",
+            "from": 4,
+            "to": 5,
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "hi56",
+            "plot": "0.28*x*(10-x)",
+            "from": 5,
+            "to": 6,
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "interval",
+            "seg": [
+              "X4",
+              "Ie"
+            ],
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "e4",
+            "dot": "X4",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "e6",
+            "dot": "Ie",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "v4",
+            "seg": [
+              "X4",
+              "S4"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3.5
+          },
+          {
+            "id": "v6",
+            "seg": [
+              "X6",
+              "S6"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 3.5
+          },
+          {
+            "id": "limit",
+            "seg": [
+              "B5",
+              "U5"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "nolab",
+            "label": "\\text{not allowed}",
+            "at": "nope",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "topedge",
+            "seg": [
+              "RL",
+              "RT"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "leftedge",
+            "seg": [
+              "RO",
+              "RL"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "sidedge",
+            "seg": [
+              "RB",
+              "RT"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "wtop",
+            "label": "@x\\,\\text{m}",
+            "at": "topedge",
+            "dir": "n",
+            "of": "Qs",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hside",
+            "label": "@y\\,\\text{m}",
+            "at": "leftedge",
+            "dir": "w",
+            "of": "Qs",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ain",
+            "label": "@y\\,\\text{m}^2",
+            "at": "sidedge",
+            "dir": "e",
+            "of": "Qa",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now change one word. The area is not exactly twenty-four, but at least twenty-four: twenty-four or more.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "At least 24 square meters"
+            },
+            {
+              "do": "write",
+              "tex": "x(10-x)\\ge 24",
+              "at": "least"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the graph, that is every point of the curve on or above the line. Two answers spread into a whole stretch of side lengths, from four to six.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "hi45",
+                "hi56"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": [
+                "v4",
+                "v6",
+                "e4",
+                "e6"
+              ],
+              "at": "stretch"
+            },
+            {
+              "do": "draw",
+              "target": "interval",
+              "at": "stretch",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.5,
+                  9
+                ],
+                "RB": [
+                  6.5,
+                  9
+                ],
+                "RT": [
+                  6.5,
+                  11
+                ],
+                "RL": [
+                  3.5,
+                  11
+                ]
+              },
+              "at": "stretch",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 6,
+              "at": "stretch",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 6,
+              "at": "stretch",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 6,
+              "at": "stretch",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In algebra, move everything to the other side, so that *x* minus four, times *x* minus six, is zero or less.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0\\ge x^2-10x+24",
+              "at": "move"
+            },
+            {
+              "do": "write",
+              "tex": "(x-4)(x-6)\\le 0",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A product is negative when its two factors have opposite signs. Test five: one times negative one is negative one, so five works. Test seven: three times one is positive three, so seven fails.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hi45",
+                "hi56"
+              ],
+              "at": "opposite",
+              "until": "Test"
+            },
+            {
+              "do": "write",
+              "tex": "(\\cg{5}-4)(\\cg{5}-6)=-1\\le 0",
+              "at": "Test",
+              "fresh": true
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.75,
+                  9
+                ],
+                "RB": [
+                  6.25,
+                  9
+                ],
+                "RT": [
+                  6.25,
+                  11.5
+                ],
+                "RL": [
+                  3.75,
+                  11.5
+                ]
+              },
+              "at": "Test",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 5,
+              "at": "Test",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 5,
+              "at": "Test",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 5,
+              "at": "Test",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "(\\cg{7}-4)(\\cg{7}-6)=3>0",
+              "at": "Test",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.25,
+                  9
+                ],
+                "RB": [
+                  6.75,
+                  9
+                ],
+                "RT": [
+                  6.75,
+                  10.5
+                ],
+                "RL": [
+                  3.25,
+                  10.5
+                ]
+              },
+              "at": "Test",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 7,
+              "at": "Test",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 7,
+              "at": "Test",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 7,
+              "at": "Test",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "pdot",
+              "at": "fails"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the product is zero or less from four to six, with both ends included.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.5,
+                  9
+                ],
+                "RB": [
+                  6.5,
+                  9
+                ],
+                "RT": [
+                  6.5,
+                  11
+                ],
+                "RL": [
+                  3.5,
+                  11
+                ]
+              },
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 6,
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 6,
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 6,
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "interval",
+              "at": "four"
+            },
+            {
+              "do": "answer",
+              "tex": "4\\le x\\le 6",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e4",
+                "e6"
+              ],
+              "at": "ends"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now add a second rule: the bottom side can be at most five meters. Everything past five is not allowed, and the stretch gets shorter.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Every requirement at once"
+            },
+            {
+              "do": "text",
+              "text": "New rule: the bottom side is at most 5 m.",
+              "at": "rule"
+            },
+            {
+              "do": "draw",
+              "target": "limit",
+              "at": "most"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ruled",
+                "nolab"
+              ],
+              "at": "past"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "hi56",
+                "v6"
+              ],
+              "at": "stretch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Ie": [
+                  5,
+                  0
+                ]
+              },
+              "at": "stretch",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.75,
+                  9
+                ],
+                "RB": [
+                  6.25,
+                  9
+                ],
+                "RT": [
+                  6.25,
+                  11.5
+                ],
+                "RL": [
+                  3.75,
+                  11.5
+                ]
+              },
+              "at": "stretch",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 5,
+              "at": "stretch",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 5,
+              "at": "stretch",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 5,
+              "at": "stretch",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Written together, this is a system: the model, and every requirement it must satisfy. An answer has to pass all of them, so *x* runs from four to five. The model describes what is possible. The constraints choose what works.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "model"
+            },
+            {
+              "do": "write",
+              "tex": "A=x(10-x)",
+              "at": "model",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "A\\ge 24",
+              "at": "requirement",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "0<x<10,\\quad x\\le 5",
+              "at": "satisfy",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "target",
+                "limit"
+              ],
+              "at": "pass",
+              "until": "runs"
+            },
+            {
+              "do": "answer",
+              "tex": "4\\le x\\le 5",
+              "at": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": "interval",
+              "at": "four",
+              "until": "The",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "curve",
+              "at": "possible",
+              "until": "constraints"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "interval",
+                "hi45"
+              ],
+              "at": "constraints"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.2,
+          -1.9,
+          12.2,
+          10.6
+        ],
+        "points": {
+          "G0": [
+            0,
+            0
+          ],
+          "GX": [
+            11.3,
+            0
+          ],
+          "GY": [
+            0,
+            10.2
+          ],
+          "t1a": [
+            2,
+            -0.15
+          ],
+          "t1b": [
+            2,
+            0.15
+          ],
+          "t2a": [
+            4,
+            -0.15
+          ],
+          "t2b": [
+            4,
+            0.15
+          ],
+          "t3a": [
+            6,
+            -0.15
+          ],
+          "t3b": [
+            6,
+            0.15
+          ],
+          "t4a": [
+            8,
+            -0.15
+          ],
+          "t4b": [
+            8,
+            0.15
+          ],
+          "t5a": [
+            10,
+            -0.15
+          ],
+          "t5b": [
+            10,
+            0.15
+          ],
+          "h25a": [
+            -0.15,
+            5
+          ],
+          "h25b": [
+            0.15,
+            5
+          ],
+          "h45a": [
+            -0.15,
+            9
+          ],
+          "h45b": [
+            0.15,
+            9
+          ],
+          "xt": [
+            6,
+            -0.95
+          ],
+          "yt": [
+            -0.2,
+            10.15
+          ],
+          "T1": [
+            -6.2,
+            0
+          ],
+          "T2": [
+            -4.4,
+            0
+          ],
+          "T3": [
+            -4.4,
+            5
+          ],
+          "T4": [
+            -6.2,
+            5
+          ],
+          "Gl": [
+            -6.9,
+            0
+          ],
+          "Gr": [
+            -2.4,
+            0
+          ],
+          "tm": [
+            -5.3,
+            2.5
+          ],
+          "G": {
+            "on": "f",
+            "x": 0
+          },
+          "G2": {
+            "on": "g",
+            "x": -8
+          },
+          "R": {
+            "on": "f",
+            "x": 0
+          },
+          "ball": {
+            "mid": [
+              "G",
+              "G2"
+            ]
+          },
+          "start": [
+            0,
+            5
+          ],
+          "again": [
+            8,
+            5
+          ],
+          "apex": [
+            4,
+            9
+          ],
+          "apexfoot": [
+            4,
+            0
+          ],
+          "land": [
+            10,
+            0
+          ],
+          "neg": [
+            -2,
+            0
+          ],
+          "Q": {
+            "on": "f",
+            "x": 0
+          }
+        },
+        "parts": [
+          {
+            "id": "f",
+            "plot": "-0.25*x^2+2*x+5"
+          },
+          {
+            "id": "g",
+            "plot": "-0.25*(-8-x)^2+2*(-8-x)+5"
+          },
+          {
+            "id": "tower",
+            "poly": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ground",
+            "seg": [
+              "Gl",
+              "Gr"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "towerlab",
+            "label": "25\\,\\text{m}",
+            "at": "tm",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "xax",
+            "vector": [
+              "G0",
+              "GX"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "vector": [
+              "G0",
+              "GY"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "t1a",
+              "t1b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "t2a",
+              "t2b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "t3a",
+              "t3b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "t4a",
+              "t4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "t5a",
+              "t5b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky25",
+            "seg": [
+              "h25a",
+              "h25b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky45",
+            "seg": [
+              "h45a",
+              "h45b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "t1a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "t2a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "t3a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "t4a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "t5a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ny25",
+            "label": "25",
+            "at": "h25a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "ny45",
+            "label": "45",
+            "at": "h45a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "xtitle",
+            "label": "\\text{time }t\\text{ (seconds)}",
+            "at": "xt",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ytitle",
+            "label": "\\text{height (m)}",
+            "at": "yt",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "same",
+            "seg": [
+              "start",
+              "again"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 5
+          },
+          {
+            "id": "axis2",
+            "seg": [
+              "apexfoot",
+              "apex"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 4
+          },
+          {
+            "id": "before",
+            "plot": "-0.25*x^2+2*x+5",
+            "from": -2,
+            "to": 0,
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "curve",
+            "plot": "-0.25*x^2+2*x+5",
+            "from": 0,
+            "to": 10,
+            "upto": "R",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "flight",
+            "seg": [
+              "G0",
+              "land"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "link",
+            "seg": [
+              "ball",
+              "G"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ballhigh",
+            "dot": "ball",
+            "ink": "warm",
+            "r": 21,
+            "start": true
+          },
+          {
+            "id": "gdot",
+            "dot": "G",
+            "ink": "warm",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dagain",
+            "dot": "again",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "dstart",
+            "dot": "start",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "dapex",
+            "dot": "apex",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "dland",
+            "dot": "land",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "dneg",
+            "dot": "neg",
+            "ink": "muted",
+            "r": 12
+          },
+          {
+            "id": "apexlab",
+            "label": "(2,\\,45)",
+            "at": "apex",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "againlab",
+            "label": "(4,\\,25)",
+            "at": "again",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "landlab",
+            "label": "t=5",
+            "at": "land",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "neglab",
+            "label": "t=-1",
+            "at": "neg",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, a ball thrown upward from a twenty-five meter tower. This quadratic models its height in meters, *t* seconds after the throw.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "h(t)=-5t^2+20t+25"
+            },
+            {
+              "do": "highlight",
+              "target": "ballhigh",
+              "at": "ball",
+              "until": "tower"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "tower",
+              "until": "This"
+            },
+            {
+              "do": "text",
+              "text": "$h(t)$: height in meters, $t$ seconds after the throw",
+              "at": "models"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the ball and the graph together. Across is time and up is height. So the curve is not the path through the air. It records how high the ball is at each moment, until it lands.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ballhigh",
+                "gdot"
+              ],
+              "at": "ball",
+              "until": "Across"
+            },
+            {
+              "do": "highlight",
+              "target": "xax",
+              "at": "time",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "yax",
+              "at": "height",
+              "until": "So"
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "x": 4,
+              "at": "Across",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "G2",
+              "x": -12,
+              "at": "Across",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 4,
+              "at": "Across",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "x": 10,
+              "at": "not",
+              "dur": 4.5
+            },
+            {
+              "do": "glide",
+              "point": "G2",
+              "x": -18,
+              "at": "not",
+              "dur": 4.5
+            },
+            {
+              "do": "glide",
+              "point": "R",
+              "x": 10,
+              "at": "not",
+              "dur": 4.5
+            },
+            {
+              "do": "highlight",
+              "target": "curve",
+              "at": "records",
+              "until": "until"
+            },
+            {
+              "do": "highlight",
+              "target": "ground",
+              "at": "lands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three different questions hide in this picture. Where does it start? When is it highest, and how high? And when does it land? To find the start, put in time zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "curve",
+              "at": "questions",
+              "until": "Where"
+            },
+            {
+              "do": "show",
+              "target": "dstart",
+              "at": "start"
+            },
+            {
+              "do": "highlight",
+              "target": "dstart",
+              "at": "start",
+              "until": "When"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{start: }h(0)=25",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "x": 0,
+              "at": "To",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "G2",
+              "x": -8,
+              "at": "To",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the top, use symmetry. The ball is back at twenty-five meters when *h* of *t* is twenty-five. Subtract twenty-five from both sides: negative five *t* squared plus twenty *t* is zero. That is at time zero, and again at time four. The top is halfway between, at two seconds.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "same",
+              "at": "back"
+            },
+            {
+              "do": "write",
+              "tex": "-5t^2+20t+25=25",
+              "at": "*h*",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-5t^2+20t=0",
+              "at": "Subtract",
+              "note": "-25"
+            },
+            {
+              "do": "write",
+              "tex": "-5t(t-4)=0",
+              "at": "That"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dagain",
+                "againlab"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "axis2",
+              "at": "halfway"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{when: }t=\\tfrac{0+4}{2}=2",
+              "at": "two",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is also a quick way to find that halfway time. The quadratic formula gives the two roots as negative *b* over two *a*, plus or minus the same square root part.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "formula"
+            },
+            {
+              "do": "write",
+              "tex": "t=\\tfrac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+              "at": "formula",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "t=\\tfrac{-b}{2a}\\pm\\tfrac{\\sqrt{\\cdots}}{2a}",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So negative *b* over two *a* is exactly halfway between the roots. Here *a* is negative five and *b* is twenty, so the halfway time is negative twenty over negative ten: two again.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "t_{\\text{top}}=\\frac{-b}{2a}",
+              "at": "halfway",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "axis2",
+              "at": "halfway"
+            },
+            {
+              "do": "write",
+              "tex": "a=-5,\\quad b=20",
+              "at": "Here",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "t=\\tfrac{-20}{2(-5)}=2",
+              "at": "time"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That tells us when. For how high, put two back into the model: negative five times two squared, plus twenty times two, plus twenty-five. That is negative twenty, plus forty, plus twenty-five. *h* of two is forty-five meters.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "glide",
+              "point": "G",
+              "x": 4,
+              "at": "when",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "G2",
+              "x": -12,
+              "at": "when",
+              "dur": 1.4
+            },
+            {
+              "do": "clear",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "-5(2^2)+20(2)+25",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-20+40+25=45",
+              "at": "That",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "axis2",
+              "at": "high",
+              "until": "put"
+            },
+            {
+              "do": "write",
+              "tex": "h(2)=45",
+              "at": "forty-five",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "dapex",
+                "apexlab",
+                "ny45"
+              ],
+              "at": "forty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Landing means height zero. Factor the model: negative five, times *t* minus five, times *t* plus one. So it is zero at five, and at negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "-5t^2+20t+25=0",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "-5(t-5)(t+1)=0",
+              "at": "Factor"
+            },
+            {
+              "do": "write",
+              "tex": "t=5",
+              "at": "five",
+              "nth": 3,
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "t=-1",
+              "at": "negative",
+              "nth": 2,
+              "id": "negt",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "before",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dneg",
+                "neglab"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dland",
+                "landlab"
+              ],
+              "at": "five",
+              "nth": 3
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "x": 10,
+              "at": "So",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "G2",
+              "x": -18,
+              "at": "So",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative one second is before the throw, so it is not part of this flight. The ball lands at five seconds. The domain of the flight runs from zero to five.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "strike",
+              "target": "negt",
+              "at": "before"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "before",
+                "dneg",
+                "neglab"
+              ],
+              "at": "lands"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{lands at }t=5\\text{ s}",
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{domain: }0\\le t\\le 5",
+              "at": "domain",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "flight",
+              "at": "domain",
+              "dur": 1.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -4.5,
+          13.4,
+          10.2
+        ],
+        "points": {
+          "R0": [
+            0,
+            5.4
+          ],
+          "R1": [
+            11,
+            5.4
+          ],
+          "R2": [
+            11,
+            7.4
+          ],
+          "R3": [
+            0,
+            7.4
+          ],
+          "k1a": [
+            2.75,
+            5.4
+          ],
+          "k1b": [
+            2.75,
+            7.4
+          ],
+          "k2a": [
+            5.5,
+            5.4
+          ],
+          "k2b": [
+            5.5,
+            7.4
+          ],
+          "k3a": [
+            8.25,
+            5.4
+          ],
+          "k3b": [
+            8.25,
+            7.4
+          ],
+          "Rm": [
+            5.5,
+            6.4
+          ],
+          "r1m": [
+            1.375,
+            6.4
+          ],
+          "r2m": [
+            4.125,
+            6.4
+          ],
+          "r3m": [
+            6.875,
+            6.4
+          ],
+          "r4m": [
+            9.625,
+            6.4
+          ],
+          "Rtop": [
+            5.5,
+            7.4
+          ],
+          "x1a": [
+            0.375,
+            2.9
+          ],
+          "x1b": [
+            2.375,
+            2.9
+          ],
+          "x1c": [
+            2.375,
+            4.4
+          ],
+          "x1d": [
+            0.375,
+            4.4
+          ],
+          "x2a": [
+            3.125,
+            2.9
+          ],
+          "x2b": [
+            5.125,
+            2.9
+          ],
+          "x2c": [
+            5.125,
+            4.4
+          ],
+          "x2d": [
+            3.125,
+            4.4
+          ],
+          "x3a": [
+            5.875,
+            2.9
+          ],
+          "x3b": [
+            7.875,
+            2.9
+          ],
+          "x3c": [
+            7.875,
+            4.4
+          ],
+          "x3d": [
+            5.875,
+            4.4
+          ],
+          "x4a": [
+            8.625,
+            2.9
+          ],
+          "x4b": [
+            10.625,
+            2.9
+          ],
+          "x4c": [
+            10.625,
+            4.4
+          ],
+          "x4d": [
+            8.625,
+            4.4
+          ],
+          "x1m": [
+            1.375,
+            3.65
+          ],
+          "x2m": [
+            4.125,
+            3.65
+          ],
+          "x3m": [
+            6.875,
+            3.65
+          ],
+          "x4m": [
+            9.625,
+            3.65
+          ],
+          "gl0": [
+            0,
+            -2.2
+          ],
+          "gl1": [
+            11,
+            -2.2
+          ],
+          "gm0": [
+            0,
+            -3.2
+          ],
+          "gm1": [
+            11,
+            -3.2
+          ],
+          "gn0": [
+            0,
+            -4.2
+          ],
+          "gn1": [
+            11,
+            -4.2
+          ],
+          "u0": [
+            0,
+            -2.2
+          ],
+          "w0": [
+            0,
+            -4.2
+          ],
+          "u1": [
+            1.1,
+            -2.2
+          ],
+          "w1": [
+            1.1,
+            -4.2
+          ],
+          "u2": [
+            2.2,
+            -2.2
+          ],
+          "w2": [
+            2.2,
+            -4.2
+          ],
+          "u3": [
+            3.3,
+            -2.2
+          ],
+          "w3": [
+            3.3,
+            -4.2
+          ],
+          "u4": [
+            4.4,
+            -2.2
+          ],
+          "w4": [
+            4.4,
+            -4.2
+          ],
+          "u5": [
+            5.5,
+            -2.2
+          ],
+          "w5": [
+            5.5,
+            -4.2
+          ],
+          "u6": [
+            6.6,
+            -2.2
+          ],
+          "w6": [
+            6.6,
+            -4.2
+          ],
+          "u7": [
+            7.7,
+            -2.2
+          ],
+          "w7": [
+            7.7,
+            -4.2
+          ],
+          "u8": [
+            8.8,
+            -2.2
+          ],
+          "w8": [
+            8.8,
+            -4.2
+          ],
+          "u9": [
+            9.9,
+            -2.2
+          ],
+          "w9": [
+            9.9,
+            -4.2
+          ],
+          "u10": [
+            11,
+            -2.2
+          ],
+          "w10": [
+            11,
+            -4.2
+          ],
+          "b0": [
+            -0.4,
+            0
+          ],
+          "b1": [
+            11.4,
+            0
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "a2": [
+            2,
+            0
+          ],
+          "a3": [
+            2,
+            1.5
+          ],
+          "a4": [
+            0,
+            1.5
+          ],
+          "a5": [
+            2,
+            9
+          ],
+          "a6": [
+            0,
+            9
+          ],
+          "c1": [
+            3,
+            0
+          ],
+          "c2": [
+            5,
+            0
+          ],
+          "c3": [
+            5,
+            1.5
+          ],
+          "c4": [
+            3,
+            1.5
+          ],
+          "c5": [
+            5,
+            6.5
+          ],
+          "c6": [
+            3,
+            6.5
+          ],
+          "d1": [
+            6,
+            0
+          ],
+          "d2": [
+            8,
+            0
+          ],
+          "d3": [
+            8,
+            1.5
+          ],
+          "d4": [
+            6,
+            1.5
+          ],
+          "d5": [
+            8,
+            4
+          ],
+          "d6": [
+            6,
+            4
+          ],
+          "e1": [
+            9,
+            0
+          ],
+          "e2": [
+            11,
+            0
+          ],
+          "e3": [
+            11,
+            1.5
+          ],
+          "e4": [
+            9,
+            1.5
+          ],
+          "e5": [
+            11,
+            3
+          ],
+          "e6": [
+            9,
+            3
+          ],
+          "L0": [
+            -0.4,
+            4
+          ],
+          "L1": [
+            13.2,
+            4
+          ],
+          "Lt": [
+            12.3,
+            4
+          ],
+          "an": [
+            1,
+            0
+          ],
+          "cn": [
+            4,
+            0
+          ],
+          "dn": [
+            7,
+            0
+          ],
+          "en": [
+            10,
+            0
+          ],
+          "at": [
+            1,
+            9
+          ],
+          "ct": [
+            4,
+            6.5
+          ],
+          "dt": [
+            7,
+            4
+          ],
+          "et": [
+            10,
+            3
+          ],
+          "am": [
+            1,
+            5.25
+          ],
+          "cm": [
+            4,
+            4.9
+          ],
+          "dm": [
+            7,
+            2.75
+          ],
+          "em": [
+            10,
+            2.25
+          ],
+          "a0m": [
+            1,
+            0.75
+          ],
+          "c0m": [
+            4,
+            0.75
+          ],
+          "d0m": [
+            7,
+            0.75
+          ],
+          "e0m": [
+            10,
+            0.75
+          ],
+          "stripT": [
+            5.5,
+            -2.2
+          ],
+          "q1": [
+            1.1,
+            -3.2
+          ],
+          "q2": [
+            11,
+            -3.2
+          ],
+          "q3": [
+            11,
+            -4.2
+          ],
+          "q4": [
+            1.1,
+            -4.2
+          ],
+          "p1": [
+            0.55,
+            -2.7
+          ],
+          "p2": [
+            1.65,
+            -2.7
+          ],
+          "p3": [
+            2.75,
+            -2.7
+          ],
+          "p4": [
+            3.85,
+            -2.7
+          ],
+          "p5": [
+            4.95,
+            -2.7
+          ],
+          "p6": [
+            6.05,
+            -2.7
+          ],
+          "p7": [
+            7.15,
+            -2.7
+          ],
+          "p8": [
+            8.25,
+            -2.7
+          ],
+          "p9": [
+            9.35,
+            -2.7
+          ],
+          "p10": [
+            10.45,
+            -2.7
+          ],
+          "p11": [
+            0.55,
+            -3.7
+          ],
+          "p12": [
+            1.65,
+            -3.7
+          ],
+          "p13": [
+            2.75,
+            -3.7
+          ],
+          "p14": [
+            3.85,
+            -3.7
+          ],
+          "p15": [
+            4.95,
+            -3.7
+          ],
+          "p16": [
+            6.05,
+            -3.7
+          ],
+          "p17": [
+            7.15,
+            -3.7
+          ],
+          "p18": [
+            8.25,
+            -3.7
+          ],
+          "p19": [
+            9.35,
+            -3.7
+          ],
+          "p20": [
+            10.45,
+            -3.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "seg": [
+              "b0",
+              "b1"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "fixA",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "colA"
+          },
+          {
+            "id": "shA",
+            "poly": [
+              "a4",
+              "a3",
+              "a5",
+              "a6"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "colA"
+          },
+          {
+            "id": "fixC",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "colC"
+          },
+          {
+            "id": "shC",
+            "poly": [
+              "c4",
+              "c3",
+              "c5",
+              "c6"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "colC"
+          },
+          {
+            "id": "fixD",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "colD"
+          },
+          {
+            "id": "shD",
+            "poly": [
+              "d4",
+              "d3",
+              "d5",
+              "d6"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "colD"
+          },
+          {
+            "id": "fixE",
+            "poly": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "colE"
+          },
+          {
+            "id": "shE",
+            "poly": [
+              "e4",
+              "e3",
+              "e5",
+              "e6"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "colE"
+          },
+          {
+            "id": "nA",
+            "label": "n{=}4",
+            "at": "an",
+            "dir": "s",
+            "size": "m",
+            "group": "colA"
+          },
+          {
+            "id": "nC",
+            "label": "n{=}6",
+            "at": "cn",
+            "dir": "s",
+            "size": "m",
+            "group": "colC"
+          },
+          {
+            "id": "nD",
+            "label": "n{=}12",
+            "at": "dn",
+            "dir": "s",
+            "size": "m",
+            "group": "colD"
+          },
+          {
+            "id": "nE",
+            "label": "n{=}20",
+            "at": "en",
+            "dir": "s",
+            "size": "m",
+            "group": "colE"
+          },
+          {
+            "id": "tA",
+            "label": "\\$36",
+            "at": "at",
+            "dir": "n",
+            "size": "l",
+            "group": "colA"
+          },
+          {
+            "id": "tC",
+            "label": "\\$26",
+            "at": "ct",
+            "dir": "n",
+            "size": "l",
+            "group": "colC"
+          },
+          {
+            "id": "tD",
+            "label": "\\$16",
+            "at": "dt",
+            "dir": "n",
+            "size": "l",
+            "group": "colD"
+          },
+          {
+            "id": "tE",
+            "label": "\\$12",
+            "at": "e5",
+            "dir": "e",
+            "size": "m",
+            "group": "colE"
+          },
+          {
+            "id": "sA",
+            "label": "\\$30",
+            "at": "am",
+            "dir": "c",
+            "size": "m",
+            "group": "colA"
+          },
+          {
+            "id": "sC",
+            "label": "\\$20",
+            "at": "cm",
+            "dir": "c",
+            "size": "m",
+            "group": "colC"
+          },
+          {
+            "id": "sD",
+            "label": "\\$10",
+            "at": "dm",
+            "dir": "c",
+            "size": "m",
+            "group": "colD"
+          },
+          {
+            "id": "sE",
+            "label": "\\$6",
+            "at": "em",
+            "dir": "c",
+            "size": "m",
+            "group": "colE"
+          },
+          {
+            "id": "mA",
+            "label": "\\$6",
+            "at": "a0m",
+            "dir": "c",
+            "size": "m",
+            "group": "colA"
+          },
+          {
+            "id": "mC",
+            "label": "\\$6",
+            "at": "c0m",
+            "dir": "c",
+            "size": "m",
+            "group": "colC"
+          },
+          {
+            "id": "mD",
+            "label": "\\$6",
+            "at": "d0m",
+            "dir": "c",
+            "size": "m",
+            "group": "colD"
+          },
+          {
+            "id": "mE",
+            "label": "\\$6",
+            "at": "e0m",
+            "dir": "c",
+            "size": "m",
+            "group": "colE"
+          },
+          {
+            "id": "cap",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 6
+          },
+          {
+            "id": "caplab",
+            "label": "\\$16\\text{ limit}",
+            "at": "Lt",
+            "dir": "n",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "works",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "gh0",
+            "seg": [
+              "gl0",
+              "gl1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gh1",
+            "seg": [
+              "gm0",
+              "gm1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gh2",
+            "seg": [
+              "gn0",
+              "gn1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv0",
+            "seg": [
+              "u0",
+              "w0"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv1",
+            "seg": [
+              "u1",
+              "w1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv2",
+            "seg": [
+              "u2",
+              "w2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv3",
+            "seg": [
+              "u3",
+              "w3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv4",
+            "seg": [
+              "u4",
+              "w4"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv5",
+            "seg": [
+              "u5",
+              "w5"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv6",
+            "seg": [
+              "u6",
+              "w6"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv7",
+            "seg": [
+              "u7",
+              "w7"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv8",
+            "seg": [
+              "u8",
+              "w8"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv9",
+            "seg": [
+              "u9",
+              "w9"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "gv10",
+            "seg": [
+              "u10",
+              "w10"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "people"
+          },
+          {
+            "id": "stript",
+            "label": "\\text{number of people, }n",
+            "at": "stripT",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "room",
+            "poly": [
+              "R0",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "cut1",
+            "seg": [
+              "k1a",
+              "k1b"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "cuts"
+          },
+          {
+            "id": "cut2",
+            "seg": [
+              "k2a",
+              "k2b"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "cuts"
+          },
+          {
+            "id": "cut3",
+            "seg": [
+              "k3a",
+              "k3b"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "cuts"
+          },
+          {
+            "id": "roomlab",
+            "label": "\\text{room: }\\$120",
+            "at": "Rm",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "rs1",
+            "label": "\\$30",
+            "at": "r1m",
+            "dir": "c",
+            "size": "l",
+            "group": "shares"
+          },
+          {
+            "id": "rs2",
+            "label": "\\$30",
+            "at": "r2m",
+            "dir": "c",
+            "size": "l",
+            "group": "shares"
+          },
+          {
+            "id": "rs3",
+            "label": "\\$30",
+            "at": "r3m",
+            "dir": "c",
+            "size": "l",
+            "group": "shares"
+          },
+          {
+            "id": "rs4",
+            "label": "\\$30",
+            "at": "r4m",
+            "dir": "c",
+            "size": "l",
+            "group": "shares"
+          },
+          {
+            "id": "ex4",
+            "label": "\\text{for example, 4 people}",
+            "at": "Rtop",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "kit1",
+            "poly": [
+              "x1a",
+              "x1b",
+              "x1c",
+              "x1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "kits"
+          },
+          {
+            "id": "kit2",
+            "poly": [
+              "x2a",
+              "x2b",
+              "x2c",
+              "x2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "kits"
+          },
+          {
+            "id": "kit3",
+            "poly": [
+              "x3a",
+              "x3b",
+              "x3c",
+              "x3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "kits"
+          },
+          {
+            "id": "kit4",
+            "poly": [
+              "x4a",
+              "x4b",
+              "x4c",
+              "x4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "kits"
+          },
+          {
+            "id": "kl1",
+            "label": "\\$6",
+            "at": "x1m",
+            "dir": "c",
+            "size": "m",
+            "group": "kits"
+          },
+          {
+            "id": "kl2",
+            "label": "\\$6",
+            "at": "x2m",
+            "dir": "c",
+            "size": "m",
+            "group": "kits"
+          },
+          {
+            "id": "kl3",
+            "label": "\\$6",
+            "at": "x3m",
+            "dir": "c",
+            "size": "m",
+            "group": "kits"
+          },
+          {
+            "id": "kl4",
+            "label": "\\$6",
+            "at": "x4m",
+            "dir": "c",
+            "size": "m",
+            "group": "kits"
+          },
+          {
+            "id": "c1l",
+            "label": "1",
+            "at": "p1",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c2l",
+            "label": "2",
+            "at": "p2",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c3l",
+            "label": "3",
+            "at": "p3",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c4l",
+            "label": "4",
+            "at": "p4",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c5l",
+            "label": "5",
+            "at": "p5",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c6l",
+            "label": "6",
+            "at": "p6",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c7l",
+            "label": "7",
+            "at": "p7",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c8l",
+            "label": "8",
+            "at": "p8",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c9l",
+            "label": "9",
+            "at": "p9",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c10l",
+            "label": "10",
+            "at": "p10",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c11l",
+            "label": "11",
+            "at": "p11",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c12l",
+            "label": "12",
+            "at": "p12",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c13l",
+            "label": "13",
+            "at": "p13",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c14l",
+            "label": "14",
+            "at": "p14",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c15l",
+            "label": "15",
+            "at": "p15",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c16l",
+            "label": "16",
+            "at": "p16",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c17l",
+            "label": "17",
+            "at": "p17",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c18l",
+            "label": "18",
+            "at": "p18",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c19l",
+            "label": "19",
+            "at": "p19",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          },
+          {
+            "id": "c20l",
+            "label": "20",
+            "at": "p20",
+            "dir": "c",
+            "size": "s",
+            "group": "nums"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now money. A workshop costs one hundred twenty dollars for the room, plus six dollars of materials for each person, and the room holds twenty. How many must come so that each pays at most sixteen dollars?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sharing a cost"
+            },
+            {
+              "do": "problem",
+              "text": "Room: 120 dollars. Materials: 6 dollars each. At most 20 people. How many must come so each pays at most 16 dollars?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "room",
+                "roomlab"
+              ],
+              "at": "room"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kit1",
+                "kl1"
+              ],
+              "at": "materials"
+            },
+            {
+              "do": "show",
+              "target": [
+                "people",
+                "nums",
+                "stript"
+              ],
+              "at": "holds"
+            },
+            {
+              "do": "highlight",
+              "target": "room",
+              "at": "How",
+              "until": "pays"
+            },
+            {
+              "do": "highlight",
+              "target": "kit1",
+              "at": "pays"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let *n* count the people. The total cost is one hundred twenty plus six *n*. Each person pays the total divided by *n*: an equal share of the room, plus their own six dollars of materials.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "total"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{total: }C(n)=120+6n",
+              "at": "total",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{each: }P(n)=\\tfrac{120+6n}{n}",
+              "at": "divided",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "ex4",
+              "at": "divided"
+            },
+            {
+              "do": "draw",
+              "target": "cuts",
+              "at": "equal"
+            },
+            {
+              "do": "hide",
+              "target": "roomlab",
+              "at": "equal"
+            },
+            {
+              "do": "show",
+              "target": "shares",
+              "at": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "P(n)=\\tfrac{120}{n}+6",
+              "at": "share"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kits"
+              ],
+              "at": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "See what changes. With four people, a room share is thirty dollars, so each pays thirty-six. With six, twenty-six. With twelve, sixteen. With twenty, twelve. The room share shrinks. The six dollars never does.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "room",
+                "cuts",
+                "shares",
+                "ex4",
+                "kits",
+                "stript"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "base"
+            },
+            {
+              "do": "show",
+              "target": "colA",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "colC",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "colD",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "colE",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "shA",
+                "shC",
+                "shD",
+                "shE"
+              ],
+              "at": "shrinks",
+              "until": "six",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fixA",
+                "fixC",
+                "fixD",
+                "fixE"
+              ],
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This model has *n* in the denominator, so it is rational: one polynomial divided by another. Its domain is whole numbers of people, from one to twenty. With zero people there is nobody to share the cost, and the formula would divide by zero, which is not allowed.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "This"
+            },
+            {
+              "do": "write",
+              "tex": "P(n)=\\tfrac{120+6n}{n}",
+              "fresh": true,
+              "at": "This"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "shA",
+                "shC",
+                "shD",
+                "shE"
+              ],
+              "at": "This",
+              "until": "rational"
+            },
+            {
+              "do": "term",
+              "word": "rational model",
+              "meaning": "a polynomial divided by a polynomial",
+              "at": "rational"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{domain: }n=1,2,\\dots,20",
+              "at": "domain",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "people",
+              "at": "whole",
+              "until": "Zero"
+            },
+            {
+              "do": "text",
+              "text": "$n\\ne 0$: no division by zero.",
+              "at": "nobody"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The constraint says each price is at most sixteen. Subtract six. Then multiply both sides by *n*. Since *n* is positive, the inequality keeps its direction.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "cap",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "caplab",
+              "at": "sixteen"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{120}{n}+6\\le 16",
+              "at": "constraint",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{120}{n}\\le 10",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "120\\le 10n",
+              "at": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": "cap",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *n* is at least twelve. Anywhere from twelve to twenty people works, and with exactly twelve, each pays exactly sixteen.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "n\\ge 12",
+              "at": "least",
+              "note": "\\div 10"
+            },
+            {
+              "do": "answer",
+              "tex": "n=12,13,\\dots,20",
+              "at": "Anywhere"
+            },
+            {
+              "do": "show",
+              "target": "works",
+              "at": "Anywhere"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "shD",
+                "fixD",
+                "tD"
+              ],
+              "at": "exactly"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2.4,
+          11.8,
+          11.2
+        ],
+        "points": {
+          "b0": [
+            -0.5,
+            0
+          ],
+          "b1": [
+            11.5,
+            0
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "a2": [
+            2,
+            0
+          ],
+          "a3": [
+            2,
+            0.3704
+          ],
+          "a4": [
+            0,
+            0.3704
+          ],
+          "c1": [
+            3,
+            0
+          ],
+          "c2": [
+            5,
+            0
+          ],
+          "c3": [
+            5,
+            1.1111
+          ],
+          "c4": [
+            3,
+            1.1111
+          ],
+          "d1": [
+            6,
+            0
+          ],
+          "d2": [
+            8,
+            0
+          ],
+          "d3": [
+            8,
+            3.3333
+          ],
+          "d4": [
+            6,
+            3.3333
+          ],
+          "e1": [
+            9,
+            0
+          ],
+          "e2": [
+            11,
+            0
+          ],
+          "e3": [
+            11,
+            10
+          ],
+          "e4": [
+            9,
+            10
+          ],
+          "c5": [
+            3,
+            0.3704
+          ],
+          "c6": [
+            5,
+            0.3704
+          ],
+          "c7": [
+            3,
+            0.7407
+          ],
+          "c8": [
+            5,
+            0.7407
+          ],
+          "d5": [
+            6,
+            1.1111
+          ],
+          "d6": [
+            8,
+            1.1111
+          ],
+          "d7": [
+            6,
+            2.2222
+          ],
+          "d8": [
+            8,
+            2.2222
+          ],
+          "e5": [
+            9,
+            3.3333
+          ],
+          "e6": [
+            11,
+            3.3333
+          ],
+          "e7": [
+            9,
+            6.6667
+          ],
+          "e8": [
+            11,
+            6.6667
+          ],
+          "an": [
+            1,
+            0
+          ],
+          "cn": [
+            4,
+            0
+          ],
+          "dn": [
+            7,
+            0
+          ],
+          "en": [
+            10,
+            0
+          ],
+          "at": [
+            1,
+            0.3704
+          ],
+          "ct": [
+            4,
+            1.1111
+          ],
+          "dt": [
+            7,
+            3.3333
+          ],
+          "et": [
+            10,
+            10
+          ],
+          "x1": [
+            2.5,
+            -1.7
+          ],
+          "x2": [
+            5.5,
+            -1.7
+          ],
+          "x3": [
+            8.5,
+            -1.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "seg": [
+              "b0",
+              "b1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "barA",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "barC",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "barD",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "barE",
+            "poly": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "cc1",
+            "seg": [
+              "c5",
+              "c6"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "copC"
+          },
+          {
+            "id": "cc2",
+            "seg": [
+              "c7",
+              "c8"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "copC"
+          },
+          {
+            "id": "dc1",
+            "seg": [
+              "d5",
+              "d6"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "copD"
+          },
+          {
+            "id": "dc2",
+            "seg": [
+              "d7",
+              "d8"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "copD"
+          },
+          {
+            "id": "ec1",
+            "seg": [
+              "e5",
+              "e6"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "copE"
+          },
+          {
+            "id": "ec2",
+            "seg": [
+              "e7",
+              "e8"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "copE"
+          },
+          {
+            "id": "hA",
+            "label": "0\\text{ h}",
+            "at": "an",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hC",
+            "label": "1\\text{ h}",
+            "at": "cn",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "hD",
+            "label": "2\\text{ h}",
+            "at": "dn",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "hE",
+            "label": "3\\text{ h}",
+            "at": "en",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "vA",
+            "label": "50",
+            "at": "at",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "vC",
+            "label": "150",
+            "at": "ct",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "vD",
+            "label": "450",
+            "at": "dt",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "vE",
+            "label": "1350",
+            "at": "et",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "m1",
+            "label": "\\times 3",
+            "at": "x1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m2",
+            "label": "\\times 3",
+            "at": "x2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m3",
+            "label": "\\times 3",
+            "at": "x3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Quantities can also grow by multiplying. A culture starts with fifty bacteria and, in this model, triples every hour. When are there thirteen hundred fifty?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Growth by a factor"
+            },
+            {
+              "do": "problem",
+              "text": "A culture starts with 50 bacteria and triples every hour. When are there 1350?",
+              "at": "culture"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "vA"
+              ],
+              "at": "fifty",
+              "until": "triples"
+            },
+            {
+              "do": "highlight",
+              "target": "hA",
+              "at": "hour"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "After one hour, three copies of fifty: one hundred fifty. After two, three copies of that: four hundred fifty. After three, thirteen hundred fifty. Each step multiplies the whole amount, so the jumps keep getting bigger.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "barC",
+                "copC",
+                "hC",
+                "vC",
+                "m1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "copC",
+              "at": "copies",
+              "until": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "barD",
+                "copD",
+                "hD",
+                "vD",
+                "m2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "copD",
+              "at": "that",
+              "until": "After",
+              "untilNth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "barE",
+                "copE",
+                "hE",
+                "vE",
+                "m3"
+              ],
+              "at": "three",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "barE",
+              "at": "thirteen",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "at": "multiplies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "After *t* hours, fifty has been multiplied by three, *t* times: fifty times three to the *t*. This is exponential, because the variable is in the exponent. Remember the pattern: the start, times the factor to the power of the steps. Only the factor gets the exponent, never the start.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hC",
+                "hD",
+                "hE"
+              ],
+              "at": "hours",
+              "until": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "B(t)=50\\cdot 3^{t}",
+              "at": "fifty",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Exponential: $t$ is in the exponent.",
+              "at": "exponential"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "vA"
+              ],
+              "at": "start",
+              "until": "factor"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "at": "factor"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "at": "factor",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "vA"
+              ],
+              "at": "start",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To solve, set it equal to thirteen hundred fifty and divide by fifty. Three to the *t* is twenty-seven, which is three to the third. Same base, so the exponents match: three hours. Here *t* is the time in hours, zero or more.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "50\\cdot 3^{t}=1350",
+              "at": "thirteen",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "3^{t}=27",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "3^{t}=3^{3}",
+              "at": "third"
+            },
+            {
+              "do": "answer",
+              "tex": "t=3\\text{ hours}",
+              "at": "match"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{domain: }t\\ge 0",
+              "at": "zero",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2.4,
+          11.8,
+          10.4
+        ],
+        "points": {
+          "b0": [
+            -0.5,
+            0
+          ],
+          "b1": [
+            11.5,
+            0
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "a2": [
+            2,
+            0
+          ],
+          "a3": [
+            2,
+            8
+          ],
+          "a4": [
+            0,
+            8
+          ],
+          "c1": [
+            3,
+            0
+          ],
+          "c2": [
+            5,
+            0
+          ],
+          "c3": [
+            5,
+            4
+          ],
+          "c4": [
+            3,
+            4
+          ],
+          "d1": [
+            6,
+            0
+          ],
+          "d2": [
+            8,
+            0
+          ],
+          "d3": [
+            8,
+            2
+          ],
+          "d4": [
+            6,
+            2
+          ],
+          "e1": [
+            9,
+            0
+          ],
+          "e2": [
+            11,
+            0
+          ],
+          "e3": [
+            11,
+            1
+          ],
+          "e4": [
+            9,
+            1
+          ],
+          "c5": [
+            3,
+            8
+          ],
+          "c6": [
+            5,
+            8
+          ],
+          "d5": [
+            6,
+            4
+          ],
+          "d6": [
+            8,
+            4
+          ],
+          "e5": [
+            9,
+            2
+          ],
+          "e6": [
+            11,
+            2
+          ],
+          "an": [
+            1,
+            0
+          ],
+          "cn": [
+            4,
+            0
+          ],
+          "dn": [
+            7,
+            0
+          ],
+          "en": [
+            10,
+            0
+          ],
+          "at": [
+            1,
+            8
+          ],
+          "ct": [
+            4,
+            4
+          ],
+          "dt": [
+            7,
+            2
+          ],
+          "et": [
+            10,
+            1
+          ],
+          "x1": [
+            2.5,
+            -1.7
+          ],
+          "x2": [
+            5.5,
+            -1.7
+          ],
+          "x3": [
+            8.5,
+            -1.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "seg": [
+              "b0",
+              "b1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "barA",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "barC",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "barD",
+            "poly": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "barE",
+            "poly": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "cg2",
+            "seg": [
+              "c5",
+              "c6"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "group": "gC"
+          },
+          {
+            "id": "dg2",
+            "seg": [
+              "d5",
+              "d6"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "group": "gD"
+          },
+          {
+            "id": "eg2",
+            "seg": [
+              "e5",
+              "e6"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 3,
+            "group": "gE"
+          },
+          {
+            "id": "hA",
+            "label": "0\\text{ h}",
+            "at": "an",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hC",
+            "label": "5\\text{ h}",
+            "at": "cn",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "hD",
+            "label": "10\\text{ h}",
+            "at": "dn",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "hE",
+            "label": "15\\text{ h}",
+            "at": "en",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "vA",
+            "label": "400\\text{ g}",
+            "at": "at",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "vC",
+            "label": "200\\text{ g}",
+            "at": "ct",
+            "dir": "n",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vD",
+            "label": "100\\text{ g}",
+            "at": "dt",
+            "dir": "n",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vE",
+            "label": "50\\text{ g}",
+            "at": "et",
+            "dir": "n",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "m1",
+            "label": "\\times\\tfrac12",
+            "at": "x1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m2",
+            "label": "\\times\\tfrac12",
+            "at": "x2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "m3",
+            "label": "\\times\\tfrac12",
+            "at": "x3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Decay multiplies too, by a factor less than one. A four hundred gram sample has a half-life of five hours: every five hours, only half of it remains. When are fifty grams left?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Decay: half-life"
+            },
+            {
+              "do": "problem",
+              "text": "A 400 g sample has a half-life of 5 hours. When are 50 g left?",
+              "at": "sample"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "vA"
+              ],
+              "at": "four",
+              "until": "half-life"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barA",
+                "vA"
+              ],
+              "at": "half",
+              "until": "When"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "After five hours, two hundred grams are left. After ten hours, one hundred grams. After fifteen hours, fifty grams.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "barC",
+                "gC",
+                "hC",
+                "vC",
+                "m1"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "barD",
+                "gD",
+                "hD",
+                "vD",
+                "m2"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "barE",
+                "hE",
+                "vE",
+                "m3"
+              ],
+              "at": "fifty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call the grams left after *t* hours *M* of *t*. In the model, four hundred is multiplied by one half once for each half-life. In *t* hours there are *t* divided by five half-lives. So the exponent is *t* over five. It counts half-lives, not hours.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "$M(t)$: grams left after $t$ hours",
+              "at": "*M*"
+            },
+            {
+              "do": "write",
+              "tex": "M(t)=400\\left(\\tfrac12\\right)^{t/5}",
+              "at": "exponent",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "$t/5$ = the number of half-lives",
+              "at": "counts"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "barC",
+                "barD",
+                "barE"
+              ],
+              "at": "once"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set it equal to fifty and divide by four hundred. That leaves one eighth, which is one half to the third. So *t* over five is three, and *t* is fifteen hours.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "400\\left(\\tfrac12\\right)^{t/5}=50",
+              "at": "fifty",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac12\\right)^{t/5}=\\tfrac18=\\left(\\tfrac12\\right)^{3}",
+              "at": "eighth"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{t}{5}=3",
+              "at": "over",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "t=15\\text{ hours}",
+              "at": "fifteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.9,
+          11.4,
+          14
+        ],
+        "points": {
+          "G0": [
+            0,
+            0
+          ],
+          "GX": [
+            11.1,
+            0
+          ],
+          "GY": [
+            0,
+            7.6
+          ],
+          "t2a": [
+            2,
+            -0.14
+          ],
+          "t2b": [
+            2,
+            0.14
+          ],
+          "t4a": [
+            4,
+            -0.14
+          ],
+          "t4b": [
+            4,
+            0.14
+          ],
+          "t6a": [
+            6,
+            -0.14
+          ],
+          "t6b": [
+            6,
+            0.14
+          ],
+          "t8a": [
+            8,
+            -0.14
+          ],
+          "t8b": [
+            8,
+            0.14
+          ],
+          "t10a": [
+            10,
+            -0.14
+          ],
+          "t10b": [
+            10,
+            0.14
+          ],
+          "y10a": [
+            -0.14,
+            2.8
+          ],
+          "y10b": [
+            0.14,
+            2.8
+          ],
+          "y20a": [
+            -0.14,
+            5.6
+          ],
+          "y20b": [
+            0.14,
+            5.6
+          ],
+          "xt": [
+            5.5,
+            -0.95
+          ],
+          "yt": [
+            0.25,
+            8.0
+          ],
+          "RO": [
+            4.5,
+            9
+          ],
+          "RB": [
+            5.5,
+            9
+          ],
+          "RT": [
+            5.5,
+            13
+          ],
+          "RL": [
+            4.5,
+            13
+          ],
+          "P": {
+            "on": "f",
+            "x": 2
+          },
+          "Qa": {
+            "on": "af",
+            "x": 2
+          },
+          "Qs": {
+            "on": "sf",
+            "x": 2
+          },
+          "S4": [
+            4,
+            6.72
+          ],
+          "S5": [
+            5,
+            7
+          ],
+          "S6": [
+            6,
+            6.72
+          ],
+          "T0": [
+            0,
+            6.72
+          ],
+          "T1": [
+            10.4,
+            6.72
+          ],
+          "X4": [
+            4,
+            0
+          ],
+          "X6": [
+            6,
+            0
+          ],
+          "G10": [
+            10,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "af",
+            "plot": "x*(10-x)"
+          },
+          {
+            "id": "sf",
+            "plot": "10-x"
+          },
+          {
+            "id": "f",
+            "plot": "0.28*x*(10-x)"
+          },
+          {
+            "id": "rect",
+            "poly": [
+              "RO",
+              "RB",
+              "RT",
+              "RL"
+            ],
+            "fill": "accent-fill",
+            "ink": "warm",
+            "w": 8,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "good",
+            "poly": [
+              "RO",
+              "RB",
+              "RT",
+              "RL"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 10,
+            "sheer": true
+          },
+          {
+            "id": "xax",
+            "vector": [
+              "G0",
+              "GX"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "vector": [
+              "G0",
+              "GY"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "t2a",
+              "t2b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "t4a",
+              "t4b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "t6a",
+              "t6b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k8",
+            "seg": [
+              "t8a",
+              "t8b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k10",
+            "seg": [
+              "t10a",
+              "t10b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky10",
+            "seg": [
+              "y10a",
+              "y10b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ky20",
+            "seg": [
+              "y20a",
+              "y20b"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "G0",
+            "dir": "sw",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "t2a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "t4a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "t6a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "t8a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "t10a",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ny10",
+            "label": "10",
+            "at": "y10a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ny20",
+            "label": "20",
+            "at": "y20a",
+            "dir": "w",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "xtitle",
+            "label": "\\text{side length }x\\text{ (m)}",
+            "at": "xt",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ytitle",
+            "label": "A\\ (\\text{m}^2)",
+            "at": "yt",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "target",
+            "seg": [
+              "T0",
+              "T1"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "n24",
+            "label": "24",
+            "at": "T0",
+            "dir": "w",
+            "ink": "gold",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "curve",
+            "plot": "0.28*x*(10-x)",
+            "from": 0,
+            "to": 10,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "open0",
+            "circle": "G0",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "open10",
+            "circle": "G10",
+            "r": 0.17,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "stretch",
+            "plot": "0.28*x*(10-x)",
+            "from": 4,
+            "to": 6,
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "interval",
+            "seg": [
+              "X4",
+              "X6"
+            ],
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "s4",
+            "dot": "S4",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "s5",
+            "dot": "S5",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "s6",
+            "dot": "S6",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "topedge",
+            "seg": [
+              "RL",
+              "RT"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "leftedge",
+            "seg": [
+              "RO",
+              "RL"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "sidedge",
+            "seg": [
+              "RB",
+              "RT"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "wtop",
+            "label": "@x\\,\\text{m}",
+            "at": "topedge",
+            "dir": "n",
+            "of": "Qs",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hside",
+            "label": "@y\\,\\text{m}",
+            "at": "leftedge",
+            "dir": "w",
+            "of": "Qs",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ain",
+            "label": "@y\\,\\text{m}^2",
+            "at": "sidedge",
+            "dir": "e",
+            "of": "Qa",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now back to our loop of cord. Can it surround twenty-four square meters? Yes, in two ways. Twenty-six? No, because twenty-five is the most it can hold.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Our two questions, answered"
+            },
+            {
+              "do": "write",
+              "tex": "24\\text{ m}^2:\\ \\text{yes, }4\\times 6\\text{ or }6\\times 4",
+              "at": "Yes",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "s4",
+                "s6"
+              ],
+              "at": "Yes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  4,
+                  9
+                ],
+                "RB": [
+                  6,
+                  9
+                ],
+                "RT": [
+                  6,
+                  12
+                ],
+                "RL": [
+                  4,
+                  12
+                ]
+              },
+              "at": "Yes",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 4,
+              "at": "Yes",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 4,
+              "at": "Yes",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 4,
+              "at": "Yes",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.5,
+                  9
+                ],
+                "RB": [
+                  6.5,
+                  9
+                ],
+                "RT": [
+                  6.5,
+                  11
+                ],
+                "RL": [
+                  3.5,
+                  11
+                ]
+              },
+              "at": "ways",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 6,
+              "at": "ways",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 6,
+              "at": "ways",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 6,
+              "at": "ways",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "26\\text{ m}^2:\\ \\text{no, at most }25",
+              "at": "No",
+              "fresh": true
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.75,
+                  9
+                ],
+                "RB": [
+                  6.25,
+                  9
+                ],
+                "RT": [
+                  6.25,
+                  11.5
+                ],
+                "RL": [
+                  3.75,
+                  11.5
+                ]
+              },
+              "at": "twenty-five",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 5,
+              "at": "twenty-five",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 5,
+              "at": "twenty-five",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 5,
+              "at": "twenty-five",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "s5",
+              "at": "most"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And at least twenty-four? Watch the cord change shape. It lights up only while the requirement is met.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "stretch",
+                "interval"
+              ],
+              "at": "least"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  4,
+                  9
+                ],
+                "RB": [
+                  6,
+                  9
+                ],
+                "RT": [
+                  6,
+                  12
+                ],
+                "RL": [
+                  4,
+                  12
+                ]
+              },
+              "at": "Watch",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 4,
+              "at": "Watch",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 4,
+              "at": "Watch",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 4,
+              "at": "Watch",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "good",
+              "at": "lights"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.5,
+                  9
+                ],
+                "RB": [
+                  6.5,
+                  9
+                ],
+                "RT": [
+                  6.5,
+                  11
+                ],
+                "RL": [
+                  3.5,
+                  11
+                ]
+              },
+              "at": "lights",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 6,
+              "at": "lights",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 6,
+              "at": "lights",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 6,
+              "at": "lights",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every problem here followed the same path. Build the equation from what changes and what stays fixed. Apply the requirement. Then keep only the answers that make sense in the situation.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same path every time"
+            },
+            {
+              "do": "hide",
+              "target": "good",
+              "at": "Every"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3,
+                  9
+                ],
+                "RB": [
+                  7,
+                  9
+                ],
+                "RT": [
+                  7,
+                  10
+                ],
+                "RL": [
+                  3,
+                  10
+                ]
+              },
+              "at": "Every",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 8,
+              "at": "Every",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 8,
+              "at": "Every",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 8,
+              "at": "Every",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "1. Build: what changes, what stays fixed?",
+              "at": "Build"
+            },
+            {
+              "do": "text",
+              "text": "2. Apply the requirement.",
+              "at": "Apply"
+            },
+            {
+              "do": "text",
+              "text": "3. Keep the answers that make sense.",
+              "at": "keep"
+            },
+            {
+              "do": "move",
+              "points": {
+                "RO": [
+                  3.75,
+                  9
+                ],
+                "RB": [
+                  6.25,
+                  9
+                ],
+                "RT": [
+                  6.25,
+                  11.5
+                ],
+                "RL": [
+                  3.75,
+                  11.5
+                ]
+              },
+              "at": "Then",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 5,
+              "at": "Then",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "Qa",
+              "x": 5,
+              "at": "Then",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "Qs",
+              "x": 5,
+              "at": "Then",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "good",
+              "at": "sense"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
