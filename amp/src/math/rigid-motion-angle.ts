@@ -248,8 +248,9 @@ export function rigidMotionAngle(r: Random, _task: string, fixed?: AngleModel) {
   const figure = {
     kind: "scene" as const,
     scene: scene(
-      ...panel("before", model.original, [a, b, c], [0, 1.35], "Before", [-1.15, 1.35]),
-      ...panel("after", model.image, [d, e, f], [0, -1.55], "After", [-1.15, -1.55]),
+      // One protractor's height plus room for the ray letters: no empty band.
+      ...panel("before", model.original, [a, b, c], [0, 1.6], "Before", [-1.15, 1.6]),
+      ...panel("after", model.image, [d, e, f], [0, 0], "After", [-1.15, 0]),
     ).build({
       width: 360,
       maxHeight: 680,
@@ -266,7 +267,7 @@ export function rigidMotionAngle(r: Random, _task: string, fixed?: AngleModel) {
     explanation: [
       read(model.original),
       read(model.image),
-      `Both openings are ${model.degrees} degrees. The other scale reads ${180 - model.degrees} degrees, which is the supplement, not this opening.`,
+      `Both openings are ${model.degrees} degrees. Subtracting on the outer scale gives the same difference. An answer of ${180 - model.degrees} degrees is the supplement, which completes a straight angle with this one; it is not this opening.`,
       model.motion.startsWith("turn")
         ? "Each ray turned 90 degrees. The difference of the two readings did not change, so the turn is not added to the opening."
         : model.motion === "flip"

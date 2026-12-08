@@ -100,7 +100,19 @@ test("ratio fixtures plot the rows and compare concentrate at equal water", () =
   const correct = compared.response.kind === "choice"
     ? compared.response.options.find((option) => option.id === compared.answer)!.label
     : "";
-  assert.match(correct, /Recipe B: 4 cups of concentrate per 6 cups of water is greater than Recipe A's 3/);
+  assert.match(correct, /Recipe B, because 4 cups of concentrate per 6 cups of water is greater than Recipe A's 3/);
+  // Two options name each recipe, and none contradicts its own numbers.
+  const labels =
+    compared.response.kind === "choice"
+      ? compared.response.options.map((option) => option.label)
+      : [];
+  assert.equal(labels.filter((label) => label.startsWith("Recipe A")).length, 2);
+  for (const label of labels) {
+    const [, own, relation, their] = label.match(
+      /, because (\d+) cups? .* is (greater|less) than Recipe [AB]'s (\d+)$/,
+    )!;
+    assert.equal(Number(own) > Number(their), relation === "greater", label);
+  }
   const plotted = ratioTablePlot(noop, "plot-table-pairs", {
     ...model,
     task: "plot-table-pairs",
@@ -120,6 +132,16 @@ test("distribution fixtures use the median of each half", () => {
   assert.equal(stats.iqr, 2);
   assert.equal(stats.mean, 4);
   assert.match(waits.explanation.join(" "), /2\.25|\\frac\{9\}\{4\}/);
+  // The key needs the goal (the pair) and the plot (the claim): each pair
+  // and each claim appears on two options, and the goal names no measure.
+  const labels = waits.response.options.map((option) => option.label);
+  assert.equal(
+    labels.find((_, i) => waits.response.options[i]!.id === waits.answer),
+    "Median and interquartile range, because the value 13 sits far from the other values.",
+  );
+  assert.equal(labels.filter((label) => label.startsWith("Median and interquartile range")).length, 2);
+  assert.equal(labels.filter((label) => label.includes("the value 13 sits far")).length, 2);
+  assert.doesNotMatch(waits.prompt.split("We want")[1]!, /median|mean|middle half|average/i);
   const pages = distributionSummary(noop, "center-spread-reason", {
     values: [2, 3, 3, 4, 4, 5, 5, 6],
     shape: "symmetric",

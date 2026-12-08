@@ -3,7 +3,10 @@ import { scene } from "./scene/author";
 import type { Scene } from "./scene/spec";
 import { shuffle, type Random } from "./distribution-practice";
 
-/** Choose a center and a spread for a stated purpose, from a dot plot. */
+/** Choose a center and a spread for a stated purpose, from a dot plot.
+ * The goal names the purpose, not a measure; the plot decides whether one
+ * value sits far from the rest. Every option pairs two measures with a claim
+ * about the plot, so the key needs both the goal and the plot's shape. */
 export type SummaryGoal = "resistant" | "all-values";
 export type SummaryShape = "right" | "left" | "symmetric";
 export type SummaryModel = {
@@ -14,19 +17,6 @@ export type SummaryModel = {
 };
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-
-const SETS: readonly SummaryModel[] = [
-  { values: [1, 2, 2, 3, 3, 4, 4, 13], shape: "right", goal: "resistant", context: "waits" },
-  { values: [0, 1, 1, 2, 2, 3, 3, 12], shape: "right", goal: "resistant", context: "waits" },
-  { values: [2, 3, 3, 4, 4, 5, 5, 16], shape: "right", goal: "all-values", context: "waits" },
-  { values: [1, 10, 10, 11, 11, 12, 12, 13], shape: "left", goal: "resistant", context: "scores" },
-  { values: [0, 9, 9, 10, 10, 11, 11, 12], shape: "left", goal: "resistant", context: "scores" },
-  { values: [1, 8, 8, 9, 9, 10, 10, 11], shape: "left", goal: "all-values", context: "scores" },
-  { values: [2, 3, 3, 4, 4, 5, 5, 6], shape: "symmetric", goal: "all-values", context: "pages" },
-  { values: [1, 2, 2, 3, 3, 4, 4, 5], shape: "symmetric", goal: "all-values", context: "pages" },
-  { values: [4, 5, 5, 6, 6, 7, 7, 8], shape: "symmetric", goal: "resistant", context: "pages" },
-  { values: [3, 4, 4, 5, 5, 6, 6, 7], shape: "symmetric", goal: "resistant", context: "pages" },
-];
 
 export function summaryStats(values: readonly number[]) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -50,6 +40,14 @@ export function summaryStats(values: readonly number[]) {
     mean,
     distanceNum,
   };
+}
+
+/** The one value at least four units from every other value, or null. */
+export function isolatedValue(values: readonly number[]): number | null {
+  const s = [...values].sort((a, b) => a - b);
+  const low = s[1]! - s[0]! >= 4 ? s[0]! : null;
+  const high = s[s.length - 1]! - s[s.length - 2]! >= 4 ? s[s.length - 1]! : null;
+  return low !== null && high !== null ? null : (low ?? high);
 }
 
 function shown(numerator: number, denominator: number) {
@@ -79,87 +77,95 @@ const CONTEXT = {
     unit: "points",
   },
   pages: {
-    noun: "number of pages",
+    noun: "page count",
     intro: "These are the numbers of pages students read.",
     unit: "pages",
   },
 } as const;
 
+/** A mound with no gaps: each half's offsets from the center c cover 1..m.
+ * Mean and median are both c. A skewed set moves one extreme 5–8 units
+ * further out, which leaves the median and both quartiles where they were. */
+export function drawSummary(r: Random): SummaryModel {
+  // Half the plots have a far value, so a claim that names a value is not a tell.
+  const shape: SummaryShape = r(0, 1)
+    ? "symmetric"
+    : (["right", "left"] as const)[r(0, 1)]!;
+  const n = [8, 10, 12][r(0, 2)]!;
+  const m = r(2, 3);
+  const half = Array.from({ length: m }, (_, i) => i + 1);
+  while (half.length < n / 2) half.push(r(0, m - 1));
+  const gap = shape === "symmetric" ? 0 : r(5, 8);
+  const context: SummaryModel["context"] =
+    shape === "left"
+      ? "scores"
+      : shape === "right"
+        ? (["waits", "pages"] as const)[r(0, 1)]!
+        : (["waits", "scores", "pages"] as const)[r(0, 2)]!;
+  const low = m + (shape === "left" ? gap : 0);
+  const high = 20 - m - (shape === "right" ? gap : 0);
+  const c = r(low, high);
+  const offsets = [...half.map((d) => -d), ...half].sort((a, b) => a - b);
+  if (shape === "right") offsets[offsets.length - 1]! += gap;
+  if (shape === "left") offsets[0]! -= gap;
+  return {
+    values: offsets.map((d) => c + d),
+    shape,
+    goal: shape === "symmetric" ? "all-values" : "resistant",
+    context,
+  };
+}
+
+const PAIRS = {
+  medianIqr: "Median and interquartile range",
+  meanMad: "Mean and mean absolute deviation",
+  meanRange: "Mean and range",
+  medianMad: "Median and mean absolute deviation",
+} as const;
+type Pair = keyof typeof PAIRS;
+
+/** Why each wrong pair fails the goal, for feedback. */
+const PAIR_FAULT: Record<Pair, string> = {
+  medianIqr:
+    "The median and the interquartile range use only the order of the middle values, not every value's distance from the center.",
+  meanMad:
+    "One far value pulls the mean and the mean absolute deviation toward it, because both use every value's full size.",
+  meanRange:
+    "The range is the distance between the least and greatest values, so one far value stretches it, and the mean moves too.",
+  medianMad:
+    "The mean absolute deviation uses every value's distance from the mean, so one far value pulls it up.",
+};
+
 type Option = { label: string; correct?: true; feedback: string };
 
-function optionsFor(model: SummaryModel, stats: ReturnType<typeof summaryStats>): Option[] {
-  const { mean, median } = stats;
-  const resistant: Option[] = [
+function optionsFor(r: Random, model: SummaryModel): Option[] {
+  const far = isolatedValue(model.values);
+  const sorted = [...model.values].sort((a, b) => a - b);
+  // A false "far" claim names an end of the plot that is not apart.
+  const named = far ?? (r(0, 1) ? sorted[0]! : sorted[sorted.length - 1]!);
+  const farClaim = `because the value ${named} sits far from the other values.`;
+  const noneClaim = "because no value sits far from the other values.";
+  const truth = far === null ? noneClaim : farClaim;
+  const falsehood = far === null ? farClaim : noneClaim;
+  const right: Pair = model.goal === "resistant" ? "medianIqr" : "meanMad";
+  const wrongPairs: Pair[] =
+    model.goal === "resistant"
+      ? ["meanMad", "meanRange", "medianMad"]
+      : ["medianIqr", "meanRange"];
+  const wrong = wrongPairs[r(0, wrongPairs.length - 1)]!;
+  const claimFault =
+    far === null
+      ? `The plot has no value apart from the rest: ${named} sits next to the other values.`
+      : `The value ${far} sits apart from the other values on the plot.`;
+  return [
+    { label: `${PAIRS[right]}, ${truth}`, correct: true, feedback: "" },
+    { label: `${PAIRS[right]}, ${falsehood}`, feedback: claimFault },
+    { label: `${PAIRS[wrong]}, ${truth}`, feedback: PAIR_FAULT[wrong] },
     {
-      label:
-        "Median and interquartile range, because the goal is the middle half and one extreme should not dominate.",
-      correct: true,
-      feedback: "",
-    },
-    {
-      label:
-        "Mean and range, because those two measures ignore an isolated extreme instead of using it.",
-      feedback:
-        "The mean and the range both use the extreme values. They do not ignore an isolated value.",
-    },
-    {
-      label:
-        "Median and mean absolute deviation, because both of those measures describe only the middle half.",
-      feedback:
-        "The median is a middle value. Mean absolute deviation is the average distance of every value, not the middle half.",
-    },
-    {
-      label:
-        "Mode and interquartile range, because the most frequent value uses every distance from the mean.",
-      feedback:
-        "The most frequent value is not an average of the distances. Frequency is not the same as using every value.",
-    },
-  ];
-  const every: Option[] = [
-    {
-      label:
-        "Mean and mean absolute deviation, because the goal uses every value and the average distance from the mean.",
-      correct: true,
-      feedback: "",
-    },
-    {
-      label:
-        "Median and interquartile range, because those two measures average every value and every distance.",
-      feedback:
-        "The median and the interquartile range describe the middle of the ordered values. They do not average every distance.",
-    },
-    {
-      label:
-        "Mean and range, because the range is the average distance of the values from the mean.",
-      feedback:
-        "The range is the distance from the least value to the greatest. It is not the average distance from the mean.",
-    },
-    {
-      label:
-        "Mode and range, because the most frequent value is the average distance from the mean.",
-      feedback:
-        "The most frequent value is not a distance, and the range is only the gap from the least value to the greatest.",
+      label: `${PAIRS[wrong]}, ${falsehood}`,
+      feedback: `${PAIR_FAULT[wrong]} ${claimFault}`,
     },
   ];
-  // The symmetric resistant case has no extreme pulling the mean. Keep the
-  // keyed reason about the stated goal, which is still the middle half.
-  if (model.goal === "resistant" && mean === median) {
-    resistant[0] = {
-      label:
-        "Median and interquartile range, because the goal is a typical middle value and the spread of the middle half.",
-      correct: true,
-      feedback: "",
-    };
-  }
-  if (model.goal === "all-values" && mean !== median) {
-    every[0] = {
-      label:
-        "Mean and mean absolute deviation, because the goal uses every value, including one value far from the rest.",
-      correct: true,
-      feedback: "",
-    };
-  }
-  return model.goal === "resistant" ? resistant : every;
 }
 
 function plot(model: SummaryModel): Scene {
@@ -189,28 +195,12 @@ export type SummarySurface = {
 };
 
 export function distributionSummary(r: Random, _task: string, fixed?: SummaryModel): SummarySurface {
-  const source = fixed ?? SETS[r(0, SETS.length - 1)]!;
-  const shiftRoom = (value: number, delta: number) =>
-    source.values.every((item) => item + delta >= 0 && item + delta <= 20) &&
-    value + delta >= 0 &&
-    value + delta <= 20;
-  let delta = 0;
-  if (!fixed) {
-    const low = Math.min(...source.values);
-    const high = Math.max(...source.values);
-    const choices: number[] = [];
-    for (let step = -low; step <= 20 - high; step++)
-      if (shiftRoom(low, step)) choices.push(step);
-    delta = choices[r(0, choices.length - 1)] ?? 0;
-  }
-  const model: SummaryModel = {
-    ...source,
-    values: source.values.map((value) => value + delta),
-  };
+  const model = fixed ?? drawSummary(r);
+  const far = isolatedValue(model.values);
+  if ((far !== null) !== (model.goal === "resistant"))
+    throw new Error("The goal and the plot's shape disagree");
   const stats = summaryStats(model.values);
-  const bank = optionsFor(model, stats);
-  if (bank.filter((option) => option.correct).length !== 1)
-    throw new Error("Summary pair needs one key");
+  const bank = optionsFor(r, model);
   if (new Set(bank.map((option) => option.label)).size !== 4)
     throw new Error("Summary choices collided");
   for (const option of bank)
@@ -232,34 +222,32 @@ export function distributionSummary(r: Random, _task: string, fixed?: SummaryMod
   const context = CONTEXT[model.context];
   const goal =
     model.goal === "resistant"
-      ? `We want a typical ${context.noun} and the spread of the middle half, without one extreme value dominating the summary.`
-      : `We want the average ${context.noun} and the average distance from that average, using every value.`;
-  const pull =
-    stats.mean > stats.median
-      ? "The mean is greater than the median, so the high value pulls the average up."
-      : stats.mean < stats.median
-        ? "The mean is less than the median, so the low value pulls the average down."
-        : "The mean equals the median. No single value is pulling the average away from the middle.";
+      ? `We want a typical ${context.noun} and a spread that one unusual ${context.noun} cannot pull far.`
+      : `We want a center and a spread that use every ${context.noun} and how far each one is from the center.`;
   const meanText = shown(stats.total, stats.n);
   const madText = shown(stats.distanceNum, stats.n * stats.n);
   const distanceText = shown(stats.distanceNum, stats.n);
   const spreadText = Number.isInteger(stats.iqr)
     ? String(stats.iqr)
     : shown(Math.round(stats.iqr * 2), 2);
+  const shapeLine =
+    far === null
+      ? `No value sits apart: the dots spread the same way on both sides of the center. The mean equals the median.`
+      : `The value ${far} sits far from the other values. It pulls the mean ${stats.mean > stats.median ? "above" : "below"} the median, and it adds a large distance to the mean absolute deviation.`;
   return {
-    prompt: `Mean absolute deviation (MAD) is the average distance of the values from the mean. The interquartile range (IQR) is the spread of the middle half of the ordered values. ${context.intro} ${goal} Which pair of measures fits?`,
+    prompt: `Mean absolute deviation (MAD) is the average distance of the values from the mean. The interquartile range (IQR) is the spread of the middle half of the ordered values. ${context.intro} ${goal} Which pair of measures fits, and why?`,
     response: { kind: "choice", label: "Choose one answer", options },
     answer,
     choiceFeedback,
-    hint: "Does the goal use every distance, or protect the middle of the data from an extreme?",
+    hint: "Look at the plot first: does one value sit far from the rest? Then ask which measures that value would pull.",
     explanation: [
       `List the values in order: ${stats.sorted.join(", ")}.`,
       `The median is ${stats.median}. The lower quartile is ${stats.q1} and the upper quartile is ${stats.q3}, so the interquartile range is ${spreadText}.`,
       `The mean is $${meanText}$. The distances from the mean add to $${distanceText}$, so the mean absolute deviation is $${madText}$.`,
-      pull,
+      shapeLine,
       model.goal === "resistant"
-        ? "The stated goal is the middle half, so the median and the interquartile range fit. The range is only the distance between the least and greatest values."
-        : "The stated goal uses every value and the average distance from the mean, so the mean and the mean absolute deviation fit. The interquartile range does not average every distance.",
+        ? "The median and the quartiles depend on the order of the middle values, so moving that far value barely changes them. The goal asks for measures it cannot pull far: the median and the interquartile range."
+        : "The goal uses every value and its distance from the center. The mean and the mean absolute deviation do that, and with no far value they describe the data well. The interquartile range uses only the middle half, and the range only the two ends.",
     ],
     figure: { kind: "scene", scene: plot(model) },
     model,

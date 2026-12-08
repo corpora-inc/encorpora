@@ -25,16 +25,16 @@ const recipes: ProblemMethod = {
     "A bigger batch is not a stronger flavor. Water plus concentrate counts the water too.",
 };
 const summary: ProblemMethod = {
-  goal: "Choose a center and a spread that match the question asked about the data.",
+  goal: "Choose a center and a spread that fit the data's shape and the question asked about it.",
   intuition:
-    "The mean and the mean absolute deviation use every value. The median and the interquartile range describe the middle half.",
+    "The mean and the mean absolute deviation use every value, so one far value pulls them. The median and the interquartile range depend on the middle of the ordered values, so one far value barely moves them.",
   method: [
-    "Read whether the question wants every value or the middle half.",
-    "Match the center to that question: mean for every value, median for the middle.",
-    "Match the spread the same way: mean absolute deviation for every distance, interquartile range for the middle half.",
+    "Look at the plot: does one value sit far from the rest, or do the dots spread the same way on both sides?",
+    "Read what the question wants: measures one unusual value cannot pull, or measures that use every value and its distance from the center.",
+    "Choose the pair that does that, for the reason the plot really shows.",
   ],
   watch:
-    "The range is only the distance from the least value to the greatest. The most frequent value is not an average.",
+    "The range is only the distance from the least value to the greatest, so one far value stretches it. A true pair with a false reason about the plot is still wrong.",
 };
 const angle: ProblemMethod = {
   goal: "Measure an angle on a protractor before and after a slide, flip, or turn.",
@@ -46,7 +46,7 @@ const angle: ProblemMethod = {
     "Repeat for the image. Compare the two openings.",
   ],
   watch:
-    "The other scale gives the supplement. A turn of the whole angle is not added to the opening.",
+    "Read both rays on the same scale; mixing the scales can give the supplement. A turn of the whole angle is not added to the opening.",
 };
 
 export const letteredPartMethods: Record<string, ProblemMethod> = {

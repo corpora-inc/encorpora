@@ -23,6 +23,9 @@ export type RatioStatement = {
   /** True concentrate amounts the sentence claims, in recipe order A, B. */
   claimed: readonly [number, number];
   winner: "A" | "B";
+  /** The sentence's own comparison word. Every sentence's numbers agree
+   * with it, so no option can be ruled out by its arithmetic alone. */
+  relation: "greater" | "less";
 };
 
 export function ratioFacts(model: RatioModel) {
@@ -35,8 +38,9 @@ export function ratioFacts(model: RatioModel) {
   return { rateA, rateB, concentrateA, concentrateB };
 }
 
-/** Four sentences of one shape. Only the keyed sentence has both true
- * concentrate amounts and a true comparison. */
+/** Four sentences of one shape. Two name each recipe, and each sentence's
+ * numbers agree with its own "greater" or "less". Only the keyed sentence
+ * has both the true concentrate amounts and the stronger recipe. */
 export function ratioStatements(model: RatioModel): RatioStatement[] {
   const { concentrateA, concentrateB } = ratioFacts(model);
   const [a1] = model.recipeA;
@@ -49,36 +53,46 @@ export function ratioStatements(model: RatioModel): RatioStatement[] {
   const say = (
     recipe: "A" | "B",
     own: number,
+    relation: "greater" | "less",
     other: "A" | "B",
     their: number,
   ) =>
-    `Recipe ${recipe}: ${cups(own)} of concentrate per ${cups(water)} of water is greater than Recipe ${other}'s ${their}`;
+    `Recipe ${recipe}, because ${cups(own)} of concentrate per ${cups(water)} of water is ${relation} than Recipe ${other}'s ${their}`;
   const inverse = (recipe: "A" | "B") => {
     const row = recipe === "A" ? a1 : b1;
     return (water * row[0]) / row[1];
   };
   const total = (recipe: "A" | "B") => water + amount(recipe);
+  const pair = (r: "A" | "B", own: number, other: number) =>
+    (r === "A" ? [own, other] : [other, own]) as [number, number];
   return [
     {
-      label: say(stronger, amount(stronger), weaker, amount(weaker)),
+      label: say(stronger, amount(stronger), "greater", weaker, amount(weaker)),
       correct: true,
       claimed: [concentrateA, concentrateB],
       winner: stronger,
+      relation: "greater",
     },
+    // Right amounts, but less concentrate taken as the stronger flavor.
     {
-      label: say(weaker, amount(weaker), stronger, amount(stronger)),
+      label: say(weaker, amount(weaker), "less", stronger, amount(stronger)),
       claimed: [concentrateA, concentrateB],
       winner: weaker,
+      relation: "less",
     },
+    // Water per concentrate written as concentrate: the weaker recipe wins.
     {
-      label: say(weaker, inverse(weaker), stronger, inverse(stronger)),
-      claimed: [inverse("A"), inverse("B")],
+      label: say(weaker, inverse(weaker), "greater", stronger, inverse(stronger)),
+      claimed: pair(weaker, inverse(weaker), inverse(stronger)),
       winner: weaker,
+      relation: "greater",
     },
+    // The whole batch counted as concentrate: right recipe, wrong amounts.
     {
-      label: say(weaker, total(weaker), stronger, total(stronger)),
-      claimed: [total("A"), total("B")],
-      winner: weaker,
+      label: say(stronger, total(stronger), "greater", weaker, total(weaker)),
+      claimed: pair(stronger, total(stronger), total(weaker)),
+      winner: stronger,
+      relation: "greater",
     },
   ];
 }
@@ -256,7 +270,7 @@ export function ratioTablePlot(r: Random, task: string, fixed?: RatioModel): Rat
         const feedback =
           statement.claimed[0] === concentrateA &&
           statement.claimed[1] === concentrateB
-            ? `The concentrate amounts are right, but Recipe ${statement.winner} is not the stronger flavor. More concentrate for the same water is stronger.`
+            ? `The concentrate amounts are right, but less concentrate for the same water makes a weaker flavor, so Recipe ${statement.winner} is not the stronger one.`
             : statement.claimed[0] === model.water + concentrateA
               ? "Those amounts are the whole mixture, water plus concentrate. Concentration compares the concentrate only, at the same water."
               : "Those amounts swap water per concentrate into the concentrate column. Compare concentrate for the same water.";

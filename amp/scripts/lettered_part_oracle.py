@@ -19,7 +19,7 @@ def handles(public):
         kind == "point-plot" or prompt.startswith("Both recipes use the same concentrate")
     ):
         return True
-    if template == "typical-value-choice" and "Which pair of measures fits?" in prompt:
+    if template == "typical-value-choice" and "Which pair of measures fits" in prompt:
         return True
     if template == "rigid-motion-measure-verify" and "Use the scales to measure each angle" in prompt:
         return True
@@ -104,24 +104,32 @@ def solve_ratio(public):
     require(water <= 24 and concentrate_a <= 24 and concentrate_b <= 24, "Comparison above 24")
     stronger = "A" if concentrate_a > concentrate_b else "B"
 
+    named = []
+
     def true_statement(label):
         found = re.fullmatch(
-            r"Recipe ([AB]): (\d+) cups? of concentrate per (\d+) cups? of water is greater than Recipe ([AB])'s (\d+)",
+            r"Recipe ([AB]), because (\d+) cups? of concentrate per (\d+) cups? of water is (greater|less) than Recipe ([AB])'s (\d+)",
             label,
         )
         require(found, "Unexpected statement")
-        winner, own, shared, other, their = found[1], int(found[2]), int(found[3]), found[4], int(found[5])
+        winner, own, shared, relation, other, their = (
+            found[1], int(found[2]), int(found[3]), found[4], found[5], int(found[6])
+        )
         require(shared == water and {winner, other} == {"A", "B"}, "Statement names the recipes")
+        # No option may be ruled out by its own arithmetic.
+        require((own > their) == (relation == "greater") and own != their, "Statement contradicts itself")
+        named.append(winner)
         amounts = {winner: own, other: their}
         return (
             amounts["A"] == concentrate_a
             and amounts["B"] == concentrate_b
             and winner == stronger
-            and own > their
+            and relation == "greater"
         )
 
     hits = [option["id"] for option in public["response"]["options"] if true_statement(option["label"])]
     require(len(hits) == 1, "Comparison is ambiguous")
+    require(named.count("A") == named.count("B"), "The recipe named gives the key away")
     require(len({option["label"] for option in public["response"]["options"]}) == 4, "Duplicate statements")
     return hits[0]
 
@@ -136,19 +144,42 @@ def solve_summary(public):
     require(8 <= len(values) <= 12 and all(isinstance(v, int) and 0 <= v <= 20 for v in values), "Data range")
     require(plot["max"] - plot["min"] <= 16, "Too many ticks")
     q1, middle, q3 = quartiles(values)
-    mean = sum(values) / len(values)
-    resistant = "middle half" in public["prompt"] and "without one extreme" in public["prompt"]
-    every = "using every value" in public["prompt"]
+    mean = F(sum(values), len(values))
+    ordered = sorted(values)
+    # A value at least four units from every other value sits apart.
+    apart = [
+        v
+        for i, v in enumerate(ordered)
+        if all(abs(v - w) >= 4 for j, w in enumerate(ordered) if j != i)
+    ]
+    require(len(apart) <= 1, "At most one far value")
+    far = apart[0] if apart else None
+    prompt = public["prompt"]
+    resistant = "cannot pull far" in prompt
+    every = "use every" in prompt and "how far each one is from the center" in prompt
     require(resistant != every, "The goal must be one purpose")
-    key_start = "Median and interquartile range" if resistant else "Mean and mean absolute deviation"
-    hits = [option["id"] for option in public["response"]["options"] if option["label"].startswith(key_start)]
-    require(len(hits) == 1, "Pair is missing")
+    # The goal must not name its measure.
+    goal = prompt.split("We want", 1)[1]
+    require(not re.search(r"median|mean|interquartile|middle half|average", goal, re.I), "Goal names a measure")
+    require((far is not None) == (mean != middle), "Shape and center disagree")
+    right_pair = "Median and interquartile range" if resistant else "Mean and mean absolute deviation"
+    pairs, claims, hits = [], [], []
+    for option in public["response"]["options"]:
+        found = re.fullmatch(
+            r"(Median and interquartile range|Mean and mean absolute deviation|Mean and range|Median and mean absolute deviation), because (?:the value (\d+)|no value) sits far from the other values\.",
+            option["label"],
+        )
+        require(found, "Unexpected option")
+        named = None if found[2] is None else int(found[2])
+        claim_true = named == far
+        pairs.append(found[1])
+        claims.append(claim_true)
+        if found[1] == right_pair and claim_true:
+            hits.append(option["id"])
+    require(len(hits) == 1, "Exactly one option has the right pair and a true claim")
+    require(sorted(pairs.count(p) for p in set(pairs)) == [2, 2], "Two options per pair")
+    require(claims.count(True) == 2, "Two true claims about the plot")
     require(len({option["label"] for option in public["response"]["options"]}) == 4, "Duplicate pairs")
-    # The keyed reason must match the plot, not only the words.
-    if resistant and "one extreme should not dominate" in next(
-        option["label"] for option in public["response"]["options"] if option["id"] == hits[0]
-    ):
-        require(mean != middle, "No extreme is pulling the mean")
     require(q3 >= q1, "Quartiles")
     return hits[0]
 
