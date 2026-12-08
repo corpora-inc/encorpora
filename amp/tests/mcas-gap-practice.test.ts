@@ -24,8 +24,14 @@ import { principles } from "../src/content/problem-principles";
 import { lessons } from "../src/content/lessons";
 import { problemLesson } from "../src/content/problem-lessons";
 import { actualFacetMappings } from "../src/content/facet-mappings";
+import { isStandardPracticeMapping } from "../src/content/standard-practice";
 import { templateArchetypes } from "../src/curriculum/template-archetypes";
 import { parseSelection } from "../src/math/selection-response";
+
+// The template's own family mapping, without the per-standard practice records.
+const ownFacetMappings = actualFacetMappings.filter(
+  (m) => !isStandardPracticeMapping(m),
+);
 
 const SEEDS = 400;
 const cache = new Map<string, McasGapCase[]>();
@@ -780,7 +786,7 @@ test("every family has a method, principle, lesson, one partial facet mapping an
     assert.equal(bound.length, 1, `${t.id} has one lesson`);
     assert.ok(bound[0]!.sections.some((s) => s.stage === "intuition"));
     assert.ok(bound[0]!.closingSections?.some((s) => s.stage === "method"));
-    const mappings = actualFacetMappings.filter((m) => m.templateId === t.id);
+    const mappings = ownFacetMappings.filter((m) => m.templateId === t.id);
     assert.equal(mappings.length, 1, `${t.id} facet mapping`);
     assert.equal(mappings[0]!.extent, "partial");
     assert.ok(templateArchetypes[t.id]?.length, `${t.id} archetype`);
