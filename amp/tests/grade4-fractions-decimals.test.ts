@@ -617,7 +617,16 @@ test("different wholes, decimal location, place value, tenths above one, and hun
     assert.equal(picked("value"), value);
 
     const renamed = generateProblem("tenths-as-hundredths", seed);
-    if (renamed.variant?.axes?.magnitude !== "above-one") {
+    if (renamed.variant?.axes?.form === "hundredths-to-fraction") {
+      const written = renamed.public.prompt.match(
+        /^Write (0\.(\d)(\d)) as a fraction\.$/,
+      );
+      assert.ok(written, renamed.public.prompt);
+      assert.notEqual(written![3], "0");
+      assert.equal(renamed.public.response.kind, "fraction");
+      const hundredths = Number(written![2]) * 10 + Number(written![3]);
+      assert.equal(renamed.answer, `${hundredths}/100`);
+    } else if (renamed.variant?.axes?.magnitude !== "above-one") {
       const box = renamed.public.prompt.match(/(\d)\/10 \+ (\d)\/100 = □\/100/);
       const plain = renamed.public.prompt.match(/0\.(\d) = □\/100/);
       const decimal = renamed.public.prompt.match(

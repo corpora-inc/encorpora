@@ -405,8 +405,9 @@ export const decimalMethods: Record<string, ProblemMethod> = {
       "Add hundredths to hundredths.",
       "As a decimal, the tenths go in the first place after the point and the hundredths in the second.",
       "The same rename works above one: 2 3/10 is 2 wholes and 30 hundredths, written 2.30.",
+      "A two-place decimal is already hundredths. 0.37 is 37 hundredths, written 37/100.",
     ],
-    watch: "3/10 + 5/100 is 35/100, not 8/100.",
+    watch: "0.37 is 37/100, not 37/10 and not 3/7. 3/10 + 5/100 is 35/100, not 8/100.",
   },
   "decimal-line-point": {
     goal: "Read a point on a number line cut into tenths or hundredths.",

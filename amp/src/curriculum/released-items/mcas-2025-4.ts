@@ -277,10 +277,10 @@ export const mcasGrade4 = defineLedger(
         "decimal.read-model",
       ],
       demand: "Choose the fraction equal to a decimal in hundredths",
-      status: "partial",
+      status: "covered",
       templateIds: ["tenths-as-hundredths"],
       limitations:
-        "tenths-as-hundredths renames tenths and sums of tenths and hundredths over 100; choosing the fraction of a two-digit hundredths decimal is not practiced.",
+        "tenths-as-hundredths writes a two-place decimal as a count of hundredths by fraction entry; the choices are fractions.",
     },
     {
       section: "Session 2",

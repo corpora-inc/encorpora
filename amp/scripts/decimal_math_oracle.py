@@ -65,6 +65,12 @@ def solve_decimal(public):
         require(1 <= figure['shaded'] <= 99, 'Shaded hundredths')
         return Fraction(figure['shaded'], 100)
     if template == 'tenths-as-hundredths':
+        hundredths = re.fullmatch(r'Write (0\.(\d)(\d)) as a fraction\.', prompt)
+        if hundredths:
+            text, a, b = hundredths[1], int(hundredths[2]), int(hundredths[3])
+            require(b != 0, 'A two-place decimal needs a nonzero hundredths digit')
+            require(value(text) == Fraction(10 * a + b, 100), 'Hundredths value')
+            return Fraction(10 * a + b, 100)
         above = re.search(r'(\d+) (\d+)/10 = (\d+) □/100\. What number belongs in the box\?$', prompt)
         if above:
             whole, tenths, shown = map(int, above.groups())
@@ -178,6 +184,8 @@ def review_decimal_fixtures():
     cases = [
         ({'templateId': 'decimal-grid-read', 'prompt': 'The large square is one whole, cut into 100 equal squares. What decimal names the shaded part?',
           'figure': {'kind': 'decimal-grid', 'unit': 'hundredths', 'shaded': 47}}, Fraction(47, 100)),
+        ({'templateId': 'tenths-as-hundredths', 'prompt': 'Write 0.37 as a fraction.'}, Fraction(37, 100)),
+        ({'templateId': 'tenths-as-hundredths', 'prompt': 'Write 0.07 as a fraction.'}, Fraction(7, 100)),
         ({'templateId': 'tenths-as-hundredths', 'prompt': '3/10 + 5/100 = □/100. What number belongs in the box?'}, 35),
         ({'templateId': 'tenths-as-hundredths', 'prompt': '2 3/10 = 2 □/100. What number belongs in the box?'}, 30),
         ({'templateId': 'tenths-as-hundredths', 'prompt': 'What is 2 3/10 + 0/100 written as a decimal?'}, Fraction(23, 10)),
@@ -202,6 +210,8 @@ def review_decimal_fixtures():
     for public, expected in cases:
         require(solve_decimal(public) == expected, f'Decimal fixture {public["prompt"]!r}')
     rejected = [
+        {'templateId': 'tenths-as-hundredths', 'prompt': 'Write 0.30 as a fraction.'},
+        {'templateId': 'tenths-as-hundredths', 'prompt': 'Write 1.37 as a fraction.'},
         {'templateId': 'decimal-digit-value', 'prompt': 'In 3.313, what is the value of the digit 3?'},
         {'templateId': 'compare-decimals-hundredths', 'prompt': 'Which is greater: 0.5 or 0.50? Enter that decimal.',
          'figure': chart([{'ones': 0, 'decimals': '5'}, {'ones': 0, 'decimals': '50'}], 2)},

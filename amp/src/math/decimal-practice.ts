@@ -8,7 +8,12 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { sweepChoose, sweepVariant } from "./number-domain-axes";
-import { axisRecord, chooseAxes, defineAxis } from "./variation/axes";
+import {
+  axisRecord,
+  chooseAxes,
+  defineAxis,
+  surfaceStream,
+} from "./variation/axes";
 import { decimal, fixed } from "./decimal-models";
 
 /** Below one is the legacy surface. Above one reaches 2 3/10 = 2.30. */
@@ -25,11 +30,19 @@ export const tenthsStoryAxes = {
     since: 2,
   }),
 } as const;
+/** Write a two-place decimal as hundredths. Versions 1 and 2 keep the rename. */
+export const hundredthsFormAxes = {
+  form: defineAxis("form", ["legacy", "hundredths-to-fraction"] as const, {
+    weights: [12, 1],
+    silentLegacy: true,
+    since: 3,
+  }),
+} as const;
 
 // id | title | skill | grade band | description
 const rows = `
 decimal-grid-read|Name a shaded decimal|decimal-fractions|3–5|Name the shaded part of a tenths strip or hundredths grid as a decimal.
-tenths-as-hundredths|Tenths as hundredths|decimal-fractions|3–5|Rename tenths as hundredths, alone or added to hundredths, as a numerator or a decimal.
+tenths-as-hundredths|Tenths as hundredths|decimal-fractions|3–5|Rename tenths as hundredths, alone or added to hundredths, as a numerator or a decimal, or write a two-place decimal as a fraction of hundredths.
 decimal-line-point|Read a decimal on a number line|decimal-fractions|3–5|Read a point on a line cut into tenths of a whole or hundredths of a tenth.
 compare-decimals-hundredths|Compare decimals to hundredths|compare-decimals|3–5|Choose the greater or lesser of two decimals with one or two places, including shorter-but-greater pairs.
 decimal-digit-value|Value of a decimal digit|decimal-place-value|3–5|Name the value of one digit of a decimal with up to three places.
@@ -57,7 +70,7 @@ const definitions = rows
 export const decimalTemplates: readonly TemplateMetadata[] = definitions.map(
   ({ id, title, skillId, gradeBand, description }) => ({
     id,
-    version: id === "tenths-as-hundredths" ? 2 : 1,
+    version: id === "tenths-as-hundredths" ? 3 : 1,
     ...(id === "tenths-as-hundredths" ? { reprintsFrom: 1 } : {}),
     title,
     skillId,
@@ -100,6 +113,8 @@ type Draft = {
   figure?: SemanticFigure;
   choices?: { value: string; feedback: string }[];
   variant?: ProblemVariant;
+  /** Fraction entry. Absent means the original number entry. */
+  responseKind?: "fraction";
 };
 
 /** A pair of unequal decimals with up to `max` places, chosen so that the
@@ -254,6 +269,42 @@ function draft(templateId: string, r: Random, seed: string): Draft {
       };
     }
     case "tenths-as-hundredths": {
+      const hundredthsForm = chooseAxes(
+        templateId,
+        seed,
+        hundredthsFormAxes,
+      ).form;
+      if (hundredthsForm === "hundredths-to-fraction") {
+        const s = surfaceStream(templateId, `${seed}:hundredths-fraction`);
+        const a = s(0, 9);
+        const b = s(1, 9);
+        const hundredths = a * 10 + b;
+        const text = `0.${a}${b}`;
+        const digits =
+          a === 0
+            ? `${a}/${b} is zero, and ${text} is not zero.`
+            : `${a}/${b} is not ${hundredths} hundredths.`;
+        return {
+          prompt: `Write ${text} as a fraction.`,
+          hint: `${text} has two digits after the decimal point. The second place counts hundredths. How many hundredths is that?`,
+          explanation: [
+            "The first place after the decimal point counts tenths. The second place counts hundredths.",
+            a === 0
+              ? `${text} is 0 tenths and ${b} hundredths, so it is ${b} hundredths.`
+              : `${text} is ${a} tenths and ${b} hundredths. Each tenth is 10 hundredths, so that is ${a * 10} + ${b} = ${hundredths} hundredths.`,
+            `${text} is ${hundredths}/100.`,
+            `${hundredths}/10 would count tenths. Two places after the point are hundredths, so ${text} is not ${hundredths}/10.`,
+            `Writing ${a}/${b} uses the two digits as a fraction. ${digits}`,
+          ],
+          answer: `${hundredths}/100`,
+          label: "Fraction",
+          responseKind: "fraction",
+          variant: {
+            id: "hundredths-to-fraction",
+            axes: { form: "hundredths-to-fraction" },
+          },
+        };
+      }
       const magnitude = chooseAxes(
         templateId,
         seed,
@@ -744,7 +795,7 @@ export function generateDecimalProblemLegacy(
       skillId: meta.skillId,
       response: options
         ? { kind: "choice", label: d.label, options }
-        : { kind: "number", label: d.label },
+        : { kind: d.responseKind ?? "number", label: d.label },
       ...(d.figure ? { figure: d.figure } : {}),
     },
     answer: choices
