@@ -456,6 +456,8 @@ export const clauseRevisions: Readonly<Record<string, number>> = {
   // 3: a circle in tenths, and the sum of two grid sets.
   // 4: those tasks agree with a count of 1.
   "decimal-grid-read": 2,
+  // 4: coordinate labels are typeset. The clause family itself arrived earlier.
+  "transformation-image": 1,
 };
 
 /** Catalog revision only. Original generator metadata stays untouched so
@@ -545,8 +547,12 @@ export function withClauseVariants(
     if (selected === "legacy" && !hardened) {
       return legacy(id, seed);
     }
+    // The wording revision is not part of the stored clause id. translation-image
+    // problems keep the version-2 stamp they were saved with.
+    const stamped =
+      id === "transformation-image" ? { ...meta, version: 2 } : meta;
     return buildClause(
-      meta,
+      stamped,
       seed,
       hardened ? families[0]! : families[values.indexOf(selected) - 1]!,
     );
