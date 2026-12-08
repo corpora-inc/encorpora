@@ -113,8 +113,18 @@ export function fractionRectangleTiles(
   const correct = [a, b, c, d];
   const candidates = [
     {
-      factors: [b, a, d, c],
-      why: "Reciprocals reverse the measurements; they are not the given side lengths.",
+      factors:
+        a === 1 || c === 1
+          ? [a, b + 1, c, d + 1]
+          : a * c === b * d
+            ? [b, a, d, d + 1]
+            : [b, a, d, c],
+      why:
+        a === 1 || c === 1
+          ? "Adding a partition to each whole changes both fractional units."
+          : a * c === b * d
+            ? "Reversing one measurement and changing the other does not use the given sides."
+            : "Reciprocals reverse the measurements; they are not the given side lengths.",
     },
     {
       factors: [a, 1, c, 1],
@@ -164,7 +174,7 @@ export function fractionRectangleTiles(
     tileFraction(m * n, D * D),
   ];
   return {
-    prompt: `This rectangle is $${mixed(a, b)}$ meter by $${mixed(c, d)}$ meter. Each small square has side length $${tex(1, D)}$ meter. Find the number of tiles, the area of one tile, and the rectangle's area. Choose the product of its side lengths.`,
+    prompt: `This rectangle is $${mixed(a, b)}$ ${a > b ? "meters" : "meter"} by $${mixed(c, d)}$ ${c > d ? "meters" : "meter"}. Each small square has side length $${tex(1, D)}$ meter. Find the number of tiles, the area of one tile, and the rectangle's area. Choose the product of its side lengths.`,
     response: {
       kind: "structured-work",
       label: "Complete the four rows",

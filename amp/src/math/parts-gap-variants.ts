@@ -2,12 +2,20 @@ import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { extendProblem, type ClauseExtension } from "./clause-kit";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { fractionRectangleTiles } from "./fraction-rectangle-tiles";
+import { fractionLineConstruction } from "./fraction-line-construction";
 
 /** Fixed introduction versions: later catalog revisions must not move these gates. */
 export const partsGapEntries: Record<
   string,
   ClauseExtension & { since: number }
 > = {
+  "fraction-line-position": {
+    since: 2,
+    variants: ["unit-partition-choice", "repeated-length-choice"],
+    axisId: "task",
+    capability: "figure-choice-v1",
+    build: fractionLineConstruction,
+  },
   "multiply-fractions": {
     since: 2,
     variants: ["fraction-rectangle-tiles"],
@@ -24,6 +32,14 @@ export function withPartsGapMetadata(meta: TemplateMetadata): TemplateMetadata {
     ...meta,
     version: Math.max(meta.version, e.since),
     reprintsFrom: meta.reprintsFrom ?? meta.version,
+    fallbackCapabilities: meta.fallbackCapabilities ?? {
+      ...(meta.requiredResponseCapability
+        ? { response: meta.requiredResponseCapability }
+        : {}),
+      ...(meta.requiredFigureCapability
+        ? { figure: meta.requiredFigureCapability }
+        : {}),
+    },
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }
       : {}),

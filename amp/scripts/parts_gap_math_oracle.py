@@ -11,7 +11,7 @@ def require(ok, message):
 
 
 def handles(public):
-    return public['templateId'] == 'multiply-fractions' and public['response']['kind'] == 'structured-work'
+    return (public['templateId'] == 'multiply-fractions' and public['response']['kind'] == 'structured-work') or (public['templateId'] == 'fraction-line-position' and public['response']['kind'] == 'figure-choice')
 
 
 def fractions(text):
@@ -25,6 +25,8 @@ def measure(text):
 
 
 def solve(public):
+    if public['templateId'] == 'fraction-line-position':
+        return solve_line(public)
     spans = re.findall(r'\$([^$]+)\$', public['prompt'])
     length, width, tile = map(measure, spans[:3])
     across, down = length / tile, width / tile
@@ -41,6 +43,42 @@ def solve(public):
     hits = [o['id'] for o, v in zip(options, values) if v == length * width]
     require(len(hits) == 1, 'Exactly one correct side product')
     return json.dumps([[str(across * down)], [str(tile * tile)], [str(length * width)], hits], separators=(',', ':'))
+
+
+def solve_line(public):
+    prompt = public['prompt']
+    unit = 'splits it' in prompt
+    b = fractions(prompt)[0].denominator
+    a = 1 if unit else int(re.search(r'shows (\d+) steps', prompt)[1])
+    require(b in (2, 3, 4, 6, 8), 'Grade-three fractional unit')
+    hits, signatures = [], []
+    for i, option in enumerate(public['response']['options']):
+        require(option['id'] == f'option-{"abcd"[i]}', 'Ordered neutral picture letters')
+        elements = option['scene']['elements']
+        if unit:
+            axis = next(e for e in elements if e['type'] == 'segment')
+            require(axis['from'] == [-0.07, 0] and axis['to'] == [1.07, 0], 'Identical whole scale bounds')
+            point = next(e for e in elements if e['type'] == 'point')['at'][0]
+            positions = sorted(e['at'][0] for e in elements if e['type'] == 'tick')
+            require(positions[0] == 0 and positions[-1] == 1, 'Unit endpoints')
+            lengths = [y - x for x, y in zip(positions, positions[1:])]
+            valid = len(lengths) == b and all(abs(v - 1/b) < 1e-9 for v in lengths) and abs(point - 1/b) < 1e-9
+            signatures.append((tuple(positions), point))
+        else:
+            line = next(e for e in elements if e['type'] == 'numberLine')
+            require(line['min'] == 0 and line['max'] == (1 if a <= b else 2), 'Common whole scale')
+            point = line['marks'][0]['at']
+            require(0 <= point <= line['max'] and line['marks'][0]['label'] == 'P', 'Point on line without numeric answer label')
+            jumps = line['hops']
+            valid = len(jumps) == a and all(abs(h['from'] - j/b) < 1e-9 and abs(h['by'] - 1/b) < 1e-9 for j, h in enumerate(jumps)) and abs(point - a/b) < 1e-9
+            require(all(0 <= h['from'] < h['from'] + h['by'] <= line['max'] + 1e-9 for h in jumps), 'Every jump stays on the line')
+            require(abs(jumps[-1]['from'] + jumps[-1]['by'] - point) < 1e-9, 'P marks last landing')
+            signatures.append((tuple((h['from'], h['by']) for h in jumps), point))
+        if valid:
+            hits.append(option['id'])
+    require(len(set(signatures)) == 4, 'Four distinct drawable constructions')
+    require(len(hits) == 1, 'Exactly one valid construction')
+    return hits[0]
 
 
 def review_problem(problem):

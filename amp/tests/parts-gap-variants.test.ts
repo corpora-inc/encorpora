@@ -10,6 +10,7 @@ import {
 } from "../src/math/engine";
 import {
   generatedProblemSchema,
+  clientCanDraw,
   figureCapabilities,
   responseCapabilities,
 } from "../src/math/contracts";
@@ -32,6 +33,54 @@ import {
   PRINT_CARD,
 } from "./helpers/scene-geometry";
 import { problemLesson } from "../src/content/problem-lessons";
+import { fractionLineConstruction } from "../src/math/fraction-line-construction";
+
+test("fraction construction fixtures include proper and improper lengths", () => {
+  for (const b of [4, 3, 8]) {
+    const s = fractionLineConstruction(
+      random("unit-fixture", String(b)),
+      "unit-partition-choice",
+      { a: 1, b },
+    );
+    assert.equal(s.response.kind, "figure-choice");
+    if (s.response.kind !== "figure-choice") continue;
+    const elements = s.response.options.find((o) => o.id === s.answer)!.scene
+      .elements;
+    assert.equal(elements.filter((e) => e.type === "tick").length, b + 1);
+    const point = elements.find((e) => e.type === "point");
+    assert.equal(point?.type === "point" ? point.at[0] : null, 1 / b);
+  }
+  for (const [a, b] of [
+    [3, 4],
+    [5, 4],
+    [8, 6],
+  ]) {
+    const s = fractionLineConstruction(
+      random("hop-fixture", String(a)),
+      "repeated-length-choice",
+      { a: a!, b: b! },
+    );
+    if (s.response.kind !== "figure-choice") throw Error("Expected figures");
+    const line = s.response.options.find((o) => o.id === s.answer)!.scene
+      .elements[0]!;
+    if (line.type !== "numberLine") throw Error("Expected line");
+    assert.equal(line.hops!.length, a);
+    assert.equal(line.marks![0]!.at, a! / b!);
+  }
+  const repeated = records.filter(
+    (p) => p.variant?.id === "repeated-length-choice",
+  );
+  assert.ok(
+    repeated.filter(
+      (p) =>
+        p.public.response.kind === "figure-choice" &&
+        p.public.response.options.some((o) =>
+          o.scene.elements.some((e) => e.type === "numberLine" && e.max === 2),
+        ),
+    ).length >=
+      repeated.length / 3,
+  );
+});
 
 const meta = (id: string) => templates.find((t) => t.id === id)!;
 const forced = (id: string, task: string, seed: string) =>
@@ -116,6 +165,14 @@ test("all 600 stored version-1 problems retain their complete bytes and IDs", ()
 
 test("new tasks are reachable, taught and fall back for clients without their capabilities", () => {
   for (const [id, entry] of Object.entries(partsGapEntries)) {
+    assert.ok(
+      clientCanDraw(meta(id), {
+        responseCapabilities: meta(id).requiredResponseCapability
+          ? [meta(id).requiredResponseCapability!]
+          : [],
+        figureCapabilities: figureCapabilities,
+      }),
+    );
     const reached = new Set<string>();
     for (let i = 0; i < 200; i++) {
       const seed = `parts-client-${i}`,
@@ -144,6 +201,28 @@ test("new tasks are reachable, taught and fall back for clients without their ca
     }
     assert.deepEqual([...reached].sort(), [...entry.variants].sort());
   }
+});
+
+test("explicit numeric fallback admission does not admit unsupported named fallbacks", () => {
+  assert.ok(
+    clientCanDraw(
+      {
+        requiredResponseCapabilities: ["structured-work-v1"],
+        fallbackCapabilities: {},
+      },
+      { responseCapabilities: [], figureCapabilities: [] },
+    ),
+  );
+  assert.equal(
+    clientCanDraw(
+      {
+        requiredResponseCapabilities: ["structured-work-v1"],
+        fallbackCapabilities: { response: "single-choice-v1" },
+      },
+      { responseCapabilities: [], figureCapabilities: [] },
+    ),
+    false,
+  );
 });
 
 test("tile fixtures grade equivalent fractions and decimals and reject common wrong methods", () => {

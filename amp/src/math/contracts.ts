@@ -341,9 +341,10 @@ export const clientCanDraw = (
   client: ClientCapabilities,
 ): boolean =>
   (!!template.fallbackCapabilities &&
-    client.responseCapabilities.includes(
-      template.fallbackCapabilities.response,
-    ) &&
+    (!template.fallbackCapabilities.response ||
+      client.responseCapabilities.includes(
+        template.fallbackCapabilities.response,
+      )) &&
     (!template.fallbackCapabilities.figure ||
       client.figureCapabilities.includes(
         template.fallbackCapabilities.figure,
@@ -363,7 +364,8 @@ export interface TemplateMetadata {
   /** An implemented compatible fallback in generateProblemFor. Admission
    * requires its response format and its figure format, when present. */
   fallbackCapabilities?: {
-    response: ResponseCapability;
+    /** Omit for the built-in number/fraction entry fallback. */
+    response?: ResponseCapability;
     /** Omit for an existing fallback whose response needs no figure. */
     figure?: FigureCapability;
   };
