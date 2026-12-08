@@ -133,7 +133,7 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
     "function.value-meaning",
   ],
   "coordinate-distance": ["coordinate.distance-midpoint"],
-  "coordinate-distance-exact": ["coordinate.distance-midpoint"],
+  "coordinate-distance-exact": ["coordinate.distance-midpoint", "circle.coordinate"],
   "coordinate-move": ["coordinate.first-quadrant"],
   "coordinate-point-reading": [
     "data.graph-read",

@@ -3,6 +3,7 @@ import { chooseAxes, defineAxis } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { choice, finish, fraction, pick, rng, type Item, type Rng } from "./number-geometry-clause-kit";
 import { graph } from "./scene/author";
+import type { Point } from "./scene/spec";
 
 export const circleCoordinateTasks = [
   "translated-equation", "possible-coordinate", "translated-resized-equation",
@@ -14,6 +15,7 @@ export type CircleCoordinateTask = typeof circleCoordinateTasks[number];
 /** A separate task axis preserves the earlier clause axis and its hash stream. */
 export const circleGapEntries: Record<string, { since: number; tasks: readonly string[] }> = {
   "circle-equation": { since: 3, tasks: circleCoordinateTasks },
+  "coordinate-distance-exact": { since: 2, tasks: ["compare-to-circle"] },
 };
 
 export function withCircleGapMetadata(meta: TemplateMetadata): TemplateMetadata {
@@ -199,6 +201,40 @@ export function circleCoordinateItem(r: Rng, task: CircleCoordinateTask, fixed?:
   throw new Error(`Cannot construct distinct circle choices for ${task}`);
 }
 
+const pair = (p: Point) => `(${circleNumber(p[0])},${circleNumber(p[1])})`;
+export function pointCircleItem(r: Rng, fixed?: { C: Point; R: Point; P: Point }): Item {
+  const wanted = pick(r, ["inside", "on", "outside"] as const);
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const C: Point = fixed?.C ?? [r(-12, 12), r(-12, 12)];
+    const u = r(-12, 12), v = r(-12, 12);
+    const R: Point = fixed?.R ?? [C[0] + u, C[1] + v];
+    const radius2 = (R[0] - C[0]) ** 2 + (R[1] - C[1]) ** 2;
+    if (!radius2) continue;
+    const P: Point = fixed?.P ?? (wanted === "on"
+      ? [C[0] - (R[1] - C[1]), C[1] + (R[0] - C[0])]
+      : [r(-25, 25), r(-25, 25)]);
+    if (P.some((n) => Math.abs(n) > 25)) continue;
+    const distance2 = (P[0] - C[0]) ** 2 + (P[1] - C[1]) ** 2;
+    const location = distance2 < radius2 ? "inside" : distance2 === radius2 ? "on" : "outside";
+    if (!fixed && location !== wanted) continue;
+    const relation = location === "inside" ? "<" : location === "on" ? "=" : ">";
+    const statement = (where: string, sign: string, rhs = "CR") => `${where[0]!.toUpperCase()}${where.slice(1)}, because $CP${sign}${rhs}$.`;
+    return {
+      prompt: `A circle has center $C${pair(C)}$ and passes through $R${pair(R)}$. Point $P$ is at $${pair(P)}$. Which statement correctly locates $P$ and compares its distance from the center with the radius?`,
+      ...choice(r, statement(location, relation), [
+        { label: statement(location === "inside" ? "outside" : "inside", relation), feedback: "A shorter center-to-point distance means inside, an equal distance means on, and a longer distance means outside." },
+        { label: statement(location === "on" ? "outside" : "on", location === "on" ? ">" : "="), feedback: "Compute both distances from the center before asserting equality or a greater distance." },
+        { label: statement(location, distance2 <= radius2 ** 2 ? ">" : "<", "CR^2"), feedback: "Compare two lengths or compare their squares. Do not compare a distance with a squared radius." },
+      ]),
+      hint: `Use the center $C${pair(C)}$ and the point $R${pair(R)}$ to find the radius squared: square both coordinate differences and add.`,
+      explanation: [`The radius is $CR$, since $R$ lies on the circle. Its square is $CR^2=(${R[0]}-(${C[0]}))^2+(${R[1]}-(${C[1]}))^2=${radius2}$.`,
+        `For the test point, $CP^2=(${P[0]}-(${C[0]}))^2+(${P[1]}-(${C[1]}))^2=${circleNumber(distance2)}$.`,
+        `Because $${circleNumber(distance2)}${relation}${radius2}$ and distances are nonnegative, $CP${relation}CR$. Therefore $P$ lies ${location} the circle.`],
+    };
+  }
+  throw new Error("Cannot construct point-circle classification");
+}
+
 export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: string): GeneratedProblem | null {
   const e = circleGapEntries[meta.id];
   if (!e || forcingLegacySurfaces() || (force && !e.tasks.includes(force))) return null;
@@ -211,7 +247,7 @@ export function circleGapProblem(meta: TemplateMetadata, seed: string, force?: s
   }).task;
   if (task === "legacy") return null;
   const r = rng(`${meta.id}:${task}`, seed);
-  const item = circleCoordinateItem(r, task as CircleCoordinateTask);
+  const item = task === "compare-to-circle" ? pointCircleItem(r) : circleCoordinateItem(r, task as CircleCoordinateTask);
   const problem = finish({ ...meta, version: e.since }, seed, task, item);
   return { ...problem, variant: { id: task, axes: { task, clause: task } } };
 }

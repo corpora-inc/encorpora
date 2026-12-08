@@ -379,10 +379,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["coordinate.distance-midpoint", "circle.coordinate"],
       demand:
         "Decide whether a plotted point lies inside, on or outside a circle by comparing distances",
-      status: "partial",
-      templateIds: ["coordinate-distance-exact", "circle-equation"],
+      status: "covered",
+      templateIds: ["coordinate-distance-exact"],
       limitations:
-        "coordinate-distance-exact finds a distance and circle-equation finds a radius; comparing a point's distance with the radius to place the point is not practiced.",
+        "The compare-to-circle task gives text coordinates for the center, a point on the circle and a test point, then selects both the location and a correct distance comparison.",
     },
     {
       section: "Session 2",

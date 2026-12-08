@@ -53,6 +53,8 @@ def root_square(text):
 
 
 def handles(public):
+    if public['templateId'] == 'coordinate-distance-exact' and 'correctly locates' in public['prompt']:
+        return True
     return public['templateId'] == 'circle-equation' and any(s in public['prompt'] for s in (
         'Translate it', 'could be the $x$-coordinate', 'every real value',
         'What is its exact radius?', '-axis at exactly one point',
@@ -70,6 +72,25 @@ def choose(public, values, predicate):
 
 def solve(public):
     prompt = public['prompt']
+    if 'correctly locates' in prompt:
+        pts = re.findall(r'\((-?\d+),(-?\d+)\)', prompt)
+        require(len(pts) == 3, 'Three coordinate pairs, without a revealed radius')
+        C, R, P = [tuple(map(F, p)) for p in pts]
+        radius2 = sum((x-y)**2 for x, y in zip(C, R))
+        distance2 = sum((x-y)**2 for x, y in zip(C, P))
+        location = 'Inside' if distance2 < radius2 else 'On' if distance2 == radius2 else 'Outside'
+        parsed = []
+        for o in public['response']['options']:
+            match = re.fullmatch(r'(Inside|On|Outside), because \$CP([<=>])CR(\^2)?\$\.', o['label'])
+            require(match is not None, 'Location plus comparison')
+            parsed.append((match[1], match[2], bool(match[3])))
+        def true(v):
+            where, sign, squared = v
+            rhs = radius2**2 if squared else radius2
+            comparison = distance2 < rhs if sign == '<' else distance2 == rhs if sign == '=' else distance2 > rhs
+            return where == location and comparison
+        require('figure' not in public, 'Text coordinates do not reveal the point location')
+        return choose(public, parsed, true)
     eqs = [s for s in spans(prompt) if '=' in s]
     options = public['response'].get('options', [])
     if 'every real value' in prompt:

@@ -4,14 +4,14 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { generateProblem, generateProblemFor, gradeAnswer, templates } from "../src/math/engine";
 import { generatedProblemSchema, responseCapabilities, figureCapabilities } from "../src/math/contracts";
-import { circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
+import { circleCoordinateItem, circleCoordinateTasks, circleGapEntries, circleGapProblem, pointCircleItem, type CircleCoordinateFixture } from "../src/math/circle-gap-variants";
 import { rng, finish } from "../src/math/number-geometry-clause-kit";
 import { problemLesson } from "../src/content/problem-lessons";
 import { layoutScene } from "../src/math/scene";
 
 const meta = (id: string) => templates.find((t) => t.id === id)!;
 const forced = (id: string, task: string, seed: string) => circleGapProblem(meta(id), seed, task)!;
-const records = circleCoordinateTasks.flatMap((task) => Array.from({ length: 200 }, (_, i) => forced("circle-equation", task, `circle-gap-${i}`)));
+const records = Object.entries(circleGapEntries).flatMap(([id, entry]) => entry.tasks.flatMap((task) => Array.from({ length: 200 }, (_, i) => forced(id, task, `circle-gap-${i}`))));
 
 test("every circle task has 200 deterministic, independently checked seeds", () => {
   for (const p of records) {
@@ -26,7 +26,17 @@ test("every circle task has 200 deterministic, independently checked seeds", () 
   }
   const oracle = spawnSync("python3", ["scripts/circle_gap_math_oracle.py"], { input: records.map((p) => JSON.stringify(p)).join("\n"), encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
   assert.equal(oracle.status, 0, oracle.stderr + oracle.stdout);
-  assert.match(oracle.stdout, /1400 problems passed/);
+  assert.ok(oracle.stdout.includes(`${records.length} problems passed`));
+});
+
+test("point-circle fixtures include inside, boundary and exterior comparisons", () => {
+  for (const [P, expected] of [[[6, 2], "Inside"], [[0, 7], "On"], [[8, 2], "Outside"]] as const) {
+    const item = pointCircleItem(rng("point-fixture", expected), { C: [0, 0], R: [-7, 0], P: [...P] });
+    assert.ok(item.response.kind === "choice");
+    assert.ok(item.response.options.find((o) => o.id === item.answer)!.label.startsWith(expected));
+  }
+  const seen = new Set(records.filter((p) => p.variant?.id === "compare-to-circle").map((p) => p.public.response.kind === "choice" && p.public.response.options.find((o) => o.id === p.answer)!.label.split(",")[0]));
+  assert.deepEqual([...seen].sort(), ["Inside", "On", "Outside"]);
 });
 
 test("seven original acceptance models have exact answers", () => {

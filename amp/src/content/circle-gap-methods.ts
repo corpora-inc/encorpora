@@ -4,6 +4,14 @@ const model = "A circle consists of points at one fixed distance from its center
 const circle = (goal: string, method: string[], watch: string): ProblemMethod => ({ goal, intuition: model, method, watch });
 
 export const circleGapMethods: Record<string, ProblemMethod> = {
+  "compare-to-circle": {
+    goal: "Locate a point relative to a circle by comparing distances.",
+    intuition: "The radius is the distance from the center to any point on the circle. Points inside are closer; points outside are farther away.",
+    method: ["Subtract the center coordinates from the coordinates of the known point on the circle. Square both differences and add to get the squared radius.",
+      "Repeat for the test point. Compare the two squared distances without rounding square roots.",
+      "A smaller square means inside, equality means on, and a larger square means outside. Check both the location and the reason in each option."],
+    watch: "The two distances must start at the center. Compare lengths with lengths or squares with squares.",
+  },
   "translated-equation": circle(
     "Write the equation after moving a circle.",
     ["Read the center from the coordinate differences; its signs reverse those inside the squares.",
