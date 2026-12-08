@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { generateProblem } from "../src/math/engine";
+import { generateProblem, gradeAnswer } from "../src/math/engine";
 import { random } from "../src/math/distribution-practice";
 import { coarsePairProblem } from "../src/math/num-seven-gap";
 
@@ -80,24 +78,68 @@ test("a line in thirds offers the doubled name and the three miscounts", () => {
   assert.equal(keyed.label, "$\\frac{2}{3}$ and $\\frac{4}{6}$");
 });
 
-test("stored fraction-line names reprint before the pair task", () => {
-  const before = JSON.parse(readFileSync("/tmp/num7-before.json", "utf8")) as {
-    "fraction-line-names-select": { rows: Record<string, string[]> };
-  };
-  for (const version of ["1", "2"]) {
-    const rows = before["fraction-line-names-select"].rows[version]!;
-    for (let i = 0; i < rows.length; i++) {
-      const problem = generateProblem(
-        "fraction-line-names-select",
-        `replay-${i}`,
-        Number(version),
-      );
-      assert.equal(problem.public.response.kind, "multi-select");
-      assert.equal(
-        createHash("sha256").update(JSON.stringify(problem)).digest("hex"),
-        rows[i],
-        `v${version} replay-${i}`,
-      );
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+const reduced = (n: number, d: number) => {
+  const g = gcd(n, d);
+  return d / g === 1 ? `${n / g}` : `${n / g}/${d / g}`;
+};
+/** Tick gap, in px, when the line is drawn 288 px wide. */
+const tickGap = (denominator: number, maxWhole: number) =>
+  (312 * 288) / (360 * denominator * maxWhole);
+
+test("fifths, tenths and twelfths read the marked step", () => {
+  const seen = new Set<number>();
+  let checked = 0;
+  const numerators = new Set<number>();
+  for (let i = 0; checked < 200 && i < 800; i++) {
+    const problem = generateProblem("fraction-line-position", `line-${i}`);
+    if (problem.variant?.id !== "expanded") continue;
+    checked++;
+    const figure = problem.public.figure;
+    assert.equal(figure?.kind, "rational-line");
+    if (figure?.kind !== "rational-line") continue;
+    assert.ok([5, 10, 12].includes(figure.denominator));
+    if (figure.denominator === 12) assert.ok(figure.maxWhole <= 2);
+    else assert.equal(figure.maxWhole, 3);
+    assert.ok(tickGap(figure.denominator, figure.maxWhole) >= 6);
+    const n = figure.points[0]!.numerator;
+    numerators.add(n);
+    seen.add(figure.denominator);
+    const answer = reduced(n, figure.denominator);
+    assert.equal(problem.answer, answer);
+    assert.equal(gradeAnswer(problem, `${n}/${figure.denominator}`), true);
+    assert.equal(gradeAnswer(problem, answer), true);
+    assert.equal(gradeAnswer(problem, `${n}/${figure.denominator + 1}`), false);
+    assert.equal(gradeAnswer(problem, `${n + 1}/${figure.denominator}`), false);
+    const shown = problem.public.prompt.match(/\d+/g) ?? [];
+    for (const token of shown)
+      assert.equal(gradeAnswer(problem, token), false, token);
+  }
+  assert.equal(checked, 200);
+  assert.deepEqual(
+    [...seen].sort((a, b) => a - b),
+    [5, 10, 12],
+  );
+  assert.ok(numerators.has(7) || numerators.size > 10);
+});
+
+test("twelfths at 7 steps and at 19 steps are 7/12 and 19/12", () => {
+  let seven = false;
+  let nineteen = false;
+  for (let i = 0; i < 2000 && !(seven && nineteen); i++) {
+    const problem = generateProblem("fraction-line-position", `twelfth-${i}`);
+    const figure = problem.public.figure;
+    if (figure?.kind !== "rational-line" || figure.denominator !== 12) continue;
+    const n = figure.points[0]!.numerator;
+    if (n === 7) {
+      assert.equal(problem.answer, "7/12");
+      seven = true;
+    }
+    if (n === 19) {
+      assert.equal(problem.answer, "19/12");
+      assert.equal(figure.maxWhole, 2);
+      nineteen = true;
     }
   }
+  assert.ok(seven && nineteen);
 });

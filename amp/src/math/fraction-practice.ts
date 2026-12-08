@@ -90,6 +90,9 @@ const CLAUSE_VERSION: Record<string, number> = {
   "fraction-group-count": 2,
   "fraction-of-quantity": 2,
 };
+/** Twelfths, fifths and tenths on the number line. Version 1 reprints the
+ * old 2, 3, 4, 6, 8 draw. */
+const LINE_DENOM_VERSION = new Set(["fraction-line-position"]);
 const REPRINT_V1 = new Set([
   "equivalent-numerator",
   "like-fraction-missing-part",
@@ -115,7 +118,15 @@ const DENOM_AXIS_IDS = new Set([
   "improper-fractional-part",
   "whole-times-fraction",
   "equivalent-numerator",
+  "fraction-line-position",
 ]);
+/** Fifths, tenths and twelfths. Hundredths and sixteenths stay off the line:
+ * a hundred-part scale is not readable, and 16 is a light extra elsewhere. */
+const LINE_DENOMS: readonly (readonly [number, number])[] = [
+  [5, 4],
+  [10, 4],
+  [12, 4],
+];
 /** [denominator, weight]. 16 is the light Florida extra. */
 const DENOM_ROWS: readonly (readonly [number, number])[] = [
   [2, 2],
@@ -179,7 +190,7 @@ function pickDenom(
 const rows = `
 unit-piece-size|Size of one equal part|unit-fractions|3|units|Name one part of a whole partitioned into 2, 3, 4, 6, or 8 equal pieces.
 fraction-unit-count|Count fractional units|unit-fractions|3|units|Count shaded equal units, including quantities greater than one.
-fraction-line-position|Read a fraction location|fractions-number-line|3|measure|Read a marked position on a zero-based rational number line through three wholes.
+fraction-line-position|Read a fraction location|fractions-number-line|3|measure|Read a marked position on a zero-based rational number line through three wholes, including fifths, tenths and twelfths.
 fraction-whole-as-parts|Rename a whole in fractional units|equivalent-fractions|3|beyond|Find the numerator when a whole number is expressed using a specified denominator, or choose the fraction equal to a whole number.
 equivalent-numerator|Rename with smaller pieces|fraction-equivalence|4|subdivide|Find a missing numerator when both counts scale by an integer factor.
 equivalent-denominator|Rename with larger pieces|fraction-equivalence|4|regroup|Find a missing denominator when equal groups are collected.
@@ -220,8 +231,14 @@ export const fractionPracticeTemplates: readonly TemplateMetadata[] =
       title,
       skillId,
       description,
-      version: CLAUSE_VERSION[id] ?? (REPRINT_V1.has(id) ? 2 : 1),
-      ...(REPRINT_V1.has(id) || id in CLAUSE_VERSION ? { reprintsFrom: 1 } : {}),
+      version:
+        CLAUSE_VERSION[id] ??
+        (REPRINT_V1.has(id) || LINE_DENOM_VERSION.has(id) ? 2 : 1),
+      ...(REPRINT_V1.has(id) ||
+      id in CLAUSE_VERSION ||
+      LINE_DENOM_VERSION.has(id)
+        ? { reprintsFrom: 1 }
+        : {}),
       gradeBand: grade === "6" ? "6–8" : "3–5",
     }),
   );
@@ -308,7 +325,9 @@ export function generateFractionPracticeProblem(
     ? choose([2, 3, 4, 6, 8])
     : templateId === "equivalent-numerator"
       ? 0
-      : pickDenom(templateId, r);
+      : templateId === "fraction-line-position"
+        ? weightedPick(LINE_DENOMS, 1, r)[0]
+        : pickDenom(templateId, r);
   let prompt = "",
     answer = "",
     hint = "",
@@ -362,11 +381,15 @@ export function generateFractionPracticeProblem(
       break;
     }
     case "fraction-line-position": {
-      const n = r(1, 3 * d);
+      // Twelfths through three wholes put the ticks under 6 px on a phone.
+      // One or two wholes keeps them apart. The stored denominators stay at
+      // three wholes, and that draw does not spend this extra random call.
+      const maxWhole = expanded && d === 12 ? r(0, 1) + 1 : 3;
+      const n = r(1, maxWhole * d);
       figure = {
         kind: "rational-line",
         denominator: d,
-        maxWhole: 3,
+        maxWhole,
         points: [{ numerator: n, label: "P" }],
         unit: "one whole",
       };
@@ -904,7 +927,10 @@ export function generateFractionPracticeProblem(
       id: variant?.id ? `${variant.id}-grade3` : "grade3",
       axes: axisRecord({ ...(variant?.axes ?? {}), band: "grade3" }),
     };
-  if (templateId === "fraction-whole-as-parts" && unitDenominatorOn(templateId, seed))
+  if (
+    templateId === "fraction-whole-as-parts" &&
+    unitDenominatorOn(templateId, seed)
+  )
     variant = {
       id: variant?.id ? `${variant.id}-unitden` : "unitden",
       axes: axisRecord({ ...(variant?.axes ?? {}), unitden: "on" }),
