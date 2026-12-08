@@ -8,7 +8,12 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { sweepChoose, sweepVariant } from "./number-domain-axes";
-import { axisRecord, chooseAxes, defineAxis } from "./variation/axes";
+import {
+  axisRecord,
+  chooseAxes,
+  defineAxis,
+  surfaceStream,
+} from "./variation/axes";
 import {
   asScene,
   circleTenths,
@@ -30,14 +35,33 @@ export const tenthsStoryAxes = {
     since: 2,
   }),
 } as const;
+/** Name the digit in a stated place. Version 1 still asks for the digit's value. */
+export const digitDirectionAxes = {
+  direction: defineAxis("direction", ["value", "place-to-digit"] as const, {
+    legacy: "value",
+    weights: [3, 1],
+    silentLegacy: true,
+    since: 2,
+  }),
+} as const;
+/** Choose the fraction of hundredths equal to a two-place decimal. Versions 1
+ * and 2 keep the rename. A `task` axis, so a client without single choice is
+ * served version 1 (generateProblemFor). */
+export const hundredthsTaskAxes = {
+  task: defineAxis("task", ["legacy", "hundredths-to-fraction"] as const, {
+    weights: [12, 1],
+    silentLegacy: true,
+    since: 3,
+  }),
+} as const;
 
 // id | title | skill | grade band | description
 const rows = `
 decimal-grid-read|Name a shaded decimal|decimal-fractions|3–5|Name the shaded part of a tenths strip, a hundredths grid, or a circle cut into tenths, or add two amounts shown by groups of hundredths grids.
-tenths-as-hundredths|Tenths as hundredths|decimal-fractions|3–5|Rename tenths as hundredths, alone or added to hundredths, as a numerator or a decimal.
+tenths-as-hundredths|Tenths as hundredths|decimal-fractions|3–5|Rename tenths as hundredths, alone or added to hundredths, as a numerator or a decimal, or choose the fraction of hundredths equal to a two-place decimal.
 decimal-line-point|Read a decimal on a number line|decimal-fractions|3–5|Read a point on a line cut into tenths of a whole or hundredths of a tenth.
 compare-decimals-hundredths|Compare decimals to hundredths|compare-decimals|3–5|Choose the greater or lesser of two decimals with one or two places, including shorter-but-greater pairs.
-decimal-digit-value|Value of a decimal digit|decimal-place-value|3–5|Name the value of one digit of a decimal with up to three places.
+decimal-digit-value|Value of a decimal digit|decimal-place-value|3–5|Name the value of one digit of a decimal with up to three places, or name the digit in a stated place of a number with one or two whole digits.
 expanded-decimal|Decimal from expanded form|decimal-place-value|3–5|Write a decimal from ones, tenths, hundredths and thousandths, including empty places.
 compare-decimals-thousandths|Compare decimals to thousandths|decimal-place-value|3–5|Choose the greater or lesser of two decimals with up to three places, including shorter-but-greater pairs.
 round-decimal|Round a decimal|decimal-place-value|3–5|Round a decimal with up to three places to the nearest whole number, tenth or hundredth.
@@ -62,8 +86,11 @@ const definitions = rows
 export const decimalTemplates: readonly TemplateMetadata[] = definitions.map(
   ({ id, title, skillId, gradeBand, description }) => ({
     id,
-    version: id === "tenths-as-hundredths" ? 2 : 1,
-    ...(id === "tenths-as-hundredths" ? { reprintsFrom: 1 } : {}),
+    version:
+      id === "tenths-as-hundredths" ? 3 : id === "decimal-digit-value" ? 2 : 1,
+    ...(id === "tenths-as-hundredths" || id === "decimal-digit-value"
+      ? { reprintsFrom: 1 }
+      : {}),
     title,
     skillId,
     gradeBand,
@@ -351,6 +378,65 @@ function draft(templateId: string, r: Random, seed: string): Draft {
       };
     }
     case "tenths-as-hundredths": {
+      const hundredthsTask = chooseAxes(
+        templateId,
+        seed,
+        hundredthsTaskAxes,
+      ).task;
+      if (hundredthsTask === "hundredths-to-fraction") {
+        const s = surfaceStream(templateId, `${seed}:hundredths-fraction`);
+        const a = s(0, 9);
+        const b = s(1, 9);
+        const n = a * 10 + b;
+        const text = `0.${a}${b}`;
+        const count = (k: number, unit: string) =>
+          `${k} ${k === 1 ? unit : `${unit}s`}`;
+        const fourth =
+          a === 0
+            ? {
+                value: `${n}/1000`,
+                feedback: `${n}/1000 counts thousandths, the third place. ${text} has two places after the point, so it counts hundredths.`,
+              }
+            : {
+                value: `${a}/${b}`,
+                feedback: `${a}/${b} puts one digit over the other. ${text} is ${count(n, "hundredth")}, not ${a} divided by ${b}.`,
+              };
+        const choices = [
+          { value: `${n}/100`, feedback: "" },
+          {
+            value: `${n}/10`,
+            feedback: `${n}/10 counts tenths. Two places after the point count hundredths.`,
+          },
+          {
+            value: `${n}/1`,
+            feedback: `${n}/1 is ${count(n, "whole")}. The decimal point was left out.`,
+          },
+          fourth,
+        ];
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = s(0, i);
+          [choices[i], choices[j]] = [choices[j]!, choices[i]!];
+        }
+        return {
+          prompt: `Which fraction is equal to ${text}?`,
+          hint: `${text} has two digits after the decimal point. The second place counts hundredths. How many hundredths is that?`,
+          explanation: [
+            "The first place after the decimal point counts tenths. The second place counts hundredths.",
+            a === 0
+              ? `${text} is 0 tenths and ${count(b, "hundredth")}.`
+              : `${text} is ${count(a, "tenth")} and ${count(b, "hundredth")}. Each tenth is 10 hundredths, so that is ${a * 10} + ${b} = ${n} hundredths.`,
+            `${count(n, "hundredth")} is ${n}/100.`,
+            `${n}/10 would count tenths, and ${n}/1 would count wholes.`,
+          ],
+          answer: `${n}/100`,
+          label: "Choose one fraction",
+          choices,
+          variant: {
+            id: "hundredths-to-fraction",
+            axes: { task: "hundredths-to-fraction" },
+          },
+        };
+      }
       const magnitude = chooseAxes(
         templateId,
         seed,
@@ -552,6 +638,53 @@ function draft(templateId: string, r: Random, seed: string): Draft {
     case "compare-decimals-thousandths":
       return compareDraft(r, 3);
     case "decimal-digit-value": {
+      const direction = chooseAxes(
+        templateId,
+        seed,
+        digitDirectionAxes,
+      ).direction;
+      if (direction === "place-to-digit") {
+        const s = surfaceStream(templateId, `${seed}:place-digit`);
+        // Half the numbers have a tens digit, as released items do (24.816):
+        // a tens digit tests "tens" against "tenths".
+        const tens = s(0, 1) === 1;
+        const digits: number[] = [];
+        while (digits.length < (tens ? 5 : 4)) {
+          const digit = s(1, 9);
+          if (!digits.includes(digit)) digits.push(digit);
+        }
+        const [ones, tenths, hundredths, thousandths] = digits.slice(
+          tens ? 1 : 0,
+        ) as [number, number, number, number];
+        const number = `${tens ? digits[0] : ""}${ones}.${tenths}${hundredths}${thousandths}`;
+        const place = s(1, 3);
+        const names = ["ones", "tenths", "hundredths", "thousandths"] as const;
+        const after = [ones, tenths, hundredths, thousandths];
+        const asked = names[place]!;
+        const digit = after[place]!;
+        const beside = place === 3 ? 2 : place === 1 ? 2 : 3;
+        return {
+          prompt: `Which digit is in the ${asked} place of ${number}?`,
+          hint: `In ${number}, the first digit after the decimal point is tenths, then hundredths, then thousandths. Read the ${asked} digit.`,
+          explanation: [
+            tens
+              ? `In ${number}, the digits in front of the decimal point are the tens digit, ${digits[0]}, and the ones digit, ${ones}.`
+              : `In ${number}, the digit in front of the decimal point is the ones digit, ${ones}.`,
+            `After the point, the digits are tenths ${tenths}, hundredths ${hundredths}, and thousandths ${thousandths}.`,
+            `The ${asked} place holds ${digit}.`,
+            `The ${names[beside]} digit is ${after[beside]}. That place is not the ${asked} place.`,
+            tens && place === 1
+              ? `Tens and tenths sound alike. The tens digit, ${digits[0]}, is in front of the point. Tenths is the first place after it.`
+              : `The ones digit, ${ones}, sits in front of the point, so it is not the ${asked} digit.`,
+          ],
+          answer: `${digit}`,
+          label: "Digit",
+          variant: {
+            id: "place-to-digit",
+            axes: { direction: "place-to-digit" },
+          },
+        };
+      }
       // Distinct nonzero digits make "the digit d" name one place.
       const digits: number[] = [];
       while (digits.length < 4) {
@@ -831,9 +964,15 @@ export function generateDecimalProblemLegacy(
   });
   return {
     public: {
+      // Only the version-3 grid readings hash at 3. tenths-as-hundredths also
+      // records a `task` axis and keeps the version-1 hash.
       id: createHash("sha256")
         .update(
-          JSON.stringify([templateId, d.variant?.axes?.task ? 3 : 1, seed]),
+          JSON.stringify([
+            templateId,
+            templateId === "decimal-grid-read" && d.variant?.axes?.task ? 3 : 1,
+            seed,
+          ]),
         )
         .digest("hex"),
       templateId,

@@ -187,10 +187,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["place.digit-value"],
       demand:
         "Name the digit in the tenths place of a decimal with thousandths",
-      status: "partial",
+      status: "covered",
       templateIds: ["decimal-digit-value"],
       limitations:
-        "decimal-digit-value names the value of a given digit; naming the digit in a stated place is the reverse direction and is not practiced.",
+        "decimal-digit-value names the digit in a stated decimal place of a number with one or two whole digits, by entry; the choices are single digits.",
     },
     {
       item: { number: "15", page: "PDF p.21" },
@@ -260,10 +260,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.3a"],
       archetypeIds: ["number.number-word-form"],
       demand: "Choose how a decimal in hundredths is written in words",
-      status: "partial",
+      status: "covered",
       templateIds: ["staar-number-word-form"],
       limitations:
-        "staar-number-word-form chooses a number named by place-value counts; reading a decimal into words among place-name distractors is not practiced.",
+        "staar-number-word-form chooses the words for a decimal with one or two places against tenths, thousandths and point-left-out readings, including a zero in the tenths place.",
     },
     {
       item: { number: "21", page: "PDF p.27" },
