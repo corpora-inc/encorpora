@@ -351,10 +351,9 @@ export const satPractice6 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.special"],
       demand:
         "Find the tangent of an acute angle in a 30-60-90 right triangle given the hypotenuse",
-      status: "partial",
-      templateIds: ["trig-ratio", "special-right-triangle"],
-      limitations:
-        "trig-ratio uses rational side triples and numeric fraction entry; special-right-triangle finds sides only. No exact radical trig value (sqrt 3) and both are numeric while the item's choices are radicals.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -713,11 +712,10 @@ export const satPractice6 = defineLedger(
       standards: ["sat.geo.circles"],
       archetypeIds: ["circle.parts", "coordinate.distance-midpoint"],
       demand:
-        "Use the distance formula for a radius, then a right central angle, to find a chord length",
-      status: "partial",
-      templateIds: ["coordinate-distance-exact"],
-      limitations:
-        "Template finds exact distances between numeric points; item uses symbolic center coordinates and then the right isosceles triangle formed by two radii.",
+        "Use symbolic center coordinates and a radical coordinate offset to find a radius, then a right central angle to find a chord length",
+      status: "covered",
+      templateIds: ["special-triangle-in-figure"],
+      limitations: "",
     },
     {
       section: "Math module 2",

@@ -319,6 +319,18 @@ def inequality_numbers(public):
     require(labels == [o["label"] for o in blanks["more"]["options"]], "One shared number bank")
     bank = {o["id"]: number_of(o["label"])[1] for o in blanks["less"]["options"]}
     text = sentence_of(response)
+    chains = re.findall(r"\$([^$]+)\$ < \{(less|more)\} < \$([^$]+)\$", text)
+    if len(chains) == 2:
+        require({c[1] for c in chains} == {"less", "more"}, "One chain for each statement")
+        picks = {}
+        for left, blank_id, right in chains:
+            lo, hi = number_of(left)[1], number_of(right)[1]
+            require(lo < hi, "Chain bounds are out of order")
+            fits = [i for i, v in bank.items() if lo < v < hi]
+            require(len(fits) == 1, "Each chain has exactly one number that works")
+            picks[blank_id] = fits[0]
+        require(picks["less"] != picks["more"], "The two chains need different numbers")
+        return picks
     lo = number_of(match(r"\{less\} \$<(.+?)\$", text, "first statement")[1])[1]
     hi = number_of(match(r"\{more\} \$>(.+?)\$", text, "second statement")[1])[1]
     below = [i for i, v in bank.items() if v < lo]

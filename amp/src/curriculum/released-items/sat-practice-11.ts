@@ -290,10 +290,9 @@ export const satPractice11 = defineLedger(
       archetypeIds: ["triangle.trig-ratio"],
       demand:
         "Express the hypotenuse of a right triangle in terms of a known leg and the sine of an angle",
-      status: "partial",
-      templateIds: ["trig-ratio", "trig-context-triangle"],
-      limitations:
-        "Numeric ratios or sides with given angle measures; no symbolic side expression in sine or cosine.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 1",
@@ -725,10 +724,9 @@ export const satPractice11 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.relationships"],
       demand:
         "Find the tangent of an angle using the altitude to the hypotenuse and similar sub-triangles",
-      status: "partial",
-      templateIds: ["trig-ratio", "similarity-theorem-length"],
-      limitations:
-        "Ratios come from the angle's own triangle and altitude relations give lengths; no transferring a ratio to a similar sub-triangle.",
+      status: "covered",
+      templateIds: ["trig-ratio"],
+      limitations: "",
     },
     {
       section: "Math module 2",

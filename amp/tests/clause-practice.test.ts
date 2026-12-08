@@ -158,10 +158,11 @@ test("saved catalog versions keep the pre-clause surfaces", () => {
       id,
     );
     for (let i = 0; i < 30; i++) {
-      const version = clauseEntries[id]!.introducedVersion - 1;
-      const p = generateProblem(id, `replay-${i}`, version);
+      // The version before the clause tasks, even after a later base revision.
+      const before = clauseEntries[id]!.introducedVersion - 1;
+      const p = generateProblem(id, `replay-${i}`, before);
       assert.equal(p.variant?.axes?.clause, undefined, id);
-      assert.deepEqual(p, generateProblem(id, `replay-${i}`, version));
+      assert.deepEqual(p, generateProblem(id, `replay-${i}`, before));
     }
   }
 });

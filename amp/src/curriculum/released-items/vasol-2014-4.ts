@@ -237,10 +237,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["number.decimal-expanded-compare"],
       demand:
         "Choose the true comparison from a table of four race times in hundredths",
-      status: "partial",
-      templateIds: ["compare-decimals-hundredths"],
+      status: "covered",
+      templateIds: ["staar-order-decimals"],
       limitations:
-        "compare-decimals-hundredths picks the greater or lesser of two decimals by entry; judging four comparison statements from a table is not practiced.",
+        "staar-order-decimals shows four times in a table, including a one-place value and a zero in the tenths place, and asks which comparison is true.",
     },
     {
       item: { number: "19", page: "PDF p.25" },

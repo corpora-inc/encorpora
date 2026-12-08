@@ -575,10 +575,9 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["triangle.trig-ratio", "triangle.relationships"],
       demand:
         "Use corresponding angles of similar right triangles to state an equal sine ratio",
-      status: "partial",
+      status: "covered",
       templateIds: ["trig-ratio"],
-      limitations:
-        "trig-ratio computes ratios from sides of one triangle; no template uses similarity to transfer a trigonometric ratio.",
+      limitations: "",
     },
     {
       section: "Math module 2",
@@ -692,10 +691,9 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["circle.parts", "triangle.special"],
       demand:
         "Find the side of a square inscribed in a circle from the circle's radical radius",
-      status: "partial",
+      status: "covered",
       templateIds: ["special-triangle-in-figure"],
-      limitations:
-        "Numeric entry finds the side of a square inscribed in a circle from a radical radius or diameter, using the diagonal as a diameter. The released item's choices may be radical expressions, which numeric integer entry does not verify.",
+      limitations: "",
     },
     {
       section: "Math module 2",
