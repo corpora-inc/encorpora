@@ -1,6 +1,7 @@
 import type { ProblemMethod } from "./problem-lessons";
 import { circleGapMethods } from "./circle-gap-methods";
 import { exponentialPeriodRateMethods } from "./exponential-period-rate-methods";
+import { fractionalExpressionPairMethods } from "./fractional-expression-pair-methods";
 import { rightTriangleTestMethods } from "./right-triangle-test-methods";
 
 /** The added surfaces teach their own operation, rather than inheriting
@@ -292,6 +293,7 @@ for (const key of [
 export const clauseMethods: Record<string, ProblemMethod> = {
   ...circleGapMethods,
   ...exponentialPeriodRateMethods,
+  ...fractionalExpressionPairMethods,
   ...rightTriangleTestMethods,
   ...Object.fromEntries(
     Object.entries(rows).map(([key, [goal, intuition, ...stepsAndWatch]]) => [

@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import katex from "katex";
 import { clauseProblem } from "../src/math/clause-extensions";
+import { expandPair } from "../src/math/fractional-expression-pair-clauses";
 import {
   exponentialPeriodRate,
   exponentialPeriodTasks,
@@ -67,7 +68,23 @@ test("period/rate acceptance cases compute the interval before the percent", () 
   }
 });
 
+test("fractional pair acceptance distributes and collects exact coefficients", () => {
+  const expanded = expandPair({
+    numerator: 3,
+    denominator: 4,
+    xCoefficient: 8,
+    constant: 12,
+    likeTerms: [1],
+  });
+  assert.equal(expanded.simplified, "7x + 9");
+});
+
 const suites = [
+  {
+    id: "equivalent-expressions-check",
+    tasks: ["fractional-expression-pairs"],
+    oracle: "fractional_expression_pair_oracle",
+  },
   {
     id: "exponential-time-scale",
     tasks: exponentialPeriodTasks,

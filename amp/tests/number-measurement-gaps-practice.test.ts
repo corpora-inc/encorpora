@@ -96,7 +96,9 @@ test("every template is deterministic, reachable through the engine and stamps a
         const viaEngine = generateProblem(
           id,
           `s${seed}`,
-          id === "signed-context-order" ? 1 : undefined,
+          ["signed-context-order", "equivalent-expressions-check"].includes(id)
+            ? 1
+            : undefined,
         );
         assert.equal(viaEngine.public.id, a.problem.public.id);
         assert.equal(viaEngine.answer, a.problem.answer);
@@ -154,7 +156,8 @@ test("equivalent expressions: independent evaluation finds the right choice", ()
       "equivalent-expressions-check",
       `e${seed}`,
     );
-    const g = generateProblem("equivalent-expressions-check", `e${seed}`);
+    // Compare with the same legacy builder; pair choices have their own exact oracle sweep.
+    const g = generateProblem("equivalent-expressions-check", `e${seed}`, 1);
     const options = labels(g);
     if (variant === "one-value-check") {
       const m = /\$(\d+)\(x \+ (\d+)\)\$ and \$x \+ (\d+)\$/.exec(
@@ -452,8 +455,7 @@ test("absolute value evaluation and number-line points are exact", () => {
       return sign * (Number(mixed[2]) + Number(mixed[3]) / Number(mixed[4]));
     }
     const frac = /^(-?)\\frac\{(\d+)\}\{(\d+)\}$/.exec(text);
-    if (frac)
-      return (frac[1] ? -1 : 1) * (Number(frac[2]) / Number(frac[3]));
+    if (frac) return (frac[1] ? -1 : 1) * (Number(frac[2]) / Number(frac[3]));
     return Number(text);
   };
   let evaluated = 0;
@@ -488,9 +490,7 @@ test("absolute value evaluation and number-line points are exact", () => {
       const marks = line.marks ?? [];
       assert.equal(marks.length, 4);
       const askLeast = problem.public.prompt.includes("least");
-      const ranked = [...marks].sort(
-        (a, b) => Math.abs(a.at) - Math.abs(b.at),
-      );
+      const ranked = [...marks].sort((a, b) => Math.abs(a.at) - Math.abs(b.at));
       const target = askLeast ? ranked[0]! : ranked[ranked.length - 1]!;
       assert.equal(correct.label, `Point $${target.label}$`);
       if (!askLeast) {

@@ -7,6 +7,7 @@ import {
 import { extendProblem } from "./clause-kit";
 import { circleClauseExtensions } from "./circle-clauses";
 import { exponentialPeriodRateExtensions } from "./exponential-period-rate-clauses";
+import { fractionalExpressionPairExtensions } from "./fractional-expression-pair-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
@@ -21,6 +22,7 @@ export const clauseExtensions = {
   ...patternClauseExtensions,
   ...circleClauseExtensions,
   ...exponentialPeriodRateExtensions,
+  ...fractionalExpressionPairExtensions,
   ...geometricClauseExtensions,
   ...rightTriangleTestExtensions,
   ...specialTriangleTestExtensions,
