@@ -18,6 +18,7 @@ def handles(public):
     return ((public['templateId'] == 'transformation-image' and public['response']['kind'] in ('structured-work', 'figure-choice'))
             or (public['templateId'] == 'mcas-rotational-symmetry' and public['response']['kind'] == 'figure-choice')
             or (public['templateId'] == 'transformation-sequence-mapping' and 'pentagon' in public['prompt'])
+            or (public['templateId'] == 'dilation-scale-factor' and 'Rectangle' in public['prompt'])
             or (public['templateId'] == 'dilation-measure'
             and plain(public['prompt']).startswith('Triangles ABC and ADE have coordinates')))
 
@@ -61,6 +62,23 @@ def rotation_shifts(points):
 
 def solve(public):
     text = plain(public['prompt'])
+    if public['templateId'] == 'dilation-scale-factor':
+        g = next(e for e in public['figure']['scene']['elements'] if e['type'] == 'graph')
+        pts = {plain(p['label']): (F(str(p['x'])), F(str(p['y']))) for p in g['points']}
+        center = pts['Z']
+        require(center != (0, 0), 'Nonorigin center')
+        ratios = []
+        for name in 'ABCD':
+            for j in (0, 1):
+                a, b = pts[name][j] - center[j], pts[name+"'"][j] - center[j]
+                if a: ratios.append(b/a)
+                else: require(b == 0, 'Zero offset preserved')
+        require(len(set(ratios)) == 1 and ratios[0] > 0, 'All vertex-center ratios agree')
+        for a,b in ('AB', 'BC', 'CD', 'DA'):
+            ds = [pts[b][j] - pts[a][j] for j in (0, 1)]
+            image_ds = [pts[b+"'"][j] - pts[a+"'"][j] for j in (0, 1)]
+            require(sum(x*x for x in image_ds) == ratios[0]**2 * sum(x*x for x in ds), 'Matching side ratios')
+        return str(ratios[0])
     if public['templateId'] == 'transformation-sequence-mapping':
         g = next(e for e in public['figure']['scene']['elements'] if e['type'] == 'graph')
         pts = {plain(p['label']): (p['x'], p['y']) for p in g['points']}

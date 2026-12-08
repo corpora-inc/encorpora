@@ -586,10 +586,9 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["transformation.dilation", "measure.scale"],
       demand:
         "Find the scale factor of a dilation about a plotted point that is not the origin",
-      status: "partial",
+      status: "covered",
       templateIds: ["dilation-scale-factor"],
-      limitations:
-        "dilation-scale-factor uses vertex coordinates and a center at the origin; a plotted center and image are not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",

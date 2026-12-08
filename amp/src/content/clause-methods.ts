@@ -11,6 +11,13 @@ type MethodRow = [
   watch: string,
 ];
 const rows: Record<string, MethodRow> = {
+  "nonorigin-rectangle": [
+    "Read the scale factor of a dilation from a plotted center and two rectangles.",
+    "A dilation moves each point along a ray from its center. The scale factor multiplies every distance from that center and every side length.",
+    "Read the center and a matching pair of vertices. Subtract the center's coordinate from each vertex's coordinate.",
+    "Divide the image distance by the original distance. Check a second vertex and a pair of matching sides.",
+    "Dividing raw coordinates ignores the center. A difference is not a scale factor, and reversing the ratio reverses the direction.",
+  ],
   "graphed-pentagon": [
     "Find a reflection and translation that map all five labeled corners.",
     "A reflection flips a figure across an axis. A translation then shifts every point by the same horizontal and vertical amounts.",

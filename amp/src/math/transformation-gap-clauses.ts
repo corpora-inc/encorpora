@@ -116,7 +116,9 @@ function coordinateFigure(original: Pt[], image?: Pt[], center?: Pt): SemanticFi
   const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
   const tick = span > 40 ? 10 : span > 22 ? 5 : span > 12 ? 2 : 1;
   const bounds = (ns: number[]): Pt => [Math.floor((Math.min(0, ...ns) - 1) / tick) * tick, Math.ceil((Math.max(0, ...ns) + 1) / tick) * tick];
-  const g = graph({ x: bounds(xs), y: bounds(ys), grid: 1, tick, aspect: 1 });
+  const x = bounds(xs), y = bounds(ys);
+  const grid = Math.max(x[1] - x[0], y[1] - y[0]) > 60 ? 2 : 1;
+  const g = graph({ x, y, grid, tick, aspect: 1 });
   const draw = (pts: Pt[], prime: boolean) => pts.forEach((p, i) => {
     const color = prime ? "warm" : "accent";
     g.point(...p, `${"ABCDE"[i]}${prime ? "′" : ""}`, { color });
@@ -125,7 +127,7 @@ function coordinateFigure(original: Pt[], image?: Pt[], center?: Pt): SemanticFi
   draw(original, false);
   if (image) draw(image, true);
   if (center) g.point(...center, "Z", { color: "gold" });
-  return { kind: "scene", scene: g.scene({ width: 440, maxHeight: 440, note: "Each small grid square is 1 unit on each axis." }) };
+  return { kind: "scene", scene: g.scene({ width: 440, maxHeight: 440, note: `Each small grid square is ${grid} ${grid === 1 ? "unit" : "units"} on each axis.` }) };
 }
 
 export function composeCoordinates(r: Random): ClauseSurface {
@@ -194,6 +196,34 @@ export function pentagonSequence(r: Random): ClauseSurface {
   throw new Error("Could not construct separated pentagons");
 }
 
+export function nonoriginDilation(r: Random): ClauseSurface {
+  let center: Pt;
+  do { center = [r(-12, 12), r(-12, 12)]; } while (!center[0] && !center[1]);
+  const [num, den] = pick(r, [[1,4],[1,2],[3,2],[2,1],[3,1],[4,1],[7,1],[9,1]] as Pt[]);
+  const width = den * r(1, Math.floor(6 / den));
+  // Comparable sides keep the small original readable at the larger factors.
+  const heights = Array.from({ length: Math.floor(6 / den) }, (_, i) => (i + 1) * den).filter(h => Math.max(h, width) <= 2 * Math.min(h, width));
+  const height = pick(r, heights), sx = pick(r, [-1, 1]), sy = pick(r, [-1, 1]);
+  const offsets: Pt[] = [[den,den],[den+width,den],[den+width,den+height],[den,den+height]].map(([x,y]) => [sx*x!,sy*y!]);
+  const original = offsets.map(p => add(center, p));
+  const image = offsets.map(([x,y]): Pt => add(center, [num*x/den,num*y/den]));
+  const answer = den === 1 ? String(num) : `${num}/${den}`;
+  const distance = Math.abs(offsets[0]![0]), imageDistance = distance * num / den;
+  return {
+    prompt: "Rectangle $A′B′C′D′$ is the image of rectangle $ABCD$ under a dilation centered at the plotted point $Z$. What is the scale factor from $ABCD$ to $A′B′C′D′$?",
+    response: { kind: "number", label: "Scale factor" }, answer,
+    figure: coordinateFigure(original, image, center),
+    hint: "Read Z and A on the grid. Count the horizontal distance from Z to A, then compare it with the distance from Z to A′.",
+    explanation: [
+      `The center is $Z(${center.join(",")})$. Point $A$ has horizontal distance $${distance}$ from Z; $A′$ has horizontal distance $${imageDistance}$.`,
+      `Divide image distance by original distance: $${imageDistance}/${distance}=${answer}$. Subtract the center's coordinate before comparing coordinates.`,
+      `Check a second vertex: the horizontal distances from Z to B and B′ are $${den + width}$ and $${(den + width) * num / den}$. Their ratio is also $${answer}$.`,
+      `The matching side lengths are $AB=${width}$ and $A′B′=${width * num / den}$, so their ratio confirms the scale factor $${answer}$.`,
+      "Use a ratio, not a difference. Reversing original and image gives the reciprocal factor.",
+    ],
+  };
+}
+
 export function parameterCoordinateAngles(r: Random): ClauseSurface {
   const center: Pt = [r(-12, 12), r(-12, 12)];
   const a = r(2, 12), quarter = r(0, 3);
@@ -237,5 +267,9 @@ export const transformationGapExtensions: Record<string, ClauseExtension> = {
   "transformation-sequence-mapping": {
     axisId: "task", variants: ["graphed-pentagon"],
     capability: "single-choice-v1", build: pentagonSequence,
+  },
+  "dilation-scale-factor": {
+    axisId: "task", variants: ["nonorigin-rectangle"],
+    capability: undefined, build: nonoriginDilation,
   },
 };
