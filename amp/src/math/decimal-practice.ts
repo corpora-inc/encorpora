@@ -174,7 +174,7 @@ function gridSumDraft(seed: string): Draft {
       kind: "scene",
       scene: asScene(
         [
-          ...gridSet("a", left.wholes, left.partial, 18),
+          ...gridSet("a", left.wholes, left.partial, 14),
           ...gridSet("b", right.wholes, right.partial, 0),
         ],
         560,

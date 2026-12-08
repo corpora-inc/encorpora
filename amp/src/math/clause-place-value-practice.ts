@@ -1257,7 +1257,7 @@ function gridGroups(c: Context): GeneratedProblem {
   const share = show(g, 2);
   const t = teaching(
     "Complete the equation the model shows.",
-    `${shown} is shaded, in ${k} equal colors. The shaded amount is the dividend and the number of colors is the divisor.`,
+    "Count every shaded square as one hundredth: that is the dividend. The number of outlined groups is the divisor, and one group is the quotient.",
     [
       `${D} shaded squares are ${shown}.`,
       `They are split into ${k} equal groups, so the divisor is ${k}.`,

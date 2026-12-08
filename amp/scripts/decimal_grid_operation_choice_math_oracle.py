@@ -21,6 +21,13 @@ def area(element):
         return width * height
     if element.get("type") == "array":
         return element["rows"] * element["columns"]
+    if element.get("type") == "polygon":
+        points = element["points"]
+        twice = sum(
+            x0 * y1 - x1 * y0
+            for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1])
+        )
+        return abs(Fraction(twice).limit_denominator(1000)) / 2
     return 0
 
 
@@ -53,16 +60,6 @@ def require_picture(scene, kind, count, detail):
 
 
 def require_groups(scene, shaded_count, groups, size):
-    packs = [
-        element
-        for element in scene["elements"]
-        if element.get("type") == "array" and str(element.get("id", "")).startswith("pack")
-    ]
-    if packs:
-        require(all(element["columns"] == size for element in packs), "Pack row is one group")
-        require(sum(element["rows"] for element in packs) == groups, "Pack holds every group")
-        require(sum(area(element) for element in packs) == shaded_count, "Packed hundredths")
-        return
     totals = {}
     for element in scene["elements"]:
         match = re.match(r"g(\d+)", str(element.get("id", "")))
@@ -77,7 +74,7 @@ def require_groups(scene, shaded_count, groups, size):
 
 def parse_product(label):
     overlap = re.fullmatch(
-        r"(\d+) columns tinted one color and (\d+) rows tinted another\. "
+        r"(\d+) columns? tinted one color and (\d+) rows? tinted another\. "
         r"Their overlap is an outlined block of (\d+) hundredths\.",
         label,
     )
@@ -86,7 +83,7 @@ def parse_product(label):
         require(n == a * b, "Overlap count")
         return ("overlap", a, b, n)
     union = re.fullmatch(
-        r"(\d+) columns and (\d+) rows are shaded together, (\d+) hundredths in all\.",
+        r"(\d+) columns? and (\d+) rows? are shaded together, (\d+) hundredths in all\.",
         label,
     )
     if union:
@@ -94,7 +91,7 @@ def parse_product(label):
         require(n == 10 * a + 10 * b - a * b, "Union count")
         return ("union", a, b, n)
     place = re.fullmatch(
-        r"(\d+) full hundredths grids and (\d+) columns are shaded, (\d+) hundredths\.",
+        r"(\d+) full hundredths grids? and (\d+) columns? are shaded, (\d+) hundredths\.",
         label,
     )
     if place:
@@ -102,19 +99,19 @@ def parse_product(label):
         require(n == grids * 100 + columns * 10, "Place-shift count")
         return ("place", grids, columns, n)
     place_whole = re.fullmatch(
-        r"(\d+) full hundredths grids are shaded, (\d+) hundredths\.",
+        r"(\d+) full hundredths grids? (?:is|are) shaded, (\d+) hundredths\.",
         label,
     )
     if place_whole:
         grids, n = map(int, place_whole.groups())
         require(n == grids * 100, "Whole-grid place-shift count")
         return ("place", grids, 0, n)
-    columns = re.fullmatch(r"(\d+) columns are shaded, (\d+) hundredths\.", label)
+    columns = re.fullmatch(r"(\d+) columns? (?:is|are) shaded, (\d+) hundredths\.", label)
     if columns:
         a, n = map(int, columns.groups())
         require(n == 10 * a, "Column count")
         return ("columns", a, 0, n)
-    rows = re.fullmatch(r"(\d+) rows are shaded, (\d+) hundredths\.", label)
+    rows = re.fullmatch(r"(\d+) rows? (?:is|are) shaded, (\d+) hundredths\.", label)
     if rows:
         b, n = map(int, rows.groups())
         require(n == 10 * b, "Row count")
@@ -204,6 +201,9 @@ def _groups(groups, size):
 
 
 def self_test():
+    # A run of 5 squares that wraps a row: 3 at the end of one, 2 at the start of the next.
+    staircase = [[7, 10], [10, 10], [10, 9], [2, 9], [2, 8], [0, 8], [0, 9], [7, 9]]
+    require(area({"type": "polygon", "points": staircase}) == 5, "Wrapped run area")
     product = {
         "public": {
             "templateId": "decimal-grid-operation-choice",

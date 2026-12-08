@@ -278,31 +278,20 @@ def agreed(n, one, many):
 def shaded_division(public):
     """D hundredths in equal groups: dividend D/100, divisor = group count, quotient = one group."""
     scene = public['figure']['scene']['elements']
-    packs = [e for e in scene if e.get('type') == 'array' and str(e.get('id', '')).startswith('pack')]
-    if packs:
-        size = packs[0]['columns']
-        require(all(e['columns'] == size for e in packs), 'Each pack row is one group')
-        groups = sum(e['rows'] for e in packs)
-        shaded = sum(e['rows'] * e['columns'] for e in packs)
-    else:
-        totals = {}
-        for element in scene:
-            match = re.match(r'g(\d+)', str(element.get('id', '')))
-            if not match or element.get('type') not in {'rect', 'array'}:
-                continue
-            if element.get('type') == 'rect':
-                width, height = element['size']
-                cells = width * height
-            else:
-                cells = element['rows'] * element['columns']
-            if cells == 0:
-                continue
-            totals[match.group(1)] = totals.get(match.group(1), 0) + cells
-        require(totals, 'Shaded groups')
-        require(len(set(totals.values())) == 1, 'Equal groups')
-        groups = len(totals)
-        size = next(iter(totals.values()))
-        shaded = sum(totals.values())
+    totals = {}
+    for element in scene:
+        match = re.match(r'g(\d+)p\d+$', str(element.get('id', '')))
+        if not match or element.get('type') != 'polygon':
+            continue
+        points = element['points']
+        twice = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]))
+        cells = abs(Fraction(twice).limit_denominator(1000)) / 2
+        totals[match.group(1)] = totals.get(match.group(1), 0) + cells
+    require(totals, 'Shaded groups')
+    require(len(set(totals.values())) == 1, 'Equal groups')
+    groups = len(totals)
+    size = int(next(iter(totals.values())))
+    shaded = int(sum(totals.values()))
     require(groups * size == shaded and groups >= 2 and size >= 3, 'Equal groups of at least 3')
     require(12 <= shaded <= 200, 'Dividend stays within 0.12 and 2.00')
     return multipart(public, {

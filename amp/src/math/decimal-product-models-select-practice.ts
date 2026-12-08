@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { fixed } from "./decimal-models";
-import { asScene } from "./decimal-grid-scenes";
+import { count } from "./agreement";
+import { asScene, gridPath, productElements } from "./decimal-grid-scenes";
 import { serializeSelection } from "./selection-response";
 import type { Element } from "./scene/spec";
 
@@ -62,107 +63,77 @@ export interface SelectModel {
   left: number;
   right: number;
   squares: number;
-  caption: string;
 }
 
+/** The two orientations of the asked product, then its wrong readings. In
+ * an overlap model `left` columns and `right` rows are tinted. */
 export function selectModels(
   a: number,
   b: number,
   c: number,
   d: number,
 ): Omit<SelectModel, "letter">[] {
-  const overlap = a * b;
-  const union = 10 * a + 10 * b - a * b;
-  const added = 10 * a + b;
   return [
-    {
-      kind: "overlap",
-      left: a,
-      right: b,
-      squares: overlap,
-      caption: `Overlap ${a} by ${b}, ${overlap} hundredths.`,
-    },
-    {
-      kind: "overlap",
-      left: b,
-      right: a,
-      squares: overlap,
-      caption: `Overlap ${b} by ${a}, ${overlap} hundredths.`,
-    },
-    {
-      kind: "union",
-      left: a,
-      right: b,
-      squares: union,
-      caption: `Together ${a} by ${b}, ${union} hundredths.`,
-    },
-    {
-      kind: "overlap",
-      left: c,
-      right: d,
-      squares: c * d,
-      caption: `Overlap ${c} by ${d}, ${c * d} hundredths.`,
-    },
-    {
-      kind: "added",
-      left: a,
-      right: b,
-      squares: added,
-      caption: `${a} columns plus ${b} squares, ${added} hundredths.`,
-    },
+    { kind: "overlap", left: a, right: b, squares: a * b },
+    { kind: "overlap", left: b, right: a, squares: a * b },
+    { kind: "union", left: a, right: b, squares: 10 * a + 10 * b - a * b },
+    { kind: "overlap", left: c, right: d, squares: c * d },
+    { kind: "added", left: a, right: b, squares: 10 * a + b },
   ];
 }
 
-function blocks(count: number): [number, number][] {
-  if (count <= 20) return [[1, count]];
-  for (let columns = 10; columns >= 2; columns--)
-    if (count % columns === 0 && count / columns <= 20)
-      return [[count / columns, columns]];
-  const full = Math.floor(count / 10);
-  const rest = count % 10;
-  const parts: [number, number][] = [];
-  if (full) parts.push([full, 10]);
-  if (rest) parts.push([1, rest]);
-  return parts;
+/** What a screen reader hears for one model. */
+function describe(model: SelectModel): string {
+  const { letter, left, right } = model;
+  if (model.kind === "overlap")
+    return `${letter}: ${count(left, "column")} and ${count(right, "row")} tinted, overlap outlined.`;
+  if (model.kind === "union")
+    return `${letter}: ${count(left, "column")} and ${count(right, "row")} shaded in one color.`;
+  return `${letter}: ${count(left, "column")} and ${count(right, "more square")} shaded.`;
 }
 
-function modelElements(
-  letter: string,
-  model: Omit<SelectModel, "letter">,
-  x: number,
-  y: number,
-): Element[] {
-  const elements: Element[] = [
+/** One lettered hundredths grid. Ids start with the letter. */
+function modelElements(model: SelectModel, x: number, y: number): Element[] {
+  const { letter, left, right } = model;
+  const label: Element = {
+    type: "text",
+    id: `${letter}name`,
+    at: [x, y + 12.4],
+    text: letter,
+    font: "sans",
+    bold: true,
+    align: [-1, -1],
+  };
+  if (model.kind !== "added")
+    return [
+      label,
+      ...productElements(
+        model.kind === "overlap" ? "overlap" : "union",
+        left,
+        right,
+        letter,
+        x,
+        y,
+      ),
+    ];
+  return [
+    label,
     {
-      type: "text",
-      at: [x, y + 11],
-      text: `${letter}. ${model.caption}`,
-      font: "sans",
-      align: [0, -1],
+      type: "rect",
+      id: `${letter}cols`,
+      at: [x, y],
+      size: [left, 10],
+      fill: "accent-fill",
     },
+    {
+      type: "rect",
+      id: `${letter}more`,
+      at: [x + left, y + 10 - right],
+      size: [1, right],
+      fill: "accent-fill",
+    },
+    gridPath(`${letter}lines`, x, y),
   ];
-  const parts =
-    model.kind === "overlap"
-      ? ([[model.right, model.left]] as [number, number][])
-      : model.kind === "added"
-        ? ([
-            [10, model.left],
-            [1, model.right],
-          ] as [number, number][])
-        : blocks(model.squares);
-  let dx = 0;
-  parts.forEach(([rows, columns], index) => {
-    elements.push({
-      type: "array",
-      id: `${letter}${index}`,
-      rows,
-      columns,
-      shape: "square",
-      at: [x + dx, y],
-    });
-    dx += columns + 0.6;
-  });
-  return elements;
 }
 
 const OPTION = ["option-a", "option-b", "option-c", "option-d", "option-e"];
@@ -187,13 +158,9 @@ export function generateDecimalProductModelsSelect(
     ...model,
     letter: LETTER[index]!,
   }));
+  // Two grids across, so a square stays large enough to count on a phone.
   const elements = labeled.flatMap((model, index) =>
-    modelElements(
-      model.letter,
-      model,
-      (index % 3) * 18,
-      (1 - Math.floor(index / 3)) * 16,
-    ),
+    modelElements(model, (index % 2) * 13, (2 - Math.floor(index / 2)) * 14.5),
   );
   const options = labeled.map((model, index) => ({
     id: OPTION[index]!,
@@ -217,7 +184,15 @@ export function generateDecimalProductModelsSelect(
       seed,
       prompt: `Select the 2 models that show ${fixed(a, 1)} × ${fixed(b, 1)} = ${fixed(a * b, 2)}.`,
       skillId: meta.skillId,
-      figure: { kind: "scene", scene: asScene(elements, 640, 420) },
+      figure: {
+        kind: "scene",
+        scene: asScene(
+          elements,
+          300,
+          560,
+          `Five hundredths grids. ${labeled.map(describe).join(" ")}`,
+        ),
+      },
       response: {
         kind: "multi-select",
         label: "Choose 2",

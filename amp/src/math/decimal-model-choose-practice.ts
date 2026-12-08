@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import { count } from "./agreement";
 import { fixed } from "./decimal-models";
 import { figureOptionIds } from "./figure-choice";
 import {
@@ -64,7 +65,7 @@ function lineCard(
   const label =
     max === 10
       ? `A number line from ${from}, with point P at ${steps}.`
-      : `A number line from ${from}, cut into ${parts} equal parts, with point P ${steps} parts from 0.`;
+      : `A number line from ${from}, cut into ${parts} equal parts, with point P ${count(steps, "part")} from 0.`;
   return {
     label,
     scene: decimalLine(min, max, parts, steps),
@@ -88,10 +89,10 @@ export function tenthLines(k: number): Card[] {
     lineCard(
       0,
       1,
-      8,
+      k < 7 ? 8 : 12,
       k,
-      Math.round((k / 8) * 100),
-      "The line is cut into 8 parts, not 10. Count the parts before you place the point.",
+      (k / (k < 7 ? 8 : 12)) * 100,
+      `The line is cut into ${k < 7 ? 8 : 12} parts, not 10. Count the parts before you place the point.`,
     ),
     lineCard(
       0,
@@ -119,10 +120,10 @@ export function hundredthLines(k: number): Card[] {
     lineCard(
       0,
       0.1,
-      8,
+      k < 7 ? 8 : 12,
       k,
-      Math.round((k / 80) * 100),
-      "The line is cut into 8 parts. Each part is not one hundredth.",
+      (k / (k < 7 ? 80 : 120)) * 100,
+      `The line is cut into ${k < 7 ? 8 : 12} parts, so each part is not one hundredth.`,
     ),
     lineCard(
       0,
@@ -135,10 +136,15 @@ export function hundredthLines(k: number): Card[] {
   ];
 }
 
-function strip(n: number, cents: number, feedback: string): Card {
+function strip(
+  n: number,
+  cents: number,
+  feedback: string,
+  parts = 10,
+): Card {
   return {
-    label: `A strip of 10 equal parts with ${n} parts shaded.`,
-    scene: asScene(tenthsStrip(n), 260, 120),
+    label: `A strip of ${parts} equal parts with ${count(n, "part")} shaded.`,
+    scene: asScene(tenthsStrip(n, parts), 260, 120),
     cents,
     feedback,
   };
@@ -146,13 +152,15 @@ function strip(n: number, cents: number, feedback: string): Card {
 
 function grid(n: number, feedback: string): Card {
   return {
-    label: `A hundredths grid with ${n} squares shaded.`,
+    label: `A hundredths grid with ${count(n, "square")} shaded.`,
     scene: asScene(hundredthsGrid(n), 220, 220),
     cents: n,
     feedback,
   };
 }
 
+/** The model of a tenth 0.k (k not 5) or a two-digit hundredth, then three
+ * wrong readings, each a different amount. */
 export function shadedCards(cents: number): Card[] {
   const wrong: Card[] = [];
   const push = (card: Card) => {
@@ -162,32 +170,47 @@ export function shadedCards(cents: number): Card[] {
   };
   if (cents % 10 === 0) {
     const k = cents / 10;
-    push(strip(k, cents, ""));
-    const correct = strip(k, cents, "");
-    wrong.length = 0;
+    const parts = k < 7 ? 8 : 12;
     push(strip(10 - k, (10 - k) * 10, "That counts the unshaded parts."));
     push(grid(k, "Those squares are hundredths, not tenths."));
-    push(strip(k === 9 ? 7 : k + 1, (k === 9 ? 7 : k + 1) * 10, "That is a different number of tenths."));
-    push(strip(Math.max(1, k - 1), Math.max(1, k - 1) * 10, "That is one tenth less."));
+    push(
+      strip(
+        k,
+        (k / parts) * 100,
+        `That strip is cut into ${parts} parts, not 10, so each part is not a tenth.`,
+        parts,
+      ),
+    );
     if (wrong.length < 3) throw new Error(`Shaded models collide at ${cents}`);
-    return [correct, ...wrong.slice(0, 3)];
+    return [strip(k, cents, ""), ...wrong.slice(0, 3)];
   }
-  const correct = grid(cents, "");
-  push(grid(100 - cents, "That counts the unshaded squares."));
-  const tenths = Math.max(1, Math.round(cents / 10));
+  const tens = Math.floor(cents / 10);
+  const ones = cents % 10;
+  if (tens < 1) throw new Error("Shaded hundredths have two digits");
+  // Near half, the unshaded count is a square or two away: too alike to see.
+  if (Math.abs(100 - 2 * cents) > 4)
+    push(grid(100 - cents, "That counts the unshaded squares."));
   push(
-    strip(
-      tenths,
-      tenths * 10,
-      "That keeps only the tenths and drops the extra hundredths.",
+    grid(
+      ones * 10 + tens,
+      "The tenths and hundredths digits have traded places.",
     ),
   );
-  push(grid(cents === 99 ? 98 : cents + 1, "That is one square away from the decimal."));
-  push(grid(cents === 1 ? 2 : cents - 1, "That is one square less."));
-  const floor = Math.max(1, Math.floor(cents / 10));
-  push(strip(floor, floor * 10, "That drops the hundredths instead of rounding them."));
+  push(
+    strip(
+      tens,
+      tens * 10,
+      "That keeps only the tenths and drops the hundredths.",
+    ),
+  );
+  push(
+    grid(
+      ones,
+      `That shows only the hundredths digit. The ${count(tens, "tenth")} ${tens === 1 ? "is" : "are"} ${tens * 10} more squares.`,
+    ),
+  );
   if (wrong.length < 3) throw new Error(`Shaded models collide at ${cents}`);
-  return [correct, ...wrong.slice(0, 3)];
+  return [grid(cents, ""), ...wrong.slice(0, 3)];
 }
 
 function problem(
@@ -288,7 +311,10 @@ export function generateDecimalModelChoose(
       shuffle(4),
     );
   }
-  const cents = r(0, 1) === 0 ? [10, 20, 30, 40, 50, 60, 70, 80, 90][r(0, 8)]! : r(1, 99);
+  const cents =
+    r(0, 1) === 0
+      ? [10, 20, 30, 40, 60, 70, 80, 90][r(0, 7)]!
+      : r(1, 9) * 10 + r(1, 9);
   const shown = cents % 10 === 0 ? fixed(cents / 10, 1) : fixed(cents, 2);
   return problem(
     templateId,

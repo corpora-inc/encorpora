@@ -274,7 +274,7 @@ export const staarGrade4 = defineLedger(
       status: "covered",
       templateIds: ["decimal-model-choose"],
       limitations:
-        "decimal-model-choose (figure-choice-v1) chooses the number line from 0 to 1 in tenths with the point that many parts from 0, among a point counted from 1, a line cut into 8 parts, and a line from 0 to 10.",
+        "decimal-model-choose (figure-choice-v1) chooses the number line from 0 to 1 in tenths with the point that many parts from 0, among a point counted from 1, a line cut into 8 or 12 parts, and a line from 0 to 10.",
     },
     {
       item: {

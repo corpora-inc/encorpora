@@ -29,6 +29,17 @@ test("0.6 times 0.4 and 1.44 divided by 4 match the model counts", () => {
       [140, 4, 35],
     ],
   );
+  // A dividend in tenths is misread as hundredths, not rounded to tenths.
+  assert.equal(quotientDrawIsLegal(120, 4), true);
+  assert.deepEqual(
+    quotientModels(120, 4).map((model) => [model.shaded, model.groups, model.groupSize]),
+    [
+      [120, 4, 30],
+      [120, 30, 4],
+      [20, 4, 5],
+      [12, 4, 3],
+    ],
+  );
   const groupValue = (model: (typeof quotient)[number]) => model.groupSize / 100;
   assert.equal(groupValue(quotient[0]!), 0.36);
   assert.ok(quotient.slice(1).every((model) => groupValue(model) !== 0.36));
@@ -51,6 +62,7 @@ type Drawn = {
   size?: number[];
   rows?: number;
   columns?: number;
+  points?: [number, number][];
 };
 
 function area(element: Drawn): number {
@@ -58,6 +70,14 @@ function area(element: Drawn): number {
     return element.size[0]! * element.size[1]!;
   if (element.type === "array" && element.rows && element.columns)
     return element.rows * element.columns;
+  if (element.type === "polygon" && element.points) {
+    const p = element.points;
+    const twice = p.reduce(
+      (sum, [x, y], i) => sum + x * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * y,
+      0,
+    );
+    return Math.round(Math.abs(twice) / 2);
+  }
   return 0;
 }
 
@@ -92,7 +112,7 @@ test("operation-choice seeds agree with an independent count", () => {
     options.forEach((option) => {
       const count = statedCount(option.label);
       const overlap = option.label.match(
-        /^(\d+) columns tinted one color and (\d+) rows tinted another/,
+        /^(\d+) columns? tinted one color and (\d+) rows? tinted another/,
       );
       if (overlap) {
         assert.equal(namedArea(option.scene.elements, "outline"), count);
@@ -148,7 +168,7 @@ test("operation-choice seeds agree with an independent count", () => {
       const want = Number(product[1]) * Number(product[2]);
       for (const option of options) {
         const overlap = option.label.match(
-          /^(\d+) columns tinted one color and (\d+) rows tinted another/,
+          /^(\d+) columns? tinted one color and (\d+) rows? tinted another/,
         );
         const isAnswer = Boolean(
           overlap &&

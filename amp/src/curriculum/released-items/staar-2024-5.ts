@@ -285,7 +285,7 @@ export const staar2024Grade5 = defineLedger(
       status: "covered",
       templateIds: ["decimal-grid-operation-choice"],
       limitations:
-        "decimal-grid-operation-choice (figure-choice-v1) chooses the hundredths model of a decimal split into 2 to 6 equal groups, among groups the size of the divisor, a dividend with the whole dropped, and a dividend rounded down to tenths.",
+        "decimal-grid-operation-choice (figure-choice-v1) chooses the hundredths model of a dividend from 1.10 to 2.00 split into 4 or 5 outlined equal groups, among groups the size of the divisor, a dividend with the whole dropped, and a dividend rounded down to tenths or with its tenths read as hundredths.",
     },
     {
       item: { number: "21", page: "rationale PDF p.22" },

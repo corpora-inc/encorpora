@@ -3,14 +3,18 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { gradeAnswer, generateProblem } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
-import { tenthLines } from "../src/math/decimal-model-choose-practice";
+import {
+  hundredthLines,
+  shadedCards,
+  tenthLines,
+} from "../src/math/decimal-model-choose-practice";
 
 test("0.7 is 7 tenths from 0 on a line cut into 10", () => {
   const lines = tenthLines(7);
   assert.equal(lines[0]!.cents, 70);
   assert.deepEqual(
     lines.map((line) => line.cents),
-    [70, 30, 88, 700],
+    [70, 30, (7 / 12) * 100, 700],
   );
   assert.equal(new Set(lines.map((line) => line.cents)).size, 4);
 });
@@ -28,8 +32,13 @@ function shown(scene: { elements: readonly object[] }): number {
   const strips = elements.filter(
     (element) => element.id?.startsWith("t") && element.fill === "accent-fill",
   );
-  if (strips.length) return strips.length / 10;
-  const grids = elements.filter((element) => element.id?.startsWith("h"));
+  if (strips.length)
+    return (
+      strips.length / elements.filter((element) => element.id?.startsWith("t")).length
+    );
+  const grids = elements.filter(
+    (element) => element.id?.startsWith("h") && element.type === "rect",
+  );
   if (grids.length)
     return (
       grids.reduce((sum, element) => sum + element.size![0]! * element.size![1]!, 0) /
@@ -37,6 +46,31 @@ function shown(scene: { elements: readonly object[] }): number {
     );
   throw new Error("no model");
 }
+
+test("every shaded model has three distinct wrong readings", () => {
+  for (const cents of [10, 20, 30, 40, 60, 70, 80, 90])
+    assert.equal(new Set(shadedCards(cents).map((card) => card.cents)).size, 4);
+  for (let tens = 1; tens <= 9; tens++)
+    for (let ones = 1; ones <= 9; ones++) {
+      const cards = shadedCards(tens * 10 + ones);
+      assert.equal(new Set(cards.map((card) => card.cents)).size, 4);
+      // No wrong grid is a square or two from the answer's grid.
+      assert.ok(
+        cards
+          .slice(1)
+          .every(
+            (card) =>
+              card.label.startsWith("A strip") ||
+              Math.abs(card.cents - cards[0]!.cents) > 2,
+          ),
+      );
+    }
+  for (let k = 1; k <= 9; k++) {
+    if (k === 5) continue;
+    for (const lines of [tenthLines(k), hundredthLines(k)])
+      assert.equal(new Set(lines.map((line) => line.cents)).size, 4);
+  }
+});
 
 test("model-choice seeds show the stated decimal exactly once", () => {
   const cases = [];

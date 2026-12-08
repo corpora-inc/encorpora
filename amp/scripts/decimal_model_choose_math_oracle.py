@@ -27,9 +27,14 @@ def shown(scene):
         if str(element.get("id", "")).startswith("t") and element.get("fill") == "accent-fill"
     ]
     if strips:
-        require(len([e for e in elements if str(e.get("id", "")).startswith("t")]) == 10, "Ten-part strip")
-        return Fraction(len(strips), 10)
-    grids = [element for element in elements if str(element.get("id", "")).startswith("h")]
+        parts = [e for e in elements if str(e.get("id", "")).startswith("t")]
+        require(len({Fraction(str(e["size"][0])).limit_denominator(100) for e in parts}) == 1, "Equal parts")
+        return Fraction(len(strips), len(parts))
+    grids = [
+        element
+        for element in elements
+        if str(element.get("id", "")).startswith("h") and element.get("type") == "rect"
+    ]
     if grids:
         cells = sum(element["size"][0] * element["size"][1] for element in grids)
         return Fraction(cells, 100)

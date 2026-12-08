@@ -37,50 +37,35 @@ test("product-select seeds keep exactly the asked factor pair", () => {
     const scene = problem.public.figure;
     assert.equal(scene?.kind, "scene");
     if (scene?.kind !== "scene") continue;
-    const captions = new Map<string, { kind: string; left: number; right: number; count: number }>();
-    const areas = new Map<string, number>();
+    // Read each lettered grid from its rectangles; no caption names a model.
+    const byLetter = new Map<string, Record<string, { at?: number[]; size?: number[]; text?: string; type: string }>>();
     for (const element of scene.scene.elements) {
-      if (element.type === "text" && element.text) {
-        const overlap = element.text.match(
-          /^([A-E])\. (Overlap|Together) (\d+) by (\d+), (\d+) hundredths\.$/,
-        );
-        const added = element.text.match(
-          /^([A-E])\. (\d+) columns plus (\d+) squares, (\d+) hundredths\.$/,
-        );
-        if (overlap)
-          captions.set(overlap[1]!, {
-            kind: overlap[2]!,
-            left: Number(overlap[3]),
-            right: Number(overlap[4]),
-            count: Number(overlap[5]),
-          });
-        else if (added)
-          captions.set(added[1]!, {
-            kind: "added",
-            left: Number(added[2]),
-            right: Number(added[3]),
-            count: Number(added[4]),
-          });
-        else assert.fail(element.text);
-      }
-      if (element.type === "array" && element.id)
-        areas.set(
-          element.id[0]!,
-          (areas.get(element.id[0]!) ?? 0) + element.rows * element.columns,
-        );
+      const id = element.id ?? "";
+      assert.match(id, /^[A-E]/);
+      const parts = byLetter.get(id[0]!) ?? {};
+      parts[id.slice(1)] = element as never;
+      byLetter.set(id[0]!, parts);
     }
-    assert.equal(captions.size, 5);
+    assert.equal(byLetter.size, 5);
     const chosen = new Set<string>();
-    for (const [letter, model] of captions) {
-      assert.equal(areas.get(letter), model.count, letter);
-      const asked =
-        model.kind === "Overlap" &&
-        ((model.left === a && model.right === b) ||
-          (model.left === b && model.right === a));
-      if (asked) chosen.add(`Model ${letter}`);
-      else if (model.kind === "Overlap")
-        assert.notDeepEqual([model.left, model.right].sort(), [a, b].sort());
+    for (const [letter, parts] of byLetter) {
+      assert.equal(parts.name?.text, letter);
+      assert.equal(parts.lines?.type, "path");
+      const outline = parts.outline;
+      if (!outline) continue;
+      const columns = outline.size![0]!;
+      const rows = outline.size![1]!;
+      assert.deepEqual(parts.cols?.size, [columns, 10]);
+      assert.deepEqual(parts.rows?.size, [10, rows]);
+      if (
+        (columns === a && rows === b) ||
+        (columns === b && rows === a)
+      )
+        chosen.add(`Model ${letter}`);
+      else assert.notDeepEqual([columns, rows].sort(), [a, b].sort());
     }
+    const note = scene.scene.note ?? "";
+    assert.doesNotMatch(note, /\d+ hundredths|0\.\d/);
     assert.equal(chosen.size, 2);
     const answer = new Set(JSON.parse(problem.answer) as string[]);
     const labels = new Set(
