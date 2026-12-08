@@ -59,7 +59,7 @@ test("period/rate acceptance cases compute the interval before the percent", () 
     ["exact-unit-percent", [120, 3, 2], "$20\\%$"],
     ["doubling-period", [700, 0, 65, 0], "65"],
     ["monthly-base", [700, 600], "$F(t)=700(1.004868)^{12t}$"],
-    ["approximate-unit-percent", [250, 170, 3], "$19\\%$"],
+    ["approximate-unit-percent", [250, 170, 3], "$19$"],
   ];
   for (const [task, draws, answer] of fixtures) {
     let i = 0;
@@ -107,7 +107,7 @@ test("the key's rank among numeric choices varies and percents stay whole", () =
     ["structure-meaning", "initial-value-visible", /=([\d.]+)\(/],
     ["exponential-time-scale", "interval-percent", /^\$(\d+)\\%\$$/],
     ["exponential-time-scale", "exact-unit-percent", /^\$(\d+)\\%\$$/],
-    ["exponential-time-scale", "approximate-unit-percent", /^\$(\d+)\\%\$$/],
+    ["exponential-time-scale", "approximate-unit-percent", /^\$(\d+)\$$/],
   ];
   for (const [id, task, pattern] of cases) {
     const meta = templates.find((t) => t.id === id)!;

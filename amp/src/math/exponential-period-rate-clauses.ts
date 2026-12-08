@@ -25,6 +25,7 @@ const rateChoices = (
   exact: number,
   candidates: [number, string][],
   most = 999,
+  unit = "\\%",
 ): Wrong[] | undefined => {
   const seen = new Set([correct]);
   const wrong: Wrong[] = [];
@@ -39,7 +40,7 @@ const rateChoices = (
     )
       continue;
     seen.add(value);
-    wrong.push([`${value}\\%`, why]);
+    wrong.push([`${value}${unit}`, why]);
   }
   return wrong.length < 3 ? undefined : shuffle(r, wrong).slice(0, 3);
 };
@@ -189,19 +190,19 @@ export function exponentialPeriodRate(r: Random, task: string): ClauseSurface {
           100 * (Number((b ** (1 / q)).toFixed(1)) - 1),
           "Rounding the root to one decimal place moves the percentage. Round only the final percentage.",
         ],
-      ]);
+      ], 999, "");
       if (!wrong) continue;
       return explainedChoice(
         r,
         {
-          prompt: `A quantity is modeled by $${model(a, decimal(b), 1, q)}$, where $t$ is measured in years. Write the model as $F(t)=${a}(1+p/100)^t$. Which whole-number percentage is closest to $p$?`,
+          prompt: `A quantity is modeled by $${model(a, decimal(b), 1, q)}$, where $t$ is measured in years. Write the model as $F(t)=${a}\\left(1+\\frac{p}{100}\\right)^t$. Which whole number is closest to $p$?`,
           hint: `The yearly factor raised to the power ${q} must equal ${decimal(b)}. Take that root before subtracting 1 and converting to a percent.`,
           explanation: [
             `The yearly factor is $${decimal(b)}^{1/${q}}$. Therefore $p=100(${decimal(b)}^{1/${q}}-1)\\approx ${exact.toFixed(4)}$.`,
-            `Compute with the unrounded root. The closest whole-number percentage is ${correct}%.`,
+            `Compute with the unrounded root. The whole number closest to $p$ is ${correct}, a yearly increase of about ${correct}%.`,
           ],
         },
-        `${correct}\\%`,
+        String(correct),
         wrong,
       );
     }
