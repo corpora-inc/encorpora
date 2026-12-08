@@ -1,0 +1,4594 @@
+{
+  "id": "circle-line-system--sc",
+  "title": "Solving a line and a curve together",
+  "skill": "nonlinear-systems",
+  "teaches": [
+    "nonlinear-system-solve"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -8.4,
+          8.4,
+          8.4
+        ],
+        "points": {
+          "G": [
+            -8,
+            8
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -8,
+            0
+          ],
+          "XR": [
+            8,
+            0
+          ],
+          "YB": [
+            0,
+            -8
+          ],
+          "YT": [
+            0,
+            8
+          ],
+          "LA": [
+            -7.8,
+            -6.8
+          ],
+          "LB": [
+            6.8,
+            7.8
+          ],
+          "LM": [
+            -0.5,
+            0.5
+          ],
+          "P": {
+            "on": "road",
+            "x": -6
+          },
+          "C1": [
+            -4,
+            -3
+          ],
+          "C2": [
+            3,
+            4
+          ],
+          "R": [
+            -3.83,
+            3.214
+          ],
+          "Q": [
+            4.532,
+            2.113
+          ],
+          "QF": [
+            4.532,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperv",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "G",
+            "size": [
+              1,
+              16
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperh",
+            "grid": [
+              1,
+              16
+            ],
+            "at": "G",
+            "size": [
+              16,
+              1
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 5,
+            "size": "m",
+            "xrange": [
+              -8,
+              8
+            ],
+            "yrange": [
+              -8,
+              8
+            ],
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "road",
+            "plot": "x+1",
+            "ink": "blue"
+          },
+          {
+            "id": "lineup",
+            "vector": [
+              "LM",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "linedn",
+            "vector": [
+              "LM",
+              "LA"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 5,
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "radlab",
+            "label": "5",
+            "at": "rad",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "tie",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "ring1",
+            "circle": "C1",
+            "r": 0.48,
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "ring2",
+            "circle": "C2",
+            "r": 0.48,
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "q1",
+            "label": "?",
+            "at": "C1",
+            "dir": "se",
+            "size": "xl",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "q2",
+            "label": "?",
+            "at": "C2",
+            "dir": "se",
+            "size": "xl",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "legx",
+            "seg": [
+              "O",
+              "QF"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "legy",
+            "seg": [
+              "QF",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "xlab",
+            "label": "x",
+            "at": "legx",
+            "dir": "s",
+            "size": "xl",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "ylab",
+            "label": "y",
+            "at": "legy",
+            "dir": "e",
+            "size": "xl",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "hlab",
+            "label": "5",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "xl",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "qdot",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "qname",
+            "label": "(x,\\,y)",
+            "at": "Q",
+            "dir": "ne",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "odot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 11
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "warm",
+            "r": 17
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Today we find the points a straight line and a curve share. Here is a line, a dot sliding along it, and a segment tying the dot to the origin, where the axes cross.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Where does a line meet a curve?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "line",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "pdot",
+              "at": "dot"
+            },
+            {
+              "do": "draw",
+              "target": "tie",
+              "at": "segment"
+            },
+            {
+              "do": "show",
+              "target": "odot",
+              "at": "origin"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the segment as the dot slides: shorter, and then longer again.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tie",
+              "at": "segment"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 5,
+              "at": "slides",
+              "dur": 5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where on the line is the dot exactly five units from the origin?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Where on the line is the dot exactly 5 units from the origin?",
+              "at": "Where"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -6,
+              "at": "Where",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All the points five units away make a circle of radius five. It meets the line in two places. A drawing only suggests where, and we want them exactly.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tie",
+                "pdot"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "circ",
+              "at": "circle",
+              "dur": 2.4
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "radlab",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ring1",
+                "ring2",
+                "q1",
+                "q2"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the names. This line is the graph of *y* equals *x* plus one, a linear equation.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "clear",
+              "at": "equals"
+            },
+            {
+              "do": "term",
+              "word": "Linear equation",
+              "meaning": "$y=x+1$, whose graph is a straight line",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the circle, take any point on it, *x* across and *y* up. That makes a right triangle. Pythagorean theorem: the two short sides, squared, add up to the long side squared.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ring1",
+                "ring2",
+                "q1",
+                "q2",
+                "rad",
+                "radlab"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "qdot",
+                "qname"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "draw",
+              "target": "legx",
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": "xlab",
+              "at": "across"
+            },
+            {
+              "do": "draw",
+              "target": "legy",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "ylab",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "hyp",
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "xlab",
+                "legy",
+                "ylab"
+              ],
+              "at": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "long"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The long side is the radius, five. So on this circle, *x* squared plus *y* squared equals twenty five. That is a quadratic equation: the highest power of its variables is two.",
+          "pause": 1.76,
+          "do": [
+            {
+              "do": "show",
+              "target": "hlab",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "circle"
+            },
+            {
+              "do": "clear",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+y^2=25",
+              "at": "equals"
+            },
+            {
+              "do": "term",
+              "word": "Quadratic equation",
+              "meaning": "the highest power of its variables is two. This one's graph is a circle.",
+              "at": "quadratic"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two equations that must be true together are a system. A solution is an ordered pair, *x* then *y*, that makes both true: a point on both graphs.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{aligned} y&=x+1\\\\ x^2+y^2&=25 \\end{aligned}",
+              "label": "The system"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "legx",
+                "legy",
+                "hyp",
+                "xlab",
+                "ylab",
+                "hlab",
+                "qdot",
+                "qname"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "System: equations that must be true together",
+              "at": "system"
+            },
+            {
+              "do": "text",
+              "text": "Solution: an ordered pair $(x,\\,y)$ that makes both true",
+              "at": "solution"
+            },
+            {
+              "do": "text",
+              "text": "It is a point on both graphs.",
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "true"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ring1",
+                "ring2"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ring1",
+                "ring2"
+              ],
+              "at": "graphs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -8.4,
+          8.4,
+          8.4
+        ],
+        "points": {
+          "G": [
+            -8,
+            8
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -8,
+            0
+          ],
+          "XR": [
+            8,
+            0
+          ],
+          "YB": [
+            0,
+            -8
+          ],
+          "YT": [
+            0,
+            8
+          ],
+          "LA": [
+            -7.8,
+            -6.8
+          ],
+          "LB": [
+            6.8,
+            7.8
+          ],
+          "LM": [
+            -0.5,
+            0.5
+          ],
+          "F": [
+            -3,
+            4
+          ],
+          "P": {
+            "on": "road",
+            "x": -6
+          },
+          "C1": [
+            -4,
+            -3
+          ],
+          "C2": [
+            3,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperv",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "G",
+            "size": [
+              1,
+              16
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperh",
+            "grid": [
+              1,
+              16
+            ],
+            "at": "G",
+            "size": [
+              16,
+              1
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 5,
+            "size": "m",
+            "xrange": [
+              -8,
+              8
+            ],
+            "yrange": [
+              -8,
+              8
+            ],
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "road",
+            "plot": "x+1",
+            "ink": "blue"
+          },
+          {
+            "id": "lineup",
+            "vector": [
+              "LM",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "linedn",
+            "vector": [
+              "LM",
+              "LA"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 5,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ring1",
+            "circle": "C1",
+            "r": 0.48,
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "ring2",
+            "circle": "C2",
+            "r": 0.48,
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "tie",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "odot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "fdot",
+            "dot": "F",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "flab",
+            "label": "(x,\\,y)",
+            "at": "F",
+            "dir": "n",
+            "size": "xl",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "plab",
+            "label": "(x,\\,x+1)",
+            "at": "P",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "n6",
+            "label": "(-6,\\,-5)",
+            "at": "P",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "n0",
+            "label": "(0,\\,1)",
+            "at": "P",
+            "dir": "nw",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "n5",
+            "label": "(5,\\,6)",
+            "at": "P",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A point out here is free: you choose how far across, *x*, and how far up, *y*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{aligned} y&=x+1\\\\ x^2+y^2&=25 \\end{aligned}",
+              "label": "The system",
+              "keep": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "fdot",
+                "flab"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  4,
+                  -2
+                ]
+              },
+              "at": "across",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  -3,
+                  2
+                ]
+              },
+              "at": "up",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a solution must be on the line, where *y* is always *x* plus one. So fasten the dot there. Its name is now *x*, comma, *x* plus one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": [
+                  -6,
+                  -5
+                ]
+              },
+              "at": "fasten",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fdot",
+                "flab"
+              ],
+              "at": "Its"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pdot",
+                "tie"
+              ],
+              "at": "Its"
+            },
+            {
+              "do": "show",
+              "target": "plab",
+              "at": "now"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide it. You choose only *x*, and *y* follows, so everywhere it goes, the first equation is already true.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 2,
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "plab",
+              "at": "follows"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -6,
+              "at": "everywhere",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now tell the circle's equation. Wherever it says *y*, write *x* plus one instead. This is substitution.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "circle's"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+y^2=25",
+              "at": "equation"
+            },
+            {
+              "do": "highlight",
+              "target": "plab",
+              "at": "Wherever"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+(x+1)^2=25",
+              "at": "instead",
+              "id": "sub"
+            },
+            {
+              "do": "text",
+              "text": "Substitution: $x+1$ replaces $y$",
+              "tone": "muted",
+              "at": "substitution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The parentheses matter: all of *x* plus one gets squared. One letter is left, and one thing to test: is the dot five units from the origin?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sub",
+              "at": "parentheses"
+            },
+            {
+              "do": "highlight",
+              "target": "plab",
+              "at": "letter"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "test"
+            },
+            {
+              "do": "text",
+              "text": "Test: is $x^2+(x+1)^2$ equal to $25$?",
+              "tone": "muted",
+              "at": "test"
+            },
+            {
+              "do": "highlight",
+              "target": "tie",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try *x* equals negative six. The left side is thirty six plus twenty five, sixty one. Too big: the dot is outside.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+(x+1)^2=25",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "plab",
+              "at": "Try"
+            },
+            {
+              "do": "show",
+              "target": "n6",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "36+25=61>25",
+              "fresh": true,
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": "tie",
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide to zero. The left side is zero plus one, just one. Too small: the dot is inside.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "n6",
+              "at": "Slide"
+            },
+            {
+              "do": "show",
+              "target": "plab",
+              "at": "zero"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 0,
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "hide",
+              "target": "plab",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "n0",
+              "at": "side"
+            },
+            {
+              "do": "write",
+              "tex": "0+1=1<25",
+              "fresh": true,
+              "at": "just"
+            },
+            {
+              "do": "highlight",
+              "target": "tie",
+              "at": "inside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So in between, it crossed the circle. Go back to that crossing. Here the distance is exactly five, and the equation is true.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "crossed"
+            },
+            {
+              "do": "hide",
+              "target": "n0",
+              "at": "Go"
+            },
+            {
+              "do": "show",
+              "target": "plab",
+              "at": "that"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -4,
+              "at": "back",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "ring1",
+              "at": "Here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now go on, through the inside and out the other side. At five it is sixty one again. So there is a second crossing, right here.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 5,
+              "at": "go",
+              "dur": 4.2
+            },
+            {
+              "do": "highlight",
+              "target": "tie",
+              "at": "inside"
+            },
+            {
+              "do": "hide",
+              "target": "plab",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "n5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "ring2",
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "ring2",
+              "at": "here"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -1,
+          5,
+          5.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            4,
+            0
+          ],
+          "D": [
+            0,
+            1
+          ],
+          "E": [
+            3,
+            1
+          ],
+          "F": [
+            4,
+            1
+          ],
+          "H": [
+            0,
+            4
+          ],
+          "I": [
+            3,
+            4
+          ],
+          "J": [
+            4,
+            4
+          ],
+          "m1": [
+            1.5,
+            2.5
+          ],
+          "m2": [
+            3.5,
+            2.5
+          ],
+          "m3": [
+            1.5,
+            0.5
+          ],
+          "m4": [
+            3.5,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "whole",
+            "poly": [
+              "A",
+              "C",
+              "J",
+              "H"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "sq",
+            "poly": [
+              "D",
+              "E",
+              "I",
+              "H"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "outer",
+            "poly": [
+              "E",
+              "F",
+              "J",
+              "I"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "inner",
+            "poly": [
+              "A",
+              "B",
+              "E",
+              "D"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "last",
+            "poly": [
+              "B",
+              "C",
+              "F",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "topx",
+            "dim": [
+              "H",
+              "I"
+            ],
+            "side": "n",
+            "tex": "x"
+          },
+          {
+            "id": "top1",
+            "dim": [
+              "I",
+              "J"
+            ],
+            "side": "n",
+            "tex": "1"
+          },
+          {
+            "id": "leftx",
+            "dim": [
+              "D",
+              "H"
+            ],
+            "side": "w",
+            "tex": "x"
+          },
+          {
+            "id": "left1",
+            "dim": [
+              "A",
+              "D"
+            ],
+            "side": "w",
+            "tex": "1"
+          },
+          {
+            "id": "t1",
+            "label": "x^2",
+            "at": "m1",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "t2",
+            "label": "x",
+            "at": "m2",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "t3",
+            "label": "x",
+            "at": "m3",
+            "dir": "c",
+            "size": "xl"
+          },
+          {
+            "id": "t4",
+            "label": "1",
+            "at": "m4",
+            "dir": "c",
+            "size": "xl"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "We need *x* plus one, squared: *x* plus one, times *x* plus one. Picture a square with side *x* plus one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x+1)^2=(x+1)(x+1)",
+              "at": "need"
+            },
+            {
+              "do": "draw",
+              "target": "whole",
+              "at": "Picture"
+            },
+            {
+              "do": "show",
+              "target": [
+                "topx",
+                "top1",
+                "leftx",
+                "left1"
+              ],
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A handy memory word for multiplying is FOIL. First, *x* times *x*. Outer, *x* times one. Inner, one times *x*. Last, one times one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "term",
+              "word": "FOIL",
+              "meaning": "First, Outer, Inner, Last",
+              "at": "FOIL"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq",
+                "t1"
+              ],
+              "at": "First"
+            },
+            {
+              "do": "show",
+              "target": [
+                "outer",
+                "t2"
+              ],
+              "at": "Outer"
+            },
+            {
+              "do": "show",
+              "target": [
+                "inner",
+                "t3"
+              ],
+              "at": "Inner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "last",
+                "t4"
+              ],
+              "at": "Last"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the pieces: *x* squared, plus two *x*, plus one. Not just *x* squared plus one. That forgets these two strips.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "pieces"
+            },
+            {
+              "do": "write",
+              "tex": "(x+1)^2=x^2+2x+1",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sq",
+                "last"
+              ],
+              "at": "just",
+              "until": "forgets"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "outer",
+                "inner",
+                "t2",
+                "t3"
+              ],
+              "at": "forgets"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -8.4,
+          8.4,
+          8.4
+        ],
+        "points": {
+          "G": [
+            -8,
+            8
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -8,
+            0
+          ],
+          "XR": [
+            8,
+            0
+          ],
+          "YB": [
+            0,
+            -8
+          ],
+          "YT": [
+            0,
+            8
+          ],
+          "LA": [
+            -7.8,
+            -6.8
+          ],
+          "LB": [
+            6.8,
+            7.8
+          ],
+          "LM": [
+            -0.5,
+            0.5
+          ],
+          "C1": [
+            -4,
+            -3
+          ],
+          "C2": [
+            3,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperv",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "G",
+            "size": [
+              1,
+              16
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperh",
+            "grid": [
+              1,
+              16
+            ],
+            "at": "G",
+            "size": [
+              16,
+              1
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 5,
+            "size": "m",
+            "xrange": [
+              -8,
+              8
+            ],
+            "yrange": [
+              -8,
+              8
+            ],
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lineup",
+            "vector": [
+              "LM",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "linedn",
+            "vector": [
+              "LM",
+              "LA"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 5,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ring1",
+            "circle": "C1",
+            "r": 0.48,
+            "ink": "gold",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ring2",
+            "circle": "C2",
+            "r": 0.48,
+            "ink": "gold",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "C1",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "d2",
+            "dot": "C2",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "l1",
+            "label": "(-4,\\,-3)",
+            "at": "C1",
+            "dir": "w",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l2",
+            "label": "(3,\\,4)",
+            "at": "C2",
+            "dir": "e",
+            "far": 1.3,
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our equation. Put that square in, and add the *x* squared already in front.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+(x+1)^2=25",
+              "at": "equation"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "2x^2+2x+1=25",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract twenty five from both sides, so that one side is zero.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x^2+2x-24=0",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every term has a factor of two. Inside, two numbers must multiply to negative twelve and add to one: four and negative three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2(x^2+x-12)=0",
+              "at": "two",
+              "id": "fac"
+            },
+            {
+              "do": "highlight",
+              "target": "fac",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "2(x+4)(x-3)=0",
+              "at": "four",
+              "id": "fac2"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A product is zero only when a factor is zero, and two is not zero. So *x* plus four is zero, or *x* minus three is. *x* is negative four, or three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "fac2",
+              "at": "factor"
+            },
+            {
+              "do": "highlight",
+              "target": "fac2",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "x=-4\\ \\text{or}\\ 3",
+              "fresh": true,
+              "at": "negative",
+              "id": "roots"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ring1",
+                "ring2"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a solution is a pair, so we still need each *y*. Go back to the line.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y=x+1",
+              "fresh": true,
+              "at": "pair"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When *x* is negative four, *y* is negative three. When *x* is three, *y* is four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "y=-4+1=-3",
+              "fresh": true,
+              "at": "negative",
+              "id": "yl1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "y=3+1=4",
+              "fresh": true,
+              "at": "three",
+              "nth": 2,
+              "id": "yl2"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The line's equation is true, because that is how we found *y*. Now check the circle. Negative four squared plus negative three squared is sixteen plus nine, twenty five. Three squared plus four squared is twenty five too.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "equation"
+            },
+            {
+              "do": "text",
+              "text": "Line: true, since each $y$ came from it",
+              "at": "equation"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "yl1",
+                "yl2"
+              ],
+              "at": "found"
+            },
+            {
+              "do": "clear",
+              "at": "check"
+            },
+            {
+              "do": "text",
+              "text": "Circle: is $x^2+y^2=25$?",
+              "at": "circle"
+            },
+            {
+              "do": "write",
+              "tex": "(-4)^2+(-3)^2=16+9=25\\;\\checkmark",
+              "fresh": true,
+              "at": "Negative",
+              "id": "ck1"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ck1"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "Negative",
+              "until": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "3^2+4^2=25\\;\\checkmark",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the system has two solutions: negative four, negative three; and three, four.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "(-4,\\,-3),\\;(3,\\,4)",
+              "at": "solutions"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "l1",
+                "l2"
+              ],
+              "at": "negative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -8.4,
+          8.4,
+          8.4
+        ],
+        "points": {
+          "G": [
+            -8,
+            8
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -8,
+            0
+          ],
+          "XR": [
+            8,
+            0
+          ],
+          "YB": [
+            0,
+            -8
+          ],
+          "YT": [
+            0,
+            8
+          ],
+          "LA": [
+            -7.6,
+            -6.3
+          ],
+          "LB": [
+            7.8,
+            1.4
+          ],
+          "LM": [
+            0.1,
+            -2.45
+          ],
+          "S1": [
+            -3,
+            -4
+          ],
+          "S2": [
+            5,
+            0
+          ],
+          "L2": [
+            6.5,
+            2.4
+          ],
+          "L1": [
+            -3.7,
+            -6.0
+          ],
+          "T": [
+            4,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperv",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "G",
+            "size": [
+              1,
+              16
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperh",
+            "grid": [
+              1,
+              16
+            ],
+            "at": "G",
+            "size": [
+              16,
+              1
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 5,
+            "size": "m",
+            "xrange": [
+              -8,
+              8
+            ],
+            "yrange": [
+              -8,
+              8
+            ],
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lineup",
+            "vector": [
+              "LM",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "linedn",
+            "vector": [
+              "LM",
+              "LA"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 5,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "S1",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "d2",
+            "dot": "S2",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "l1",
+            "label": "(-3,\\,-4)",
+            "at": "L1",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l2",
+            "label": "(5,\\,0)",
+            "at": "L2",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "tdot",
+            "dot": "T",
+            "ink": "violet",
+            "r": 16
+          },
+          {
+            "id": "tlab",
+            "label": "(4,\\,3)",
+            "at": "T",
+            "dir": "ne",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if the line is not solved for *y*? Same circle, with the line *x* minus two *y* equals five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{aligned} x-2y&=5\\\\ x^2+y^2&=25 \\end{aligned}",
+              "label": "A new system"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "Same"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "with",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First solve the line for a letter. Here *x* is easy: add two *y* to both sides.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Solved for $x$: $x=2y+5$",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute that for *x*, in parentheses. FOIL turns the square into four *y* squared, plus twenty *y*, plus twenty five. Add the other *y* squared.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "(2y+5)^2+y^2=25",
+              "at": "parentheses",
+              "id": "sq2"
+            },
+            {
+              "do": "highlight",
+              "target": "sq2",
+              "at": "FOIL"
+            },
+            {
+              "do": "text",
+              "text": "$(2y+5)^2=4y^2+20y+25$",
+              "tone": "muted",
+              "at": "into",
+              "id": "foil2"
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "foil2",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "5y^2+20y+25=25",
+              "fresh": true,
+              "at": "Add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract twenty five: five *y* squared plus twenty *y* is zero. Now factor out five *y*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "5y^2+20y=0",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "5y(y+4)=0",
+              "at": "factor"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *y* is zero, or negative four. Then *x* is two *y* plus five: five, or negative three.",
+          "pause": 1.93,
+          "do": [
+            {
+              "do": "text",
+              "text": "$y=0$ or $y=-4$",
+              "at": "zero"
+            },
+            {
+              "do": "clear",
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x=2(0)+5=5",
+              "fresh": true,
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x=2(-4)+5=-3",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the solutions are five, zero, and negative three, negative four.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "(5,\\,0),\\;(-3,\\,-4)",
+              "at": "solutions"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch out: being on the circle is not enough. Four, three is on it, but four minus two times three is negative two, not five.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "circle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tdot",
+                "tlab"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "4-2(3)=-2\\neq 5",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "not",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -6.5,
+          9.4,
+          15.5
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -2,
+            0
+          ],
+          "XR": [
+            9,
+            0
+          ],
+          "YB": [
+            0,
+            -5.5
+          ],
+          "YT": [
+            0,
+            14.5
+          ],
+          "LA": [
+            -1.6,
+            -2.2
+          ],
+          "LB": [
+            6.6,
+            14.2
+          ],
+          "LM": [
+            2.5,
+            6
+          ],
+          "U0": [
+            0.14,
+            -2.8996
+          ],
+          "U1": [
+            0,
+            -4
+          ],
+          "V0": [
+            7.86,
+            -2.8996
+          ],
+          "V1": [
+            8,
+            -4
+          ],
+          "A": [
+            1,
+            3
+          ],
+          "B": [
+            5,
+            11
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 5,
+            "size": "m",
+            "xrange": [
+              -2,
+              9
+            ],
+            "yrange": [
+              -5.5,
+              14.5
+            ],
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "para",
+            "plot": "-x^2+8*x-4",
+            "from": 0.05,
+            "to": 7.95,
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "pl",
+            "vector": [
+              "U0",
+              "U1"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "pr",
+            "vector": [
+              "V0",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "lineup",
+            "vector": [
+              "LM",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "linedn",
+            "vector": [
+              "LM",
+              "LA"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "d1",
+            "dot": "A",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "d2",
+            "dot": "B",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "l1",
+            "label": "(1,\\,3)",
+            "at": "A",
+            "dir": "e",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l2",
+            "label": "(5,\\,11)",
+            "at": "B",
+            "dir": "e",
+            "far": 1.6,
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Substitution works for other curves. This is a parabola, the graph of a quadratic: a U shaped curve, here upside down. Where it meets the line, what is *y* at the smaller *x*?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{aligned} y&=-x^2+8x-4\\\\ y&=2x+1 \\end{aligned}",
+              "label": "y at the smaller x?"
+            },
+            {
+              "do": "draw",
+              "target": "para",
+              "at": "parabola",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "pl",
+                "pr"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "problem",
+              "text": "What is $y$ at the solution with the smaller $x$?",
+              "at": "Where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both equations give *y*, so replace *y* with two *x* plus one: the right sides are equal.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "replace"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned} &-x^2+8x-4\\\\ &=2x+1 \\end{aligned}",
+              "fresh": true,
+              "at": "replace"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineup",
+                "linedn"
+              ],
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract the whole of two *x* plus one from both sides. Then multiply both sides by negative one, so that *x* squared is positive.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-x^2+6x-5=0",
+              "fresh": true,
+              "at": "sides"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-6x+5=0",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative one and negative five multiply to five and add to negative six. So *x* is one, or five.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(x-1)(x-5)=0",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "x=1\\;\\text{ or }\\;x=5",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The smaller *x* is one, but the question asks for *y* there. On the line, two times one, plus one, is three. The point is one, three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "line"
+            },
+            {
+              "do": "write",
+              "tex": "y=2(1)+1=3",
+              "fresh": true,
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other point is five, eleven. Check both in the parabola's equation: negative one plus eight minus four is three, and negative twenty five plus forty minus four is eleven.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "clear",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "-1+8-4=3\\;\\checkmark",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "para",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "-25+40-4=11\\;\\checkmark",
+              "fresh": true,
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the answer is three. It comes from where the graphs meet, not the parabola's top or where it crosses the *x* axis.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "y=3",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "meet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -5.8,
+          9.6,
+          9.8
+        ],
+        "points": {
+          "G": [
+            -6,
+            9
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -6,
+            0
+          ],
+          "XR": [
+            9,
+            0
+          ],
+          "YB": [
+            0,
+            -5
+          ],
+          "YT": [
+            0,
+            9
+          ],
+          "K": [
+            1,
+            2
+          ],
+          "Q": [
+            5.096,
+            4.868
+          ],
+          "QF": [
+            5.096,
+            2
+          ],
+          "LT": [
+            4,
+            8.8
+          ],
+          "LM": [
+            4,
+            2
+          ],
+          "LB": [
+            4,
+            -4.8
+          ],
+          "H": [
+            4,
+            2
+          ],
+          "N3": [
+            2.7,
+            1.3
+          ],
+          "KL": [
+            -1.95,
+            2
+          ],
+          "U": {
+            "on": "top",
+            "x": 4
+          },
+          "D": {
+            "on": "bot",
+            "x": 4
+          },
+          "T3": [
+            3,
+            8.8
+          ],
+          "M3": [
+            3,
+            2
+          ],
+          "B3": [
+            3,
+            -4.8
+          ],
+          "U3": [
+            3,
+            6.5826
+          ],
+          "D3": [
+            3,
+            -2.5826
+          ],
+          "T4": [
+            4,
+            8.8
+          ],
+          "M4": [
+            4,
+            2
+          ],
+          "B4": [
+            4,
+            -4.8
+          ],
+          "U4": [
+            4,
+            6
+          ],
+          "D4": [
+            4,
+            -2
+          ],
+          "T6": [
+            6,
+            8.8
+          ],
+          "M6": [
+            6,
+            2
+          ],
+          "B6": [
+            6,
+            -4.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperv",
+            "grid": [
+              15,
+              1
+            ],
+            "at": "G",
+            "size": [
+              1,
+              14
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperh",
+            "grid": [
+              1,
+              14
+            ],
+            "at": "G",
+            "size": [
+              15,
+              1
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 5,
+            "size": "m",
+            "xrange": [
+              -6,
+              9
+            ],
+            "yrange": [
+              -5,
+              9
+            ],
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "2+sqrt(25-(x-1)^2)"
+          },
+          {
+            "id": "bot",
+            "plot": "2-sqrt(25-(x-1)^2)"
+          },
+          {
+            "id": "circ",
+            "circle": "K",
+            "r": 5,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "kdot",
+            "dot": "K",
+            "ink": "ink",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "klab",
+            "label": "(1,\\,2)",
+            "at": "KL",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "legx",
+            "seg": [
+              "K",
+              "QF"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "legy",
+            "seg": [
+              "QF",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "K",
+              "Q"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "xlab",
+            "label": "x-1",
+            "at": "legx",
+            "dir": "s",
+            "far": 0.4,
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "ylab",
+            "label": "y-2",
+            "at": "legy",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "hlab",
+            "label": "5",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "xl",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "qdot",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "vup",
+            "vector": [
+              "LM",
+              "LT"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "vdn",
+            "vector": [
+              "LM",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "across",
+            "seg": [
+              "K",
+              "H"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "upleg",
+            "seg": [
+              "H",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "dnleg",
+            "seg": [
+              "H",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "ru",
+            "seg": [
+              "K",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rd",
+            "seg": [
+              "K",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "N3",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "n4u",
+            "label": "4",
+            "at": "upleg",
+            "dir": "e",
+            "size": "xl",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "n4d",
+            "label": "4",
+            "at": "dnleg",
+            "dir": "e",
+            "size": "xl",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "n5u",
+            "label": "5",
+            "at": "ru",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "n5d",
+            "label": "5",
+            "at": "rd",
+            "dir": "sw",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "udot",
+            "dot": "U",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "ddot",
+            "dot": "D",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "u4",
+            "label": "(4,\\,6)",
+            "at": "U",
+            "dir": "ne",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "d4",
+            "label": "(4,\\,-2)",
+            "at": "D",
+            "dir": "se",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "u3",
+            "label": "(3,\\,2+\\sqrt{21})",
+            "at": "U",
+            "dir": "ne",
+            "far": 1.9,
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "d3",
+            "label": "(3,\\,2-\\sqrt{21})",
+            "at": "D",
+            "dir": "se",
+            "far": 1.9,
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "u6",
+            "label": "(6,\\,2)",
+            "at": "U",
+            "dir": "ne",
+            "far": 1.4,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "x4",
+            "label": "x=4",
+            "at": "LT",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "x3",
+            "label": "x=3",
+            "at": "LT",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "x6",
+            "label": "x=6",
+            "at": "LT",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "x7",
+            "label": "x=7",
+            "at": "LT",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "a3",
+            "vector": [
+              "M3",
+              "T3"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "b3",
+            "vector": [
+              "M3",
+              "B3"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "a4",
+            "vector": [
+              "M4",
+              "T4"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "b4",
+            "vector": [
+              "M4",
+              "B4"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "a6",
+            "vector": [
+              "M6",
+              "T6"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "b6",
+            "vector": [
+              "M6",
+              "B6"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "p3u",
+            "dot": "U3",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "p3d",
+            "dot": "D3",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "p4u",
+            "dot": "U4",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "p4d",
+            "dot": "D4",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "p6",
+            "dot": "M6",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "k3",
+            "label": "x=3",
+            "at": "B3",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "k4",
+            "label": "x=4",
+            "at": "T4",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "k6",
+            "label": "x=6",
+            "at": "B6",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "k7",
+            "label": "x=7",
+            "at": "LT",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now move the circle's center to one, two. From the center, a point on the circle is *x* minus one across and *y* minus two up. So by the Pythagorean theorem, *x* minus one, squared, plus *y* minus two, squared, equals twenty five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "clear",
+              "at": "Pythagorean"
+            },
+            {
+              "do": "header",
+              "tex": "(x-1)^2+(y-2)^2=25",
+              "label": "Center (1, 2), radius 5",
+              "at": "Pythagorean"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Center }(1,\\,2)",
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": "qdot",
+              "at": "center"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "legx",
+                "hyp"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": [
+                "xlab",
+                "hlab"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "draw",
+              "target": "legy",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "ylab",
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cross it with the vertical line *x* equals four. Every point there has that *x*, so put four in.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "legx",
+                "legy",
+                "hyp",
+                "xlab",
+                "ylab",
+                "hlab",
+                "qdot"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "vup",
+                "vdn"
+              ],
+              "at": "vertical"
+            },
+            {
+              "do": "show",
+              "target": "x4",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "(4-1)^2+(y-2)^2=25",
+              "at": "put"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four minus one is three, and three squared is nine. Twenty five minus nine is sixteen, so *y* minus two, squared, equals sixteen. Two numbers have that square: four and negative four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "9+(y-2)^2=25",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "(y-2)^2=16",
+              "note": "-9",
+              "at": "sixteen",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "y-2=\\pm 4",
+              "at": "negative"
+            }
+          ],
+          "pause": 1.51
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look: from the center, go three across. Then up four, or down four. Both land on the circle, at four, six and four, negative two.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y-2=\\pm 4",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "upleg",
+                "ru"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n4u",
+                "n5u"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dnleg",
+                "rd"
+              ],
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n4d",
+                "n5d"
+              ],
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": [
+                "udot",
+                "u4"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ddot",
+                "d4"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "(4,\\,6)\\ \\text{and}\\ (4,\\,-2)",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the line to *x* equals three. Now it is two across, so *y* minus two, squared, is twenty five minus four: twenty one.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "across",
+                "upleg",
+                "dnleg",
+                "ru",
+                "rd",
+                "n3",
+                "n4u",
+                "n4d",
+                "n5u",
+                "n5d",
+                "u4",
+                "d4",
+                "x4"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "show",
+              "target": "x3",
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "LT": [
+                  3,
+                  8.8
+                ],
+                "LM": [
+                  3,
+                  2
+                ],
+                "LB": [
+                  3,
+                  -4.8
+                ]
+              },
+              "at": "line",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "U",
+              "x": 3,
+              "at": "line",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "x": 3,
+              "at": "line",
+              "dur": 1.8
+            },
+            {
+              "do": "clear",
+              "at": "across"
+            },
+            {
+              "do": "write",
+              "tex": "2^2+(y-2)^2=25",
+              "fresh": true,
+              "at": "across"
+            },
+            {
+              "do": "write",
+              "tex": "(y-2)^2=21",
+              "at": "twenty",
+              "nth": 2,
+              "id": "r21"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty one is not a perfect square, so root twenty one is irrational: it cannot be written as one integer over another, the way six is six over one. Still, two plus or minus root twenty one names both heights exactly.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "r21",
+              "at": "Twenty"
+            },
+            {
+              "do": "text",
+              "text": "$21$ is not a perfect square.",
+              "at": "perfect"
+            },
+            {
+              "do": "text",
+              "text": "$\\sqrt{21}$ is irrational: not one integer over another, as $6=\\tfrac{6}{1}$ is.",
+              "at": "written"
+            },
+            {
+              "do": "write",
+              "tex": "y=2\\pm\\sqrt{21}",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "u3",
+                "d3"
+              ],
+              "at": "heights"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next the line slides on to *x* equals six. Before it moves: what will happen to the two points?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Before"
+            },
+            {
+              "do": "text",
+              "text": "What happens to the two points?",
+              "at": "Before"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "u3",
+                "d3",
+                "x3"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "udot",
+                "ddot"
+              ],
+              "at": "points"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch them as it slides.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "LT": [
+                  6,
+                  8.8
+                ],
+                "LM": [
+                  6,
+                  2
+                ],
+                "LB": [
+                  6,
+                  -4.8
+                ]
+              },
+              "at": "Watch",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "U",
+              "x": 6,
+              "at": "Watch",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "x": 6,
+              "at": "Watch",
+              "dur": 3.4
+            },
+            {
+              "do": "show",
+              "target": "x6",
+              "at": "slides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They became one. Five across: twenty five minus twenty five leaves zero. Plus zero and minus zero are the same, so there is only the point six, two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "5^2+(y-2)^2=25",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "(y-2)^2=0",
+              "note": "-25",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "y=2",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": "u6",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A line that meets a circle at exactly one point is called a tangent line.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "vup",
+                "vdn"
+              ],
+              "at": "meets"
+            },
+            {
+              "do": "text",
+              "text": "Tangent line to a circle: meets it at exactly one point",
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide to *x* equals seven: a miss. Six across gives *y* minus two, squared, equal to negative eleven. No real number has a negative square.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "u6",
+                "udot",
+                "ddot",
+                "x6"
+              ],
+              "at": "Slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "LT": [
+                  7,
+                  8.8
+                ],
+                "LM": [
+                  7,
+                  2
+                ],
+                "LB": [
+                  7,
+                  -4.8
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "x7",
+              "at": "seven"
+            },
+            {
+              "do": "clear",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "6^2+(y-2)^2=25",
+              "fresh": true,
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "(y-2)^2=-11",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A new number, *i*, has a square of negative one. So *i* root eleven, squared, is negative eleven. That gives two solutions, two plus or minus *i* root eleven. They are nonreal: the line and the circle do not meet.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "i^2=-1",
+              "fresh": true,
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "(i\\sqrt{11})^2=-11",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "y=2\\pm i\\sqrt{11}",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "text",
+              "text": "Nonreal solutions use $i$. The graphs do not meet.",
+              "at": "nonreal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All four lines together. Put in each *x*: what *y* minus two, squared, equals decides. At *x* equals three it is twenty one: two points, at irrational heights. At *x* equals four it is sixteen, four squared: two points, at rational heights. At *x* equals six it is zero: one tangent point. At *x* equals seven it is negative eleven: no point, two nonreal solutions.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(y-2)^2=\\;?",
+              "label": "What the square equals decides"
+            },
+            {
+              "do": "hide",
+              "target": "x7"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "a3",
+                "b3",
+                "a4",
+                "b4",
+                "a6",
+                "b6"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p3u",
+                "p3d",
+                "p4u",
+                "p4d",
+                "p6"
+              ],
+              "at": "together"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k3",
+                "k4",
+                "k6",
+                "k7"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a3",
+                "b3",
+                "p3u",
+                "p3d",
+                "k3"
+              ],
+              "at": "three",
+              "until": "four",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x=3:\\ 21,\\ \\text{two irrational}",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a4",
+                "b4",
+                "p4u",
+                "p4d",
+                "k4"
+              ],
+              "at": "four",
+              "nth": 2,
+              "until": "six"
+            },
+            {
+              "do": "write",
+              "tex": "x=4:\\ 16,\\ \\text{two rational}",
+              "fresh": true,
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a6",
+                "b6",
+                "p6",
+                "k6"
+              ],
+              "at": "six",
+              "until": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "x=6:\\ 0,\\ \\text{one, tangent}",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vup",
+                "vdn",
+                "k7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "x=7:\\ -11,\\ \\text{two nonreal}",
+              "fresh": true,
+              "at": "eleven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.4,
+          -8.4,
+          8.4,
+          8.4
+        ],
+        "points": {
+          "G": [
+            -8,
+            8
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -8,
+            0
+          ],
+          "XR": [
+            8,
+            0
+          ],
+          "YB": [
+            0,
+            -8
+          ],
+          "YT": [
+            0,
+            8
+          ],
+          "LA": [
+            -7.8,
+            -6.8
+          ],
+          "LB": [
+            6.8,
+            7.8
+          ],
+          "LM": [
+            -0.5,
+            0.5
+          ],
+          "P": {
+            "on": "road",
+            "x": -6
+          },
+          "C1": [
+            -4,
+            -3
+          ],
+          "C2": [
+            3,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperv",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "G",
+            "size": [
+              1,
+              16
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperh",
+            "grid": [
+              1,
+              16
+            ],
+            "at": "G",
+            "size": [
+              16,
+              1
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 5,
+            "size": "m",
+            "xrange": [
+              -8,
+              8
+            ],
+            "yrange": [
+              -8,
+              8
+            ],
+            "start": true
+          },
+          {
+            "id": "axr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "ayb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "road",
+            "plot": "x+1",
+            "ink": "blue"
+          },
+          {
+            "id": "lineup",
+            "vector": [
+              "LM",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "linedn",
+            "vector": [
+              "LM",
+              "LA"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 5,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "tie",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "odot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "C1",
+            "ink": "gold",
+            "r": 19
+          },
+          {
+            "id": "d2",
+            "dot": "C2",
+            "ink": "gold",
+            "r": 19
+          },
+          {
+            "id": "l1",
+            "label": "(-4,\\,-3)",
+            "at": "C1",
+            "dir": "w",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l2",
+            "label": "(3,\\,4)",
+            "at": "C2",
+            "dir": "e",
+            "far": 1.3,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "pdot",
+            "dot": "P",
+            "ink": "warm",
+            "r": 17,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our sliding dot: here is one solution. It slides on to the other. Each is a point on both graphs. A line can meet a circle twice, once, or not at all.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{aligned} y&=x+1\\\\ x^2+y^2&=25 \\end{aligned}",
+              "label": "Where we started"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -4,
+              "at": "Back",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 3,
+              "at": "slides",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "Each"
+            },
+            {
+              "do": "text",
+              "text": "A solution is a point on both graphs.",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Use the line to replace one variable. Solve what remains. Recover the other coordinate. Then check that each pair makes both equations true.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "1. Use the line to replace one variable.",
+              "at": "Use"
+            },
+            {
+              "do": "text",
+              "text": "2. Solve what remains.",
+              "at": "Solve"
+            },
+            {
+              "do": "text",
+              "text": "3. Recover the other coordinate.",
+              "at": "Recover"
+            },
+            {
+              "do": "text",
+              "text": "4. Check each pair in both equations.",
+              "at": "check"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6973 @@
+{
+  "id": "coordinate-quadrilateral-claims--sc",
+  "title": "What do the coordinates prove?",
+  "skill": "coordinate-proofs",
+  "teaches": [],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.4,
+          -1.3,
+          6,
+          8.3
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "C": [
+            1,
+            7
+          ],
+          "D": [
+            -3,
+            4
+          ],
+          "E": [
+            4,
+            0
+          ],
+          "G": [
+            0,
+            4
+          ],
+          "hl0": [
+            -4,
+            -1
+          ],
+          "hr0": [
+            5,
+            -1
+          ],
+          "hl1": [
+            -4,
+            0
+          ],
+          "hr1": [
+            5,
+            0
+          ],
+          "hl2": [
+            -4,
+            1
+          ],
+          "hr2": [
+            5,
+            1
+          ],
+          "hl3": [
+            -4,
+            2
+          ],
+          "hr3": [
+            5,
+            2
+          ],
+          "hl4": [
+            -4,
+            3
+          ],
+          "hr4": [
+            5,
+            3
+          ],
+          "hl5": [
+            -4,
+            4
+          ],
+          "hr5": [
+            5,
+            4
+          ],
+          "hl6": [
+            -4,
+            5
+          ],
+          "hr6": [
+            5,
+            5
+          ],
+          "hl7": [
+            -4,
+            6
+          ],
+          "hr7": [
+            5,
+            6
+          ],
+          "hl8": [
+            -4,
+            7
+          ],
+          "hr8": [
+            5,
+            7
+          ],
+          "hl9": [
+            -4,
+            8
+          ],
+          "hr9": [
+            5,
+            8
+          ],
+          "vb0": [
+            -4,
+            -1
+          ],
+          "vt0": [
+            -4,
+            8
+          ],
+          "vb1": [
+            -3,
+            -1
+          ],
+          "vt1": [
+            -3,
+            8
+          ],
+          "vb2": [
+            -2,
+            -1
+          ],
+          "vt2": [
+            -2,
+            8
+          ],
+          "vb3": [
+            -1,
+            -1
+          ],
+          "vt3": [
+            -1,
+            8
+          ],
+          "vb4": [
+            0,
+            -1
+          ],
+          "vt4": [
+            0,
+            8
+          ],
+          "vb5": [
+            1,
+            -1
+          ],
+          "vt5": [
+            1,
+            8
+          ],
+          "vb6": [
+            2,
+            -1
+          ],
+          "vt6": [
+            2,
+            8
+          ],
+          "vb7": [
+            3,
+            -1
+          ],
+          "vt7": [
+            3,
+            8
+          ],
+          "vb8": [
+            4,
+            -1
+          ],
+          "vt8": [
+            4,
+            8
+          ],
+          "vb9": [
+            5,
+            -1
+          ],
+          "vt9": [
+            5,
+            8
+          ],
+          "L4": [
+            2,
+            -0.55
+          ],
+          "L3": [
+            4.5,
+            1.5
+          ],
+          "M4": [
+            0.55,
+            2
+          ],
+          "M3": [
+            -1.5,
+            4.5
+          ],
+          "W": [
+            0,
+            0
+          ],
+          "tA": [
+            0,
+            0
+          ],
+          "tE": [
+            4,
+            0
+          ],
+          "tB": [
+            4,
+            3
+          ],
+          "tL4": [
+            2,
+            -0.55
+          ],
+          "tL3": [
+            4.5,
+            1.5
+          ],
+          "bA": [
+            0,
+            0
+          ],
+          "bE": [
+            4,
+            0
+          ],
+          "bB": [
+            4,
+            3
+          ],
+          "bL4": [
+            2,
+            -0.55
+          ],
+          "bL3": [
+            4.5,
+            1.5
+          ],
+          "vA": [
+            0,
+            0
+          ],
+          "vG": [
+            0,
+            4
+          ],
+          "vD": [
+            -3,
+            4
+          ],
+          "vL4": [
+            0.55,
+            2
+          ],
+          "vL3": [
+            -1.5,
+            4.55
+          ],
+          "gA": [
+            0,
+            0
+          ],
+          "gE": [
+            4,
+            0
+          ],
+          "gB": [
+            4,
+            3
+          ],
+          "gLr": [
+            2,
+            -0.55
+          ],
+          "gLs": [
+            4.5,
+            1.5
+          ],
+          "Mab": [
+            2,
+            1.5
+          ],
+          "LA": [
+            -1.2,
+            -0.9
+          ],
+          "LB": [
+            5.2,
+            3.9
+          ],
+          "Mdc": [
+            -1,
+            5.5
+          ],
+          "KA": [
+            -4,
+            3.25
+          ],
+          "KB": [
+            2.4,
+            8.05
+          ],
+          "g1a": [
+            0.5,
+            0.375
+          ],
+          "g1b": [
+            0.5,
+            6.625
+          ],
+          "g2a": [
+            2,
+            1.5
+          ],
+          "g2b": [
+            2,
+            7.75
+          ],
+          "n1": [
+            2.47,
+            2.55
+          ],
+          "n2": [
+            -1.65,
+            3.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperH",
+            "poly": [
+              "hl0",
+              "hr0",
+              "hr1",
+              "hl1",
+              "hl2",
+              "hr2",
+              "hr3",
+              "hl3",
+              "hl4",
+              "hr4",
+              "hr5",
+              "hl5",
+              "hl6",
+              "hr6",
+              "hr7",
+              "hl7",
+              "hl8",
+              "hr8",
+              "hr9",
+              "hl9"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperV",
+            "poly": [
+              "vb0",
+              "vt0",
+              "vt1",
+              "vb1",
+              "vb2",
+              "vt2",
+              "vt3",
+              "vb3",
+              "vb4",
+              "vt4",
+              "vt5",
+              "vb5",
+              "vb6",
+              "vt6",
+              "vt7",
+              "vb7",
+              "vb8",
+              "vt8",
+              "vt9",
+              "vb9"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "yevery": 100,
+            "xrange": [
+              -4,
+              5
+            ],
+            "yrange": [
+              0,
+              8
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sqfill",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0.5,
+            "sheer": true
+          },
+          {
+            "id": "triAB",
+            "poly": [
+              "A",
+              "E",
+              "B"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0.5,
+            "sheer": true
+          },
+          {
+            "id": "triAD",
+            "poly": [
+              "A",
+              "G",
+              "D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0.5,
+            "sheer": true
+          },
+          {
+            "id": "la",
+            "vector": [
+              "Mab",
+              "LA"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "group": "lines"
+          },
+          {
+            "id": "lb",
+            "vector": [
+              "Mab",
+              "LB"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "group": "lines"
+          },
+          {
+            "id": "ka",
+            "vector": [
+              "Mdc",
+              "KA"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "group": "lines"
+          },
+          {
+            "id": "kb",
+            "vector": [
+              "Mdc",
+              "KB"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "group": "lines"
+          },
+          {
+            "id": "gap1",
+            "seg": [
+              "g1a",
+              "g1b"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 2
+          },
+          {
+            "id": "gap2",
+            "seg": [
+              "g2a",
+              "g2b"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "ticks": 2
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 7
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 7
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "w": 7
+          },
+          {
+            "id": "sDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "w": 7
+          },
+          {
+            "id": "abx",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "aby",
+            "seg": [
+              "E",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "ady",
+            "seg": [
+              "A",
+              "G"
+            ],
+            "ink": "muted",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "adx",
+            "seg": [
+              "G",
+              "D"
+            ],
+            "ink": "muted",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "upr",
+            "seg": [
+              "A",
+              "G"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "flt",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "bfill",
+            "poly": [
+              "bA",
+              "bE",
+              "bB"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0.5,
+            "sheer": true,
+            "group": "slab"
+          },
+          {
+            "id": "bx",
+            "seg": [
+              "bA",
+              "bE"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "slab"
+          },
+          {
+            "id": "by",
+            "seg": [
+              "bE",
+              "bB"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "slab"
+          },
+          {
+            "id": "bh",
+            "seg": [
+              "bA",
+              "bB"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "slab"
+          },
+          {
+            "id": "vfill",
+            "poly": [
+              "vA",
+              "vG",
+              "vD"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 0.5,
+            "sheer": true,
+            "group": "slad"
+          },
+          {
+            "id": "vy",
+            "seg": [
+              "vA",
+              "vG"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "slad"
+          },
+          {
+            "id": "vx",
+            "seg": [
+              "vG",
+              "vD"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "slad"
+          },
+          {
+            "id": "vh",
+            "seg": [
+              "vA",
+              "vD"
+            ],
+            "ink": "violet",
+            "w": 10,
+            "group": "slad"
+          },
+          {
+            "id": "tfill",
+            "poly": [
+              "tA",
+              "tE",
+              "tB"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0.5,
+            "sheer": true,
+            "group": "turner"
+          },
+          {
+            "id": "tx",
+            "seg": [
+              "tA",
+              "tE"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "turner"
+          },
+          {
+            "id": "ty",
+            "seg": [
+              "tE",
+              "tB"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "turner"
+          },
+          {
+            "id": "th",
+            "seg": [
+              "tA",
+              "tB"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "turner"
+          },
+          {
+            "id": "gfill",
+            "poly": [
+              "gA",
+              "gE",
+              "gB"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 0.5,
+            "sheer": true,
+            "group": "gen"
+          },
+          {
+            "id": "gx",
+            "seg": [
+              "gA",
+              "gE"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "gen"
+          },
+          {
+            "id": "gy",
+            "seg": [
+              "gE",
+              "gB"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "gen"
+          },
+          {
+            "id": "gh",
+            "seg": [
+              "gA",
+              "gB"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "gen"
+          },
+          {
+            "id": "pAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "arrows": 1,
+            "w": 7
+          },
+          {
+            "id": "pDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "arrows": 1,
+            "w": 7
+          },
+          {
+            "id": "pAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "arrows": 2,
+            "w": 7
+          },
+          {
+            "id": "pBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "arrows": 2,
+            "w": 7
+          },
+          {
+            "id": "kAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.28
+            ],
+            "w": 7
+          },
+          {
+            "id": "kBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.28
+            ],
+            "w": 7
+          },
+          {
+            "id": "kCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.28
+            ],
+            "w": 7
+          },
+          {
+            "id": "kDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.72
+            ],
+            "w": 7
+          },
+          {
+            "id": "rA",
+            "angle": [
+              "B",
+              "A",
+              "D"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "rB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "B",
+              "C",
+              "D"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "rEG",
+            "angle": [
+              "E",
+              "A",
+              "G"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "walk",
+            "dot": "W",
+            "r": 17,
+            "ink": "accent"
+          },
+          {
+            "id": "lA",
+            "label": "A(0,0)",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lB",
+            "label": "B(4,3)",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lC",
+            "label": "C(1,7)",
+            "at": "C",
+            "dir": "ne",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lD",
+            "label": "D(-3,4)",
+            "at": "D",
+            "dir": "w",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "L4",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "m4",
+            "label": "4",
+            "at": "M4",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "m3",
+            "label": "3",
+            "at": "M3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "t4",
+            "label": "4",
+            "at": "tL4",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "flies": true,
+            "group": "turner"
+          },
+          {
+            "id": "t3",
+            "label": "3",
+            "at": "tL3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true,
+            "group": "turner"
+          },
+          {
+            "id": "b4",
+            "label": "4",
+            "at": "bL4",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "flies": true,
+            "group": "slab"
+          },
+          {
+            "id": "b3",
+            "label": "3",
+            "at": "bL3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true,
+            "group": "slab"
+          },
+          {
+            "id": "v4",
+            "label": "4",
+            "at": "vL4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true,
+            "group": "slad"
+          },
+          {
+            "id": "v3",
+            "label": "3",
+            "at": "vL3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "flies": true,
+            "group": "slad"
+          },
+          {
+            "id": "gr",
+            "label": "r",
+            "at": "gLr",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true,
+            "flies": true,
+            "group": "gen"
+          },
+          {
+            "id": "gs",
+            "label": "s",
+            "at": "gLs",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true,
+            "flies": true,
+            "group": "gen"
+          },
+          {
+            "id": "r0",
+            "label": "r",
+            "at": "L4",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "s0",
+            "label": "s",
+            "at": "L3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "five1",
+            "label": "5",
+            "at": "n1",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "five2",
+            "label": "5",
+            "at": "n2",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This is about proving what a shape is from the positions of its corners. Here is a shape with four straight sides: a quadrilateral. It looks like a tilted square. But how could you be certain?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "text": "Is $ABCD$ really a square?"
+            },
+            {
+              "do": "draw",
+              "target": "sAB",
+              "at": "Here",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "sBC",
+              "at": "shape",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "sCD",
+              "at": "four",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "sDA",
+              "at": "straight",
+              "dur": 0.6
+            },
+            {
+              "do": "term",
+              "word": "Quadrilateral",
+              "meaning": "A shape with four straight sides.",
+              "at": "quadrilateral"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sBC",
+                "sCD",
+                "sDA"
+              ],
+              "at": "looks",
+              "until": "certain"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "dD"
+              ],
+              "at": "certain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A square needs four equal sides and four right angles at its corners, ninety degrees each. Your eyes cannot check that: eighty nine degrees looks just the same.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Square",
+              "meaning": "Four equal sides and four right angles, each $90^\\circ$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sBC",
+                "sCD",
+                "sDA"
+              ],
+              "at": "sides",
+              "until": "corners"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "dD"
+              ],
+              "at": "corners",
+              "until": "Your"
+            },
+            {
+              "do": "text",
+              "text": "A picture alone is not a proof.",
+              "at": "eyes"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "eighty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Coordinates can. Each corner is a vertex, and its coordinates say how far across and how far up it is from zero, zero. In order: *A*, zero, zero. *B*, four, three. *C*, one, seven. *D*, negative three, four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "vertex"
+            },
+            {
+              "do": "text",
+              "text": "Vertex: a corner. Plural: vertices.",
+              "at": "vertex"
+            },
+            {
+              "do": "term",
+              "word": "Coordinates $(x,y)$",
+              "meaning": "How far across, then how far up, from $(0,0)$.",
+              "at": "coordinates",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "dD"
+              ],
+              "at": "corner",
+              "until": "Its"
+            },
+            {
+              "do": "highlight",
+              "target": "axes",
+              "at": "across",
+              "until": "order"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "order"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "lD",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To travel along side *A* *B*, go four to the right, then three up. Subtracting the coordinates gives the same two numbers: four minus zero, and three minus zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Side $AB$: from $A(0,0)$ to $B(4,3)$"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "side",
+              "until": "four"
+            },
+            {
+              "do": "show",
+              "target": "walk",
+              "at": "travel"
+            },
+            {
+              "do": "draw",
+              "target": "abx",
+              "at": "four",
+              "dur": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  4,
+                  0
+                ]
+              },
+              "at": "four",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "aby",
+              "at": "three",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  4,
+                  3
+                ]
+              },
+              "at": "three",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "up"
+            },
+            {
+              "do": "write",
+              "tex": "(4-0,\\;3-0)=(4,\\,3)",
+              "note": "\\text{4 right, 3 up}",
+              "at": "Subtracting",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "abx",
+                "n4"
+              ],
+              "at": "four",
+              "nth": 2,
+              "until": "and",
+              "untilNth": 1
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aby",
+                "n3"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those two steps fix the side's direction and length. Now the other side at *A*. To reach *D*, go four up, and negative three across, which means three left.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "walk"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "abx",
+                "aby"
+              ],
+              "at": "steps",
+              "until": "direction"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "direction",
+              "until": "Now"
+            },
+            {
+              "do": "text",
+              "text": "Side $AD$: from $A(0,0)$ to $D(-3,4)$",
+              "at": "other"
+            },
+            {
+              "do": "draw",
+              "target": "ady",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "m4",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "adx",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "m3",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "(-3-0,\\;4-0)=(-3,\\,4)",
+              "note": "\\text{3 left, 4 up}",
+              "at": "across",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four and three again, but traded, and the three now points left. That is no accident. Watch.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "abx",
+                "ady"
+              ],
+              "at": "Four",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aby",
+                "adx"
+              ],
+              "at": "three",
+              "until": "That"
+            },
+            {
+              "do": "text",
+              "text": "4 and 3 trade places. Why?",
+              "at": "traded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take a copy of *A* *B*, with both of its steps, and give it a quarter turn around *A*, ninety degrees counterclockwise.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "n4",
+                "n3",
+                "m4",
+                "m3"
+              ],
+              "dur": 0.25
+            },
+            {
+              "do": "show",
+              "target": "turner",
+              "at": "copy",
+              "dur": 0.3
+            },
+            {
+              "do": "turn",
+              "target": "turner",
+              "about": "A",
+              "deg": 90,
+              "at": "quarter",
+              "dur": 3.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It lands exactly on *A* *D*. The four that pointed right now points up. The three that pointed up now points left. Those are precisely the steps to *D*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "th",
+              "at": "lands",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tx",
+                "t4"
+              ],
+              "at": "four",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ty",
+                "t3"
+              ],
+              "at": "three",
+              "until": "Those"
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "dD",
+              "at": "precisely"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A turn never stretches, so *A* *D* is as long as *A* *B*. A quarter turn is ninety degrees, so the angle at *A* is a right angle. One motion, two facts.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$AD$ is $AB$ turned $90^\\circ$."
+            },
+            {
+              "do": "show",
+              "target": [
+                "kAB",
+                "kDA"
+              ],
+              "at": "long"
+            },
+            {
+              "do": "write",
+              "tex": "AD=AB",
+              "at": "long",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "rA",
+              "at": "angle"
+            },
+            {
+              "do": "write",
+              "tex": "\\angle A=90^\\circ",
+              "at": "angle",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From *D* to *C* is four right and three up, the same steps as *A* *B*. So a copy of *A* *B* slides straight onto it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "turner",
+                "ady",
+                "adx",
+                "abx",
+                "aby",
+                "n4",
+                "n3"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "sCD",
+              "at": "From",
+              "until": "four"
+            },
+            {
+              "do": "clear",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "(1-(-3),\\;7-4)=(4,\\,3)",
+              "note": "\\text{from } D \\text{ to } C",
+              "at": "right",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "slab",
+              "at": "copy",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "slab",
+              "by": [
+                -3,
+                4
+              ],
+              "at": "slides",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From *B* to *C* is three left and four up, like *A* *D*. So a copy of *A* *D* slides onto it.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "From",
+              "until": "three"
+            },
+            {
+              "do": "write",
+              "tex": "(1-4,\\;7-3)=(-3,\\,4)",
+              "note": "\\text{from } B \\text{ to } C",
+              "at": "left",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "slad",
+              "at": "copy",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "slad",
+              "by": [
+                4,
+                3
+              ],
+              "at": "slides",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A slide never turns or stretches. So opposite sides have the same direction and length. Same direction means parallel: extend them forever and they never meet. A quadrilateral with two pairs of parallel sides is a parallelogram.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "slab",
+                "slad"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sCD"
+              ],
+              "at": "slide",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "sDA"
+              ],
+              "at": "stretches",
+              "until": "direction"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "direction"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAD",
+                "pBC"
+              ],
+              "at": "direction"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kBC",
+                "kCD"
+              ],
+              "at": "length"
+            },
+            {
+              "do": "clear",
+              "at": "length"
+            },
+            {
+              "do": "text",
+              "text": "$AB=DC$ and $AD=BC$",
+              "at": "length"
+            },
+            {
+              "do": "text",
+              "text": "Parallel: same direction, never meeting.",
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "extend",
+              "until": "meet"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pAD",
+                "pBC"
+              ],
+              "at": "meet",
+              "until": "quadrilateral"
+            },
+            {
+              "do": "term",
+              "word": "Parallelogram",
+              "meaning": "Both pairs of opposite sides are parallel.",
+              "at": "parallelogram"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the right angle spreads. At every corner, one side runs like *A* *B* and the other like *A* *D*. Those are ninety degrees apart. So all four corners are right angles.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rA",
+              "at": "right",
+              "until": "every"
+            },
+            {
+              "do": "show",
+              "target": "rB",
+              "at": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "one",
+              "until": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pAD",
+                "pBC"
+              ],
+              "at": "other",
+              "until": "Those"
+            },
+            {
+              "do": "show",
+              "target": "rC",
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": "rD",
+              "at": "apart"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four right angles make a rectangle. Four equal sides make a rhombus. Being both makes it a square, and now we know.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "rectangle"
+            },
+            {
+              "do": "text",
+              "text": "Rectangle: four right angles ✓",
+              "at": "rectangle"
+            },
+            {
+              "do": "text",
+              "text": "Rhombus: four equal sides ✓",
+              "at": "rhombus"
+            },
+            {
+              "do": "answer",
+              "tex": "ABCD\\text{ is a square}",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "sqfill",
+              "at": "square",
+              "dur": 0.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A quick number for direction is slope: the change up divided by the change across. Remember it as rise over run. In coordinates, that is *y* two minus *y* one, over *x* two minus *x* one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{slope}=\\dfrac{\\text{rise}}{\\text{run}}",
+              "label": "Rise over run"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sqfill",
+                "pAB",
+                "pDC",
+                "pAD",
+                "pBC",
+                "kAB",
+                "kBC",
+                "kCD",
+                "kDA",
+                "rB",
+                "rC",
+                "rD"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Change up divided by change across."
+            },
+            {
+              "do": "show",
+              "target": [
+                "aby",
+                "n3"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "abx",
+                "n4"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope}=\\dfrac{y_2-y_1}{x_2-x_1}",
+              "at": "coordinates",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aby",
+                "n3"
+              ],
+              "at": "y",
+              "until": "x"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "abx",
+                "n4"
+              ],
+              "at": "x"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *A* *B*, rise three over run four: three fourths. For *A* *D*, rise four over run negative three, since left is negative: negative four thirds. Multiply the two slopes, and you get negative one.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "fourths"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope }AB=\\dfrac{3-0}{4-0}=\\dfrac{3}{4}",
+              "at": "fourths",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "ady",
+                "adx",
+                "m4",
+                "m3"
+              ],
+              "at": "rise",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope }AD=\\dfrac{4-0}{-3-0}=-\\dfrac{4}{3}",
+              "at": "thirds",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{3}{4}\\cdot\\left(-\\dfrac{4}{3}\\right)=-1",
+              "at": "Multiply",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The turn shows why this always happens. Call a side's run *r* and rise *s*, and give it a quarter turn. The *r* that pointed right now points up, and the *s* that pointed up now points left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n4",
+                "n3",
+                "m4",
+                "m3",
+                "abx",
+                "aby"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Run $r$, rise $s$. Turn it $90^\\circ$."
+            },
+            {
+              "do": "show",
+              "target": "gen",
+              "at": "Call"
+            },
+            {
+              "do": "turn",
+              "target": "gen",
+              "about": "A",
+              "deg": 90,
+              "at": "quarter",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gx",
+                "gr"
+              ],
+              "at": "pointed",
+              "until": "and",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gy",
+                "gs"
+              ],
+              "at": "pointed",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the first slope is *s* over *r*. The turned side rises *r* and runs negative *s*. Multiply them: the letters cancel, leaving negative one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "abx",
+                "aby",
+                "r0",
+                "s0"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{before: }\\dfrac{s}{r}\\qquad\\text{after: }\\dfrac{r}{-s}",
+              "at": "turned",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{s}{r}\\cdot\\dfrac{r}{-s}=-1",
+              "at": "Multiply",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It works backwards too. If one slope is *s* over *r* and the product is negative one, the other must be negative *r* over *s*: the turned direction. So the sides are perpendicular, meeting at a right angle. Remember: flip the slope and change its sign. That is the negative reciprocal.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r0",
+                "s0"
+              ],
+              "at": "one",
+              "nth": 1,
+              "until": "other"
+            },
+            {
+              "do": "clear",
+              "at": "other"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{s}{r}\\;\\longleftrightarrow\\;-\\dfrac{r}{s}",
+              "at": "other",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "gh",
+              "at": "turned",
+              "until": "remember"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular: meeting at a right angle.",
+              "at": "perpendicular"
+            },
+            {
+              "do": "text",
+              "text": "Flip the slope, change its sign.",
+              "at": "flip"
+            },
+            {
+              "do": "text",
+              "text": "This is the negative reciprocal.",
+              "at": "reciprocal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flat and upright need care. Flat has slope zero. Upright has a run of zero, and we cannot divide by zero, so its slope is undefined. Yet the two still meet at a right angle.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "gen",
+                "r0",
+                "s0",
+                "rA",
+                "adx",
+                "ady",
+                "abx",
+                "aby"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "flt",
+              "at": "Flat"
+            },
+            {
+              "do": "show",
+              "target": "upr",
+              "at": "upright"
+            },
+            {
+              "do": "clear",
+              "at": "Flat",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Flat: slope $0$.",
+              "at": "Flat",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "flt",
+              "at": "Flat",
+              "nth": 2,
+              "until": "Upright",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "upr",
+              "at": "Upright",
+              "nth": 2,
+              "until": "Yet"
+            },
+            {
+              "do": "text",
+              "text": "Upright: slope undefined.",
+              "at": "undefined"
+            },
+            {
+              "do": "show",
+              "target": "rEG",
+              "at": "Yet"
+            },
+            {
+              "do": "text",
+              "text": "Flat and upright still make $90^\\circ$.",
+              "at": "Yet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two different lines with the same slope climb the same amount for each step across. The gap between them never changes, so they never meet: they are parallel.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "abx",
+                "flt",
+                "upr",
+                "rEG",
+                "lA",
+                "lC"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "lines",
+              "at": "lines",
+              "dur": 0.8
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope of }AB=\\text{slope of }DC=\\dfrac34",
+              "at": "same",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sCD"
+              ],
+              "at": "climb",
+              "until": "gap"
+            },
+            {
+              "do": "draw",
+              "target": "gap1",
+              "at": "gap"
+            },
+            {
+              "do": "draw",
+              "target": "gap2",
+              "at": "changes"
+            },
+            {
+              "do": "text",
+              "text": "Same slope, different lines: parallel.",
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other way round: if two slopes differ, the gap closes in one direction until the lines cross. So parallel lines that are not upright have equal slopes. Two different upright lines are parallel too, though neither has a slope.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Different slopes: the lines cross.",
+              "at": "differ"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap1",
+                "gap2"
+              ],
+              "at": "closes",
+              "until": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lb",
+                "ka",
+                "kb"
+              ],
+              "at": "parallel",
+              "until": "Two",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Parallel, not upright: equal slopes.",
+              "at": "equal"
+            },
+            {
+              "do": "text",
+              "text": "Two upright lines: parallel, no slope.",
+              "at": "Two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For length, use the same two steps: the legs of a right triangle, with the side as its hypotenuse, the longest edge. By the Pythagorean theorem, *a* squared plus *b* squared equals *c* squared. Sixteen plus nine is twenty five, so *A* *B* is five.",
+          "pause": 2.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "a^2+b^2=c^2",
+              "label": "Length: the Pythagorean theorem"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lines",
+                "gap1",
+                "gap2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA",
+                "lC"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Across and up are the legs."
+            },
+            {
+              "do": "show",
+              "target": [
+                "triAB",
+                "abx",
+                "aby",
+                "n4",
+                "n3"
+              ],
+              "at": "steps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "abx",
+                "aby"
+              ],
+              "at": "legs",
+              "until": "side"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "hypotenuse",
+              "until": "Pythagorean"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{leg}^2+\\text{leg}^2=\\text{side}^2",
+              "at": "Pythagorean",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "AB^2=4^2+3^2=25",
+              "at": "Sixteen",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "AB=5",
+              "at": "five",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "five1",
+              "at": "five",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *A* *D*, negative three squared plus four squared is twenty five again, so *A* *D* is five too. That is the quarter turn, in numbers.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "AB^2=25",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "triAD",
+                "adx",
+                "ady",
+                "m4",
+                "m3"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "AD^2=(-3)^2+4^2=25",
+              "at": "twenty",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "AD=5",
+              "at": "too",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "five2",
+              "at": "too"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Written with coordinates, this is the distance formula: the square root of *x* two minus *x* one, squared, plus *y* two minus *y* one, squared.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "distance"
+            },
+            {
+              "do": "header",
+              "tex": "d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}",
+              "label": "The distance formula",
+              "at": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "adx",
+                "m3"
+              ],
+              "at": "x",
+              "until": "y"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ady",
+                "m4"
+              ],
+              "at": "y"
+            },
+            {
+              "do": "write",
+              "tex": "AD=\\sqrt{(-3-0)^2+(4-0)^2}=5",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.2,
+          -1.4,
+          6,
+          12.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "C": [
+            1,
+            7
+          ],
+          "D": [
+            -3,
+            4
+          ],
+          "hl0": [
+            -7,
+            -1
+          ],
+          "hr0": [
+            4,
+            -1
+          ],
+          "hl1": [
+            -7,
+            0
+          ],
+          "hr1": [
+            4,
+            0
+          ],
+          "hl2": [
+            -7,
+            1
+          ],
+          "hr2": [
+            4,
+            1
+          ],
+          "hl3": [
+            -7,
+            2
+          ],
+          "hr3": [
+            4,
+            2
+          ],
+          "hl4": [
+            -7,
+            3
+          ],
+          "hr4": [
+            4,
+            3
+          ],
+          "hl5": [
+            -7,
+            4
+          ],
+          "hr5": [
+            4,
+            4
+          ],
+          "hl6": [
+            -7,
+            5
+          ],
+          "hr6": [
+            4,
+            5
+          ],
+          "hl7": [
+            -7,
+            6
+          ],
+          "hr7": [
+            4,
+            6
+          ],
+          "hl8": [
+            -7,
+            7
+          ],
+          "hr8": [
+            4,
+            7
+          ],
+          "hl9": [
+            -7,
+            8
+          ],
+          "hr9": [
+            4,
+            8
+          ],
+          "hl10": [
+            -7,
+            9
+          ],
+          "hr10": [
+            4,
+            9
+          ],
+          "hl11": [
+            -7,
+            10
+          ],
+          "hr11": [
+            4,
+            10
+          ],
+          "hl12": [
+            -7,
+            11
+          ],
+          "hr12": [
+            4,
+            11
+          ],
+          "hl13": [
+            -7,
+            12
+          ],
+          "hr13": [
+            4,
+            12
+          ],
+          "vb0": [
+            -7,
+            -1
+          ],
+          "vt0": [
+            -7,
+            12
+          ],
+          "vb1": [
+            -6,
+            -1
+          ],
+          "vt1": [
+            -6,
+            12
+          ],
+          "vb2": [
+            -5,
+            -1
+          ],
+          "vt2": [
+            -5,
+            12
+          ],
+          "vb3": [
+            -4,
+            -1
+          ],
+          "vt3": [
+            -4,
+            12
+          ],
+          "vb4": [
+            -3,
+            -1
+          ],
+          "vt4": [
+            -3,
+            12
+          ],
+          "vb5": [
+            -2,
+            -1
+          ],
+          "vt5": [
+            -2,
+            12
+          ],
+          "vb6": [
+            -1,
+            -1
+          ],
+          "vt6": [
+            -1,
+            12
+          ],
+          "vb7": [
+            0,
+            -1
+          ],
+          "vt7": [
+            0,
+            12
+          ],
+          "vb8": [
+            1,
+            -1
+          ],
+          "vt8": [
+            1,
+            12
+          ],
+          "vb9": [
+            2,
+            -1
+          ],
+          "vt9": [
+            2,
+            12
+          ],
+          "vb10": [
+            3,
+            -1
+          ],
+          "vt10": [
+            3,
+            12
+          ],
+          "vb11": [
+            4,
+            -1
+          ],
+          "vt11": [
+            4,
+            12
+          ],
+          "tA": [
+            0,
+            0
+          ],
+          "tB": [
+            4,
+            3
+          ],
+          "H": [
+            -3,
+            4
+          ],
+          "n5": [
+            2.35,
+            1.1
+          ],
+          "n10": [
+            -4.95,
+            5.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperH",
+            "poly": [
+              "hl0",
+              "hr0",
+              "hr1",
+              "hl1",
+              "hl2",
+              "hr2",
+              "hr3",
+              "hl3",
+              "hl4",
+              "hr4",
+              "hr5",
+              "hl5",
+              "hl6",
+              "hr6",
+              "hr7",
+              "hl7",
+              "hl8",
+              "hr8",
+              "hr9",
+              "hl9",
+              "hl10",
+              "hr10",
+              "hr11",
+              "hl11",
+              "hl12",
+              "hr12",
+              "hr13",
+              "hl13"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperV",
+            "poly": [
+              "vb0",
+              "vt0",
+              "vt1",
+              "vb1",
+              "vb2",
+              "vt2",
+              "vt3",
+              "vb3",
+              "vb4",
+              "vt4",
+              "vt5",
+              "vb5",
+              "vb6",
+              "vt6",
+              "vt7",
+              "vb7",
+              "vb8",
+              "vt8",
+              "vt9",
+              "vb9",
+              "vb10",
+              "vt10",
+              "vt11",
+              "vb11"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "fill",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0.5,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "pAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "pDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "pAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "arrows": 2,
+            "w": 5
+          },
+          {
+            "id": "pBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "arrows": 2,
+            "w": 5
+          },
+          {
+            "id": "th",
+            "seg": [
+              "tA",
+              "tB"
+            ],
+            "ink": "warm",
+            "w": 15,
+            "group": "turner"
+          },
+          {
+            "id": "rA",
+            "angle": [
+              "B",
+              "A",
+              "D"
+            ],
+            "right": true,
+            "r": 52
+          },
+          {
+            "id": "rB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true,
+            "r": 52
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "B",
+              "C",
+              "D"
+            ],
+            "right": true,
+            "r": 52
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 52
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "r": 14,
+            "ink": "warm"
+          },
+          {
+            "id": "lA",
+            "label": "A(0,0)",
+            "at": "A",
+            "dir": "s",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(4,3)",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lC0",
+            "label": "C(1,7)",
+            "at": "C",
+            "dir": "n",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lD0",
+            "label": "D(-3,4)",
+            "at": "D",
+            "dir": "w",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C(-2,11)",
+            "at": "C",
+            "dir": "n",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lD",
+            "label": "D(-6,8)",
+            "at": "D",
+            "dir": "w",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "f5",
+            "label": "5",
+            "at": "n5",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "f10",
+            "label": "10",
+            "at": "n10",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same habit, new shape. Keep *A* and *B*, but pull *C* and *D* farther out: *C* to negative two, eleven, and *D* to negative six, eight. What do these prove?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What do the coordinates prove?"
+            },
+            {
+              "do": "text",
+              "text": "Keep $A$ and $B$. Move $C$ and $D$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lC0",
+                "lD0"
+              ],
+              "at": "pull"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  -2,
+                  11
+                ],
+                "D": [
+                  -6,
+                  8
+                ]
+              },
+              "at": "pull",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "lD",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Write each side's two steps as a vector, across then up. Opposite sides still match: four, three twice, and negative six, eight twice. So it is still a parallelogram.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Vector: $\\langle\\text{across},\\,\\text{up}\\rangle$"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sBC",
+                "sCD",
+                "sDA"
+              ],
+              "at": "Write",
+              "until": "Opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sCD"
+              ],
+              "at": "match",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBC",
+                "sDA"
+              ],
+              "at": "negative",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\overrightarrow{AB}=\\overrightarrow{DC}=\\langle 4,3\\rangle",
+              "at": "four",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "write",
+              "tex": "\\overrightarrow{AD}=\\overrightarrow{BC}=\\langle -6,8\\rangle",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAD",
+                "pBC"
+              ],
+              "at": "twice",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test the corner at *A*. *A* *B* has slope three fourths. *A* *D* rises eight and runs negative six, so its slope is negative four thirds. Their product is negative one. A right angle, so all four are.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "corner",
+              "until": "has"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "has",
+              "until": "rises"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope }AB=\\dfrac34",
+              "at": "fourths",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "sDA",
+              "at": "rises",
+              "until": "product"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope }AD=\\dfrac{8}{-6}=-\\dfrac43",
+              "at": "thirds",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac34\\cdot\\left(-\\dfrac43\\right)=-1",
+              "at": "product",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "rA",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rB",
+                "rC",
+                "rD"
+              ],
+              "at": "four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your practice problems test this with a dot product: multiply across by across and up by up, then add. Negative twenty four plus twenty four is zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Dot product: multiply, then add."
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "multiply",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": "sDA",
+              "at": "up",
+              "until": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "(4)(-6)+(3)(8)=0",
+              "at": "Negative",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why zero? Give a copy of *A* *B* a quarter turn: four, three becomes negative three, four. Across times across, plus up times up: negative twelve plus twelve. The swap and the sign change make the two products cancel.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "turner",
+              "at": "copy",
+              "dur": 0.2
+            },
+            {
+              "do": "turn",
+              "target": "turner",
+              "about": "A",
+              "deg": 90,
+              "at": "quarter",
+              "dur": 2.4
+            },
+            {
+              "do": "clear",
+              "at": "becomes"
+            },
+            {
+              "do": "text",
+              "text": "Turned: $\\langle 4,3\\rangle$ to $\\langle -3,4\\rangle$",
+              "at": "becomes"
+            },
+            {
+              "do": "write",
+              "tex": "(4)(-3)+(3)(4)=0",
+              "at": "twelve",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "rA",
+              "at": "cancel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* *D* is that turned step doubled: negative six, eight. Doubling both products keeps the sum at zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sDA",
+              "at": "doubled",
+              "until": "Doubling"
+            },
+            {
+              "do": "show",
+              "target": "dH",
+              "at": "doubled"
+            },
+            {
+              "do": "text",
+              "text": "$AD$: $\\langle -6,8\\rangle=2\\langle -3,4\\rangle$",
+              "at": "doubled"
+            },
+            {
+              "do": "text",
+              "text": "Doubling keeps the sum at $0$.",
+              "at": "keeps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the reverse. Say a side, across *x* and up *y*, gives a zero sum with four, three. Then four *x* plus three *y* is zero, so *y* is negative four thirds of *x*. Its slope is negative four thirds, the negative reciprocal of three fourths, so it is perpendicular. And *x* cannot be zero, or *y* is zero too and there is no side. So zero means a right angle.",
+          "pause": 1.33,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "four",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": "sDA",
+              "at": "side",
+              "until": "four"
+            },
+            {
+              "do": "clear",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "4x+3y=0",
+              "at": "plus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "y=-\\tfrac43\\,x",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac34\\cdot\\left(-\\tfrac43\\right)=-1",
+              "at": "reciprocal",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "$x=0$ forces $y=0$: no side.",
+              "at": "cannot"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sDA"
+              ],
+              "at": "perpendicular",
+              "until": "cannot"
+            },
+            {
+              "do": "text",
+              "text": "Zero means a right angle.",
+              "at": "means"
+            },
+            {
+              "do": "highlight",
+              "target": "rA",
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now compare lengths. The turned copy of *A* *B* points along *A* *D*, but stops halfway. The squared lengths are twenty five and one hundred, so the sides are five and ten.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Right angles. Now: equal sides?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "pAB",
+                "pDC",
+                "pAD",
+                "pBC"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "th",
+                "dH"
+              ],
+              "at": "halfway",
+              "until": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "AB^2=4^2+3^2=25",
+              "at": "squared",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "AD^2=(-6)^2+8^2=100",
+              "at": "hundred",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "f5",
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "f10",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So it is a rectangle that is not a square. Right angles, yes. Four equal sides, no.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{Rectangle, not a square}",
+              "at": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB",
+                "rC",
+                "rD"
+              ],
+              "at": "angles",
+              "until": "Four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f5",
+                "f10"
+              ],
+              "at": "equal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          1.6,
+          2.6,
+          10.4,
+          14
+        ],
+        "points": {
+          "A": [
+            4,
+            4
+          ],
+          "B": [
+            7,
+            8
+          ],
+          "C": [
+            7,
+            13
+          ],
+          "D": [
+            4,
+            9
+          ],
+          "E": [
+            7,
+            4
+          ],
+          "hl0": [
+            2,
+            3
+          ],
+          "hr0": [
+            9,
+            3
+          ],
+          "hl1": [
+            2,
+            4
+          ],
+          "hr1": [
+            9,
+            4
+          ],
+          "hl2": [
+            2,
+            5
+          ],
+          "hr2": [
+            9,
+            5
+          ],
+          "hl3": [
+            2,
+            6
+          ],
+          "hr3": [
+            9,
+            6
+          ],
+          "hl4": [
+            2,
+            7
+          ],
+          "hr4": [
+            9,
+            7
+          ],
+          "hl5": [
+            2,
+            8
+          ],
+          "hr5": [
+            9,
+            8
+          ],
+          "hl6": [
+            2,
+            9
+          ],
+          "hr6": [
+            9,
+            9
+          ],
+          "hl7": [
+            2,
+            10
+          ],
+          "hr7": [
+            9,
+            10
+          ],
+          "hl8": [
+            2,
+            11
+          ],
+          "hr8": [
+            9,
+            11
+          ],
+          "hl9": [
+            2,
+            12
+          ],
+          "hr9": [
+            9,
+            12
+          ],
+          "hl10": [
+            2,
+            13
+          ],
+          "hr10": [
+            9,
+            13
+          ],
+          "hl11": [
+            2,
+            14
+          ],
+          "hr11": [
+            9,
+            14
+          ],
+          "vb0": [
+            2,
+            3
+          ],
+          "vt0": [
+            2,
+            14
+          ],
+          "vb1": [
+            3,
+            3
+          ],
+          "vt1": [
+            3,
+            14
+          ],
+          "vb2": [
+            4,
+            3
+          ],
+          "vt2": [
+            4,
+            14
+          ],
+          "vb3": [
+            5,
+            3
+          ],
+          "vt3": [
+            5,
+            14
+          ],
+          "vb4": [
+            6,
+            3
+          ],
+          "vt4": [
+            6,
+            14
+          ],
+          "vb5": [
+            7,
+            3
+          ],
+          "vt5": [
+            7,
+            14
+          ],
+          "vb6": [
+            8,
+            3
+          ],
+          "vt6": [
+            8,
+            14
+          ],
+          "vb7": [
+            9,
+            3
+          ],
+          "vt7": [
+            9,
+            14
+          ],
+          "tA": [
+            4,
+            4
+          ],
+          "tB": [
+            7,
+            8
+          ],
+          "F": [
+            9.4,
+            4
+          ],
+          "Nd": [
+            8.5,
+            4.6
+          ],
+          "L3": [
+            5.5,
+            3.45
+          ],
+          "L4": [
+            7.5,
+            6
+          ],
+          "n1": [
+            6.65,
+            6.55
+          ],
+          "n2": [
+            3.45,
+            7.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperH",
+            "poly": [
+              "hl0",
+              "hr0",
+              "hr1",
+              "hl1",
+              "hl2",
+              "hr2",
+              "hr3",
+              "hl3",
+              "hl4",
+              "hr4",
+              "hr5",
+              "hl5",
+              "hl6",
+              "hr6",
+              "hr7",
+              "hl7",
+              "hl8",
+              "hr8",
+              "hr9",
+              "hl9",
+              "hl10",
+              "hr10",
+              "hr11",
+              "hl11"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperV",
+            "poly": [
+              "vb0",
+              "vt0",
+              "vt1",
+              "vb1",
+              "vb2",
+              "vt2",
+              "vt3",
+              "vb3",
+              "vb4",
+              "vt4",
+              "vt5",
+              "vb5",
+              "vb6",
+              "vt6",
+              "vt7",
+              "vb7"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "fill",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0.5,
+            "sheer": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ex",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "ey",
+            "seg": [
+              "E",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "flat",
+            "vector": [
+              "A",
+              "F"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "th",
+            "seg": [
+              "tA",
+              "tB"
+            ],
+            "ink": "gold",
+            "w": 14,
+            "group": "turner"
+          },
+          {
+            "id": "pAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "pDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "pAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "arrows": 2,
+            "w": 5
+          },
+          {
+            "id": "pBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "arrows": 2,
+            "w": 5
+          },
+          {
+            "id": "kAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.28
+            ],
+            "w": 5
+          },
+          {
+            "id": "kBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.28
+            ],
+            "w": 5
+          },
+          {
+            "id": "kCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.28
+            ],
+            "w": 5
+          },
+          {
+            "id": "kDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.72
+            ],
+            "w": 5
+          },
+          {
+            "id": "rF",
+            "angle": [
+              "F",
+              "A",
+              "D"
+            ],
+            "right": true,
+            "r": 52,
+            "fill": "none"
+          },
+          {
+            "id": "need",
+            "label": "\\text{for }90^\\circ",
+            "at": "Nd",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(4,4)",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(7,8)",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C(7,13)",
+            "at": "C",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D(4,9)",
+            "at": "D",
+            "dir": "w",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "L4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "f1",
+            "label": "5",
+            "at": "n1",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "f2",
+            "label": "5",
+            "at": "n2",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now you decide. *A* is four, four. *B* is seven, eight. *C* is seven, thirteen. *D* is four, nine. Which is the most specific claim, the name that says the most? Pause and choose what you would calculate.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Most specific claim?",
+              "choices": [
+                "Square",
+                "Rhombus, not a square",
+                "Rectangle, not a square",
+                "Trapezoid"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lA",
+                "dA"
+              ],
+              "at": "four",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lB",
+                "dB"
+              ],
+              "at": "seven",
+              "until": "seven",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lC",
+                "dC"
+              ],
+              "at": "seven",
+              "nth": 2,
+              "until": "four",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lD",
+                "dD"
+              ],
+              "at": "four",
+              "nth": 3,
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sBC",
+                "sCD",
+                "sDA"
+              ],
+              "at": "Which",
+              "until": "name"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "dD"
+              ],
+              "at": "name",
+              "until": "Pause"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sDA"
+              ],
+              "at": "Pause"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* *B* and *D* *C* are both three, four. *A* *D* and *B* *C* are both zero, five. So it is a parallelogram.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\overrightarrow{AB}=\\overrightarrow{DC}=\\langle 3,4\\rangle",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\overrightarrow{AD}=\\overrightarrow{BC}=\\langle 0,5\\rangle",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAD",
+                "pBC"
+              ],
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lengths next. Three squared plus four squared is twenty five. The upright side is five, so twenty five too. Watch *A* *B* swing onto *A* *D*, a perfect match. All four sides are equal.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ex",
+                "ey",
+                "n3",
+                "n4"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "AB^2=25\\qquad AD^2=25",
+              "at": "upright",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "f1",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "f2",
+              "at": "too"
+            },
+            {
+              "do": "show",
+              "target": "turner",
+              "at": "Watch",
+              "dur": 0.2
+            },
+            {
+              "do": "turn",
+              "target": "turner",
+              "about": "A",
+              "deg": 36.8699,
+              "at": "swing",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "kAB",
+                "kBC",
+                "kCD",
+                "kDA"
+              ],
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the corners. *A* *D* is upright, its slope undefined. A right angle at *A* would need *A* *B* to run flat, along this line. Instead it climbs, with slope four thirds. No right angle.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "turner",
+                "f1",
+                "f2"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "undefined"
+            },
+            {
+              "do": "text",
+              "text": "$AD$ is upright: slope undefined.",
+              "at": "undefined"
+            },
+            {
+              "do": "draw",
+              "target": "flat",
+              "at": "flat"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rF",
+                "need"
+              ],
+              "at": "flat"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope of }AB=\\dfrac43,\\ \\text{not }0",
+              "at": "thirds",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "So $\\angle A$ is not $90^\\circ$.",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A rhombus that is not a square. Equal sides alone never prove a square.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{Rhombus, not a square}",
+              "at": "rhombus"
+            },
+            {
+              "do": "show",
+              "target": "fill",
+              "at": "rhombus",
+              "dur": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.4,
+          -4.4,
+          7.6,
+          3.4
+        ],
+        "points": {
+          "A": [
+            -3,
+            -3
+          ],
+          "B": [
+            3,
+            -3
+          ],
+          "C": [
+            6,
+            1
+          ],
+          "D": [
+            0,
+            1
+          ],
+          "E": [
+            0,
+            -3
+          ],
+          "U": [
+            -3,
+            2.2
+          ],
+          "Nd": [
+            -4.4,
+            1.4
+          ],
+          "hl0": [
+            -4,
+            -4
+          ],
+          "hr0": [
+            7,
+            -4
+          ],
+          "hl1": [
+            -4,
+            -3
+          ],
+          "hr1": [
+            7,
+            -3
+          ],
+          "hl2": [
+            -4,
+            -2
+          ],
+          "hr2": [
+            7,
+            -2
+          ],
+          "hl3": [
+            -4,
+            -1
+          ],
+          "hr3": [
+            7,
+            -1
+          ],
+          "hl4": [
+            -4,
+            0
+          ],
+          "hr4": [
+            7,
+            0
+          ],
+          "hl5": [
+            -4,
+            1
+          ],
+          "hr5": [
+            7,
+            1
+          ],
+          "hl6": [
+            -4,
+            2
+          ],
+          "hr6": [
+            7,
+            2
+          ],
+          "hl7": [
+            -4,
+            3
+          ],
+          "hr7": [
+            7,
+            3
+          ],
+          "vb0": [
+            -4,
+            -4
+          ],
+          "vt0": [
+            -4,
+            3
+          ],
+          "vb1": [
+            -3,
+            -4
+          ],
+          "vt1": [
+            -3,
+            3
+          ],
+          "vb2": [
+            -2,
+            -4
+          ],
+          "vt2": [
+            -2,
+            3
+          ],
+          "vb3": [
+            -1,
+            -4
+          ],
+          "vt3": [
+            -1,
+            3
+          ],
+          "vb4": [
+            0,
+            -4
+          ],
+          "vt4": [
+            0,
+            3
+          ],
+          "vb5": [
+            1,
+            -4
+          ],
+          "vt5": [
+            1,
+            3
+          ],
+          "vb6": [
+            2,
+            -4
+          ],
+          "vt6": [
+            2,
+            3
+          ],
+          "vb7": [
+            3,
+            -4
+          ],
+          "vt7": [
+            3,
+            3
+          ],
+          "vb8": [
+            4,
+            -4
+          ],
+          "vt8": [
+            4,
+            3
+          ],
+          "vb9": [
+            5,
+            -4
+          ],
+          "vt9": [
+            5,
+            3
+          ],
+          "vb10": [
+            6,
+            -4
+          ],
+          "vt10": [
+            6,
+            3
+          ],
+          "vb11": [
+            7,
+            -4
+          ],
+          "vt11": [
+            7,
+            3
+          ],
+          "Lx": [
+            -1.5,
+            -3.55
+          ],
+          "Ly": [
+            0.5,
+            -1
+          ],
+          "n6": [
+            0,
+            -3.55
+          ],
+          "n5": [
+            -2.15,
+            -0.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperH",
+            "poly": [
+              "hl0",
+              "hr0",
+              "hr1",
+              "hl1",
+              "hl2",
+              "hr2",
+              "hr3",
+              "hl3",
+              "hl4",
+              "hr4",
+              "hr5",
+              "hl5",
+              "hl6",
+              "hr6",
+              "hr7",
+              "hl7"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperV",
+            "poly": [
+              "vb0",
+              "vt0",
+              "vt1",
+              "vb1",
+              "vb2",
+              "vt2",
+              "vt3",
+              "vb3",
+              "vb4",
+              "vt4",
+              "vt5",
+              "vb5",
+              "vb6",
+              "vt6",
+              "vt7",
+              "vb7",
+              "vb8",
+              "vt8",
+              "vt9",
+              "vb9",
+              "vb10",
+              "vt10",
+              "vt11",
+              "vb11"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "fill",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0.5,
+            "sheer": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ex",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "ey",
+            "seg": [
+              "E",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "up",
+            "vector": [
+              "A",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "pAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "pDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "pAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "arrows": 2,
+            "w": 5
+          },
+          {
+            "id": "pBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "arrows": 2,
+            "w": 5
+          },
+          {
+            "id": "rU",
+            "angle": [
+              "B",
+              "A",
+              "U"
+            ],
+            "right": true,
+            "r": 52,
+            "fill": "none"
+          },
+          {
+            "id": "need",
+            "label": "\\text{for }90^\\circ",
+            "at": "Nd",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(-3,-3)",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(3,-3)",
+            "at": "B",
+            "dir": "se",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C(6,1)",
+            "at": "C",
+            "dir": "n",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D(0,1)",
+            "at": "D",
+            "dir": "n",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "Lx",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "Ly",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "f6",
+            "label": "6",
+            "at": "n6",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "f5",
+            "label": "5",
+            "at": "n5",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another one. Bottom and top are flat, slope zero. Both slanted sides have slope four thirds. Two pairs of parallel sides: a parallelogram.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What do the coordinates prove?"
+            },
+            {
+              "do": "text",
+              "text": "Check both pairs of opposite sides."
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slopes of }AB,\\,DC:\\ 0,\\,0",
+              "at": "zero",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ex",
+                "ey",
+                "n3",
+                "n4"
+              ],
+              "at": "slanted"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slopes of }AD,\\,BC:\\ \\tfrac43,\\,\\tfrac43",
+              "at": "thirds",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAD",
+                "pBC"
+              ],
+              "at": "thirds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can we claim more? Neighboring squared lengths are thirty six and twenty five, so it is not a rhombus.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A parallelogram. Can we say more?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ex",
+                "ey",
+                "n3",
+                "n4"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "f6",
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "f5",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "AB^2=36\\qquad AD^2=25",
+              "at": "thirty",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Unequal sides: not a rhombus.",
+              "at": "rhombus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Beside a flat side, a right angle needs an upright side. This one leans, so it is not a rectangle either.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "upright"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rU",
+                "need"
+              ],
+              "at": "upright"
+            },
+            {
+              "do": "highlight",
+              "target": "sDA",
+              "at": "leans"
+            },
+            {
+              "do": "text",
+              "text": "No right angle: not a rectangle.",
+              "at": "rectangle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The most we can prove: a parallelogram, neither rectangle nor rhombus.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{Parallelogram, nothing more}",
+              "at": "parallelogram"
+            },
+            {
+              "do": "show",
+              "target": "fill",
+              "at": "parallelogram",
+              "dur": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.4,
+          0.4,
+          7,
+          16.2
+        ],
+        "points": {
+          "A": [
+            -2,
+            2
+          ],
+          "B": [
+            4,
+            2
+          ],
+          "C": [
+            4,
+            6
+          ],
+          "D": [
+            0,
+            6
+          ],
+          "hl0": [
+            -3,
+            1
+          ],
+          "hr0": [
+            6,
+            1
+          ],
+          "hl1": [
+            -3,
+            2
+          ],
+          "hr1": [
+            6,
+            2
+          ],
+          "hl2": [
+            -3,
+            3
+          ],
+          "hr2": [
+            6,
+            3
+          ],
+          "hl3": [
+            -3,
+            4
+          ],
+          "hr3": [
+            6,
+            4
+          ],
+          "hl4": [
+            -3,
+            5
+          ],
+          "hr4": [
+            6,
+            5
+          ],
+          "hl5": [
+            -3,
+            6
+          ],
+          "hr5": [
+            6,
+            6
+          ],
+          "hl6": [
+            -3,
+            7
+          ],
+          "hr6": [
+            6,
+            7
+          ],
+          "hl7": [
+            -3,
+            8
+          ],
+          "hr7": [
+            6,
+            8
+          ],
+          "hl8": [
+            -3,
+            9
+          ],
+          "hr8": [
+            6,
+            9
+          ],
+          "hl9": [
+            -3,
+            10
+          ],
+          "hr9": [
+            6,
+            10
+          ],
+          "hl10": [
+            -3,
+            11
+          ],
+          "hr10": [
+            6,
+            11
+          ],
+          "hl11": [
+            -3,
+            12
+          ],
+          "hr11": [
+            6,
+            12
+          ],
+          "hl12": [
+            -3,
+            13
+          ],
+          "hr12": [
+            6,
+            13
+          ],
+          "hl13": [
+            -3,
+            14
+          ],
+          "hr13": [
+            6,
+            14
+          ],
+          "hl14": [
+            -3,
+            15
+          ],
+          "hr14": [
+            6,
+            15
+          ],
+          "hl15": [
+            -3,
+            16
+          ],
+          "hr15": [
+            6,
+            16
+          ],
+          "vb0": [
+            -3,
+            1
+          ],
+          "vt0": [
+            -3,
+            16
+          ],
+          "vb1": [
+            -2,
+            1
+          ],
+          "vt1": [
+            -2,
+            16
+          ],
+          "vb2": [
+            -1,
+            1
+          ],
+          "vt2": [
+            -1,
+            16
+          ],
+          "vb3": [
+            0,
+            1
+          ],
+          "vt3": [
+            0,
+            16
+          ],
+          "vb4": [
+            1,
+            1
+          ],
+          "vt4": [
+            1,
+            16
+          ],
+          "vb5": [
+            2,
+            1
+          ],
+          "vt5": [
+            2,
+            16
+          ],
+          "vb6": [
+            3,
+            1
+          ],
+          "vt6": [
+            3,
+            16
+          ],
+          "vb7": [
+            4,
+            1
+          ],
+          "vt7": [
+            4,
+            16
+          ],
+          "vb8": [
+            5,
+            1
+          ],
+          "vt8": [
+            5,
+            16
+          ],
+          "vb9": [
+            6,
+            1
+          ],
+          "vt9": [
+            6,
+            16
+          ],
+          "P": [
+            4,
+            14
+          ],
+          "PL": [
+            4.6,
+            15.2
+          ],
+          "AL": [
+            -2.6,
+            0.8
+          ],
+          "BT": [
+            4,
+            15.4
+          ],
+          "BL": [
+            4,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperH",
+            "poly": [
+              "hl0",
+              "hr0",
+              "hr1",
+              "hl1",
+              "hl2",
+              "hr2",
+              "hr3",
+              "hl3",
+              "hl4",
+              "hr4",
+              "hr5",
+              "hl5",
+              "hl6",
+              "hr6",
+              "hr7",
+              "hl7",
+              "hl8",
+              "hr8",
+              "hr9",
+              "hl9",
+              "hl10",
+              "hr10",
+              "hr11",
+              "hl11",
+              "hl12",
+              "hr12",
+              "hr13",
+              "hl13",
+              "hl14",
+              "hr14",
+              "hr15",
+              "hl15"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperV",
+            "poly": [
+              "vb0",
+              "vt0",
+              "vt1",
+              "vb1",
+              "vb2",
+              "vt2",
+              "vt3",
+              "vb3",
+              "vb4",
+              "vt4",
+              "vt5",
+              "vb5",
+              "vb6",
+              "vt6",
+              "vt7",
+              "vb7",
+              "vb8",
+              "vt8",
+              "vt9",
+              "vb9"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "fill",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0.5,
+            "sheer": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "adUp",
+            "vector": [
+              "D",
+              "PL"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "lines"
+          },
+          {
+            "id": "adDn",
+            "vector": [
+              "A",
+              "AL"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "lines"
+          },
+          {
+            "id": "bcUp",
+            "vector": [
+              "C",
+              "BT"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "lines"
+          },
+          {
+            "id": "bcDn",
+            "vector": [
+              "B",
+              "BL"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "lines"
+          },
+          {
+            "id": "pAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "pDC",
+            "seg": [
+              "D",
+              "C"
+            ],
+            "arrows": 1,
+            "w": 5
+          },
+          {
+            "id": "rB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true,
+            "r": 44
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "B",
+              "C",
+              "D"
+            ],
+            "right": true,
+            "r": 44
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 15,
+            "ink": "warm"
+          },
+          {
+            "id": "lA",
+            "label": "A(-2,2)",
+            "at": "A",
+            "dir": "w",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(4,2)",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C(4,6)",
+            "at": "C",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D(0,6)",
+            "at": "D",
+            "dir": "w",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "\\text{they meet}",
+            "at": "P",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more set. The bottom and top are flat, both with slope zero, so that pair is parallel.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sCD"
+              ],
+              "at": "bottom",
+              "until": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slopes of }AB,\\,DC:\\ 0,\\,0",
+              "at": "One",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other two: one is upright, one has slope two. One goes straight up and the other does not, so their directions differ: they are not parallel. Follow them as full lines, and up here they meet.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{slope of }BC:\\text{ undefined}",
+              "at": "upright",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "upright",
+              "until": "slope"
+            },
+            {
+              "do": "highlight",
+              "target": "sDA",
+              "at": "slope",
+              "until": "Follow"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope of }AD=\\dfrac{4}{2}=2",
+              "at": "two",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "lines",
+              "at": "Follow",
+              "dur": 2.2
+            },
+            {
+              "do": "text",
+              "text": "Different directions: not parallel.",
+              "at": "differ"
+            },
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "meet"
+            },
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "meet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly one pair of parallel sides makes a trapezoid. Some books say at least one pair; this lesson and your practice problems use exactly one. Upright *B* *C* meets flat *A* *B* and flat *D* *C*, so there are two right angles, but a rectangle needs four.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "Exactly",
+              "until": "trapezoid"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Trapezoid: one parallel pair}",
+              "at": "trapezoid"
+            },
+            {
+              "do": "show",
+              "target": "fill",
+              "at": "trapezoid",
+              "dur": 0.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pAB",
+                "pDC"
+              ],
+              "at": "exactly",
+              "nth": 2,
+              "until": "Upright"
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "Upright",
+              "until": "flat"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sCD"
+              ],
+              "at": "flat",
+              "until": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rB",
+                "rC"
+              ],
+              "at": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.4,
+          -1.3,
+          6,
+          8.3
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "C": [
+            1,
+            7
+          ],
+          "D": [
+            -3,
+            4
+          ],
+          "hl0": [
+            -4,
+            -1
+          ],
+          "hr0": [
+            5,
+            -1
+          ],
+          "hl1": [
+            -4,
+            0
+          ],
+          "hr1": [
+            5,
+            0
+          ],
+          "hl2": [
+            -4,
+            1
+          ],
+          "hr2": [
+            5,
+            1
+          ],
+          "hl3": [
+            -4,
+            2
+          ],
+          "hr3": [
+            5,
+            2
+          ],
+          "hl4": [
+            -4,
+            3
+          ],
+          "hr4": [
+            5,
+            3
+          ],
+          "hl5": [
+            -4,
+            4
+          ],
+          "hr5": [
+            5,
+            4
+          ],
+          "hl6": [
+            -4,
+            5
+          ],
+          "hr6": [
+            5,
+            5
+          ],
+          "hl7": [
+            -4,
+            6
+          ],
+          "hr7": [
+            5,
+            6
+          ],
+          "hl8": [
+            -4,
+            7
+          ],
+          "hr8": [
+            5,
+            7
+          ],
+          "hl9": [
+            -4,
+            8
+          ],
+          "hr9": [
+            5,
+            8
+          ],
+          "vb0": [
+            -4,
+            -1
+          ],
+          "vt0": [
+            -4,
+            8
+          ],
+          "vb1": [
+            -3,
+            -1
+          ],
+          "vt1": [
+            -3,
+            8
+          ],
+          "vb2": [
+            -2,
+            -1
+          ],
+          "vt2": [
+            -2,
+            8
+          ],
+          "vb3": [
+            -1,
+            -1
+          ],
+          "vt3": [
+            -1,
+            8
+          ],
+          "vb4": [
+            0,
+            -1
+          ],
+          "vt4": [
+            0,
+            8
+          ],
+          "vb5": [
+            1,
+            -1
+          ],
+          "vt5": [
+            1,
+            8
+          ],
+          "vb6": [
+            2,
+            -1
+          ],
+          "vt6": [
+            2,
+            8
+          ],
+          "vb7": [
+            3,
+            -1
+          ],
+          "vt7": [
+            3,
+            8
+          ],
+          "vb8": [
+            4,
+            -1
+          ],
+          "vt8": [
+            4,
+            8
+          ],
+          "vb9": [
+            5,
+            -1
+          ],
+          "vt9": [
+            5,
+            8
+          ],
+          "P": [
+            0,
+            0
+          ],
+          "Q": [
+            4,
+            3
+          ],
+          "M": [
+            0.5,
+            3.5
+          ],
+          "Mt": [
+            -0.75,
+            4.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperH",
+            "poly": [
+              "hl0",
+              "hr0",
+              "hr1",
+              "hl1",
+              "hl2",
+              "hr2",
+              "hr3",
+              "hl3",
+              "hl4",
+              "hr4",
+              "hr5",
+              "hl5",
+              "hl6",
+              "hr6",
+              "hr7",
+              "hl7",
+              "hl8",
+              "hr8",
+              "hr9",
+              "hl9"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperV",
+            "poly": [
+              "vb0",
+              "vt0",
+              "vt1",
+              "vb1",
+              "vb2",
+              "vt2",
+              "vt3",
+              "vb3",
+              "vb4",
+              "vt4",
+              "vt5",
+              "vb5",
+              "vb6",
+              "vt6",
+              "vt7",
+              "vb7",
+              "vb8",
+              "vt8",
+              "vt9",
+              "vb9"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "fill",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0.5,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "AC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "BD",
+            "seg": [
+              "B",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "hAC",
+            "seg": [
+              "A",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "hMC",
+            "seg": [
+              "M",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "hBD",
+            "seg": [
+              "B",
+              "M"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "ticks": 2
+          },
+          {
+            "id": "hMD",
+            "seg": [
+              "M",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "ticks": 2
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "mP",
+            "dot": "P",
+            "r": 20,
+            "ink": "blue"
+          },
+          {
+            "id": "mQ",
+            "dot": "Q",
+            "r": 13,
+            "ink": "warm"
+          },
+          {
+            "id": "lA",
+            "label": "A(0,0)",
+            "at": "A",
+            "dir": "s",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(4,3)",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C(1,7)",
+            "at": "C",
+            "dir": "n",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D(-3,4)",
+            "at": "D",
+            "dir": "w",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lM",
+            "label": "\\left(\\tfrac12,\\,\\tfrac72\\right)",
+            "at": "Mt",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A different claim needs a different calculation. In our square, join opposite vertices: the diagonals. Do they cut each other in half?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Do the diagonals cut each other in half?"
+            },
+            {
+              "do": "term",
+              "word": "Diagonal",
+              "meaning": "A segment joining two opposite vertices."
+            },
+            {
+              "do": "draw",
+              "target": "AC",
+              "at": "join"
+            },
+            {
+              "do": "draw",
+              "target": "BD",
+              "at": "vertices"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The midpoint is halfway along a segment, halfway across and halfway up. So average the two *x* coordinates, and average the two *y* coordinates, as the formula says.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "M=\\left(\\tfrac{x_1+x_2}{2},\\,\\tfrac{y_1+y_2}{2}\\right)",
+              "label": "Midpoint: average the coordinates",
+              "at": "midpoint"
+            },
+            {
+              "do": "text",
+              "text": "Midpoint: halfway along.",
+              "at": "halfway"
+            },
+            {
+              "do": "highlight",
+              "target": "AC",
+              "at": "segment",
+              "until": "across"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lA",
+                "lC"
+              ],
+              "at": "average",
+              "until": "and",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dC"
+              ],
+              "at": "average",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "hAC",
+                "hMC"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "text",
+              "text": "Average the $x$'s; average the $y$'s.",
+              "at": "average"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *A* *C*: zero plus one, over two, is one half. Zero plus seven, over two, is seven halves.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "mP",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  0.5,
+                  3.5
+                ]
+              },
+              "at": "zero",
+              "dur": 3
+            },
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac{0+1}{2},\\,\\tfrac{0+7}{2}\\right)=\\left(\\tfrac12,\\,\\tfrac72\\right)",
+              "note": "\\text{midpoint of } AC",
+              "at": "half",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For *B* *D*: four plus negative three, over two, is one half. Three plus four, over two, is seven halves.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "mQ",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  0.5,
+                  3.5
+                ]
+              },
+              "at": "four",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac{4+(-3)}{2},\\,\\tfrac{3+4}{2}\\right)=\\left(\\tfrac12,\\,\\tfrac72\\right)",
+              "note": "\\text{midpoint of } BD",
+              "at": "half",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "lM",
+              "at": "halves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The very same point. So each diagonal passes through the middle of the other: the diagonals bisect each other.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "hAC",
+                "hMC"
+              ],
+              "at": "diagonal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hBD",
+                "hMD"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{The diagonals bisect each other}",
+              "at": "bisect"
+            },
+            {
+              "do": "highlight",
+              "target": "lM",
+              "at": "same",
+              "until": "diagonal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.4,
+          -1.3,
+          6,
+          8.3
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "C": [
+            1,
+            7
+          ],
+          "D": [
+            -3,
+            4
+          ],
+          "hl0": [
+            -4,
+            -1
+          ],
+          "hr0": [
+            5,
+            -1
+          ],
+          "hl1": [
+            -4,
+            0
+          ],
+          "hr1": [
+            5,
+            0
+          ],
+          "hl2": [
+            -4,
+            1
+          ],
+          "hr2": [
+            5,
+            1
+          ],
+          "hl3": [
+            -4,
+            2
+          ],
+          "hr3": [
+            5,
+            2
+          ],
+          "hl4": [
+            -4,
+            3
+          ],
+          "hr4": [
+            5,
+            3
+          ],
+          "hl5": [
+            -4,
+            4
+          ],
+          "hr5": [
+            5,
+            4
+          ],
+          "hl6": [
+            -4,
+            5
+          ],
+          "hr6": [
+            5,
+            5
+          ],
+          "hl7": [
+            -4,
+            6
+          ],
+          "hr7": [
+            5,
+            6
+          ],
+          "hl8": [
+            -4,
+            7
+          ],
+          "hr8": [
+            5,
+            7
+          ],
+          "hl9": [
+            -4,
+            8
+          ],
+          "hr9": [
+            5,
+            8
+          ],
+          "vb0": [
+            -4,
+            -1
+          ],
+          "vt0": [
+            -4,
+            8
+          ],
+          "vb1": [
+            -3,
+            -1
+          ],
+          "vt1": [
+            -3,
+            8
+          ],
+          "vb2": [
+            -2,
+            -1
+          ],
+          "vt2": [
+            -2,
+            8
+          ],
+          "vb3": [
+            -1,
+            -1
+          ],
+          "vt3": [
+            -1,
+            8
+          ],
+          "vb4": [
+            0,
+            -1
+          ],
+          "vt4": [
+            0,
+            8
+          ],
+          "vb5": [
+            1,
+            -1
+          ],
+          "vt5": [
+            1,
+            8
+          ],
+          "vb6": [
+            2,
+            -1
+          ],
+          "vt6": [
+            2,
+            8
+          ],
+          "vb7": [
+            3,
+            -1
+          ],
+          "vt7": [
+            3,
+            8
+          ],
+          "vb8": [
+            4,
+            -1
+          ],
+          "vt8": [
+            4,
+            8
+          ],
+          "vb9": [
+            5,
+            -1
+          ],
+          "vt9": [
+            5,
+            8
+          ],
+          "tA": [
+            0,
+            0
+          ],
+          "tB": [
+            4,
+            3
+          ],
+          "bA": [
+            0,
+            0
+          ],
+          "bB": [
+            4,
+            3
+          ],
+          "vA": [
+            0,
+            0
+          ],
+          "vD": [
+            -3,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "paperH",
+            "poly": [
+              "hl0",
+              "hr0",
+              "hr1",
+              "hl1",
+              "hl2",
+              "hr2",
+              "hr3",
+              "hl3",
+              "hl4",
+              "hr4",
+              "hr5",
+              "hl5",
+              "hl6",
+              "hr6",
+              "hr7",
+              "hl7",
+              "hl8",
+              "hr8",
+              "hr9",
+              "hl9"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "paperV",
+            "poly": [
+              "vb0",
+              "vt0",
+              "vt1",
+              "vb1",
+              "vb2",
+              "vt2",
+              "vt3",
+              "vb3",
+              "vb4",
+              "vt4",
+              "vt5",
+              "vb5",
+              "vb6",
+              "vt6",
+              "vt7",
+              "vb7",
+              "vb8",
+              "vt8",
+              "vt9",
+              "vb9"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "fill",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0.5,
+            "sheer": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "th",
+            "seg": [
+              "tA",
+              "tB"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "turner"
+          },
+          {
+            "id": "bh",
+            "seg": [
+              "bA",
+              "bB"
+            ],
+            "ink": "accent",
+            "w": 10,
+            "group": "slab"
+          },
+          {
+            "id": "vh",
+            "seg": [
+              "vA",
+              "vD"
+            ],
+            "ink": "violet",
+            "w": 10,
+            "group": "slad"
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 7
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "w": 7
+          },
+          {
+            "id": "sDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "w": 7
+          },
+          {
+            "id": "kAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.5
+            ],
+            "w": 7
+          },
+          {
+            "id": "kBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.5
+            ],
+            "w": 7
+          },
+          {
+            "id": "kCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.5
+            ],
+            "w": 7
+          },
+          {
+            "id": "kDA",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ticks": 1,
+            "tickAt": [
+              0.5
+            ],
+            "w": 7
+          },
+          {
+            "id": "rA",
+            "angle": [
+              "B",
+              "A",
+              "D"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "rB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "B",
+              "C",
+              "D"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 58
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A(0,0)",
+            "at": "A",
+            "dir": "s",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B(4,3)",
+            "at": "B",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C(1,7)",
+            "at": "C",
+            "dir": "n",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D(-3,4)",
+            "at": "D",
+            "dir": "w",
+            "size": "m",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to where we began. Turn *A* *B* a quarter turn, and *B* lands on *D*. Slide those sides across, and their ends meet at *C*. Equal sides, right angles: a square.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Choose the property. Then calculate it."
+            },
+            {
+              "do": "text",
+              "text": "One side, turned and slid."
+            },
+            {
+              "do": "show",
+              "target": "turner",
+              "dur": 0.2
+            },
+            {
+              "do": "turn",
+              "target": "turner",
+              "about": "A",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "sDA",
+              "at": "Slide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "slab",
+                "slad"
+              ],
+              "at": "Slide",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "slab",
+              "by": [
+                -3,
+                4
+              ],
+              "at": "Slide",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "slad",
+              "by": [
+                4,
+                3
+              ],
+              "at": "Slide",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sCD",
+                "sBC"
+              ],
+              "at": "Equal"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "turner",
+                "slab",
+                "slad"
+              ],
+              "at": "Equal"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kAB",
+                "kBC",
+                "kCD",
+                "kDA",
+                "rA",
+                "rB",
+                "rC",
+                "rD"
+              ],
+              "at": "Equal"
+            },
+            {
+              "do": "show",
+              "target": "fill",
+              "at": "square",
+              "dur": 0.8
+            },
+            {
+              "do": "text",
+              "text": "So it is a square.",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Equal slopes, or two upright sides, prove parallel. A product of negative one, or flat meeting upright, proves a right angle. Equal squared lengths prove equal sides. A shared midpoint proves two segments cut each other in half.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "parallel"
+            },
+            {
+              "do": "text",
+              "text": "Parallel: same slope or both upright",
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sCD"
+              ],
+              "at": "parallel",
+              "until": "product"
+            },
+            {
+              "do": "text",
+              "text": "Right angle: slopes multiply to $-1$, or flat meets upright",
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB",
+                "rC",
+                "rD"
+              ],
+              "at": "product",
+              "until": "flat"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB",
+                "rC",
+                "rD"
+              ],
+              "at": "flat",
+              "until": "Equal",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Equal sides: equal $\\text{across}^2+\\text{up}^2$",
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kAB",
+                "kBC",
+                "kCD",
+                "kDA"
+              ],
+              "at": "squared",
+              "until": "shared"
+            },
+            {
+              "do": "text",
+              "text": "Cut in half: same midpoint",
+              "at": "midpoint"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "dD"
+              ],
+              "at": "midpoint"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So choose the property you need to prove. Then let the coordinates show whether it is true, and why.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "sBC",
+                "sCD",
+                "sDA"
+              ],
+              "at": "property",
+              "until": "coordinates"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC",
+                "dD"
+              ],
+              "at": "coordinates"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
