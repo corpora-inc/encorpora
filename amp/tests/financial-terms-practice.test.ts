@@ -50,7 +50,7 @@ test("financial-terms-classify: card rows and college money are graded independe
       const labels = response.options.map((o) => o.label);
       assert.deepEqual(
         [...labels].sort(),
-        ["Grant", "Savings", "Student loan", "Work-study"],
+        ["Grant", "Savings", "Student loan", "Work study"],
       );
       assert.equal(new Set(labels).size, 4);
       const correct = response.options.find((o) => o.id === problem.answer)!;

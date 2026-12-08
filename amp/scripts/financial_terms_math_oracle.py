@@ -66,13 +66,13 @@ def solve_aid(public):
     options = response["options"]
     require(len(options) == 4, "Four kinds")
     require(
-        {o["label"] for o in options} == {"Student loan", "Work-study", "Savings", "Grant"},
+        {o["label"] for o in options} == {"Student loan", "Work study", "Savings", "Grant"},
         "The four kinds",
     )
     if "must repay" in prompt and "interest" in prompt:
         want = "Student loan"
     elif "part-time job" in prompt:
-        want = "Work-study"
+        want = "Work study"
     elif "sets aside money" in prompt:
         want = "Savings"
     elif "does not repay" in prompt and "little income" in prompt:
@@ -160,7 +160,7 @@ def self_test():
         "response": {
             "kind": "choice",
             "options": [
-                {"id": "option-a", "label": "Work-study"},
+                {"id": "option-a", "label": "Work study"},
                 {"id": "option-b", "label": "Student loan"},
                 {"id": "option-c", "label": "Savings"},
                 {"id": "option-d", "label": "Grant"},

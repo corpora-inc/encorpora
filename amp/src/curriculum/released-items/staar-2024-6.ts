@@ -463,7 +463,7 @@ export const staar2024Grade6 = defineLedger(
       status: "covered",
       templateIds: ["financial-terms-classify"],
       limitations:
-        "financial-terms-classify chooses among a student loan, work-study, savings and a grant for one description of money for college. The loan is money that must be repaid with interest.",
+        "financial-terms-classify chooses among a student loan, work study, savings and a grant for one description of money for college. The loan is money that must be repaid with interest.",
     },
   ],
 );

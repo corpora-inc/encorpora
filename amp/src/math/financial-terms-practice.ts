@@ -27,7 +27,7 @@ export const financialTermsTemplate: TemplateMetadata = {
     loan: "loan",
   },
   description:
-    "Mark each statement as a debit card or a credit card, and choose whether money for college is a student loan, work-study, savings or a grant.",
+    "Mark each statement as a debit card or a credit card, and choose whether money for college is a student loan, work study, savings or a grant.",
 };
 
 const taskAxis = defineAxis("task", ["cards", "aid"] as const, {
@@ -126,10 +126,10 @@ function cardProblem(seed: string): GeneratedProblem {
   });
 }
 
-type AidKind = "Student loan" | "Work-study" | "Savings" | "Grant";
+type AidKind = "Student loan" | "Work study" | "Savings" | "Grant";
 const AID_KINDS: readonly AidKind[] = [
   "Student loan",
-  "Work-study",
+  "Work study",
   "Savings",
   "Grant",
 ];
@@ -146,10 +146,10 @@ const AID: readonly {
     why: "Money for college that must be repaid, with interest on the unpaid part, is a student loan.",
   },
   {
-    kind: "Work-study",
+    kind: "Work study",
     prompt:
       "The college arranges a part-time job for Mateo. The pay from that job helps him cover college costs. Which kind of money is this?",
-    why: "Pay from a part-time job the college arranges is work-study. It is earned, not borrowed.",
+    why: "Pay from a part-time job the college arranges is work study. It is earned, not borrowed.",
   },
   {
     kind: "Savings",
@@ -168,8 +168,8 @@ const AID: readonly {
 const aidSlip = (correct: AidKind, picked: AidKind): string => {
   if (picked === "Student loan")
     return "A student loan must be repaid, and interest can be added. That is not what this money does.";
-  if (picked === "Work-study")
-    return "Work-study is pay from a job the college arranges. This money is not pay from a job.";
+  if (picked === "Work study")
+    return "Work study is pay from a job the college arranges. This money is not pay from a job.";
   if (picked === "Savings")
     return "Savings is money set aside from what a person already has. This money is not that.";
   if (picked === "Grant" && correct === "Student loan")
@@ -193,7 +193,7 @@ function aidProblem(seed: string): GeneratedProblem {
       `The other kinds do not fit. ${AID_KINDS.filter((kind) => kind !== item.kind)
         .map((kind) => aidSlip(item.kind, kind))
         .join(" ")}`,
-      `This money is ${item.kind === "Work-study" || item.kind === "Savings" ? item.kind.toLowerCase() : `a ${item.kind.toLowerCase()}`}.`,
+      `This money is ${item.kind === "Work study" || item.kind === "Savings" ? item.kind.toLowerCase() : `a ${item.kind.toLowerCase()}`}.`,
     ],
     choices: options(item.kind, wrong),
   });
