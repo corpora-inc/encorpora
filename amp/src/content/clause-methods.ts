@@ -1,4 +1,5 @@
 import type { ProblemMethod } from "./problem-lessons";
+import { advancedAlgebraGapMethods } from "./advanced-algebra-gap-methods";
 import { circleGapMethods } from "./circle-gap-methods";
 import { rightTriangleTestMethods } from "./right-triangle-test-methods";
 
@@ -247,6 +248,7 @@ for (const key of [
 ])
   rows[key] = construction;
 export const clauseMethods: Record<string, ProblemMethod> = {
+  ...advancedAlgebraGapMethods,
   ...circleGapMethods,
   ...rightTriangleTestMethods,
   ...Object.fromEntries(

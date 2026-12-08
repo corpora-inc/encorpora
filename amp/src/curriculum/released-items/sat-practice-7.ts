@@ -235,10 +235,9 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["nonlinear.absolute"],
       demand:
         "Evaluate an absolute-value function and solve the resulting absolute-value equation for an input",
-      status: "partial",
+      status: "covered",
       templateIds: ["absolute-value-transformed-equation"],
-      limitations:
-        "Template solves a stated absolute-value equation; item first sets it up from function notation and a difference of outputs.",
+      limitations: "",
     },
     {
       section: "Math module 1",

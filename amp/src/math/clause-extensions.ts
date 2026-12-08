@@ -1,4 +1,5 @@
 import type { TemplateMetadata } from "./contracts";
+import { advancedAlgebraGapProblem, withAdvancedAlgebraGapMetadata } from "./advanced-algebra-gap-variants";
 import {
   beforeCircleGapMetadata,
   circleGapProblem,
@@ -58,13 +59,15 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
         description: `${meta.description} Also practices ${extension.variants.join(", ").replaceAll("-", " ")}.`,
       }
     : meta;
-  return withCircleGapMetadata(extended);
+  return withAdvancedAlgebraGapMetadata(withCircleGapMetadata(extended));
 }
 export function clauseProblem(
   meta: TemplateMetadata,
   seed: string,
   force?: string,
 ) {
+  const algebraGap = advancedAlgebraGapProblem(meta, seed, force);
+  if (algebraGap) return algebraGap;
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];
