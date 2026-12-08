@@ -545,10 +545,9 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["transformation.identify"],
       demand:
         "Choose the reflection and translation that map one graphed pentagon onto another",
-      status: "partial",
+      status: "covered",
       templateIds: ["transformation-sequence-mapping"],
-      limitations:
-        "transformation-sequence-mapping maps triangles given by listed vertices; reading graphed pentagons is not practiced.",
+      limitations: "",
     },
     {
       section: "Session 2",

@@ -11,6 +11,13 @@ type MethodRow = [
   watch: string,
 ];
 const rows: Record<string, MethodRow> = {
+  "graphed-pentagon": [
+    "Find a reflection and translation that map all five labeled corners.",
+    "A reflection flips a figure across an axis. A translation then shifts every point by the same horizontal and vertical amounts.",
+    "Read one original vertex and its primed image from the grid. Reflect the original across a proposed axis.",
+    "Subtract the reflected coordinates from the final coordinates to find the shift. Check that shift on all five vertices.",
+    "Matching one point is not enough. Reversing the order changes the shift perpendicular to the mirror.",
+  ],
   "drawn-outline": [
     "Find an outline that matches itself after less than a full turn.",
     "A rotation turns every point around one center. A shape has rotational symmetry when a nonzero turn smaller than 360° puts its entire boundary back in place.",

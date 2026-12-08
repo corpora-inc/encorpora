@@ -17,6 +17,7 @@ def plain(text):
 def handles(public):
     return ((public['templateId'] == 'transformation-image' and public['response']['kind'] in ('structured-work', 'figure-choice'))
             or (public['templateId'] == 'mcas-rotational-symmetry' and public['response']['kind'] == 'figure-choice')
+            or (public['templateId'] == 'transformation-sequence-mapping' and 'pentagon' in public['prompt'])
             or (public['templateId'] == 'dilation-measure'
             and plain(public['prompt']).startswith('Triangles ABC and ADE have coordinates')))
 
@@ -60,6 +61,24 @@ def rotation_shifts(points):
 
 def solve(public):
     text = plain(public['prompt'])
+    if public['templateId'] == 'transformation-sequence-mapping':
+        g = next(e for e in public['figure']['scene']['elements'] if e['type'] == 'graph')
+        pts = {plain(p['label']): (p['x'], p['y']) for p in g['points']}
+        original = [pts[n] for n in 'ABCDE']
+        target = [pts[n+"'"] for n in 'ABCDE']
+        maps, correct = [], []
+        for option in public['response']['options']:
+            label = plain(option['label']).lower()
+            axis = re.search(r'over the ([xy])-axis', label)[1]
+            dx, dy = map(int, re.search(r'\\langle (-?\d+),(-?\d+)\\rangle', label).groups())
+            sx, sy = (-1, 1) if axis == 'y' else (1, -1)
+            tx, ty = (sx*dx, sy*dy) if label.startswith('translate') else (dx, dy)
+            maps.append((sx, sy, tx, ty))
+            if [(sx*x+tx, sy*y+ty) for x, y in original] == target:
+                correct.append(option['id'])
+        require(len(set(maps)) == 4 and len(correct) == 1, 'Four distinct affine maps; exactly one matches all vertices')
+        require(not rotation_shifts(original), 'Pentagon has no rotational symmetry')
+        return correct[0]
     if public['response']['kind'] == 'figure-choice':
         if public['templateId'] == 'mcas-rotational-symmetry':
             correct = [o['id'] for o in public['response']['options']

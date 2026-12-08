@@ -157,6 +157,43 @@ export function composeCoordinates(r: Random): ClauseSurface {
   throw new Error("Could not construct bounded triangle images");
 }
 
+export function pentagonSequence(r: Random): ClauseSurface {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const quarter = r(0, 3), offset: Pt = [r(-4, 3), r(-4, 3)];
+    const base = pick(r, [
+      [[0,0],[4,0],[5,2],[2,5],[0,3]],
+      [[0,0],[5,0],[2,2],[4,5],[0,4]],
+    ] as Pt[][]);
+    const original = base.map(p => add(turn(p, quarter), offset));
+    if (original.some(p => p.some(x => Math.abs(x) > 8))) continue;
+    const axis = pick(r, ["x", "y"] as const), shift: Pt = [r(-10, 10), r(-10, 10)];
+    // A nonzero perpendicular component makes the reversed order distinct.
+    if (!shift[axis === "y" ? 0 : 1]) continue;
+    const image = original.map(p => add(reflect(p, axis), shift));
+    if (image.some(p => p.some(x => Math.abs(x) > 20))) continue;
+    // Separate polygons and labels so the correspondence is readable.
+    const extent = (pts: Pt[], j: number) => [Math.min(...pts.map(p => p[j]!)), Math.max(...pts.map(p => p[j]!))];
+    if (![0, 1].some(j => { const a = extent(original, j), b = extent(image, j); return a[1]! + 2 <= b[0]! || b[1]! + 2 <= a[0]!; })) continue;
+    const text = (mirror: "x" | "y", vector: Pt, reverse = false) => {
+      const flip = `Reflect over the $${mirror}$-axis`, slide = `translate by $\\langle ${vector.join(",")}\\rangle$`;
+      return reverse ? `${slide[0]!.toUpperCase()}${slide.slice(1)}, then ${flip.toLowerCase()}.` : `${flip}, then ${slide}.`;
+    };
+    const wrongShift: Pt = axis === "y" ? [shift[0], shift[1] ? -shift[1] : shift[0]] : [shift[0] ? -shift[0] : shift[1], shift[1]];
+    const correct = text(axis, shift), wrong = [text(axis === "x" ? "y" : "x", shift), text(axis, wrongShift), text(axis, shift, true)];
+    const p = choice(r, "Which sequence maps every vertex of pentagon $ABCDE$ to its primed partner in $A′B′C′D′E′$ on the grid?",
+      correct, wrong,
+      [`Reflect over the $${axis}$-axis. Vertex $A(${original[0]!.join(",")})$ becomes $(${reflect(original[0]!, axis).join(",")})$.`,
+        `Its final location is $A′(${image[0]!.join(",")})$, so the remaining shift is $\\langle ${shift.join(",")}\\rangle$.`,
+        `Applying those same two steps to every vertex gives ${named(image, ["A′", "B′", "C′", "D′", "E′"])}.`,
+        "The order matters: a reflection reverses the translation component perpendicular to its mirror when the translation happens first."],
+      "Read the positions of A and A′. Try reflecting A across an axis, then count the horizontal and vertical shifts still needed.", coordinateFigure(original, image));
+    const feedback = ["The other axis changes the wrong coordinate sign. Check a second vertex as well as A.", "The shift along the mirror uses the wrong sign or vector component. Read both horizontal and vertical displacements.", "Translating first reverses one shift when the reflection follows. Apply the steps in their stated order."];
+    if (p.response.kind === "choice") p.choiceFeedback = Object.fromEntries(p.response.options.filter(o => o.id !== p.answer).map(o => [o.id, feedback[wrong.indexOf(o.label)]!]));
+    return p;
+  }
+  throw new Error("Could not construct separated pentagons");
+}
+
 export function parameterCoordinateAngles(r: Random): ClauseSurface {
   const center: Pt = [r(-12, 12), r(-12, 12)];
   const a = r(2, 12), quarter = r(0, 3);
@@ -196,5 +233,9 @@ export const transformationGapExtensions: Record<string, ClauseExtension> = {
   "mcas-rotational-symmetry": {
     axisId: "task", variants: ["drawn-outline"],
     capability: "figure-choice-v1", build: drawnSymmetry,
+  },
+  "transformation-sequence-mapping": {
+    axisId: "task", variants: ["graphed-pentagon"],
+    capability: "single-choice-v1", build: pentagonSequence,
   },
 };
