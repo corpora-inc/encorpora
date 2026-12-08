@@ -14,11 +14,7 @@ import {
   defineAxis,
   surfaceStream,
 } from "./variation/axes";
-import {
-  asScene,
-  circleTenths,
-  gridSet,
-} from "./decimal-grid-scenes";
+import { asScene, circleTenths, gridSet } from "./decimal-grid-scenes";
 import { decimal, fixed } from "./decimal-models";
 
 /** Below one is the legacy surface. Above one reaches 2 3/10 = 2.30. */

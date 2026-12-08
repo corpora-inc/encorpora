@@ -568,7 +568,10 @@ function numeralToWords(r: Random): Built {
     variant: "numeral-to-words",
     prompt: `How is ${text} written in words?`,
     answer: "",
-    hint: "Say the whole-number part, then say “and” for the decimal point. Then say the digits after the point as one number, with the name of the last place.",
+    hint:
+      whole === 0
+        ? `Find the last place of ${text}. There are no wholes, so say the digits after the point as one number, with the name of that place.`
+        : `Find the last place of ${text}. Say the whole-number part, then say “and” for the decimal point. Then say the digits after the point as one number, with the name of that place.`,
     explanation: [
       `${text} has ${places === 1 ? "one digit" : "two digits"} after the decimal point, so the last place is ${places === 1 ? "tenths" : "hundredths"}.`,
       `${whole === 0 ? "There are no wholes, so the words start after the point." : `The whole part is ${below100(whole)}.`} The digits after the point are ${below100(count)} ${count === 1 ? correctPlace : `${correctPlace}s`}.`,
