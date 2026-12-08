@@ -16,6 +16,7 @@ import transformation_gap_math_oracle as transformation_gap
 
 from function_behavior_math_oracle import evaluate as expression_value
 import right_triangle_test_oracle
+import structure_test_oracle
 import exponential_period_rate_oracle
 import fractional_expression_pair_oracle
 
@@ -235,6 +236,8 @@ MARKERS = {
 
 
 def recognizes(public):
+    if structure_test_oracle.handles(public):
+        return True
     if fractional_expression_pair_oracle.handles(public):
         return True
     if exponential_period_rate_oracle.handles(public):
@@ -249,6 +252,8 @@ def recognizes(public):
 
 
 def solve(public):
+    if structure_test_oracle.handles(public):
+        return structure_test_oracle.solve(public)
     if fractional_expression_pair_oracle.handles(public):
         return fractional_expression_pair_oracle.solve(public)
     if exponential_period_rate_oracle.handles(public):
@@ -886,6 +891,8 @@ def check_proof_geometry(public):
 
 
 def review_problem(problem):
+    if structure_test_oracle.handles(problem['public']):
+        return structure_test_oracle.review_problem(problem)
     if fractional_expression_pair_oracle.handles(problem['public']):
         return fractional_expression_pair_oracle.review_problem(problem)
     if exponential_period_rate_oracle.handles(problem['public']):

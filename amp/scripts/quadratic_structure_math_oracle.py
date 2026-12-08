@@ -413,12 +413,18 @@ SOLVERS = {
 
 
 def solve_quadratic_structure(public):
+    import structure_test_oracle as structure_test
+    if structure_test.handles(public):
+        return structure_test.solve(public)
     require(public['templateId'] in SOLVERS, 'Not a quadratic-structure template')
     # Formulas in the prompt are typeset; read them as text.
     return SOLVERS[public['templateId']]({**public, 'prompt': untex(public['prompt'])})
 
 
 def review_problem(problem):
+    import structure_test_oracle as structure_test
+    if structure_test.handles(problem['public']):
+        return structure_test.review_problem(problem)
     public = problem['public']
     template = public['templateId']
     answer = solve_quadratic_structure(public)

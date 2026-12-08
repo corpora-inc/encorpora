@@ -248,10 +248,10 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["exponential.form"],
       demand:
         "Choose which equivalent exponential form shows the value at zero as its coefficient",
-      status: "partial",
-      templateIds: ["structure-meaning", "exponential-time-scale"],
+      status: "covered",
+      templateIds: ["structure-meaning"],
       limitations:
-        "Templates interpret the coefficient of a standard form or rewrite time scales; none evaluates horizontally shifted exponents to compare forms.",
+        "The initial-value-visible task compares four exactly equivalent shifted-exponent rules and selects the coefficient that displays the value at zero.",
     },
     {
       section: "Math module 1",

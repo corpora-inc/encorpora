@@ -5,6 +5,7 @@ import test from "node:test";
 import katex from "katex";
 import { clauseProblem } from "../src/math/clause-extensions";
 import { expandPair } from "../src/math/fractional-expression-pair-clauses";
+import { initialValueRules } from "../src/math/structure-test-clauses";
 import {
   exponentialPeriodRate,
   exponentialPeriodTasks,
@@ -79,7 +80,19 @@ test("fractional pair acceptance distributes and collects exact coefficients", (
   assert.equal(expanded.simplified, "7x + 9");
 });
 
+test("initial-value acceptance compares equivalent shifted rules", () => {
+  assert.deepEqual(
+    initialValueRules(40, 2, 1, [-1, 0, 1, 2]).map((r) => r.coefficient),
+    ["20", "40", "80", "160"],
+  );
+});
+
 const suites = [
+  {
+    id: "structure-meaning",
+    tasks: ["initial-value-visible"],
+    oracle: "structure_test_oracle",
+  },
   {
     id: "equivalent-expressions-check",
     tasks: ["fractional-expression-pairs"],
