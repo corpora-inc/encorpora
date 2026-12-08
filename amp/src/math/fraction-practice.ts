@@ -24,6 +24,7 @@ import {
   multiplierStory,
   renameStory,
 } from "./story-kit/fractions.js";
+import { unlikeModelsProblem } from "./unlike-fraction-models.js";
 
 /** Grade-4 denominator range. Legacy keeps the old 2, 3, 4, 6, 8 draw. */
 export const fractionDenominatorAxes = {
@@ -89,6 +90,7 @@ const CLAUSE_VERSION: Record<string, number> = {
   "whole-unit-groups": 2,
   "fraction-group-count": 2,
   "fraction-of-quantity": 2,
+  "unlike-fraction-difference": 2,
 };
 const REPRINT_V1 = new Set([
   "equivalent-numerator",
@@ -270,6 +272,8 @@ export function generateFractionPracticeProblem(
     throw new Error("Seed must contain 1–128 characters");
   const clause = clauseProblem(templateId, seed, template);
   if (clause) return clause;
+  const models = unlikeModelsProblem(templateId, seed, template);
+  if (models) return models;
   const r = random(templateId, seed),
     choose = (xs: readonly number[]) => xs[r(0, xs.length - 1)]!;
   const denomAxes = DENOM_AXIS_IDS.has(templateId)
