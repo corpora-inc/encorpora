@@ -410,7 +410,9 @@ test("automatic mail keeps its copy rules", () => {
       (/-progress-/.test(id) && !id.endsWith("-paying"));
     if (!priced) assert.doesNotMatch(all, /\$|price|per month|per year/i, id);
     // No contrast lines and no hype in the newer notes.
-    if (/-(progress|trial-end|come-back|quiet-workbook|after-trial)-/.test(id)) {
+    if (
+      /-(progress|trial-end|come-back|quiet-workbook|after-trial)-/.test(id)
+    ) {
       assert.doesNotMatch(all, /!/, id);
       assert.doesNotMatch(all, /\b(isn’t|doesn’t|don’t|not)\b/i, id);
       assert.doesNotMatch(all, /\bClever\b/, id);

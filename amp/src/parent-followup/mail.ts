@@ -1052,7 +1052,7 @@ function quietWorkbook(
     subject,
     preheader: opening,
     hero: {
-      kicker: "Workbooks",
+      kicker: "Print at home",
       title: subject,
       body: [greeting(content.firstName), opening],
     },
@@ -1121,7 +1121,7 @@ function afterTrial(
     : [
         "Open Choose a plan.",
         "Pick a year or a month.",
-        "Continue to Stripe and pay by card. You come back to AMP right after.",
+        "Continue to Stripe and pay by card. You return to AMP right after.",
         `Practice picks up right where ${who.name} stopped.`,
       ];
   return {
@@ -1145,8 +1145,8 @@ function afterTrial(
             ...(guide
               ? [
                   {
-                    link: { label: `The ${funds.name} guide`, url: guide },
-                    lead: `Every step, in the ${funds.name} guide:`,
+                    link: { label: `Read the ${funds.name} guide`, url: guide },
+                    lead: `Every step is in the ${funds.name} guide on corpora.inc.`,
                   },
                 ]
               : []),
