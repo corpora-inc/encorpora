@@ -294,8 +294,8 @@ export const digitRatioAxes = {
 } as const;
 type RatioSurface = (typeof digitRatioAxes.surface.values)[number];
 
-/** A multiple of `unit` is already rounded. Nudge it on a new surface only,
- * using the surface stream so the content draw stays put. */
+/** A multiple of `unit` is already rounded. Nudge it using the surface stream
+ * so the content draw stays put. */
 function offMultiple(
   templateId: string,
   seed: string,
@@ -320,8 +320,15 @@ function roundWording(
   unit: number,
   name: string,
   lookPlace: string,
+  /** Keep a bare multiple only for the stored as-drawn sentence and for
+   * versions before 3. A named place at version 3 would otherwise mark a
+   * copied prompt number correct. */
+  keepBareMultiple = true,
 ): { n: number; prompt: string; hint: string } {
-  const value = surface === "bare" ? n : offMultiple(templateId, seed, n, unit);
+  const value =
+    surface === "bare" && keepBareMultiple
+      ? n
+      : offMultiple(templateId, seed, n, unit);
   const shown = formatWhole(value);
   const digit = Math.floor(value / (unit / 10)) % 10;
   const bareHint = `In ${shown}, look at the ${lookPlace} digit, ${digit}: 5 or more rounds up; less rounds down.`;
@@ -715,6 +722,7 @@ function numberSenseProblem(
           unit,
           name,
           placeName[place - 1]!,
+          (generatingVersion() ?? 3) < 3,
         );
         prompt = worded.prompt;
         answer = String(roundTo(worded.n, unit));
@@ -756,6 +764,7 @@ function numberSenseProblem(
         unit,
         name,
         placeName[place - 1]!,
+        placeAxis === "as-drawn" || (generatingVersion() ?? 3) < 3,
       );
       prompt = worded.prompt;
       answer = String(roundTo(worded.n, unit));

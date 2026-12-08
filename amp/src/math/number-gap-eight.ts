@@ -450,6 +450,7 @@ function sevenDigitRound(
     n = Math.floor(n / unit) * unit + digit * below + (lower % below);
     if (n < 1_000_000 || n > 9_999_999) continue;
     const answer = roundTo(n, unit);
+    if (answer === n) continue;
     const coarser = unit === 10_000 ? 100_000 : 1_000_000;
     const finer = unit / 10;
     if (roundTo(n, coarser) === answer) continue;
@@ -915,7 +916,9 @@ function twoModels(
     explanation: [
       `Each bar is one whole cut into ${piece}, so both models count the same size of part.`,
       `The first bar has ${count(a, "shaded part")} and the second has ${count(c, "shaded part")}.`,
-      `${a} − ${c} = ${diff}, so the difference is ${diff}/${b}${answer === `${diff}/${b}` ? "" : `, which is ${answer}`}.`,
+      answer === `${diff}/${b}`
+        ? `${a} − ${c} = ${diff}, so the difference is ${answer}.`
+        : `${a} − ${c} = ${diff}, so the difference is ${count(diff, "part")} out of ${b}, which is ${answer}.`,
     ],
     figure: { kind: "scene", scene: barPair(b, a, c) },
   });
