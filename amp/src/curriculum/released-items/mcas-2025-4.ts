@@ -280,7 +280,7 @@ export const mcasGrade4 = defineLedger(
       status: "covered",
       templateIds: ["tenths-as-hundredths"],
       limitations:
-        "tenths-as-hundredths writes a two-place decimal as a count of hundredths by fraction entry; the choices are fractions.",
+        "tenths-as-hundredths chooses the fraction of hundredths equal to a two-place decimal, against tenths, wholes and one digit over the other.",
     },
     {
       section: "Session 2",

@@ -65,12 +65,16 @@ def solve_decimal(public):
         require(1 <= figure['shaded'] <= 99, 'Shaded hundredths')
         return Fraction(figure['shaded'], 100)
     if template == 'tenths-as-hundredths':
-        hundredths = re.fullmatch(r'Write (0\.(\d)(\d)) as a fraction\.', prompt)
+        hundredths = re.fullmatch(r'Which fraction is equal to (0\.\d(\d))\?', prompt)
         if hundredths:
-            text, a, b = hundredths[1], int(hundredths[2]), int(hundredths[3])
-            require(b != 0, 'A two-place decimal needs a nonzero hundredths digit')
-            require(value(text) == Fraction(10 * a + b, 100), 'Hundredths value')
-            return Fraction(10 * a + b, 100)
+            require(hundredths[2] != '0', 'A two-place decimal needs a nonzero hundredths digit')
+            target = value(hundredths[1])
+            options = public['response']['options']
+            require(len(options) == 4 and len({o['label'] for o in options}) == 4, 'Four distinct fraction choices')
+            hits = [o['id'] for o in options
+                    if re.fullmatch(r'\d+/\d+', o['label']) and Fraction(o['label']) == target]
+            require(len(hits) == 1, 'Exactly one fraction equals the decimal')
+            return hits[0]
         above = re.search(r'(\d+) (\d+)/10 = (\d+) □/100\. What number belongs in the box\?$', prompt)
         if above:
             whole, tenths, shown = map(int, above.groups())
@@ -106,13 +110,12 @@ def solve_decimal(public):
     if template == 'compare-decimals-thousandths':
         return compare(public, 3)
     if template == 'decimal-digit-value':
-        named = re.fullmatch(r'Which digit is in the (tenths|hundredths|thousandths) place of (\d\.\d{3})\?', prompt)
+        named = re.fullmatch(r'Which digit is in the (tenths|hundredths|thousandths) place of (\d{1,2})\.(\d{3})\?', prompt)
         if named:
-            place, number = named.groups()
-            index = {'tenths': 2, 'hundredths': 3, 'thousandths': 4}[place]
-            digits = number.replace('.', '')
-            require(len(set(digits)) == 4 and '0' not in digits, 'Four distinct nonzero digits')
-            return int(number[index])
+            place, whole, decimals = named.groups()
+            digits = whole + decimals
+            require(len(set(digits)) == len(digits) and '0' not in digits, 'Distinct nonzero digits')
+            return int(decimals[{'tenths': 0, 'hundredths': 1, 'thousandths': 2}[place]])
         number, digit = match(r'In (\d\.\d{3}), what is the value of the digit (\d)\?', prompt)
         require(number.count(digit) == 1, 'The digit must name one place')
         position = number.index(digit)
@@ -191,8 +194,12 @@ def review_decimal_fixtures():
     cases = [
         ({'templateId': 'decimal-grid-read', 'prompt': 'The large square is one whole, cut into 100 equal squares. What decimal names the shaded part?',
           'figure': {'kind': 'decimal-grid', 'unit': 'hundredths', 'shaded': 47}}, Fraction(47, 100)),
-        ({'templateId': 'tenths-as-hundredths', 'prompt': 'Write 0.37 as a fraction.'}, Fraction(37, 100)),
-        ({'templateId': 'tenths-as-hundredths', 'prompt': 'Write 0.07 as a fraction.'}, Fraction(7, 100)),
+        ({'templateId': 'tenths-as-hundredths', 'prompt': 'Which fraction is equal to 0.37?', 'response': {'kind': 'choice', 'options': [
+            {'id': 'option-a', 'label': '37/10'}, {'id': 'option-b', 'label': '3/7'},
+            {'id': 'option-c', 'label': '37/100'}, {'id': 'option-d', 'label': '37/1'}]}}, 'option-c'),
+        ({'templateId': 'tenths-as-hundredths', 'prompt': 'Which fraction is equal to 0.07?', 'response': {'kind': 'choice', 'options': [
+            {'id': 'option-a', 'label': '7/100'}, {'id': 'option-b', 'label': '7/1000'},
+            {'id': 'option-c', 'label': '7/10'}, {'id': 'option-d', 'label': '7/1'}]}}, 'option-a'),
         ({'templateId': 'tenths-as-hundredths', 'prompt': '3/10 + 5/100 = □/100. What number belongs in the box?'}, 35),
         ({'templateId': 'tenths-as-hundredths', 'prompt': '2 3/10 = 2 □/100. What number belongs in the box?'}, 30),
         ({'templateId': 'tenths-as-hundredths', 'prompt': 'What is 2 3/10 + 0/100 written as a decimal?'}, Fraction(23, 10)),
@@ -205,6 +212,7 @@ def review_decimal_fixtures():
           'figure': chart([{'ones': 0, 'decimals': '3'}, {'ones': 0, 'decimals': '299'}], 3)}, Fraction(299, 1000)),
         ({'templateId': 'decimal-digit-value', 'prompt': 'In 3.615, what is the value of the digit 1?'}, Fraction(1, 100)),
         ({'templateId': 'decimal-digit-value', 'prompt': 'Which digit is in the tenths place of 7.384?'}, 3),
+        ({'templateId': 'decimal-digit-value', 'prompt': 'Which digit is in the tenths place of 35.716?'}, 7),
         ({'templateId': 'expanded-decimal', 'prompt': 'What decimal is 3 × 1 + 6 × 1/10 + 8 × 1/1000?'}, Fraction(3608, 1000)),
         ({'templateId': 'round-decimal', 'prompt': 'Round 2.35 to the nearest tenth.'}, Fraction(24, 10)),
         ({'templateId': 'round-decimal', 'prompt': 'Round 9.6 to the nearest whole number.'}, 10),
@@ -218,8 +226,10 @@ def review_decimal_fixtures():
     for public, expected in cases:
         require(solve_decimal(public) == expected, f'Decimal fixture {public["prompt"]!r}')
     rejected = [
-        {'templateId': 'tenths-as-hundredths', 'prompt': 'Write 0.30 as a fraction.'},
-        {'templateId': 'tenths-as-hundredths', 'prompt': 'Write 1.37 as a fraction.'},
+        {'templateId': 'tenths-as-hundredths', 'prompt': 'Which fraction is equal to 0.30?', 'response': {'kind': 'choice', 'options': []}},
+        {'templateId': 'tenths-as-hundredths', 'prompt': 'Which fraction is equal to 0.37?', 'response': {'kind': 'choice', 'options': [
+            {'id': 'option-a', 'label': '37/100'}, {'id': 'option-b', 'label': '74/200'},
+            {'id': 'option-c', 'label': '37/10'}, {'id': 'option-d', 'label': '37/1'}]}},
         {'templateId': 'decimal-digit-value', 'prompt': 'In 3.313, what is the value of the digit 3?'},
         {'templateId': 'decimal-digit-value', 'prompt': 'Which digit is in the tenths place of 7.784?'},
         {'templateId': 'compare-decimals-hundredths', 'prompt': 'Which is greater: 0.5 or 0.50? Enter that decimal.',
