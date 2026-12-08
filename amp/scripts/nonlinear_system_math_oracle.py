@@ -225,7 +225,108 @@ def _tangent_answer(prompt):
     return height
 
 
+def _F(value):
+    return Q(value).limit_denominator(64)
+
+
+def _tex_number(text):
+    text = text.replace('−', '-').replace(' ', '')
+    frac = re.fullmatch(r'(-?)\\frac\{(\d+)\}\{(\d+)\}', text)
+    if frac:
+        sign = -1 if frac[1] else 1
+        return Q(sign * int(frac[2]), int(frac[3]))
+    return Q(text)
+
+
+def _option_point(label):
+    body = label.replace('−', '-').replace('$', '')
+    matched = re.fullmatch(r'\\left\((.+),(.+)\\right\)', body.replace(' ', ''))
+    require(matched is not None, 'Unreadable ordered pair')
+    return _tex_number(matched[1]), _tex_number(matched[2])
+
+
+def _curve_points(fn, line):
+    """Intersections of one curve with y = line[0] + line[1] x."""
+    b0, b1 = line
+    if fn['f'] == 'abs':
+        s, h, k = _F(fn['a']), _F(fn.get('h', 0)), _F(fn.get('k', 0))
+        points = []
+        # Right: s(x - h) + k = b1 x + b0, with x >= h.
+        denom = s - b1
+        rhs = b0 - k + s * h
+        if denom == 0:
+            require(rhs != 0, 'The line contains an arm of the absolute-value graph')
+        else:
+            x = rhs / denom
+            if x >= h:
+                points.append((x, b1 * x + b0))
+        # Left: s(h - x) + k = b1 x + b0
+        denom = s + b1
+        rhs = s * h + k - b0
+        if denom == 0:
+            require(rhs != 0, 'The line contains an arm of the absolute-value graph')
+        else:
+            x = rhs / denom
+            if x <= h and all(px != x for px, _py in points):
+                points.append((x, b1 * x + b0))
+        return sorted(points, key=lambda p: (p[0], p[1]))
+    require(fn['f'] == 'poly', 'Expected a polynomial curve')
+    coef = [_F(c) for c in fn['c']]
+    while len(coef) < 3:
+        coef.append(Q(0))
+    # coef low to high, minus the line
+    c = coef[0] - b0
+    b = coef[1] - b1
+    a = coef[2]
+    require(a != 0, 'Expected a parabola')
+    root = _rational_sqrt(b * b - 4 * a * c)
+    xs = sorted({(-b - root) / (2 * a), (-b + root) / (2 * a)})
+    return [(x, b1 * x + b0) for x in xs]
+
+
+def _read_pair_answer(public):
+    prompt = public['prompt'].replace('−', '-')
+    require('y =' not in prompt and 'equation' not in prompt, 'Graph prompt shows an equation')
+    figure = public.get('figure') or {}
+    require(figure.get('kind') == 'scene', 'Ordered-pair item needs a graph')
+    graphs = [e for e in figure['scene']['elements'] if e.get('type') == 'graph']
+    require(len(graphs) == 1 and len(graphs[0].get('curves') or []) == 2, 'Expected two curves')
+    graph = graphs[0]
+    curves = graph['curves']
+    line_fn = next(c['fn'] for c in curves if c['fn']['f'] == 'poly' and len(c['fn']['c']) <= 2)
+    other = next(c['fn'] for c in curves if c['fn'] is not line_fn)
+    line = [_F(line_fn['c'][0]), _F(line_fn['c'][1]) if len(line_fn['c']) > 1 else Q(0)]
+    points = _curve_points(other, line)
+    require(points, 'The curves do not meet')
+    if 'one point' in prompt:
+        require(len(points) == 1, 'Prompt says one point')
+        target = points[0]
+    elif 'smaller $x$-coordinate' in prompt:
+        require(len(points) == 2, 'Prompt asks for the smaller of two points')
+        target = points[0]
+    else:
+        require('larger $x$-coordinate' in prompt and len(points) == 2, 'Unknown ordered-pair question')
+        target = points[-1]
+    options = public['response']['options']
+    matched = [o for o in options if _option_point(o['label']) == target]
+    require(len(matched) == 1, 'The target point is not exactly one choice')
+    for option in options:
+        if option is matched[0]:
+            continue
+        px, py = _option_point(option['label'])
+        require(all(px != x or py != y for x, y in points), 'A wrong choice is also an intersection')
+    # The window shows the origin and both crossings.
+    require(graph['x'][0] < 0 < graph['x'][1] and graph['y'][0] < 0 < graph['y'][1], 'Axes do not cross inside the window')
+    for x, y in points:
+        require(graph['x'][0] < x < graph['x'][1] and graph['y'][0] < y < graph['y'][1], 'A crossing is outside the window')
+    title = figure['scene'].get('title') or ''
+    require('y =' not in title and '=' not in title, 'The figure title names an equation')
+    return matched[0]['id']
+
+
 def solve_nonlinear_system(public):
+    if 'ordered pair' in public['prompt']:
+        return _read_pair_answer(public)
     if 'where $k$ is' in public['prompt']:
         return _tangent_answer(public['prompt'])
     if public["prompt"].startswith("The graphs of "):
@@ -250,6 +351,10 @@ def solve_nonlinear_system(public):
 
 def review_nonlinear_system_problem(problem):
     answer = solve_nonlinear_system(problem['public'])
+    kind = problem['public'].get('response', {}).get('kind')
+    if kind == 'choice':
+        require(problem['answer'] == answer, 'Incorrect ordered-pair choice')
+        return answer
     require(Q(problem['answer']) == answer, 'Incorrect nonlinear-system answer')
     return answer
 
