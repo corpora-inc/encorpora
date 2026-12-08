@@ -454,7 +454,8 @@ export const clauseRevisions: Readonly<Record<string, number>> = {
   "multidigit-decimal-sum": 1,
   "complementary-trig": 1,
   // 3: a circle in tenths, and the sum of two grid sets.
-  "decimal-grid-read": 1,
+  // 4: those tasks agree with a count of 1.
+  "decimal-grid-read": 2,
 };
 
 /** Catalog revision only. Original generator metadata stays untouched so

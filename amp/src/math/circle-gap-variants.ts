@@ -1,5 +1,6 @@
+import { term as grouped } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import {
   choice,
@@ -42,9 +43,15 @@ export function withCircleGapMetadata(
 ): TemplateMetadata {
   const e = circleGapEntries[meta.id];
   if (!e) return meta;
+  const prose =
+    meta.id === "circle-equation" ||
+    meta.id === "coordinate-distance-exact" ||
+    meta.id === "circle-segment-lengths"
+      ? 1
+      : 0;
   return {
     ...meta,
-    version: e.since,
+    version: e.since + prose,
     reprintsFrom: meta.reprintsFrom ?? meta.version,
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }
@@ -222,11 +229,11 @@ export function circleCoordinateItem(
             ],
       );
       if (!options) continue;
+      const steps = (n: number, direction: string) =>
+        `${circleNumber(Math.abs(n))} ${wordingSince(4) && Math.abs(n) === 1 ? "unit" : "units"} ${direction}`;
       const moves = [
-        u
-          ? `${circleNumber(Math.abs(u))} units ${u < 0 ? "left" : "right"}`
-          : "",
-        v ? `${circleNumber(Math.abs(v))} units ${v < 0 ? "down" : "up"}` : "",
+        u ? steps(u, u < 0 ? "left" : "right") : "",
+        v ? steps(v, v < 0 ? "down" : "up") : "",
       ]
         .filter(Boolean)
         .join(" and ");
@@ -543,8 +550,8 @@ export function pointCircleItem(
       ]),
       hint: `Use the center $C${pair(C)}$ and the point $R${pair(R)}$ to find the radius squared: square both coordinate differences and add.`,
       explanation: [
-        `The radius is $CR$, since $R$ lies on the circle. Its square is $CR^2=(${R[0]}-(${C[0]}))^2+(${R[1]}-(${C[1]}))^2=${radius2}$.`,
-        `For the test point, $CP^2=(${P[0]}-(${C[0]}))^2+(${P[1]}-(${C[1]}))^2=${circleNumber(distance2)}$.`,
+        `The radius is $CR$, since $R$ lies on the circle. Its square is $CR^2=(${wordingSince(3) ? `${R[0]}-${grouped(C[0])}` : `${R[0]}-(${C[0]})`})^2+(${wordingSince(3) ? `${R[1]}-${grouped(C[1])}` : `${R[1]}-(${C[1]})`})^2=${radius2}$.`,
+        `For the test point, $CP^2=(${wordingSince(3) ? `${P[0]}-${grouped(C[0])}` : `${P[0]}-(${C[0]})`})^2+(${wordingSince(3) ? `${P[1]}-${grouped(C[1])}` : `${P[1]}-(${C[1]})`})^2=${circleNumber(distance2)}$.`,
         `Because $${circleNumber(distance2)}${relation}${radius2}$ and distances are nonnegative, $CP${relation}CR$. Therefore $P$ lies ${location} the circle.`,
       ],
     };
@@ -610,9 +617,9 @@ export function tangentPointItem(
       ),
       hint: `Subtract $C${pair(C)}$ from $T${pair(T)}$ to find the radius's horizontal and vertical changes. The tangent is perpendicular to that radius.`,
       explanation: [
-        `The radius from $C$ to $T$ changes horizontally by $${T[0]}-(${C[0]})=${u}$ and vertically by $${T[1]}-(${C[1]})=${v}$.`,
-        `For a perpendicular displacement, the products of corresponding changes add to zero. The tangent through $T$ therefore satisfies $(${u})(x-(${T[0]}))+(${v})(y-(${T[1]}))=0$.`,
-        `For $Q${pair(Q)}$, this sum is $(${u})(${Q[0]}-(${T[0]}))+(${v})(${Q[1]}-(${T[1]}))=0$. The other points give nonzero sums.`,
+        `The radius from $C$ to $T$ changes horizontally by $${wordingSince(3) ? `${T[0]}-${grouped(C[0])}` : `${T[0]}-(${C[0]})`}=${u}$ and vertically by $${wordingSince(3) ? `${T[1]}-${grouped(C[1])}` : `${T[1]}-(${C[1]})`}=${v}$.`,
+        `For a perpendicular displacement, the products of corresponding changes add to zero. The tangent through $T$ therefore satisfies $${wordingSince(3) ? `${grouped(u)}(x-${grouped(T[0])})+${grouped(v)}(y-${grouped(T[1])})` : `(${u})(x-(${T[0]}))+(${v})(y-(${T[1]}))`}=0$.`,
+        `For $Q${pair(Q)}$, this sum is $${wordingSince(3) ? `${grouped(u)}(${Q[0]}-${grouped(T[0])})+${grouped(v)}(${Q[1]}-${grouped(T[1])})` : `(${u})(${Q[0]}-(${T[0]}))+(${v})(${Q[1]}-(${T[1]}))`}=0$. The other points give nonzero sums.`,
         "This condition also works when a radius is horizontal or vertical.",
       ],
     };

@@ -59,7 +59,7 @@ const metadata = (
   description: string,
 ): TemplateMetadata => ({
   id,
-  version: id in reprintsFromV1 ? 2 : 1,
+  version: id === "prime-composite-sort" ? 3 : id in reprintsFromV1 ? 2 : 1,
   ...(id in reprintsFromV1 ? { reprintsFrom: 1, ...reprintsFromV1[id] } : {}),
   title,
   skillId,

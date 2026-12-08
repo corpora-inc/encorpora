@@ -1,9 +1,11 @@
+import { term } from "./agreement";
 import {
   choice,
   pick,
   type Item,
   type Rng,
 } from "./number-geometry-clause-kit";
+import { wordingSince } from "./variation/axes";
 import {
   abs,
   add,
@@ -205,11 +207,11 @@ export function clearSquareItem(
       explanation: [
         ...(offset.n
           ? [
-              `Subtract the outside constant: $${coefficient(a)}x^2=${tex(output)}-(${tex(offset)})=${tex(sub(output, offset))}$.`,
+              `Subtract the outside constant: $${coefficient(a)}x^2=${tex(output)}-${wordingSince(4) ? term(tex(offset)) : `(${tex(offset)})`}=${tex(sub(output, offset))}$.`,
             ]
           : []),
         task === "clear-square-denominator"
-          ? `Multiply both sides by ${m(tex(scale))}: $x^2=(${tex(output)})(${tex(scale)})=${tex(square)}$.`
+          ? `Multiply both sides by ${m(tex(scale))}: $x^2=${wordingSince(4) ? `${term(tex(output))}\\cdot ${term(tex(scale))}` : `(${tex(output)})(${tex(scale)})`}=${tex(square)}$.`
           : `Divide by ${m(tex(scale))}: $x^2=\\frac{${tex(sub(output, offset))}}{${tex(scale)}}=${tex(square)}$.`,
         `Both opposite inputs have this square: $x=${tex(root)}$ or $x=${tex(neg(root))}$.`,
         all

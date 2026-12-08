@@ -1,5 +1,6 @@
+import { term } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import { clearSquareItem, clearSquareTasks } from "./clear-square-gap";
 import { exponentialInterceptItem } from "./exponential-intercept-gap";
@@ -55,9 +56,17 @@ export function withAdvancedAlgebraGapMetadata(
 ): TemplateMetadata {
   const e = advancedAlgebraGapEntries[meta.id];
   if (!e) return meta;
+  const prose =
+    meta.id === "absolute-value-transformed-equation" ||
+    meta.id === "exponential-model-value" ||
+    meta.id === "negative-integer-power" ||
+    meta.id === "rg-exponent-monomial-power" ||
+    meta.id === "solve-square-cube-equation"
+      ? 1
+      : 0;
   return {
     ...meta,
-    version: e.since,
+    version: e.since + prose,
     reprintsFrom: meta.reprintsFrom ?? meta.version,
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }
@@ -189,12 +198,12 @@ export function absoluteOutputItem(
           ? [`Combine the like terms: $${inner}=${coefficient(q(b))}x$.`]
           : []),
         `The known output is $f(${tex(t)})=${tex(known)}$.`,
-        `Isolate the unknown output: $f(u)=${tex(known)}-(${tex(difference)})=${tex(target)}$.`,
+        `Isolate the unknown output: $f(u)=${tex(known)}-${wordingSince(3) ? term(tex(difference)) : `(${tex(difference)})`}=${tex(target)}$.`,
         a === 1 && d === 0
           ? `So $|${coefficient(q(b))}u${signedTerm(q(c))}|=${tex(distance)}$.`
           : `Undo the outside operations: $|${coefficient(q(b))}u${signedTerm(q(c))}|=${tex(distance)}$.`,
         `The expression inside the bars can be $${tex(distance)}$ or $${tex(neg(distance))}$. The inputs are $u=${tex(roots[0]!)}$ or $u=${tex(roots[1]!)}$.`,
-        `Only ${m(tex(u))} is listed. Substitution gives $f(${tex(t)})-f(${tex(u)})=${tex(known)}-(${tex(target)})=${tex(difference)}$.`,
+        `Only ${m(tex(u))} is listed. Substitution gives $f(${tex(t)})-f(${tex(u)})=${tex(known)}-${wordingSince(3) ? term(tex(target)) : `(${tex(target)})`}=${tex(difference)}$.`,
       ],
     };
   }

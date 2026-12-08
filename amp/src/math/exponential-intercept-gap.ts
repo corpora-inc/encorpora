@@ -1,9 +1,11 @@
+import { term } from "./agreement";
 import {
   choice,
   pick,
   type Item,
   type Rng,
 } from "./number-geometry-clause-kit";
+import { wordingSince } from "./variation/axes";
 import {
   add,
   eq,
@@ -83,8 +85,8 @@ export function exponentialInterceptItem(
       hint: `The base is ${m(base)}. At the $y$-axis, set the input to zero and evaluate the power before multiplying or adding.`,
       explanation: [
         "The vertical axis consists of points whose first coordinate is 0.",
-        `The positive base is nonzero, so $(${base})^0=1$.`,
-        `Keep the coefficient and outside shift: $f(0)=(${a})(1)${signedTerm(q(k))}=${tex(y)}$.`,
+        `The positive base is nonzero, so $${wordingSince(3) && /^[\d.]+$/.test(base) ? `${base}^{0}` : `(${base})^0`}=1$.`,
+        `Keep the coefficient and outside shift: $f(0)=${wordingSince(3) ? `${term(a)}\\cdot 1` : `(${a})(1)`}${signedTerm(q(k))}=${tex(y)}$.`,
         `The intercept is ${pair(q(0), y)}.`,
       ],
     };

@@ -23,6 +23,9 @@ export interface ClauseExtension {
   capability: TemplateMetadata["requiredResponseCapability"];
   /** A separate axis preserves older clause variants on the same template. */
   axisId?: "task";
+  /** Version that introduced these variants. A later catalog version for
+   * wording must not move this gate, or stored draws disappear. */
+  since?: number;
 }
 export const math = (s: string | number) => `$${s}$`;
 export const pick = <T>(r: Random, xs: readonly T[]): T =>
@@ -196,7 +199,7 @@ export function extendProblem(
   const axisId = extension.axisId ?? "clause";
   const axis = defineAxis(axisId, ["legacy", ...extension.variants], {
     legacy: "legacy",
-    since: meta.version,
+    since: extension.since ?? meta.version,
     silentLegacy: true,
     weights: [extension.variants.length, ...extension.variants.map(() => 1)],
     needs: Object.fromEntries(

@@ -1,5 +1,6 @@
+import { isAre } from "./agreement";
 import type { Random } from "./distribution-practice";
-import { defineAxis, type AxisSet } from "./variation/axes";
+import { defineAxis, wordingSince, type AxisSet } from "./variation/axes";
 
 /**
  * Extra asks on divisibility and prime/composite sorts. Version 1 of those
@@ -191,7 +192,9 @@ export function countComposites(r: Random): GapBuilt {
     explanation: [
       "A composite number has a factor pair other than 1 and itself. A prime number has only 1 and itself.",
       ...numbers.map((n) => `${line(n)}.`),
-      `${answer} of the numbers are composite.`,
+      wordingSince(3)
+        ? `${answer} of the numbers ${isAre(answer)} composite.`
+        : `${answer} of the numbers are composite.`,
     ],
     answer: "",
     choices: [

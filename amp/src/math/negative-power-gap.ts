@@ -1,5 +1,7 @@
+import { term } from "./agreement";
 import { choice, type Item, type Rng } from "./number-geometry-clause-kit";
 import { eq, m, neg, pow, q, tex } from "./advanced-algebra-gap-kit";
+import { wordingSince } from "./variation/axes";
 
 export function negativePowerItem(
   r: Rng,
@@ -41,7 +43,7 @@ export function negativePowerItem(
         "Add the exponents with their signs when multiplying powers of the same base.",
     }));
     steps = [
-      `For ${m(correct)}, add the exponents: $${reverse ? `${k}+(${j})` : `${j}+(${k})`}=${-n}$.`,
+      `For ${m(correct)}, add the exponents: $${wordingSince(3) ? (reverse ? `${k}+${term(j)}` : `${j}+${term(k)}`) : reverse ? `${k}+(${j})` : `${j}+(${k})`}=${-n}$.`,
       `Thus $${correct}=${b}^{-${n}}=${tex(target)}$. The other products have different exponent sums.`,
     ];
   } else {
