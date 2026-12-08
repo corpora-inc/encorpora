@@ -7173,6 +7173,50 @@
       }
     ]
   },
+  "exponential-context-equation": {
+    "id": "quadratic-context-model--sq",
+    "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+    "title": "Build the model, then apply the constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+    "duration": 713.770022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+        "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+        "duration": 713.770022675737
+      }
+    ],
+    "skill": "nonlinear-equation-modeling"
+  },
+  "exponential-decay-table": {
+    "id": "linear-or-exponential--sl",
+    "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+    "title": "Linear growth against exponential growth",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+    "duration": 515.97,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+        "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+        "duration": 515.97
+      }
+    ],
+    "skill": "growth-comparison"
+  },
   "exponential-domain-range": {
     "id": "exponential-model-rule--se",
     "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
@@ -7261,6 +7305,28 @@
     ],
     "skill": "exponential-models"
   },
+  "exponential-overtakes": {
+    "id": "linear-or-exponential--sl",
+    "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+    "title": "Linear growth against exponential growth",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+    "duration": 515.97,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+        "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+        "duration": 515.97
+      }
+    ],
+    "skill": "growth-comparison"
+  },
   "exponential-parameters-blanks": {
     "id": "exponential-model-rule--se",
     "version": "1bdad73c755a3274ae21fc7fd095f522a96d07ad441795e8efee9ce5feae12b7",
@@ -7282,6 +7348,28 @@
       }
     ],
     "skill": "exponential-models"
+  },
+  "exponential-passes-linear": {
+    "id": "linear-or-exponential--sl",
+    "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+    "title": "Linear growth against exponential growth",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+    "duration": 515.97,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+        "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+        "duration": 515.97
+      }
+    ],
+    "skill": "growth-comparison"
   },
   "exponential-points-statement": {
     "id": "exponential-model-rule--se",
@@ -9305,6 +9393,50 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "geo-line-pair-relationship": {
+    "id": "slope-criteria-proof--ss",
+    "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+    "title": "Slopes of parallel and perpendicular lines",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+    "duration": 664.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+        "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+        "duration": 664.09
+      }
+    ],
+    "skill": "slope-proofs"
+  },
+  "geo-line-point-slope-choice": {
+    "id": "slope-criteria-proof--ss",
+    "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+    "title": "Slopes of parallel and perpendicular lines",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+    "duration": 664.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+        "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+        "duration": 664.09
+      }
+    ],
+    "skill": "slope-proofs"
   },
   "geo-parallelogram-sufficient": {
     "id": "fl-trapezoid-consequences",
@@ -11625,6 +11757,28 @@
       }
     ],
     "skill": "linear-equation-modeling"
+  },
+  "linear-or-exponential": {
+    "id": "linear-or-exponential--sl",
+    "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+    "title": "Linear growth against exponential growth",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+    "duration": 515.97,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-or-exponential--sl/cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1/audio.m4a",
+        "version": "cdab6e6b37f8e6d7dc867b030b3575b2433706016783ad4d3561a53c60b3d7a1",
+        "duration": 515.97
+      }
+    ],
+    "skill": "growth-comparison"
   },
   "linear-system-pair": {
     "id": "linear-system-x--se",
@@ -15154,6 +15308,28 @@
       }
     ]
   },
+  "parallel-line-intercept": {
+    "id": "slope-criteria-proof--ss",
+    "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+    "title": "Slopes of parallel and perpendicular lines",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+    "duration": 664.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+        "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+        "duration": 664.09
+      }
+    ],
+    "skill": "slope-proofs"
+  },
   "parallel-lines-angle": {
     "id": "parallel-lines-angle--sp",
     "version": "ec09ff321ea1d0dd241a4cb1a63e907a8a87b69b681c21962948001f92fffb06",
@@ -15729,6 +15905,28 @@
       }
     ],
     "skill": "linear-expressions"
+  },
+  "perpendicular-slopes": {
+    "id": "slope-criteria-proof--ss",
+    "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+    "title": "Slopes of parallel and perpendicular lines",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+    "duration": 664.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+        "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+        "duration": 664.09
+      }
+    ],
+    "skill": "slope-proofs"
   },
   "pi-as-ratio": {
     "id": "circle-estimate-blanks--sc",
@@ -17151,6 +17349,28 @@
       }
     ]
   },
+  "quadratic-context-model": {
+    "id": "quadratic-context-model--sq",
+    "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+    "title": "Build the model, then apply the constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+    "duration": 713.770022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+        "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+        "duration": 713.770022675737
+      }
+    ],
+    "skill": "nonlinear-equation-modeling"
+  },
   "quadratic-expanded-solutions": {
     "id": "quadratic-factored-solutions--sq",
     "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
@@ -17304,6 +17524,28 @@
       }
     ],
     "skill": "quadratic-formula"
+  },
+  "quadratic-model-chain": {
+    "id": "quadratic-context-model--sq",
+    "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+    "title": "Build the model, then apply the constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+    "duration": 713.770022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+        "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+        "duration": 713.770022675737
+      }
+    ],
+    "skill": "nonlinear-equation-modeling"
   },
   "quadratic-negative-output": {
     "id": "quadratic-factored-solutions--sq",
@@ -20058,6 +20300,28 @@
     ],
     "skill": "polynomial-zeros"
   },
+  "sat-entry-quadratic-context": {
+    "id": "quadratic-context-model--sq",
+    "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+    "title": "Build the model, then apply the constraints",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+    "duration": 713.770022675737,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/quadratic-context-model--sq/1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1/audio.m4a",
+        "version": "1cc6bb9660b6dcb1da9fa9df07eadec6b4f391906c8b4cc293e38af7bcc323a1",
+        "duration": 713.770022675737
+      }
+    ],
+    "skill": "nonlinear-equation-modeling"
+  },
   "sat-entry-quadratic-solution": {
     "id": "quadratic-factored-solutions--sq",
     "version": "4997517452b0d745ddbfbcd753f808c2eff41a10737cd0052dc3d0cf98d8db84",
@@ -21391,6 +21655,28 @@
       }
     ],
     "skill": "slope"
+  },
+  "slope-criteria-proof": {
+    "id": "slope-criteria-proof--ss",
+    "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+    "title": "Slopes of parallel and perpendicular lines",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+    "duration": 664.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/slope-criteria-proof--ss/c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c/audio.m4a",
+        "version": "c081e3af6b2942c4c123c27505d7f5dc4a59293eeb66b8cf7b60528e5d27858c",
+        "duration": 664.09
+      }
+    ],
+    "skill": "slope-proofs"
   },
   "slope-triangle-statements": {
     "id": "graphed-line-slope--sl",
@@ -23365,12 +23651,12 @@
     "skill": "rational-exponents"
   },
   "symmetry-line-check": {
-    "id": "line-ray-segment--pl",
-    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
-    "title": "Lines and angles",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
-    "duration": 634.290022675737,
+    "id": "symmetry-line-count--ps",
+    "version": "8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2",
+    "title": "Lines of symmetry",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/audio.m4a",
+    "duration": 628.4400226757369,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -23379,21 +23665,20 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
-        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
-        "duration": 634.290022675737
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/audio.m4a",
+        "version": "8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2",
+        "duration": 628.4400226757369
       }
-    ],
-    "skill": "lines-symmetry"
+    ]
   },
   "symmetry-line-count": {
-    "id": "line-ray-segment--pl",
-    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
-    "title": "Lines and angles",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
-    "duration": 634.290022675737,
+    "id": "symmetry-line-count--ps",
+    "version": "8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2",
+    "title": "Lines of symmetry",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/audio.m4a",
+    "duration": 628.4400226757369,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -23402,21 +23687,20 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
-        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
-        "duration": 634.290022675737
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/audio.m4a",
+        "version": "8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2",
+        "duration": 628.4400226757369
       }
-    ],
-    "skill": "lines-symmetry"
+    ]
   },
   "symmetry-lines-select": {
-    "id": "line-ray-segment--pl",
-    "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
-    "title": "Lines and angles",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
-    "duration": 634.290022675737,
+    "id": "symmetry-line-count--ps",
+    "version": "8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2",
+    "title": "Lines of symmetry",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/audio.m4a",
+    "duration": 628.4400226757369,
     "teacher": "Madeline Brousseaux",
     "capability": "lesson-film-v4",
     "editions": [
@@ -23425,13 +23709,12 @@
           "teacher": "XescS24CsOySAkKrLAO3",
           "learner": "SYXbTJsLE7zmSjr1DchT"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-ray-segment--pl/124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674/audio.m4a",
-        "version": "124e8d81c3b188592eeb68c6528637960031d45e86a88c2f8397c5fc84ac4674",
-        "duration": 634.290022675737
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/symmetry-line-count--ps/8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2/audio.m4a",
+        "version": "8daa92ac269137ccca0d50ae49712cfb2aa8d43087ab7bba298942eb24e69dd2",
+        "duration": 628.4400226757369
       }
-    ],
-    "skill": "lines-symmetry"
+    ]
   },
   "system-crossing-estimate": {
     "id": "system-intersection-reason--sg",
