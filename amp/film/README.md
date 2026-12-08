@@ -101,8 +101,13 @@ edition. The command
 checks the exported screenplay against Git HEAD, validates timing and voice
 bindings, uploads data and narration to content-hashed CDN paths, and verifies
 their bytes and browser access. It writes `src/content/films/manifest.json`
-only after every readback succeeds. Commit that manifest and ship it through
-the normal trunk PR gates; the app deploy includes the film links. Repeating the
+only after every readback succeeds, then refreshes `src/library/transcripts.json`
+(`film/transcripts.ts`): each film's narration as text, which its public page
+(`/films/<name>`) prints only for the version it was read from. Commit both
+files together and ship them through the normal trunk PR gates; the app deploy
+includes the film links and the pages. A test fails when a film in the manifest
+has no transcript at its version; `npx tsx scripts/library-transcripts.ts`
+refreshes the file by hand. Repeating the
 command verifies existing immutable files. `-- --check` validates without writing.
 Removing every approval writes an empty manifest, withdrawing all film links.
 If more than one edition of a problem type is approved, choose one on the review
