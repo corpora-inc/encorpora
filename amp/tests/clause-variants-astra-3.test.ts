@@ -14,6 +14,7 @@ import {
 } from "../src/math/engine";
 import { clauseFamilies } from "../src/math/clause-variants";
 import { clauseExtensions, clauseProblem } from "../src/math/clause-extensions";
+import { beforeCircleGapMetadata } from "../src/math/circle-gap-variants";
 import {
   triangleProofProblem,
   triangleProofVariants,
@@ -47,13 +48,14 @@ test("every clause surface validates, has a credited key, and replays determinis
         assert.deepEqual(p, clauseProblem(meta, seed, variant));
         assert.ok(!gradeAnswer(p, "not-an-answer"));
       }
+    // A circle-gap bump sits on top of some clause extensions; the clause
+    // surface begins one version below the circle-gap version.
+    const before = beforeCircleGapMetadata(meta).version - 1;
     assert.equal(
-      withTemplateVersion(meta.version - 1, () =>
-        clauseProblem(meta, "old-seed"),
-      ),
+      withTemplateVersion(before, () => clauseProblem(meta, "old-seed")),
       null,
     );
-    const legacy = generateProblem(id, "old-seed", meta.version - 1);
+    const legacy = generateProblem(id, "old-seed", before);
     if (extension.axisId === "task" && legacy.variant?.axes?.clause)
       assert.ok(clauseFamilies[id]?.includes(legacy.variant.id));
     else assert.ok(!legacy.variant?.axes?.clause);
