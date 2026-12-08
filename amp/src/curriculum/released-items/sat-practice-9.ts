@@ -80,10 +80,9 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["nonlinear.input-output"],
       demand:
         "Find an input of a shifted squaring function that gives a stated output",
-      status: "partial",
+      status: "covered",
       templateIds: ["solve-square-cube-equation"],
-      limitations:
-        "solve-square-cube-equation solves bare x² = c; the item needs function notation and removing a constant first, then picking the listed root.",
+      limitations: "",
     },
     {
       section: "Math module 1",

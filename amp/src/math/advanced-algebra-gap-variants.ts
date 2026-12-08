@@ -1,11 +1,13 @@
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { chooseAxes, defineAxis } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
+import { clearSquareItem, clearSquareTasks } from "./clear-square-gap";
 import { choice, finish, rng, type Item, type Rng } from "./number-geometry-clause-kit";
 import { abs, add, coefficient, div, eq, m, mul, neg, nz, q, signedTerm, sub, tex, type Q } from "./advanced-algebra-gap-kit";
 
 export const advancedAlgebraGapEntries: Record<string, { since: number; tasks: readonly string[] }> = {
   "absolute-value-transformed-equation": { since: 2, tasks: ["absolute-output-difference"] },
+  "solve-square-cube-equation": { since: 3, tasks: clearSquareTasks },
 };
 
 export function withAdvancedAlgebraGapMetadata(meta: TemplateMetadata): TemplateMetadata {
@@ -82,11 +84,17 @@ export function advancedAlgebraGapProblem(meta: TemplateMetadata, seed: string, 
     }),
   })["advanced-task"];
   if (task === "legacy") return null;
-  const axes = chooseAxes(meta.id, seed, {
+  const axes = task.startsWith("clear-square-") ? chooseAxes(meta.id, seed, {
+    "answer-format": defineAxis("answer-format", ["one-input", "all-roots"]),
+    "number-domain": defineAxis("number-domain", ["integer", "rational"]),
+  }) : chooseAxes(meta.id, seed, {
     representation: defineAxis("representation", ["like-terms", "affine"]),
     "number-domain": defineAxis("number-domain", ["integer", "rational"]),
   });
-  const item = absoluteOutputItem(rng(`${meta.id}:${task}`, seed), axes.representation, axes["number-domain"]);
+  const r = rng(`${meta.id}:${task}`, seed);
+  const item = task.startsWith("clear-square-")
+    ? clearSquareItem(r, task, axes["answer-format"]!, axes["number-domain"])
+    : absoluteOutputItem(r, axes.representation!, axes["number-domain"]);
   return { ...finish({ ...meta, version: e.since }, seed, task, item),
     variant: { id: task, axes: { task, clause: task, ...axes } } };
 }

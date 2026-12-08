@@ -68,13 +68,9 @@ export const satPractice4 = defineLedger(
       archetypeIds: ["nonlinear.quadratic"],
       demand:
         "Solve an equation of the form x²/k = c by clearing the denominator and taking square roots",
-      status: "partial",
-      templateIds: [
-        "solve-square-cube-equation",
-        "sat-entry-quadratic-solution",
-      ],
-      limitations:
-        "solve-square-cube-equation only generates x² = c (no coefficient or denominator to clear); sat-entry-quadratic-solution factors trinomials. The clear-then-root step is not practiced.",
+      status: "covered",
+      templateIds: ["solve-square-cube-equation"],
+      limitations: "",
     },
     {
       section: "Math module 1",
