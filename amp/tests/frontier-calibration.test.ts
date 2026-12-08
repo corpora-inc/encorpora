@@ -45,12 +45,12 @@ const reviewedGenerators: Record<string, string> = {
   "linear-equation@1": "97c9e894118dd543",
   "divide-fractions@2": "d82f1d261b1533eb",
 };
-const generatorOutput = (id: string) =>
+const generatorOutput = (id: string, version: number) =>
   createHash("sha256")
     .update(
       JSON.stringify(
         Array.from({ length: 8 }, (_, i) => {
-          const problem = generateProblem(id, `calibration:${i}`);
+          const problem = generateProblem(id, `calibration:${i}`, version);
           return [
             problem.public.prompt,
             problem.public.response,
@@ -67,12 +67,19 @@ test("calibration covers every active template and future IDs without modifying 
     Object.keys(reviewedGenerators).sort(),
   );
   for (const key of Object.keys(editorialCalibration)) {
+    const [id, revision] = key.split("@");
+    const version = Number(revision);
+    // Calibration belongs to its reviewed version. A later response surface
+    // must neither inherit that review nor invalidate the historical pin.
     const template = templates.find(
-      (template) => `${template.id}@${template.version}` === key,
+      (template) =>
+        template.id === id &&
+        template.version >= version &&
+        (template.reprintsFrom ?? template.version) <= version,
     );
     assert.ok(template, key);
     assert.equal(
-      generatorOutput(template.id),
+      generatorOutput(template.id, version),
       reviewedGenerators[key],
       `${key}: the generator changed since its editorial calibration was reviewed`,
     );
