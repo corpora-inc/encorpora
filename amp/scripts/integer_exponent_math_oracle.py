@@ -301,7 +301,11 @@ def check_manifest(record):
     require(record['kind'] == 'integer-exponent-manifest' and record['seeds'] == 1024 and record['editions'] == 16, 'Invalid exponent export manifest')
     templates = record['templates']
     require(len(templates) == 4 and {t['id'] for t in templates} == INTEGER_EXPONENT, 'Incomplete exponent template inventory')
-    require(all(t['version'] == 1 and t['skillId'] == 'exponent-laws' and t['gradeBand'] == '6–8' for t in templates), 'Wrong exponent template metadata')
+    require(all(t['version'] == (2 if t['id'] == 'negative-integer-power' else 1)
+                and t['skillId'] == 'exponent-laws' and t['gradeBand'] == '6–8' for t in templates), 'Wrong exponent template metadata')
+    negative = next(t for t in templates if t['id'] == 'negative-integer-power')
+    require(negative.get('reprintsFrom') == 1 and negative.get('hasNumericVariants')
+            and 'single-choice-v1' in negative.get('requiredResponseCapabilities', []), 'Negative-power choice capability and numeric replay')
     skill = record['skill']
     require(skill['id'] == 'exponent-laws' and skill['gradeBand'] == '8' and skill['strand'] == 'algebra', 'Wrong exponent curriculum placement')
     require(set(skill['prerequisites']) == {'integer-powers', 'signed-multiplication', 'signed-addition', 'fraction-division'}, 'Incorrect exponent prerequisites')
@@ -457,7 +461,8 @@ class IntegerExponentReview:
 
     def record(self, public, solved=None):
         require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'}, 'Unexpected or missing public exponent field')
-        require(public['templateVersion'] == 1 and public['skillId'] == 'exponent-laws', 'Exponent version or skill changed')
+        require(public['templateVersion'] in ((1, 2) if public['templateId'] == 'negative-integer-power' else (1,))
+                and public['skillId'] == 'exponent-laws', 'Exponent version or skill changed')
         parsed = parsed_exponent(public)
         answer = solve_integer_exponent(public)
         require(solved is None or answer == solved, 'Independent exponent result mismatch')
@@ -466,7 +471,8 @@ class IntegerExponentReview:
     def finish(self, count):
         report = {}
         for template, values in self.values.items():
-            require(len(values) == count, 'Incomplete integer-exponent corpus')
+            expected_count = count.get(template, 0) if isinstance(count, dict) else count
+            require(len(values) == expected_count, 'Incomplete integer-exponent corpus')
             require(len({(a, b) for a, b, _ in values}) >= 12, 'Insufficient exponent variety')
             if template == 'negative-integer-power':
                 require({b for _, b, _ in values} == {-4, -3, -2, -1}, 'Missing negative exponent magnitude')

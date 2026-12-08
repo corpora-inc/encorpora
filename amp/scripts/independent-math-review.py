@@ -102,11 +102,14 @@ from comparison_math_oracle import COMPARISON, COMPARISON_CHOICE, solve_comparis
 from data_display_math_oracle import DATA_DISPLAY, DATA_DISPLAY_CHOICE, solve_data_display, review_data_display_fixtures
 from rational_content_oracle import check_problem as review_rational_problem, review_rational_content
 import clause_variants_math_oracle
+import advanced_algebra_gap_math_oracle
 
 
 def clause_oracle(public):
     if congruence_arc_math_oracle.handles(public):
         return congruence_arc_math_oracle
+    if advanced_algebra_gap_math_oracle.handles(public):
+        return advanced_algebra_gap_math_oracle
     if circle_gap_math_oracle.handles(public):
         return circle_gap_math_oracle
     if clause_variants_math_oracle.handles_public(public):
@@ -1139,7 +1142,7 @@ def review(stream, publications=True):
     print('Independent clause coverage: ' + json.dumps(dict(clause_counts)), file=sys.stderr)
     print('Independent rational coverage: ' + json.dumps(rational_corpus.finish(count, legacy_counts)), file=sys.stderr)
     print('Independent rational content: ' + json.dumps(review_rational_content(review_variant=review_clause_variant)), file=sys.stderr)
-    print('Independent integer-exponent coverage: ' + json.dumps(exponent_review.finish(count)), file=sys.stderr)
+    print('Independent integer-exponent coverage: ' + json.dumps(exponent_review.finish(legacy_counts)), file=sys.stderr)
     print('Independent integer-exponent content: ' + json.dumps(review_integer_exponent_content()), file=sys.stderr)
     print('Independent statistics content: '+json.dumps(review_descriptive_statistics_content()),file=sys.stderr)
     print('Independent percent-change review: ' + json.dumps(review_percent_change_content()), file=sys.stderr)

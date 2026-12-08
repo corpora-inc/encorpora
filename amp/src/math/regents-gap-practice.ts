@@ -1,4 +1,6 @@
 import { withArticle } from "./agreement";
+import { generatingVersion } from "./variation/axes";
+import { forcingLegacySurfaces } from "./number-domain-axes";
 import type { TemplateMetadata } from "./contracts";
 import {
   assemble,
@@ -1855,6 +1857,19 @@ export function regentsGapCase(templateId: string, seed: string) {
       throw error;
     }
     if (leaks(draft)) continue;
+    if (
+      templateId === "rg-exponent-monomial-power" &&
+      (generatingVersion() ?? 2) >= 2 &&
+      !forcingLegacySurfaces()
+    ) {
+      const minus = (text: string) => text.split("$")
+        .map((part, i) => i % 2 ? part : part.replace(/-(?=\d)/g, "−"))
+        .join("$");
+      draft.hint = minus(draft.hint);
+      draft.explanation = draft.explanation.map(minus);
+      for (const option of draft.choices ?? [])
+        if (option.feedback) option.feedback = minus(option.feedback);
+    }
     return {
       variant: draft.variant,
       problem: assemble(meta, seed, r, {
